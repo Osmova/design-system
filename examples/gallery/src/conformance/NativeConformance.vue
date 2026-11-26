@@ -239,6 +239,16 @@ function loading() { $q.loading.show({ group: 'base', delay: 0, message: 'Base g
       <q-btn no-caps label="Edit value"><q-popup-proxy data-native="popup-proxy"><q-card flat data-native="popup-proxy-content"><q-card-section><q-input v-model="value" label="Popup value" /></q-card-section><q-card-actions><q-btn v-close-popup no-caps label="Close popup" /></q-card-actions></q-card></q-popup-proxy></q-btn>
       <span tabindex="0" data-native="popup-edit">{{ value }}<q-popup-edit v-model="value" buttons v-slot="scope"><q-input v-model="scope.value" autofocus label="Edit name" /></q-popup-edit></span>
     </section>
+    <section aria-label="Outlined fields" data-native="outlined-fields">
+      <q-select v-model="selected" :options="['account', 'password']" outlined dense label="Dense select" class="qds-probe-select" />
+      <q-input model-value="" type="date" outlined stack-label label="Stacked date" class="qds-probe-stacked" />
+      <q-input model-value="" type="date" outlined dense label="Dense date" class="qds-probe-date" />
+      <q-input model-value="" outlined dense label="Dense text" class="qds-probe-text" />
+      <q-input v-model="value" type="textarea" autogrow outlined label="Notes" class="qds-probe-notes" />
+      <q-input model-value="" outlined label="Required" error error-message="Required field" class="qds-probe-error" />
+      <q-input model-value="Read only" outlined readonly label="Readonly" class="qds-probe-readonly" />
+      <q-input model-value="Disabled" outlined disable label="Disabled" class="qds-probe-disabled" />
+    </section>
     <section aria-label="Native overlays" data-native="overlays">
       <q-btn no-caps label="Open menu" data-native="menu-trigger"><q-menu v-model="menu" data-native="menu"><q-list><q-item clickable v-close-popup><q-item-section avatar><q-icon :name="ppPlus" /></q-item-section><q-item-section>Copy link</q-item-section><q-item-section side>⌘C</q-item-section></q-item><q-separator /><q-item disable><q-item-section>Disabled</q-item-section></q-item></q-list></q-menu></q-btn>
       <q-btn no-caps label="Tooltip" data-native="tooltip-trigger" @focus="tooltip = true" @blur="tooltip = false"><q-tooltip v-model="tooltip" no-parent-event data-native="tooltip">Native tooltip</q-tooltip></q-btn>

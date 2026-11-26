@@ -37,7 +37,14 @@
   $values: map.set($values, '--qds-text-muted', tokens.readable(map.get($source, muted-foreground), $backgrounds, $scheme));
   // The ring is painted at 50% opacity: verify that actual composite, not just
   // its opaque color. Pinned border/input remain decorative, not control proof.
-  $values: map.set($values, '--qds-stroke-strong', tokens.readable(map.get($source, ring), $backgrounds, $scheme, 3, 0.5));
+  $ring: tokens.readable(map.get($source, ring), $backgrounds, $scheme, 3, 0.5);
+  $values: map.set($values, '--qds-stroke-strong', $ring);
+  @if $accent == null {
+    // Calibrate the input edge without lowering the previous outline contrast.
+    $fill: map.get($profile, background);
+    $input: tokens.composite(map.get($source, input), $fill);
+    $values: map.set($values, '--_qds-shadcn-field-input', tokens.readable($input, ($fill,), $scheme, tokens.contrast($ring, $fill) + 0.01));
+  }
   $values: map.set($values, '--qds-card-acrylic-tint-rgb', tokens.rgb-channels($card));
   @each $role, $fill in $fills {
     $values: map.set($values, '--qds-color-#{$role}', $fill);

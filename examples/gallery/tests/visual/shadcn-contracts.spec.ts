@@ -16,6 +16,47 @@ async function keyboardFocus(page: Page, selector: string) {
 }
 
 for (const entry of ['/conformance.html', '/conformance-layered.html']) {
+  for (const mode of ['light', 'dark'] as const) {
+    test(`outlined field rest stroke and static native date labels ${entry} ${mode}`, async ({ page }) => {
+      await page.goto(entry)
+      await applyShadcn(page, mode, 'neutral')
+      await settle(page)
+      const fixture = page.locator(native('outlined-fields'))
+      const field = (name: string) => fixture.locator(`.qds-probe-${name}`)
+      const control = (name: string) => field(name).locator('.q-field__control')
+      const stroke = (name: string) => control(name).evaluate(element => getComputedStyle(element, '::before').borderTopColor)
+      const label = (name: string) => field(name).locator('.q-field__label').evaluate(element => getComputedStyle(element).transform)
+
+      expect(await label('text')).toBe('none')
+      for (const name of ['select', 'stacked', 'date', 'text', 'notes']) {
+        await expect(field(name)).not.toHaveClass(/q-field--(?:focused|highlighted)/)
+        const rest = await stroke(name)
+        expect((await paint(control(name))).borderContrast).toBeGreaterThanOrEqual(3)
+        const input = field(name).locator('input, textarea').first()
+        await input.focus()
+        await expect(field(name)).toHaveClass(/q-field--focused/)
+        await settle(page)
+        expect(await stroke(name), `${name} focus stroke`).not.toBe(rest)
+        if (name === 'date') expect(await label(name)).toBe(await label('text'))
+        await input.blur()
+        await settle(page)
+        if (name === 'date' || name === 'stacked') expect(await label(name)).toBe(await label('text'))
+      }
+
+      expect(await stroke('error')).toBe(await resolvedColor(page, '--qds-stroke-error'))
+      for (const name of ['readonly', 'disabled']) {
+        expect(await stroke(name)).toBe(await resolvedColor(page, '--qds-control-stroke-strong'))
+      }
+      const rest = await stroke('text')
+      await page.evaluate(() => document.body.style.setProperty('--qds-stroke-strong', 'var(--qds-color-info)'))
+      await settle(page)
+      expect(await stroke('text')).toBe(rest)
+      await field('text').locator('input').focus()
+      await settle(page)
+      expect(await stroke('text')).toBe(await resolvedColor(page, '--qds-color-info'))
+    })
+  }
+
   for (const palette of SHADCN_PALETTES) for (const mode of ['light', 'dark'] as const) {
     test(`shadcn source-calibrated role states and standalone ${entry} ${palette}/${mode}`, async ({ page }) => {
       test.setTimeout(120_000)
