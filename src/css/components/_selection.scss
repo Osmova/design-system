@@ -285,7 +285,7 @@ $shadcn-roles: ':is(.text-primary, .text-secondary, .text-accent, .text-positive
     display: none;
   }
 
-  .qds-ui .q-slider .q-slider__thumb.q-slider--focus {
+  .qds-ui .q-slider :is(.q-slider__thumb.q-slider--focus, .q-slider__track-container:focus-visible) {
     outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus);
     outline-offset: var(--qds-focus-ring-offset);
   }

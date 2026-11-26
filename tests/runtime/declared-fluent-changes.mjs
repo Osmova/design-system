@@ -180,6 +180,26 @@ export function applyDeclaredFixes(rules) {
       out.push(`${head}.qds-ui .q-color-picker__header input:focus-visible{outline:var(--qds-focus-ring-width) solid var(--qds-stroke-focus)}`)
       continue
     }
+    // F07: header/footer toolbars inherit author ink; QTable's default grey-8 controls and white
+    // toast actions take contrast-safe tokens; the QRange drag track shares the thumb focus ring.
+    if (rule.endsWith('.qds-ui :is(.q-header,.q-footer) .q-toolbar{background:rgba(0,0,0,0)}')) {
+      out.push(`${head}.qds-ui :is(.q-header,.q-footer) .q-toolbar{color:inherit;background:rgba(0,0,0,0)}`)
+      continue
+    }
+    if (rule.endsWith('.qds-ui .q-slider .q-slider__thumb.q-slider--focus{outline:var(--qds-focus-ring-width) solid var(--qds-stroke-focus);outline-offset:var(--qds-focus-ring-offset)}')) {
+      out.push(`${head}.qds-ui .q-slider :is(.q-slider__thumb.q-slider--focus,.q-slider__track-container:focus-visible){outline:var(--qds-focus-ring-width) solid var(--qds-stroke-focus);outline-offset:var(--qds-focus-ring-offset)}`)
+      continue
+    }
+    if (rule.endsWith('.qds-ui .q-table{color:inherit;background:rgba(0,0,0,0)}')) {
+      out.push(rule)
+      out.push(`${head}.qds-ui .q-table__container .text-grey-8>:is(.q-checkbox__bg,.q-btn__content){--qds-selection-on: var(--qds-table-bg);color:var(--qds-fg-muted)}`)
+      continue
+    }
+    if (rule.endsWith('.qds-ui .q-notification__caption{color:var(--qds-fg-muted);opacity:1}')) {
+      out.push(rule)
+      out.push(`${head}.qds-ui .q-notification .text-white>.q-btn__content{color:var(--qds-fg-default)}`)
+      continue
+    }
     out.push(rule)
   }
   return out

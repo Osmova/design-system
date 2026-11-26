@@ -342,7 +342,7 @@ $fills: '.bg-secondary, .bg-accent, .bg-positive, .bg-negative, .bg-warning, .bg
   #{$ink} :is(.q-header, .q-footer, .q-toolbar) { color: var(--qds-fg-default); background: #{$p}; box-shadow: none; backdrop-filter: none; }
   #{$ink} .q-header { border-bottom: #{$line} solid #{$i}; }
   #{$ink} .q-footer { border-top: #{$line} solid #{$i}; }
-  #{$ink} :is(.q-header, .q-footer) .q-toolbar { background: transparent; }
+  #{$ink} :is(.q-header, .q-footer) .q-toolbar { color: inherit; background: transparent; }
   #{$ink} .q-toolbar__title { font-weight: var(--qds-font-weight-semibold); letter-spacing: 0; }
   #{$ink} .q-bar { border-bottom: 1px solid #{$i}; }
   #{$ink} .q-bar:not(.q-bar--dark) { color: var(--qds-fg-default); background: #{$p}; }
