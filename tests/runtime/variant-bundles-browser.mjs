@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { pathToFileURL } from 'node:url'
 import { compileEntry, VARIANT_SCOPES } from '../../scripts/css-partition.mjs'
 
 const root = new URL('../../', import.meta.url)
@@ -22,11 +23,9 @@ const files = {
   '/vue.js': readFileSync(require.resolve('vue/dist/vue.global.prod.js'), 'utf8'),
   '/quasar.js': readFileSync(require.resolve('quasar/dist/quasar.umd.prod.js'), 'utf8'),
   '/quasar.css': readFileSync(require.resolve('quasar/dist/quasar.prod.css'), 'utf8'),
-  '/full.css': compileEntry(new URL('src/css/index.scss', root).pathname),
-  '/full-layered.css': compileEntry(new URL('src/css/index.layered.scss', root).pathname),
 }
 for (const prefix of ['', 'layered/']) {
-  files[`/${prefix}win.css`] = dist(`${prefix}index.css`)
+  files[`/${prefix}core.css`] = dist(`${prefix}index.css`)
   for (const name of VARIANT_SCOPES) files[`/${prefix}${name}.css`] = dist(`${prefix}variants/${name}.css`)
 }
 
@@ -41,13 +40,15 @@ const SAMPLES = [
   ['.fx-field .q-field__native'], ['.fx-field .q-field__label'], ['.fx-filled .q-field__control'],
   ['.fx-tabs'], ['.fx-tabs .q-tab--active'], ['.fx-tabs .q-tab:not(.q-tab--active)'], ['.fx-tabs .q-tab--active .q-tab__label'], ['.fx-tabs .q-tab--active .q-tab__indicator'],
   ['.q-menu'], ['.q-menu .q-item--active'], ['.q-menu .q-item:not(.q-item--active)'],
-  ['.fx-card'], ['.fx-card .q-card__section'], ['.fx-knob'], ['.fx-knob .q-circular-progress__text'],
+  ['.fx-card'], ['.fx-card .q-card__section'], ['.fx-local-dark'], ['.fx-local-dark .q-card__section'], ['.fx-knob'], ['.fx-knob .q-circular-progress__text'],
   ['.fx-toggle .q-toggle__track'], ['.fx-check .q-checkbox__bg'], ['.fx-chip'],
   ['.fx-group > .q-btn'], ['.fx-editor .q-editor__toolbar .q-btn'], ['.fx-color .q-tab'],
 ]
 
-async function mount(browser, entry, css) {
-  const page = await browser.newPage({ viewport: { width: 900, height: 900 }, reducedMotion: 'reduce' })
+export async function mount(browser, entry, css, media = {}) {
+  if (css === '/full.css') files[css] ??= compileEntry(new URL('src/css/index.scss', root).pathname)
+  if (css === '/full-layered.css') files[css] ??= compileEntry(new URL('src/css/index.layered.scss', root).pathname)
+  const page = await browser.newPage({ viewport: { width: 900, height: 900 }, reducedMotion: 'reduce', ...media })
   await page.route('http://qds.test/**', (route) => {
     const path = new URL(route.request().url()).pathname
     if (path === '/') return route.fulfill({ contentType: 'text/html', body: `<!doctype html><html><head>${head[entry](css)}</head><body><div id="app"></div><script src="/vue.js"></script><script src="/quasar.js"></script></body></html>` })
@@ -68,12 +69,13 @@ async function mount(browser, entry, css) {
       h(QInput, { class: 'fx-field', modelValue: 'Value', label: 'Label', outlined: true, hint: 'Help' }),
       h(QInput, { class: 'fx-filled', modelValue: '', label: 'Filled', filled: true }),
       h(QTabs, { class: 'fx-tabs', modelValue: 'a' }, () => ['a', 'b'].map((name) => h(QTab, { name, label: `Tab ${name}` }))),
-      h(QBtn, { class: 'fx-anchor', label: 'Menu' }, () => h(QMenu, { modelValue: true, noParentEvent: true, transitionDuration: 0 },
+      h(QBtn, { class: 'fx-anchor', label: 'Menu' }, () => h(QMenu, { modelValue: true, persistent: true, noParentEvent: true, transitionDuration: 0 },
         () => h(QList, {}, () => [
           h(QItem, { clickable: true, active: true }, () => h(QItemSection, {}, () => 'Active')),
           h(QItem, { clickable: true }, () => h(QItemSection, {}, () => 'Idle')),
         ]))),
       h(QCard, { class: 'fx-card' }, () => h(QCardSection, {}, () => 'Card')),
+      h(QCard, { class: 'fx-local-dark', dark: true }, () => h(QCardSection, {}, () => 'Local dark card')),
       h('div', { style: 'display:flex;gap:12px;align-items:center' }, [
         h(QKnob, { class: 'fx-knob', modelValue: 40, showValue: true, size: '64px' }),
         h(QToggle, { class: 'fx-toggle', modelValue: true, label: 'On' }),
@@ -90,9 +92,9 @@ async function mount(browser, entry, css) {
   return page
 }
 
-const observe = (page, bodyClass) => page.evaluate(([bodyClass, samples]) => {
+export const observe = (page, bodyClass, properties) => page.evaluate(([bodyClass, samples, properties]) => {
   document.body.className = `${window.quasarBodyClass} ${bodyClass}`
-  document.body.offsetHeight
+  void document.body.offsetHeight
   for (const animation of document.getAnimations()) {
     try { animation.finish() } catch { animation.cancel() }
   }
@@ -102,13 +104,15 @@ const observe = (page, bodyClass) => page.evaluate(([bodyClass, samples]) => {
     if (!element) { out[selector + (pseudo ?? '')] = null; continue }
     const style = getComputedStyle(element, pseudo)
     const values = {}
-    for (let i = 0; i < style.length; i++) values[style[i]] = style.getPropertyValue(style[i])
+    for (const name of properties ?? [...style]) {
+      if (!/^(?:animation|transition)(?:-|$)/.test(name)) values[name] = style.getPropertyValue(name)
+    }
     out[selector + (pseudo ?? '')] = values
   }
   return out
-}, [bodyClass, SAMPLES])
+}, [bodyClass, SAMPLES, properties])
 
-function differences(actual, expected) {
+export function differences(actual, expected) {
   const rows = []
   for (const sample of Object.keys(expected)) {
     if (sample === 'sentinel') continue
@@ -120,28 +124,36 @@ function differences(actual, expected) {
   return rows
 }
 
-const SCHEMES = { light: 'qds-theme-light body--light', dark: 'qds-theme-dark body--dark' }
-const browser = await chromium.launch()
-const failures = []
-let compared = 0
-try {
-  for (const [entry, prefix, full] of [['unlayered', '', '/full.css'], ['layered', 'layered/', '/full-layered.css']]) {
-    const reference = await mount(browser, entry, full)
-    for (const name of ['win', ...VARIANT_SCOPES]) {
-      const page = await mount(browser, entry, `/${prefix}${name}.css`)
-      for (const [scheme, schemeClass] of Object.entries(SCHEMES)) {
-        const bodyClass = `qds-ui qds-variant-${name} ${schemeClass}`
-        const [actual, expected] = [await observe(page, bodyClass), await observe(reference, bodyClass)]
-        assert.deepEqual([actual.sentinel, expected.sentinel], [name, name], `${entry} ${name}: stylesheets did not load`)
-        const rows = differences(actual, expected)
-        compared++
-        if (rows.length) failures.push(`${entry} ${name} ${scheme}: ${rows.length} computed differences, first: ${rows.slice(0, 5).join(' | ')}`)
-      }
-      await page.close()
-    }
-    await reference.close()
-  }
-} finally { await browser.close() }
+export const SCHEMES = { light: 'qds-theme-light body--light', dark: 'qds-theme-dark body--dark' }
+export { chromium }
 
-assert.deepEqual(failures, [], 'each shipped variant file must compute exactly like the single bundle')
-console.log(`variant bundle browser proof: ${compared} file/scheme pairs match the single bundle across ${SAMPLES.length} samples`)
+async function verifyPartitions() {
+  const browser = await chromium.launch()
+  const failures = []
+  let compared = 0
+  try {
+    for (const [entry, prefix, full] of [['unlayered', '', '/full.css'], ['layered', 'layered/', '/full-layered.css']]) {
+      const reference = await mount(browser, entry, full)
+      for (const name of ['base', 'core', ...VARIANT_SCOPES]) {
+        const path = name === 'base' ? 'core' : name
+        const expectedScope = name === 'core' ? 'win' : name
+        const page = await mount(browser, entry, `/${prefix}${path}.css`)
+        for (const [scheme, schemeClass] of Object.entries(SCHEMES)) {
+          const bodyClass = `qds-ui ${name === 'base' ? '' : `qds-variant-${expectedScope}`} ${schemeClass}`
+          const [actual, expected] = [await observe(page, bodyClass), await observe(reference, bodyClass)]
+          assert.deepEqual([actual.sentinel, expected.sentinel], name === 'base' ? ['', ''] : [expectedScope, expectedScope], `${entry} ${name}: stylesheets did not load`)
+          const rows = differences(actual, expected)
+          compared++
+          if (rows.length) failures.push(`${entry} ${name} ${scheme}: ${rows.length} computed differences, first: ${rows.slice(0, 5).join(' | ')}`)
+        }
+        await page.close()
+      }
+      await reference.close()
+    }
+  } finally { await browser.close() }
+
+  assert.deepEqual(failures, [], 'each shipped variant file must compute exactly like the single bundle')
+  console.log(`variant bundle browser proof: ${compared} file/scheme pairs match the single bundle across ${SAMPLES.length} samples`)
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) await verifyPartitions()

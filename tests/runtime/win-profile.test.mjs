@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import Color from 'colorjs.io'
 import { compile } from 'sass'
-import { chromium, mount, settle, paint, roles } from './fluent-native-fixture.mjs'
+import { chromium, mount, settle, paint, roles } from './browser-fixture.mjs'
 
 const ratio = (a, b) => new Color(a).contrast(new Color(b), 'WCAG21')
 const edgeRatio = (edge, background) => {

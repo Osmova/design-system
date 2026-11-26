@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { test } from 'node:test'
 import Color from 'colorjs.io'
-import { chromium, mount, settle, paint } from './fluent-native-fixture.mjs'
+import { chromium, mount, settle, paint } from './browser-fixture.mjs'
 
 const mediaCases = {
   normal: { contrast: 'no-preference', forcedColors: 'none' },

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import Color from 'colorjs.io'
 import { qdsIconSet } from '../../dist/icons/quasar-icon-set.js'
-import { root } from './grammar-fixture.mjs'
+export const root = new URL('../../', import.meta.url)
 
 const require = createRequire(import.meta.url)
 export const { chromium } = createRequire(new URL('examples/gallery/package.json', root))('@playwright/test')
@@ -11,14 +11,14 @@ export const roles = ['primary', 'secondary', 'accent', 'positive', 'negative', 
 
 export async function mount(browser, css, { layered = false, mode = 'light', profile = 'win', custom = false, coarse = false, forced = false } = {}) {
   const page = await browser.newPage({ viewport: { width: coarse ? 393 : 1100, height: 1000 }, hasTouch: coarse, isMobile: coarse, forcedColors: forced ? 'active' : 'none' })
-  const classes = `qds-ui qds-theme-${mode} ${profile === 'default' ? '' : `qds-variant-${profile.startsWith('shadcn') ? 'shadcn' : profile}`}`
+  const classes = `qds-ui qds-theme-${mode} ${profile === 'base' ? '' : `qds-variant-${profile.startsWith('shadcn') ? 'shadcn' : profile}`}`
   const palette = profile.startsWith('shadcn-') ? profile.slice(7) : 'neutral'
-  await page.setContent(`<style>${layered ? '@layer qds-important,quasar,qds;@layer quasar {' + assets.css + '}' : assets.css}</style><style>${css}</style><style>@property --qds-active-probe { syntax: '<integer>'; inherits: false; initial-value: 0 } button:active, [role='button']:active, a:active, input:active, textarea:active, select:active { --qds-active-probe: 1 }</style><style>body{margin:16px}#app{display:grid;gap:16px} .roles,.group{display:flex;gap:8px;flex-wrap:wrap} .field{max-width:340px} .contexts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} .q-editor{max-width:360px}</style><body class="${custom ? '' : classes}" data-qds-shadcn-base="${palette}"><main id="app" class="${custom ? classes : ''}" data-qds-shadcn-base="${palette}"></main></body>`)
+  await page.setContent(`<style>${layered ? '@layer qds-important,quasar,qds;@layer quasar {' + assets.css + '}' : assets.css}</style><style>${css}</style><style>@property --qds-active-probe { syntax: '<integer>'; inherits: false; initial-value: 0 } button:active, [role='button']:active, a:active, input:active, textarea:active, select:active { --qds-active-probe: 1 }</style><style>body{margin:16px}#app{display:grid;gap:16px} .roles,.group{display:flex;gap:8px;flex-wrap:wrap} .field{max-width:340px} .contexts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px} .q-editor{max-width:360px}</style><body class="${custom ? '' : classes}" data-qds-shadcn-base-color="${palette}"><main id="app" class="${custom ? classes : ''}" data-qds-shadcn-base-color="${palette}"></main></body>`)
   await page.addScriptTag({ content: assets.vue })
   await page.addScriptTag({ content: assets.quasar })
   await page.evaluate(({ icons, roles, mode }) => {
     const { createApp, h, reactive, nextTick } = Vue
-    const { QBtn, QInput, QSelect, QIcon, QPagination, QBtnToggle, QDate, QEditor } = Quasar
+    const { QBtn, QInput, QSelect, QPagination, QBtnToggle, QDate, QEditor } = Quasar
     const state = reactive({ value: 'Project', chips: ['One', 'Two'], page: 2, toggle: 'a', date: '2026/10/15', editor: 'Native editor' })
     const app = createApp({ setup: () => () => [
       h('div', { class: 'roles' }, roles.map((role) => h(QBtn, { id: role, label: role, color: role, textColor: 'white', unelevated: true, ripple: false, icon: icons.fab.icon }))),

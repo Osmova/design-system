@@ -1,59 +1,52 @@
-// Compare the compact emitter against a pre-edit compiled CSS artifact.
-// Usage: node scripts/test-runtime-emitter-parity.mjs /tmp/opencode/t171-before-default.css
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
-import * as sass from 'sass'
-import { QDS_TOKENS } from '@osmova/quasar-design-system/tokens'
+import { VARIANT_SCOPES } from './css-partition.mjs'
+import { chromium, differences, mount, observe, SCHEMES } from '../tests/runtime/variant-bundles-browser.mjs'
 
-const root = new URL('../', import.meta.url)
-const { chromium } = createRequire(new URL('examples/gallery/package.json', root))('@playwright/test')
-assert.ok(process.argv[2], 'Supply the CSS compiled before the emitter edit')
-const before = readFileSync(process.argv[2], 'utf8')
-const browser = await chromium.launch({ headless: true })
-const palettes = ['neutral', 'gray', 'zinc', 'stone', 'slate']
-const cases = []
-for (const palette of palettes) for (const mode of ['light', 'dark']) cases.push({ palette, mode, resolved: mode })
-for (const palette of palettes) cases.push({ palette, mode: 'light', resolved: 'light', staleDark: true })
-for (const palette of [null, '', 'unknown', 'Gray']) for (const mode of ['light', 'dark']) cases.push({ palette, mode })
-for (const outer of ['light', 'dark']) {
-  for (const middle of ['light', 'dark']) {
-    for (const inner of ['', 'qds-theme-light', 'qds-theme-dark', 'resolved-light', 'resolved-dark']) {
-      cases.push({ palette: 'gray', mode: outer, resolved: outer, middle, inner })
-    }
-  }
-}
+const properties = ['color', 'background-color', 'background-image', 'border-color', 'border-width', 'border-radius', 'outline', 'outline-offset', 'box-shadow', 'text-decoration-color', 'font', 'height', 'min-height', 'width', 'padding', 'margin', 'gap', 'opacity', 'visibility', 'display', 'transform', 'clip-path', 'backdrop-filter', 'content', '--q-primary', '--q-accent', '--qds-stroke-focus', '--qds-field-border']
+const browser = await chromium.launch()
+const failures = []
 let checked = 0
 try {
-  for (const entry of ['index.scss', 'index.layered.scss']) {
-    const after = sass.compile(new URL(`src/css/${entry}`, root).pathname, { silenceDeprecations: ['if-function'] }).css
-    const pages = await Promise.all([browser.newPage(), browser.newPage()])
-    await Promise.all(pages.map((page, i) => page.setContent(`<style>${i ? after : before}</style><div id="middle"><div id="probe"></div></div>`)))
-    for (const scenario of cases) {
-      const values = await Promise.all(pages.map(async (page) => {
-        await page.evaluate((s) => {
-          document.body.className = `qds-ui qds-variant-shadcn qds-theme-${s.mode}${s.staleDark ? ' body--dark' : ''}`
-          if (s.palette === null) delete document.body.dataset.qdsShadcnBaseColor
-          else document.body.dataset.qdsShadcnBaseColor = s.palette
-          if (s.resolved) document.body.dataset.qdsResolved = s.resolved
-          else delete document.body.dataset.qdsResolved
-          const middle = document.querySelector('#middle'), probe = document.querySelector('#probe')
-          middle.className = s.middle ? `qds-theme-${s.middle}` : ''
-          probe.className = s.middle ? `qds-variant-shadcn ${s.inner.startsWith('resolved') ? '' : s.inner}` : ''
-          if (s.inner?.startsWith('resolved')) probe.dataset.qdsResolved = s.inner.slice(9)
-          else delete probe.dataset.qdsResolved
-          if (s.middle) probe.dataset.qdsShadcnBaseColor = 'stone'
-          else delete probe.dataset.qdsShadcnBaseColor
-        }, scenario)
-        return page.evaluate((names) => {
-          const style = getComputedStyle(document.querySelector('#probe'))
-          return Object.fromEntries(names.map((name) => [name, style.getPropertyValue(name).trim().replace(/\s+/g, ' ')]))
-        }, QDS_TOKENS)
-      }))
-      assert.deepEqual(values[1], values[0], `${entry}: ${JSON.stringify(scenario)}`)
-      checked += QDS_TOKENS.length
+  for (const profile of ['base', ...VARIANT_SCOPES]) for (const format of ['full', 'split']) {
+    const file = profile === 'base' ? 'core' : profile
+    for (const media of [
+      {},
+      { forcedColors: 'active' },
+      { viewport: { width: 393, height: 900 }, isMobile: true, hasTouch: true },
+    ]) {
+      const pages = []
+      try {
+        pages.push(await mount(browser, 'unlayered', format === 'full' ? '/full.css' : `/${file}.css`, media))
+        pages.push(await mount(browser, 'layered', format === 'full' ? '/full-layered.css' : `/layered/${file}.css`, media))
+        for (const page of pages) await page.addStyleTag({ content: '*,*::before,*::after {transition:none!important;animation:none!important}' })
+        for (const scheme of Object.keys(SCHEMES)) {
+          const classes = `qds-ui ${SCHEMES[scheme]} ${profile === 'base' ? '' : `qds-variant-${profile}`}`
+          const palettes = profile === 'shadcn' ? ['neutral', 'gray', 'zinc', 'stone', 'slate'] : ['neutral']
+          for (const palette of palettes) {
+            for (const page of pages) await page.evaluate((p) => {
+              document.body.dataset.qdsShadcnBaseColor = p
+              if (p === 'stone') document.body.dataset.qdsShadcnAccent = 'blue'
+              else delete document.body.dataset.qdsShadcnAccent
+            }, palette)
+            for (const [state, action] of [
+              ['rest', async (p) => { await p.mouse.move(0, 0); await p.evaluate(() => document.activeElement.blur()) }],
+              ...(!media.hasTouch ? [
+                ['hover', (p) => p.locator('.fx-btn-primary').hover({ force: true })],
+                ['pressed', (p) => p.mouse.down()],
+                ['focus', async (p) => { await p.mouse.up(); await p.mouse.move(0, 0); await p.locator('.fx-btn').focus(); await p.keyboard.press('Tab') }],
+              ] : []),
+            ]) {
+              await Promise.all(pages.map(action))
+              const [normal, layered] = await Promise.all(pages.map((p) => observe(p, classes, properties)))
+              const rows = differences(layered, normal)
+              checked++
+              if (rows.length) failures.push(`${profile}/${format}/${scheme}/${palette}/${JSON.stringify(media)}/${state}: ${rows.length}; ${rows.slice(0, 4).join(' | ')}`)
+            }
+          }
+        }
+      } finally { await Promise.all(pages.map((p) => p.close())) }
     }
-    await Promise.all(pages.map((p) => p.close()))
   }
-  console.log(`Pre-edit emitter parity: ${cases.length} scopes × two exports, ${checked} computed token values passed.`)
 } finally { await browser.close() }
+console.log(`emitter parity: ${checked} computed state pairs; ${failures.length} mismatches`)
+assert.equal(failures.length, 0, failures.join('\n'))
