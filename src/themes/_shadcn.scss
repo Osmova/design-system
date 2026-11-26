@@ -257,9 +257,11 @@
 // Supply an isolated $scope when composing independently themed nested roots.
 @mixin local-scopes($boundaries, $scheme: dark,
   $scope: ':is(.qds-ui.qds-variant-shadcn, .qds-ui .qds-variant-shadcn)', $state-container: null) {
+  @at-root (without: layer) {
+    #{selector.nest($scope, $boundaries)} { @include bridge; }
+  }
   #{selector.nest($scope, $boundaries)} {
     @include boundary-aliases;
-    @include bridge;
     @include palette(neutral, $scheme, $state-container);
   }
   @each $palette in tokens.$base-colors {
@@ -287,7 +289,7 @@
   // without selector doubling, so a stale Quasar class cannot keep old aliases.
   $scope: ':is(body.qds-ui.qds-variant-shadcn, .qds-variant-shadcn)';
   @layer qds.tokens {
-    #{$scope} { @include scheme; }
+    #{$scope} { @include scheme($bridge: false); }
     @each $palette in tokens.$base-colors {
       @if $palette != neutral {
         #{$scope}[data-qds-shadcn-base-color='#{$palette}'] { @include palette($palette, light, null, true); }

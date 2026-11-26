@@ -1,0 +1,35 @@
+@use '../../selectors';
+
+@mixin card {
+  $win: '.qds-variant-win:is(.qds-ui,.qds-ui *)';
+  $local-dark: selectors.$local-dark;
+
+  .qds-ui.qds-theme-light.qds-variant-win #{$local-dark} {
+    --_qds-win-focus-outer: var(--qds-surface-0);
+    --_qds-win-layer-alt: var(--qds-bg-surface-2);
+    --_qds-win-surface-stroke: var(--qds-card-stroke);
+  }
+  @media (prefers-contrast: more), (forced-colors: active) {
+    .qds-ui.qds-theme-light.qds-variant-win [class*='--dark'] {
+      @each $token in control-stroke-default, control-stroke-secondary, control-stroke-top, stroke-default, stroke-subtle { --qds-#{$token}: var(--qds-stroke-strong); }
+    }
+    #{$win} :is(.q-card, .qds-card) :is(.q-card, .qds-card, .qds-tile):is([tabindex], a, .cursor-pointer) { border: var(--qds-border-width-control) solid var(--qds-stroke-strong); }
+  }
+}
+
+@mixin loading-data {
+  $win: '.qds-variant-win:is(.qds-ui,.qds-ui *)';
+
+  @media (prefers-contrast: more), (forced-colors: active) {
+    #{$win} .q-linear-progress { min-height: 4px; border: var(--qds-border-width-control) solid var(--qds-stroke-strong); }
+    #{$win} .q-linear-progress__track { background: var(--qds-bg-canvas); }
+    #{$win} .q-circular-progress__track { stroke: var(--qds-stroke-strong); stroke-dasharray: 2 2; }
+  }
+  @media (forced-colors: active) {
+    #{$win} .q-linear-progress__model { color: Highlight; forced-color-adjust: none; }
+  }
+  // WinUI ProgressRing draws in the accent fill, not the darker accent text.
+  #{$win} .q-spinner.text-primary { --qds-fg-primary: var(--qds-color-primary); }
+
+  @media (forced-colors: active) { #{$win} .q-tree__node--selected::after { background: Highlight; forced-color-adjust: none; } }
+}

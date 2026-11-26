@@ -1,0 +1,18 @@
+@use 'overrides';
+
+@mixin styles {
+  @include overrides.button;
+  @include overrides.card;
+  @include overrides.field;
+  @include overrides.menu;
+  @include overrides.toolbar;
+  @include overrides.notification;
+  @include overrides.rating;
+  @include overrides.table;
+  @include overrides.pagination;
+  @include overrides.selection;
+  @include overrides.plugins;
+  @include overrides.button-group;
+  @include overrides.loading-data;
+  @include overrides.complex-media;
+}

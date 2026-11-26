@@ -1,0 +1,24 @@
+@use 'overrides';
+
+@mixin styles {
+  @include overrides.button;
+  @include overrides.chip;
+  @include overrides.card;
+  @include overrides.field;
+  @include overrides.menu;
+  @include overrides.list;
+  @include overrides.toolbar;
+  @include overrides.notification;
+  @include overrides.tabs;
+  @include overrides.rating-scoped;
+  @include overrides.dialog;
+  @include overrides.table;
+  @include overrides.popup;
+  @include overrides.pagination;
+  @include overrides.drawer;
+  @include overrides.selection;
+  @include overrides.button-group;
+  @include overrides.forms;
+  @include overrides.loading-data-scoped;
+  @include overrides.complex-media;
+}

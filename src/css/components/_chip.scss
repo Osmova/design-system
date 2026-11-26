@@ -1,19 +1,15 @@
+@use 'sass:list';
+@use '../../tokens/roles';
 @use 'sass:map';
 @use 'button';
-@use 'variants/glass';
-@use '../materials';
 @use '../importance';
 
 // Palette grey takes the neutral layer, as role chips take their tonal fill.
 $tonal-fills: ();
-
-@each $role, $_ in button.$roles {
+@each $role in roles.$names {
   $tonal-fills: map.set($tonal-fills, $role, (fg: button.role-value($role, fg), bg: button.role-soft($role)));
 }
-
 $tonal-fills: map.set($tonal-fills, 'grey', (fg: var(--qds-fg-default), bg: var(--qds-bg-layer)));
-
-$glass: '.qds-variant-glass:is(.qds-ui,.qds-ui *)';
 
 @mixin styles {
   .qds-ui .q-chip {
@@ -128,7 +124,7 @@ $glass: '.qds-variant-glass:is(.qds-ui,.qds-ui *)';
       @include importance.declarations { color: map.get($tone, fg) !important; background-color: map.get($tone, bg) !important; }
     }
 
-    @if map.has-key(button.$roles, $fill) {
+    @if list.index(roles.$names, $fill) {
       .qds-ui .q-chip.bg-#{$fill}.qds-solid {
         @include importance.declarations { color: var(--qds-chip-on-fill, var(--qds-text-on-#{$fill})) !important; background-color: var(--qds-chip-fill, var(--qds-color-#{$fill})) !important; }
       }
@@ -147,34 +143,5 @@ $glass: '.qds-variant-glass:is(.qds-ui,.qds-ui *)';
     .qds-ui .q-chip {
       border-color: ButtonText;
     }
-  }
-
-  #{button.$shadcn} .q-chip { border-color: var(--qds-card-stroke); box-shadow: none; }
-  #{button.$shadcn} .q-chip--clickable:where(:not([class*='bg-'])), #{button.$shadcn} .q-chip--clickable.qds-solid:is(.bg-secondary, .bg-accent):not(.disabled) { border-color: var(--qds-control-stroke-strong); }
-  #{button.$shadcn} .q-chip .q-chip__icon--remove:hover { background: var(--qds-state-hover); opacity: 1; }
-  #{button.$shadcn} .q-chip.q-chip--clickable[tabindex]:is(.q-chip--selected, :hover) { box-shadow: none; }
-  #{button.$shadcn} .q-chip:is(#{button.$accent-fills}).qds-solid { --qds-chip-on-fill: var(--_qds-on); border-color: transparent; }
-  #{button.$shadcn} .q-chip:is(#{button.$accent-fills}).qds-solid.q-chip--clickable:not(.disabled):hover { --qds-chip-fill: var(--_qds-hover); }
-  #{button.$shadcn} .q-chip:is(#{button.$accent-fills}).qds-solid.q-chip--clickable:not(.disabled):active { --qds-chip-fill: var(--_qds-pressed); }
-  @media (forced-colors: active) { #{button.$shadcn} .q-chip { border-color: ButtonText; } }
-
-  // A label identifies the chip, so its edge is a hairline rather than a 3:1 ring.
-  #{$glass} .q-chip:where(:not([class*='bg-'], .q-chip--outline)) { border-color: var(--qds-material-stroke); }
-  #{$glass} .q-chip:where(:not(#{glass.$role-fill}, .bg-grey)) {
-    --qds-chip-on-fill: var(--_qds-glass-surface-ink);
-    color: var(--_qds-glass-surface-ink, var(--qds-fg-default));
-    background-color: var(--_qds-glass-role-wash, var(--qds-control-fill-default));
-  }
-  #{$glass} .q-chip--clickable:where(:not(#{glass.$role-fill}, .bg-grey, .q-chip--outline, .q-chip--selected)):hover { background-color: var(--_qds-glass-role-selection, var(--qds-control-fill-hover)); }
-  #{$glass} .q-chip--clickable:where(:not(#{glass.$role-fill}, .bg-grey, .q-chip--outline, .q-chip--selected)):active { background-color: var(--_qds-glass-role-selection, var(--qds-control-fill-pressed)); }
-  #{$glass} .q-chip--outline:where(:not(#{glass.$role-fill}, .bg-grey)) { background-color: transparent; }
-  #{$glass} .q-chip--selected:where(:not(#{glass.$role-fill}, .bg-grey)) { color: var(--_qds-glass-surface-ink, var(--qds-fg-brand)); background-color: var(--_qds-glass-role-selection, var(--qds-surface-brand-soft)); }
-  #{$glass} .q-chip:focus-visible { outline-color: var(--_qds-glass-forced-edge, var(--_qds-glass-chip-outside, var(--qds-stroke-focus))); }
-  #{$glass} :where(:not(.q-chip)) { --_qds-glass-chip-outside: var(--_qds-glass-surface-ink); }
-  #{$glass} .q-chip .q-chip__icon--remove:focus-visible { outline-color: currentColor; }
-  @media (prefers-contrast: more), (forced-colors: active) {
-    #{$glass} .q-chip:is(.q-chip--clickable, :has(> .q-chip__icon--remove)) { border-color: currentColor; }
-    #{$glass} .q-chip .q-chip__icon--remove { outline: 1px solid currentColor; opacity: 1; }
-    #{$glass} .q-chip .q-chip__icon--remove:focus-visible { outline-width: var(--qds-focus-ring-width); }
   }
 }

@@ -1,3 +1,5 @@
+@use 'sass:list';
+@use '../../../tokens/roles';
 @use '../../materials';
 
 $glass: '.qds-variant-glass:is(.qds-ui,.qds-ui *)';
@@ -228,7 +230,7 @@ $boxed: ':where(:not(.q-field--borderless, .qds-field--ghost))';
   #{$glass} :is(.q-header, .q-footer, .q-bar, .q-toolbar.qds-glass-bar, .q-tabs.qds-glass-bar, .q-drawer__content, .q-btn-toggle, .q-btn--fab, .q-btn--fab-mini, .q-menu, .q-tooltip, .q-dialog__inner--minimized > :is(.q-card, .q-bottom-sheet, .q-select__dialog)) {
     --qds-fg-brand: var(--qds-fg-primary);
     --_qds-glass-selection-caption: color-mix(in srgb, var(--_qds-glass-field-label) 75%, var(--qds-fg-strong));
-    @each $ink in muted, primary, secondary, accent, positive, negative, warning, info { --qds-fg-#{$ink}: var(--_qds-glass-ink-#{$ink}); }
+    @each $ink in list.join((muted,), roles.$names, $separator: comma) { --qds-fg-#{$ink}: var(--_qds-glass-ink-#{$ink}); }
   }
   #{$glass} .q-menu { @include material(regular, var(--qds-menu-shadow), var(--qds-menu-bg)); }
   @media (forced-colors: active) { #{$glass} .q-menu { border-color: CanvasText; } }

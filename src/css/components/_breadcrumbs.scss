@@ -1,0 +1,39 @@
+@mixin styles {
+  .qds-ui .q-breadcrumbs { color: var(--qds-fg-muted); font-size: var(--qds-font-size-body1); }
+  .qds-ui .q-breadcrumbs .q-breadcrumbs__el { color: var(--qds-fg-muted); }
+
+  .qds-ui .q-breadcrumbs a.q-breadcrumbs__el {
+    padding: 0.125rem var(--qds-space-xs);
+    color: var(--qds-fg-default);
+    border-radius: var(--qds-radius-sm);
+    text-decoration: none;
+  }
+
+  .qds-ui .q-breadcrumbs a.q-breadcrumbs__el:hover { color: var(--qds-fg-strong); background: var(--qds-state-hover); }
+  .qds-ui .q-breadcrumbs a.q-breadcrumbs__el:focus-visible { outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus); }
+
+  // Inline flow so a wrapped line breaks before a separator, never after it.
+  .qds-ui .q-breadcrumbs > div {
+    display: block;
+    margin: 0;
+    line-height: var(--qds-control-size-md);
+  }
+
+  .qds-ui .q-breadcrumbs > div > :not(.q-breadcrumbs__separator) {
+    display: inline-flex;
+    margin: 0;
+    line-height: var(--qds-line-height-body1);
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  .qds-ui .q-breadcrumbs .q-breadcrumbs__separator {
+    display: inline;
+    margin: 0 var(--qds-space-sm);
+    color: var(--qds-fg-disabled);
+    white-space: nowrap;
+  }
+
+  .qds-ui .q-breadcrumbs .q-breadcrumbs__separator::before { content: '\200B'; }
+  .qds-ui .q-breadcrumbs .q-breadcrumbs__separator::after { content: '\2060'; }
+}

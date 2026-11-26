@@ -1,0 +1,18 @@
+@use 'shell';
+@use 'actions-forms';
+@use 'data';
+@use 'navigation';
+@use 'overlays';
+
+@mixin styles {
+  @include shell.base;
+  @include actions-forms.button;
+  @include data.card;
+  @include actions-forms.field;
+  @include navigation.tabs;
+  @include overlays.dialog;
+  @include navigation.table;
+  @include actions-forms.selection;
+  @include actions-forms.button-group;
+  @include data.loading-data;
+}

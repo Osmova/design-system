@@ -1,0 +1,6 @@
+$one: ':is(.qds-ui.qds-variant-one, .qds-ui .qds-variant-one)';
+$term: ':is(.qds-ui.qds-variant-term, .qds-ui .qds-variant-term)';
+$shadcn: '.qds-variant-shadcn:is(.qds-ui,.qds-ui *)';
+$local-dark: ':is(.q-card--dark, .q-table--dark, .q-tree--dark, .q-stepper--dark, .q-list--dark, .q-menu--dark, .q-uploader--dark, .q-date--dark, .q-time--dark)';
+$explicit-dark: '.qds-ui.qds-theme-light #{$local-dark}';
+$one-field: '#{$one} :is(.q-field--outlined, .q-field--filled)';

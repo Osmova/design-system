@@ -1,10 +1,10 @@
 @use 'importance';
+
 @mixin qds-type-step($step) {
   font-size: var(--qds-font-size-#{$step});
   line-height: var(--qds-line-height-#{$step});
   letter-spacing: var(--qds-letter-spacing-#{$step}, normal);
 }
-
 // Quasar weight utilities keep priority over the type scale.
 $weight-utilities: '.text-weight-thin, .text-weight-light, .text-weight-regular, .text-weight-medium, .text-weight-bold, .text-weight-bolder, .text-bold';
 
@@ -32,8 +32,7 @@ $weight-utilities: '.text-weight-thin, .text-weight-light, .text-weight-regular,
   // lose to any app class such as `.card__title`. `body.qds-ui :where(h3)`
   // was (0,1,1) and silently overrode every class-styled heading.
   :where(body.qds-ui) :is(h1, h2, h3, h4, h5, h6),
-  body.qds-ui :where(.text-h1, .text-h2, .text-h3, .text-h4, .text-h5, .text-h6),
-  .qds-display {
+  body.qds-ui :where(.text-h1, .text-h2, .text-h3, .text-h4, .text-h5, .text-h6) {
     font-family: var(--qds-font-family-display);
   }
 
@@ -84,23 +83,6 @@ $weight-utilities: '.text-weight-thin, .text-weight-light, .text-weight-regular,
     outline-offset: calc(-1 * var(--qds-focus-ring-width));
   }
 
-  .qds-variant-shadcn:is(.qds-ui,.qds-ui *) {
-    :where(h1, h2, h3, h4, h5, h6, .qds-display) { font-family: var(--qds-font-family); }
-    :where(a[href]:not([class*='q-'])) { color: var(--qds-fg-primary); text-decoration-color: currentColor; text-underline-offset: var(--qds-space-xs); }
-    :where(a[href], [role='button'][tabindex], [role='link'][tabindex]):not([class*='q-']):focus-visible { outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus); outline-offset: var(--qds-focus-ring-offset); box-shadow: var(--qds-field-focus-halo); }
-  }
-
-  // WinUI focus visual: a 2px high-contrast outer ring; the 1px offset gap reads as the inner ring.
-  .qds-variant-win:is(.qds-ui,.qds-ui *) :is(:focus-visible:where(:not(.q-btn-group > .q-btn-item[class*='bg-'])), :is(.q-checkbox, .q-radio, .q-toggle):focus-visible :is(.q-checkbox__inner, .q-radio__inner, .q-toggle__inner), .q-manual-focusable--focused) {
-    @include importance.declarations { outline-color: var(--_qds-win-focus-system, var(--_qds-win-focus-outer)) !important; }
-  }
-
-  .qds-variant-win:is(.qds-ui,.qds-ui *) :is(.q-manual-focusable--focused, :is(.q-field__focusable-action, .q-card, .qds-card, .qds-tile):focus-visible) {
-    @include importance.declarations { outline: var(--qds-focus-ring-width) solid !important; }
-  }
-  .qds-variant-win:is(.qds-ui,.qds-ui *) :is(.q-field__focusable-action, .q-card, .qds-card, .qds-tile):focus-visible { outline-offset: var(--qds-focus-ring-offset); }
-  .qds-variant-win:is(.qds-ui,.qds-ui *) .q-manual-focusable--focused { outline-offset: calc(-1 * var(--qds-focus-ring-width)); }
-
   // Ripple is a Material 2 tell; CSS states replace it.
   .qds-ui .q-ripple {
     display: none;
@@ -118,6 +100,5 @@ $weight-utilities: '.text-weight-thin, .text-weight-light, .text-weight-regular,
     .qds-ui [class*="q-"]:focus-visible {
       outline-color: Highlight;
     }
-    .qds-variant-shadcn:is(.qds-ui,.qds-ui *) :is(.qds-focus-ring, a[href], [role='button'][tabindex], [role='link'][tabindex]):focus-visible { outline-color: Highlight; box-shadow: none; }
   }
 }

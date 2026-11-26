@@ -1,0 +1,84 @@
+@use '../../../tokens/roles';
+@use 'sass:map';
+@use '../../../tokens/default' as tokens;
+@use '../../components/button';
+
+@mixin button {
+  $filled: button.$filled;
+  $accent-fills: button.$accent-fills;
+  $win: '.qds-variant-win:is(.qds-ui,.qds-ui *)';
+  $win-standalone: ':where(:not(:is(.q-date, .q-time, .q-pagination, .q-editor, .q-color-picker) *))';
+
+  @each $role in roles.$names {
+    #{$win} .q-btn.bg-#{$role} { --_qds-win-role: var(--qds-color-#{$role}); --_qds-win-soft: #{button.role-soft($role)}; }
+  }
+
+  .qds-ui:where(.qds-variant-win, .qds-variant-win *) .q-btn { font-weight: var(--qds-font-weight-regular); }
+  #{$win} .q-btn { --_qds-win-pressed: color-mix(in srgb, var(--_qds-win-role) var(--qds-fill-pressed-mix), var(--qds-fill-state-base)); }
+  #{$win} .q-btn.qds-tonal { --_qds-win-pressed: color-mix(in srgb, var(--_qds-win-soft), var(--_qds-win-role) 18%); }
+  #{$win} .q-btn.bg-primary:not(.qds-tonal) { --_qds-win-pressed: var(--qds-color-primary-pressed); }
+  #{$win} .q-btn--outline:where(:not([class*='text-'], .disabled)) { border-color: var(--qds-control-stroke-default); }
+  #{$win} .q-btn#{$filled}#{$win-standalone}:not(.disabled):is(:active, .q-btn--active) { border-bottom-color: var(--qds-control-stroke-default); --qds-button-fill: var(--_qds-win-pressed, var(--qds-control-fill-pressed)); color: var(--qds-fg-muted); }
+  #{$win} .q-btn#{$win-standalone}:not(.disabled).q-btn--active { --qds-button-state: var(--qds-state-pressed); }
+  #{$win} .q-btn#{$filled}:is(#{$accent-fills}):not(.qds-tonal) {
+    --qds-button-disabled-fill: var(--_qds-win-accent-fill-disabled);
+    --qds-button-disabled-fg: var(--_qds-win-text-on-accent-disabled);
+    --qds-button-disabled-stroke: transparent;
+  }
+  #{$win} .q-btn-dropdown .q-btn-dropdown__arrow { opacity: #{map.get(tokens.$control, icon-opacity)}; }
+  @media (prefers-contrast: more), (forced-colors: active) {
+    #{$win} :is(.q-btn.q-btn-item:where(:not(.q-pagination .q-btn[aria-current="page"])), :is(.q-chip--clickable, .q-chip:has(> .q-chip__icon--remove)):where(:not(.q-chip--outline[class*='text-']))) { --qds-button-disabled-stroke: var(--qds-stroke-strong); border-color: var(--qds-stroke-strong); }
+    #{$win} .q-btn-toggle { outline: 1px solid; }
+    #{$win} .q-pagination .q-btn { flex-basis: auto; --qds-pagination-active-border: currentColor; }
+    #{$win} .q-pagination .q-input { min-width: 5em; }
+  }
+}
+
+@mixin field {
+  $win: ".qds-variant-win:is(.qds-ui,.qds-ui *)";
+  @media (prefers-contrast: more), (forced-colors: active) {
+    #{$win} .q-field .q-field__control::before { border-width: var(--qds-border-width-control); border-color: var(--qds-stroke-strong); }
+    #{$win} :is(.qds-field--positive, .qds-field--warning).q-field--highlighted .q-field__control::before,
+    #{$win} :is(.qds-field--positive, .qds-field--warning) .q-field__control:hover::before { border-color: var(--qds-field-tone); }
+  }
+}
+
+@mixin selection {
+  $win: '.qds-variant-win:is(.qds-ui,.qds-ui *)';
+
+  // WinUI: 20px box with a 12px glyph; 20px ring with a 12/14/10px rest/hover/pressed dot.
+  // Dense keeps its 16px mark, which follows the dense inner size.
+  #{$win} :is(.q-checkbox, .q-radio) { --qds-selection-mark-size: var(--qds-selection-inner-size); }
+  #{$win} .q-checkbox:not(.q-checkbox--dense) .q-checkbox__svg { padding: 0.1875rem; }
+  #{$win} .q-checkbox .text-accent { --qds-selection-fill: color-mix(in srgb, var(--qds-color-accent), var(--qds-fg-accent)); }
+  #{$win} .q-radio:not(.q-radio--dense) .q-radio__inner--truthy .q-radio__check { transform: scale3d(1.333, 1.333, 1); }
+  #{$win} .q-radio:not(.q-radio--dense, .disabled):hover .q-radio__inner--truthy .q-radio__check { transform: scale3d(1.556, 1.556, 1); }
+  #{$win} .q-radio:not(.q-radio--dense, .disabled):active .q-radio__inner--truthy .q-radio__check { transform: scale3d(1.111, 1.111, 1); }
+  // The 20px thumb's accent dot: 10.8px drawn, scaled to 12/14/10px.
+  #{$win} .q-slider .q-slider__thumb-shape { transform: scale(1.111); transition: transform var(--qds-motion-fast); }
+  #{$win} .q-slider:not(.disabled) .q-slider__thumb:hover .q-slider__thumb-shape { transform: scale(1.296); }
+  #{$win} .q-slider.q-slider--active .q-slider__thumb-shape { transform: scale(0.926); }
+  // ToggleSwitch knob: 12px at rest, 14px on hover, 17 x 14px pressed; dense keeps its knob.
+  #{$win} .q-toggle:not(.q-toggle--dense) { --qds-toggle-thumb-inset: var(--qds-space-xs); }
+  #{$win} .q-toggle:not(.q-toggle--dense) .q-toggle__thumb::after { transition: background-color var(--qds-motion-fast), transform var(--qds-motion-fast); }
+  #{$win} .q-toggle:not(.q-toggle--dense, .disabled):hover .q-toggle__thumb::after { transform: scale(1.167); }
+  #{$win} .q-toggle:not(.q-toggle--dense, .disabled):active .q-toggle__thumb::after { transform: scale(1.417, 1.167); }
+  @media (forced-colors: active) {
+    .qds-variant-win:is(.qds-ui,.qds-ui *) :is(.q-checkbox__inner--truthy, .q-checkbox__inner--indet) .q-checkbox__bg { --qds-selection-on: HighlightText; color: Highlight; forced-color-adjust: none; }
+    .qds-variant-win:is(.qds-ui,.qds-ui *) .q-checkbox.disabled .q-checkbox__bg { color: GrayText; }
+  }
+}
+
+@mixin button-group {
+  $win: '.qds-variant-win:is(.qds-ui,.qds-ui *)';
+
+  // Toolkit Segmented: idle labels stay primary and the selected segment carries a 16 x 3px accent pill.
+  #{$win} .q-btn-toggle > .q-btn.q-btn-item:where(:not(.disabled)) { --qds-fg-muted: var(--qds-fg-default); }
+  #{$win} .q-btn-toggle > .q-btn.q-btn-item:is([aria-pressed='true'], .q-btn--active, .qds-active)::after {
+    position: absolute;
+    inset: auto calc(50% - 0.5rem) 0;
+    content: '';
+    border-top: 3px solid var(--qds-tab-active-rail);
+    border-radius: var(--qds-radius-full);
+  }
+}

@@ -1,0 +1,351 @@
+@use '../../../tokens/roles';
+@use 'controls' as glass;
+@use '../../../themes/default' as theme;
+@use '../../selectors';
+
+@mixin button {
+  @include glass.button;
+  @include glass.capability;
+}
+
+@mixin chip {
+  $glass: '.qds-variant-glass:is(.qds-ui,.qds-ui *)';
+
+  // A label identifies the chip, so its edge is a hairline rather than a 3:1 ring.
+  #{$glass} .q-chip:where(:not([class*='bg-'], .q-chip--outline)) { border-color: var(--qds-material-stroke); }
+  #{$glass} .q-chip:where(:not(#{glass.$role-fill}, .bg-grey)) {
+    --qds-chip-on-fill: var(--_qds-glass-surface-ink);
+    color: var(--_qds-glass-surface-ink, var(--qds-fg-default));
+    background-color: var(--_qds-glass-role-wash, var(--qds-control-fill-default));
+  }
+  #{$glass} .q-chip--clickable:where(:not(#{glass.$role-fill}, .bg-grey, .q-chip--outline, .q-chip--selected)):hover { background-color: var(--_qds-glass-role-selection, var(--qds-control-fill-hover)); }
+  #{$glass} .q-chip--clickable:where(:not(#{glass.$role-fill}, .bg-grey, .q-chip--outline, .q-chip--selected)):active { background-color: var(--_qds-glass-role-selection, var(--qds-control-fill-pressed)); }
+  #{$glass} .q-chip--outline:where(:not(#{glass.$role-fill}, .bg-grey)) { background-color: transparent; }
+  #{$glass} .q-chip--selected:where(:not(#{glass.$role-fill}, .bg-grey)) { color: var(--_qds-glass-surface-ink, var(--qds-fg-brand)); background-color: var(--_qds-glass-role-selection, var(--qds-surface-brand-soft)); }
+  #{$glass} .q-chip:focus-visible { outline-color: var(--_qds-glass-forced-edge, var(--_qds-glass-chip-outside, var(--qds-stroke-focus))); }
+  #{$glass} :where(:not(.q-chip)) { --_qds-glass-chip-outside: var(--_qds-glass-surface-ink); }
+  #{$glass} .q-chip .q-chip__icon--remove:focus-visible { outline-color: currentColor; }
+  @media (prefers-contrast: more), (forced-colors: active) {
+    #{$glass} .q-chip:is(.q-chip--clickable, :has(> .q-chip__icon--remove)) { border-color: currentColor; }
+    #{$glass} .q-chip .q-chip__icon--remove { outline: 1px solid currentColor; opacity: 1; }
+    #{$glass} .q-chip .q-chip__icon--remove:focus-visible { outline-width: var(--qds-focus-ring-width); }
+  }
+}
+
+@mixin card {
+  $glass: '.qds-variant-glass:is(.qds-ui,.qds-ui *)';
+  $local-dark: selectors.$local-dark;
+  $glass-local-dark: ':is(#{$local-dark}, .q-drawer--dark, .q-bar--dark, .q-select__dialog--dark)';
+
+  // Content stays opaque under the glass layer; a nested block is concentric with its card.
+  #{$glass} :is(.q-card, .qds-card, .qds-tile) { border-color: var(--qds-border-subtle); box-shadow: var(--qds-shadow-sm); }
+  #{$glass} .q-card > :is(.q-card__section--vert, .q-card__actions) { padding: var(--_qds-glass-pad); }
+  #{$glass} .q-card > .q-card__section:is(.qds-card__header, .qds-card-header) { border-block-end-color: transparent; }
+  #{$glass} .q-card > .q-card__actions { justify-content: flex-end; gap: var(--qds-space-sm); padding-block-start: 0; }
+  #{$glass} .q-card > .q-card__actions .q-btn + .q-btn { margin-inline-start: 0; }
+  #{$glass} :is(.q-card, .qds-card) .qds-settings-card { --qds-card-fill: var(--_qds-glass-nested); }
+  #{$glass} :is(.q-card, .qds-card) :is(.q-card, .qds-card, .qds-tile) { background: var(--_qds-glass-nested); border-radius: calc(var(--qds-card-radius) - var(--_qds-glass-pad)); box-shadow: none; }
+  #{$glass} .q-card.q-card--flat { box-shadow: none; }
+  #{$glass} .q-card.q-card--square { border-radius: 0; }
+  // Glass's own tokens resolved on the light root, so a dark block re-points them at its inverted surfaces.
+  .qds-ui.qds-theme-light.qds-variant-glass #{$glass-local-dark} {
+    $surface: theme.qds-variant-token(glass, dark-surface-0);
+    --qds-stroke-strong: color-mix(in srgb, var(--qds-surface-0) 48%, var(--qds-text-strong));
+    @include theme.qds-glass-paint(dark);
+    --qds-stroke-focus: var(--_qds-glass-highlight, #{theme.qds-variant-token(glass, dark-primary)});
+    --qds-stroke-error: #{theme.qds-variant-token(glass, dark-negative)};
+    --qds-segmented-track-bg: var(--qds-bg-surface-2);
+    @include theme.qds-glass-ink(dark, $local: true);
+    --_qds-glass-nested: var(--qds-bg-surface-2);
+    @include theme.qds-glass-dark-tracks($surface);
+    @include theme.qds-glass-optics(dark, $surface);
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { @include theme.qds-glass-solid-optics($surface); }
+    @media (prefers-reduced-transparency: reduce), (forced-colors: active), (prefers-contrast: more) { @include theme.qds-glass-solid-optics($surface); }
+  }
+  .qds-ui.qds-theme-light.qds-variant-glass #{$glass-local-dark} :is(.q-checkbox, .q-radio, .q-toggle, .q-slider) {
+    @each $role in roles.$names {
+      --qds-color-#{$role}: #{theme.qds-variant-token(glass, 'dark-#{$role}')};
+      --qds-text-on-#{$role}: #{theme.qds-variant-token(glass, dark-surface-0)};
+    }
+  }
+  .qds-ui.qds-theme-light.qds-variant-glass :is(.q-menu--dark, .q-drawer--dark, .q-bar--dark, .q-select__dialog--dark, .q-dialog__inner--minimized > .q-card--dark) {
+    $surface: theme.qds-variant-token(glass, dark-surface-0);
+    --qds-fg-default: #{theme.qds-variant-token(glass, dark-text)};
+    --qds-fg-strong: #{theme.qds-variant-token(glass, dark-text-strong)};
+    --qds-bg-card: #{$surface};
+    --qds-stroke-strong: #{theme.qds-variant-token(glass, dark-stroke-strong)};
+    --qds-menu-bg: var(--qds-material-regular-bg);
+    @media (prefers-contrast: more) {
+      --_qds-glass-control-edge: var(--_qds-glass-ink-muted);
+      --qds-stroke-focus: var(--_qds-glass-highlight, #{theme.qds-variant-token(glass, dark-hc-primary)});
+    }
+  }
+  @media (prefers-contrast: more), (forced-colors: active) {
+    #{$glass} :is(.q-card, .qds-card, .qds-tile) { border: var(--qds-border-width-control) solid var(--_qds-glass-forced-edge, var(--_qds-glass-control-edge)); }
+  }
+  @media (prefers-contrast: more) {
+    .qds-ui.qds-theme-light.qds-variant-glass #{$glass-local-dark} { --_qds-glass-control-edge: var(--_qds-glass-ink-muted); --qds-stroke-strong: var(--_qds-glass-ink-muted); --_qds-glass-knob-contrast: var(--qds-bg-card); --_qds-glass-off-icon: var(--qds-fg-strong); }
+  }
+}
+
+@mixin field {
+  @include glass.field;
+}
+
+@mixin menu {
+  @include glass.menu;
+}
+
+@mixin list {
+  $glass: '.qds-variant-glass:is(.qds-ui,.qds-ui *)';
+  $nav-parent: ':is(.q-drawer, nav) .q-expansion-item:is(.q-expansion-item--collapsed, .q-drawer--mini *):has(.q-item--active) > .q-expansion-item__container > .q-item';
+
+  // A grouped list is one inset block with inset separators and a tinted selection band.
+  #{$glass} .q-list--bordered { padding: 0; overflow: hidden; background: var(--qds-bg-card); border-color: var(--qds-border-subtle); }
+  @media (forced-colors: active) { #{$glass} .q-list--bordered { border-color: CanvasText; } }
+  #{$glass} .q-list--separator > .q-item-type + .q-item-type { margin-inline-start: var(--qds-space-md); padding-inline-start: 0; }
+  #{$glass} .q-item { padding-inline: var(--qds-space-md); border-radius: var(--qds-radius-control); }
+  #{$glass} :is(.q-list--bordered, .q-list--separator, .q-virtual-scroll__content) > .q-item { border-radius: 0; }
+  #{$glass} .q-item :is(.q-item__label--caption, .q-item__label--overline, .q-item__section--side) { color: var(--_qds-glass-surface-ink, var(--qds-fg-muted)); }
+  #{$glass} .q-item:is(.q-item--active, [aria-selected='true']) { color: var(--_qds-glass-highlight-text, var(--_qds-glass-surface-ink, var(--_qds-glass-selection-label))); background-color: var(--_qds-glass-highlight, var(--_qds-glass-role-selection, var(--_qds-glass-selection-fill))); font-weight: var(--qds-font-weight-semibold); }
+  #{$glass} .q-item:is(.q-item--active, [aria-selected='true']) .q-item__section--main { color: var(--_qds-glass-highlight-text, var(--_qds-glass-surface-ink, var(--_qds-glass-selection-label))); }
+  #{$glass} .q-item:is(.q-item--active, [aria-selected='true']) :is(.q-item__label--caption, .q-item__label--overline, .q-item__section--side, .q-item__section--side > .q-icon) { color: var(--_qds-glass-highlight-text, var(--_qds-glass-surface-ink, var(--_qds-glass-selection-caption, var(--_qds-glass-field-label)))); }
+  #{$glass} .q-item:is(.q-item--active, [aria-selected='true'])::before,
+  #{$glass} #{$nav-parent}::before { display: none; }
+  #{$glass} .q-list .q-item__label--header { padding: var(--qds-space-md) var(--qds-space-md) var(--qds-space-xs); color: var(--_qds-glass-surface-ink, var(--qds-fg-muted)); font-size: var(--qds-font-size-caption); font-weight: var(--qds-font-weight-semibold); }
+  #{$glass} .q-item .q-item__section--side > .q-icon { color: var(--_qds-glass-surface-ink, var(--qds-fg-muted)); font-size: var(--qds-control-icon-size-md); }
+  #{$glass} .q-expansion-item { border-radius: var(--qds-radius-lg); }
+  #{$glass} .q-expansion-item--expanded > .q-expansion-item__container > .q-item { --qds-fg-muted: var(--_qds-glass-field-label); color: var(--_qds-glass-surface-ink, var(--qds-fg-strong)); }
+}
+
+@mixin toolbar {
+  $glass: '.qds-variant-glass:is(.qds-ui,.qds-ui *)';
+  $glass-rows: ":is(.q-toolbar.qds-glass-bar, .q-toolbar#{glass.$role-fill}, .q-tabs--horizontal:not(.bg-transparent), .q-bar:not(.bg-transparent))";
+  $glass-complete: ':has(> #{$glass-rows}):not(:has(> :not(#{$glass-rows}, .q-layout__shadow, [hidden])))';
+
+  // The scroll edge paints a continuous bar around toolbars without a floating capsule.
+  #{$glass} :is(.q-header, .q-footer) { color: var(--_qds-glass-surface-ink, var(--qds-fg-default)); padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); border-color: var(--_qds-glass-bar-line); box-shadow: none; }
+  #{$glass} :is(.q-header, .q-footer)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    @include glass.material;
+  }
+  #{$glass} .q-header { padding-top: env(safe-area-inset-top); }
+  #{$glass} .q-footer { padding-bottom: env(safe-area-inset-bottom); border-top: var(--qds-border-width-control) solid var(--_qds-glass-bar-line); }
+  #{$glass} .q-footer::before { transform: scaleY(-1); }
+  #{$glass} :is(.q-header, .q-footer):is(#{$glass-complete}, #{glass.$role-fill})::before { opacity: 0; }
+  @supports (animation-timeline: scroll()) {
+    #{$glass} .q-header:not(#{$glass-complete}, #{glass.$role-fill})::before { animation: var(--_qds-glass-scroll-edge, qds-variant-glass-edge) linear both; animation-timeline: scroll(root); animation-range: 0 2rem; }
+    @keyframes qds-variant-glass-edge { from { opacity: 0; } }
+  }
+  @media (prefers-contrast: more), (forced-colors: active) {
+    #{$glass} :is(.q-header, .q-footer) { border-color: var(--_qds-glass-forced-edge, var(--_qds-glass-surface-ink, var(--_qds-glass-control-edge))); }
+  }
+  #{$glass} .q-toolbar { color: var(--_qds-glass-surface-ink, var(--qds-fg-default)); gap: var(--qds-space-xs); padding-inline: var(--qds-space-md); }
+  #{$glass} .q-toolbar:where(:not(.q-header *, .q-footer *, .q-bar *, .qds-glass-bar)) { background: var(--_qds-glass-role-wash, var(--_qds-glass-plain-toolbar-fill, transparent)); }
+  #{$glass} .q-toolbar.qds-glass-bar { position: relative; z-index: 0; background: transparent; }
+  #{$glass} #{glass.$untinted-capsule}::before {
+    content: ''; position: absolute; inset: var(--_qds-glass-inset); z-index: -1; border-radius: var(--qds-radius-full); pointer-events: none;
+    @include glass.material(thin);
+    @include glass.contrast-frame;
+  }
+  #{$glass} .q-toolbar.qds-glass-bar:where(#{glass.$role-fill}) { border-radius: var(--qds-radius-full); @include glass.contrast-frame(var(--_qds-glass-surface-ink, var(--_qds-glass-control-edge))); }
+  #{$glass} .q-toolbar.qds-glass-bar .q-btn:focus-visible { outline-offset: -3px; }
+  #{$glass} .q-toolbar__title { padding-inline: 0; font-weight: var(--qds-font-weight-bold); letter-spacing: -0.01em; }
+  #{$glass} .q-bar { color: var(--_qds-glass-surface-ink, var(--qds-fg-default)); border-radius: var(--qds-radius-control); @include glass.material; @include glass.contrast-frame(var(--_qds-glass-surface-ink, var(--_qds-glass-control-edge))); }
+  #{$glass} .q-separator { background: var(--qds-border-subtle); }
+}
+
+@mixin notification {
+  $glass: '.qds-variant-glass:is(.qds-ui,.qds-ui *)';
+
+  // Glass banners float as rounded glass; the role reads from the icon, not an edge stripe.
+  #{$glass} .q-notification { padding-inline-start: var(--qds-space-md); border-color: var(--qds-material-stroke); box-shadow: var(--qds-material-edge), var(--qds-shadow-md); }
+  #{$glass} .q-notification::before { content: none; }
+}
+
+@mixin tabs {
+  @include glass.tabs;
+}
+
+@mixin dialog {
+  $glass: '.qds-variant-glass:is(.qds-ui,.qds-ui *)';
+
+  // Sheets float inset with a large radius, concentric with fields one sheet padding in.
+  #{$glass} .q-dialog__inner--minimized:not(.q-dialog__inner--animating) > div { border-radius: var(--_qds-glass-sheet-radius); }
+  #{$glass} .q-dialog__inner > .q-card > .q-form > :is(.q-card__section, .q-card__actions) { padding-inline: var(--_qds-glass-sheet-pad); }
+  #{$glass} .q-dialog__inner--bottom > div { margin: 0 var(--_qds-glass-inset) calc(var(--_qds-glass-inset) + env(safe-area-inset-bottom)); }
+  // Minimized dialogs, plugin sheets and native select sheets share the same material.
+  #{$glass} .q-dialog__inner--minimized > :is(.q-card, .q-bottom-sheet, .q-select__dialog) { @include glass.material(regular, var(--qds-shadow-lg)); @include glass.contrast-frame; }
+  #{$glass} .q-dialog__inner--maximized > .q-card { border: 0; box-shadow: none; }
+  #{$glass} .q-dialog__inner.q-transition--scale-enter-active > * { transition-timing-function: var(--qds-motion-ease-out), var(--_qds-glass-spring); }
+  @media (prefers-reduced-motion: reduce) { #{$glass} .q-dialog__inner.q-transition--scale-enter-from > * { transform: none; } }
+  #{$glass} .q-dialog__title { font-weight: var(--qds-font-weight-bold); text-align: start; }
+  #{$glass} .q-dialog__inner > .q-card > .q-card__actions { justify-content: flex-end; }
+}
+
+@mixin table {
+  $glass: '.qds-variant-glass:is(.qds-ui,.qds-ui *)';
+
+  // A grouped block: hairline rules and no rule under the last row.
+  #{$glass} .q-table__container { --qds-table-divider: var(--qds-border-subtle); overflow: hidden; }
+  #{$glass} .q-table__card { box-shadow: var(--qds-shadow-sm); }
+  #{$glass} .q-table__container:is(.q-table--flat, .q-table--grid) { box-shadow: none; }
+  // Pinned column headers keep the one hard edge; everything else fades.
+  #{$glass} .q-table th { border-bottom-color: var(--qds-border); color: var(--qds-fg-muted); font-size: var(--qds-font-size-caption); font-weight: var(--qds-font-weight-semibold); }
+  #{$glass} .q-table tbody tr:last-child td { border-bottom-color: transparent; }
+  #{$glass} .q-table__grid-item-card { border-radius: var(--qds-radius-control); border-color: var(--qds-border-subtle); }
+  #{$glass} .q-table__container.q-table--square { border-radius: 0; }
+  #{$glass} .q-card > .q-table__container { background: transparent; box-shadow: none; }
+}
+
+@mixin popup {
+  $glass: '.qds-variant-glass:is(.qds-ui,.qds-ui *)';
+
+  #{$glass} .q-tooltip { @include glass.material; @include glass.contrast-frame; }
+}
+
+@mixin pagination {
+  $glass: '.qds-variant-glass:is(.qds-ui,.qds-ui *)';
+
+  #{$glass} .q-pagination { --qds-pagination-text: var(--_qds-glass-surface-ink); --qds-pagination-active-bg: var(--_qds-glass-role-selection, var(--_qds-glass-selection-fill)); --qds-pagination-active-text: var(--_qds-glass-surface-ink, var(--_qds-glass-selection-label)); }
+  #{$glass} .q-pagination .q-btn[aria-current='page'].q-btn--outline { --_qds-context-role-text: var(--_qds-glass-surface-ink); }
+  #{$glass} .q-pagination .q-btn[aria-current='page'].q-btn--outline:focus-visible { --_qds-focus-on-surface: var(--_qds-glass-highlight, var(--_qds-glass-surface-ink)); }
+  #{$glass} .q-pagination .q-btn[aria-current='page']:is(.q-btn--push, .q-btn--unelevated):focus-visible { --_qds-focus-on-surface: currentColor; outline-offset: -3px; }
+  #{$glass} .q-pagination .q-btn[aria-current='page']:is(.q-btn--flat, .q-btn--standard):focus-visible { --_qds-focus-on-surface: var(--_qds-glass-highlight-text, var(--qds-pagination-active-text)); outline-offset: -3px; }
+  @media (prefers-contrast: more) {
+    #{$glass} .q-pagination .q-btn[aria-current='page']:not(.q-btn--outline) { border-color: currentColor; }
+  }
+  @media (forced-colors: active) {
+    #{$glass} .q-pagination .q-btn[aria-current='page']:not(.q-btn--outline) {
+      forced-color-adjust: none;
+      --qds-button-fill: Highlight;
+      --qds-button-on-fill: HighlightText;
+      --qds-stroke-focus: HighlightText;
+      --qds-pagination-active-bg: Highlight;
+      --qds-pagination-active-text: HighlightText;
+      background: Highlight; color: HighlightText; border-color: HighlightText;
+    }
+    #{$glass} .q-pagination .q-btn[aria-current='page']:not(.q-btn--outline):focus-visible { outline-offset: -3px; }
+    #{$glass} .q-pagination .q-btn[aria-current='page'].q-btn--outline { forced-color-adjust: none; border-color: Highlight; --qds-stroke-focus: Highlight; }
+    #{$glass} .q-pagination .q-btn[aria-current='page'].q-btn--outline .q-btn__content { color: Highlight; }
+  }
+}
+
+@mixin drawer {
+  $glass: '.qds-variant-glass:is(.qds-ui,.qds-ui *)';
+
+  // Overlay sidebars float inset while docked and mini drawers keep their native alignment.
+  #{$glass} .q-drawer { padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); background: transparent; }
+  #{$glass} .q-drawer--left { padding-left: env(safe-area-inset-left); }
+  #{$glass} .q-drawer--right { padding-right: env(safe-area-inset-right); }
+  #{$glass} .q-drawer.q-drawer--bordered { border-color: transparent; }
+  #{$glass} .q-drawer__content {
+    @include glass.material;
+    @include glass.contrast-frame;
+  }
+  #{$glass} .q-drawer--on-top:where(:not(.q-drawer--mini)) { padding: calc(var(--_qds-glass-inset) + env(safe-area-inset-top)) var(--_qds-glass-inset) calc(var(--_qds-glass-inset) + env(safe-area-inset-bottom)); }
+  #{$glass} .q-drawer--left:where(.q-drawer--on-top:not(.q-drawer--mini)) { padding-left: calc(var(--_qds-glass-inset) + env(safe-area-inset-left)); }
+  #{$glass} .q-drawer--right:where(.q-drawer--on-top:not(.q-drawer--mini)) { padding-right: calc(var(--_qds-glass-inset) + env(safe-area-inset-right)); }
+  #{$glass} :where(.q-drawer--on-top:not(.q-drawer--mini)) > .q-drawer__content { border-radius: var(--qds-radius-lg); box-shadow: var(--qds-material-edge), var(--qds-shadow-lg); }
+  #{$glass} .q-drawer .q-list { padding: var(--_qds-glass-inset); }
+  #{$glass} .q-drawer .q-item { padding-inline: var(--qds-space-sm); border-radius: var(--qds-radius-control); }
+  #{$glass} .q-drawer--on-top:not(.q-drawer--mini) .q-item { border-radius: calc(var(--qds-radius-lg) - var(--_qds-glass-inset)); }
+  #{$glass} .q-drawer--mini .q-item:is(.q-item--active, [aria-selected='true']) {
+    &::before { display: block; background: transparent; color: var(--_qds-glass-selection-label); @include glass.selection-mark; }
+    .q-item__section--side > .q-icon { color: var(--_qds-glass-selection-label); }
+  }
+  #{$glass} .q-drawer .q-layout__shadow::after { box-shadow: none; }
+  #{$glass} .q-drawer__backdrop { background: var(--qds-bg-overlay); }
+}
+
+@mixin selection {
+  $glass: '.qds-variant-glass:is(.qds-ui,.qds-ui *)';
+
+  #{$glass} :is(.q-checkbox, .q-radio, .q-toggle):focus-visible :is(.q-checkbox__inner, .q-radio__inner, .q-toggle__inner) { outline-color: #{glass.$focus}; }
+  #{$glass} :is(.q-checkbox__inner--falsy .q-checkbox__bg, .q-radio__inner--falsy .q-radio__bg) { border-color: var(--_qds-glass-surface-ink, currentColor); }
+  #{$glass} .q-toggle { --_qds-glass-knob-width: calc(var(--qds-toggle-thumb-size) * 1.5); }
+  #{$glass} .q-toggle--dense { --qds-toggle-track-width: 3.25rem; --qds-toggle-track-height: 1.5rem; }
+  #{$glass} .q-toggle .q-toggle__thumb { width: var(--_qds-glass-knob-width); }
+  #{$glass} .q-toggle .q-toggle__inner--truthy .q-toggle__thumb { inset-inline-start: calc(var(--qds-toggle-track-width) - var(--_qds-glass-knob-width) - var(--qds-toggle-thumb-inset)); }
+  #{$glass} .q-toggle .q-toggle__inner--indet .q-toggle__thumb { inset-inline-start: calc((var(--qds-toggle-track-width) - var(--_qds-glass-knob-width)) / 2); }
+  #{$glass} .q-toggle .q-toggle__track { background: var(--_qds-glass-forced-edge, var(--_qds-glass-surface-ink, var(--qds-stroke-strong))); border-color: transparent; }
+  #{$glass} .q-toggle__inner--indet { color: var(--qds-color-primary); }
+  @each $role in roles.$names {
+    #{$glass} .q-toggle__inner--indet.text-#{$role} { --qds-fg-#{$role}: var(--qds-color-#{$role}); }
+  }
+  #{$glass} .q-toggle :is(.q-toggle__inner--truthy, .q-toggle__inner--indet) .q-toggle__track { background: var(--_qds-glass-highlight, var(--_qds-glass-on-track)); border-color: var(--_qds-glass-surface-ink, transparent); }
+  #{$glass} :is(.q-toggle__inner, .q-slider__selection):is(.text-accent, .text-positive, .text-warning) { --_qds-glass-on-track: var(--_qds-glass-bright-track, currentColor); }
+  #{$glass} .q-toggle.disabled .q-toggle__inner--falsy .q-toggle__track { background: var(--_qds-glass-forced-edge, var(--qds-bg-surface-2)); }
+  #{$glass} .q-toggle:is(*, .disabled) :is(.q-toggle__thumb, .q-toggle__inner--truthy .q-toggle__thumb)::after { border-radius: var(--qds-radius-full); background: var(--_qds-glass-canvas, var(--_qds-glass-thumb-fill, var(--_qds-glass-knob))); box-shadow: var(--qds-shadow-sm); }
+  #{$glass} .q-toggle:not(.disabled) .q-toggle__inner--falsy { --_qds-glass-thumb-fill: var(--_qds-glass-role-wash, var(--_qds-glass-knob-contrast, var(--_qds-glass-knob))); --_qds-glass-thumb-ink: var(--_qds-glass-surface-ink, var(--_qds-glass-off-icon)); }
+  #{$glass} .q-toggle .q-toggle__thumb .q-icon { color: var(--_qds-glass-forced-edge, var(--_qds-glass-thumb-ink, var(--_qds-glass-knob-ink))); }
+  #{$glass} .q-toggle:not(.disabled):hover .q-toggle__inner--falsy .q-toggle__track { background: var(--_qds-glass-forced-edge, var(--_qds-glass-surface-ink, color-mix(in srgb, var(--qds-stroke-strong) 84%, var(--_qds-glass-off-hover-ink, var(--qds-text-strong))))); }
+  #{$glass} :is(.q-checkbox, .q-radio) :is(.q-checkbox__inner--truthy, .q-checkbox__inner--indet, .q-radio__inner--truthy) :is(.q-checkbox__bg, .q-radio__bg) { border-color: var(--_qds-glass-surface-ink, transparent); background: var(--_qds-glass-highlight, currentColor); }
+  #{$glass} .q-radio .q-radio__inner--truthy .q-radio__check { fill: var(--qds-selection-on, var(--qds-text-on-primary)); }
+  // The knob is a light capsule drawn around Quasar's square thumb box, whose size is set inline.
+  #{$glass} .q-slider .q-slider__thumb { background: transparent; border-color: transparent; }
+  #{$glass} .q-slider .q-slider__thumb::before { content: ''; position: absolute; inset: -0.125rem -0.5rem; border-radius: var(--qds-radius-full); background: var(--_qds-glass-canvas, var(--_qds-glass-knob)); box-shadow: 0 0 0 1px var(--_qds-glass-forced-edge, var(--_qds-glass-role-wash, var(--_qds-glass-knob-contrast, var(--qds-material-stroke)))), var(--qds-shadow-sm); }
+  #{$glass} .q-slider .q-slider__thumb--v::before { inset: -0.5rem -0.125rem; }
+  #{$glass} .q-slider .q-slider__thumb-shape { display: none; }
+  #{$glass} .q-slider .q-slider__thumb.q-slider--focus { outline: 0; }
+  #{$glass} .q-slider .q-slider__thumb.q-slider--focus::before { outline: var(--qds-focus-ring-width) solid #{glass.$focus}; outline-offset: var(--qds-focus-ring-offset); }
+  #{$glass} .q-slider .q-slider__inner { background: var(--_qds-glass-forced-edge, var(--_qds-glass-surface-ink, var(--qds-stroke-strong))); }
+  #{$glass} .q-slider .q-slider__selection { background: var(--_qds-glass-highlight, var(--_qds-glass-on-track)); }
+  @media (forced-colors: active) {
+    #{$glass} :is(.q-toggle__track, .q-toggle__thumb, .q-slider__inner, .q-slider__selection, .q-slider__thumb) { forced-color-adjust: none; }
+    #{$glass} :is(.q-checkbox__inner--truthy, .q-checkbox__inner--indet, .q-radio__inner--truthy) :is(.q-checkbox__bg, .q-radio__bg) { forced-color-adjust: none; --qds-selection-on: HighlightText; }
+  }
+}
+
+@mixin button-group {
+  $glass: '.qds-variant-glass:is(.qds-ui,.qds-ui *)';
+
+  // Related actions share one capsule.
+  // The ends take the group's capsule without clipping, so floating badges stay visible.
+  #{$glass} .q-btn-group:not(.q-btn-toggle) > .q-btn { border-radius: inherit; }
+  #{$glass} .q-btn-group:not(.q-btn-toggle) > .q-btn:not(:last-child) { border-start-end-radius: 0; border-end-end-radius: 0; }
+  #{$glass} .q-btn-group:not(.q-btn-toggle) > .q-btn:not(:first-child) { border-start-start-radius: 0; border-end-start-radius: 0; }
+}
+
+@mixin forms {
+  $glass: '.qds-variant-glass:is(.qds-ui,.qds-ui *)';
+
+  @media (prefers-contrast: more), (forced-colors: active) {
+    #{$glass} :is(.q-date--bordered, .q-time--bordered, .q-color-picker--bordered, .q-color-picker__tune-tab input) { border-color: var(--_qds-glass-forced-edge, var(--_qds-glass-control-edge)); }
+  }
+}
+
+@mixin complex-media {
+  $glass: '.qds-variant-glass:is(.qds-ui,.qds-ui *)';
+
+  // Arrow buttons paint their own flyout, so their label keeps its neutral colour on any fill.
+  #{$glass} .q-carousel :is(.q-carousel__control, .q-carousel__prev-arrow, .q-carousel__next-arrow) .q-btn > .q-btn__content { color: inherit; }
+  #{$glass} .q-editor { border-radius: var(--qds-radius-control); }
+  #{$glass} .q-timeline { color: var(--_qds-glass-surface-ink, var(--qds-fg-default)); }
+  #{$glass} :is(.q-timeline__heading-title, .q-timeline__title) { color: var(--_qds-glass-surface-ink, var(--qds-fg-strong)); }
+  #{$glass} .q-timeline__subtitle { color: var(--_qds-glass-surface-ink, var(--qds-fg-muted)); }
+  #{$glass} .q-knob { color: var(--_qds-glass-surface-ink, var(--qds-color-primary)); }
+  #{$glass} .q-knob .q-circular-progress__text { color: var(--_qds-glass-surface-ink, var(--qds-fg-strong)); }
+  // Captions sit on the black media scrim in both schemes, unlike text on a glass role fill.
+  #{$glass} .q-img__content > :is(.absolute-bottom, .absolute-top) { color: white; }
+}
+
+@mixin rating-scoped {
+  #{glass.$glass} .q-rating { color: var(--_qds-glass-surface-ink, var(--qds-color-accent)); }
+  #{glass.$glass} .q-rating .q-rating__icon-container:focus-visible { outline-color: #{glass.$focus}; }
+  #{glass.$glass} .q-rating:not(.disabled, .q-rating--no-dimming) .q-rating__icon:not(.q-rating__icon--active, .q-rating__icon--exselected) { color: var(--_qds-glass-role-quiet, var(--qds-stroke-strong)); }
+}
+
+@mixin loading-data-scoped {
+  #{glass.$glass} .q-tree { color: var(--_qds-glass-surface-ink, var(--qds-fg-default)); }
+  #{glass.$glass} :is(.q-tree__arrow, .q-tree__icon, .q-tree__spinner) { color: var(--_qds-glass-surface-ink, var(--qds-fg-muted)); }
+  #{glass.$glass} .q-tree__node--selected { background: var(--_qds-glass-role-selection, var(--qds-surface-brand-soft)); }
+  #{glass.$glass} .q-tree__node--selected::after { background: var(--_qds-glass-surface-ink, var(--qds-tab-active-rail)); }
+  #{glass.$glass} #{glass.$role-fill} .q-tree__node-header-content { color: var(--_qds-glass-surface-ink, var(--qds-fg-default)); }
+  #{glass.$glass} .q-tree__node--selected .q-tree__node-header-content { color: var(--_qds-glass-surface-ink, var(--qds-fg-strong)); }
+  #{glass.$glass} .q-tree__node-header:focus-visible { outline-color: #{glass.$focus}; }
+}

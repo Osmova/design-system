@@ -1,6 +1,7 @@
+@use '../../../tokens/roles';
 @use 'sass:map';
-@use '../button';
-@use '../card';
+@use '../../components/button';
+@use '../../selectors';
 @use '../../../themes/osmova';
 
 $scope: '.qds-variant-default:is(.qds-ui, .qds-ui *)';
@@ -13,7 +14,7 @@ $edge: var(--_qds-osmova-control-edge, var(--_qds-osmova-filter-edge));
 @mixin styles {
   #{$scope} { font-family: var(--qds-font-family); font-weight: var(--qds-font-weight-body); }
   body#{$scope} { background: var(--qds-bg-canvas); }
-  .qds-ui.qds-theme-light.qds-variant-default #{card.$local-dark} {
+  .qds-ui.qds-theme-light.qds-variant-default #{selectors.$local-dark} {
     @include osmova.paint(dark);
     color: var(--qds-fg-default);
     color-scheme: dark;
@@ -52,7 +53,7 @@ $edge: var(--_qds-osmova-control-edge, var(--_qds-osmova-filter-edge));
   }
   #{$scope} #{$filter}.q-chip--selected { --_qds-osmova-chip-fill: var(--qds-segmented-thumb-bg); --_qds-osmova-chip-label: var(--_qds-osmova-filter-text); border-color: var(--qds-segmented-thumb-bg); }
   #{$scope} :is(.q-chip:not(.q-chip--clickable, [class*="bg-"], .q-chip--outline), .q-chip.bg-grey:not([aria-pressed]), .q-badge.bg-grey, .q-badge:where(:not([class*="bg-"], .q-badge--outline, .q-badge--transparent))) { --qds-bg-layer: var(--qds-bg-card); --qds-fg-default: var(--_qds-osmova-tag-muted); color: var(--qds-fg-default); background-color: var(--qds-bg-card); border-color: var(--qds-border); }
-  @each $role, $_ in button.$roles {
+  @each $role in roles.$names {
     #{$scope} :is(.q-chip:not(.qds-solid, [aria-pressed]).bg-#{$role}, .q-badge.qds-tonal.bg-#{$role}) {
       @if $role == primary or $role == warning { --qds-fg-#{$role}: var(--_qds-osmova-tag-#{$role}); }
       --qds-#{map.get(button.$soft-surfaces, $role)}: color-mix(in srgb, var(--qds-color-#{$role}) 5%, var(--qds-bg-canvas));
@@ -67,7 +68,7 @@ $edge: var(--_qds-osmova-control-edge, var(--_qds-osmova-filter-edge));
   #{$scope} .q-rating__icon:is(.q-rating__icon--active, .q-rating__icon--exselected) svg > path[d^="M239.18,97.26"] { fill-opacity: 1; }
 
   @media (prefers-contrast: more), (forced-colors: active) {
-    #{$scope}, .qds-ui.qds-theme-light.qds-variant-default #{card.$local-dark} { --_qds-osmova-control-edge: var(--_qds-osmova-forced-edge, var(--qds-stroke-strong)); }
+    #{$scope}, .qds-ui.qds-theme-light.qds-variant-default #{selectors.$local-dark} { --_qds-osmova-control-edge: var(--_qds-osmova-forced-edge, var(--qds-stroke-strong)); }
     #{$scope} .q-btn:not(.disabled, :focus-visible, [aria-pressed="true"]) { border-color: var(--_qds-osmova-control-edge); }
     #{$scope} :is(button, a[href], input:not([type="hidden"], .q-field input, .q-slider input), select, textarea, [role="button"], [role="tab"], [contenteditable], .q-item--clickable, .q-chip--clickable, .q-slider__inner, .q-knob, :is(.q-field--borderless, .qds-field--ghost) .q-field__control):where(:not(:focus-visible, :focus-within, .disabled, .disabled *, :disabled, [aria-disabled="true"])) { outline: 1px solid var(--_qds-osmova-control-edge); outline-offset: -1px; }
   }

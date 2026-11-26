@@ -2,6 +2,7 @@
 // deterministic hand-cut corners, no blur, tint or soft shadow. Greys are patterns
 // (dot screen, hatching); selection inverts; depth is a hard offset sheet.
 // Print face everywhere; handwriting only for display titles and opt-in classes.
+@use '../../../tokens/roles';
 @use 'sass:map';
 
 $ink: '.qds-variant-ink:is(.qds-ui,.qds-ui *)';
@@ -133,7 +134,7 @@ $fills: '.bg-secondary, .bg-accent, .bg-positive, .bg-negative, .bg-warning, .bg
   #{$ink} .bg-primary { --qds-color-primary-hover: #{$i}; --qds-color-primary-pressed: #{$i}; }
   // Inverted selections draw role-coloured text and icons in their own paper.
   #{$ink} :is(.q-chip--selected, .q-chip.bg-primary, .q-chip.qds-solid, .q-item--active, .q-router-link--exact-active, .q-tab--active, .q-tree__node--selected, tr.selected, .q-btn.bg-primary, .q-btn.qds-active) {
-    @each $role in primary, secondary, accent, positive, negative, warning, info { --qds-fg-#{$role}: currentColor; }
+    @each $role in roles.$names { --qds-fg-#{$role}: currentColor; }
   }
 }
 
@@ -521,13 +522,6 @@ $fills: '.bg-secondary, .bg-accent, .bg-positive, .bg-negative, .bg-warning, .bg
     #{$ink} .q-btn:not(.disabled):active { transform: none; }
     #{$ink} :is(.qds-media-color-reveal :is(img, video, .q-carousel__slide), :is(img, video, .q-carousel__slide).qds-media-color-reveal) { animation: none; }
   }
-}
-
-@mixin qwindow {
-  // The wrapper writes border width and style inline; the width follows the control token.
-  // A short scope keeps the optional extension inside its byte cap; it is emitted after the shared window rules.
-  .qds-variant-ink .qds-window { --qds-border-width-control: 2px; --qds-font-family-display: #{$print}; border-color: #{$i}; }
-  .qds-variant-ink .qds-window--active .qds-window__titlebar { color: #{$p}; background: #{$i}; }
 }
 
 @mixin styles {

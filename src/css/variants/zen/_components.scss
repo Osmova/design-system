@@ -1,3 +1,4 @@
+@use '../../../tokens/roles';
 @use '../../importance';
 
 $zen: '.qds-variant-zen:is(.qds-ui,.qds-ui *)';
@@ -23,7 +24,7 @@ $soft-edge: var(--qds-stroke-default);
 $tint-edge: color-mix(in srgb, currentColor var(--_qds-zen-outline-mix, 32%), transparent);
 $field-fill: var(--qds-control-fill-default);
 $spring: var(--_qds-zen-spring);
-$roles: primary, secondary, accent, positive, negative, warning, info;
+$roles: roles.$names;
 $chrome: ':is(.q-header, .q-footer, .q-toolbar, .q-bar)';
 $role-fill: ':is(.bg-primary, .bg-secondary, .bg-accent, .bg-positive, .bg-negative, .bg-warning, .bg-info, .bg-dark)';
 $surface: ':is(#{$role-fill}, .q-bar--dark)';

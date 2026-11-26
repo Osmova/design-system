@@ -1,0 +1,38 @@
+@use 'shell';
+@use 'actions-forms';
+@use 'data';
+@use 'overlays';
+@use 'navigation';
+
+@mixin styles {
+  @include shell.base;
+  @include shell.utilities;
+  @include actions-forms.button;
+  @include data.card;
+  @include actions-forms.badge-scoped;
+  @include actions-forms.chip-scoped;
+  @include actions-forms.field;
+  @include overlays.menu;
+  @include navigation.list;
+  @include navigation.toolbar;
+  @include overlays.notification;
+  @include navigation.tabs;
+  @include actions-forms.rating;
+  @include overlays.dialog;
+  @include navigation.table;
+  @include overlays.popup;
+  @include navigation.pagination;
+  @include navigation.drawer;
+  @include navigation.footer;
+  @include actions-forms.selection;
+  @include overlays.plugins;
+  @include navigation.breadcrumbs;
+  @include actions-forms.button-group;
+  @include data.avatar;
+  @include data.banner;
+  @include actions-forms.forms;
+  @include actions-forms.form-field;
+  @include data.loading-data;
+  @include data.complex-media;
+  @include navigation.compositions;
+}

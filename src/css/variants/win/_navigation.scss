@@ -1,0 +1,21 @@
+@mixin tabs {
+  $win: '.qds-variant-win:is(.qds-ui, .qds-ui *)';
+  $win-tab: '.q-tab:where(:not(.q-color-picker .q-tab, .disabled))';
+
+  // WinUI SelectorBar / NavigationView: primary labels, a 16 x 3px accent pill, no hover pill.
+  #{$win} #{$win-tab} { color: var(--qds-fg-default); }
+  #{$win} #{$win-tab}.q-tab--active { color: var(--qds-fg-strong); }
+  #{$win} #{$win-tab}:hover:not(.q-tab--active) { color: var(--qds-fg-muted); }
+  #{$win} .q-tabs--horizontal .q-tab > .q-tab__indicator { inset-inline: calc(50% - 0.5rem); }
+  #{$win} .q-tabs--vertical .q-tab .q-tab__indicator { inset-block: calc(50% - 0.5rem); }
+  #{$win} .q-tab:not(.q-tab--active):hover .q-tab__indicator { opacity: 0; }
+  @media (forced-colors: active) {
+    #{$win} .q-tab--active .q-tab__indicator { background: Highlight; border: 1px solid Highlight; forced-color-adjust: none; }
+  }
+}
+
+@mixin table {
+  $win: '.qds-variant-win:is(.qds-ui, .qds-ui *)';
+
+  #{$win} .q-table__container { --qds-table-divider: var(--qds-stroke-divider); }
+}

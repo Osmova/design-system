@@ -1,0 +1,41 @@
+@use '../importance';
+
+@mixin styles {
+  .qds-ui .q-btn-group { border-radius: var(--qds-button-radius); box-shadow: none; }
+
+  .qds-ui .q-btn-group:where(:not(.q-btn-toggle)) > .q-btn-item + .q-btn-item {
+    margin-inline-start: calc(var(--qds-border-width-control) * -1);
+    border-inline-start-color: color-mix(in srgb, currentColor 24%, transparent);
+  }
+
+  .qds-ui .q-btn-group > .q-btn-item:is(:hover, :focus-visible) { z-index: 1; }
+  // Joined segments ring inside their own edge; on a role fill the ring takes the on-fill ink.
+  .qds-ui .q-btn-group:where(:not(.q-btn-toggle)) > .q-btn-item:focus-visible { outline-offset: calc((var(--qds-focus-ring-width) + var(--qds-border-width-control)) * -1); }
+  .qds-ui .q-btn-group:where(:not(.q-btn-toggle)) > .q-btn-item[class*='bg-']:focus-visible { --qds-stroke-focus: currentColor; }
+  .qds-ui .q-btn-dropdown--split > .q-btn-dropdown__arrow-container { padding-inline: var(--qds-space-sm); }
+  .qds-ui .q-btn-dropdown--split .q-btn-dropdown__arrow { margin-inline-start: 0; }
+
+  .qds-ui .q-btn-toggle {
+    gap: 0.125rem;
+    padding: 0.125rem;
+    background: var(--qds-segmented-track-bg);
+    border-radius: calc(var(--qds-button-radius) + 0.125rem);
+  }
+
+  .qds-ui .q-btn-toggle > .q-btn.q-btn-item {
+    min-height: calc(var(--qds-button-min-height) - 0.25rem);
+    margin: 0;
+    @include importance.declarations { background-color: transparent !important; }
+    border-color: transparent;
+    border-radius: var(--qds-button-radius);
+  }
+
+  .qds-ui .q-btn-toggle > .q-btn.q-btn-item:where(:not(.disabled)) { @include importance.declarations { color: var(--qds-fg-muted) !important; } }
+
+  .qds-ui .q-btn-toggle > .q-btn.q-btn-item:is([aria-pressed='true'], .q-btn--active, .qds-active) {
+    @include importance.declarations { color: var(--qds-fg-strong) !important; background-color: var(--qds-segmented-thumb-bg) !important; }
+    box-shadow: var(--qds-shadow-2);
+  }
+
+  .qds-ui .q-fab .q-fab__actions { gap: var(--qds-space-xs); }
+}

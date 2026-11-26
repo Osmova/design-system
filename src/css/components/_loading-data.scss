@@ -1,11 +1,6 @@
+@use '../../tokens/roles';
 @use '../materials';
 @use '../importance';
-@use 'variants/glass';
-
-$one: ':is(.qds-ui.qds-variant-one, .qds-ui .qds-variant-one)';
-$term: ':is(.qds-ui.qds-variant-term, .qds-ui .qds-variant-term)';
-$shadcn: ':is(.qds-ui.qds-variant-shadcn, .qds-ui .qds-variant-shadcn)';
-$win: '.qds-variant-win:is(.qds-ui,.qds-ui *)';
 
 @mixin styles {
   .qds-ui :is(.q-ajax-bar, .q-loading-bar) { background: var(--qds-color-primary); box-shadow: none; }
@@ -16,20 +11,9 @@ $win: '.qds-variant-win:is(.qds-ui,.qds-ui *)';
   .qds-ui .q-linear-progress__model { border-radius: inherit; }
 
   // Role fills use the text-safe foreground so charcoal/grey roles keep 3:1 against the track.
-  @each $role in primary, secondary, accent, positive, negative, warning, info {
-    .qds-ui :is(.q-linear-progress, .q-circular-progress__circle).text-#{$role},
-    #{$shadcn} .q-spinner.text-#{$role} { @include importance.declarations { color: var(--qds-fg-#{$role}) !important; } }
+  @each $role in roles.$names {
+    .qds-ui :is(.q-linear-progress, .q-circular-progress__circle).text-#{$role} { @include importance.declarations { color: var(--qds-fg-#{$role}) !important; } }
   }
-  @media (prefers-contrast: more), (forced-colors: active) {
-    #{$win} .q-linear-progress { min-height: 4px; border: var(--qds-border-width-control) solid var(--qds-stroke-strong); }
-    #{$win} .q-linear-progress__track { background: var(--qds-bg-canvas); }
-    #{$win} .q-circular-progress__track { stroke: var(--qds-stroke-strong); stroke-dasharray: 2 2; }
-  }
-  @media (forced-colors: active) {
-    #{$win} .q-linear-progress__model { color: Highlight; forced-color-adjust: none; }
-  }
-  // WinUI ProgressRing draws in the accent fill, not the darker accent text.
-  #{$win} .q-spinner.text-primary { --qds-fg-primary: var(--qds-color-primary); }
 
   .qds-ui .q-circular-progress { color: var(--qds-color-primary); }
   .qds-ui .q-circular-progress__text { color: var(--qds-fg-default); }
@@ -98,49 +82,4 @@ $win: '.qds-variant-win:is(.qds-ui,.qds-ui *)';
   .qds-ui .q-tree__node-collapsible > .q-tree__node-body::after,
   .qds-ui .q-tree--no-connectors .q-tree__children::before { display: none; }
   .qds-ui :is(.q-virtual-scroll__padding, .q-virtual-scroll__slice) { border-color: var(--qds-stroke-subtle); }
-
-  @media (forced-colors: active) { #{$win} .q-tree__node--selected::after { background: Highlight; forced-color-adjust: none; } }
-  #{glass.$glass} .q-tree { color: var(--_qds-glass-surface-ink, var(--qds-fg-default)); }
-  #{glass.$glass} :is(.q-tree__arrow, .q-tree__icon, .q-tree__spinner) { color: var(--_qds-glass-surface-ink, var(--qds-fg-muted)); }
-  #{glass.$glass} .q-tree__node--selected { background: var(--_qds-glass-role-selection, var(--qds-surface-brand-soft)); }
-  #{glass.$glass} .q-tree__node--selected::after { background: var(--_qds-glass-surface-ink, var(--qds-tab-active-rail)); }
-  #{glass.$glass} #{glass.$role-fill} .q-tree__node-header-content { color: var(--_qds-glass-surface-ink, var(--qds-fg-default)); }
-  #{glass.$glass} .q-tree__node--selected .q-tree__node-header-content { color: var(--_qds-glass-surface-ink, var(--qds-fg-strong)); }
-  #{glass.$glass} .q-tree__node-header:focus-visible { outline-color: #{glass.$focus}; }
-
-  #{$one} .q-tree__node-header { min-height: 2.75rem; }
-  #{$term} .q-linear-progress { border-radius: 0; }
-  #{$term} .q-inner-loading { @include materials.solid(var(--qds-surface-0)); }
-
-  #{$shadcn} {
-    :is(.q-ajax-bar, .q-loading-bar) { background: var(--qds-color-primary); }
-    .q-linear-progress { color: var(--qds-fg-primary); border-radius: var(--qds-radius-full); }
-    .q-linear-progress__track { background: var(--qds-bg-surface-2); opacity: 1; }
-    .q-linear-progress__stripe { background-color: transparent; }
-    .q-circular-progress { color: var(--qds-fg-primary); }
-    .q-circular-progress__text { color: var(--qds-fg-default); }
-    .q-inner-loading { @include materials.solid(var(--qds-bg-card)); color: var(--qds-fg-default); }
-    .q-inner-loading > .q-spinner { color: var(--qds-fg-primary); }
-    .q-skeleton { background: var(--qds-bg-surface-2); }
-    .q-skeleton--anim-wave::after { background: linear-gradient(90deg, transparent, var(--qds-bg-layer), transparent); }
-    .q-tree { --qds-tree-pad: var(--qds-space-sm); color: var(--qds-fg-default); }
-    .q-tree__node--selected { background: var(--qds-state-selected); }
-    .q-tree__node--selected::after { display: none; }
-    .q-tree__node-header:active { background: var(--qds-state-pressed); }
-    .q-tree__node--disabled { color: var(--qds-fg-disabled); }
-    .q-tree__node-header.q-tree__node--disabled { background: transparent; }
-    :is(.q-tree__arrow, .q-tree__icon, .q-tree__spinner) { color: var(--qds-fg-muted); }
-    .q-tree__children::before { background: var(--qds-stroke-divider); }
-    .q-tree__tickbox { color: var(--qds-fg-primary); }
-    .q-virtual-scroll__slice { color: var(--qds-fg-default); background: var(--qds-bg-canvas); }
-    .q-virtual-scroll__slice > :is(.q-item, tr) { border-color: var(--qds-stroke-divider); }
-    @each $role in primary, secondary, accent, positive, negative, warning, info {
-      .q-ajax-bar.bg-#{$role} { background: var(--qds-color-#{$role}); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .q-spinner-mat > .path { stroke-dasharray: var(--qds-spinner-static-arc); stroke-dashoffset: var(--qds-spinner-static-offset); }
-      .q-skeleton::after, .q-spinner, .q-spinner * { animation-duration: 0s; }
-      .q-skeleton--anim { animation: none; }
-    }
-  }
 }
