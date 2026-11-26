@@ -55,6 +55,19 @@ for (const variant of CANONICAL_VARIANTS) {
   })
 }
 
+test('embedded base preview never attaches a variant, including on scheme changes', async ({ page }) => {
+  await page.goto('/#components?embed=1&preview=base&mode=light')
+  const body = page.locator('body')
+  await expect(body).toHaveClass(/\bqds-ui\b/)
+  await expect(body).toHaveAttribute('data-qds-resolved', 'light')
+  await expect(page.locator('.qds-ui.qds-theme-light .q-btn').first()).toBeVisible()
+  await expect(body).not.toHaveAttribute('data-qds-variant', /.+/)
+  await navigateHash(page, '#components?embed=1&preview=base&mode=dark&variant=shadcn')
+  await expect(body).toHaveAttribute('data-qds-resolved', 'dark')
+  await expect(body).not.toHaveClass(/qds-variant-/)
+  await expect(body).not.toHaveAttribute('data-qds-variant', /.+/)
+})
+
 test('UI, page and controller changes replace URL while preserving outer URL, state and unknown params', async ({ page }) => {
   await page.goto('/?campaign=outer#compare?keep=a%26b&keep=two')
   await expectState(page, 'compare', 'win')

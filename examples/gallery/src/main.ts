@@ -1,4 +1,4 @@
-import { createApp } from 'vue'
+import { createApp, watchEffect } from 'vue'
 import { BottomSheet, Dialog, Loading, LoadingBar, Notify, Quasar } from 'quasar'
 
 // Keep native → QDS → extension ordering indivisible across MPA shared chunks.
@@ -25,6 +25,7 @@ import { parseGalleryHash } from './gallery-url'
 
 // Every hash parameter configures the controller before mount so the first paint is already themed.
 const initial = parseGalleryHash(window.location.hash)
+const basePreview = initial.embed && initial.params.get('preview') === 'base'
 
 const app = createApp(App)
 
@@ -49,7 +50,19 @@ const ds = configureDesignSystem(app, {
   inkColor: initial.ink,
   shadcnBaseColor: initial.palette,
   persist: false,
+  target: basePreview ? null : undefined,
 })
+
+if (basePreview) {
+  document.body.classList.add('qds-ui')
+  watchEffect(() => {
+    const mode = ds.resolvedMode.value
+    document.body.classList.toggle('qds-theme-light', mode === 'light')
+    document.body.classList.toggle('qds-theme-dark', mode === 'dark')
+    document.body.dataset.qdsMode = ds.mode.value
+    document.body.dataset.qdsResolved = mode
+  })
+}
 
 // Expose the controller so the Playwright visual gate can drive mode/variant
 // directly (same API an external app uses), instead of clicking switchers.
