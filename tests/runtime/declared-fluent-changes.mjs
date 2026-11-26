@@ -99,6 +99,27 @@ const CHIP_EDGE = ['border:var(--qds-border-width-control) solid;border-color:va
 const ACCENT_EDGE = '{border-color:var(--qds-control-stroke-on-accent-top) var(--qds-control-stroke-on-accent-top) var(--qds-control-stroke-on-accent-bottom)}'
 const PILL_BUTTON_EDGE = '.qds-ui [class*=q-btn--round]{--qds-control-stroke-top: var(--qds-control-stroke-default);--qds-control-stroke-bottom: var(--qds-control-stroke-top);--qds-control-stroke-on-accent-bottom: var(--qds-control-stroke-on-accent-top)}'
 
+// Dense native labels keep the static QDS transform; Shadcn separates input and ring paint.
+const STATIC_DENSE_LABEL = '.qds-ui .q-field--dense.q-field--labeled:where(:not(.qds-field--float,.qds-field--stacked-animated)) .q-field__label{transform:none}'
+const SHADCN_FIELD = '.qds-variant-shadcn:is(.qds-ui,.qds-ui *) .q-field'
+
+export function normalizeDeclaredFieldTokens(rule) {
+  return rule.includes('qds-variant-shadcn') ? rule.replace(/--_qds-shadcn-field-input:#[\da-f]{6};/, '') : rule
+}
+
+export function applyDeclaredFieldFixes(rule) {
+  const head = rule.slice(0, rule.lastIndexOf('|') + 1)
+  if (rule.slice(head.length).startsWith('.qds-ui .q-field--labeled .q-field__label{')) return [rule, `${head}${STATIC_DENSE_LABEL}`]
+  if (rule.includes('.qds-ui .qds-field--start .q-field__label{')) return [rule.replace('.qds-field--start .q-field__label', '.qds-field--start.q-field--labeled .q-field__label')]
+  if (rule.endsWith(`${SHADCN_FIELD}{--qds-field-stroke: var(--qds-control-stroke-strong)}`)) {
+    return [rule, `${head}${SHADCN_FIELD}--outlined:where(:not(.q-field--readonly,.q-field--disabled)){--qds-field-stroke: var(--_qds-shadcn-field-input)}`]
+  }
+  if (rule.includes(`${SHADCN_FIELD}--highlighted:not(`) && rule.endsWith(' .q-field__control::before{border-color:var(--qds-stroke-focus)}')) {
+    return [rule.replace('border-color:var(--qds-stroke-focus)', 'border-color:var(--qds-field-focus-stroke)')]
+  }
+  return [rule]
+}
+
 export function applyDeclaredFixes(rules) {
   const out = []
   for (const rule of rules) {

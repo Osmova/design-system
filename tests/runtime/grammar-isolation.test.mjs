@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs'
 import { compileMechanics, compilePilot, families, root } from './grammar-fixture.mjs'
 import { compileSubstrateBaseline, substrateBaseline } from './grammar-fixture-baseline.mjs'
 import { ruleKeys } from './css-rules.mjs'
-import { ADDED_WIN_RULE, ADDED_IMPORTANT_RULE, applyDeclaredFixes, applyDeclaredFluentChanges, applyDeclaredShadcnChanges } from './declared-fluent-changes.mjs'
+import { ADDED_WIN_RULE, ADDED_IMPORTANT_RULE, applyDeclaredFieldFixes, applyDeclaredFixes, applyDeclaredFluentChanges, applyDeclaredShadcnChanges, normalizeDeclaredFieldTokens } from './declared-fluent-changes.mjs'
 
 test('independent hooks compile identically after physically excluding all compatibility modules', () => {
   assert.equal(compilePilot(), compilePilot({ removed: true }))
@@ -75,7 +75,7 @@ test('T184 substrate keeps every immutable 150d952 rule verbatim and admits only
     assert.equal(Buffer.byteLength(baseline), baselineBytes)
     assert.equal(gzipSync(baseline, { level: 9 }).length, baselineGzip)
 
-    const current = ruleKeys(css)
+    const current = ruleKeys(css).map(normalizeDeclaredFieldTokens)
     const glassHooks = current.filter(rule => /--_qds-(?:context-role-text|focus-on-surface):/.test(rule))
     assert.ok(glassHooks.length > 0, `${entry} must bind the contextual hooks`)
     for (const rule of glassHooks) {
@@ -83,7 +83,7 @@ test('T184 substrate keeps every immutable 150d952 rule verbatim and admits only
     }
     // The frozen hash above still covers the untouched baseline; only the
     // enumerated declared changes are normalised before the rule-by-rule compare.
-    const expected = applyDeclaredFixes(ruleKeys(applyDeclaredShadcnChanges(applyDeclaredFluentChanges(baseline, { layered: entry.includes('layered') }))).map(retire).filter(Boolean))
+    const expected = applyDeclaredFixes(ruleKeys(applyDeclaredShadcnChanges(applyDeclaredFluentChanges(baseline, { layered: entry.includes('layered') }))).map(retire).filter(Boolean)).flatMap(applyDeclaredFieldFixes)
     const added = []
     let cursor = 0
     for (const rule of expected) {
