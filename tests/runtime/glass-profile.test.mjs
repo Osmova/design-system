@@ -10,12 +10,12 @@ const loadPaths = [fileURLToPath(root)]
 const compile = (source) => compileString(source, { loadPaths, style: 'compressed', silenceDeprecations: ['if-function'] }).css
 const families = ['button', 'field', 'menu', 'tabs', 'capability']
 const roles = ['primary', 'secondary', 'accent', 'positive', 'negative', 'warning', 'info']
-const grammar = () => compile(`@use 'src/css/variants/glass/controls as glass';
+const grammar = () => compile(`@use 'src/css/variants/glass/controls' as glass;
   ${families.map((family) => `@include glass.${family};`).join('')}`)
 
 test('the glass grammar compiles identically with or without the compatibility grammar loaded', () => {
   const standalone = grammar()
-  const withCompatibility = compile(`@use 'src/css/variants/glass/controls as glass';
+  const withCompatibility = compile(`@use 'src/css/variants/glass/controls' as glass;
     ${['button', 'field', 'menu', 'tabs'].map((family) => `@use 'src/css/components/${family}';`).join('')}
     ${families.map((family) => `@include glass.${family};`).join('')}`)
   assert.equal(standalone, withCompatibility)
