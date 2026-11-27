@@ -73,6 +73,7 @@
   }
 
   // Base overrides settle before the alias re-emission below.
+  --qds-inline-icon-dense-gap: #{map.get(tokens.$inline, variant-dense-icon-gap)};
   @include qds-derived-tokens;
   // Primary-derived aliases re-resolve against this scope's palette, in light and dark scopes alike.
   --qds-banner-accent: var(--qds-color-primary);

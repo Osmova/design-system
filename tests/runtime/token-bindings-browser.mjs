@@ -22,7 +22,7 @@ const lengths = [
   'list-item-min-height-value', 'menu-item-min-height-value', 'tab-min-height',
   ...['sm', 'md', 'lg'].map(size => `button-size-${size}`),
   'button-min-height', 'button-dense-min-height', 'button-round-size', 'compact-action-size',
-  'list-item-min-height', 'menu-item-min-height',
+  'list-item-min-height', 'menu-item-min-height', 'button-icon-gap', 'button-dense-icon-gap',
 ]
 const winNative = ['#0f6cbd', '#424242', '#c08400', '#107c10', '#d13438', '#e8590c', '#616161']
 const selectionPercent = { ink: 0, one: 12, term: 10, zen: 14, glass: 12 }
@@ -44,7 +44,8 @@ try {
         const wanted = expected[Number(coarse)]
         const [sm, md, lg] = wanted
         const button = variant === 'term' && !coarse ? 32 : md
-        const want = [...wanted, sm, md, lg, button, sm, button, md, wanted[8], wanted[9]]
+        const gaps = [variant === 'win' ? 6 : 8, variant === 'base' || variant === 'shadcn' ? 6 : 4]
+        const want = [...wanted, sm, md, lg, button, sm, button, md, wanted[8], wanted[9], ...gaps]
         const actual = await page.evaluate(({ lengths, roles, selection, mode }) => {
           return [...document.querySelectorAll('main i, aside i')].map(probe => {
             probe.style.display = 'block'

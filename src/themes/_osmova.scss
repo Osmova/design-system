@@ -132,6 +132,10 @@ $dark: '.qds-variant-default:is(.qds-theme-dark, .qds-theme-dark *, body.qds-ui.
       --qds-font-weight-h1: #{map.get($profile, font-weight-display)};
       --qds-font-weight-h2: var(--qds-font-weight-bold);
       --qds-font-size-body: 0.9375rem;
+      --qds-inline-icon-dense-gap: #{map.get(tokens.$inline, variant-dense-icon-gap)};
+      @each $control in button, chip, badge {
+        --qds-#{$control}-dense-icon-gap: var(--qds-inline-icon-dense-gap);
+      }
       --qds-button-radius: var(--qds-radius-control);
       --qds-card-radius: var(--qds-radius-lg);
       --qds-menu-radius: var(--qds-radius-control);
