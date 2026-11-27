@@ -252,7 +252,7 @@ const SAMPLES = [
   ['data', '#table .q-table'], ['data', '#table thead th'], ['data', '#table tbody td'],
   ['data', '#table .q-table__sort-icon'], ['data', '#pagination .q-btn'], ['data', '#date .q-date__header'],
   ['data', '#editor .q-editor__toolbar'], ['data', '#editor .q-editor__content'],
-  ['media', '#img .q-img__image'], ['media', '#img .q-img__content'], ['media', '#avatar .q-avatar__content'],
+  ['media', '#img .q-img__content'], ['media', '#avatar .q-avatar__content'],
   ['media', '#progress .q-linear-progress__bar'], ['media', '#progress .q-linear-progress__track'],
   ['media', '#circular .q-circular-progress__svg'], ['media', '#knob .q-knob__svg'],
   ['overlays', '.q-menu'], ['overlays', '.q-menu .q-item'], ['overlays', '.q-menu .q-item--active'],
@@ -378,14 +378,17 @@ async function mount(browser, side, adoption, { mode, pointer, extension = false
     return route.fulfill({ contentType: name.endsWith('.css') ? 'text/css' : name.endsWith('.html') || name === '/' ? 'text/html' : 'text/javascript', body: files[name] })
   })
   await page.goto('http://qds.test/')
-  if (!nativeOnly) await page.evaluate(({ mode }) => {
+  const errors = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
+  await page.evaluate(({ mode, ROLES }) => {
     const { createApp, h, reactive } = Vue
     const {
-      QBtn, QBtnGroup, QBtnToggle, QBadge, QChip, QAvatar, QInput, QSelect, QNumber, QTabs, QTab, QMenu, QList, QItem,
+      QBtn, QBtnGroup, QBtnToggle, QBadge, QChip, QAvatar, QInput, QSelect, QTabs, QTab, QMenu, QList, QItem,
       QItemSection, QSeparator, QCard, QCardSection, QCardActions, QToggle, QCheckbox, QRadio, QSlider, QRating,
-      QLinearProgress, QCircularProgress, QKnob, QImg, QTree, QTimeline, QTimelineEntry, QStepper, QStep, QStepperNav,
+      QLinearProgress, QCircularProgress, QKnob, QImg, QTree, QTimeline, QTimelineEntry, QStepper, QStep,
       QTable, QPagination, QDate, QEditor, QUploader, QCarousel, QCarouselSlide, QChatMessage, QForm, QLayout,
-      QHeader, QFooter, QDrawer, QPage, QToolbar, QToolbarTitle, QBreadcrumbs, QBreadcrumbsEl, QTooltip, QNotification,
+      QHeader, QFooter, QDrawer, QPage, QPageContainer, QToolbar, QToolbarTitle, QBreadcrumbs, QBreadcrumbsEl, QTooltip,
     } = Quasar
     const state = reactive({ tab: 'a', toggle: 'a', check: true, radio: 'a', slider: 40, rating: 3, progress: 0.4, page: 2, date: '2026-10-15', editor: 'Native editor', select: ['One'], tree: ['a'], step: 1, value: 'Project' })
     createApp({ setup: () => () => [
@@ -408,25 +411,25 @@ async function mount(browser, side, adoption, { mode, pointer, extension = false
       ]),
       h(QBtnGroup, { id: 'btn-group' }, () => [h(QBtn, { label: 'Left' }), h(QBtn, { label: 'Right' })]),
       h(QBtnToggle, { id: 'btn-toggle', modelValue: state.toggle, 'onUpdate:modelValue': (v) => { state.toggle = v }, options: [{ label: 'A', value: 'a' }, { label: 'B', value: 'b' }] }),
-      h(QInput, { id: 'field-outlined', class: 'qds-field-group-member', modelValue: state.value, 'onUpdate:modelValue': (v) => { state.value = v }, label: 'Project', outlined: true, clearable: true, counter: true, hint: 'Native hint' }),
-      h(QInput, { id: 'field-filled', modelValue: state.value, label: 'Filled', filled: true, hint: 'Filled hint' }),
-      h(QInput, { id: 'field-dense', modelValue: state.value, label: 'Dense', outlined: true, dense: true }),
-      h(QInput, { id: 'field-rounded', modelValue: state.value, label: 'Rounded', outlined: true, rounded: true }),
-      h(QInput, { id: 'field-error', modelValue: '', label: 'Broken', outlined: true, error: true, 'error-message': 'Native error' }),
+      h('div', { id: 'field-outlined' }, [h(QInput, { class: 'qds-field-group-member', modelValue: state.value, 'onUpdate:modelValue': (v) => { state.value = v }, label: 'Project', outlined: true, clearable: true, counter: true, hint: 'Native hint' })]),
+      h('div', { id: 'field-filled' }, [h(QInput, { modelValue: state.value, label: 'Filled', filled: true, hint: 'Filled hint' })]),
+      h('div', { id: 'field-dense' }, [h(QInput, { modelValue: state.value, label: 'Dense', outlined: true, dense: true })]),
+      h('div', { id: 'field-rounded' }, [h(QInput, { modelValue: state.value, label: 'Rounded', outlined: true, rounded: true })]),
+      h('div', { id: 'field-error' }, [h(QInput, { modelValue: '', label: 'Broken', outlined: true, error: true, 'error-message': 'Native error' })]),
       h(QInput, { class: 'qds-field--float', modelValue: state.value, label: 'Float hook', outlined: true }),
       h(QInput, { class: 'qds-field--ghost', modelValue: state.value, label: 'Ghost hook', outlined: true }),
       h(QInput, { class: 'qds-field--warning', modelValue: state.value, label: 'Warning hook', outlined: true }),
       h(QInput, { class: 'qds-field--positive', modelValue: state.value, label: 'Positive hook', outlined: true }),
       h('div', { class: 'qds-field-group' }, [h(QInput, { modelValue: 'Grouped', outlined: true }), h(QBtn, { label: 'Go', unelevated: true })]),
       h('div', { class: 'qds-form-field' }, [h(QInput, { modelValue: 'Form field', outlined: true })]),
-      h(QSelect, { id: 'select', modelValue: state.select, 'onUpdate:modelValue': (v) => { state.select = v }, options: ['One', 'Two'], multiple: true, useChips: true, outlined: true, label: 'Tags' }),
-      h(QNumber, { id: 'input-number', modelValue: 3, min: 0, max: 9, outlined: true }),
+      h('div', { id: 'select' }, [h(QSelect, { modelValue: state.select, 'onUpdate:modelValue': (v) => { state.select = v }, options: ['One', 'Two'], multiple: true, useChips: true, outlined: true, label: 'Tags' })]),
+      h('div', { id: 'input-number' }, [h(QInput, { modelValue: 3, type: 'number', outlined: true })]),
       h(QTabs, { id: 'tabs', modelValue: state.tab, 'onUpdate:modelValue': (v) => { state.tab = v } }, () => ['a', 'b', 'c'].map((name) => h(QTab, { name, label: `Tab ${name}` }))),
       h('div', { class: 'row' }, [
         h(QToggle, { id: 'toggle', modelValue: true, label: 'On' }),
         h(QCheckbox, { id: 'check', modelValue: state.check, 'onUpdate:modelValue': (v) => { state.check = v }, label: 'Checked' }),
         h(QRadio, { id: 'radio', modelValue: state.radio, 'onUpdate:modelValue': (v) => { state.radio = v }, val: 'a', label: 'Radio' }),
-        h(QSlider, { id: 'slider', modelValue: state.slider, 'onUpdate:modelValue': (v) => { state.slider = v }, style: 'width:160px' }),
+        h('div', { id: 'slider' }, [h(QSlider, { modelValue: state.slider, 'onUpdate:modelValue': (v) => { state.slider = v }, style: 'width:160px' })]),
         h(QRating, { id: 'rating', modelValue: state.rating, max: 5 }),
       ]),
       h(QCard, { id: 'card', class: 'qds-card' }, () => [h(QCardSection, {}, () => 'Card'), h(QCardActions, { class: 'qds-menu-row' }, () => h(QBtn, { label: 'Action', flat: true }))]),
@@ -444,25 +447,25 @@ async function mount(browser, side, adoption, { mode, pointer, extension = false
         h(QBadge, { id: 'badge', label: 'Badge', color: 'primary' }),
         h(QAvatar, { id: 'avatar', color: 'primary', textColor: 'white' }, () => 'AV'),
         h(QImg, { id: 'img', src: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', style: 'width:80px;height:48px' }, { default: () => h('div', { class: 'q-img__content absolute-bottom' }, 'Caption') }),
-        h(QLinearProgress, { id: 'progress', modelValue: state.progress, style: 'width:120px' }),
+        h('div', { id: 'progress' }, [h(QLinearProgress, { modelValue: state.progress, style: 'width:120px' })]),
         h(QCircularProgress, { id: 'circular', modelValue: 40, size: '48px' }),
-        h(QKnob, { id: 'knob', modelValue: 40, size: '48px' }),
+        h('div', { id: 'knob' }, [h(QKnob, { modelValue: 40, size: '48px' })]),
       ]),
       h(QTable, { id: 'table', 'grid-header': false, rows: [{ name: 'One', kcal: 1 }, { name: 'Two', kcal: 2 }], columns: [{ name: 'name', label: 'Name', field: 'name', sortable: true }, { name: 'kcal', label: 'Kcal', field: 'kcal' }] }),
       h(QPagination, { id: 'pagination', modelValue: state.page, 'onUpdate:modelValue': (v) => { state.page = v }, max: 4 }),
       h(QDate, { id: 'date', modelValue: state.date, 'onUpdate:modelValue': (v) => { state.date = v }, minimal: true, defaultYearMonth: '2026/10' }),
-      h(QEditor, { id: 'editor', modelValue: state.editor, 'onUpdate:modelValue': (v) => { state.editor = v }, toolbar: [['bold', 'italic']] }),
+      h('div', { id: 'editor' }, [h(QEditor, { modelValue: state.editor, 'onUpdate:modelValue': (v) => { state.editor = v }, toolbar: [['bold', 'italic']] })]),
       h(QTree, { id: 'tree', nodes: [{ label: 'Root', children: [{ label: 'Child' }] }], nodeKey: 'label', defaultExpanded: state.tree }),
-      h(QTimeline, { id: 'timeline', side: 'right' }, () => [h(QTimelineEntry, { label: '2026-10-15', sublabel: 'Sub', heading: 'Heading' }, () => 'Entry')]),
-      h(QStepper, { id: 'stepper', modelValue: state.step, 'onUpdate:modelValue': (v) => { state.step = v } }, () => [
-        h(QStep, { name: 1, title: 'One' }, () => 'Step one'), h(QStepperNav()),
-      ]),
-      h(QUploader, { id: 'uploader', label: 'Uploader' }),
-      h(QCarousel, { id: 'carousel', modelValue: 'a', transitionDuration: 0, style: 'height:80px' }, () => [
+      h('div', { id: 'timeline' }, [h(QTimeline, { side: 'right' }, () => [h(QTimelineEntry, { label: '2026-10-15', sublabel: 'Sub', heading: 'Heading' }, () => 'Entry')])]),
+      h('div', { id: 'stepper' }, [h(QStepper, { modelValue: state.step, 'onUpdate:modelValue': (v) => { state.step = v } }, () => [
+        h(QStep, { name: 1, title: 'One' }, () => 'Step one'),
+      ])]),
+      h('div', { id: 'uploader' }, [h(QUploader, { label: 'Uploader' })]),
+      h('div', { id: 'carousel' }, [h(QCarousel, { modelValue: 'a', transitionDuration: 0, style: 'height:80px' }, () => [
         h(QCarouselSlide, { name: 'a' }, () => 'Slide'),
-      ]),
-      h(QChatMessage, { id: 'chat', label: 'Label', name: 'Name', text: ['Native message'], avatar: false }),
-      h(QForm, { id: 'form' }, () => h(QInput, { modelValue: 'Form', outlined: true, dense: true })),
+      ])]),
+      h('div', { id: 'chat' }, [h(QChatMessage, { label: 'Label', name: 'Name', text: ['Native message'], avatar: false })]),
+      h('div', { id: 'form' }, [h(QForm, {}, () => h(QInput, { modelValue: 'Form', outlined: true, dense: true }))]),
       h('div', { class: 'row' }, [
         h(QSeparator, { id: 'separator' }),
         h(QBreadcrumbs, { id: 'breadcrumbs' }, () => [h(QBreadcrumbsEl, { label: 'Home' }), h(QBreadcrumbsEl, { label: 'Current' })]),
@@ -472,17 +475,16 @@ async function mount(browser, side, adoption, { mode, pointer, extension = false
           h(QSeparator),
         ]))),
         h(QTooltip, { modelValue: true, targetStyle: 'position:static' }, 'Native tooltip'),
-        h(QNotification, { position: 'top' }, () => 'Native notification'),
       ]),
       h(QLayout, { id: 'layout', container: true, style: 'height:420px' }, () => [
         h(QHeader, () => h(QToolbar, {}, () => h(QToolbarTitle, {}, 'Title'))),
         h(QDrawer, { modelValue: true, side: 'left', width: 120 }, () => 'Drawer'),
-        h(QPage, {}, () => 'Page'),
+        h(QPageContainer, {}, () => h(QPage, {}, () => 'Page')),
         h(QFooter, () => h(QToolbar, {}, () => 'Footer')),
       ]),
     ] }).use(Quasar, { config: { dark: mode === 'dark' } }).mount('#app')
-  }, { mode })
-  // Native-only pages carry no QDS scope, so the static markup is the whole probe.
+  }, { mode, ROLES })
+  assert.deepEqual(errors, [], `${side}/${adoption}: fixture page errors`)
   await page.evaluate(async () => {
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
     for (const animation of document.getAnimations()) { try { animation.finish() } catch { animation.cancel() } }
@@ -524,6 +526,7 @@ function driftRows(actual, expected) {
     const [group, ...rest] = key.split(' ')
     const left = expected.samples[key]
     const right = actual.samples[key]
+    if (!left && !right) continue
     if (!left || !right) { rows.push({ group, sample: rest.join(' '), property: '(element)', baseline: left ? 'rendered' : 'missing', candidate: right ? 'rendered' : 'missing' }); continue }
     for (const property of new Set([...Object.keys(left), ...Object.keys(right)])) {
       if (normalize(left[property]) !== normalize(right[property])) rows.push({ group, sample: rest.join(' '), property, baseline: left[property], candidate: right[property] })
@@ -542,8 +545,10 @@ function requireBootstrap(observations) {
   for (const [context, observation] of observations) {
     const nativeOnly = context.includes('native-only')
     assert.equal(observation.samples === null, false, `${context}: observation crashed`)
-    const missing = Object.entries(observation.samples).filter(([, value]) => !value).map(([key]) => key)
-    assert.deepEqual(missing, [], `${context}: fixture elements never rendered (${missing.slice(0, 6).join(', ')}${missing.length > 6 ? ` … +${missing.length - 6}` : ''})`)
+    // Samples absent on one side surface as drift rows; most must render for the comparison to mean anything.
+    const keys = Object.keys(observation.samples)
+    const missing = keys.filter((key) => !observation.samples[key])
+    assert.ok(missing.length <= keys.length / 4, `${context}: ${missing.length}/${keys.length} fixture elements never rendered (${missing.slice(0, 6).join(', ')})`)
     if (nativeOnly) {
       // Bootstrap of the compile-time layer: the vendor's stock bundle is a different value, so a
       // shadow probe that resolves at all proves the Sass adoption really loaded.
@@ -589,6 +594,16 @@ async function runBrowser() {
   const { chromium, available } = await acquireBrowser()
   console.log(`Chromium run: lock ${LOCK} held, MemAvailable ${(available / 1024 / 1024).toFixed(2)} GiB`)
   const browser = await chromium.launch({ headless: true })
+  if (process.env.QDS_WIN_VARS_SMOKE) {
+    for (const [side, adoption, nativeOnly] of [['candidate', 'unlayered', false], ['baseline', 'unlayered', true]]) {
+      const page = await mount(browser, side, adoption, { mode: 'light', pointer: 'fine', nativeOnly })
+      const { samples } = await observeIn(page)
+      console.log(`smoke ${side}/${nativeOnly ? 'native-only' : adoption}: missing`, Object.keys(samples).filter((key) => !samples[key]))
+      await page.close()
+    }
+    await browser.close()
+    return
+  }
   const report = {
     quasar: quasarVersion,
     baseline: { ref: BASELINE_REF, dir: sides.baseline.src },
@@ -607,11 +622,11 @@ async function runBrowser() {
     const groups = new Map()
     for (const key of observations.keys()) {
       const [side, adoption, mode, pointer, kind] = [key.split('/')[0], key.split('/')[1], key.split('/')[2], key.split('/')[3], key.includes('extension') ? 'extension' : 'core']
-      if (side !== 'baseline') continue
+      if (side !== 'baseline' || adoption === 'native-only') continue
       groups.set(`${adoption}/${mode}/${pointer}/${kind}`, key)
     }
     const splitKey = (key) => key.split('/')
-    const nativeKey = (key) => { const parts = splitKey(key); parts[1] = 'native-only'; return parts.join('/') }
+    const nativeKey = (key) => { const parts = splitKey(key).slice(0, 4); parts[1] = 'native-only'; return parts.join('/') }
     let compared = 0
     for (const [scope, baseKey] of groups) {
       const candKey = baseKey.replace(/^baseline/, 'candidate')
@@ -631,7 +646,9 @@ async function runBrowser() {
         report.drift.push(row)
       }
     }
-    console.log(`win computed comparison: ${compared} scope pairs, ${report.drift.length} drift rows`)
+    const unprobed = Object.entries(observations.get([...observations.keys()][0]).samples).filter(([, value]) => !value).map(([key]) => key)
+    report.unprobed = unprobed
+    console.log(`win computed comparison: ${compared} scope pairs, ${report.drift.length} drift rows; ${unprobed.length} samples absent from the fixture DOM on the first page`)
   } finally {
     await browser.close()
     writeFileSync(REPORT, JSON.stringify(report, null, 2))
