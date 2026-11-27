@@ -36,6 +36,11 @@ $dark-on-fill: (primary: #0a0a0a, secondary: #0a0a0a, accent: #0a0a0a, positive:
 
 $light-semantic: _neutral-semantic(light) !default;
 $dark-semantic: _neutral-semantic(dark) !default;
+$variant-states: (
+  light: (state-hover: rgba(0, 0, 0, 0.04), state-pressed: rgba(0, 0, 0, 0.08)),
+  dark: (state-hover: rgba(255, 255, 255, 0.06), state-pressed: rgba(255, 255, 255, 0.10)),
+  state-selected: color-mix(in srgb, var(--qds-color-primary) calc(var(--qds-tonal-bg-opacity) * 100%), transparent),
+);
 
 $space: (xs: 0.25rem, sm: 0.5rem, md: 1rem, lg: 1.5rem, xl: 2rem) !default;
 $radius: (xs: 2px, sm: 4px, md: 8px, lg: 8px, xl: 16px, full: 9999px, control: 8px, field: 8px, box: 12px, selector: 9999px, item: 6px, check: 4px, frame: 24px) !default;

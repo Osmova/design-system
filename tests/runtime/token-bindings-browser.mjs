@@ -25,6 +25,7 @@ const lengths = [
   'list-item-min-height', 'menu-item-min-height',
 ]
 const winNative = ['#0f6cbd', '#424242', '#c08400', '#107c10', '#d13438', '#e8590c', '#616161']
+const selectionPercent = { ink: 0, one: 12, term: 10, zen: 14, glass: 12 }
 const browser = await chromium.launch()
 const failures = []
 let checked = 0
@@ -44,7 +45,7 @@ try {
         const [sm, md, lg] = wanted
         const button = variant === 'term' && !coarse ? 32 : md
         const want = [...wanted, sm, md, lg, button, sm, button, md, wanted[8], wanted[9]]
-        const actual = await page.evaluate(({ lengths, roles }) => {
+        const actual = await page.evaluate(({ lengths, roles, selection, mode }) => {
           return [...document.querySelectorAll('main i, aside i')].map(probe => {
             probe.style.display = 'block'
             const width = lengths.map(name => {
@@ -53,9 +54,19 @@ try {
             })
             const style = getComputedStyle(probe)
             const values = prefix => roles.map(role => style.getPropertyValue(`${prefix}${role}`).trim())
-            return { width, native: values('--q-'), semantic: values('--qds-color-'), coarse: matchMedia('(pointer: coarse)').matches }
+            const paint = value => {
+              probe.style.backgroundColor = value
+              return style.backgroundColor
+            }
+            const states = selection == null ? [] : ['hover', 'pressed', 'selected'].map(state => paint(`var(--qds-state-${state})`))
+            const expectedStates = selection == null ? [] : (selection === 0 ? ['transparent', 'transparent', 'transparent'] : [
+              mode === 'light' ? 'rgba(0, 0, 0, .04)' : 'rgba(255, 255, 255, .06)',
+              mode === 'light' ? 'rgba(0, 0, 0, .08)' : 'rgba(255, 255, 255, .10)',
+              `color-mix(in srgb, var(--qds-color-primary) ${selection}%, transparent)`,
+            ]).map(paint)
+            return { width, native: values('--q-'), semantic: values('--qds-color-'), states, expectedStates, coarse: matchMedia('(pointer: coarse)').matches }
           })
-        }, { lengths, roles })
+        }, { lengths, roles, selection: selectionPercent[variant], mode })
         const context = `${prefix || 'unlayered/'}${variant}/${mode}/${coarse ? 'coarse' : 'fine'}/${custom ? 'custom' : 'body+portal'}`
         for (const [i, row] of actual.entries()) {
           assert.equal(row.coarse, coarse, `${context}: pointer emulation`)
@@ -64,6 +75,10 @@ try {
           if (row.native.some((value, j) => !value || value.toLowerCase() !== native[j].toLowerCase())) {
             failures.push(`${context}/${i} expected --q-* ${native.join(', ')}, got ${row.native.join(', ')}`)
           }
+          if (row.states.some((value, j) => value !== row.expectedStates[j])) {
+            failures.push(`${context}/${i} state hover/pressed/selected: ${row.states.join(' / ')} != ${row.expectedStates.join(' / ')}`)
+          }
+          if (!coarse && !layered && custom && row.states.length) console.log(`${variant}/${mode} hover/pressed/selected: ${row.states.join(' / ')}`)
           checked++
         }
       }

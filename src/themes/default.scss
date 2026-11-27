@@ -87,8 +87,11 @@
   --qds-text-on-fill-pressed-mix: 100%;
   --qds-color-primary-hover: var(--qds-color-primary-dark);
   --qds-color-primary-pressed: var(--qds-color-primary-dark);
-  @include fallbacks.qds-semantic-tokens(if($dark, tokens.$dark-semantic, tokens.$light-semantic));
-  @include fallbacks.qds-material-tokens(if($dark, dark, light));
+  $scheme: if(sass($dark): dark; else: light);
+  $semantic: if(sass($dark): tokens.$dark-semantic; else: tokens.$light-semantic);
+  $semantic: map.merge($semantic, map.get(tokens.$variant-states, $scheme));
+  @include fallbacks.qds-semantic-tokens(map.set($semantic, state-selected, map.get(tokens.$variant-states, state-selected)));
+  @include fallbacks.qds-material-tokens($scheme);
 
   @if map.has-key(map.get(tokens.$variants, $variant), '#{$component-prefix}soft-brand') {
     @include fallbacks.qds-soft-surfaces((
