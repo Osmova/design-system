@@ -34,6 +34,9 @@
   @include fallbacks.qds-shadow-steps($scheme, $fluent: true);
   @include fallbacks.qds-elevation-tokens;
   @each $key, $value in tokens.$radius { --qds-radius-#{$key}: #{$value}; }
+  --qds-radius-field: var(--qds-radius-control);
+  --qds-radius-box: var(--qds-radius-lg);
+  --qds-radius-item: var(--qds-row-radius);
   @each $key, $value in tokens.$motion { --qds-motion-#{$key}: #{$value}; }
   @each $key in tonal-bg, tonal-hover { --qds-#{$key}-opacity: #{map.get(tokens.$state-opacity, $key)}; }
   --qds-focus-ring-opacity: #{map.get(tokens.$focus-ring, opacity)};

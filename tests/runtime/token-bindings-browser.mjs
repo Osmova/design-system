@@ -24,6 +24,7 @@ const lengths = [
   'button-min-height', 'button-dense-min-height', 'button-round-size', 'compact-action-size',
   'list-item-min-height', 'menu-item-min-height', 'button-icon-gap', 'button-dense-icon-gap',
 ]
+const winRadius = ['radius-control', 'radius-field', 'radius-box', 'row-radius', 'radius-item']
 const winNative = ['#0f6cbd', '#424242', '#c08400', '#107c10', '#d13438', '#e8590c', '#616161']
 const selectionPercent = { ink: 0, one: 12, term: 10, zen: 14, glass: 12 }
 const browser = await chromium.launch()
@@ -46,7 +47,9 @@ try {
         const [sm, md, lg] = wanted
         const button = variant === 'term' && !coarse ? 32 : md
         const gaps = [variant === 'win' ? 6 : 8, variant === 'base' || variant === 'shadcn' ? 6 : 4]
+        const checkedLengths = variant === 'win' ? [...lengths, ...winRadius] : lengths
         const want = [...wanted, sm, md, lg, button, sm, button, md, wanted[8], wanted[9], ...gaps]
+        if (variant === 'win') want.push(4, 4, 8, 4, 4)
         const actual = await page.evaluate(({ lengths, roles, selection, mode }) => {
           return [...document.querySelectorAll('main i, aside i')].map(probe => {
             probe.style.display = 'block'
@@ -68,11 +71,11 @@ try {
             ]).map(paint)
             return { width, native: values('--q-'), semantic: values('--qds-color-'), states, expectedStates, coarse: matchMedia('(pointer: coarse)').matches }
           })
-        }, { lengths, roles, selection: selectionPercent[variant], mode })
+        }, { lengths: checkedLengths, roles, selection: selectionPercent[variant], mode })
         const context = `${prefix || 'unlayered/'}${variant}/${mode}/${coarse ? 'coarse' : 'fine'}/${custom ? 'custom' : 'body+portal'}`
         for (const [i, row] of actual.entries()) {
           assert.equal(row.coarse, coarse, `${context}: pointer emulation`)
-          for (const [j, name] of lengths.entries()) if (row.width[j] !== want[j]) failures.push(`${context}/${i} --qds-${name}: ${row.width[j]}px != ${want[j]}px`)
+          for (const [j, name] of checkedLengths.entries()) if (row.width[j] !== want[j]) failures.push(`${context}/${i} --qds-${name}: ${row.width[j]}px != ${want[j]}px`)
           const native = variant === 'win' ? winNative : row.semantic
           if (row.native.some((value, j) => !value || value.toLowerCase() !== native[j].toLowerCase())) {
             failures.push(`${context}/${i} expected --q-* ${native.join(', ')}, got ${row.native.join(', ')}`)
