@@ -71,11 +71,24 @@ try {
         // Quasar's DOM puts the native clear control before a custom append.
         await page.locator('.field input').focus(); await page.keyboard.press('Tab'); await settle(page)
         const clear = page.locator('.field .q-field__focusable-action')
-        const focus = await clear.evaluate((el) => ({ active: el === document.activeElement, visible: el.matches(':focus-visible'), outline: getComputedStyle(el).outline, width: getComputedStyle(el).outlineWidth, svg: el.querySelector('svg')?.outerHTML }))
+        const focus = await clear.evaluate((el) => {
+          const { outline, outlineWidth, outlineStyle, outlineColor } = getComputedStyle(el)
+          const layers = []
+          for (let node = el; node; node = node.parentElement) layers.push(getComputedStyle(node).backgroundColor)
+          return { active: el === document.activeElement, visible: el.matches(':focus-visible'), outline, outlineWidth, outlineStyle, outlineColor, layers, svg: el.querySelector('svg')?.outerHTML }
+        })
         clears++
         assert.ok(focus.active && focus.visible)
         assert.ok(focus.svg?.toLowerCase().includes('currentcolor'))
-        if (focus.width === '0px') failures.push(`${context}/clear/focus-visible/outline: ${focus.outline}`)
+        if (focus.outlineWidth === '0px' || focus.outlineStyle === 'none') failures.push(`${context}/clear/focus-visible/outline: ${focus.outline}`)
+        else if (profile === 'base') {
+          const canvas = focus.layers.reverse().reduce((surface, css) => {
+            const { coords, alpha } = new Color(css).to('srgb')
+            return surface.map((channel, i) => coords[i] * alpha + channel * (1 - alpha))
+          }, [1, 1, 1])
+          const ratio = new Color(focus.outlineColor).contrast(new Color('srgb', canvas), 'WCAG21')
+          if (ratio < 3) failures.push(`${context}/clear/focus-visible/contrast: ${ratio.toFixed(3)}:1 < 3:1`)
+        }
         for (const key of ['Enter', 'Space']) {
           await page.keyboard.press(key)
           assert.equal(await page.locator('.field input').inputValue(), '')
