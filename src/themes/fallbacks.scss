@@ -54,6 +54,7 @@
   --qds-state-selected: #{map.get($scheme, state-selected)};
   --qds-state-disabled: #{map.get($scheme, state-disabled)};
   --qds-state-focus-indicator: #{map.get($scheme, state-focus-indicator)};
+  --qds-focus-ring-paint: color-mix(in srgb, var(--qds-stroke-focus) calc(var(--qds-focus-ring-opacity) * 100%), transparent);
   // Win11 control and card layers
   @each $token in control-fill-default, control-fill-hover, control-fill-pressed, control-fill-disabled, control-fill-input-active, control-stroke-default, control-stroke-secondary, control-stroke-strong, control-stroke-top, control-stroke-bottom, control-stroke-on-accent-top, control-stroke-on-accent-bottom, card-fill, card-stroke {
     --qds-#{$token}: #{map.get($scheme, $token)};
@@ -75,9 +76,9 @@
   }
 }
 
-@mixin qds-shadow-steps($scheme) {
-  @each $step, $geometry in tokens.$shadow-steps {
-    --qds-shadow-#{$step}: #{tokens.qds-shadow($step, $scheme)};
+@mixin qds-shadow-steps($scheme, $fluent: false) {
+  @each $step, $level in (2: xs, 4: sm, 8: md, 16: md, 28: lg, 64: lg) {
+    --qds-shadow-#{$step}: #{if(sass($fluent): tokens.qds-shadow($step, $scheme); else: var(--qds-shadow-#{$level}))};
   }
 }
 
@@ -87,7 +88,7 @@
   --qds-elevation-dialog: var(--qds-shadow-lg);
 }
 
-@mixin qds-derived-tokens {
+@mixin qds-derived-tokens($fill: tokens.$fill-state, $field: map.get(tokens.$components, field), $fluent: false) {
   --qds-elevation-1: var(--qds-shadow-sm);
   --qds-elevation-2: var(--qds-shadow-md);
   --qds-elevation-3: var(--qds-shadow-lg);
@@ -108,10 +109,10 @@
   --qds-surface-info-soft: rgba(var(--qds-color-info-rgb), 0.14);
   --qds-surface-focus-block: rgba(var(--qds-color-primary-rgb), 0.18);
   --qds-surface-transient: color-mix(in srgb, var(--qds-surface-0) 92%, var(--qds-color-primary));
-  --qds-fill-hover-mix: #{map.get(tokens.$fill-state, hover-mix)};
-  --qds-fill-pressed-mix: #{map.get(tokens.$fill-state, pressed-mix)};
+  --qds-fill-hover-mix: #{map.get($fill, hover-mix)};
+  --qds-fill-pressed-mix: #{map.get($fill, pressed-mix)};
   --qds-fill-state-base: var(--qds-surface-0);
-  --qds-text-on-fill-pressed-mix: #{map.get(tokens.$fill-state, on-pressed-mix)};
+  --qds-text-on-fill-pressed-mix: #{map.get($fill, on-pressed-mix)};
   --qds-color-primary-hover: color-mix(in srgb, var(--qds-color-primary) var(--qds-fill-hover-mix), var(--qds-fill-state-base));
   --qds-color-primary-pressed: color-mix(in srgb, var(--qds-color-primary) var(--qds-fill-pressed-mix), var(--qds-fill-state-base));
   --qds-fg-primary: var(--qds-fg-brand);
@@ -123,7 +124,9 @@
   --qds-button-size-lg: var(--qds-control-size-lg);
   --qds-field-size-sm: var(--qds-control-size-sm);
   --qds-field-size-md: var(--qds-control-size-md);
-  --qds-field-size-lg: var(--qds-control-size-lg);
+  --qds-field-size-lg: #{if(sass($fluent): var(--qds-control-size-lg); else: max(var(--qds-control-size-xl), var(--qds-control-size-lg)))};
+  --qds-field-size-labeled: var(--qds-control-size-lg);
+  --qds-field-size-dense-labeled: var(--qds-control-size-md);
   --qds-field-label-size-rest: 0.875rem;
   --qds-field-label-size-float: 0.75rem;
   --qds-field-label-gap: 0.25rem;
@@ -135,9 +138,9 @@
   --qds-field-transition: var(--qds-motion-fast);
   --qds-field-label-weight: var(--qds-font-weight-regular);
   --qds-field-shadow: none;
-  --qds-field-focus-stroke: color-mix(in srgb, currentColor #{map.get(map.get(tokens.$components, field), focus-stroke-mix)}, var(--qds-control-stroke-default));
+  --qds-field-focus-stroke: color-mix(in srgb, currentColor #{map.get($field, focus-stroke-mix)}, var(--qds-control-stroke-default));
   --qds-field-focus-halo: none;
-  --qds-control-halo: 0 0 8px color-mix(in srgb, currentColor #{map.get(map.get(tokens.$components, field), halo-mix)}, transparent);
+  --qds-control-halo: #{if(sass($fluent): 0 0 8px color-mix(in srgb, currentColor map.get($field, halo-mix), transparent); else: none)};
   --qds-field-description-color: color-mix(in srgb, var(--qds-text-muted) 75%, var(--qds-text));
   --qds-field-help-gap: var(--qds-space-xs);
   --qds-row-gap: 0.125rem;
@@ -150,6 +153,17 @@
   --qds-compact-action-size: var(--qds-control-size-md);
   --qds-compact-action-icon-size: var(--qds-control-icon-size-md);
   --qds-control-icon-color: var(--qds-text-muted);
+  --qds-interactive-icon: var(--qds-control-icon-color);
+  --qds-field-bg: var(--qds-control-fill-default);
+  --qds-field-bg-disabled: var(--qds-control-fill-disabled);
+  --qds-field-bg-hover: var(--qds-control-fill-hover);
+  --qds-field-border: var(--qds-control-stroke-default);
+  --qds-field-border-strong: var(--qds-control-stroke-strong);
+  --qds-field-placeholder: var(--qds-text-muted);
+  --qds-surface-muted: var(--qds-surface-2);
+  --qds-sidebar-bg: var(--qds-surface-1);
+  --qds-sidebar-text: var(--qds-text);
+  --qds-sidebar-border: var(--qds-border-subtle);
   --qds-button-icon-size: var(--qds-control-icon-size-md);
   --qds-button-dense-icon-size: var(--qds-control-icon-size-sm);
   --qds-field-icon-size: var(--qds-control-icon-size-md);
@@ -296,15 +310,13 @@
     --qds-space-lg: #{map.get(tokens.$space, lg)};
     --qds-space-xl: #{map.get(tokens.$space, xl)};
 
-    --qds-radius-xs: #{map.get(tokens.$radius, xs)};
-    --qds-radius-sm: #{map.get(tokens.$radius, sm)};
-    --qds-radius-md: #{map.get(tokens.$radius, md)};
-    --qds-radius-lg: #{map.get(tokens.$radius, lg)};
-    --qds-radius-xl: #{map.get(tokens.$radius, xl)};
-    --qds-radius-full: #{map.get(tokens.$radius, full)};
-    --qds-radius-control: #{map.get(tokens.$radius, control)};
+    @each $role, $radius in tokens.$radius {
+      --qds-radius-#{$role}: #{$radius};
+    }
 
     @include qds-shadow-steps(light);
+    --qds-shadow-xs: #{map.get(tokens.$shadow, xs)};
+    --qds-shadow-toast: 0 4px 12px rgba(0, 0, 0, 0.1);
     --qds-shadow-sm: #{map.get(tokens.$shadow, sm)};
     --qds-shadow-md: #{map.get(tokens.$shadow, md)};
     --qds-shadow-lg: #{map.get(tokens.$shadow, lg)};
@@ -329,14 +341,17 @@
     --qds-motion-duration-slow: #{map.get(tokens.$motion, duration-slow)};
     --qds-motion-ease-out: #{map.get(tokens.$motion, ease-out)};
     --qds-motion-ease-in-out: #{map.get(tokens.$motion, ease-in-out)};
+    --qds-motion-sheet: #{map.get(tokens.$motion, sheet)};
 
     --qds-focus-ring-width: #{map.get(tokens.$focus-ring, width)};
     --qds-focus-ring-offset: #{map.get(tokens.$focus-ring, offset)};
     --qds-focus-ring-opacity: #{map.get(tokens.$focus-ring, opacity)};
+    --qds-focus-ring-spread: 3px;
 
     --qds-state-hover-opacity: #{map.get(tokens.$state-opacity, hover)};
     --qds-state-focus-opacity: #{map.get(tokens.$state-opacity, focus)};
     --qds-state-press-opacity: #{map.get(tokens.$state-opacity, press)};
+    --qds-state-drag-opacity: var(--qds-state-press-opacity);
     --qds-disabled-opacity: #{map.get(tokens.$state-opacity, disabled)};
     --qds-tonal-bg-opacity: #{map.get(tokens.$state-opacity, tonal-bg)};
     --qds-tonal-hover-opacity: #{map.get(tokens.$state-opacity, tonal-hover)};
@@ -345,10 +360,13 @@
 
     --qds-border-width-control: #{map.get(tokens.$border-width, control)};
 
-    --qds-control-size-sm: #{map.get(tokens.$control, size-sm)};
-    --qds-control-size-md: #{map.get(tokens.$control, size-md)};
-    --qds-control-size-lg: #{map.get(tokens.$control, size-lg)};
+    @each $step in xs, sm, md, lg, xl {
+      --qds-control-size-#{$step}: #{map.get(tokens.$control, size-#{$step})};
+    }
     --qds-control-font-size-sm: #{map.get(tokens.$control, font-size-sm)};
+    --qds-control-padding-inline: 1rem;
+    --qds-control-icon-padding-inline: 0.75rem;
+    --qds-control-gap: #{map.get(tokens.$inline, icon-gap)};
     @each $step, $size in tokens.$icon-size {
       --qds-icon-size-#{$step}: #{$size};
     }
@@ -410,8 +428,18 @@
     --qds-field-focus-border-width: #{map.get(map.get(tokens.$components, field), focus-border-width)};
     --qds-field-min-height: #{map.get(map.get(tokens.$components, field), min-height)};
     --qds-field-dense-min-height: #{map.get(map.get(tokens.$components, field), dense-min-height)};
+    --qds-field-hint-size: 0.75rem;
+    --qds-field-error-size: var(--qds-field-hint-size);
     --qds-tab-min-height: #{map.get(map.get(tokens.$components, tab), min-height)};
     --qds-toolbar-dense-min-height: #{map.get(map.get(tokens.$components, toolbar), dense-min-height)};
+
+    --qds-list-item-min-height-value: 2.25rem;
+    --qds-list-item-dense-min-height: 2rem;
+    --qds-menu-item-min-height-value: 2rem;
+    --qds-icon-stroke-width: 2;
+    --qds-floating-gap: var(--qds-space-sm);
+    --qds-floating-radius: var(--qds-radius-box);
+    --qds-floating-shadow: var(--qds-shadow-sm);
 
     // compositions
     --qds-tile-min-width: #{map.get(map.get(tokens.$components, tile), min-width)};
@@ -422,7 +450,6 @@
     --qds-glass-border-mix: #{map.get(map.get(tokens.$effects, glass), border-mix)};
 
     @include qds-derived-tokens;
-    @include qds-soft-surfaces(tokens.$light-soft-surfaces);
     @include qds-semantic-tokens(tokens.$light-semantic);
     @include qds-role-fg(tokens.$light-role-fg);
     @include qds-typography-tokens;
@@ -479,7 +506,8 @@
       --qds-material-#{$level}-blur: #{$blur};
     }
     --qds-material-saturate: #{map.get(tokens.$materials, saturate)};
-    @include qds-material-tokens(light);
+    @include qds-material-tokens(solid);
+    --qds-material-stroke: var(--qds-border-subtle);
   }
 
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {

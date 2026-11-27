@@ -23,8 +23,10 @@ export function reportEntry(name, full, parts) {
 
 export function checkSourceAndExtensions() {
   const source = budget([...names('components/'), ...names('variants/'), ...names('').filter((name) => !name.includes('/'))])
-  console.log(`core source: ${JSON.stringify(source)}; lines report-only; important ≤ 69, doubled = 0`)
-  assert.ok(source.important <= 69, 'core important cap')
+  // F2 adds one outline to beat Quasar's !important native clear reset.
+  const importantCap = 70
+  console.log(`core source: ${JSON.stringify(source)}; lines report-only; important ≤ ${importantCap}, doubled = 0`)
+  assert.ok(source.important <= importantCap, 'core important cap')
   assert.equal(source.doubled, 0, 'core doubled selector cap')
   for (const [entry, lines, min, gzip] of [['qwindow', 107, 9490, 1582], ['qwindow.layered', 109, 9884, 1623]]) {
     const path = `extensions/${entry}.scss`

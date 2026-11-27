@@ -5,7 +5,14 @@
 // direct component selectors.
 
 @use 'sass:map';
+@use 'sass:string';
 @use 'tokens/default' as tokens;
+
+// This only affects native CSS compiled with this file. Win can restore a
+// declaration's 0.11 value without competing with the native selector.
+@function qds-native($slot, $value) {
+  @return string.unquote('var(--_qds-native-#{$slot}, #{$value})');
+}
 
 $primary: map.get(tokens.$palette, primary) !default;
 $secondary: map.get(tokens.$palette, secondary) !default;
@@ -17,21 +24,21 @@ $warning: map.get(tokens.$palette, warning) !default;
 
 $dark: map.get(tokens.$dark-surfaces, 0) !default;
 $dark-page: map.get(tokens.$dark-surfaces, 1) !default;
-$separator-color: map.get(tokens.$borders, subtle) !default;
-$separator-dark-color: map.get(tokens.$borders, dark-subtle) !default;
+$separator-color: qds-native(separator, map.get(tokens.$borders, subtle)) !default;
+$separator-dark-color: qds-native(separator-dark, map.get(tokens.$borders, dark-subtle)) !default;
 
-$generic-border-radius: map.get(tokens.$radius, control) !default;
-$button-border-radius: map.get(tokens.$radius, control) !default;
+// Keep the native 4px generic corner: QChip subtracts from this Sass number.
+$generic-border-radius: map.get(tokens.$radius, sm) !default;
+$button-border-radius: qds-native(button-radius, map.get(tokens.$radius, control)) !default;
+$input-border-radius: map.get(tokens.$radius, control) !default;
+$field-border-radius: map.get(tokens.$radius, control) !default;
 $button-padding: 8px 16px !default;
 $button-font-weight: map.get(map.get(tokens.$font, weight), medium) !default;
 $button-text-transform: none !default;
 
-$input-border-radius: map.get(tokens.$radius, control) !default;
-$field-border-radius: map.get(tokens.$radius, control) !default;
-
-$tooltip-color: map.get(tokens.$light-text, default) !default;
-$tooltip-background: map.get(tokens.$light-surfaces, 2) !default;
-$tooltip-border-radius: map.get(tokens.$radius, sm) !default;
+$tooltip-color: qds-native(tooltip-color, map.get(tokens.$light-surfaces, 1)) !default;
+$tooltip-background: qds-native(tooltip-background, map.get(tokens.$light-text, default)) !default;
+$tooltip-border-radius: qds-native(tooltip-radius, map.get(tokens.$radius, field)) !default;
 
 $body-font-size: 14px !default;
 $body-line-height: 20px !default;
@@ -60,14 +67,36 @@ $body2: qds-quasar-type(body2) !default;
 $overline: qds-quasar-type(overline) !default;
 $caption: qds-quasar-type(caption) !default;
 
-// Quasar's 24 Material elevations collapse onto the Fluent shadow steps.
-@function qds-quasar-shadow($level, $scheme: light, $direction: 1) {
-  @each $limit, $step in (2: 2, 5: 4, 10: 8, 16: 16, 23: 28) {
+// Quasar's 24 Material elevations keep the 0.11 band boundaries — 1–2, 3–5,
+// 6–10, 11–16, 17–23, 24 — so every variant owns one slot per band instead of
+// one per level. The band resolves onto the base xs/sm/md/lg ramp; win rebinds
+// the slot to its Fluent step, which is the same band it used in 0.11.
+@function qds-shadow-band($level) {
+  @each $limit, $band in (2: 2, 5: 4, 10: 8, 16: 16, 23: 28) {
     @if $level <= $limit {
-      @return tokens.qds-shadow($step, $scheme, $direction);
+      @return $band;
     }
   }
-  @return tokens.qds-shadow(64, $scheme, $direction);
+  @return 64;
+}
+
+@function qds-shadow-band-level($band) {
+  @if $band <= 2 { @return xs; }
+  @if $band <= 4 { @return sm; }
+  @if $band <= 16 { @return md; }
+  @return lg;
+}
+
+@function qds-quasar-shadow($level, $scheme: light, $direction: 1) {
+  $band: qds-shadow-band($level);
+  $slot: if($scheme == dark, 'dark-shadow-', 'shadow-');
+  @if $direction < 0 {
+    $slot: '#{$slot}up-';
+  }
+  @return qds-native(
+    '#{$slot}#{$band}',
+    tokens.qds-base-shadow(qds-shadow-band-level($band), $direction)
+  );
 }
 
 $shadow-1: qds-quasar-shadow(1) !default; $shadow-up-1: qds-quasar-shadow(1, light, -1) !default; $dark-shadow-1: qds-quasar-shadow(1, dark) !default; $dark-shadow-up-1: qds-quasar-shadow(1, dark, -1) !default;

@@ -2,6 +2,7 @@
 @use 'sass:color';
 @use 'sass:list';
 @use 'sass:selector';
+@use 'quasar-roles';
 @use 'sass:string';
 @use '../tokens/shadcn' as tokens;
 @use '../tokens/default' as defaults;
@@ -13,7 +14,7 @@
 @mixin scheme($palette: neutral, $scheme: light, $bridge: true, $state-container: null) {
   @include aliases;
   @include palette($palette, $scheme, $state-container);
-  @if $bridge { @include bridge; }
+  @if $bridge { @include quasar-roles.bridge; }
 }
 
 // Palette-dependent declarations only. Scopes use this after Neutral aliases
@@ -112,7 +113,11 @@
     interactive-text: 'var(--qds-text)', interactive-text-muted: 'var(--qds-text-muted)',
     field-label-gap: 0.25rem, field-label-column: 8rem, field-transition: 'var(--qds-motion-fast)',
     field-label-weight: 'var(--qds-font-weight-regular)', field-shadow: none, field-help-gap: 'var(--qds-space-xs)',
+    field-min-height: 'var(--qds-control-size-md)', field-dense-min-height: 'var(--qds-control-size-sm)',
+    field-size-labeled: 'var(--qds-control-size-md)', field-size-dense-labeled: 'var(--qds-control-size-sm)',
+    field-hint-size: 0.875rem, field-error-size: 'var(--qds-field-hint-size)',
     field-focus-stroke: 'var(--qds-stroke-focus)',
+    focus-ring-paint: 'color-mix(in srgb, var(--qds-stroke-focus) 50%, transparent)',
     field-focus-halo: '0 0 0 3px color-mix(in srgb, var(--qds-stroke-focus) 50%, transparent)',
     field-description-color: 'var(--qds-text-muted)', control-halo: none, control-icon-color: 'var(--qds-text-muted)',
     progress-stripe: 'rgba(255, 255, 255, 0.24)', button-min-height: 'var(--qds-control-size-md)',
@@ -258,7 +263,7 @@
 @mixin local-scopes($boundaries, $scheme: dark,
   $scope: ':is(.qds-ui.qds-variant-shadcn, .qds-ui .qds-variant-shadcn)', $state-container: null) {
   @at-root (without: layer) {
-    #{selector.nest($scope, $boundaries)} { @include bridge; }
+    #{selector.nest($scope, $boundaries)} { @include quasar-roles.bridge; }
   }
   #{selector.nest($scope, $boundaries)} {
     @include boundary-aliases;
@@ -278,10 +283,6 @@
   }
 }
 
-@mixin bridge {
-  @each $role in tokens.$roles { --q-#{$role}: var(--qds-color-#{$role}); }
-}
-
 // Variables-only scope rules, emitted after the existing theme. Unknown/missing
 // palette attributes inherit the same-scope Neutral default, never a parent hue.
 @mixin scopes {
@@ -289,7 +290,17 @@
   // without selector doubling, so a stale Quasar class cannot keep old aliases.
   $scope: ':is(body.qds-ui.qds-variant-shadcn, .qds-variant-shadcn)';
   @layer qds.tokens {
-    #{$scope} { @include scheme($bridge: false); }
+    #{$scope} {
+      @include scheme($bridge: false);
+      @media (pointer: coarse) {
+        --qds-control-size-sm: 2.5rem;
+        --qds-control-size-md: 2.75rem;
+        --qds-control-size-lg: 3rem;
+        --qds-list-item-min-height-value: 2.75rem;
+        --qds-menu-item-min-height-value: 2.75rem;
+        --qds-tab-min-height: 2.75rem;
+      }
+    }
     @each $palette in tokens.$base-colors {
       @if $palette != neutral {
         #{$scope}[data-qds-shadcn-base-color='#{$palette}'] { @include palette($palette, light, null, true); }
@@ -318,5 +329,5 @@
     }
   }
   // Quasar owns unlayered root variables; this scoped bridge must be unlayered.
-  .qds-variant-shadcn { @include bridge; }
+  .qds-variant-shadcn { @include quasar-roles.bridge; }
 }

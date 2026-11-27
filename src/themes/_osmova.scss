@@ -138,6 +138,8 @@ $dark: '.qds-variant-default:is(.qds-theme-dark, .qds-theme-dark *, body.qds-ui.
       --qds-field-size-sm: #{map.get($profile, field-height-sm)};
       --qds-field-size-md: #{map.get($profile, field-height)};
       --qds-field-size-lg: #{map.get($profile, field-height-lg)};
+      --qds-field-size-labeled: var(--qds-field-size-md);
+      --qds-field-size-dense-labeled: var(--qds-field-size-sm);
       --qds-field-padding-inline: #{map.get($profile, field-padding)};
     }
 
