@@ -40,7 +40,8 @@ try {
       const cls = variant === 'base' ? 'qds-ui' : `qds-ui qds-variant-${variant}`
       for (const mode of ['light', 'dark']) for (const custom of [false, true]) {
         const theme = `qds-theme-${mode}`
-        await page.setContent(`<style>${sheet}</style><body class="${custom ? '' : `${cls} ${theme} body--${mode}`}"><main class="${custom ? `${cls} ${theme}` : ''}"><i></i></main>${custom ? '' : '<aside><i></i></aside>'}</body>`)
+        const localDark = variant === 'default' && mode === 'light' ? '<section class="q-card--dark"><i></i></section>' : ''
+        await page.setContent(`<style>${sheet}</style><body class="${custom ? '' : `${cls} ${theme} body--${mode}`}"><main class="${custom ? `${cls} ${theme}` : ''}"><i></i>${localDark}</main>${custom ? '' : '<aside><i></i></aside>'}</body>`)
         const wanted = expected[Number(coarse)]
         const [sm, md, lg] = wanted
         const button = variant === 'term' && !coarse ? 32 : md
@@ -75,6 +76,10 @@ try {
           const native = variant === 'win' ? winNative : row.semantic
           if (row.native.some((value, j) => !value || value.toLowerCase() !== native[j].toLowerCase())) {
             failures.push(`${context}/${i} expected --q-* ${native.join(', ')}, got ${row.native.join(', ')}`)
+          }
+          if (localDark && i === 1) {
+            assert.equal(row.native[0], '#78a8ff', `${context}: local-dark native primary`)
+            assert.equal(row.native[3], '#44dfa3', `${context}: local-dark native positive`)
           }
           if (row.states.some((value, j) => value !== row.expectedStates[j])) {
             failures.push(`${context}/${i} state hover/pressed/selected: ${row.states.join(' / ')} != ${row.expectedStates.join(' / ')}`)

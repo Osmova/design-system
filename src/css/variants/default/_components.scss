@@ -3,6 +3,7 @@
 @use '../../components/button';
 @use '../../selectors';
 @use '../../../themes/osmova';
+@use '../../../themes/quasar-roles';
 
 $scope: '.qds-variant-default:is(.qds-ui, .qds-ui *)';
 $field: '.q-field:not(.q-field--borderless, .qds-field--ghost)';
@@ -15,6 +16,7 @@ $edge: var(--_qds-osmova-control-edge, var(--_qds-osmova-filter-edge));
   #{$scope} { font-family: var(--qds-font-family); font-weight: var(--qds-font-weight-body); }
   body#{$scope} { background: var(--qds-bg-canvas); }
   .qds-ui.qds-theme-light.qds-variant-default #{selectors.$local-dark} {
+    @at-root (without: layer) { @include quasar-roles.bridge; }
     @include osmova.paint(dark);
     color: var(--qds-fg-default);
     color-scheme: dark;
