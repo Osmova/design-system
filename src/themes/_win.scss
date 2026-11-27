@@ -2,6 +2,7 @@
 @use 'sass:map';
 @use '../tokens/shadows';
 @use '../tokens/win' as tokens;
+@use '../tokens/default' as defaults;
 @use 'fallbacks';
 @use 'quasar-roles';
 
@@ -50,6 +51,10 @@
   @include fallbacks.qds-semantic-tokens(if(sass($dark): tokens.$dark-semantic; else: tokens.$light-semantic));
   @include fallbacks.qds-role-fg(if(sass($dark): tokens.$dark-role-fg; else: tokens.$light-role-fg));
   @include fallbacks.qds-material-tokens($scheme);
+  // 0.11 resolved the light Mica tint at :root, before win rebinds primary.
+  @if not $dark {
+    --qds-mica-alt: color-mix(in srgb, #{map.get(tokens.$palette, primary)} #{map.get(defaults.$materials, light, mica-tint)}, var(--qds-surface-1));
+  }
   --qds-stepper-rail: var(--qds-separator-color);
   --qds-timeline-rail: var(--qds-separator-color);
   --qds-banner-accent: var(--qds-color-primary);
