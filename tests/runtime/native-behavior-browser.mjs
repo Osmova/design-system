@@ -213,7 +213,7 @@ try {
         if (state === 'loading') assert.equal(await page.locator('#button .q-spinner').isVisible(), true)
         if (state === 'dropdown-escape') assert.equal(await page.locator('#dropdown').getAttribute('aria-expanded'), 'false')
         if (state === 'rest' && ['win', 'base'].includes(profile)) {
-          assert.equal(await page.locator('#button').evaluate((el) => getComputedStyle(el).minHeight), '32px', context)
+          assert.equal(await page.locator('#button').evaluate((el) => getComputedStyle(el).minHeight), profile === 'base' ? '40px' : '32px', context)
           assert.equal(await page.locator('#tabs .q-tab--active .q-tab__indicator').evaluate((el) => getComputedStyle(el).height), '3px', context)
         }
         checked++
