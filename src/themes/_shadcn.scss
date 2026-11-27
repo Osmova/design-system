@@ -60,15 +60,14 @@
   @return $values;
 }
 
-// Delta mode is only valid after a same-scope Neutral palette of that scheme.
-// Complete public emitters keep $delta:false; grouped scopes opt in explicitly.
 @function field-edge($values, $scheme) {
   $fill: map.get($values, '--qds-shadcn-background');
   $input: tokens.composite(map.get($values, '--qds-shadcn-input'), $fill);
-  $floor: tokens.contrast(map.get($values, '--qds-stroke-strong'), $fill) + 0.01;
-  @return tokens.readable($input, ($fill,), $scheme, $floor);
+  @return tokens.readable($input, ($fill,), $scheme, 3);
 }
 
+// Delta mode is only valid after a same-scope Neutral palette of that scheme.
+// Complete public emitters keep $delta:false; grouped scopes opt in explicitly.
 @mixin palette($palette: neutral, $scheme: light, $state-container: null, $delta: false, $field-edge: false) {
   $values: palette-values($palette, $scheme, $state-container);
   $base: ();

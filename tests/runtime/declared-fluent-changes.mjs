@@ -122,6 +122,10 @@ for (const suffix of ['', '.q-field--dense', ' .q-field__control-container', ' .
   foldField('.qds-ui ', ['qds-field--float', 'qds-field--stacked-animated'], suffix)
 }
 foldField(SHADCN_SCOPE, ['q-field--filled', 'q-field--standout'], `.q-field--readonly${FIELD_CONTROL}:hover`)
+const ONE_FIELD = ':is(.q-field--outlined,.q-field--filled)'
+for (const suffix of ['', FIELD_CONTROL]) {
+  FIELD_FOLDS.set(`.qds-ui.qds-variant-one ${ONE_FIELD}${suffix},.qds-ui .qds-variant-one ${ONE_FIELD}${suffix}`, `:is(.qds-ui.qds-variant-one,.qds-ui .qds-variant-one) ${ONE_FIELD}${suffix}`)
+}
 const OUTLINED_BACKGROUND = `${SHADCN_FIELD}--outlined${FIELD_CONTROL}`
 const READONLY_BACKGROUND = `${SHADCN_FIELD}--readonly${FIELD_CONTROL}:hover{background:var(--qds-control-fill-default)}`
 
@@ -139,7 +143,7 @@ export function applyDeclaredFieldFixes(rule) {
   if (selector === '.qds-ui .q-field--labeled .q-field__label') return [rule, `${head}${STATIC_DENSE_LABEL}`]
   if (rule.includes('.qds-ui .qds-field--start .q-field__label{')) return [rule.replace('.qds-field--start .q-field__label', '.qds-field--start.q-field--labeled .q-field__label')]
   if (rule.endsWith(`${SHADCN_FIELD}{--qds-field-stroke: var(--qds-control-stroke-strong)}`)) {
-    return [rule, `${head}@supports(color: light-dark(black, white))|${SHADCN_FIELD}--outlined:where(:not(.q-field--readonly,.q-field--disabled)){--qds-field-stroke: var(--_qds-edge)}`]
+    return [rule, `${head}@supports(color: light-dark(black, white))|@media not (prefers-contrast: more)|${SHADCN_FIELD}--outlined:where(:not(.q-field--readonly,.q-field--disabled)){--qds-field-stroke: var(--_qds-edge)}`]
   }
   if (rule.includes(`${SHADCN_FIELD}--highlighted:not(`) && rule.endsWith(' .q-field__control::before{border-color:var(--qds-stroke-focus)}')) {
     return [rule.replace('border-color:var(--qds-stroke-focus)', 'border-color:var(--qds-field-focus-stroke)')]

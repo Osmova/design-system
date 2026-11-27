@@ -45,8 +45,7 @@ $one-field: ':is(.qds-ui.qds-variant-one, .qds-ui .qds-variant-one) :is(.q-field
   .qds-ui.qds-variant-one .q-field,
   .qds-ui .qds-variant-one .q-field { --qds-field-fill: var(--qds-control-fill-default); --qds-field-stroke: var(--qds-control-stroke-strong); }
 
-  .qds-ui.qds-variant-one :is(.q-field--outlined, .q-field--filled),
-  .qds-ui .qds-variant-one :is(.q-field--outlined, .q-field--filled) { --qds-field-radius: calc(var(--qds-radius-control) + 0.25rem); }
+  #{$one-field} { --qds-field-radius: calc(var(--qds-radius-control) + 0.25rem); }
 
   // Label above the control: the root reserves the band, the label sits in it.
   .qds-ui .q-field--labeled { padding-top: var(--qds-field-band); }
@@ -64,8 +63,7 @@ $one-field: ':is(.qds-ui.qds-variant-one, .qds-ui .qds-variant-one) :is(.q-field
 
   .qds-ui .q-field--rounded .q-field__control { padding-inline: calc(var(--qds-field-padding-inline) + var(--qds-space-xs)); }
 
-  .qds-ui.qds-variant-one :is(.q-field--outlined, .q-field--filled) .q-field__control,
-  .qds-ui .qds-variant-one :is(.q-field--outlined, .q-field--filled) .q-field__control { padding-inline: max(var(--qds-field-padding-inline), var(--qds-space-md)); }
+  #{$one-field} .q-field__control { padding-inline: max(var(--qds-field-padding-inline), var(--qds-space-md)); }
 
   // One fields draw the full perimeter instead of the focus bar.
   #{$one-field} .q-field__control::before { border-width: var(--qds-border-width-control); }
@@ -374,7 +372,9 @@ $one-field: ':is(.qds-ui.qds-variant-one, .qds-ui .qds-variant-one) :is(.q-field
   .qds-variant-shadcn:is(.qds-ui,.qds-ui *) {
     .q-field { --qds-field-stroke: var(--qds-control-stroke-strong); }
     @supports (color: light-dark(black, white)) {
-      .q-field--outlined:where(:not(.q-field--readonly, .q-field--disabled)) { --qds-field-stroke: var(--_qds-edge); }
+      @media not (prefers-contrast: more) {
+        .q-field--outlined:where(:not(.q-field--readonly, .q-field--disabled)) { --qds-field-stroke: var(--_qds-edge); }
+      }
     }
     .q-field:where(:not(.q-field--borderless, .qds-field--ghost)) .q-field__control { border-radius: var(--qds-field-radius); }
     .q-field:where(:not(.q-field--borderless, .qds-field--ghost)) .q-field__control::before { border-width: var(--qds-border-width-control); border-color: var(--qds-field-stroke); border-style: solid; }
