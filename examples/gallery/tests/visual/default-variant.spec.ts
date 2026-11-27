@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { computed, waitForThemePaint } from './helpers'
+import { computed, customProperty, waitForThemePaint } from './helpers'
 
 test('Osmova fields use one border for rest, focus and validation', async ({ page }) => {
   await page.goto('/#forms?variant=default&mode=light')
@@ -27,6 +27,42 @@ test('Osmova fields use one border for rest, focus and validation', async ({ pag
     expect(await computed(page, field, 'display', '::after')).toBe('none')
     expect(await computed(page, field, 'box-shadow')).toContain('0px 0px 0px 4px')
   }
+
+  const readonly = control('readonly')
+  expect(await computed(page, readonly, 'border-color', '::before')).toBe('rgb(232, 232, 236)')
+  await page.locator(`${readonly} input`).focus()
+  await waitForThemePaint(page)
+  expect(await computed(page, readonly, 'border-color', '::before')).toBe('rgb(0, 100, 255)')
+  expect(await computed(page, readonly, 'border-width', '::before')).toBe('2px')
+  expect(await computed(page, readonly, 'box-shadow')).toBe('none')
+})
+
+test('Osmova fields rest on a fill distinct from page and card', async ({ page }) => {
+  for (const [mode, fill, disabled] of [['light', 'rgb(236, 238, 241)', '#9ca3af'], ['dark', 'rgb(34, 39, 51)', '#5b6475']]) {
+    await page.goto(`/#forms?variant=default&mode=${mode}`)
+    await expect(page.locator('body')).toHaveAttribute('data-qds-resolved', mode)
+    await waitForThemePaint(page)
+    expect(await computed(page, '[data-test="qds-forms-state-rest"] .q-field__control', 'background-color')).toBe(fill)
+    expect(await computed(page, '[data-test="qds-forms-state-rest"] .q-field__control', 'border-color', '::before')).not.toBe(fill)
+    expect(await customProperty(page, '--qds-fg-disabled')).toBe(disabled)
+  }
+})
+
+test('Osmova light draws positive and warning graphics with the 3:1 foreground', async ({ page }) => {
+  for (const [mode, positive, warning] of [['light', 'rgb(1, 121, 83)', 'rgb(124, 97, 27)'], ['dark', 'rgb(68, 223, 163)', 'rgb(255, 202, 67)']]) {
+    await page.goto(`/#catalog?variant=default&mode=${mode}`)
+    await expect(page.locator('body')).toHaveAttribute('data-qds-resolved', mode)
+    for (const [role, color] of [['positive', positive], ['warning', warning]]) {
+      await page.evaluate((next) => {
+        for (const inner of document.querySelectorAll('[data-test="qds-catalog-checkbox"] .q-checkbox__inner, [data-test="qds-catalog-toggle"] .q-toggle__inner')) {
+          inner.className = inner.className.replace(/\btext-\w+/, `text-${next}`)
+        }
+      }, role)
+      await waitForThemePaint(page)
+      expect(await computed(page, '[data-test="qds-catalog-checkbox"] .q-checkbox__bg', 'background-color')).toBe(color)
+      expect(await computed(page, '[data-test="qds-catalog-toggle"] .q-toggle__track', 'background-color')).toBe(color)
+    }
+  }
 })
 
 test('Osmova segments and filter chips share the pill selection treatment', async ({ page }) => {
@@ -45,4 +81,18 @@ test('Osmova segments and filter chips share the pill selection treatment', asyn
   await waitForThemePaint(page)
   expect(await computed(page, `${chips}[aria-pressed="true"]`, 'background-color')).toBe('rgb(31, 41, 55)')
   expect(await computed(page, `${chips}[aria-pressed="true"]`, 'color')).toBe('rgb(255, 255, 255)')
+})
+
+test('Osmova local-dark cards repaint when the variant sits below the theme root', async ({ page }) => {
+  await page.goto('/#catalog?variant=win&mode=light')
+  await expect(page.locator('body')).toHaveAttribute('data-qds-variant', 'win')
+  const card = await page.evaluate(() => {
+    const host = document.createElement('div')
+    host.className = 'qds-variant-default'
+    host.innerHTML = '<div class="q-card q-card--dark" data-test="qds-nested-osmova-dark"></div>'
+    document.body.append(host)
+    const style = getComputedStyle(host.firstElementChild as Element)
+    return { bg: style.getPropertyValue('--qds-bg-card').trim(), scheme: style.colorScheme }
+  })
+  expect(card).toEqual({ bg: '#151821', scheme: 'dark' })
 })

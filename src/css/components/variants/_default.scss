@@ -4,6 +4,7 @@
 @use '../../../themes/osmova';
 
 $scope: '.qds-variant-default:is(.qds-ui, .qds-ui *)';
+$light-root: '.qds-variant-default:is(.qds-ui.qds-theme-light, .qds-ui.qds-theme-light *)';
 $field: '.q-field:not(.q-field--borderless, .qds-field--ghost)';
 $filter: '.q-chip--clickable[aria-pressed]:where(:not(.qds-solid))';
 $segment: '.q-btn-toggle > .q-btn.q-btn-item';
@@ -13,7 +14,7 @@ $edge: var(--_qds-osmova-control-edge, var(--_qds-osmova-filter-edge));
 @mixin styles {
   #{$scope} { font-family: var(--qds-font-family); font-weight: var(--qds-font-weight-body); }
   body#{$scope} { background: var(--qds-bg-canvas); }
-  .qds-ui.qds-theme-light.qds-variant-default #{card.$local-dark} {
+  #{$light-root} #{card.$local-dark} {
     @include osmova.paint(dark);
     color: var(--qds-fg-default);
     color-scheme: dark;
@@ -25,10 +26,10 @@ $edge: var(--_qds-osmova-control-edge, var(--_qds-osmova-filter-edge));
   #{$scope} .q-tab:not(.q-tab--active):hover .q-tab__indicator { opacity: 0; }
 
   #{$scope} #{$field} { --qds-field-radius: var(--qds-radius-control); --_qds-osmova-field-stroke: var(--_qds-osmova-validation, var(--_qds-osmova-control-edge, var(--_qds-osmova-field-edge))); }
-  #{$scope} #{$field}:is(.q-field--highlighted, :focus-within):where(:not(.q-field--readonly, .q-field--disabled)) { --_qds-osmova-field-stroke: var(--_qds-osmova-validation, var(--qds-stroke-focus)); }
+  #{$scope} #{$field}:is(.q-field--highlighted, :focus-within):where(:not(.q-field--disabled)) { --_qds-osmova-field-stroke: var(--_qds-osmova-validation, var(--qds-stroke-focus)); }
   #{$scope} .q-field--error { --_qds-osmova-validation: var(--qds-stroke-error); }
   #{$scope} :is(.qds-field--positive, .qds-field--warning):not(.q-field--error) { --qds-field-tone: var(--qds-field-tone-fg); --_qds-osmova-validation: var(--qds-field-tone-fg); }
-  #{$scope} #{$field} .q-field__control { padding-inline: var(--qds-field-padding-inline); background: var(--qds-control-fill-default); }
+  #{$scope} #{$field} .q-field__control { padding-inline: var(--qds-field-padding-inline); background: var(--_qds-osmova-field-fill); }
   #{$scope} #{$field}.q-field--disabled .q-field__control { background: var(--qds-control-fill-disabled); }
   #{$scope} #{$field} .q-field__control::before { border: var(--qds-field-focus-border-width) solid var(--_qds-osmova-field-stroke); }
   #{$scope} .q-field .q-field__control::after { display: none; }
@@ -60,6 +61,10 @@ $edge: var(--_qds-osmova-control-edge, var(--_qds-osmova-filter-edge));
     }
   }
 
+  @each $role in positive, warning {
+    #{$scope} :is(.q-checkbox, .q-radio, .q-toggle, .q-slider) .text-#{$role} { --qds-selection-fill: var(--_qds-osmova-graphic-#{$role}); --qds-selection-on: var(--qds-text-on-primary); }
+  }
+
   #{$scope} .q-avatar:where(:not([class*="bg-"], :has(img))) { background: var(--qds-color-secondary); color: var(--qds-text-on-secondary); }
   #{$scope} .q-rating { color: var(--qds-fg-accent); }
   // Match the QDS Phosphor star and preserve caller-supplied glyphs.
@@ -67,7 +72,7 @@ $edge: var(--_qds-osmova-control-edge, var(--_qds-osmova-filter-edge));
   #{$scope} .q-rating__icon:is(.q-rating__icon--active, .q-rating__icon--exselected) svg > path[d^="M239.18,97.26"] { fill-opacity: 1; }
 
   @media (prefers-contrast: more), (forced-colors: active) {
-    #{$scope}, .qds-ui.qds-theme-light.qds-variant-default #{card.$local-dark} { --_qds-osmova-control-edge: var(--_qds-osmova-forced-edge, var(--qds-stroke-strong)); }
+    #{$scope}, #{$light-root} #{card.$local-dark} { --_qds-osmova-control-edge: var(--_qds-osmova-forced-edge, var(--qds-stroke-strong)); }
     #{$scope} .q-btn:not(.disabled, :focus-visible, [aria-pressed="true"]) { border-color: var(--_qds-osmova-control-edge); }
     #{$scope} :is(button, a[href], input:not([type="hidden"], .q-field input, .q-slider input), select, textarea, [role="button"], [role="tab"], [contenteditable], .q-item--clickable, .q-chip--clickable, .q-slider__inner, .q-knob, :is(.q-field--borderless, .qds-field--ghost) .q-field__control):where(:not(:focus-visible, :focus-within, .disabled, .disabled *, :disabled, [aria-disabled="true"])) { outline: 1px solid var(--_qds-osmova-control-edge); outline-offset: -1px; }
   }
