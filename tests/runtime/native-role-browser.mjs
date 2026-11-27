@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import Color from 'colorjs.io'
 import { VARIANT_SCOPES } from '../../scripts/css-partition.mjs'
 import { chromium, mount, settle, paint, roles, root } from './browser-fixture.mjs'
+
+function sameColor(left, right) {
+  const a = new Color(left).to('srgb')
+  const b = new Color(right).to('srgb')
+  // Allow half an 8-bit channel step for CSSOM rounding, not a change in opacity.
+  return Math.abs(a.alpha - b.alpha) <= 1e-6 && a.coords.every((value, i) => Math.abs(value - b.coords[i]) <= 0.5 / 255 + 1e-6)
+}
 
 const browser = await chromium.launch()
 let states = 0
@@ -40,18 +48,24 @@ try {
           const pressed = await paint(page, `#${role}`)
           assert.equal(pressed.active, true)
           await page.mouse.up(); await page.mouse.move(0, 0)
-          await button.focus(); await page.keyboard.down('Space'); await settle(page)
+          await button.focus(); await page.keyboard.press('Tab'); await page.keyboard.press('Shift+Tab')
+          await page.keyboard.down('Space'); await settle(page)
           const keyboard = await paint(page, `#${role}`)
+          const keyed = await button.evaluate(el => el === document.activeElement && el.matches(':focus-visible.q-btn--active'))
           await page.keyboard.up('Space')
+          if (!keyed) failures.push(`${context}/${role}/keyboard/active-focus: expected focused Quasar hold`)
           states += 4
           for (const [name, sample] of Object.entries({ rest, hover, pressed, keyboard })) {
-            if (sample.ratio < 4.5) failures.push(`${context}/${role}/${name}: contrast ${sample.ratio.toFixed(3)}:1 < 4.5:1`)
+            if (sample.ratio < 4.5) failures.push(`${context}/${role}/${name}/contrast: ${sample.ratio.toFixed(3)}:1 < 4.5:1`)
           }
-          if (pressed.foreground !== rest.foreground) failures.push(`${context}/${role}: foreground flips while held`)
-          if (keyboard.background !== pressed.background) failures.push(`${context}/${role}: keyboard pressed fill differs`)
+          for (const [state, held] of Object.entries({ pressed, keyboard })) {
+            if (!sameColor(held.foreground, rest.foreground)) failures.push(`${context}/${role}/${state}/foreground: ${rest.foreground} → ${held.foreground}`)
+          }
+          // Win maps Quasar's keyboard hold class to the same fill as pointer :active.
+          if (profile === 'win' && !sameColor(keyboard.background, pressed.background)) failures.push(`${context}/${role}/keyboard/pointer-fill-parity: ${keyboard.background} vs ${pressed.background}`)
           if (['base', 'win'].includes(profile)) {
             const direction = mode === 'light' ? 1 : -1
-            if (direction * (pressed.luminance - hover.luminance) <= 0) failures.push(`${context}/${role}: pressed paint direction`)
+            if (direction * (pressed.luminance - hover.luminance) <= 0) failures.push(`${context}/${role}/pressed/paint-direction: expected hold luminance to move past hover`)
           }
         }
         // Quasar's DOM puts the native clear control before a custom append.
@@ -61,7 +75,7 @@ try {
         clears++
         assert.ok(focus.active && focus.visible)
         assert.ok(focus.svg?.toLowerCase().includes('currentcolor'))
-        assert.notEqual(focus.width, '0px')
+        if (focus.width === '0px') failures.push(`${context}/clear/focus-visible/outline: ${focus.outline}`)
         for (const key of ['Enter', 'Space']) {
           await page.keyboard.press(key)
           assert.equal(await page.locator('.field input').inputValue(), '')
