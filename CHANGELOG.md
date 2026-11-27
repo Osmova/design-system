@@ -4,6 +4,57 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.11.0] — UNRELEASED
+
+### Added
+
+- **Osmova variant.** A new selectable variant, `default` (label Osmova), with its own stylesheet at `css/variants/default` and `css/layered/variants/default`:
+  - electric blue actions on white and midnight surfaces;
+  - soft card edges, neutral navigation with a leading accent rail, and pill filters and segments;
+  - fields are 40, 48 and 56px for small, regular and large.
+
+  `fonts/default.css` is optional and adds Osmova Sans for headings and Inter for body text.
+
+### Changed
+
+- **Zen is redrawn.** Cool mist and slate surfaces replace the linen paper, with restrained sage and sunset accents and 24 and 32px block radii.
+  - Control edges are soft at rest. Increased contrast and forced colours bring strong edges back on buttons, chips, list items and tabs.
+  - Selected rows, tabs and menu items read through a soft brand fill, brand label and semibold weight.
+  - Headings are upright in the UI face. The italic serif display voice is gone.
+  - Foreground, focus rings and selection cues resolve against the surface they sit on, including author-painted cards and toolbars, footer docks, colour pickers, readonly and joined fields, and action icons.
+  - `.qds-reading` still removes decorative depth and motion.
+- **Glass gets layered materials.**
+  - Bars, toolbars, button groups, segmented controls, FABs and menus share thin, regular and thick glass materials with a soft sheen and edge highlight.
+  - Header and footer toolbars paint one glass surface. Add `qds-glass-bar` to a `QToolbar` to float it as a capsule.
+  - `QBar` is glass instead of a flat grey fill.
+  - Dark blocks inside a light page, including drawers, bars and select dialogs, keep their own glass and ink.
+  - Without `backdrop-filter`, and under reduced transparency, forced colours and increased contrast, every material still resolves to an opaque surface.
+- **CSS size.** The all-variants bundle (`css/all`) budget grows from about 72 KB to about 86 KB gzipped, mostly the Osmova variant and the Zen and Glass reworks. The default `css` bundle budget rises by under 0.1 KB gzipped, and the single-variant cap is unchanged.
+
+### Fixed
+
+- **Table controls.** `QTable` selection marks and pagination icons take the muted ink, with the check glyph in the table surface colour, and stay at 3:1 or more in every variant.
+- **Toasts.** Notify actions coloured white take the default ink on the repainted toast. Glass treats role toasts as surfaces, not fills.
+- **Header and footer toolbars** inherit the author's ink from the chrome, in the shared layer and in ink.
+- **QRange.** The drag-only track gets the same focus ring as the slider thumb.
+- **Glass contrast.**
+  - Labels, selection marks and focus rings follow the nearest painted role surface, in controls and bars.
+  - Cards, tables, steppers, banners, carousels, trees, ratings and knobs reset to a neutral ink inside role fills.
+  - Soft banners, transparent surfaces and focusable surfaces stay legible in role fills.
+  - The selected pagination page draws its increased-contrast edge in its own foreground.
+- **Osmova accessibility.**
+  - Focused readonly fields show the 2px focus stroke.
+  - Resting fields use a fill distinct from the page and card surfaces.
+  - Positive and warning selection graphics keep 3:1 in light.
+  - Disabled controls have their own foreground in light and dark.
+  - Dark surfaces repaint when the variant sits below the theme root.
+- <!-- pending: fix/0.11-field-rest-stroke -->**Shadcn outlined fields.** The resting stroke no longer matches the focus ring colour. It uses a calibrated input edge per palette, light and dark. Dense native date inputs keep a static label instead of a floating transform.
+
+### Migration
+
+- `CanonicalDesignSystemVariantName` and `DESIGN_SYSTEM_VARIANTS` gain `default`. Exhaustive switches over the variant name need a new case; stored `default` values are accepted by the runtime.
+- Zen colours, radii and heading style change. Apps that pinned the old linen palette or relied on italic headings should override those tokens on the variant scope.
+
 ## [0.10.2] — 2026-11-25
 
 ### Fixed
