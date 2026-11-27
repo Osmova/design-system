@@ -76,7 +76,7 @@ test.describe('QDS catalog data display gate', () => {
     expect.soft(await computed(page, '[data-test="qds-btn-group"]', 'border-top-width'), 'QBtnGroup is a quiet Fluent command surface (no enclosing shell)').toBe('0px')
     expect.soft(await computed(page, '[data-test="qds-btn-group"]', 'background-color'), 'QBtnGroup transparent').toBe('rgba(0, 0, 0, 0)')
     expect.soft(await computed(page, '[data-test="qds-btn-group"]', 'box-shadow'), 'QBtnGroup flat surface').toBe('none')
-    expect.soft(await computed(page, '[data-test="qds-btn-dropdown"] .q-btn-dropdown__arrow', 'opacity'), 'QBtnDropdown arrow default opacity').toBe('0.72')
+    expect.soft(await computed(page, '[data-test="qds-btn-dropdown"] .q-btn-dropdown__arrow', 'opacity'), 'QBtnDropdown arrow uses the scoped Win icon opacity').toBe('1')
     expect.soft(await computed(page, '[data-test="qds-btn-toggle"]', 'border-top-width'), 'QBtnToggle segmented track has no stroke').toBe('0px')
     expect.soft(await computed(page, '[data-test="qds-btn-toggle"]', 'background-color'), 'QBtnToggle segmented track uses the neutral surface-2 fill').toBe(await resolvedColor(page, '--qds-bg-surface-2'))
     expect.soft(await computed(page, '[data-test="qds-btn-toggle"] .q-btn[aria-pressed="true"]', 'background-color'), 'QBtnToggle selected segment is raised on the control fill').toBe(await resolvedColor(page, '--qds-control-fill-default'))

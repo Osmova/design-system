@@ -121,7 +121,6 @@ test.describe('QDS catalog form picker gate', () => {
     const toggleGeo = await page.locator('[data-test="qds-catalog-toggle"]').evaluate((el) => {
       const track = el.querySelector('.q-toggle__track')!.getBoundingClientRect()
       const thumb = el.querySelector('.q-toggle__thumb')!.getBoundingClientRect()
-      const inner = el.querySelector('.q-toggle__inner')!.getBoundingClientRect()
       return {
         insetRight: Math.round((track.right - thumb.right) * 100) / 100,
         vertDelta: Math.abs((thumb.top + thumb.height / 2) - (track.top + track.height / 2)),
@@ -371,7 +370,7 @@ test.describe('QDS catalog form picker gate', () => {
           expect.soft(await page.locator('body').evaluate((el) => getComputedStyle(el).getPropertyValue('--qds-surface-positive-soft').trim()), `${mode}/ink role surfaces are the paper itself`).toBe(mode === 'light' ? '#ebeae6' : '#1e2023')
         }
         if (variant === 'one') {
-          expect.soft(await computed(page, '[data-test="qds-catalog-input-error"] .q-field__control', 'min-height'), `${mode}/One label-above fields use the 44px One UI control height`).toBe('44px')
+          expect.soft(await computed(page, '[data-test="qds-catalog-input-error"] .q-field__control', 'min-height'), `${mode}/One label-above fields keep the 48px One UI field height`).toBe('48px')
         }
       }
     }
