@@ -34,6 +34,8 @@ $glass: '.qds-variant-glass:is(.qds-ui,.qds-ui *)';
   .qds-ui .q-notification::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; width: 3px; background: var(--qds-notify-accent); border-start-start-radius: inherit; border-end-start-radius: inherit; }
   .qds-ui :is(.q-notification__icon, .q-notification__spinner) { color: var(--qds-notify-accent); }
   .qds-ui .q-notification__caption { color: var(--qds-fg-muted); opacity: 1; }
+  // White actions assume Quasar's solid toast; the repainted toast takes the default ink.
+  .qds-ui .q-notification .text-white > .q-btn__content { color: var(--qds-fg-default); }
   .qds-ui .q-notification__progress { background: var(--qds-notify-accent); opacity: var(--qds-tonal-border-opacity); }
 
   .qds-ui .q-notification__badge {

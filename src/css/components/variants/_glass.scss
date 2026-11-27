@@ -47,8 +47,8 @@ $native-action: ":where(a[href], button, input, select, textarea, summary, [cont
       }
     }
   }
-  // Role banners are repainted as soft tints, so they are surfaces rather than fills.
-  #{$glass} .q-banner:is(.bg-positive, .bg-negative, .bg-warning, .bg-info) { @include reset-ink; }
+  // Role banners and toasts are repainted, so they are surfaces rather than fills.
+  #{$glass} :is(.q-banner:is(.bg-positive, .bg-negative, .bg-warning, .bg-info), .q-notification#{$role-fill}) { @include reset-ink; }
   #{$glass} :is(.q-list, .q-item, .q-tabs, .q-tab-panels, .q-expansion-item, .q-checkbox__label, .q-radio__label, .q-toggle__label) { color: var(--_qds-glass-surface-ink, var(--qds-fg-default)); }
   #{$glass} :where(.q-tab, .q-item, .q-bottom-sheet__item, .q-toolbar, .q-toolbar__title, .q-list, a[href]:not([class*='q-'])),
   #{$glass} #{$role-fill} > :where(.q-icon, .q-toolbar__title) { --_qds-context-role-text: #{$ink}; }
