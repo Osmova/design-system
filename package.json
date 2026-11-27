@@ -39,6 +39,14 @@
       "types": "./dist/icons/quasar-icon-set.d.ts",
       "import": "./dist/icons/quasar-icon-set.js"
     },
+    "./icons/lucide-icon-set": {
+      "types": "./dist/icons/lucide-icon-set.d.ts",
+      "import": "./dist/icons/lucide-icon-set.js"
+    },
+    "./layout": {
+      "types": "./dist/layout.d.ts",
+      "import": "./dist/layout.js"
+    },
     "./qwindow": {
       "types": "./dist/qwindow.d.ts",
       "import": "./dist/qwindow.js"
@@ -55,6 +63,7 @@
     "./tokens/default": "./src/tokens/_default.scss",
     "./themes/default": "./src/themes/default.scss",
     "./themes/fallbacks": "./src/themes/fallbacks.scss",
+    "./fonts/shadcn.css": "./src/fonts/shadcn.css",
     "./fonts/inter.css": "./src/fonts/inter.css",
     "./fonts/open-sans.css": "./src/fonts/open-sans.css",
     "./fonts/selawik.css": "./src/fonts/selawik.css",
