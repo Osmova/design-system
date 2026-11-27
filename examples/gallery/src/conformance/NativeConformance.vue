@@ -248,6 +248,9 @@ function loading() { $q.loading.show({ group: 'base', delay: 0, message: 'Base g
       <q-input model-value="" outlined label="Required" error error-message="Required field" class="qds-probe-error" />
       <q-input model-value="Read only" outlined readonly label="Readonly" class="qds-probe-readonly" />
       <q-input model-value="Disabled" outlined disable label="Disabled" class="qds-probe-disabled" />
+      <q-input model-value="" type="date" outlined dense class="qds-probe-unlabeled" />
+      <q-card dark><q-input model-value="" outlined label="Local dark" class="qds-probe-local-dark" /></q-card>
+      <q-card :dark="false" class="qds-ui qds-variant-shadcn qds-theme-light"><q-input model-value="" outlined label="Explicit light" class="qds-probe-local-light" /></q-card>
     </section>
     <section aria-label="Native overlays" data-native="overlays">
       <q-btn no-caps label="Open menu" data-native="menu-trigger"><q-menu v-model="menu" data-native="menu"><q-list><q-item clickable v-close-popup><q-item-section avatar><q-icon :name="ppPlus" /></q-item-section><q-item-section>Copy link</q-item-section><q-item-section side>⌘C</q-item-section></q-item><q-separator /><q-item disable><q-item-section>Disabled</q-item-section></q-item></q-list></q-menu></q-btn>

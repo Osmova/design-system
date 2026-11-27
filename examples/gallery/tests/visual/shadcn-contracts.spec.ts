@@ -17,27 +17,44 @@ async function keyboardFocus(page: Page, selector: string) {
 
 for (const entry of ['/conformance.html', '/conformance-layered.html']) {
   for (const mode of ['light', 'dark'] as const) {
-    test(`outlined field rest stroke and static native date labels ${entry} ${mode}`, async ({ page }) => {
+    test(`outlined field rest stroke and static native date labels ${entry} ${mode}`, async ({ page }, testInfo) => {
       await page.goto(entry)
       await applyShadcn(page, mode, 'neutral')
       await settle(page)
       const fixture = page.locator(native('outlined-fields'))
       const field = (name: string) => fixture.locator(`.qds-probe-${name}`)
       const control = (name: string) => field(name).locator('.q-field__control')
-      const stroke = (name: string) => control(name).evaluate(element => getComputedStyle(element, '::before').borderTopColor)
+      const outline = (element: Element) => {
+        const { colorScheme, backgroundColor, boxShadow } = getComputedStyle(element)
+        const { borderTopColor, borderTopWidth, borderTopStyle } = getComputedStyle(element, '::before')
+        return { colorScheme, fill: backgroundColor, halo: boxShadow, stroke: borderTopColor, width: borderTopWidth, style: borderTopStyle }
+      }
+      const stroke = async (name: string) => (await control(name).evaluate(outline)).stroke
       const label = (name: string) => field(name).locator('.q-field__label').evaluate(element => getComputedStyle(element).transform)
 
+      const evidence: Record<string, unknown> = {}
+      const neutralEdge = mode === 'light' ? 'rgb(33, 33, 33)' : 'rgb(190, 190, 190)'
       expect(await label('text')).toBe('none')
+      await expect(field('unlabeled')).not.toHaveClass(/q-field--labeled/)
+      await expect(field('unlabeled').locator('.q-field__label')).toHaveCount(0)
       for (const name of ['select', 'stacked', 'date', 'text', 'notes']) {
         await expect(field(name)).not.toHaveClass(/q-field--(?:focused|highlighted)/)
         const rest = await stroke(name)
-        expect((await paint(control(name))).borderContrast).toBeGreaterThanOrEqual(3)
+        expect(rest).toBe(neutralEdge)
+        const boundary = await paint(control(name))
+        expect(boundary.borderContrast).toBeGreaterThanOrEqual(mode === 'light' ? 15.91 : 10.538)
+        const restLabel = await label(name)
         const input = field(name).locator('input, textarea').first()
         await input.focus()
         await expect(field(name)).toHaveClass(/q-field--focused/)
         await settle(page)
-        expect(await stroke(name), `${name} focus stroke`).not.toBe(rest)
-        if (name === 'date') expect(await label(name)).toBe(await label('text'))
+        const focus = await control(name).evaluate(outline)
+        expect(focus.colorScheme).toBe(mode)
+        expect(focus.stroke, `${name} focus stroke`).toBe(await resolvedColor(page, '--qds-field-focus-stroke'))
+        expect(focus.stroke).not.toBe(rest)
+        const focusLabel = await label(name)
+        if (name === 'date') expect(focusLabel).toBe(await label('text'))
+        evidence[name] = { rest, contrast: boundary.borderContrast, focus, restLabel, focusLabel }
         await input.blur()
         await settle(page)
         if (name === 'date' || name === 'stacked') expect(await label(name)).toBe(await label('text'))
@@ -47,13 +64,103 @@ for (const entry of ['/conformance.html', '/conformance-layered.html']) {
       for (const name of ['readonly', 'disabled']) {
         expect(await stroke(name)).toBe(await resolvedColor(page, '--qds-control-stroke-strong'))
       }
+      for (const media of ['default', 'increased', 'forced'] as const) {
+        await page.emulateMedia({ contrast: media === 'increased' ? 'more' : 'no-preference', forcedColors: media === 'forced' ? 'active' : 'none', colorScheme: mode })
+        await settle(page)
+        const states: Record<string, unknown> = {}
+        for (const name of ['text', 'error', 'readonly', 'disabled']) {
+          const sample = await control(name).evaluate(outline)
+          const { borderContrast } = await paint(control(name))
+          expect(sample.width).toBe('1px')
+          expect(borderContrast).toBeGreaterThanOrEqual(3)
+          states[name] = { ...sample, borderContrast }
+        }
+        for (const name of ['text', 'error']) {
+          const input = field(name).locator('input')
+          await input.focus()
+          await settle(page)
+          states[`${name}Focus`] = { ...await control(name).evaluate(outline), contrast: (await paint(control(name))).borderContrast }
+          await input.blur()
+          await settle(page)
+        }
+        evidence[media] = states
+      }
+      await page.emulateMedia({ forcedColors: 'none', colorScheme: null })
+      await settle(page)
+      const input = field('text').locator('input')
       const rest = await stroke('text')
-      await page.evaluate(() => document.body.style.setProperty('--qds-stroke-strong', 'var(--qds-color-info)'))
+      await page.evaluate(() => document.body.style.setProperty('--qds-stroke-strong', '#7bc1ff'))
       await settle(page)
       expect(await stroke('text')).toBe(rest)
-      await field('text').locator('input').focus()
+      await input.focus()
       await settle(page)
-      expect(await stroke('text')).toBe(await resolvedColor(page, '--qds-color-info'))
+      expect(await stroke('text')).toBe('rgb(123, 193, 255)')
+      evidence.simulated = { rest, focus: await control('text').evaluate(outline) }
+      await input.blur()
+      await page.evaluate(() => document.body.style.removeProperty('--qds-stroke-strong'))
+      await applyShadcn(page, mode, 'zinc')
+      await page.locator('body').evaluate(body => { body.dataset.qdsShadcnAccent = 'blue' })
+      await settle(page)
+      const accentRest = await control('text').evaluate(outline)
+      await input.focus()
+      await settle(page)
+      const accentFocus = await control('text').evaluate(outline)
+      expect(accentRest.colorScheme).toBe(mode)
+      expect(accentRest.stroke).toBe(mode === 'light' ? 'rgb(34, 33, 36)' : 'rgb(190, 190, 192)')
+      expect(accentRest.stroke).not.toBe(accentFocus.stroke)
+      expect(accentFocus.stroke).toBe(await resolvedColor(page, '--qds-stroke-focus'))
+      evidence.accent = { accentRest, accentFocus }
+      await input.blur()
+      await settle(page)
+
+      const localScheme = mode === 'light' ? 'dark' : 'light'
+      const localName = `local-${localScheme}`
+      const localRest = await control(localName).evaluate(outline)
+      await field(localName).locator('input').focus()
+      await settle(page)
+      const localFocus = await control(localName).evaluate(outline)
+      expect(localRest.colorScheme).toBe(localScheme)
+      expect(localRest.stroke).toBe(localScheme === 'dark' ? 'rgb(190, 190, 192)' : 'rgb(33, 33, 33)')
+      expect(localFocus.stroke).toBe(localScheme === 'dark' ? 'rgb(123, 193, 255)' : 'rgb(34, 34, 34)')
+      evidence[localName] = { localRest, localFocus }
+      await applyTheme(page, 'light', 'win')
+      await fixture.evaluate((root, scheme) => {
+        root.classList.add('qds-ui', 'qds-variant-shadcn', `qds-theme-${scheme}`)
+        root.setAttribute('data-qds-shadcn-base-color', 'zinc')
+        root.setAttribute('data-qds-shadcn-accent', 'blue')
+      }, mode)
+      await settle(page)
+      const customRest = await control('text').evaluate(outline)
+      await input.focus()
+      await settle(page)
+      const customFocus = await control('text').evaluate(outline)
+      expect(customRest.colorScheme).toBe(mode)
+      expect(customRest.stroke).toBe(accentRest.stroke)
+      expect(customFocus.stroke).toBe(accentFocus.stroke)
+      evidence.customRoot = { customRest, customFocus }
+      await testInfo.attach('field-paint', { body: JSON.stringify(evidence), contentType: 'application/json' })
+    })
+
+    test(`outlined field unsupported light-dark fallback ${entry} ${mode}`, async ({ page }, testInfo) => {
+      let rewritten = false
+      await page.route('**/*.css', async route => {
+        const response = await route.fetch()
+        const css = await response.text()
+        if (css.includes('--_qds-edge:') && css.includes('light-dark(')) rewritten = true
+        await route.fulfill({ response, body: css.replaceAll('light-dark(', 'unsupported-light-dark(') })
+      })
+      await page.goto(entry)
+      await applyShadcn(page, mode, 'neutral')
+      await page.evaluate(() => { document.body.style.setProperty('--qds-stroke-focus', 'var(--qds-color-info)') })
+      await settle(page)
+      expect(rewritten).toBe(true)
+      const result = await page.locator('.qds-probe-text .q-field__control').evaluate(element => {
+        const { borderTopColor, color } = getComputedStyle(element, '::before')
+        return { stroke: borderTopColor, currentColor: color }
+      })
+      expect(result.stroke).toBe(await resolvedColor(page, '--qds-control-stroke-strong'))
+      expect(result.stroke).not.toBe(result.currentColor)
+      await testInfo.attach('unsupported-light-dark', { body: JSON.stringify(result), contentType: 'application/json' })
     })
   }
 
