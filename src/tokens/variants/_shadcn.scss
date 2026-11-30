@@ -41,7 +41,7 @@ $roles: semantic-roles.$names;
   $weights: ('red': 0.2126, 'green': 0.7152, 'blue': 0.0722);
   @each $channel, $weight in $weights {
     $v: math.div(math.clamp(0, color.channel($rgb, $channel), 255), 255);
-    $v: if($v <= 0.04045, math.div($v, 12.92), math.pow(math.div($v + 0.055, 1.055), 2.4));
+    $v: if(sass($v <= 0.04045): math.div($v, 12.92); else: math.pow(math.div($v + 0.055, 1.055), 2.4));
     $sum: $sum + $v * $weight;
   }
   @return $sum;
@@ -63,7 +63,7 @@ $roles: semantic-roles.$names;
   $oklch: color.to-space($source, oklch);
   $l: math.div(color.channel($oklch, 'lightness'), 100%);
   @for $step from 0 through 1000 {
-    $next: $l + if($scheme == dark, $step * 0.001, $step * -0.001);
+    $next: $l + if(sass($scheme == dark): $step * 0.001; else: $step * -0.001);
     @if $next >= 0 and $next <= 1 {
       $candidate: srgb(color.change($oklch, $lightness: $next * 100%));
       $passes: true;
@@ -118,40 +118,39 @@ $legacy: (
     @error 'Unknown shadcn profile #{$palette}/#{$scheme}';
   }
   $modern-profile: map.has-key($modern, $palette);
-  $source: map.get(if($modern-profile, $modern, $legacy), $palette);
+  $source: map.get(if(sass($modern-profile): $modern; else: $legacy), $palette);
   $values: map.get($source, $scheme);
   $light: map.get($source, light);
   $fg: list.nth($values, 1);
   $primary: list.nth($values, 2);
   $muted: list.nth($values, 3);
   $bright: list.nth($light, 7);
-  $card: if($scheme == light, white, if($modern-profile, list.nth($values, 7), list.nth($light, 1)));
-  $pair: if($scheme == light, $bright, list.nth($light, 2));
-  $secondary-pair: if($scheme == light, $primary, $fg);
-  $destructive: if($modern-profile,
-    if($scheme == light, oklch(0.577 0.245 27.325), oklch(0.704 0.191 22.216)),
-    if($scheme == light, hsl(0 84.2% 60.2%), hsl(0 62.8% 30.6%)));
+  $card: if(sass($scheme == light): white; else: if(sass($modern-profile): list.nth($values, 7); else: list.nth($light, 1)));
+  $pair: if(sass($scheme == light): $bright; else: list.nth($light, 2));
+  $secondary-pair: if(sass($scheme == light): $primary; else: $fg);
+  $destructive: if(sass($modern-profile):
+    if(sass($scheme == light): oklch(0.577 0.245 27.325); else: oklch(0.704 0.191 22.216));
+    else: if(sass($scheme == light): hsl(0 84.2% 60.2%); else: hsl(0 62.8% 30.6%)));
   $result: (
-    background: if($scheme == light, white, list.nth($light, 1)), foreground: $fg,
+    background: if(sass($scheme == light): white; else: list.nth($light, 1)), foreground: $fg,
     card: $card, card-foreground: $fg, popover: $card, popover-foreground: $fg,
     primary: $primary, primary-foreground: $pair,
     secondary: $muted, secondary-foreground: $secondary-pair,
     muted: $muted, muted-foreground: list.nth($values, 4),
     accent: $muted, accent-foreground: $secondary-pair,
     destructive: $destructive,
-    border: list.nth($values, 5), input: if($modern-profile and $scheme == dark, oklch(1 0 0 / 15%), list.nth($values, 5)),
+    border: list.nth($values, 5), input: if(sass($modern-profile and $scheme == dark): oklch(1 0 0 / 15%); else: list.nth($values, 5)),
     ring: list.nth($values, 6),
-    sidebar: if($modern-profile and $scheme == light, $bright, $card), sidebar-foreground: $fg,
-    sidebar-primary: if($modern-profile and $scheme == dark, oklch(0.488 0.243 264.376), $primary),
-    sidebar-primary-foreground: if($modern-profile, $bright, $pair),
+    sidebar: if(sass($modern-profile and $scheme == light): $bright; else: $card), sidebar-foreground: $fg,
+    sidebar-primary: if(sass($modern-profile and $scheme == dark): oklch(0.488 0.243 264.376); else: $primary),
+    sidebar-primary-foreground: if(sass($modern-profile): $bright; else: $pair),
     sidebar-accent: $muted, sidebar-accent-foreground: $secondary-pair,
     sidebar-border: list.nth($values, 5), sidebar-ring: list.nth($values, 6),
   );
   @if not $modern-profile { $result: map.set($result, destructive-foreground, $bright); }
-  $charts: if($modern-profile, map.get($source, charts),
-    if($scheme == light,
-      (hsl(12 76% 61%), hsl(173 58% 39%), hsl(197 37% 24%), hsl(43 74% 66%), hsl(27 87% 67%)),
-      (hsl(220 70% 50%), hsl(160 60% 45%), hsl(30 80% 55%), hsl(280 65% 60%), hsl(340 75% 55%))));
+  $charts: if(sass($modern-profile): map.get($source, charts);
+    else: if(sass($scheme == light): (hsl(12 76% 61%), hsl(173 58% 39%), hsl(197 37% 24%), hsl(43 74% 66%), hsl(27 87% 67%));
+      else: (hsl(220 70% 50%), hsl(160 60% 45%), hsl(30 80% 55%), hsl(280 65% 60%), hsl(340 75% 55%))));
   @for $i from 1 through 5 { $result: map.set($result, 'chart-#{$i}', list.nth($charts, $i)); }
   @if $accent != null {
     @if not map.has-key($accents, $accent) { @error 'Unknown shadcn accent #{$accent}'; }
@@ -169,8 +168,8 @@ $legacy: (
 @function role-fills($profile, $scheme) {
   @return (
     primary: map.get($profile, primary), secondary: map.get($profile, secondary), accent: map.get($profile, accent),
-    negative: map.get($profile, destructive), positive: if($scheme == light, #15803d, #22c55e),
-    warning: #f59e0b, info: if($scheme == light, #2563eb, #60a5fa),
+    negative: map.get($profile, destructive), positive: if(sass($scheme == light): #15803d; else: #22c55e),
+    warning: #f59e0b, info: if(sass($scheme == light): #2563eb; else: #60a5fa),
   );
 }
 
@@ -179,8 +178,8 @@ $legacy: (
   @return (
     primary: map.get($profile, primary-foreground), secondary: map.get($profile, secondary-foreground),
     accent: map.get($profile, accent-foreground),
-    negative: if(contrast(white, $negative) >= contrast(#18181b, $negative), white, #18181b),
-    positive: if($scheme == light, white, #18181b), warning: #18181b, info: if($scheme == light, white, #18181b),
+    negative: if(sass(contrast(white, $negative) >= contrast(#18181b, $negative)): white; else: #18181b),
+    positive: if(sass($scheme == light): white; else: #18181b), warning: #18181b, info: if(sass($scheme == light): white; else: #18181b),
   );
 }
 
@@ -200,7 +199,7 @@ $legacy: (
   @if contrast($on-fill, $initial) >= $minimum { @return $initial; }
   $space: color.to-space($start, oklch);
   $l: math.div(color.channel($space, 'lightness'), 100%);
-  $direction: if(luminance($on-fill) >= luminance($start), -1, 1);
+  $direction: if(sass(luminance($on-fill) >= luminance($start)): -1; else: 1);
   @for $step from 1 through 1000 {
     $next: $l + $direction * $step * 0.001;
     @if $next >= 0 and $next <= 1 {

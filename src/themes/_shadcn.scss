@@ -52,9 +52,9 @@
     @if $role == primary { $fg: map.get($source, primary); }
     @if $role == secondary or $role == accent { $fg: map.get($source, '#{$role}-foreground'); }
     @if $role == negative { $fg: map.get($source, destructive); }
-    @if $role == positive { $fg: if($scheme == light, #166534, #4ade80); }
-    @if $role == warning { $fg: if($scheme == light, #92400e, #fbbf24); }
-    @if $role == info { $fg: if($scheme == light, #1d4ed8, #93c5fd); }
+    @if $role == positive { $fg: if(sass($scheme == light): #166534; else: #4ade80); }
+    @if $role == warning { $fg: if(sass($scheme == light): #92400e; else: #fbbf24); }
+    @if $role == info { $fg: if(sass($scheme == light): #1d4ed8; else: #93c5fd); }
     $values: map.set($values, '--qds-fg-#{$role}', tokens.readable($fg, $backgrounds, $scheme));
   }
   @return $values;
@@ -180,7 +180,7 @@
   ));
   @each $role in tokens.$roles {
     $values: map.set($values, 'text-on-#{$role}-pressed-mix', 100%);
-    $soft: if($role == primary, brand, $role);
+    $soft: if(sass($role == primary): brand; else: $role);
     $values: map.set($values, 'surface-#{$soft}-soft', 'color-mix(in srgb, var(--qds-color-#{$role}) 10%, var(--qds-bg-card))');
   }
   @each $step in light, dark {
@@ -307,7 +307,7 @@
       }
     }
     @each $palette in tokens.$base-colors {
-      $attr: if($palette == neutral, '', '[data-qds-shadcn-base-color="#{$palette}"]');
+      $attr: if(sass($palette == neutral): ''; else: '[data-qds-shadcn-base-color="#{$palette}"]');
       #{$scope}#{$attr}:where(.qds-theme-dark, [data-qds-resolved='dark'], body.qds-ui.body--dark):not([data-qds-resolved='light']):not(.qds-theme-light),
       :where(.qds-theme-dark, body.qds-ui.body--dark) #{$scope}#{$attr}:not([data-qds-resolved='light']):not(.qds-theme-light):not(:where(.qds-theme-light *)) {
         // The common scope already rebinds every native alias on this same

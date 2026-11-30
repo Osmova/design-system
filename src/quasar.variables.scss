@@ -90,7 +90,7 @@ $caption: qds-quasar-type(caption) !default;
 
 @function qds-quasar-shadow($level, $scheme: light, $direction: 1) {
   $band: qds-shadow-band($level);
-  $slot: if($scheme == dark, 'dark-shadow-', 'shadow-');
+  $slot: if(sass($scheme == dark): 'dark-shadow-'; else: 'shadow-');
   @if $direction < 0 {
     $slot: '#{$slot}up-';
   }

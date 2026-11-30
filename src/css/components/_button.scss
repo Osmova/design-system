@@ -11,7 +11,7 @@ $primary-states: (hover: var(--qds-color-primary-hover), pressed: var(--qds-colo
     pressed: color-mix(in srgb, var(--qds-color-#{$role}) var(--qds-fill-pressed-mix), var(--qds-fill-state-base)),
     fg: var(--qds-fg-#{$role}),
   );
-  @return map.get(if($role == primary, map.merge($defaults, $primary-states), $defaults), $key);
+  @return map.get(if(sass($role == primary): map.merge($defaults, $primary-states); else: $defaults), $key);
 }
 $soft-surfaces: (primary: surface-brand-soft, secondary: bg-layer, accent: surface-accent-soft, positive: surface-positive-soft, negative: surface-negative-soft, warning: surface-warning-soft, info: surface-info-soft);
 @function role-soft($role) {

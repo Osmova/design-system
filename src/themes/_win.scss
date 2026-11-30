@@ -134,7 +134,7 @@
     $d: map.set($d, '--qds-surface-#{$role}-soft', '#{map.get($values, '#{$role}-soft')}');
   }
   // Status text leans toward the strong ink so it holds 4.5:1 on its pressed tonal wash; dark accent shares the fix.
-  @each $role in if($scheme == dark, (accent, positive, negative, warning), (positive, negative, warning)) {
+  @each $role in if(sass($scheme == dark): (accent, positive, negative, warning); else: (positive, negative, warning)) {
     $d: map.set($d, '--qds-fg-#{$role}', 'color-mix(in srgb, var(--qds-color-#{$role}) 70%, var(--qds-text-strong))');
   }
   // Light-only deltas over the derived aliases; dark win scopes inherit them.
