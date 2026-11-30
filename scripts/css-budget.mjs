@@ -23,7 +23,7 @@ export function reportEntry(name, full, parts) {
 
 export function checkSourceAndExtensions() {
   const source = budget([...names('components/'), ...names('variants/'), ...names('').filter((name) => !name.includes('/'))])
-  // F2 adds one outline to beat Quasar's !important native clear reset.
+  // Owner-approved 69 -> 70: one outline beats Quasar's !important native clear reset.
   const importantCap = 70
   console.log(`core source: ${JSON.stringify(source)}; lines report-only; important ≤ ${importantCap}, doubled = 0`)
   assert.ok(source.important <= importantCap, 'core important cap')
