@@ -108,9 +108,9 @@ function mediaSvg(title: string, subtitle: string, from: string, via: string, to
       <path d="M0 414 C180 318 290 494 470 386 S735 260 960 350 V540 H0 Z" fill="white" fill-opacity=".16"/>
       <circle cx="744" cy="132" r="156" fill="url(#orb)"/>
       <circle cx="202" cy="392" r="194" fill="url(#orb)"/>
-      <rect x="64" y="66" width="420" height="162" rx="32" fill="black" fill-opacity=".18"/>
-      <text x="96" y="132" font-family="Inter, Arial, sans-serif" font-size="54" font-weight="750" fill="white">${title}</text>
-      <text x="98" y="184" font-family="Inter, Arial, sans-serif" font-size="28" fill="white" fill-opacity=".86">${subtitle}</text>
+      <rect x="250" y="189" width="460" height="162" rx="32" fill="black" fill-opacity=".18"/>
+      <text x="480" y="258" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="54" font-weight="750" fill="white">${title}</text>
+      <text x="480" y="310" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="28" fill="white" fill-opacity=".86">${subtitle}</text>
     </svg>
   `)
 }
@@ -267,6 +267,7 @@ onBeforeUnmount(() => {
         <div class="catalog-label">QStepper horizontal</div>
         <q-stepper
           v-model="horizontalStep"
+          :contracted="$q.screen.lt.sm"
           flat
           bordered
           header-nav
@@ -368,7 +369,7 @@ onBeforeUnmount(() => {
           <div class="absolute-bottom catalog-media-caption">Standalone image surface</div>
         </q-img>
         <div class="catalog-label q-mt-md">QImg state proof</div>
-        <div class="catalog-grid catalog-grid--two">
+        <div class="catalog-grid catalog-grid--two q-mb-md">
           <div class="catalog-img-proof">
             <q-img :src="loadingImageSrc" alt="Loading media preview" loading="eager" :ratio="16 / 9" class="catalog-image" data-test="qds-img-loading">
               <template #loading><div class="column flex-center q-gutter-xs" data-test="qds-img-loading-state"><q-spinner color="primary" size="1.5rem" /><span>Loading preview</span></div></template>
@@ -507,7 +508,7 @@ onBeforeUnmount(() => {
           size="96px"
           :thickness="0.18"
           color="primary"
-          track-color="grey-3"
+          :track-color="$q.dark.isActive ? 'dark-separator' : 'separator'"
           data-test="qds-knob"
           aria-label="Progress knob"
         />
@@ -640,7 +641,7 @@ onBeforeUnmount(() => {
 
 .catalog-vertical-slide {
   padding: var(--qds-space-md);
-  padding-left: 5rem;
+  padding-inline-start: 5rem;
 }
 
 .catalog-img-proof {

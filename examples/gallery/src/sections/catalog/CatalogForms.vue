@@ -147,7 +147,7 @@ const checkboxChoices = [
             name="catalog-option-checkbox"
             data-test="qds-catalog-option-checkbox"
             :options="checkboxChoices"
-            color="accent"
+            color="primary"
             type="checkbox"
           />
           <q-separator spaced />
