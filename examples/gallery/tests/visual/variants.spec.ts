@@ -1062,16 +1062,18 @@ for (const mode of ['light', 'dark'] as const) {
     const header = '[data-test="qds-catalog-color"] .q-color-picker__header'
     await expect(page.locator(`${header} .q-color-picker__header-tabs`)).toHaveCSS('box-shadow', 'none')
     await expect(page.locator(`${header} .q-color-picker__header-tabs`)).toHaveCSS('border-radius', '0px')
-    await expect(page.locator(`${header} .q-color-picker__header-banner`)).toHaveCSS('background-color', await resolvedColor(page, '--qds-bg-flyout'))
   })
 
   test(`Zen ${mode} field inset follows the field padding token`, async ({ page }) => {
     await page.goto(`/#forms?variant=zen&mode=${mode}`)
     await applyTheme(page, mode, 'zen')
-    const pin = page.locator('[data-test="qds-forms-pin"] .q-field').first()
     await expect(page.locator('.q-field:not(.qds-pin .q-field) .q-field__control').first()).toHaveCSS('padding-inline-start', '16px')
-    await pin.evaluate(el => (el as HTMLElement).style.setProperty('--qds-field-padding-inline', '0px'))
-    await expect(pin.locator('.q-field__control')).toHaveCSS('padding-inline-start', '0px')
+    const pins = page.locator('[data-test="qds-forms-pin"] .q-field__control')
+    for (const control of await pins.all()) {
+      await expect(control).toHaveCSS('padding-inline-start', '0px')
+      const [scroll, client] = await control.locator('input').evaluate(el => [el.scrollWidth, el.clientWidth])
+      expect(scroll).toBeLessThanOrEqual(client)
+    }
   })
 }
 

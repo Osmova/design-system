@@ -119,8 +119,7 @@ for (const mode of ['light', 'dark'] as const) {
     const icon = color.locator('.q-color-picker__footer .q-tab--active .q-icon')
     const time = page.locator('[data-test="qds-catalog-time"] .q-time__header-ampm')
     const activeTime = time.locator('.q-time__link--active')
-    await expect(color.locator('.q-tab').first()).toHaveCSS('transition-property', 'none')
-    await expect(activeTime).toHaveCSS('transition-property', 'none')
+    await waitForThemePaint(page)
     for (const label of [header.locator('.q-tab__label'), icon, activeTime]) {
       expect(await paintedContrast(label, 'text')).toBeGreaterThanOrEqual(4.5)
     }

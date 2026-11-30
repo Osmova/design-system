@@ -368,6 +368,7 @@
     }
     --qds-motion-fast: #{qds-variant-token(zen, motion-fast)};
     --_qds-zen-spring: #{qds-variant-token(zen, motion-spring)};
+    --qds-field-padding-inline: #{qds-variant-token(zen, field-padding-inline)};
     @each $step in h1, h2, h3, h4 {
       --qds-font-weight-#{$step}: var(--qds-font-weight-semibold);
     }

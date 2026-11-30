@@ -440,7 +440,6 @@ test.describe('QDS catalog form picker gate', () => {
         const paper = await resolvedColor(page, '--qds-bg-card')
         await expect(header).toHaveCSS('background-color', inkColor)
         await expect(tray).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
-        await expect(inactive).toHaveCSS('transition-property', 'none')
         for (const period of ['PM', 'AM']) {
           await tray.getByText(period, { exact: true }).click()
           await expect(active).toHaveText(period)

@@ -89,7 +89,6 @@ $ease: var(--qds-motion-fast);
 }
 
 @mixin field {
-  #{$zen} :where(.q-field) { --qds-field-padding-inline: 1rem; }
   #{$zen} .q-field__control {
     height: var(--qds-field-height);
     min-height: var(--qds-field-height);
@@ -102,6 +101,7 @@ $ease: var(--qds-motion-fast);
     transition: border-color #{$ease}, box-shadow #{$ease}, background-color #{$ease};
   }
   #{$zen} :is(.q-field--auto-height, .q-textarea) .q-field__control { height: auto; }
+  #{$zen} .qds-pin .q-field { --qds-field-padding-inline: 0; }
   #{$zen} .q-field--auto-height .q-field__native { min-height: calc(var(--qds-field-height) - 2 * var(--qds-border-width-control)); }
   #{$zen} .q-textarea .q-field__native { scrollbar-width: thin; scrollbar-color: var(--qds-stroke-strong) transparent; }
   #{$zen} .q-field__control:hover { background: #{$field-fill}; }
@@ -306,7 +306,6 @@ $ease: var(--qds-motion-fast);
   // Blocks are raised sheets; a nested block steps down a tone instead of stacking shadows.
   #{$zen} :is(.q-card, .qds-card, .qds-tile, .qds-settings-card, .q-stepper, .q-uploader, .q-editor, .q-splitter, .q-date, .q-time, .q-color-picker) { border: 1px solid var(--qds-stroke-default); border-radius: var(--qds-radius-lg); background: #{$raised}; box-shadow: #{$lift-3}, #{$edge}; }
   #{$zen} .q-color-picker__header-tabs { border-color: transparent; border-radius: 0; box-shadow: none; }
-  #{$zen} .q-color-picker__header-banner { background: var(--qds-bg-flyout); }
   // Zen has no acrylic: the glass utility is a plain opaque surface with an edge.
   #{$zen} .qds-glass { border-color: var(--qds-stroke-default); background: #{$raised}; backdrop-filter: none; }
   #{$zen} :is(.q-card, .qds-card) .qds-glass { background: #{$base}; }
