@@ -6,7 +6,7 @@ import { MATRIX_VARIANTS, customProperty, expectGalleryPage, resolvedColor, reso
 const INK_HARD_SHEET = /^rgb\([^)]*\) \d+(\.\d+)?px \d+(\.\d+)?px 0px 0px$/
 
 type Mode = 'light' | 'dark'
-type Variant = 'win' | 'ink' | 'one' | 'term' | 'zen'
+type Variant = 'win' | 'ink' | 'one' | 'term' | 'zen' | 'default'
 
 const componentStylesDirectory = new URL('../../../../src/css/components/', import.meta.url)
 
@@ -36,6 +36,10 @@ async function pseudoBackground(page: Page, selector: string, pseudo: '::before'
     (el, pseudo) => getComputedStyle(el as Element, pseudo as string).backgroundColor,
     pseudo,
   )
+}
+
+async function pseudoContent(page: Page, selector: string): Promise<string> {
+  return page.locator(selector).first().evaluate((el) => getComputedStyle(el as Element, '::before').content)
 }
 
 async function tokenColor(page: Page, token: string): Promise<string> {
@@ -165,6 +169,7 @@ test.describe('QDS plugin/global UI surfaces', () => {
     expect.soft(await computed(page, '.q-bottom-sheet', 'box-shadow'), 'BottomSheet list carries the material edge and dialog shadow').toContain(await resolvedShadow(page, '--qds-shadow-lg'))
     expect.soft(await computed(page, '.q-bottom-sheet', 'backdrop-filter'), 'BottomSheet list blurs its backdrop').toContain('blur')
     expect.soft(await computed(page, '.q-bottom-sheet', 'border-top-color'), 'BottomSheet list carries the dialog material stroke').toBe(await resolvedColor(page, '--qds-material-stroke'))
+    expect.soft(await pseudoContent(page, '.q-bottom-sheet'), 'Win BottomSheet keeps its 0.11 handle-free top edge').toBe('none')
     await page.getByText('Pin surface').click()
     await expect(pluginStatus(page)).toContainText('BottomSheet list action: Pin surface')
     await expectNoResidualGlobalSurfaces(page)
@@ -269,7 +274,11 @@ test.describe('QDS plugin/global UI surfaces', () => {
         const notification = page.locator(`.q-notification.qds-notify-semantic--${type}`)
         await expect(notification).toBeVisible()
         await expect(notification).toHaveClass(new RegExp(`bg-${type}`))
-        expect.soft(await pseudoBackground(page, `.q-notification.qds-notify-semantic--${type}`), `${variant}/${type} Notify accent rail`).toBe(await tokenColor(page, `--qds-color-${type}`))
+        if (variant === 'win') {
+          expect.soft(await pseudoBackground(page, `.q-notification.qds-notify-semantic--${type}`), `${variant}/${type} Notify accent rail`).toBe(await tokenColor(page, `--qds-color-${type}`))
+        } else {
+          expect.soft(await pseudoContent(page, `.q-notification.qds-notify-semantic--${type}`), `${variant}/${type} Notify carries no accent rail`).toBe('none')
+        }
         expect.soft(await computed(page, `.q-notification.qds-notify-semantic--${type}`, 'background-color'), `${variant}/${type} Notify surface`).not.toBe('rgba(0, 0, 0, 0)')
         await page.getByRole('button', { name: 'Dismiss' }).click({ force: true })
         await expectNoResidualGlobalSurfaces(page)
@@ -284,7 +293,11 @@ test.describe('QDS plugin/global UI surfaces', () => {
       await page.locator(`[data-test="qds-notify-${proof.type}-trigger"]`).click()
       const notification = page.locator(`.q-notification.qds-notify-semantic--${proof.type}`)
       await expect(notification).toBeVisible()
-      expect.soft(await pseudoBackground(page, `.q-notification.qds-notify-semantic--${proof.type}`), `${proof.mode}/${proof.variant}/${proof.type} Notify accent rail`).toBe(await tokenColor(page, `--qds-color-${proof.type}`))
+      if (proof.variant === 'win') {
+        expect.soft(await pseudoBackground(page, `.q-notification.qds-notify-semantic--${proof.type}`), `${proof.mode}/${proof.variant}/${proof.type} Notify accent rail`).toBe(await tokenColor(page, `--qds-color-${proof.type}`))
+      } else {
+        expect.soft(await computed(page, `.q-notification.qds-notify-semantic--${proof.type} .q-notification__icon`, 'color'), `${proof.mode}/${proof.variant}/${proof.type} Notify role colour sits on the icon`).toBe(await tokenColor(page, `--qds-color-${proof.type}`))
+      }
       expect.soft(await computed(page, `.q-notification.qds-notify-semantic--${proof.type}`, 'background-color'), `${proof.mode}/${proof.variant}/${proof.type} Notify surface`).not.toBe('rgba(0, 0, 0, 0)')
       await expectNoMaterialLigatures(page, `.q-notification.qds-notify-semantic--${proof.type}`)
       await page.getByRole('button', { name: 'Dismiss' }).click({ force: true })
@@ -368,6 +381,62 @@ test.describe('QDS plugin/global UI surfaces', () => {
       await page.getByRole('button', { name: 'Dismiss' }).click()
       await expectNoResidualGlobalSurfaces(page)
     }
+  })
+
+  test('Overlay base anatomy on the default variant: sheet, dialog, toast and loading box', async ({ page }) => {
+    await applyTheme(page, 'light', 'default')
+    const boxRadius = await customProperty(page, '--qds-radius-box')
+
+    await page.getByRole('button', { name: 'Open list BottomSheet' }).click()
+    await expect(page.locator('.q-bottom-sheet.q-bottom-sheet--list')).toBeVisible()
+    expect.soft(await computed(page, '.q-bottom-sheet', 'border-top-left-radius'), 'BottomSheet top radius is the box radius').toBe(boxRadius)
+    expect.soft(await computed(page, '.q-bottom-sheet', 'border-bottom-left-radius'), 'BottomSheet bottom corners stay square').toBe('0px')
+    const handle = await page.locator('.q-bottom-sheet').evaluate((el) => {
+      const style = getComputedStyle(el, '::before')
+      return { width: style.width, height: style.height, radius: style.borderTopLeftRadius }
+    })
+    expect.soft(handle.width, 'BottomSheet handle width').toBe('100px')
+    expect.soft(handle.height, 'BottomSheet handle height').toBe('8px')
+    expect.soft(await pseudoBackground(page, '.q-bottom-sheet'), 'BottomSheet handle uses the muted surface').toBe(await resolvedColor(page, '--qds-bg-surface-2'))
+    expect.soft(await computed(page, '.q-bottom-sheet--list .q-bottom-sheet__item', 'border-top-left-radius'), 'BottomSheet rows use the item radius').toBe(await customProperty(page, '--qds-radius-item'))
+    await page.getByText('Pin surface').click()
+    await expectNoResidualGlobalSurfaces(page)
+
+    await page.getByRole('button', { name: 'Open plugin dialog' }).click()
+    await expect(page.locator('.q-dialog-plugin')).toBeVisible()
+    expect.soft(await computed(page, '.q-dialog-plugin', 'border-top-left-radius'), 'Dialog uses the box radius').toBe(boxRadius)
+    expect.soft(await computed(page, '.q-dialog-plugin', 'box-shadow'), 'Dialog uses the large shadow').toContain(await resolvedShadow(page, '--qds-shadow-lg'))
+    expect.soft(await computed(page, '.q-dialog-plugin .q-dialog__title', 'font-size'), 'Dialog title is 18px').toBe('18px')
+    expect.soft(await computed(page, '.q-dialog-plugin .q-dialog__title', 'line-height'), 'Dialog title line is 28px').toBe('28px')
+    expect.soft(await computed(page, '.q-dialog-plugin .q-card__actions', 'padding-top'), 'Dialog footer keeps a 16px gap after the last section').toBe('8px')
+    expect.soft(await computed(page, '.q-dialog__backdrop', 'background-color'), 'Dialog scrim').toBe(await resolvedColor(page, '--qds-bg-overlay'))
+    await page.getByRole('button', { name: 'Confirm' }).click()
+    await expectNoResidualGlobalSurfaces(page)
+
+    await page.locator('[data-test="qds-notify-progress-trigger"]').click()
+    const toast = '.q-notification.qds-notify-progress'
+    await expect(page.locator(toast)).toBeVisible()
+    await waitForNotifyTransition(page, toast)
+    expect.soft(await pseudoContent(page, toast), 'Toast carries no accent rail').toBe('none')
+    expect.soft(await computed(page, toast, 'padding-left'), 'Toast inset is 16px').toBe('16px')
+    expect.soft(await computed(page, toast, 'border-top-width'), 'Toast hairline').toBe('1px')
+    expect.soft(await computed(page, toast, 'border-top-color'), 'Toast hairline colour').toBe(await resolvedColor(page, '--qds-material-stroke'))
+    expect.soft(await computed(page, toast, 'background-color'), 'Toast sits on the solid popover material').toBe(await resolvedColor(page, '--qds-material-regular-bg'))
+    expect.soft(await computed(page, `${toast} .q-notification__message`, 'font-weight'), 'Toast title weight').toBe('500')
+    expect.soft(await computed(page, `${toast} .q-notification__caption`, 'font-size'), 'Toast caption size').toBe('14px')
+    expect.soft(await computed(page, `${toast} .q-notification__caption`, 'color'), 'Toast caption is muted').toBe(await resolvedColor(page, '--qds-fg-muted'))
+    expect.soft(await computed(page, `${toast} .q-notification__progress`, 'height'), 'Toast progress bar is 2px').toBe('2px')
+    expect.soft(await computed(page, `${toast} .q-notification__progress`, 'opacity'), 'Toast progress bar is opaque').toBe('1')
+    await page.getByRole('button', { name: 'Dismiss' }).click()
+    await expectNoResidualGlobalSurfaces(page)
+
+    await page.getByRole('button', { name: 'Show loading overlay' }).click()
+    await expect(page.locator('.q-loading .q-loading__box')).toBeVisible()
+    expect.soft(await computed(page, '.q-loading__box', 'border-top-width'), 'Loading box hairline').toBe('1px')
+    expect.soft(await computed(page, '.q-loading__box', 'border-top-left-radius'), 'Loading box uses the box radius').toBe(boxRadius)
+    expect.soft(await computed(page, '.q-loading__box', 'backdrop-filter'), 'Loading box stays solid').toBe('none')
+    await hideLoadingWithTestHook(page)
+    await expectNoResidualGlobalSurfaces(page)
   })
 
   test('Zen plugin surfaces are opaque blocks with a soft edge in both modes', async ({ page }) => {

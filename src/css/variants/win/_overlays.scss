@@ -1,10 +1,44 @@
 @use '../../materials';
 @use '../../selectors';
 
+// Overlay paint from 0.11 that the shared anatomy no longer carries.
+@mixin compat {
+  $win: selectors.variant(win);
+
+  #{$win} .q-menu.q-transition--fade-leave-active { transition: opacity min(var(--q-transition-duration, 300ms), var(--qds-motion-duration-medium)) var(--qds-motion-ease-in-out); }
+  #{$win} .q-menu.q-transition--fade-enter-from { transform: scale3d(0.98, 0.98, 1); }
+  #{$win} .q-menu.q-transition--fade-leave-to { transform: none; }
+  #{$win} { --qds-menu-item-padding-block: 0.25rem; --qds-menu-item-padding-inline: 0.625rem; }
+  #{$win} .q-menu .q-item + .q-item { margin-block-start: var(--qds-row-gap); }
+
+  #{$win} .q-tooltip {
+    padding: var(--qds-space-xs) 0.6875rem;
+    color: var(--qds-fg-default);
+    border: var(--qds-border-width-control) solid var(--qds-material-stroke);
+    outline: none;
+    box-shadow: var(--qds-material-edge), var(--qds-shadow-16);
+    @include materials.material(thin);
+  }
+
+  #{$win} .q-dialog__inner > .q-card > .q-card__actions { padding-block-start: var(--qds-space-md); }
+  #{$win} .q-dialog__title { font-size: var(--qds-font-size-h5); }
+
+  #{$win} .q-dialog__inner > .q-bottom-sheet::before { content: none; }
+  #{$win} .q-loading .q-loading__backdrop:not([class*='bg-']) { background: var(--qds-bg-overlay); }
+  #{$win} .q-loading .q-loading__box { border: 0; }
+
+  #{$win} .q-notification { padding-inline-start: calc(var(--qds-space-md) + 3px); border-color: transparent; }
+  #{$win} .q-notification::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; width: 3px; background: var(--qds-notify-accent); border-start-start-radius: inherit; border-end-start-radius: inherit; }
+  #{$win} .q-notification__message { font-weight: inherit; }
+  #{$win} .q-notification__caption { font-size: 0.9em; }
+  #{$win} .q-notification__progress { height: 3px; opacity: var(--qds-tonal-border-opacity); }
+}
+
 @mixin dialog {
   $win: selectors.variant(win);
   $win-dialog-fill: linear-gradient(var(--_qds-win-layer-alt), var(--_qds-win-layer-alt)), var(--qds-bg-surface-1);
 
+  @include compat;
   #{$win} :where(.q-dialog__inner--minimized) > .q-card:not(.q-bottom-sheet) {
     border-color: var(--_qds-win-surface-stroke);
     @include materials.solid($win-dialog-fill);
