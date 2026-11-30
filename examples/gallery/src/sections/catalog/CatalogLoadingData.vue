@@ -81,7 +81,7 @@ function pulseAjaxBar(): void {
             :value="72"
             size="64px"
             color="accent"
-            track-color="grey-3"
+            :track-color="$q.dark.isActive ? 'dark-separator' : 'separator'"
             data-test="qds-circular-progress"
           />
           <q-spinner color="primary" size="2rem" data-test="qds-spinner" />
