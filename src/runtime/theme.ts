@@ -135,7 +135,7 @@ export const DEFAULT_DESIGN_SYSTEM_OPTIONS: Required<
 > = {
   enabled: true,
   mode: 'system',
-  variant: 'win',
+  variant: 'default',
   shadcnBaseColor: 'neutral',
   shadcnAccent: 'none',
   inkColor: 'charcoal',
@@ -677,7 +677,7 @@ function warnIfVariantCssMissing(target: HTMLElement, variant: string): void {
 
   try {
     if (getComputedStyle(target).getPropertyValue('--_qds-variant').trim() !== variant) {
-      const file = variant === 'win' ? 'css' : `css/variants/${variant}`
+      const file = variant === 'default' ? 'css' : `css/variants/${variant}`
       console.warn(`[quasar-design-system] The "${variant}" variant is active but its stylesheet is not loaded. Import '@osmova/quasar-design-system/${file}' (or css/all) before applying it.`)
     }
   } catch {
