@@ -1,8 +1,15 @@
+@use '../../materials';
 @use '../../selectors';
+
+// Win at the shared `.qds-ui` weight, so its frozen rules keep their precedence.
+$tie: '.qds-variant-win:where(.qds-ui,.qds-ui *)';
 
 @mixin card {
   $win: selectors.variant(win);
   $local-dark: selectors.$local-dark;
+
+  #{$win} .q-card { --_qds-card-pad: var(--qds-space-md); --_qds-card-stack: var(--qds-space-md); --_qds-card-gap: 0; --_qds-card-actions-pad: var(--qds-space-sm); --_qds-card-btn-gap: var(--qds-space-sm); }
+  #{$tie} :where(.q-card, .qds-card):is(.qds-card--readable, .qds-card--contrast, .qds-card--opaque, .qds-card--solid) { background: var(--qds-card-fill); }
 
   .qds-ui.qds-theme-light.qds-variant-win #{$local-dark} {
     --_qds-win-focus-outer: var(--qds-surface-0);
@@ -14,6 +21,28 @@
       @each $token in control-stroke-default, control-stroke-secondary, control-stroke-top, stroke-default, stroke-subtle { --qds-#{$token}: var(--qds-stroke-strong); }
     }
     #{$win} :is(.q-card, .qds-card) :is(.q-card, .qds-card, .qds-tile):is([tabindex], a, .cursor-pointer) { border: var(--qds-border-width-control) solid var(--qds-stroke-strong); }
+  }
+  @include avatar;
+  @include banner;
+}
+
+@mixin avatar {
+  #{$tie} :where(.q-avatar) { font-size: 3rem; }
+  #{$tie} .q-avatar { background: var(--qds-bg-layer); font-weight: var(--qds-font-weight-semibold); }
+}
+
+@mixin banner {
+  $win: selectors.variant(win);
+
+  #{$tie} .q-banner { border: var(--qds-border-width-control) solid var(--qds-stroke-subtle); border-radius: var(--qds-radius-md); }
+  #{$win} .q-banner__avatar > .q-icon { font-size: 2.5rem; }
+  #{$win} .q-banner--dense .q-banner__avatar > .q-icon { font-size: 1.75rem; }
+  @each $role in positive, negative, warning, info {
+    #{$tie} .q-banner:is(.bg-#{$role}, .text-#{$role}) {
+      border-color: color-mix(in srgb, var(--qds-color-#{$role}) 32%, transparent);
+      border-inline-start: 0.1875rem solid var(--qds-color-#{$role});
+    }
+    #{$tie} .q-banner:is(.bg-#{$role}, .text-#{$role}) .q-banner__avatar { color: var(--qds-color-#{$role}); }
   }
 }
 

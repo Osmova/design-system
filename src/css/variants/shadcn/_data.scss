@@ -38,7 +38,7 @@
   $banner-roles: (positive: positive, negative: negative, warning: warning, info: info);
 
   .qds-variant-shadcn:is(.qds-ui,.qds-ui *) {
-    .q-banner { background: var(--qds-bg-card); border-color: var(--qds-card-stroke); }
+    .q-banner { background: var(--qds-bg-card); border: var(--qds-border-width-control) solid var(--qds-card-stroke); border-radius: var(--qds-radius-md); }
   }
   .qds-variant-shadcn:is(.qds-ui,.qds-ui *) {
     .q-banner .q-banner__avatar { color: var(--qds-fg-default); }

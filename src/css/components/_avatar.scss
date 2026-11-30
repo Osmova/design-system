@@ -2,11 +2,12 @@
 @use '../importance';
 
 @mixin styles {
+  .qds-ui :where(.q-avatar) { font-size: 2rem; }
+  .qds-ui :where(.q-avatar:not([class*='text-weight-'])) { font-weight: var(--qds-font-weight-medium); }
   .qds-ui .q-avatar {
     color: var(--qds-fg-default);
-    background: var(--qds-bg-layer);
+    background: var(--qds-surface-muted);
     border-radius: var(--qds-radius-full);
-    font-weight: var(--qds-font-weight-semibold);
   }
 
   .qds-ui .q-avatar .q-avatar__content:not(:has(> .q-icon)) { font-size: var(--qds-avatar-initials-scale); }
