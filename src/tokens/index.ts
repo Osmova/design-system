@@ -134,6 +134,7 @@ export const QDS_TOKENS = [
   // ── Media ───────────────────────────────────────────────────────────
   '--qds-media-scrim',
   '--qds-media-scrim-strong',
+  '--qds-media-scrim-fg',
 
   // ── Materials ───────────────────────────────────────────────────────
   '--qds-backdrop',
