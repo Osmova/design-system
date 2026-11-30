@@ -8,6 +8,7 @@
 @use 'win';
 @use 'quasar-roles';
 @use 'variant-emitter' as emitter;
+@use '../css/selectors';
 
 @function qds-one-sizing() {
   $d: ();
@@ -268,10 +269,7 @@
     .qds-variant-ink[data-qds-ink="#{$name}"] { @include qds-ink-colour($name, light); }
   }
 
-  .qds-theme-dark.qds-variant-ink,
-  .qds-theme-dark .qds-variant-ink,
-  body.qds-ui.body--dark.qds-variant-ink,
-  body.qds-ui.body--dark .qds-variant-ink {
+  #{selectors.dark(ink)} {
     @include fallbacks.emit(fallbacks.merge(emitter.scheme(ink, dark), fallbacks.qds-material-tokens(solid), qds-ink-paper(dark)));
   }
 
@@ -316,10 +314,7 @@
     @include emitter.touch-rows(zen, list-item, menu-item);
   }
 
-  .qds-theme-dark.qds-variant-zen,
-  .qds-theme-dark .qds-variant-zen,
-  body.qds-ui.body--dark.qds-variant-zen,
-  body.qds-ui.body--dark .qds-variant-zen {
+  #{selectors.dark(zen)} {
     @include qds-zen-scheme(dark);
   }
   }
@@ -502,7 +497,7 @@
 
 @mixin qds-glass-contrast($scheme) { @include fallbacks.emit(qds-glass-contrast($scheme)); }
 
-$glass-dark: '.qds-theme-dark.qds-variant-glass, .qds-theme-dark .qds-variant-glass, body.qds-ui.body--dark.qds-variant-glass, body.qds-ui.body--dark .qds-variant-glass';
+$glass-dark: selectors.dark(glass);
 
 @mixin qds-glass-scopes {
   @layer qds.tokens {
@@ -563,8 +558,8 @@ $glass-dark: '.qds-theme-dark.qds-variant-glass, .qds-theme-dark .qds-variant-gl
 }
 
 
-$qds-one-scopes: '.qds-variant-one, .qds-theme-dark.qds-variant-one, .qds-theme-dark .qds-variant-one, body.qds-ui.body--dark.qds-variant-one, body.qds-ui.body--dark .qds-variant-one';
-$qds-material-scopes: '.qds-variant-one, .qds-theme-dark.qds-variant-one, .qds-theme-dark .qds-variant-one, body.qds-ui.body--dark.qds-variant-one, body.qds-ui.body--dark .qds-variant-one, .qds-variant-term, .qds-theme-dark.qds-variant-term, .qds-theme-dark .qds-variant-term, body.qds-ui.body--dark.qds-variant-term, body.qds-ui.body--dark .qds-variant-term';
+$qds-one-scopes: '.qds-variant-one, #{selectors.dark(one)}';
+$qds-material-scopes: '#{$qds-one-scopes}, .qds-variant-term, #{selectors.dark(term)}';
 
 @layer qds.tokens {
   // fallbacks.scss is also a standalone entry and emits the full base contract.
@@ -624,10 +619,7 @@ $qds-material-scopes: '.qds-variant-one, .qds-theme-dark.qds-variant-one, .qds-t
     .qds-variant-one { @include qds-one-rows('touch-'); }
   }
 
-  .qds-theme-dark.qds-variant-one,
-  .qds-theme-dark .qds-variant-one,
-  body.qds-ui.body--dark.qds-variant-one,
-  body.qds-ui.body--dark .qds-variant-one {
+  #{selectors.dark(one)} {
     @include fallbacks.emit(fallbacks.merge(emitter.scheme(one, dark), qds-one-sizing(), qds-one-blocks(dark)));
   }
 
@@ -643,10 +635,7 @@ $qds-material-scopes: '.qds-variant-one, .qds-theme-dark.qds-variant-one, .qds-t
     @include emitter.touch-rows(term, list-item, menu-item, expansion-item);
   }
 
-  .qds-theme-dark.qds-variant-term,
-  .qds-theme-dark .qds-variant-term,
-  body.qds-ui.body--dark.qds-variant-term,
-  body.qds-ui.body--dark .qds-variant-term {
+  #{selectors.dark(term)} {
     @include fallbacks.emit(fallbacks.merge(emitter.scheme(term, dark), qds-term-sizing(), fallbacks.qds-material-tokens(solid), qds-term-crisp(dark),
       ('--qds-fg-brand': 'var(--qds-color-primary-light)')));
     @include qds-term-touch;

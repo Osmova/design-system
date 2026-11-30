@@ -1,7 +1,8 @@
 @use '../../../tokens/roles';
 @use '../../importance';
+@use '../../selectors';
 
-$zen: '.qds-variant-zen:is(.qds-ui,.qds-ui *)';
+$zen: selectors.variant(zen);
 $reading: '.qds-variant-zen.qds-reading:is(.qds-ui,.qds-ui *)';
 $selected-item: ".q-item:is(.q-item--active, .q-router-link--exact-active, [aria-selected='true'], [aria-current]:not([aria-current='false'], [aria-current='']))";
 $nav-parent: ':is(.q-drawer, nav) .q-expansion-item:is(.q-expansion-item--collapsed, .q-drawer--mini *):has(#{$selected-item}) > .q-expansion-item__container > .q-item';

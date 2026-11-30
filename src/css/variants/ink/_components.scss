@@ -4,8 +4,9 @@
 // Print face everywhere; handwriting only for display titles and opt-in classes.
 @use '../../../tokens/roles';
 @use 'sass:map';
+@use '../../selectors';
 
-$ink: '.qds-variant-ink:is(.qds-ui,.qds-ui *)';
+$ink: selectors.variant(ink);
 
 $line: 1.5px;
 $i: var(--qds-fg-strong);
@@ -42,7 +43,7 @@ $role-edge: (
   warning: inset 0 0 0 #{$line} #{$i},
   info: inset 0 0 0 #{$line} #{$i},
 );
-$local-dark: ':is(.q-card--dark, .q-table--dark, .q-tree--dark, .q-stepper--dark, .q-list--dark, .q-menu--dark, .q-uploader--dark, .q-date--dark, .q-time--dark)';
+$local-dark: selectors.$local-dark;
 $fills: '.bg-secondary, .bg-accent, .bg-positive, .bg-negative, .bg-warning, .bg-info';
 
 @mixin type {

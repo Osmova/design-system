@@ -2,11 +2,12 @@
 @use 'sass:map';
 @use '../../../tokens/default' as tokens;
 @use '../../components/button';
+@use '../../selectors';
 
 @mixin button {
   $filled: button.$filled;
   $accent-fills: button.$accent-fills;
-  $win: '.qds-variant-win:is(.qds-ui,.qds-ui *)';
+  $win: selectors.variant(win);
   $win-standalone: ':where(:not(:is(.q-date, .q-time, .q-pagination, .q-editor, .q-color-picker) *))';
 
   @each $role in roles.$names {
@@ -35,7 +36,7 @@
 }
 
 @mixin field {
-  $win: ".qds-variant-win:is(.qds-ui,.qds-ui *)";
+  $win: selectors.variant(win);
   @media (prefers-contrast: more), (forced-colors: active) {
     #{$win} .q-field .q-field__control::before { border-width: var(--qds-border-width-control); border-color: var(--qds-stroke-strong); }
     #{$win} :is(.qds-field--positive, .qds-field--warning).q-field--highlighted .q-field__control::before,
@@ -44,7 +45,7 @@
 }
 
 @mixin selection {
-  $win: '.qds-variant-win:is(.qds-ui,.qds-ui *)';
+  $win: selectors.variant(win);
 
   // WinUI: 20px box with a 12px glyph; 20px ring with a 12/14/10px rest/hover/pressed dot.
   // Dense keeps its 16px mark, which follows the dense inner size.
@@ -70,7 +71,7 @@
 }
 
 @mixin button-group {
-  $win: '.qds-variant-win:is(.qds-ui,.qds-ui *)';
+  $win: selectors.variant(win);
 
   // Toolkit Segmented: idle labels stay primary and the selected segment carries a 16 x 3px accent pill.
   #{$win} .q-btn-toggle > .q-btn.q-btn-item:where(:not(.disabled)) { --qds-fg-muted: var(--qds-fg-default); }

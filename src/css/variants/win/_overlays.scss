@@ -1,7 +1,8 @@
 @use '../../materials';
+@use '../../selectors';
 
 @mixin dialog {
-  $win: '.qds-variant-win:is(.qds-ui,.qds-ui *)';
+  $win: selectors.variant(win);
   $win-dialog-fill: linear-gradient(var(--_qds-win-layer-alt), var(--_qds-win-layer-alt)), var(--qds-bg-surface-1);
 
   #{$win} :where(.q-dialog__inner--minimized) > .q-card:not(.q-bottom-sheet) {

@@ -1,6 +1,7 @@
+@use '../../selectors';
 @mixin list {
-  $shadcn: '.qds-variant-shadcn:is(.qds-ui, .qds-ui *)';
-  $nav-parent: ':is(.q-drawer, nav) .q-expansion-item:is(.q-expansion-item--collapsed, .q-drawer--mini *):has(.q-item--active) > .q-expansion-item__container > .q-item';
+  $shadcn: selectors.variant(shadcn);
+  $nav-parent: selectors.$nav-parent;
 
   #{$shadcn} .q-list--bordered { border-radius: var(--qds-radius-control); border-color: var(--qds-stroke-divider); }
   #{$shadcn} .q-item { padding-inline: var(--qds-space-sm); font-size: var(--qds-font-size-body); }
@@ -22,7 +23,7 @@
 }
 
 @mixin toolbar {
-  $shadcn: '.qds-variant-shadcn:is(.qds-ui, .qds-ui *)';
+  $shadcn: selectors.variant(shadcn);
 
   #{$shadcn} :is(.q-header, .q-footer) { border-color: var(--qds-stroke-divider); box-shadow: none; }
   #{$shadcn} .q-toolbar { gap: var(--qds-space-sm); padding-inline: var(--qds-space-md); }
@@ -34,7 +35,7 @@
 }
 
 @mixin tabs {
-  $shadcn: '.qds-variant-shadcn:is(.qds-ui, .qds-ui *)';
+  $shadcn: selectors.variant(shadcn);
 
   // The native scroll container remains intact in either orientation.
   #{$shadcn} .q-tabs .q-tabs__content { padding: calc(var(--qds-space-xs) * 0.75); background: var(--qds-segmented-track-bg); border-radius: var(--qds-radius-control); }
@@ -61,7 +62,7 @@
 }
 
 @mixin table {
-  $shadcn: '.qds-variant-shadcn:is(.qds-ui, .qds-ui *)';
+  $shadcn: selectors.variant(shadcn);
 
   #{$shadcn} .q-table__container { --qds-table-divider: var(--qds-stroke-divider); --qds-table-header-text: var(--qds-fg-default); --qds-table-row-hover-bg: color-mix(in srgb, var(--qds-state-hover) 50%, var(--qds-bg-card)); --qds-table-selected-bg: var(--qds-state-selected); }
   #{$shadcn} .q-table :is(th, td) { padding: var(--qds-space-sm); }
@@ -101,7 +102,7 @@
 }
 
 @mixin pagination {
-  $shadcn: '.qds-variant-shadcn:is(.qds-ui, .qds-ui *)';
+  $shadcn: selectors.variant(shadcn);
 
   #{$shadcn} .q-pagination { --qds-pagination-active-text: var(--qds-fg-default); --qds-pagination-active-bg: var(--qds-bg-canvas); --qds-pagination-active-border: var(--qds-stroke-default); }
   #{$shadcn} .q-pagination .q-btn { border: var(--qds-border-width-control) solid transparent; box-shadow: none; }
@@ -122,7 +123,7 @@
 }
 
 @mixin drawer {
-  $shadcn: '.qds-variant-shadcn:is(.qds-ui, .qds-ui *)';
+  $shadcn: selectors.variant(shadcn);
 
   #{$shadcn} .q-drawer { color: var(--qds-shadcn-sidebar-foreground); background: var(--qds-shadcn-sidebar); }
   #{$shadcn} .q-drawer.q-drawer--bordered { border-color: var(--qds-shadcn-sidebar-border); }
@@ -138,7 +139,7 @@
 }
 
 @mixin footer {
-  $shadcn: '.qds-variant-shadcn:is(.qds-ui, .qds-ui *)';
+  $shadcn: selectors.variant(shadcn);
 
   #{$shadcn} .q-footer { border-top-color: var(--qds-stroke-divider); border-radius: 0; box-shadow: none; }
   #{$shadcn} .q-footer .q-toolbar { font-size: var(--qds-font-size-body); }
@@ -154,8 +155,8 @@
 }
 
 @mixin compositions {
-  $shadcn: '.qds-variant-shadcn:is(.qds-ui, .qds-ui *)';
-  $subpage-tabs: ':is(.qds-subpage-tabs.q-tabs, .qds-subpage-tabs .q-tabs)';
+  $shadcn: selectors.variant(shadcn);
+  $subpage-tabs: selectors.$subpage-tabs;
   $tile-roles: (alert: negative, warning: warning, positive: positive);
 
   #{$shadcn} #{$subpage-tabs} { box-shadow: none; }

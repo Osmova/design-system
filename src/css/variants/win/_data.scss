@@ -1,7 +1,7 @@
 @use '../../selectors';
 
 @mixin card {
-  $win: '.qds-variant-win:is(.qds-ui,.qds-ui *)';
+  $win: selectors.variant(win);
   $local-dark: selectors.$local-dark;
 
   .qds-ui.qds-theme-light.qds-variant-win #{$local-dark} {
@@ -18,7 +18,7 @@
 }
 
 @mixin loading-data {
-  $win: '.qds-variant-win:is(.qds-ui,.qds-ui *)';
+  $win: selectors.variant(win);
 
   @media (prefers-contrast: more), (forced-colors: active) {
     #{$win} .q-linear-progress { min-height: 4px; border: var(--qds-border-width-control) solid var(--qds-stroke-strong); }

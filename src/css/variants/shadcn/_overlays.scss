@@ -1,7 +1,8 @@
 @use '../../materials';
+@use '../../selectors';
 
 @mixin menu {
-  $shadcn: '.qds-variant-shadcn:is(.qds-ui,.qds-ui *)';
+  $shadcn: selectors.variant(shadcn);
 
   #{$shadcn} .q-menu { padding: var(--qds-space-xs); border-color: var(--qds-menu-border); box-shadow: var(--qds-menu-shadow); @include materials.solid(var(--qds-menu-bg)); }
   #{$shadcn} .q-menu--square { border-radius: 0; }
@@ -22,7 +23,7 @@
 }
 
 @mixin notification {
-  $shadcn: '.qds-variant-shadcn:is(.qds-ui,.qds-ui *)';
+  $shadcn: selectors.variant(shadcn);
 
   #{$shadcn} .q-notification { --qds-notify-bg: var(--qds-bg-flyout); --qds-notify-icon: var(--qds-fg-primary); padding-inline: var(--qds-space-md); border-color: var(--qds-border); font-size: var(--qds-font-size-body); line-height: var(--qds-line-height-body); transition-duration: var(--qds-motion-duration-base); @include materials.solid; }
   #{$shadcn} .q-notification:is(.bg-primary, .bg-secondary, .bg-accent, .bg-positive, .bg-negative, .bg-warning, .bg-info) { --qds-notify-accent: var(--_qds-fill); --qds-notify-on-accent: var(--_qds-on); --qds-notify-icon: var(--_qds-fg); }
@@ -40,7 +41,7 @@
 }
 
 @mixin dialog {
-  $shadcn: '.qds-variant-shadcn:is(.qds-ui,.qds-ui *)';
+  $shadcn: selectors.variant(shadcn);
 
   #{$shadcn} .q-dialog__inner > .q-card { color: var(--qds-fg-default); border: var(--qds-border-width-control) solid var(--qds-border); box-shadow: var(--qds-shadow-lg); @include materials.solid(var(--qds-bg-card)); }
   #{$shadcn} .q-dialog__inner--standard > .q-card { border-radius: var(--qds-card-radius); }
@@ -55,7 +56,7 @@
 }
 
 @mixin popup {
-  $shadcn: '.qds-variant-shadcn:is(.qds-ui,.qds-ui *)';
+  $shadcn: selectors.variant(shadcn);
 
   #{$shadcn} .q-tooltip { color: var(--qds-text-on-primary); border-color: var(--qds-color-primary); border-radius: var(--qds-row-radius); box-shadow: var(--qds-shadow-sm); @include materials.solid(var(--qds-color-primary)); }
   #{$shadcn} .q-popup-edit { padding: var(--qds-space-md); }
@@ -65,7 +66,7 @@
 }
 
 @mixin plugins {
-  $shadcn: '.qds-variant-shadcn:is(.qds-ui,.qds-ui *)';
+  $shadcn: selectors.variant(shadcn);
 
   #{$shadcn} .q-dialog__inner > .q-bottom-sheet { color: var(--qds-fg-default); border: var(--qds-border-width-control) solid var(--qds-border); box-shadow: var(--qds-shadow-lg); @include materials.solid(var(--qds-bg-flyout)); }
   #{$shadcn} .q-bottom-sheet__item { font-size: var(--qds-font-size-body); line-height: var(--qds-line-height-body); }

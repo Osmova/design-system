@@ -1,4 +1,5 @@
-$subpage-tabs: ':is(.qds-subpage-tabs.q-tabs, .qds-subpage-tabs .q-tabs)';
+@use '../selectors';
+$subpage-tabs: selectors.$subpage-tabs;
 $tile-roles: (alert: negative, warning: warning, positive: positive);
 
 @mixin styles {

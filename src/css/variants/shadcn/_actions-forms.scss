@@ -6,7 +6,7 @@
 @mixin button {
   $filled: button.$filled;
   $accent-fills: button.$accent-fills;
-  $shadcn: '.qds-variant-shadcn:is(.qds-ui,.qds-ui *)';
+  $shadcn: selectors.variant(shadcn);
   $shadcn-default: '.q-btn#{$filled}:where(:not([class*="bg-"], .qds-tonal, .qds-button--link, .q-date .q-btn, .q-time .q-btn, .q-pagination .q-btn, .q-btn-toggle .q-btn, .q-editor .q-btn, .q-color-picker .q-btn))';
 
   #{$shadcn} #{$shadcn-default} {
@@ -110,7 +110,7 @@
 }
 
 @mixin selection {
-  $shadcn: '.qds-variant-shadcn:is(.qds-ui,.qds-ui *)';
+  $shadcn: selectors.variant(shadcn);
   $shadcn-roles: ':is(.text-primary, .text-secondary, .text-accent, .text-positive, .text-negative, .text-warning, .text-info)';
 
   // Selection marks fill with the role colour and draw marks in its on-fill colour.
@@ -173,7 +173,7 @@
 }
 
 @mixin forms {
-  $shadcn: '.qds-variant-shadcn:is(.qds-ui,.qds-ui *)';
+  $shadcn: selectors.variant(shadcn);
   $shadcn-roles: ':is(.bg-primary, .bg-secondary, .bg-accent, .bg-positive, .bg-negative, .bg-warning, .bg-info)';
 
   #{$shadcn} :is(.q-date__header, .q-time__header, .q-time__clock-position--active)#{$shadcn-roles} { @include importance.declarations { color: var(--qds-picker-on-fill, var(--qds-fg-default)) !important; } }

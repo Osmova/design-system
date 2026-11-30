@@ -1,8 +1,9 @@
 @use 'sass:list';
 @use '../../../tokens/roles';
 @use '../../materials';
+@use '../../selectors';
 
-$glass: '.qds-variant-glass:is(.qds-ui,.qds-ui *)';
+$glass: selectors.variant(glass);
 $roles: primary, secondary, accent, positive, negative, info, warning, dark;
 $role-fill: ':is(.bg-primary, .bg-secondary, .bg-accent, .bg-positive, .bg-negative, .bg-info, .bg-warning, .bg-dark)';
 $bar: ":is(.q-header, .q-footer, .q-toolbar.qds-glass-bar, .q-bar, .q-toolbar#{$role-fill})";

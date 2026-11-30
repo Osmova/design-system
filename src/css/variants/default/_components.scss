@@ -5,7 +5,7 @@
 @use '../../../themes/osmova';
 @use '../../../themes/quasar-roles';
 
-$scope: '.qds-variant-default:is(.qds-ui, .qds-ui *)';
+$scope: selectors.variant(default);
 $field: '.q-field:not(.q-field--borderless, .qds-field--ghost)';
 $filter: '.q-chip--clickable[aria-pressed]:where(:not(.qds-solid))';
 $segment: '.q-btn-toggle > .q-btn.q-btn-item';

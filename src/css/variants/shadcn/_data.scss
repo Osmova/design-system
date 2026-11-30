@@ -2,9 +2,10 @@
 @use '../../../themes/shadcn';
 @use '../../materials';
 @use '../../importance';
+@use '../../selectors';
 
 @mixin card {
-  $shadcn: '.qds-variant-shadcn:is(.qds-ui, .qds-ui *)';
+  $shadcn: selectors.variant(shadcn);
 
   // One palette/material closure after native inversion, with no geometry copies.
   @include shadcn.local-scopes(':is(.q-card--dark, .q-table--dark, .q-tree--dark, .q-stepper--dark, .q-list--dark, .q-menu--dark, .q-uploader--dark, .q-date--dark, .q-time--dark, .q-bar--dark, .q-drawer--dark, .q-tab-panels--dark, .q-timeline--dark, .q-editor--dark)', dark, $shadcn);
@@ -92,7 +93,7 @@
 }
 
 @mixin complex-media {
-  $shadcn: '.qds-variant-shadcn:is(.qds-ui,.qds-ui *)';
+  $shadcn: selectors.variant(shadcn);
   $role-fills: '.bg-primary, .bg-secondary, .bg-accent, .bg-positive, .bg-negative, .bg-warning, .bg-info';
 
   // Quasar gives bubble content `text-*` utility classes, which the bubble foreground must beat.
