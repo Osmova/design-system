@@ -103,14 +103,24 @@ $win: '.qds-variant-win:is(.qds-ui,.qds-ui *)';
   #{glass.$glass} .q-tree { color: var(--_qds-glass-surface-ink, var(--qds-fg-default)); }
   #{glass.$glass} :is(.q-tree__arrow, .q-tree__icon, .q-tree__spinner) { color: var(--_qds-glass-surface-ink, var(--qds-fg-muted)); }
   #{glass.$glass} .q-tree__node--selected { background: var(--_qds-glass-role-selection, var(--qds-surface-brand-soft)); }
-  #{glass.$glass} .q-tree__node--selected::after { background: var(--_qds-glass-surface-ink, var(--qds-tab-active-rail)); }
   #{glass.$glass} #{glass.$role-fill} .q-tree__node-header-content { color: var(--_qds-glass-surface-ink, var(--qds-fg-default)); }
   #{glass.$glass} .q-tree__node--selected .q-tree__node-header-content { color: var(--_qds-glass-surface-ink, var(--qds-fg-strong)); }
   #{glass.$glass} .q-tree__node-header:focus-visible { outline-color: #{glass.$focus}; }
 
+  // Glass and One mark tree selection by fill alone.
+  #{glass.$glass} .q-tree__node--selected::after { display: none; }
+  #{$one} .q-tree__node--selected::after { display: none; }
+  @media (forced-colors: active) {
+    #{glass.$glass} .q-tree__node--selected { outline: 1px solid Highlight; outline-offset: -1px; }
+    #{$one} .q-tree__node--selected { outline: 1px solid Highlight; outline-offset: -1px; }
+  }
+  #{glass.$glass} .q-inner-loading { @include materials.solid(var(--qds-surface-0)); }
   #{$one} .q-tree__node-header { min-height: 2.75rem; }
   #{$term} .q-linear-progress { border-radius: 0; }
   #{$term} .q-inner-loading { @include materials.solid(var(--qds-surface-0)); }
+  @media (prefers-reduced-motion: reduce) {
+    .qds-ui .q-spinner-mat > .path { stroke-dasharray: var(--qds-spinner-static-arc); stroke-dashoffset: var(--qds-spinner-static-offset); }
+  }
 
   #{$shadcn} {
     :is(.q-ajax-bar, .q-loading-bar) { background: var(--qds-color-primary); }
@@ -138,7 +148,6 @@ $win: '.qds-variant-win:is(.qds-ui,.qds-ui *)';
       .q-ajax-bar.bg-#{$role} { background: var(--qds-color-#{$role}); }
     }
     @media (prefers-reduced-motion: reduce) {
-      .q-spinner-mat > .path { stroke-dasharray: var(--qds-spinner-static-arc); stroke-dashoffset: var(--qds-spinner-static-offset); }
       .q-skeleton::after, .q-spinner, .q-spinner * { animation-duration: 0s; }
       .q-skeleton--anim { animation: none; }
     }

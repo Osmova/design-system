@@ -151,8 +151,8 @@ $wrap: '.qds-ui .qds-field-group:where(:has(> :nth-child(3)):not(:has(> .q-field
     gap: var(--qds-space-sm);
   }
 
-  .qds-ui .qds-pin > .q-field { flex: none; width: var(--qds-field-height); }
-  .qds-ui .qds-pin .q-field__control { padding-inline: 0; }
+  .qds-ui .qds-pin > .q-field { flex: none; width: var(--qds-field-height); --qds-field-padding-inline: 0; }
+  .qds-ui .qds-pin > .q-field .q-field__control { padding-inline: 0; }
   .qds-ui .qds-pin .q-field__native { text-align: center; font-variant-numeric: tabular-nums; }
 
   // Win11 settings cards: a flat row card, or a QExpansionItem header with an attached content card.

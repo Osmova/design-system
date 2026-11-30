@@ -17,6 +17,9 @@ $rail: ".qds-ui .q-item:is(.q-item--active, [aria-selected='true'])::before, .qd
   .qds-ui .q-list--separator > .q-item-type + .q-item-type,
   .qds-ui .q-list--separator > .q-virtual-scroll__content > .q-item-type + .q-item-type { border-top-color: var(--qds-stroke-divider); }
   .qds-ui .q-list--separator > .q-item { border-radius: 0; }
+  @each $variant in one, term {
+    .qds-variant-#{$variant}:is(.qds-ui, .qds-ui *) .q-list--separator > .q-virtual-scroll__content > .q-item-type + .q-item-type { border-radius: 0; }
+  }
 
   .qds-ui .q-item {
     position: relative;

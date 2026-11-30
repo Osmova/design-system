@@ -63,7 +63,9 @@ export const ADDED_WIN_RULE = /^(?!.*qds-variant-(?!win\b)).*qds-variant-win\b/
 export const ADDED_IMPORTANT_RULE = /^@layer qds-important\|[^|]*\.q-field__focusable-action:focus-visible\{outline:[^}]*!important\}$/
 
 export function applyDeclaredFluentChanges(css, { layered = false } = {}) {
-  const text = headingChanges(css.replaceAll(ON_FILL[0], ON_FILL[1]).replace(CARD_CHROME[0], CARD_CHROME.join('')))
+  const mediaScrim = '--qds-media-scrim-strong: rgba(0, 0, 0, 0.86);'
+  const scrimFg = css.includes('--qds-media-scrim-fg') ? css : css.replace(mediaScrim, `${mediaScrim}--qds-media-scrim-fg: #ffffff;`)
+  const text = headingChanges(scrimFg.replaceAll(ON_FILL[0], ON_FILL[1]).replace(CARD_CHROME[0], CARD_CHROME.join('')))
   return layered
     ? text.replace(FOCUS_RING, '$1$2').replace(TERM_BAR, '$1var(--qds-bg-card)$2')
     : text.replace(FOCUS_RING, '$1outline:var(--qds-focus-ring-width) solid var(--qds-stroke-focus) !important;$2').replace(TERM_BAR, '$1var(--qds-bg-card)$2')
@@ -79,6 +81,7 @@ export function revertDeclaredFluentChanges(css) {
   return stripped.join('')
     .split('}').map(block => block.replace(ON_FILL[1], ON_FILL[0])).join('}')
     .replace(CARD_CHROME.join(''), CARD_CHROME[0])
+    .replace(/^\s*--qds-media-scrim-fg:[^;]*;\n/m, '')
     .replace(TERM_BAR, '$1var(--qds-surface-0)$2')
     .replace(HEADING_FAMILY[1], HEADING_FAMILY[0])
     .replace(/:where\(body\.qds-ui\) (h[1-6]):where\((:not\([^)]*\))\)/g, 'body.qds-ui :where($1$2)')
@@ -262,5 +265,97 @@ export function applyDeclaredFixes(rules) {
     }
     out.push(rule)
   }
-  return out
+  return out.flatMap(applyLaneAReviewFixes)
+}
+
+const variant = (name) => `.qds-variant-${name}:is(.qds-ui,.qds-ui *)`
+const ONE_TABS = ':is(.qds-ui.qds-variant-one,.qds-ui .qds-variant-one)'
+const TERM_BAR_SCOPE = ':is(.qds-ui.qds-variant-term,.qds-ui .qds-variant-term)'
+const SHADCN_REVIEW = variant('shadcn')
+const SELECTED_OPTION = '.qds-option-group--card :is(.q-checkbox,.q-radio,.q-toggle):has(>.q-checkbox__inner--truthy,>.q-radio__inner--truthy,>.q-toggle__inner--truthy)'
+const PICKER_HEADER = '.q-color-picker__header input'
+const PICKER_TUNE = '.q-color-picker__tune-tab input'
+const PICKER_INPUTS = ':is(.q-color-picker__header,.q-color-picker__tune-tab) input'
+const CONTRAST = '@media(prefers-contrast: more),(forced-colors: active)|'
+const STROKE = '{border-color:var(--qds-control-stroke-strong)}'
+const OPTION_STROKE = '{border-color:var(--qds-stroke-focus)}'
+const FLOATING_BADGE = '.q-btn-group>.q-btn-item .q-badge--floating'
+const RADIUS_FULL = 'border-radius:var(--qds-radius-full)'
+const TAB_TRACK = '{gap:var(--qds-space-xs);padding:var(--qds-space-xs);background:var(--qds-segmented-track-bg);' + RADIUS_FULL + '}'
+const TAB_ARROW = '.qds-ui .q-tabs .q-tabs__arrow'
+const SCROLLING_TABS = '.qds-ui .q-tabs--scrollable.q-tabs__arrows--outside:where(:not(body.mobile .q-tabs--mobile-without-arrows))'
+const CAPTIONS = '.qds-ui .q-img__content>:is(.absolute-bottom,.absolute-top),.qds-ui .q-img__caption'
+const OLD_PICKER_FILL = 'color:var(--qds-fg-default);background:var(--qds-control-fill-default);border:var(--qds-border-width-control) solid '
+const NEW_PICKER_FILL = `${OLD_PICKER_FILL}rgba(0,0,0,0);border-radius:var(--qds-radius-control)`
+const SEPARATOR_ITEM = '.qds-ui .q-list--separator>.q-item{border-radius:0}'
+const TERM_BAR_EDGE = `${TERM_BAR_SCOPE} .q-bar:not(.q-bar--dark){border:var(--qds-border-width-control) solid var(--qds-border-subtle)}`
+const EDITOR_TOOLBAR = '.q-editor__toolbar{gap:var(--qds-space-xs);padding:var(--qds-space-xs);border-color:var(--qds-stroke-divider)}'
+const TERM_LOADING = `${TERM_BAR_SCOPE} .q-inner-loading{background:var(--qds-surface-0);-webkit-backdrop-filter:none;backdrop-filter:none}`
+const REDUCED_MOTION = '@media(prefers-reduced-motion: reduce)|'
+const STATIC_SPINNER = '.q-spinner-mat>.path{stroke-dasharray:var(--qds-spinner-static-arc);stroke-dashoffset:var(--qds-spinner-static-offset)}'
+const GROUP_BADGE = `.qds-ui ${FLOATING_BADGE}{inset-inline:calc(100% - var(--qds-space-sm)) auto}`
+const ONE_TREE_HEADER = `${ONE_TABS} .q-tree__node-header{min-height:2.75rem}`
+
+// 0.11 review Lane A: compare the exact amended rules in their original cascade order.
+const LANE_A_RULES = new Map([
+  [`${CAPTIONS}{color:var(--qds-text-on-solid);background:linear-gradient(180deg, transparent, var(--qds-media-scrim))}`, [
+    `${CAPTIONS}{color:var(--qds-media-scrim-fg);background:linear-gradient(180deg, var(--qds-media-scrim), var(--qds-media-scrim-strong))}`,
+  ]],
+  ['.qds-ui .q-parallax{overflow:hidden;color:var(--qds-text-on-solid);background:var(--qds-bg-surface-1);border-radius:var(--qds-card-radius)}', [
+    '.qds-ui .q-parallax{overflow:hidden;color:var(--qds-media-scrim-fg);background:var(--qds-media-scrim-strong);border-radius:var(--qds-card-radius)}',
+    '.qds-ui .q-parallax__content{background:linear-gradient(180deg, var(--qds-media-scrim), var(--qds-media-scrim-strong))}',
+  ]],
+  [`${SHADCN_REVIEW} .q-parallax{color:var(--qds-fg-default)}`, []],
+  [`${ONE_TABS} .q-tabs .q-tabs__content${TAB_TRACK}`, [
+    `${ONE_TABS} .q-tabs:where(:not(.q-color-picker *)) .q-tabs__content${TAB_TRACK}`,
+    `${ONE_TABS} .q-tabs--vertical .q-tabs__content{border-radius:var(--qds-radius-lg)}`,
+  ]],
+  [`${ONE_TABS} .q-tab{min-height:var(--qds-control-size-md);${RADIUS_FULL}}`, [
+    `${ONE_TABS} .q-tab{min-height:var(--qds-control-size-md);${RADIUS_FULL}}`,
+    `${ONE_TABS} .q-tabs--vertical .q-tab{border-radius:var(--qds-radius-control)}`,
+  ]],
+  [`.qds-ui ${PICKER_HEADER}{font:inherit;color:var(--qds-fg-default);background:var(--qds-bg-flyout);border:var(--qds-border-width-control) solid var(--qds-control-stroke-strong);border-radius:var(--qds-radius-sm)}`, [
+    `.qds-ui ${PICKER_HEADER}{font:inherit;${NEW_PICKER_FILL}}`,
+  ]],
+  [`.qds-ui ${PICKER_TUNE}{min-height:var(--qds-control-size-sm);${OLD_PICKER_FILL}var(--qds-stroke-default);border-radius:var(--qds-radius-sm)}`, [
+    `.qds-ui ${PICKER_TUNE}{min-height:var(--qds-control-size-sm);${NEW_PICKER_FILL}}`,
+    ...['ink', 'term'].flatMap(name => [`${variant(name)} ${PICKER_HEADER}${STROKE}`, `${variant(name)} ${PICKER_TUNE}{border-color:var(--qds-stroke-default)}`]),
+    `${SHADCN_REVIEW} ${PICKER_HEADER}${STROKE}`,
+    `${CONTRAST}.qds-ui ${PICKER_INPUTS}${STROKE}`,
+  ]],
+  [`${TAB_ARROW}{color:var(--qds-fg-muted);text-shadow:none}`, [
+    `${TAB_ARROW}{min-width:var(--qds-control-size-sm);color:var(--qds-fg-muted);font-size:var(--qds-control-icon-size-md);text-shadow:none}`,
+    '.qds-ui .q-tabs--vertical .q-tabs__arrow{height:var(--qds-control-size-sm)}',
+    `${SCROLLING_TABS}.q-tabs--horizontal{padding-inline:var(--qds-control-size-sm)}`,
+    `${SCROLLING_TABS}.q-tabs--vertical{padding-block:var(--qds-control-size-sm)}`,
+  ]],
+  [`${SHADCN_REVIEW} .q-tabs .q-tabs__arrow{background:var(--qds-segmented-track-bg);border-radius:var(--qds-radius-sm);font-size:var(--qds-control-icon-size-lg)}`, [
+    `${SHADCN_REVIEW} .q-tabs .q-tabs__arrow{background:var(--qds-segmented-track-bg);border-radius:var(--qds-radius-sm)}`,
+  ]],
+  ['.qds-ui .q-badge--multi-line{word-break:normal}', [
+    '.qds-ui .q-badge--multi-line{padding-block:var(--qds-space-xs);word-break:normal;border-radius:min(var(--qds-badge-radius),var(--qds-radius-md))}',
+  ]],
+  [TERM_BAR_EDGE, [TERM_BAR_EDGE, `${TERM_BAR_SCOPE} .q-bar--dark:where(:not([class*=bg-],[style*=background]))>.q-btn--flat{color:inherit}`]],
+  [GROUP_BADGE, [GROUP_BADGE, ...['win', 'default'].map(name => `${variant(name)} ${FLOATING_BADGE}{top:calc(-1*var(--qds-space-sm))}`)]],
+  [ONE_TREE_HEADER, [`${ONE_TABS} .q-tree__node--selected::after{display:none}`, `@media(forced-colors: active)|${ONE_TABS} .q-tree__node--selected{outline:1px solid Highlight;outline-offset:-1px}`, ONE_TREE_HEADER]],
+  [SEPARATOR_ITEM, [SEPARATOR_ITEM, ...['one', 'term'].map(name => `${variant(name)} .q-list--separator>.q-virtual-scroll__content>.q-item-type+.q-item-type{border-radius:0}`)]],
+  [`.qds-ui ${SELECTED_OPTION}{background:var(--qds-surface-brand-soft);border-color:var(--qds-stroke-focus)}`, [
+    `.qds-ui ${SELECTED_OPTION}{background:var(--qds-surface-brand-soft)}`,
+    `.qds-ui ${SELECTED_OPTION}:not(.disabled) :is(.q-checkbox__label,.q-radio__label,.q-toggle__label){color:var(--qds-fg-brand);font-weight:var(--qds-font-weight-semibold)}`,
+    ...['ink', 'term'].map(name => `${variant(name)} ${SELECTED_OPTION}${OPTION_STROKE}`),
+    `${CONTRAST}.qds-ui ${SELECTED_OPTION}${OPTION_STROKE}`,
+  ]],
+  ['.qds-ui :is(.q-date__months,.q-date__years-content){gap:var(--qds-space-xs)}', ['.qds-ui :is(.q-date__months,.q-date__years-content){row-gap:var(--qds-space-xs)}']],
+  [`.qds-ui ${EDITOR_TOOLBAR}`, [`.qds-ui ${EDITOR_TOOLBAR}`, '.qds-ui .q-editor__toolbar:first-child{flex-wrap:wrap}']],
+  ['.qds-ui .qds-pin>.q-field{flex:none;width:var(--qds-field-height)}', ['.qds-ui .qds-pin>.q-field{flex:none;width:var(--qds-field-height);--qds-field-padding-inline: 0}']],
+  ['.qds-ui .qds-pin .q-field__control{padding-inline:0}', ['.qds-ui .qds-pin>.q-field .q-field__control{padding-inline:0}']],
+  [TERM_LOADING, [TERM_LOADING, `${REDUCED_MOTION}.qds-ui ${STATIC_SPINNER}`]],
+  [`${REDUCED_MOTION}:is(.qds-ui.qds-variant-shadcn,.qds-ui .qds-variant-shadcn) ${STATIC_SPINNER}`, []],
+  [`${SHADCN_REVIEW} ${SELECTED_OPTION}${OPTION_STROKE}`, [`${SHADCN_REVIEW} ${SELECTED_OPTION}{background:var(--qds-state-selected)}`, `${CONTRAST}${SHADCN_REVIEW} ${SELECTED_OPTION}${OPTION_STROKE}`]],
+])
+
+function applyLaneAReviewFixes(rule) {
+  const layer = rule.startsWith('@layer qds.quasar|') ? '@layer qds.quasar|' : ''
+  const changes = LANE_A_RULES.get(rule.slice(layer.length))
+  return changes ? changes.map(change => `${layer}${change}`) : [rule]
 }

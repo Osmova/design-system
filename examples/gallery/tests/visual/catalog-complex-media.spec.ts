@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { customProperty, gotoGalleryPage, resolvedColor } from './helpers'
+import { CANONICAL_VARIANTS, applyTheme as applyGalleryTheme, customProperty, gotoGalleryPage, resolvedColor } from './helpers'
 
 type Mode = 'light' | 'dark'
 type Variant = 'win' | 'ink' | 'one' | 'term'
@@ -80,6 +80,16 @@ function parseCssColor(color: string): [number, number, number] {
     const value = Number.parseFloat(component)
     return component.endsWith('%') ? value * 2.55 : value <= 1 ? value * 255 : value
   }) as [number, number, number]
+}
+
+// Worst case: each black scrim stop composited over white artwork.
+function expectScrimOnWhite(ink: string, gradient: string, message: string) {
+  const stops = [...gradient.matchAll(/rgba\(0, 0, 0, ([\d.]+)\)/g)]
+  expect(stops, `${message} has two black scrim stops`).toHaveLength(2)
+  for (const [, alpha] of stops) {
+    const channel = Math.round(255 * (1 - Number(alpha)))
+    expect.soft(wcagContrast(ink, `rgb(${channel}, ${channel}, ${channel})`), message).toBeGreaterThanOrEqual(4.5)
+  }
 }
 
 function wcagContrast(foreground: string, background: string): number {
@@ -328,6 +338,47 @@ test.describe('QDS catalog complex media gate', () => {
 
       if (variant === 'term') {
         expect.soft(await computed(page, '.qds-editor-proof', 'font-family'), 'term editor uses monospace family').toContain('ui-monospace')
+      }
+    }
+  })
+
+  test('image and carousel captions have 4.5:1 contrast even on white artwork', async ({ page }) => {
+    test.setTimeout(60_000)
+    await page.goto('/#catalog')
+    const captions = ['.q-img__content > .catalog-media-caption', '[data-test="qds-carousel"] .catalog-media-caption']
+    for (const variant of CANONICAL_VARIANTS) {
+      for (const mode of ['light', 'dark'] as const) {
+        await applyGalleryTheme(page, mode, variant)
+        for (const caption of captions) {
+          const message = `${variant}/${mode}: ${caption}`
+          const ink = await computed(page, caption, 'color')
+          const gradient = await computed(page, caption, 'background-image')
+          if (variant === 'shadcn') {
+            const fill = await computed(page, caption, 'background-color')
+            expect.soft(gradient, message).toBe('none')
+            expect.soft(fill, message).toBe(await tokenColor(page, caption, '--qds-bg-card'))
+            expect.soft(wcagContrast(ink, fill), message).toBeGreaterThanOrEqual(4.5)
+          } else {
+            expectScrimOnWhite(ink, gradient, message)
+          }
+        }
+        const parallax = '[data-test="qds-parallax-caption"]'
+        const ink = await computed(page, parallax, 'color')
+        expect.soft(ink).toBe(await tokenColor(page, parallax, '--qds-media-scrim-fg'))
+        expectScrimOnWhite(ink, await computed(page, '.q-parallax__content', 'background-image'), `${variant}/${mode}: parallax`)
+      }
+    }
+  })
+
+  test('QEditor toolbar wraps instead of clipping its actions', async ({ page }) => {
+    test.setTimeout(60_000)
+    await page.goto('/#catalog')
+    const toolbar = page.locator('[data-test="qds-editor"] .q-editor__toolbar:first-child')
+    for (const variant of CANONICAL_VARIANTS) {
+      for (const mode of ['light', 'dark'] as const) {
+        await applyGalleryTheme(page, mode, variant)
+        const overflow = await toolbar.evaluate((el) => el.scrollWidth - el.clientWidth)
+        expect.soft(overflow, `${variant}/${mode}: toolbar overflow`).toBeLessThanOrEqual(0)
       }
     }
   })

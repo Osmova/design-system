@@ -31,10 +31,15 @@
   }
 
   .qds-ui .q-btn-group > .q-btn-item .q-badge--floating { inset-inline: calc(100% - var(--qds-space-sm)) auto; }
+  @each $variant in win, default {
+    .qds-variant-#{$variant}:is(.qds-ui, .qds-ui *) .q-btn-group > .q-btn-item .q-badge--floating { top: calc(-1 * var(--qds-space-sm)); }
+  }
   .qds-ui .q-btn-group > .q-btn-item:has(.q-badge--floating) { z-index: 1; }
 
   .qds-ui .q-badge--multi-line {
+    padding-block: var(--qds-space-xs);
     word-break: normal;
+    border-radius: min(var(--qds-badge-radius), var(--qds-radius-md));
   }
 
   .qds-ui .q-badge--dense {

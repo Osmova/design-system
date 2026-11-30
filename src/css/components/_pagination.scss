@@ -54,7 +54,11 @@ $shadcn: '.qds-variant-shadcn:is(.qds-ui, .qds-ui *)';
   }
 
   #{$glass} .q-pagination { --qds-pagination-text: var(--_qds-glass-surface-ink); --qds-pagination-active-bg: var(--_qds-glass-role-selection, var(--_qds-glass-selection-fill)); --qds-pagination-active-text: var(--_qds-glass-surface-ink, var(--_qds-glass-selection-label)); }
-  #{$glass} .q-pagination .q-btn[aria-current='page'].q-btn--outline { --_qds-context-role-text: var(--_qds-glass-surface-ink); }
+  #{$glass} .q-pagination .q-btn[aria-current='page'].q-btn--outline {
+    --_qds-context-role-text: var(--_qds-glass-surface-ink);
+    --qds-pagination-active-border: color-mix(in srgb, currentColor 45%, transparent);
+    @media (prefers-contrast: more) { --qds-pagination-active-border: var(--_qds-glass-surface-ink, var(--_qds-glass-control-edge)); }
+  }
   #{$glass} .q-pagination .q-btn[aria-current='page'].q-btn--outline:focus-visible { --_qds-focus-on-surface: var(--_qds-glass-highlight, var(--_qds-glass-surface-ink)); }
   #{$glass} .q-pagination .q-btn[aria-current='page']:is(.q-btn--push, .q-btn--unelevated):focus-visible { --_qds-focus-on-surface: currentColor; outline-offset: -3px; }
   #{$glass} .q-pagination .q-btn[aria-current='page']:is(.q-btn--flat, .q-btn--standard):focus-visible { --_qds-focus-on-surface: var(--_qds-glass-highlight-text, var(--qds-pagination-active-text)); outline-offset: -3px; }

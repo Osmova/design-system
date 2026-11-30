@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Added
+
+- **`--qds-media-scrim-fg`.** Text colour for media captions and parallax content on the black media scrim. It stays light in every scheme.
+
 ## [0.10.2] — 2026-11-25
 
 ### Fixed
