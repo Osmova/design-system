@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { MATRIX_VARIANTS, expectGalleryPage, gotoGalleryPage } from './helpers'
+import { MATRIX_VARIANTS, expectGalleryPage, gotoGalleryPage, waitForThemePaint } from './helpers'
 
 type Mode = 'light' | 'dark'
 type Variant = 'win' | 'ink' | 'one' | 'term'
@@ -424,6 +424,55 @@ test.describe('QDS catalog form picker gate', () => {
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await page.evaluate(() => { document.documentElement.removeAttribute('dir') })
   })
+
+  for (const mode of ['light', 'dark'] as const) {
+    test(`Ink ${mode} pairs AM/PM with ink and paper in every ink color`, async ({ page }) => {
+      for (const ink of ['charcoal', 'black', 'navy']) {
+        await page.goto(`/#catalog?variant=ink&mode=${mode}&ink=${ink}`)
+        await expect(page.locator('body')).toHaveAttribute('data-qds-ink', ink)
+        await expect(page.locator('body')).toHaveAttribute('data-qds-resolved', mode)
+        await waitForThemePaint(page)
+        const header = page.locator('[data-test="qds-catalog-time"] .q-time__header')
+        const tray = header.locator('.q-time__header-ampm')
+        const active = tray.locator('.q-time__link--active')
+        const inactive = tray.locator('.q-time__link:not(.q-time__link--active)')
+        const inkColor = await resolvedColor(page, '--qds-fg-strong')
+        const paper = await resolvedColor(page, '--qds-bg-card')
+        await expect(header).toHaveCSS('background-color', inkColor)
+        await expect(tray).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+        await expect(inactive).toHaveCSS('transition-property', 'none')
+        for (const period of ['PM', 'AM']) {
+          await tray.getByText(period, { exact: true }).click()
+          await expect(active).toHaveText(period)
+          await expect(active).toHaveCSS('color', inkColor)
+          await expect(active).toHaveCSS('background-color', paper)
+          await expect(inactive).toHaveCSS('color', paper)
+          const ratio = await active.evaluate(el => {
+            const lum = (rgb: string) => rgb.match(/\d+/g)!.slice(0, 3).map((channel, index) => {
+              const n = Number(channel) / 255
+              return (n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4) * [0.2126, 0.7152, 0.0722][index]
+            }).reduce((sum, value) => sum + value, 0.05)
+            const style = getComputedStyle(el)
+            const a = lum(style.color), b = lum(style.backgroundColor)
+            return Math.max(a, b) / Math.min(a, b)
+          })
+          expect(ratio, `${ink} ${period} contrast (same pair, inverted for inactive)`).toBeGreaterThanOrEqual(4.5)
+        }
+      }
+    })
+
+    test(`Ink ${mode} separates expansion panels and stepper captions`, async ({ page }) => {
+      await page.goto(`/#catalog?variant=ink&mode=${mode}`)
+      await applyTheme(page, mode, 'ink')
+      const gap = await page.locator('[data-test="qds-expansion-disabled"]').evaluate(el =>
+        el.getBoundingClientRect().top - el.previousElementSibling!.getBoundingClientRect().bottom)
+      expect(gap).toBeGreaterThanOrEqual(4)
+      const title = page.locator('[data-test="qds-stepper-vertical"] .q-stepper__tab--active .q-stepper__title')
+      await expect(title.locator('+ .q-stepper__caption')).toBeVisible()
+      expect(parseFloat(await title.evaluate(el => getComputedStyle(el).paddingBlockEnd))).toBeGreaterThanOrEqual(2)
+      await expect(title).toHaveCSS('text-decoration-line', 'underline')
+    })
+  }
 
   test('Term and Ink dark selected date/time use semantic on-primary text, not white', async ({ page }) => {
     await page.goto('/#catalog')
