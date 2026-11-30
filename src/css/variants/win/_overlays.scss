@@ -15,7 +15,7 @@
     padding: var(--qds-space-xs) 0.6875rem;
     color: var(--qds-fg-default);
     border: var(--qds-border-width-control) solid var(--qds-material-stroke);
-    outline: 0;
+    outline: none;
     box-shadow: var(--qds-material-edge), var(--qds-shadow-16);
     @include materials.material(thin);
   }
