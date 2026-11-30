@@ -148,6 +148,14 @@ export function applyDeclaredFieldFixes(rule) {
   if (rule.includes(`${SHADCN_FIELD}--highlighted:not(`) && rule.endsWith(' .q-field__control::before{border-color:var(--qds-stroke-focus)}')) {
     return [rule.replace('border-color:var(--qds-stroke-focus)', 'border-color:var(--qds-field-focus-stroke)')]
   }
+  // Shadcn outline buttons share the outlined field rest edge.
+  const outline = '.qds-variant-shadcn:is(.qds-ui,.qds-ui *) .q-btn--outline'
+  if (rule === `${head}${outline}{border-color:var(--qds-control-stroke-strong);box-shadow:inset 0 0 0 100vmax var(--qds-button-outline-fill, var(--qds-control-fill-default))}`) {
+    return [rule, `${head}@supports(color: light-dark(black, white))|@media not (prefers-contrast: more)|${outline}:where(:not(.disabled)){border-color:var(--_qds-edge, var(--qds-control-stroke-strong))}`]
+  }
+  // Clipped tab panels keep inline room for card edges.
+  if (rule.endsWith('.qds-variant-shadcn:is(.qds-ui,.qds-ui *) .q-tab-panel{padding:var(--qds-space-md) 0}')) return [rule.replace('padding:var(--qds-space-md) 0}', 'padding:var(--qds-space-md) var(--qds-space-xs)}')]
+  if (rule.endsWith('>.q-panel>.q-tab-panel{padding:var(--qds-space-lg) 0 0}')) return [rule.replace('padding:var(--qds-space-lg) 0 0}', 'padding:var(--qds-space-lg) var(--qds-space-xs) var(--qds-space-xs)}')]
   return [rule]
 }
 

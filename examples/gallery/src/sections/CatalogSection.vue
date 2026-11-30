@@ -95,6 +95,10 @@ import CatalogLoadingData from './catalog/CatalogLoadingData.vue'
   color: var(--qds-text);
 }
 
+.qds-variant-glass .catalog-bar {
+  border: 0;
+}
+
 .catalog-fab-stage {
   display: flex;
   min-height: 5rem;

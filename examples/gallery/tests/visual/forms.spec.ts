@@ -559,6 +559,15 @@ test.describe('forms', () => {
       [getComputedStyle(control), getComputedStyle(control, '::before')].some((style) => style.borderTopStyle === 'dashed'),
     )
     expect.soft(dashed, 'dropzone draws a dashed tile').toBe(true)
+    for (const variant of ['shadcn', 'glass'] as Variant[]) {
+      await applyTheme(page, 'light', variant)
+      const zone = await page.locator(`${byHook('qds-forms-dropzone')} .q-field__control`).evaluate((control) => {
+        const style = getComputedStyle(control)
+        return { height: control.getBoundingClientRect().height, dashed: [style, getComputedStyle(control, '::before')].some((s) => s.borderTopStyle === 'dashed' && s.display !== 'none' && s.borderTopWidth !== '0px') }
+      })
+      expect.soft(zone.height, `${variant} dropzone follows the 96px zone rhythm`).toBeLessThanOrEqual(97)
+      expect.soft(zone.dashed, `${variant} dropzone paints a dashed edge`).toBe(true)
+    }
 
     const pins = await page.locator(`${byHook('qds-forms-pin')} .q-field__control`).evaluateAll((controls) =>
       controls.map((control) => control.getBoundingClientRect()).map(({ width, height }) => ({ width, height })),

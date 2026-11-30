@@ -137,6 +137,8 @@ for (const entry of ['/conformance.html', '/conformance-layered.html']) {
         await applyShadcn(page, mode, palette)
         await settle(page)
         const paletteRest = await control('text').evaluate(outline)
+        const outlineButton = page.locator('[data-native="roles"] > .q-btn--outline')
+        await expect(outlineButton, `${palette}: outline button shares the field rest edge`).toHaveCSS('border-top-color', paletteRest.stroke)
         await input.focus()
         await settle(page)
         const paletteFocus = await control('text').evaluate(outline)
@@ -146,6 +148,7 @@ for (const entry of ['/conformance.html', '/conformance-layered.html']) {
         await settle(page)
         const increased = await control('text').evaluate(outline)
         expect(increased.stroke).toBe(await resolvedColor(page, '--qds-control-stroke-strong'))
+        await expect(outlineButton, `${palette}: increased contrast restores the strong outline`).toHaveCSS('border-top-color', increased.stroke)
         palettes[palette] = { rest: paletteRest, focus: paletteFocus, ...compare(paletteRest, paletteFocus, palette), increased }
         await page.emulateMedia({ contrast: 'no-preference' })
       }
