@@ -29,7 +29,7 @@ COMMAND = "deploy " + SHA + " " + RUN
 
 def fixture(sha=SHA, run_id=RUN, repository=receiver.REPOSITORY):
     files = {name: b"<!doctype html><html>fixture</html>" for name in receiver.REQUIRED}
-    files.update({"assets/new-abc123.js": b"gallery", "histoire/assets/new-def456.js": b"catalog"})
+    files.update({"assets/new-abc123.js": b"gallery", "histoire/index.html": assembler.HISTOIRE_REDIRECT.encode()})
     files["release.json"] = json.dumps({"sha": sha, "run_id": run_id, "repository": repository}).encode()
     manifest(files)
     return files
@@ -167,7 +167,6 @@ class ReceiverTests(unittest.TestCase):
     def test_atomic_promotion_preserves_previous_and_assets(self):
         previous = fixture()
         previous["assets/old-hash.js"] = b"old gallery"
-        previous["histoire/assets/old-hash.js"] = b"old catalog"
         manifest(previous)
         old = self.receive(previous)
         incoming = fixture(sha="b" * 40, run_id="124")
@@ -179,7 +178,6 @@ class ReceiverTests(unittest.TestCase):
         self.assertEqual((self.base / "current").resolve(), new)
         self.assertEqual((new / "assets/new-abc123.js").read_bytes(), b"new bytes win")
         self.assertEqual((new / "assets/old-hash.js").read_bytes(), b"old gallery")
-        self.assertEqual((new / "histoire/assets/old-hash.js").read_bytes(), b"old catalog")
         bad = fixture()
         bad["index.html"] = b"corrupt"
         with self.assertRaises(ValueError):
@@ -191,16 +189,13 @@ class ReceiverTests(unittest.TestCase):
         for number, letter in enumerate("abcd", 1):
             files = fixture(sha=letter * 40, run_id=str(number))
             del files["assets/new-abc123.js"]
-            del files["histoire/assets/new-def456.js"]
-            for prefix in ("assets", "histoire/assets"):
-                files[prefix + "/" + letter + "-hash.js"] = letter.encode()
+            files["assets/" + letter + "-hash.js"] = letter.encode()
             manifest(files)
             release = self.receive(files, command="deploy " + letter * 40 + " " + str(number))
             releases.append(release)
             expected = set("abcd"[max(0, number - 2):number])
-            for prefix in ("assets", "histoire/assets"):
-                self.assertEqual({path.name for path in (release / prefix).iterdir()},
-                                 {item + "-hash.js" for item in expected})
+            self.assertEqual({path.name for path in (release / "assets").iterdir()},
+                             {item + "-hash.js" for item in expected})
             self.assertEqual((self.base / "current").resolve(), release)
         self.assertTrue(all(release.is_dir() for release in releases))
 
@@ -211,7 +206,7 @@ class ReceiverTests(unittest.TestCase):
         old = self.receive(previous)
         incoming = fixture(sha="b" * 40, run_id="124")
         incoming_bytes = sum(len(data) for data in incoming.values())
-        incoming_entries = len(incoming) + 5 # Site root, assets, histoire, histoire/assets, storybook.
+        incoming_entries = len(incoming) + 4 # Site root, assets, histoire, storybook.
         # This artifact fits each budget by itself; adding the old file (and its
         # implicit directory) exceeds it. No old bytes may be read/copied first.
         for constant, limit in (("SITE_BYTE_LIMIT", incoming_bytes + len(b"old bytes") - 1),
@@ -266,9 +261,9 @@ class ReceiverTests(unittest.TestCase):
 
     def test_old_asset_directory_symlink_rejected(self):
         old = self.receive()
-        (old / "histoire/assets/new-def456.js").unlink()
-        (old / "histoire/assets").rmdir()
-        (old / "histoire/assets").symlink_to(old / "assets")
+        (old / "assets/new-abc123.js").unlink()
+        (old / "assets").rmdir()
+        (old / "assets").symlink_to(old / "histoire")
         with self.assertRaises(ValueError):
             self.receive()
         self.assertEqual((self.base / "current").resolve(), old)
@@ -280,16 +275,13 @@ class AssemblyTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.gallery = self.root / "gallery"
-        self.histoire = self.root / "catalog"
         self.storybook = self.root / "book"
-        for source in (self.gallery, self.histoire, self.storybook):
+        for source in (self.gallery, self.storybook):
             source.mkdir()
         for name, data in fixture().items():
-            if name in ("release.json", "SHA256SUMS"):
+            if name in ("release.json", "SHA256SUMS") or name.startswith("histoire/"):
                 continue
-            if name.startswith("histoire/"):
-                target = self.histoire / name.removeprefix("histoire/")
-            elif name.startswith("storybook/"):
+            if name.startswith("storybook/"):
                 target = self.storybook / name.removeprefix("storybook/")
             else:
                 target = self.gallery / name
@@ -298,7 +290,7 @@ class AssemblyTests(unittest.TestCase):
         self.output = self.root / "site"
 
     def assemble(self):
-        assembler.assemble(self.gallery, self.histoire, self.storybook, self.output,
+        assembler.assemble(self.gallery, self.storybook, self.output,
                            SHA, RUN, receiver.REPOSITORY)
 
     def test_exact_build_and_receiver_round_trip(self):
@@ -312,6 +304,7 @@ class AssemblyTests(unittest.TestCase):
         (base / "releases").mkdir(parents=True)
         receiver.receive(COMMAND, archive(files), base)
         self.assertTrue((base / "current/index.html").is_file())
+        self.assertIn(b'url=../storybook/', files["histoire/index.html"])
 
     def test_symlink_hidden_and_reserved_build_paths(self):
         for name in (".secret", "release.json", "SHA256SUMS", "histoire", "storybook"):
