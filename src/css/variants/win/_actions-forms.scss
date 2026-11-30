@@ -13,7 +13,8 @@ $no-pagination: ':where(:not(.q-pagination *))';
   // Undo what the shared anatomy adds and the 0.11 base never painted.
   #{$ui} .q-btn { --qds-button-disabled-opacity: 1; box-shadow: none; }
   #{$ui} .q-badge--floating { font-variant-numeric: inherit; }
-  #{$ui} .q-chip { font-size: 0.875rem; box-shadow: none; }
+  #{$ui} .q-chip { font-size: 0.875rem; }
+  #{$ui} .q-chip:where(:not(.qds-tile)) { box-shadow: none; }
   #{$ui} .q-chip .q-chip__icon--remove,
   #{$ui} .q-field .q-field__control,
   #{$ui} .q-checkbox .q-checkbox__bg,
@@ -85,7 +86,8 @@ $no-pagination: ':where(:not(.q-pagination *))';
   #{$ui} .q-badge--outline.text-negative,
   #{$ui} .q-badge--outline.text-warning,
   #{$ui} .q-badge--outline.text-info { border-color: currentColor; }
-  #{$ui} .q-chip { background: var(--qds-control-fill-default); border: var(--qds-border-width-control) solid color-mix(in srgb, var(--qds-control-stroke-top), var(--qds-control-stroke-bottom)); border-radius: var(--qds-chip-radius); font-weight: var(--qds-font-weight-medium); }
+  // Tile chips keep the later 0.11 card frame.
+  #{$ui} .q-chip:where(:not(.qds-tile)) { background: var(--qds-control-fill-default); border: var(--qds-border-width-control) solid color-mix(in srgb, var(--qds-control-stroke-top), var(--qds-control-stroke-bottom)); border-radius: var(--qds-chip-radius); font-weight: var(--qds-font-weight-medium); }
   #{$ui} .q-chip--square { border-radius: var(--qds-radius-sm); }
   #{$ui} .q-chip--clickable:where(:not(.q-chip--selected)):hover { background-color: var(--qds-control-fill-hover); }
   #{$ui} .q-chip--clickable:where(:not(.q-chip--selected)):active { background-color: var(--qds-control-fill-pressed); }
@@ -177,6 +179,8 @@ $no-pagination: ':where(:not(.q-pagination *))';
   @media (min-width: 45rem) { #{$ui} .qds-field--start .q-field__label { inset-inline-start: calc(-1 * (var(--qds-field-label-column) + var(--qds-space-md))); } }
   #{$ui} .q-rating { gap: 0.125rem; color: var(--qds-color-accent); }
   #{$ui} .q-rating .q-rating__icon { color: var(--qds-stroke-strong); transition: color var(--qds-motion-fast), opacity var(--qds-motion-fast), transform var(--qds-motion-fast); }
+  #{$ui} .q-rating :is(.q-rating__icon--active, .q-rating__icon--exselected),
+  #{$ui} .q-rating.q-rating--no-dimming .q-rating__icon { color: currentColor; }
   #{$ui} .q-rating:not(.disabled, .q-rating--non-editable) .q-rating__icon--hovered { transform: translateY(-1px); }
   #{$ui} .q-rating .q-rating__icon-container:focus-visible { border-radius: var(--qds-radius-sm); outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus); outline-offset: var(--qds-focus-ring-offset); }
   #{$ui} .q-checkbox .q-checkbox__inner,
