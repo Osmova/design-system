@@ -256,7 +256,7 @@ onBeforeUnmount(() => {
             Comfortable entries retain readable rails and content.
           </q-timeline-entry>
         </q-timeline>
-        <q-timeline color="primary" layout="dense" class="q-mt-md" data-test="qds-timeline-dense">
+        <q-timeline color="primary" layout="dense" class="q-mt-md catalog-timeline-dense" data-test="qds-timeline-dense">
           <q-timeline-entry title="Dense proof" subtitle="Compact alignment" side="right" :icon="ppSliders">
             Dense timeline content remains locally deterministic.
           </q-timeline-entry>
@@ -434,7 +434,7 @@ onBeforeUnmount(() => {
           <q-carousel-slide name="first" class="catalog-vertical-slide">Vertical first panel</q-carousel-slide>
           <q-carousel-slide name="second" class="catalog-vertical-slide">Vertical second panel</q-carousel-slide>
           <template #control>
-            <q-carousel-control position="left" :offset="[8, 8]"><div class="catalog-carousel-controls"><q-btn dense round outline aria-label="Show first vertical panel" :aria-current="verticalCarouselSlide === 'first' ? 'true' : undefined" @click="verticalCarouselSlide = 'first'"><q-icon :name="ppArrowUp" /></q-btn><q-btn dense round outline aria-label="Show second vertical panel" :aria-current="verticalCarouselSlide === 'second' ? 'true' : undefined" @click="verticalCarouselSlide = 'second'"><q-icon :name="ppArrowDown" /></q-btn></div></q-carousel-control>
+            <q-carousel-control position="left" :offset="[8, 8]"><div class="catalog-carousel-controls catalog-carousel-controls--stacked"><q-btn dense round outline aria-label="Show first vertical panel" :aria-current="verticalCarouselSlide === 'first' ? 'true' : undefined" @click="verticalCarouselSlide = 'first'"><q-icon :name="ppArrowUp" /></q-btn><q-btn dense round outline aria-label="Show second vertical panel" :aria-current="verticalCarouselSlide === 'second' ? 'true' : undefined" @click="verticalCarouselSlide = 'second'"><q-icon :name="ppArrowDown" /></q-btn></div></q-carousel-control>
           </template>
         </q-carousel>
       </div>
@@ -637,6 +637,14 @@ onBeforeUnmount(() => {
   color: var(--qds-text-strong);
   background: color-mix(in srgb, var(--qds-surface-1) 86%, var(--qds-color-primary) 6%);
   border-bottom: var(--qds-border-width-control) solid var(--qds-separator-color);
+}
+
+.catalog-carousel-controls--stacked {
+  flex-direction: column;
+}
+
+.catalog-timeline-dense {
+  padding-inline-start: var(--qds-space-sm);
 }
 
 .catalog-vertical-slide {
