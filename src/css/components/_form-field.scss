@@ -1,4 +1,3 @@
-@use '../materials';
 
 // Groups of three or more unlabelled children wrap on narrow screens; pairs and labelled groups stay on one row.
 $wrap: '.qds-ui .qds-field-group:where(:has(> :nth-child(3)):not(:has(> .q-field--labeled)))';
@@ -7,7 +6,7 @@ $wrap: '.qds-ui .qds-field-group:where(:has(> :nth-child(3)):not(:has(> .q-field
   .qds-ui .qds-form-field {
     display: flex;
     flex-direction: column;
-    gap: var(--qds-field-help-gap);
+    gap: var(--qds-space-sm);
     min-width: 0;
   }
 
@@ -19,14 +18,14 @@ $wrap: '.qds-ui .qds-field-group:where(:has(> :nth-child(3)):not(:has(> .q-field
 
   .qds-ui .qds-form-field__label {
     font-size: var(--qds-field-label-size-rest);
-    font-weight: var(--qds-field-label-weight);
+    font-weight: var(--qds-font-weight-medium);
     line-height: var(--qds-line-height-body1);
     color: var(--qds-fg-default);
   }
 
   .qds-ui :is(.qds-form-field__description, .qds-form-field__help, .qds-form-field__error) {
     margin: 0;
-    font-size: var(--qds-font-size-caption);
+    font-size: var(--qds-field-hint-size);
     line-height: var(--qds-line-height-caption);
     color: var(--qds-field-description-color);
   }
@@ -102,10 +101,10 @@ $wrap: '.qds-ui .qds-field-group:where(:has(> :nth-child(3)):not(:has(> .q-field
     font-size: var(--qds-font-size-caption);
     font-weight: var(--qds-font-weight-medium);
     line-height: 1;
-    color: var(--qds-fg-default);
-    border: var(--qds-border-width-control) solid;
-    border-radius: var(--qds-radius-sm);
-    @include materials.elevation-border(var(--qds-control-fill-default));
+    color: var(--qds-fg-muted);
+    background-color: var(--qds-surface-muted);
+    border: 0;
+    border-radius: var(--qds-radius-item);
   }
 
   .qds-ui .qds-field--stepper .q-field__native {

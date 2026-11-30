@@ -11,11 +11,11 @@
     min-height: var(--qds-badge-min-height);
     padding: var(--qds-badge-padding);
     color: var(--qds-fg-default);
-    background-color: var(--qds-bg-layer);
-    border: var(--qds-border-width-control) solid var(--qds-stroke-default);
+    background-color: var(--qds-surface-muted);
+    border: var(--qds-border-width-control) solid transparent;
     border-radius: var(--qds-badge-radius);
     font-size: var(--qds-font-size-caption);
-    font-weight: var(--qds-font-weight-semibold);
+    font-weight: var(--qds-font-weight-medium);
     letter-spacing: var(--qds-control-letter-spacing);
     line-height: var(--qds-line-height-caption);
     vertical-align: middle;
@@ -28,18 +28,13 @@
     min-width: var(--qds-badge-min-height);
     padding-inline: var(--qds-space-xs);
     translate: 0 -50%;
+    font-variant-numeric: tabular-nums;
   }
 
   .qds-ui .q-btn-group > .q-btn-item .q-badge--floating { inset-inline: calc(100% - var(--qds-space-sm)) auto; }
   .qds-ui .q-btn-group > .q-btn-item:has(.q-badge--floating) { z-index: 1; }
-
-  .qds-ui .q-badge--multi-line {
-    word-break: normal;
-  }
-
-  .qds-ui .q-badge--dense {
-    gap: var(--qds-badge-dense-icon-gap);
-  }
+  .qds-ui .q-badge--multi-line { word-break: normal; }
+  .qds-ui .q-badge--dense { gap: var(--qds-badge-dense-icon-gap); }
 
   .qds-ui .q-badge--outline {
     background-color: transparent;
@@ -80,8 +75,6 @@
       @include importance.declarations { color: var(--qds-badge-on-fill, #{button.role-value($role, fg)}) !important; }
     }
 
-    .qds-ui .q-badge--outline.text-#{$role} {
-      border-color: currentColor;
-    }
+    .qds-ui .q-badge--outline.text-#{$role} { border-color: currentColor; }
   }
 }
