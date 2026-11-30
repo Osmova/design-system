@@ -3,7 +3,7 @@ import postcss from 'postcss'
 import { parse, walk } from 'css-tree'
 
 export const VARIANT_SCOPES = ['win', 'ink', 'one', 'term', 'shadcn', 'zen', 'default', 'glass']
-export const DEFAULT_SCOPE = 'win'
+export const DEFAULT_SCOPE = 'default'
 
 export function ownerOfSelector(selector) {
   const owners = new Set()
@@ -67,7 +67,7 @@ function emit(entries) {
 }
 
 // Each variant file is the complete stylesheet in its original rule order minus every other variant's rules,
-// so equal-specificity ties resolve exactly as in the single bundle. `core` is the win default alone.
+// so equal-specificity ties resolve exactly as in the single bundle. `core` equals the `default` (Osmova) file.
 export function partitionCss(css) {
   const root = postcss.parse(css)
   const entries = []

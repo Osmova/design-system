@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { pathToFileURL } from 'node:url'
-import { compileEntry, VARIANT_SCOPES } from '../../scripts/css-partition.mjs'
+import { compileEntry, DEFAULT_SCOPE, VARIANT_SCOPES } from '../../scripts/css-partition.mjs'
 
 const root = new URL('../../', import.meta.url)
 const require = createRequire(import.meta.url)
@@ -136,7 +136,7 @@ async function verifyPartitions() {
       const reference = await mount(browser, entry, full)
       for (const name of ['base', 'core', ...VARIANT_SCOPES]) {
         const path = name === 'base' ? 'core' : name
-        const expectedScope = name === 'core' ? 'win' : name
+        const expectedScope = name === 'core' ? DEFAULT_SCOPE : name
         const page = await mount(browser, entry, `/${prefix}${path}.css`)
         for (const [scheme, schemeClass] of Object.entries(SCHEMES)) {
           const bodyClass = `qds-ui ${name === 'base' ? '' : `qds-variant-${expectedScope}`} ${schemeClass}`
