@@ -1,6 +1,12 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { LEGACY_VARIANTS as CANONICAL_VARIANTS, resolvedColor } from './helpers'
 import { MODES, byHook, parseColor, distance, contrast, settle, openApps, style } from './apps-helpers'
+
+const openBase = async (page: Page, mode: string) => {
+  await page.goto(`./#catalog?embed=1&preview=base&mode=${mode}`)
+  await expect(page.locator(byHook('qds-stepper-horizontal'))).toBeVisible()
+  await settle(page)
+}
 
 test.describe('apps', () => {
   for (const mode of MODES) {
@@ -145,4 +151,48 @@ test.describe('apps', () => {
     await expect(caption, 'the caption follows the step').toHaveText('Step 2 of 3 · Configure')
   })
 
+  for (const mode of MODES) {
+    test(`base data anatomy follows the shared grammar (${mode})`, async ({ page }) => {
+      await openBase(page, mode)
+      const token = (name: string) => resolvedColor(page, name)
+
+      const stepper = page.locator(byHook('qds-stepper-horizontal'))
+      const dot = await stepper.locator('.q-stepper__dot').first().boundingBox()
+      expect.soft(dot?.width, 'step indicator is 32px').toBeCloseTo(32, 0)
+      const pending = stepper.locator('.q-stepper__tab:not(.q-stepper__tab--active, .q-stepper__tab--done, .q-stepper__tab--error) .q-stepper__dot').first()
+      if (await pending.count()) expect.soft(distance(await style(pending, 'background-color'), await token('--qds-surface-muted')), 'pending indicator sits on the muted fill').toBeLessThanOrEqual(2)
+      const done = stepper.locator('.q-stepper__tab--done .q-stepper__dot').first()
+      if (await done.count()) expect.soft(distance(await style(done, 'background-color'), await token('--qds-color-primary')), 'done indicator uses primary').toBeLessThanOrEqual(2)
+      expect.soft(Number(await style(stepper.locator('.q-stepper__title').first(), 'font-weight')), 'step title is 500').toBe(500)
+
+      const rail = await page.locator(`${byHook('qds-timeline')} .q-timeline__dot`).first().evaluate((node) => getComputedStyle(node, '::after').width)
+      expect.soft(Number.parseFloat(rail), 'timeline rail is a hairline').toBeCloseTo(1, 0)
+
+      const bubble = page.locator(`${byHook('qds-chat-received')} .q-message-text`).first()
+      expect.soft(distance(await style(bubble, 'background-color'), await token('--qds-surface-muted')), 'received bubble uses the muted fill').toBeLessThanOrEqual(2)
+      for (const corner of ['border-top-left-radius', 'border-bottom-left-radius', 'border-bottom-right-radius']) {
+        expect.soft(Number.parseFloat(await style(bubble, corner)), `bubble ${corner} is the box radius (no tail)`).toBeCloseTo(12, 0)
+      }
+
+      const tree = page.locator(byHook('qds-tree-primary'))
+      const selected = tree.locator('.q-tree__node--selected').first()
+      if (await selected.count()) {
+        expect.soft(await selected.evaluate((node) => getComputedStyle(node, '::after').content), 'selection has no rail').toBe('none')
+        expect.soft(Number.parseFloat(await style(selected, 'border-top-left-radius')), 'tree row radius is 6').toBeCloseTo(6, 0)
+      }
+
+      expect.soft(distance(await style(page.locator(byHook('qds-catalog-skeleton')), 'background-color'), await token('--qds-surface-muted')), 'skeleton uses the muted fill').toBeLessThanOrEqual(2)
+
+      const banner = page.locator(byHook('qds-banner'))
+      expect.soft(await style(banner, 'border-top-style'), 'banner has no edge').toBe('none')
+      expect.soft(Number.parseFloat(await style(banner, 'border-top-left-radius')), 'banner uses the box radius').toBeCloseTo(12, 0)
+
+      const avatar = page.locator(byHook('qds-avatar'))
+      expect.soft((await avatar.boundingBox())?.width, 'avatar defaults to 32px').toBeCloseTo(32, 0)
+      expect.soft(Number(await style(avatar, 'font-weight')), 'avatar initials are 500').toBe(500)
+
+      const section = page.locator('.catalog-card > .q-card__section--vert:not(.qds-card__header, .qds-card-header)').first()
+      expect.soft(await style(section, 'padding-inline-start'), 'card sections pad 24').toBe('24px')
+    })
+  }
 })
