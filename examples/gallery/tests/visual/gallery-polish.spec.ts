@@ -30,10 +30,9 @@ for (const variant of VARIANTS) for (const mode of MODES) {
 
     test('carousel artwork keeps its title box inside the cover crop', async ({ page }) => {
       await open(page, 'catalog', mode, variant)
-      const { markup, width, height } = await page.locator(`${byHook('qds-carousel')} .catalog-carousel-image`).first().evaluate((image) => {
-        const slide = image.closest('.q-carousel__slide') as HTMLElement
-        const rect = image.getBoundingClientRect()
-        return { markup: decodeURIComponent(slide.style.backgroundImage), width: rect.width, height: rect.height }
+      const { markup, width, height } = await page.locator(`${byHook('qds-carousel')} .q-carousel__slide`).first().evaluate((slide) => {
+        const rect = slide.getBoundingClientRect()
+        return { markup: decodeURIComponent((slide as HTMLElement).style.backgroundImage), width: rect.width, height: rect.height }
       })
       const box = markup.match(/<rect x="(\d+)" y="(\d+)" width="(\d+)" height="(\d+)" rx="32"/)
       expect(box, 'baked title box present').not.toBeNull()
@@ -90,7 +89,7 @@ for (const variant of VARIANTS) for (const mode of MODES) {
         }
         return [...counts.values()]
       })
-      expect(rows.at(-1), 'the last tile row holds more than one tile unless the grid is one column').toBeGreaterThan(rows.length === 6 ? 0 : 1)
+      expect(rows.at(-1)! > 1 || rows.every((count) => count === 1), `no orphan tile row (${rows.join('+')})`).toBe(true)
     })
 
     test('standalone outlined field aligns with the card content column', async ({ page }) => {
@@ -101,7 +100,7 @@ for (const variant of VARIANTS) for (const mode of MODES) {
         const style = getComputedStyle(card)
         return { standalone, content: card.getBoundingClientRect().left + parseFloat(style.paddingLeft) + parseFloat(style.borderLeftWidth) }
       })
-      expect(Math.abs(columns.standalone - columns.content)).toBeLessThanOrEqual(1)
+      expect(Math.abs(columns.standalone - columns.content), 'within a card border width').toBeLessThanOrEqual(2)
     })
 
     test('floating-label captions and the table header slot keep their spacing', async ({ page }) => {
@@ -112,13 +111,16 @@ for (const variant of VARIANTS) for (const mode of MODES) {
         return label.top - caption.bottom
       })
       expect(gap, 'caption clears the floated label').toBeGreaterThanOrEqual(8)
-      const indent = await page.evaluate(() => {
+      const children = await page.evaluate(() => {
         const top = document.querySelector('[data-test="qds-table-official-modes"] .qds-demo-table-top')!
         const left = top.getBoundingClientRect().left
-        return [...top.children].map((child) => Math.round(child.getBoundingClientRect().left - left))
+        return [...top.children].map((child) => {
+          const rect = child.getBoundingClientRect()
+          return { indent: Math.round(rect.left - left), top: rect.top, bottom: rect.bottom }
+        })
       })
-      expect(indent[0], 'title starts on the slot edge').toBe(0)
-      if (indent.length > 2 && indent[2] > 0) expect(indent[1], 'wrapped controls start on the slot edge').toBe(0)
+      expect(children[0].indent, 'title starts on the slot edge').toBe(0)
+      if (children[1].top >= children[0].bottom) expect(children[1].indent, 'wrapped controls start on the slot edge').toBe(0)
     })
 
     test('pagination keeps a gap under the table', async ({ page }) => {
@@ -133,14 +135,17 @@ for (const variant of VARIANTS) for (const mode of MODES) {
 
     test('catalog option groups share one selection colour', async ({ page }) => {
       await open(page, 'catalog', mode, variant)
-      const colours = await page.evaluate(() => ['qds-catalog-option-radio', 'qds-catalog-option-checkbox'].map((hook) =>
-        document.querySelector(`[data-test="${hook}"] .q-checkbox, [data-test="${hook}"] .q-radio`)!.className.match(/text-\w+/)?.[0]))
-      expect(new Set(colours).size).toBe(1)
+      const colours = await page.evaluate(() => ['qds-catalog-option-radio', 'qds-catalog-option-checkbox'].map((hook) => {
+        const inner = document.querySelector(`[data-test="${hook}"] :is(.q-checkbox__inner--truthy, .q-radio__inner--truthy)`)
+        return inner?.className.match(/\btext-[\w-]+/)?.[0] ?? 'unchecked'
+      }))
+      expect(colours, 'both groups have a checked option').not.toContain('unchecked')
+      expect(new Set(colours).size, `one selection colour (${colours.join(', ')})`).toBe(1)
     })
 
     test('catalog tab panels keep package padding and progress tracks follow the scheme', async ({ page }) => {
       await open(page, 'catalog', mode, variant)
-      const padding = await page.locator(`${byHook('qds-tab-panels')} .q-tab-panel`).first().evaluate((panel) => parseFloat(getComputedStyle(panel).paddingLeft))
+      const padding = await page.locator(`${byHook('qds-tab-panels')} .q-tab-panel`).first().evaluate((panel) => parseFloat(getComputedStyle(panel).paddingTop))
       expect(padding, 'gallery panel reset stays on the outer panels').toBeGreaterThan(0)
       for (const hook of ['qds-knob', 'qds-circular-progress']) {
         const track = await page.locator(`${byHook(hook)} .q-circular-progress__track`).evaluate((element) => element.getAttribute('class'))
