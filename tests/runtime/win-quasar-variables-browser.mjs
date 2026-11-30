@@ -193,6 +193,9 @@ function inventoryDiff(before, after) {
 
 const changedInputs = PROBE_VARS.filter((name) => normalize(sides.baseline.inputs[name]) !== normalize(sides.candidate.inputs[name]))
   .map((name) => ({ name, baseline: sides.baseline.inputs[name], candidate: sides.candidate.inputs[name] }))
+for (const name of ['input-border-radius', 'field-border-radius']) {
+  assert.equal(sides.candidate.inputs[name], sides.baseline.inputs[name], `$${name} must keep win's 0.11 value for native-only consumers`)
+}
 const nativeDiff = inventoryDiff(inventory(sides.baseline.built.native), inventory(sides.candidate.built.native))
 const entryDiff = Object.fromEntries(Object.keys(sides.baseline.built.entries).map((adoption) => [
   adoption, inventoryDiff(inventory(sides.baseline.built.entries[adoption].qds), inventory(sides.candidate.built.entries[adoption].qds)),
@@ -253,8 +256,8 @@ const SAMPLES = [
   ['data', '#table .q-table__sort-icon'], ['data', '#pagination .q-btn'], ['data', '#date .q-date__header'],
   ['data', '#editor .q-editor__toolbar'], ['data', '#editor .q-editor__content'],
   ['media', '#img .q-img__content'], ['media', '#avatar .q-avatar__content'],
-  ['media', '#progress .q-linear-progress__bar'], ['media', '#progress .q-linear-progress__track'],
-  ['media', '#circular .q-circular-progress__svg'], ['media', '#knob .q-knob__svg'],
+  ['media', '#progress .q-linear-progress__model'], ['media', '#progress .q-linear-progress__track'],
+  ['media', '#circular .q-circular-progress__svg'], ['media', '#knob .q-circular-progress__svg'],
   ['overlays', '.q-menu'], ['overlays', '.q-menu .q-item'], ['overlays', '.q-menu .q-item--active'],
   ['overlays', '.q-menu .q-item__section'], ['overlays', '.q-menu .q-separator'], ['overlays', '.q-tooltip'],
   ['overlays', '.q-dialog__inner'], ['overlays', '.q-card'], ['overlays', '.q-card__section'],
@@ -274,10 +277,10 @@ const SAMPLES = [
   ['fall-through', '#stepper .q-stepper__step-content'], ['fall-through', '#stepper .q-stepper__nav'],
   ['fall-through', '#carousel .q-carousel'], ['fall-through', '#carousel .q-carousel__slide'],
   ['fall-through', '#uploader .q-uploader'], ['fall-through', '#uploader .q-uploader__header'],
-  ['fall-through', '#chat .q-chat-message'], ['fall-through', '#chat .q-chat-message__text'],
-  ['fall-through', '#form .q-form'], ['fall-through', '#notification .q-notification'],
+  ['fall-through', '#chat .q-message'], ['fall-through', '#chat .q-message-text'],
+  ['fall-through', '#form .q-form'], ['fall-through', '#notification.q-notification'],
   ['roots', '#custom-root .q-btn'], ['roots', '#custom-root'],
-  ['misc', '#chip .q-chip__overlay'], ['misc', '#badge'], ['misc', '#breadcrumbs .q-breadcrumbs__el'],
+  ['misc', '#chip .q-focus-helper'], ['misc', '#badge'], ['misc', '#breadcrumbs .q-breadcrumbs__el'],
   ['misc', '#separator'],
 ]
 
@@ -389,6 +392,7 @@ async function mount(browser, side, adoption, { mode, pointer, extension = false
       QLinearProgress, QCircularProgress, QKnob, QImg, QTree, QTimeline, QTimelineEntry, QStepper, QStep,
       QTable, QPagination, QDate, QEditor, QUploader, QCarousel, QCarouselSlide, QChatMessage, QForm, QLayout,
       QHeader, QFooter, QDrawer, QPage, QPageContainer, QToolbar, QToolbarTitle, QBreadcrumbs, QBreadcrumbsEl, QTooltip,
+      QDialog, QStepperNavigation,
     } = Quasar
     const state = reactive({ tab: 'a', toggle: 'a', check: true, radio: 'a', slider: 40, rating: 3, progress: 0.4, page: 2, date: '2026-10-15', editor: 'Native editor', select: ['One'], tree: ['a'], step: 1, value: 'Project' })
     createApp({ setup: () => () => [
@@ -442,8 +446,9 @@ async function mount(browser, side, adoption, { mode, pointer, extension = false
       h('div', { class: 'qds-tile' }, [h(QCard, {}, () => h(QCardSection, {}, () => 'Tile row'))]),
       h('div', { class: 'qds-settings-card' }, [h(QInput, { modelValue: 'Setting', outlined: true, dense: true })]),
       h('div', { class: 'qds-material' }, 'Material hook'),
+      h('div', { class: 'qds-display' }, 'Display hook'),
       h('div', { class: 'row' }, [
-        h(QChip, { id: 'chip', class: 'qds-chip qds-tile', label: 'Chip' }),
+        h(QChip, { id: 'chip', class: 'qds-chip qds-tile', label: 'Chip', clickable: true }),
         h(QBadge, { id: 'badge', label: 'Badge', color: 'primary' }),
         h(QAvatar, { id: 'avatar', color: 'primary', textColor: 'white' }, () => 'AV'),
         h(QImg, { id: 'img', src: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', style: 'width:80px;height:48px' }, { default: () => h('div', { class: 'q-img__content absolute-bottom' }, 'Caption') }),
@@ -453,12 +458,13 @@ async function mount(browser, side, adoption, { mode, pointer, extension = false
       ]),
       h(QTable, { id: 'table', 'grid-header': false, rows: [{ name: 'One', kcal: 1 }, { name: 'Two', kcal: 2 }], columns: [{ name: 'name', label: 'Name', field: 'name', sortable: true }, { name: 'kcal', label: 'Kcal', field: 'kcal' }] }),
       h(QPagination, { id: 'pagination', modelValue: state.page, 'onUpdate:modelValue': (v) => { state.page = v }, max: 4 }),
-      h(QDate, { id: 'date', modelValue: state.date, 'onUpdate:modelValue': (v) => { state.date = v }, minimal: true, defaultYearMonth: '2026/10' }),
+      h(QDate, { id: 'date', modelValue: state.date, 'onUpdate:modelValue': (v) => { state.date = v }, defaultYearMonth: '2026/10' }),
       h('div', { id: 'editor' }, [h(QEditor, { modelValue: state.editor, 'onUpdate:modelValue': (v) => { state.editor = v }, toolbar: [['bold', 'italic']] })]),
       h(QTree, { id: 'tree', nodes: [{ label: 'Root', children: [{ label: 'Child' }] }], nodeKey: 'label', defaultExpanded: state.tree }),
-      h('div', { id: 'timeline' }, [h(QTimeline, { side: 'right' }, () => [h(QTimelineEntry, { label: '2026-10-15', sublabel: 'Sub', heading: 'Heading' }, () => 'Entry')])]),
+      h('div', { id: 'timeline' }, [h(QTimeline, { side: 'right' }, () => [h(QTimelineEntry, { label: '2026-10-15', sublabel: 'Sub' }, () => 'Entry')])]),
       h('div', { id: 'stepper' }, [h(QStepper, { modelValue: state.step, 'onUpdate:modelValue': (v) => { state.step = v } }, () => [
         h(QStep, { name: 1, title: 'One' }, () => 'Step one'),
+        h(QStepperNavigation, {}, () => h(QBtn, { label: 'Next', flat: true })),
       ])]),
       h('div', { id: 'uploader' }, [h(QUploader, { label: 'Uploader' })]),
       h('div', { id: 'carousel' }, [h(QCarousel, { modelValue: 'a', transitionDuration: 0, style: 'height:80px' }, () => [
@@ -476,13 +482,15 @@ async function mount(browser, side, adoption, { mode, pointer, extension = false
         ]))),
         h(QTooltip, { modelValue: true, targetStyle: 'position:static' }, 'Native tooltip'),
       ]),
+      h(QDialog, { modelValue: true, persistent: true, transitionDuration: 0 }, () => h(QCard, {}, () => h(QCardSection, {}, () => 'Dialog'))),
       h(QLayout, { id: 'layout', container: true, style: 'height:420px' }, () => [
-        h(QHeader, () => h(QToolbar, {}, () => h(QToolbarTitle, {}, 'Title'))),
+        h(QHeader, () => h(QToolbar, {}, () => [h(QToolbarTitle, {}, 'Title'), h(QSeparator, { vertical: true })])),
         h(QDrawer, { modelValue: true, side: 'left', width: 120 }, () => 'Drawer'),
         h(QPageContainer, {}, () => h(QPage, {}, () => 'Page')),
         h(QFooter, () => h(QToolbar, {}, () => 'Footer')),
       ]),
     ] }).use(Quasar, { config: { dark: mode === 'dark' } }).mount('#app')
+    Quasar.Notify.create({ message: 'Native notification', timeout: 0, attrs: { id: 'notification' } })
   }, { mode, ROLES })
   assert.deepEqual(errors, [], `${side}/${adoption}: fixture page errors`)
   await page.evaluate(async () => {
@@ -545,10 +553,9 @@ function requireBootstrap(observations) {
   for (const [context, observation] of observations) {
     const nativeOnly = context.includes('native-only')
     assert.equal(observation.samples === null, false, `${context}: observation crashed`)
-    // Samples absent on one side surface as drift rows; most must render for the comparison to mean anything.
     const keys = Object.keys(observation.samples)
     const missing = keys.filter((key) => !observation.samples[key])
-    assert.ok(missing.length <= keys.length / 4, `${context}: ${missing.length}/${keys.length} fixture elements never rendered (${missing.slice(0, 6).join(', ')})`)
+    assert.deepEqual(missing, [], `${context}: ${missing.length}/${keys.length} fixture elements never rendered (${missing.slice(0, 6).join(', ')})`)
     if (nativeOnly) {
       // Bootstrap of the compile-time layer: the vendor's stock bundle is a different value, so a
       // shadow probe that resolves at all proves the Sass adoption really loaded.
