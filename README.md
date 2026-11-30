@@ -6,7 +6,7 @@ Published as `@osmova/quasar-design-system`. It contains only generic visual lan
 
 Previously published as `@bastvi/quasar-design-system`. Existing releases remain available; migrate the package dependency and import paths to `@osmova/quasar-design-system`. The exported API and visual styling are unchanged by the scope migration.
 
-[Live gallery](https://qds.osmova.com/) · [Component catalog](https://qds.osmova.com/histoire/)
+[Live gallery](https://qds.osmova.com/) · [Component catalog](https://qds.osmova.com/storybook/)
 
 ## Goals
 
@@ -308,7 +308,7 @@ Shadcn values and geometry reference the MIT-licensed [unovue/shadcn-vue](https:
 
 ## Component Coverage
 
-QDS skins visible Quasar chrome — buttons, cards, inputs, toolbars, drawers, lists, expansion items, and similar surfaces that carry tokenized visual treatment. The release gallery and Histoire catalog exercise the high-value sub-elements across forms/pickers, data/navigation/layout, media/complex/loading, and overlays/plugins.
+QDS skins visible Quasar chrome — buttons, cards, inputs, toolbars, drawers, lists, expansion items, and similar surfaces that carry tokenized visual treatment. The release gallery and the Storybook catalog exercise the high-value sub-elements across forms/pickers, data/navigation/layout, media/complex/loading, and overlays/plugins.
 
 Public QDS-owned component classes use strict namespaced BEM for new optional modules: block `.qds-window`, elements such as `.qds-window__titlebar`, and modifiers such as `.qds-window--embedded`. Utility hooks such as `.qds-ui`, `.qds-tonal`, `.qds-solid`, and variant classes remain intentionally semantic rather than component blocks.
 
