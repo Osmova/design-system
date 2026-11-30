@@ -69,9 +69,89 @@ $rail: "#{$w} .q-item:is(.q-item--active, [aria-selected='true'])::before, #{$w}
   #{$w} .q-drawer .q-layout__shadow::after { box-shadow: var(--qds-shadow-16); }
 }
 
+@mixin tabs-compat {
+  #{$w} .q-tabs__content:not(.q-color-picker *) { padding: 0; background: none; border-radius: inherit; }
+
+  #{$w} .q-tab {
+    min-height: var(--qds-tab-min-height);
+    padding-inline: 0.75rem;
+    color: var(--qds-fg-muted);
+    border-radius: var(--qds-radius-sm);
+    box-shadow: none;
+  }
+
+  #{$w} .q-tab:not(.q-color-picker *) { background: none; transition: color var(--qds-motion-fast); }
+
+  #{$w} .q-tabs--dense .q-tab { min-height: var(--qds-control-size-md); }
+  #{$w} .q-tab:is(:hover, .q-tab--active) { color: var(--qds-fg-strong); }
+  #{$w} .q-tab.disabled:not(.q-color-picker *) { color: var(--qds-fg-disabled); }
+  #{$w} .q-tab:focus-visible:not(.q-color-picker *) { outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus); outline-offset: calc(-1 * var(--qds-focus-ring-width)); box-shadow: none; }
+  #{$w} .q-tab__icon { width: 24px; height: 24px; font-size: 24px; }
+
+  #{$w} .q-tab .q-tab__indicator {
+    display: block;
+    height: 3px;
+    color: var(--qds-tab-active-rail);
+    border-radius: var(--qds-radius-full);
+    transition: opacity var(--qds-motion-fast);
+  }
+
+  #{$w} .q-tabs--horizontal .q-tab > .q-tab__indicator { inset-inline: 0.75rem; }
+  #{$w} .q-tab:not(.q-tab--active):not(.disabled):hover .q-tab__indicator { color: var(--qds-stroke-default); opacity: 1; }
+  #{$w} .q-tabs--vertical .q-tab { justify-content: flex-start; }
+  #{$w} .q-tabs--vertical .q-tab .q-tab__indicator { width: 3px; height: auto; inset-block: 0.5rem; }
+  #{$w} .q-tabs--vertical .q-tab__indicator.absolute-right { right: auto; inset-inline-start: 0; }
+  #{$w} .q-tabs--vertical .q-tab__indicator.absolute-left { left: auto; inset-inline-end: 0; }
+  #{$w} .q-tabs + .q-tab-panels { margin-block-start: 0; }
+}
+
+@mixin pagination {
+  #{$w} .q-pagination { --qds-pagination-active-bg: var(--qds-state-selected); --qds-pagination-active-text: var(--qds-fg-brand); }
+  #{$w} :is(.q-pagination__content, .q-pagination__middle) { --q-pagination-gutter-parent: -2px; --q-pagination-gutter-child: 2px; }
+  #{$w} .q-pagination .q-btn { --qds-pagination-bg: transparent; flex: 0 0 var(--qds-button-min-height); height: var(--qds-button-min-height); font-weight: var(--qds-font-weight-regular); }
+  #{$w} .q-pagination .q-btn[aria-current='page'] { font-weight: var(--qds-font-weight-semibold); }
+}
+
+@mixin table-compat {
+  #{$w} .q-table__container { --qds-table-row-hover-bg: var(--qds-state-hover); border-radius: var(--qds-card-radius); }
+  #{$w} :where(.q-table__card) { border: 0; }
+  #{$w} .q-table__card { box-shadow: var(--qds-card-shadow); }
+  #{$w} :is(.q-table__card, .q-table--grid) { border-radius: var(--qds-card-radius); }
+  #{$w} :is(.q-table--flat, .q-table--grid) { box-shadow: none; }
+  #{$w} :is(.q-table--bordered, .qds-table--bordered) { border: var(--qds-border-width-control) solid var(--qds-stroke-default); }
+  #{$w} :where(.q-table) :is(th, td) { padding: 7px 16px; }
+  #{$w} .q-table--dense .q-table :is(thead tr, tbody tr, tbody td) { height: 2rem; }
+  #{$w} .q-table th { font-size: var(--qds-font-size-body2); font-weight: var(--qds-font-weight-semibold); }
+  #{$w} .q-table tbody td::before { background: var(--qds-table-row-hover-bg); }
+  #{$w} .q-table tbody td::after { background: var(--qds-table-selected-bg); }
+  #{$w} .q-table tbody tr.selected { background: none; }
+  @media (any-hover: hover) {
+    #{$w} .q-table tbody > tr:not(.q-tr--no-hover):hover > td:not(.q-td--no-hover) { background: none; }
+  }
+}
+
+@mixin breadcrumbs {
+  #{$w} .q-breadcrumbs .q-breadcrumbs__el { color: var(--qds-fg-muted); font-weight: inherit; transition: none; }
+
+  #{$w} .q-breadcrumbs a.q-breadcrumbs__el {
+    padding: 0.125rem var(--qds-space-xs);
+    color: var(--qds-fg-default);
+    border-radius: var(--qds-radius-sm);
+  }
+
+  #{$w} .q-breadcrumbs a.q-breadcrumbs__el:hover { color: var(--qds-fg-strong); background: var(--qds-state-hover); }
+  #{$w} .q-breadcrumbs a.q-breadcrumbs__el:focus-visible { box-shadow: none; }
+  #{$w} .q-breadcrumbs > div { line-height: var(--qds-control-size-md); }
+  #{$w} .q-breadcrumbs .q-breadcrumbs__separator { margin: 0 var(--qds-space-sm); color: var(--qds-fg-disabled); font-size: inherit; }
+}
+
 @mixin compat {
   @include list;
   @include shell;
+  @include tabs-compat;
+  @include pagination;
+  @include table-compat;
+  @include breadcrumbs;
 }
 
 @mixin tabs {
