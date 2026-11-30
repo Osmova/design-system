@@ -3,6 +3,7 @@
 @use 'sass:map';
 @use 'button';
 @use '../importance';
+@use '../anatomy/focus';
 
 // Palette grey takes the neutral layer, as role chips take their tonal fill.
 $tonal-fills: ();
@@ -13,15 +14,16 @@ $tonal-fills: map.set($tonal-fills, 'grey', (fg: var(--qds-fg-default), bg: var(
 
 @mixin styles {
   .qds-ui .q-chip {
+    --qds-chip-rest-fill: var(--qds-surface-muted);
     gap: var(--qds-chip-icon-gap);
     height: auto;
     min-height: var(--qds-chip-min-height);
     padding: var(--qds-chip-padding);
     color: var(--qds-fg-default);
-    background: var(--qds-control-fill-default);
-    // A pill's side edges are its whole end caps: per-side elevation colours would meet on the arc in hard seams.
-    border: var(--qds-border-width-control) solid color-mix(in srgb, var(--qds-control-stroke-top), var(--qds-control-stroke-bottom));
+    background: var(--qds-chip-rest-fill);
+    border: var(--qds-border-width-control) solid transparent;
     border-radius: var(--qds-chip-radius);
+    font-size: var(--qds-font-size-caption);
     font-weight: var(--qds-font-weight-medium);
     letter-spacing: var(--qds-control-letter-spacing);
     transition:
@@ -31,9 +33,7 @@ $tonal-fills: map.set($tonal-fills, 'grey', (fg: var(--qds-fg-default), bg: var(
       color var(--qds-motion-fast);
   }
 
-  .qds-ui .q-chip--square {
-    border-radius: var(--qds-radius-sm);
-  }
+  .qds-ui .q-chip--square { border-radius: var(--qds-radius-sm); }
 
   .qds-ui .q-chip--dense,
   .qds-ui .q-field--dense .q-chip {
@@ -41,32 +41,10 @@ $tonal-fills: map.set($tonal-fills, 'grey', (fg: var(--qds-fg-default), bg: var(
     padding: var(--qds-chip-dense-padding);
   }
 
-  .qds-ui .q-chip--clickable:where(:not(.q-chip--selected)):hover {
-    background-color: var(--qds-control-fill-hover);
-  }
-
-  .qds-ui .q-chip--clickable:where(:not(.q-chip--selected)):active {
-    background-color: var(--qds-control-fill-pressed);
-  }
-
-  .qds-ui .q-chip:where([class*='bg-']) {
-    border-color: transparent;
-  }
-
-  .qds-ui .q-chip.q-chip--clickable[tabindex]:focus {
-    box-shadow: none;
-  }
-
-  .qds-ui .q-chip.q-chip--clickable[tabindex]:is(.q-chip--selected, :hover) {
-    box-shadow: var(--qds-control-halo);
-  }
-
+  .qds-ui .q-chip:where(.q-chip--clickable:not(.q-chip--selected):hover) { background-color: color-mix(in srgb, var(--qds-chip-rest-fill), var(--qds-fg-default) 6%); }
+  .qds-ui .q-chip:where(.q-chip--clickable:not(.q-chip--selected):active) { background-color: color-mix(in srgb, var(--qds-chip-rest-fill), var(--qds-fg-default) 10%); }
+  .qds-ui .q-chip:where([class*='bg-']) { border-color: transparent; }
   .qds-ui .q-chip--selected:has(> .q-chip__content > svg:first-child) > .q-chip__icon--left { display: none; }
-
-  .qds-ui .q-chip:focus-visible {
-    outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus);
-    outline-offset: var(--qds-focus-ring-offset);
-  }
 
   .qds-ui .q-chip--selected {
     color: var(--qds-fg-brand);
@@ -75,8 +53,10 @@ $tonal-fills: map.set($tonal-fills, 'grey', (fg: var(--qds-fg-default), bg: var(
 
   .qds-ui .q-chip--outline {
     background: transparent;
-    border-color: var(--qds-stroke-default);
+    border-color: var(--qds-control-stroke-default);
   }
+
+  .qds-ui .q-chip:where(.q-chip--outline.q-chip--clickable:not(.q-chip--selected):hover) { background-color: var(--qds-state-hover); }
 
   .qds-ui .q-chip .q-chip__content {
     align-items: center;
@@ -110,14 +90,7 @@ $tonal-fills: map.set($tonal-fills, 'grey', (fg: var(--qds-fg-default), bg: var(
     font-size: var(--qds-chip-dense-icon-size);
   }
 
-  .qds-ui .q-chip .q-chip__icon--remove {
-    border-radius: var(--qds-radius-full);
-  }
-
-  .qds-ui .q-chip .q-chip__icon--remove:focus-visible {
-    outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus);
-    opacity: 1;
-  }
+  .qds-ui .q-chip .q-chip__icon--remove { border-radius: var(--qds-radius-full); }
 
   @each $fill, $tone in $tonal-fills {
     .qds-ui .q-chip.bg-#{$fill}:not(.qds-solid) {
@@ -133,15 +106,17 @@ $tonal-fills: map.set($tonal-fills, 'grey', (fg: var(--qds-fg-default), bg: var(
         @include importance.declarations { color: var(--qds-chip-on-fill, #{button.role-value($fill, fg)}) !important; }
       }
 
-      .qds-ui .q-chip--outline.text-#{$fill} {
-        border-color: currentColor;
-      }
+      .qds-ui .q-chip--outline.text-#{$fill} { border-color: currentColor; }
     }
   }
 
+  .qds-ui .q-chip:where(:focus-visible) {
+    @include focus.ring;
+    @include focus.forced-ring;
+  }
+  .qds-ui .q-chip .q-chip__icon--remove:where(:focus-visible) { @include focus.ring($edge: currentColor); }
+
   @media (forced-colors: active) {
-    .qds-ui .q-chip {
-      border-color: ButtonText;
-    }
+    .qds-ui .q-chip { border-color: ButtonText; }
   }
 }
