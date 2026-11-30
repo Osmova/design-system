@@ -351,6 +351,11 @@ $role-texts: ();
   #{$shadcn} .q-btn--push { box-shadow: inset 0 calc(-1 * var(--qds-border-width-control)) 0 currentColor; }
   #{$shadcn} .q-btn--push:not(.disabled):active { transform: translateY(var(--qds-border-width-control)); }
   #{$shadcn} .q-btn--outline { border-color: var(--qds-control-stroke-strong); box-shadow: inset 0 0 0 100vmax var(--qds-button-outline-fill, var(--qds-control-fill-default)); }
+  @supports (color: light-dark(black, white)) {
+    @media not (prefers-contrast: more) {
+      #{$shadcn} .q-btn--outline:where(:not(.disabled)) { border-color: var(--_qds-edge, var(--qds-control-stroke-strong)); }
+    }
+  }
   #{$shadcn} .q-btn--outline:not(.disabled):hover { --qds-button-outline-fill: var(--qds-control-fill-hover); }
   #{$shadcn} .q-btn--outline:not(.disabled):active { --qds-button-outline-fill: var(--qds-control-fill-pressed); }
   #{$shadcn} .q-btn:is(.q-btn--flat, .q-btn--outline):not(.disabled):is(:hover, :active) { --qds-button-state: transparent; }
