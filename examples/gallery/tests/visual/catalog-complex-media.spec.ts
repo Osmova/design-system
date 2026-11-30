@@ -82,6 +82,16 @@ function parseCssColor(color: string): [number, number, number] {
   }) as [number, number, number]
 }
 
+// Worst case: each black scrim stop composited over white artwork.
+function expectScrimOnWhite(ink: string, gradient: string, message: string) {
+  const stops = [...gradient.matchAll(/rgba\(0, 0, 0, ([\d.]+)\)/g)]
+  expect(stops, `${message} has two black scrim stops`).toHaveLength(2)
+  for (const [, alpha] of stops) {
+    const channel = Math.round(255 * (1 - Number(alpha)))
+    expect.soft(wcagContrast(ink, `rgb(${channel}, ${channel}, ${channel})`), message).toBeGreaterThanOrEqual(4.5)
+  }
+}
+
 function wcagContrast(foreground: string, background: string): number {
   const luminance = (color: [number, number, number]) => {
     const [red, green, blue] = color.map(channel => {
@@ -342,18 +352,13 @@ test.describe('QDS catalog complex media gate', () => {
             expect.soft(fill, message).toBe(await tokenColor(page, caption, '--qds-bg-card'))
             expect.soft(wcagContrast(ink, fill), message).toBeGreaterThanOrEqual(4.5)
           } else {
-            const stops = [...gradient.matchAll(/rgba\(0, 0, 0, ([\d.]+)\)/g)]
-            expect(stops, `${message} has two black scrim stops`).toHaveLength(2)
-            for (const [, alpha] of stops) {
-              const channel = Math.round(255 * (1 - Number(alpha)))
-              expect.soft(wcagContrast(ink, `rgb(${channel}, ${channel}, ${channel})`), message).toBeGreaterThanOrEqual(4.5)
-            }
+            expectScrimOnWhite(ink, gradient, message)
           }
         }
         const parallax = '[data-test="qds-parallax-caption"]'
-        const ink = await tokenColor(page, parallax, '--qds-media-scrim-fg')
-        expect.soft(await computed(page, parallax, 'color')).toBe(ink)
-        expect.soft(wcagContrast(ink, 'rgb(36, 36, 36)'), `${variant}/${mode}: parallax on white artwork at 86% black`).toBeGreaterThanOrEqual(4.5)
+        const ink = await computed(page, parallax, 'color')
+        expect.soft(ink).toBe(await tokenColor(page, parallax, '--qds-media-scrim-fg'))
+        expectScrimOnWhite(ink, await computed(page, '.q-parallax__content', 'background-image'), `${variant}/${mode}: parallax`)
       }
     }
   })
@@ -361,7 +366,7 @@ test.describe('QDS catalog complex media gate', () => {
   test('QEditor toolbar wraps instead of clipping its actions', async ({ page }) => {
     test.setTimeout(60_000)
     await page.goto('/#catalog')
-    const toolbar = page.locator('[data-test="qds-editor"] .q-editor__toolbar')
+    const toolbar = page.locator('[data-test="qds-editor"] .q-editor__toolbar:first-child')
     for (const variant of CANONICAL_VARIANTS) {
       for (const mode of ['light', 'dark'] as const) {
         await applyGalleryTheme(page, mode, variant)

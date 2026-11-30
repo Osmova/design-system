@@ -441,7 +441,7 @@ onBeforeUnmount(() => {
       <div class="catalog-demo">
         <div class="catalog-label">QParallax</div>
         <q-parallax :src="visualImage" :height="220">
-          <div class="catalog-parallax-caption text-white text-h5 qds-display" data-test="qds-parallax-caption">Parallax surface</div>
+          <div class="catalog-parallax-caption text-h5 qds-display" data-test="qds-parallax-caption">Parallax surface</div>
         </q-parallax>
       </div>
 
