@@ -594,7 +594,7 @@ test.describe('apps', () => {
   test('glass docked drawer has no border box outside its material', async ({ page }) => {
     for (const mode of MODES) {
       await openApps(page, mode, 'glass')
-      const drawer = await page.locator('.q-drawer--bordered').first().evaluate((element) => ({
+      const drawer = await page.locator('.q-drawer:has(> [data-test="qds-apps-nav-drawer"])').evaluate((element) => ({
         border: getComputedStyle(element).borderRightWidth,
         drawer: element.getBoundingClientRect().width,
         content: element.querySelector('.q-drawer__content')!.getBoundingClientRect().width,

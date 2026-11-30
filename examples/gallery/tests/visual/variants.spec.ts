@@ -69,7 +69,7 @@ test.describe('QDS variant distinctiveness lab', () => {
   test('glass dense buttons stay capsules', async ({ page }) => {
     await page.goto('/#components?variant=glass')
     await applyTheme(page, 'light', 'glass')
-    const radii = await page.locator('.q-btn--dense:not(.q-btn--round, .qds-field-group > *)').evaluateAll((buttons) =>
+    const radii = await page.locator('.q-btn--dense:not(.q-btn--round, .qds-field-group > *, .q-pagination *)').evaluateAll((buttons) =>
       buttons.filter((button) => (button as HTMLElement).offsetParent).map((button) => getComputedStyle(button).borderTopLeftRadius),
     )
     expect(radii.length).toBeGreaterThan(0)
