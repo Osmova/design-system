@@ -1,136 +1,26 @@
 @use 'sass:color';
 @use 'sass:map';
 @use '../tokens/default' as tokens;
+@use '../tokens/variants/index' as variants;
 @use 'fallbacks' as fallbacks;
 @use 'shadcn';
 @use 'osmova';
 @use 'win';
 @use 'quasar-roles';
-
-@function qds-variant-token($variant, $token) {
-  @return map.get(map.get(tokens.$variants, $variant), $token);
-}
-
-// Re-include after base overrides so var() chains never retain a prior variant.
-@mixin qds-derived-tokens {
-  @include fallbacks.qds-derived-tokens;
-}
-
-@mixin qds-variant-palette($variant, $prefix: '') {
-  @each $color in primary, primary-light, primary-dark, secondary, accent, positive, negative, warning, info {
-    --qds-color-#{$color}: #{qds-variant-token($variant, '#{$prefix}#{$color}')};
-    --qds-color-#{$color}-rgb: #{qds-variant-token($variant, '#{$prefix}#{$color}-rgb')};
-  }
-}
-
-@mixin qds-variant-scheme($variant, $dark: false) {
-  $palette-prefix: '';
-  $surface-prefix: 'light-';
-  $component-prefix: '';
-  @if $dark {
-    $palette-prefix: 'dark-';
-    $surface-prefix: 'dark-';
-    $component-prefix: 'dark-';
-  }
-
-  @include qds-variant-palette($variant, $palette-prefix);
-  --qds-surface-0: #{qds-variant-token($variant, '#{$surface-prefix}surface-0')};
-  --qds-surface-1: #{qds-variant-token($variant, '#{$surface-prefix}surface-1')};
-  --qds-surface-2: #{qds-variant-token($variant, '#{$surface-prefix}surface-2')};
-  --qds-surface-3: #{qds-variant-token($variant, '#{$surface-prefix}surface-3')};
-  --qds-surface-glass: var(--qds-surface-0);
-  --qds-text: #{qds-variant-token($variant, '#{$surface-prefix}text')};
-  --qds-text-strong: #{qds-variant-token($variant, '#{$surface-prefix}text-strong')};
-  --qds-text-muted: #{qds-variant-token($variant, '#{$surface-prefix}text-muted')};
-  @include fallbacks.qds-on-fill(qds-variant-token($variant, '#{$surface-prefix}on-fill'));
-  --qds-border: #{qds-variant-token($variant, '#{$surface-prefix}border')};
-  --qds-border-subtle: #{qds-variant-token($variant, '#{$surface-prefix}border-subtle')};
-  --qds-shadow-sm: #{qds-variant-token($variant, '#{$component-prefix}shadow-sm')};
-  --qds-shadow-md: #{qds-variant-token($variant, '#{$component-prefix}shadow-md')};
-  --qds-shadow-lg: #{qds-variant-token($variant, '#{$component-prefix}shadow-lg')};
-  --qds-card-acrylic-tint-rgb: #{qds-variant-token($variant, '#{$component-prefix}card-acrylic-tint-rgb')};
-  --qds-card-tonal-opacity: #{qds-variant-token($variant, '#{$component-prefix}card-tonal-opacity')};
-  --qds-card-fallback-tonal-opacity: #{qds-variant-token($variant, '#{$component-prefix}card-fallback-tonal-opacity')};
-  --qds-card-readable-tonal-opacity: #{qds-variant-token($variant, '#{$component-prefix}card-readable-tonal-opacity')};
-  --qds-card-readable-surface-mix: #{qds-variant-token($variant, '#{$component-prefix}card-readable-surface-mix')};
-  --qds-card-header-tonal-opacity: #{qds-variant-token($variant, '#{$component-prefix}card-header-tonal-opacity')};
-  --qds-card-header-surface-mix: #{qds-variant-token($variant, '#{$component-prefix}card-header-surface-mix')};
-
-  @if not $dark {
-    --qds-radius-control: #{qds-variant-token($variant, radius-control)};
-    --qds-radius-lg: #{qds-variant-token($variant, radius-lg)};
-    --qds-tonal-bg-opacity: #{qds-variant-token($variant, tonal-bg-opacity)};
-    --qds-card-border-mix: #{qds-variant-token($variant, card-border-mix)};
-    --qds-card-backdrop-blur: #{qds-variant-token($variant, card-backdrop-blur)};
-    --qds-card-backdrop-saturate: #{qds-variant-token($variant, card-backdrop-saturate)};
-    --qds-chrome-border-mix: #{qds-variant-token($variant, chrome-border-mix)};
-    --qds-chrome-border-soft-mix: #{qds-variant-token($variant, chrome-border-soft-mix)};
-    --qds-chrome-surface-mix: #{qds-variant-token($variant, chrome-surface-mix)};
-    --qds-chrome-surface-strong-mix: #{qds-variant-token($variant, chrome-surface-strong-mix)};
-    --qds-separator-mix: #{qds-variant-token($variant, separator-mix)};
-    --qds-handle-border-mix: #{qds-variant-token($variant, handle-border-mix)};
-    --qds-handle-primary-mix: #{qds-variant-token($variant, handle-primary-mix)};
-  }
-
-  // Base overrides settle before the alias re-emission below.
-  --qds-inline-icon-dense-gap: #{map.get(tokens.$inline, variant-dense-icon-gap)};
-  @include qds-derived-tokens;
-  // Primary-derived aliases re-resolve against this scope's palette, in light and dark scopes alike.
-  --qds-banner-accent: var(--qds-color-primary);
-  --qds-banner-accent-rgb: var(--qds-color-primary-rgb);
-  --qds-notify-accent: var(--qds-color-primary);
-  --qds-notify-accent-rgb: var(--qds-color-primary-rgb);
-  --qds-pagination-active-border: rgba(var(--qds-color-primary-rgb), var(--qds-tonal-border-opacity));
-  --qds-row-radius: var(--qds-radius-md);
-  --qds-fill-hover-mix: #{map.get(tokens.$fill-state, variant-hover-mix)};
-  --qds-fill-pressed-mix: #{map.get(tokens.$fill-state, variant-pressed-mix)};
-  --qds-fill-state-base: var(--qds-fg-strong);
-  --qds-text-on-fill-pressed-mix: 100%;
-  --qds-color-primary-hover: var(--qds-color-primary-dark);
-  --qds-color-primary-pressed: var(--qds-color-primary-dark);
-  $scheme: if(sass($dark): dark; else: light);
-  $semantic: if(sass($dark): tokens.$dark-semantic; else: tokens.$light-semantic);
-  $semantic: map.merge($semantic, map.get(tokens.$variant-states, $scheme));
-  @include fallbacks.qds-semantic-tokens(map.set($semantic, state-selected, map.get(tokens.$variant-states, state-selected)));
-  @include fallbacks.qds-material-tokens($scheme);
-
-  @if map.has-key(map.get(tokens.$variants, $variant), '#{$component-prefix}soft-brand') {
-    @include fallbacks.qds-soft-surfaces((
-      brand: qds-variant-token($variant, '#{$component-prefix}soft-brand'),
-      accent: qds-variant-token($variant, '#{$component-prefix}soft-accent'),
-      positive: qds-variant-token($variant, '#{$component-prefix}soft-positive'),
-      warning: qds-variant-token($variant, '#{$component-prefix}soft-warning'),
-      negative: qds-variant-token($variant, '#{$component-prefix}soft-negative'),
-      info: qds-variant-token($variant, '#{$component-prefix}soft-info'),
-      focus-block: qds-variant-token($variant, '#{$component-prefix}soft-focus-block'),
-      transient: qds-variant-token($variant, '#{$component-prefix}soft-transient'),
-    ));
-  }
-}
-
-@mixin qds-variant-rows($variant, $rows...) {
-  @each $row in $rows {
-    --qds-#{$row}-min-height-value: #{qds-variant-token($variant, '#{$row}-min-height')};
-  }
-  @media (pointer: coarse) {
-    @each $row in $rows {
-      --qds-#{$row}-min-height-value: max(#{qds-variant-token($variant, '#{$row}-min-height')}, #{map.get(tokens.$touch, row-min-height)});
-    }
-  }
-}
+@use 'variant-emitter' as emitter;
 
 @mixin qds-one-sizing {
-  --qds-space-md: #{qds-variant-token(one, space-md)};
-  --qds-motion-fast: #{qds-variant-token(one, motion-fast)};
-  --qds-control-size-sm: #{qds-variant-token(one, control-size-sm)};
-  --qds-control-size-md: #{qds-variant-token(one, control-size-md)};
-  --qds-control-size-lg: #{qds-variant-token(one, control-size-lg)};
-  --qds-button-padding-inline: #{qds-variant-token(one, button-padding-inline)};
-  --qds-button-dense-padding-inline: #{qds-variant-token(one, button-dense-padding-inline)};
-  --qds-field-label-size: #{qds-variant-token(one, field-label-size)};
-  --qds-field-label-size-rest: #{qds-variant-token(one, field-label-size)};
-  --qds-field-label-size-float: #{qds-variant-token(one, field-label-size)};
-  --qds-toolbar-dense-min-height: #{qds-variant-token(one, toolbar-dense-min-height)};
+  --qds-space-md: #{emitter.token(one, space-md)};
+  --qds-motion-fast: #{emitter.token(one, motion-fast)};
+  --qds-control-size-sm: #{emitter.token(one, control-size-sm)};
+  --qds-control-size-md: #{emitter.token(one, control-size-md)};
+  --qds-control-size-lg: #{emitter.token(one, control-size-lg)};
+  --qds-button-padding-inline: #{emitter.token(one, button-padding-inline)};
+  --qds-button-dense-padding-inline: #{emitter.token(one, button-dense-padding-inline)};
+  --qds-field-label-size: #{emitter.token(one, field-label-size)};
+  --qds-field-label-size-rest: #{emitter.token(one, field-label-size)};
+  --qds-field-label-size-float: #{emitter.token(one, field-label-size)};
+  --qds-toolbar-dense-min-height: #{emitter.token(one, toolbar-dense-min-height)};
   --qds-field-size-md: var(--qds-control-size-lg);
   --qds-field-size-labeled: var(--qds-field-size-md);
   --qds-field-size-dense-labeled: var(--qds-field-size-sm);
@@ -139,7 +29,7 @@
 
 @mixin qds-one-rows($prefix: '') {
   @each $row in list-item, menu-item, expansion-item {
-    --qds-#{$row}-min-height-value: #{qds-variant-token(one, '#{$prefix}#{$row}-min-height')};
+    --qds-#{$row}-min-height-value: #{emitter.token(one, '#{$prefix}#{$row}-min-height')};
   }
 }
 
@@ -158,7 +48,7 @@
   @each $token in control-stroke-default, control-stroke-secondary, control-stroke-top, control-stroke-bottom {
     --qds-#{$token}: var(--qds-border-subtle);
   }
-  --qds-control-stroke-strong: #{qds-variant-token(one, '#{$scheme}-field-stroke')};
+  --qds-control-stroke-strong: #{emitter.token(one, field-stroke, $scheme)};
   --qds-color-primary-pressed: color-mix(in srgb, var(--qds-color-primary-dark) 88%, var(--qds-fill-state-base));
   --qds-button-radius: var(--qds-radius-full);
   --qds-segmented-track-bg: var(--qds-surface-2);
@@ -176,19 +66,19 @@
 }
 
 @mixin qds-term-sizing {
-  --qds-control-letter-spacing: #{qds-variant-token(term, control-letter-spacing)};
-  --qds-control-text-transform: #{qds-variant-token(term, control-text-transform)};
-  --qds-button-min-height: #{qds-variant-token(term, button-min-height)};
-  --qds-button-padding-inline: #{qds-variant-token(term, button-padding-inline)};
-  --qds-button-dense-padding-inline: #{qds-variant-token(term, button-dense-padding-inline)};
-  --qds-button-round-size: #{qds-variant-token(term, button-round-size)};
+  --qds-control-letter-spacing: #{emitter.token(term, control-letter-spacing)};
+  --qds-control-text-transform: #{emitter.token(term, control-text-transform)};
+  --qds-button-min-height: #{emitter.token(term, button-min-height)};
+  --qds-button-padding-inline: #{emitter.token(term, button-padding-inline)};
+  --qds-button-dense-padding-inline: #{emitter.token(term, button-dense-padding-inline)};
+  --qds-button-round-size: #{emitter.token(term, button-round-size)};
   @media (pointer: coarse) {
-    --qds-button-min-height: max(#{qds-variant-token(term, button-min-height)}, var(--qds-control-size-md));
-    --qds-button-round-size: max(#{qds-variant-token(term, button-round-size)}, var(--qds-control-size-md));
+    --qds-button-min-height: max(#{emitter.token(term, button-min-height)}, var(--qds-control-size-md));
+    --qds-button-round-size: max(#{emitter.token(term, button-round-size)}, var(--qds-control-size-md));
   }
-  --qds-field-label-size: #{qds-variant-token(term, field-label-size)};
-  --qds-table-row-height-value: #{qds-variant-token(term, table-row-height)};
-  --qds-table-header-height-value: #{qds-variant-token(term, table-header-height)};
+  --qds-field-label-size: #{emitter.token(term, field-label-size)};
+  --qds-table-row-height-value: #{emitter.token(term, table-row-height)};
+  --qds-table-header-height-value: #{emitter.token(term, table-header-height)};
 }
 
 // Ink draws every affordance with a pen stroke and owns no blur depth: control
@@ -231,10 +121,10 @@
 
 // One ink and one paper per scheme; every derived alias on the same element follows them.
 @mixin qds-ink-colour($name, $scheme) {
-  $c: map.get(tokens.$ink-colors, $name);
-  $ink: map.get($c, '#{$scheme}-ink');
-  $paper: map.get($c, '#{$scheme}-paper');
-  $ink-rgb: '#{color.channel($ink, "red", $space: rgb)}, #{color.channel($ink, "green", $space: rgb)}, #{color.channel($ink, "blue", $space: rgb)}';
+  $c: map.get(variants.$inks, $name, $scheme);
+  $ink: map.get($c, ink);
+  $paper: map.get($c, paper);
+  $ink-rgb: emitter.channels($ink);
   --_qds-ink: #{$ink};
   --_qds-paper: #{$paper};
   @each $color in primary, primary-light, primary-dark, secondary, accent, positive, warning, info {
@@ -253,27 +143,25 @@
   @each $token in text, text-strong, border, border-subtle, stroke-strong {
     --qds-#{$token}: #{$ink};
   }
-  --qds-text-muted: #{map.get($c, '#{$scheme}-muted')};
-  --qds-fg-disabled: #{map.get($c, '#{$scheme}-disabled')};
+  --qds-text-muted: #{map.get($c, muted)};
+  --qds-fg-disabled: #{map.get($c, disabled)};
   --qds-text-on-solid: #{$paper};
   --qds-card-acrylic-tint-rgb: #{$ink-rgb};
   // The one red: negative roles, destructive actions and errors.
-  $danger: map.get($c, '#{$scheme}-danger');
+  $danger: map.get($c, danger);
   --qds-color-negative: #{$danger};
-  --qds-color-negative-rgb: #{color.channel($danger, "red", $space: rgb)}, #{color.channel($danger, "green", $space: rgb)}, #{color.channel($danger, "blue", $space: rgb)};
+  --qds-color-negative-rgb: #{emitter.channels($danger)};
   --qds-fg-negative: #{$danger};
   --qds-stroke-error: #{$danger};
-  $inverse: 'light-danger';
-  @if $scheme == light { $inverse: 'dark-danger'; }
-  --_qds-danger-inverse: #{map.get($c, $inverse)};
+  --_qds-danger-inverse: #{map.get(variants.$inks, $name, if(sass($scheme == light): dark; else: light), danger)};
 }
 
 // Zen's boundary is essential and its depth decorative: control strokes resolve
 // to the 3:1 stroke-strong value so every affordance reads with shadows off.
 @mixin qds-zen-scheme($scheme) {
-  @include qds-variant-scheme(zen, $scheme == dark);
+  @include emitter.scheme(zen, $scheme);
   @include fallbacks.qds-material-tokens(solid);
-  --qds-stroke-strong: #{qds-variant-token(zen, '#{$scheme}-stroke-strong')};
+  --qds-stroke-strong: #{emitter.token(zen, stroke-strong, $scheme)};
   @each $token in control-stroke-default, control-stroke-secondary, control-stroke-strong, control-stroke-top, control-stroke-bottom, material-stroke, menu-border {
     --qds-#{$token}: var(--qds-stroke-default);
   }
@@ -285,11 +173,11 @@
   --qds-card-stroke: var(--qds-stroke-subtle);
   --qds-bar-dark-bg: var(--qds-fg-strong);
   --qds-bar-dark-fg: var(--qds-bg-card);
-  --qds-bg-overlay: #{qds-variant-token(zen, '#{$scheme}-scrim')};
-  --qds-fg-disabled: #{qds-variant-token(zen, '#{$scheme}-fg-disabled')};
+  --qds-bg-overlay: #{emitter.token(zen, scrim, $scheme)};
+  --qds-fg-disabled: #{emitter.token(zen, fg-disabled, $scheme)};
   --qds-fg-on-brand: var(--qds-text-on-primary);
-  --qds-text-on-solid: #{map.get(qds-variant-token(zen, '#{$scheme}-on-fill'), primary)};
-  --qds-fg-brand: color-mix(in srgb, #{qds-variant-token(zen, '#{$scheme}-sage')} 80%, var(--qds-text-strong));
+  --qds-text-on-solid: #{map.get(emitter.token(zen, on-fill, $scheme), primary)};
+  --qds-fg-brand: color-mix(in srgb, #{emitter.token(zen, sage, $scheme)} 80%, var(--qds-text-strong));
   @each $role in secondary, accent, positive, negative, warning, info {
     --qds-fg-#{$role}: color-mix(in srgb, var(--qds-color-#{$role}) 80%, var(--qds-text-strong));
   }
@@ -312,7 +200,7 @@
     --qds-shadow-#{$step}: var(#{$level});
   }
   @each $level in lift-2, lift-3, edge, inset, press {
-    --_qds-zen-#{$level}: #{qds-variant-token(zen, '#{$scheme}-#{$level}')};
+    --_qds-zen-#{$level}: #{emitter.token(zen, $level, $scheme)};
   }
   @media (prefers-contrast: more), (forced-colors: active) {
     --qds-border: var(--qds-stroke-strong);
@@ -326,12 +214,12 @@
 @mixin qds-ink-scopes {
   @layer qds.tokens {
   .qds-variant-ink {
-    --qds-font-family: #{qds-variant-token(ink, font-family)};
-    --qds-font-family-display: #{qds-variant-token(ink, font-family-display)};
+    --qds-font-family: #{emitter.token(ink, font-family)};
+    --qds-font-family-display: #{emitter.token(ink, font-family-display)};
     @each $step in xs, sm, md, xl {
-      --qds-radius-#{$step}: #{qds-variant-token(ink, radius-#{$step})};
+      --qds-radius-#{$step}: #{emitter.token(ink, radius-#{$step})};
     }
-    --qds-motion-fast: #{qds-variant-token(ink, motion-fast)};
+    --qds-motion-fast: #{emitter.token(ink, motion-fast)};
     --qds-motion-duration-fast: 60ms;
     --qds-motion-duration-base: 80ms;
     --qds-motion-duration-medium: 80ms;
@@ -341,10 +229,10 @@
     @each $step in h1, h2, h3, h4 {
       --qds-font-weight-#{$step}: 600;
     }
-    @include qds-variant-scheme(ink);
+    @include emitter.scheme(ink);
     @include fallbacks.qds-material-tokens(solid);
     @include qds-ink-paper(light);
-    @include qds-variant-rows(ink, list-item, menu-item);
+    @include emitter.rows(ink, list-item, menu-item);
   }
 
   // Selected inks are listed before the dark scopes, which outrank them only by order.
@@ -356,7 +244,7 @@
   .qds-theme-dark .qds-variant-ink,
   body.qds-ui.body--dark.qds-variant-ink,
   body.qds-ui.body--dark .qds-variant-ink {
-    @include qds-variant-scheme(ink, true);
+    @include emitter.scheme(ink, dark);
     @include fallbacks.qds-material-tokens(solid);
     @include qds-ink-paper(dark);
   }
@@ -377,21 +265,21 @@
 @mixin qds-zen-scopes {
   @layer qds.tokens {
   .qds-variant-zen {
-    --qds-font-family: #{qds-variant-token(zen, font-family)};
+    --qds-font-family: #{emitter.token(zen, font-family)};
     --qds-font-family-display: var(--qds-font-family);
     @each $step in xs, sm, md, xl {
-      --qds-radius-#{$step}: #{qds-variant-token(zen, radius-#{$step})};
+      --qds-radius-#{$step}: #{emitter.token(zen, radius-#{$step})};
     }
     @each $size in sm, md, lg {
-      --qds-control-size-#{$size}: #{qds-variant-token(zen, control-size-#{$size})};
+      --qds-control-size-#{$size}: #{emitter.token(zen, control-size-#{$size})};
     }
     @media (pointer: coarse) {
       @each $size in sm, md, lg {
-        --qds-control-size-#{$size}: max(#{qds-variant-token(zen, control-size-#{$size})}, #{map.get(tokens.$touch, control-size-#{$size})});
+        --qds-control-size-#{$size}: max(#{emitter.token(zen, control-size-#{$size})}, #{map.get(tokens.$touch, control-size-#{$size})});
       }
     }
-    --qds-motion-fast: #{qds-variant-token(zen, motion-fast)};
-    --_qds-zen-spring: #{qds-variant-token(zen, motion-spring)};
+    --qds-motion-fast: #{emitter.token(zen, motion-fast)};
+    --_qds-zen-spring: #{emitter.token(zen, motion-spring)};
     @each $step in h1, h2, h3, h4 {
       --qds-font-weight-#{$step}: var(--qds-font-weight-semibold);
     }
@@ -399,7 +287,7 @@
     --qds-font-weight-h6: 500;
     --qds-letter-spacing-overline: 0.1em;
     @include qds-zen-scheme(light);
-    @include qds-variant-rows(zen, list-item, menu-item);
+    @include emitter.rows(zen, list-item, menu-item);
   }
 
   .qds-theme-dark.qds-variant-zen,
@@ -413,27 +301,27 @@
 }
 
 @mixin qds-glass-paint($scheme) {
-  --qds-border-subtle: var(--_qds-glass-control-edge, #{qds-variant-token(glass, '#{$scheme}-edge')});
+  --qds-border-subtle: var(--_qds-glass-control-edge, #{emitter.token(glass, edge, $scheme)});
   @each $token in control-stroke-default, control-stroke-secondary, control-stroke-top, control-stroke-bottom, material-stroke, menu-border {
     --qds-#{$token}: var(--qds-border-subtle);
   }
   @each $token in button-fill, field-fill, standout-fill, field-label {
-    --_qds-glass-#{$token}: #{qds-variant-token(glass, '#{$scheme}-#{$token}')};
+    --_qds-glass-#{$token}: #{emitter.token(glass, $token, $scheme)};
   }
-  --_qds-glass-selection-fill: var(--_qds-glass-highlight, #{qds-variant-token(glass, '#{$scheme}-selection-fill')});
-  --_qds-glass-selection-label: var(--_qds-glass-highlight-text, #{qds-variant-token(glass, '#{$scheme}-selection-label')});
+  --_qds-glass-selection-fill: var(--_qds-glass-highlight, #{emitter.token(glass, selection-fill, $scheme)});
+  --_qds-glass-selection-label: var(--_qds-glass-highlight-text, #{emitter.token(glass, selection-label, $scheme)});
   --qds-control-stroke-strong: var(--qds-stroke-strong);
-  --qds-segmented-thumb-bg: var(--_qds-glass-highlight, #{qds-variant-token(glass, '#{$scheme}-segmented-thumb')});
+  --qds-segmented-thumb-bg: var(--_qds-glass-highlight, #{emitter.token(glass, segmented-thumb, $scheme)});
 }
 
 // Translucency is decoration only; every affordance must survive the opaque fallback.
 @mixin qds-glass-material($scheme) {
-  --qds-stroke-strong: #{qds-variant-token(glass, '#{$scheme}-stroke-strong')};
+  --qds-stroke-strong: #{emitter.token(glass, stroke-strong, $scheme)};
   @include qds-glass-paint($scheme);
-  --qds-bg-overlay: #{qds-variant-token(glass, '#{$scheme}-scrim')};
-  --qds-fg-disabled: #{qds-variant-token(glass, '#{$scheme}-fg-disabled')};
+  --qds-bg-overlay: #{emitter.token(glass, scrim, $scheme)};
+  --qds-fg-disabled: #{emitter.token(glass, fg-disabled, $scheme)};
   --qds-fg-on-brand: var(--qds-text-on-primary);
-  --qds-text-on-solid: #{map.get(qds-variant-token(glass, '#{$scheme}-on-fill'), primary)};
+  --qds-text-on-solid: #{map.get(emitter.token(glass, on-fill, $scheme), primary)};
   --qds-fg-brand: var(--qds-color-primary);
   // Content stays opaque under the glass layer; the shared material tokens carry an acrylic card fill.
   --qds-card-fill: var(--qds-surface-0);
@@ -446,7 +334,7 @@
   --qds-segmented-track-bg: var(--qds-surface-2);
   --qds-row-radius: var(--qds-radius-control);
   --qds-button-radius: var(--qds-radius-full);
-  --qds-menu-radius: #{qds-variant-token(glass, menu-radius)};
+  --qds-menu-radius: #{emitter.token(glass, menu-radius)};
   --qds-menu-shadow: var(--qds-shadow-lg);
   // Capsule geometry, after qds-variant-scheme, which re-emits these three; the knob is itself a capsule.
   --qds-toggle-track-width: 3.9375rem;
@@ -455,13 +343,13 @@
   @include qds-glass-ink($scheme);
   @include qds-glass-optics($scheme);
   // The switch and slider knob stays light in both schemes, unlike an on-fill foreground.
-  --_qds-glass-knob-ink: #{qds-variant-token(glass, light-text-strong)};
+  --_qds-glass-knob-ink: #{emitter.token(glass, text-strong, light)};
   @if $scheme == light {
-    --_qds-glass-knob: #{qds-variant-token(glass, light-surface-0)};
+    --_qds-glass-knob: #{emitter.token(glass, surface-0, light)};
     --_qds-glass-nested: var(--qds-surface-1);
     --_qds-glass-on-track: currentColor;
   } @else {
-    --_qds-glass-knob: #{qds-variant-token(glass, dark-text-strong)};
+    --_qds-glass-knob: #{emitter.token(glass, text-strong, dark)};
     --_qds-glass-nested: var(--qds-surface-2);
     // The page stays black, but a well inside a card is the elevated grey, never a black hole.
     --qds-bg-surface-1: var(--qds-surface-2);
@@ -484,11 +372,11 @@
 
 @mixin qds-glass-ink($scheme, $local: false) {
   $muted: var(--qds-fg-muted);
-  @if $local { $muted: qds-variant-token(glass, '#{$scheme}-text-muted'); }
+  @if $local { $muted: emitter.token(glass, text-muted, $scheme); }
   --_qds-glass-ink-muted: color-mix(in srgb, #{$muted} 65%, var(--qds-fg-strong));
   @each $role in primary, secondary, accent, positive, negative, warning, info {
     $ink: var(--qds-color-#{$role});
-    @if $local { $ink: qds-variant-token(glass, '#{$scheme}-#{$role}'); }
+    @if $local { $ink: emitter.token(glass, $role, $scheme); }
     --_qds-glass-ink-#{$role}: color-mix(in srgb, #{$ink} 65%, var(--qds-fg-strong));
   }
 }
@@ -498,8 +386,8 @@
   --qds-material-regular-blur: 24px;
   --qds-material-thin-blur: 12px;
   @each $level in regular, thin, thick {
-    --qds-material-#{$level}-bg: color-mix(in srgb, #{$surface} #{qds-variant-token(glass, '#{$scheme}-#{$level}-opacity')}, transparent);
-    --qds-material-#{$level}-filter: blur(var(--qds-material-#{$level}-blur)) saturate(var(--qds-material-saturate)) brightness(#{qds-variant-token(glass, '#{$scheme}-#{$level}-brightness')});
+    --qds-material-#{$level}-bg: color-mix(in srgb, #{$surface} #{emitter.token(glass, '#{$level}-opacity', $scheme)}, transparent);
+    --qds-material-#{$level}-filter: blur(var(--qds-material-#{$level}-blur)) saturate(var(--qds-material-saturate)) brightness(#{emitter.token(glass, '#{$level}-brightness', $scheme)});
   }
   @if $scheme == light {
     --_qds-glass-sheen: radial-gradient(ellipse at 18% 0%, #ffffff80, transparent 72%), linear-gradient(165deg, transparent 55%, #1013220a);
@@ -521,19 +409,19 @@
 }
 
 @mixin qds-glass-geometry {
-  --qds-font-family: #{qds-variant-token(glass, font-family)};
-  --qds-font-family-display: #{qds-variant-token(glass, font-family-display)};
-  --qds-motion-fast: #{qds-variant-token(glass, motion-fast)};
-  --qds-motion-ease-out: #{qds-variant-token(glass, motion-ease-out)};
+  --qds-font-family: #{emitter.token(glass, font-family)};
+  --qds-font-family-display: #{emitter.token(glass, font-family-display)};
+  --qds-motion-fast: #{emitter.token(glass, motion-fast)};
+  --qds-motion-ease-out: #{emitter.token(glass, motion-ease-out)};
   @each $step in h1, h2, h3, h4, h5, h6 {
     --qds-font-weight-#{$step}: var(--qds-font-weight-bold);
   }
   // Concentric: a nested shape's radius is its container's radius minus the padding between them.
-  --_qds-glass-pad: #{qds-variant-token(glass, pad)};
-  --_qds-glass-inset: #{qds-variant-token(glass, inset)};
-  --_qds-glass-sheet-pad: #{qds-variant-token(glass, sheet-pad)};
+  --_qds-glass-pad: #{emitter.token(glass, pad)};
+  --_qds-glass-inset: #{emitter.token(glass, inset)};
+  --_qds-glass-sheet-pad: #{emitter.token(glass, sheet-pad)};
   --_qds-glass-sheet-radius: calc(var(--qds-radius-control) + var(--_qds-glass-sheet-pad));
-  --_qds-glass-spring: #{qds-variant-token(glass, spring)};
+  --_qds-glass-spring: #{emitter.token(glass, spring)};
 }
 
 @mixin qds-glass-solid {
@@ -545,8 +433,8 @@
 }
 
 @mixin qds-glass-contrast($scheme) {
-  --qds-color-primary: #{qds-variant-token(glass, '#{$scheme}-hc-primary')};
-  --qds-color-primary-rgb: #{qds-variant-token(glass, '#{$scheme}-hc-primary-rgb')};
+  --qds-color-primary: #{emitter.token(glass, hc-primary, $scheme)};
+  --qds-color-primary-rgb: #{emitter.channels(emitter.token(glass, hc-primary, $scheme))};
   --qds-stroke-strong: var(--qds-text-muted);
   @if $scheme == dark {
     --_qds-glass-knob-contrast: var(--qds-surface-0);
@@ -561,13 +449,13 @@ $glass-dark: '.qds-theme-dark.qds-variant-glass, .qds-theme-dark .qds-variant-gl
   @layer qds.tokens {
   .qds-variant-glass {
     @include qds-glass-geometry;
-    @include qds-variant-scheme(glass);
+    @include emitter.scheme(glass);
     @include qds-glass-material(light);
-    @include qds-variant-rows(glass, list-item, menu-item);
+    @include emitter.rows(glass, list-item, menu-item);
   }
 
   #{$glass-dark} {
-    @include qds-variant-scheme(glass, true);
+    @include emitter.scheme(glass, dark);
     @include qds-glass-material(dark);
   }
 
@@ -604,13 +492,13 @@ $glass-dark: '.qds-theme-dark.qds-variant-glass, .qds-theme-dark .qds-variant-gl
   @each $token in button-elevated-shadow, button-elevated-shadow-hover, elevation-card, elevation-flyout, elevation-dialog {
     --qds-#{$token}: none;
   }
-  --qds-stroke-strong: #{qds-variant-token(term, '#{$scheme}-stroke-strong')};
+  --qds-stroke-strong: #{emitter.token(term, stroke-strong, $scheme)};
   @each $token in control-stroke-default, control-stroke-secondary, control-stroke-strong, control-stroke-top, control-stroke-bottom, material-stroke, menu-border {
     --qds-#{$token}: var(--qds-border);
   }
   @include fallbacks.qds-acrylic($scheme, regular);
   --qds-stroke-error: var(--qds-fg-negative);
-  --qds-fill-pressed-mix: #{qds-variant-token(term, fill-pressed-mix)};
+  --qds-fill-pressed-mix: #{emitter.token(term, fill-pressed-mix)};
   --qds-segmented-track-bg: var(--qds-surface-2);
   --qds-stroke-focus: var(--qds-fg-brand);
   --qds-tab-active-rail: var(--qds-fg-brand);
@@ -623,7 +511,7 @@ $qds-material-scopes: '.qds-theme-dark, body.qds-ui.body--dark, .qds-variant-one
   // fallbacks.scss is also a standalone entry and emits the full base contract.
   :root {
     color-scheme: light;
-    @include qds-derived-tokens;
+    @include fallbacks.qds-derived-tokens;
     @include fallbacks.qds-semantic-tokens(tokens.$light-semantic);
     @include fallbacks.qds-role-fg(tokens.$light-role-fg);
   }
@@ -684,7 +572,7 @@ $qds-material-scopes: '.qds-theme-dark, body.qds-ui.body--dark, .qds-variant-one
     --qds-card-readable-surface-mix: #{map.get(map.get(tokens.$components, card), dark-readable-surface-mix)};
     --qds-card-header-tonal-opacity: #{map.get(map.get(tokens.$components, card), dark-header-tonal-opacity)};
     --qds-card-header-surface-mix: #{map.get(map.get(tokens.$components, card), dark-header-surface-mix)};
-    @include qds-derived-tokens;
+    @include fallbacks.qds-derived-tokens;
     // Primary-derived aliases re-resolve against this scope's dark palette.
     --qds-banner-accent: var(--qds-color-primary);
     --qds-banner-accent-rgb: var(--qds-color-primary-rgb);
@@ -698,9 +586,9 @@ $qds-material-scopes: '.qds-theme-dark, body.qds-ui.body--dark, .qds-variant-one
   }
 
   .qds-variant-one {
-    --qds-font-family: #{qds-variant-token(one, font-family)};
-    --qds-font-family-display: #{qds-variant-token(one, font-family-display)};
-    @include qds-variant-scheme(one);
+    --qds-font-family: #{emitter.token(one, font-family)};
+    --qds-font-family-display: #{emitter.token(one, font-family-display)};
+    @include emitter.scheme(one);
     @include qds-one-sizing;
     @include qds-one-blocks(light);
   }
@@ -717,15 +605,15 @@ $qds-material-scopes: '.qds-theme-dark, body.qds-ui.body--dark, .qds-variant-one
   .qds-theme-dark .qds-variant-one,
   body.qds-ui.body--dark.qds-variant-one,
   body.qds-ui.body--dark .qds-variant-one {
-    @include qds-variant-scheme(one, true);
+    @include emitter.scheme(one, dark);
     @include qds-one-sizing;
     @include qds-one-blocks(dark);
   }
 
   .qds-variant-term {
-    --qds-font-family: #{qds-variant-token(term, font-family)};
-    --qds-font-family-display: #{qds-variant-token(term, font-family-display)};
-    @include qds-variant-scheme(term);
+    --qds-font-family: #{emitter.token(term, font-family)};
+    --qds-font-family-display: #{emitter.token(term, font-family-display)};
+    @include emitter.scheme(term);
     @include qds-term-sizing;
     @include fallbacks.qds-material-tokens(solid);
     @include qds-term-crisp(light);
@@ -733,14 +621,14 @@ $qds-material-scopes: '.qds-theme-dark, body.qds-ui.body--dark, .qds-variant-one
     @each $role in secondary, accent, positive, negative, warning, info {
       --qds-fg-#{$role}: color-mix(in srgb, var(--qds-color-#{$role}) 40%, var(--qds-text-strong));
     }
-    @include qds-variant-rows(term, list-item, menu-item, expansion-item);
+    @include emitter.rows(term, list-item, menu-item, expansion-item);
   }
 
   .qds-theme-dark.qds-variant-term,
   .qds-theme-dark .qds-variant-term,
   body.qds-ui.body--dark.qds-variant-term,
   body.qds-ui.body--dark .qds-variant-term {
-    @include qds-variant-scheme(term, true);
+    @include emitter.scheme(term, dark);
     @include qds-term-sizing;
     @include fallbacks.qds-material-tokens(solid);
     @include qds-term-crisp(dark);
@@ -768,7 +656,7 @@ $qds-material-scopes: '.qds-theme-dark, body.qds-ui.body--dark, .qds-variant-one
 // Runtime sentinel: the controller warns in development when the active variant's stylesheet is missing.
 @mixin qds-variant-sentinels {
   @layer qds.tokens {
-    @each $variant in win, ink, one, term, shadcn, zen, default, glass {
+    @each $variant in variants.$order {
       .qds-variant-#{$variant} { --_qds-variant: #{$variant}; }
     }
   }

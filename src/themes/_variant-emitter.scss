@@ -1,0 +1,84 @@
+@use 'sass:color';
+@use 'sass:map';
+@use '../tokens/default' as tokens;
+@use '../tokens/variants/index' as variants;
+@use 'fallbacks';
+
+@function token($variant, $key, $scheme: null) {
+  $values: map.get(variants.$variants, $variant);
+  @if $scheme { $values: map.get($values, $scheme); }
+  @return map.get($values, $key);
+}
+
+@function channels($color) {
+  @return '#{color.channel($color, 'red', $space: rgb)}, #{color.channel($color, 'green', $space: rgb)}, #{color.channel($color, 'blue', $space: rgb)}';
+}
+
+@mixin palette($values) {
+  @each $role in variants.$roles {
+    --qds-color-#{$role}: #{map.get($values, $role)};
+    --qds-color-#{$role}-rgb: #{channels(map.get($values, $role))};
+  }
+}
+
+// Variant scheme: registry slots, then the shared derived, semantic and material aliases.
+@mixin scheme($variant, $scheme: light) {
+  $values: map.get(variants.$variants, $variant, $scheme);
+  @include palette($values);
+  @each $slot in surface-0, surface-1, surface-2, surface-3 {
+    --qds-#{$slot}: #{map.get($values, $slot)};
+  }
+  --qds-surface-glass: var(--qds-surface-0);
+  @each $slot in text, text-strong, text-muted {
+    --qds-#{$slot}: #{map.get($values, $slot)};
+  }
+  @include fallbacks.qds-on-fill(map.get($values, on-fill));
+  @each $slot in border, border-subtle, shadow-sm, shadow-md, shadow-lg, card-acrylic-tint-rgb, card-tonal-opacity, card-fallback-tonal-opacity,
+    card-readable-tonal-opacity, card-readable-surface-mix, card-header-tonal-opacity, card-header-surface-mix {
+    --qds-#{$slot}: #{map.get($values, $slot)};
+  }
+
+  @if $scheme == light {
+    @each $slot in variants.$slots {
+      --qds-#{$slot}: #{token($variant, $slot)};
+    }
+  }
+
+  // Base overrides settle before the alias re-emission below.
+  --qds-inline-icon-dense-gap: #{map.get(tokens.$inline, variant-dense-icon-gap)};
+  @include fallbacks.qds-derived-tokens;
+  // Primary-derived aliases re-resolve against this scope's palette, in light and dark scopes alike.
+  --qds-banner-accent: var(--qds-color-primary);
+  --qds-banner-accent-rgb: var(--qds-color-primary-rgb);
+  --qds-notify-accent: var(--qds-color-primary);
+  --qds-notify-accent-rgb: var(--qds-color-primary-rgb);
+  --qds-pagination-active-border: rgba(var(--qds-color-primary-rgb), var(--qds-tonal-border-opacity));
+  --qds-row-radius: var(--qds-radius-md);
+  --qds-fill-hover-mix: #{map.get(tokens.$fill-state, variant-hover-mix)};
+  --qds-fill-pressed-mix: #{map.get(tokens.$fill-state, variant-pressed-mix)};
+  --qds-fill-state-base: var(--qds-fg-strong);
+  --qds-text-on-fill-pressed-mix: 100%;
+  --qds-color-primary-hover: var(--qds-color-primary-dark);
+  --qds-color-primary-pressed: var(--qds-color-primary-dark);
+  $semantic: if(sass($scheme == dark): tokens.$dark-semantic; else: tokens.$light-semantic);
+  $semantic: map.merge($semantic, map.get(tokens.$variant-states, $scheme));
+  @include fallbacks.qds-semantic-tokens(map.set($semantic, state-selected, map.get(tokens.$variant-states, state-selected)));
+  @include fallbacks.qds-material-tokens($scheme);
+
+  $soft: map.get($values, soft);
+  @if $soft {
+    @include fallbacks.qds-soft-surfaces($soft);
+  }
+}
+
+// Row heights on the same scope as their coarse-pointer minimum.
+@mixin rows($variant, $rows...) {
+  @each $row in $rows {
+    --qds-#{$row}-min-height-value: #{token($variant, '#{$row}-min-height')};
+  }
+  @media (pointer: coarse) {
+    @each $row in $rows {
+      --qds-#{$row}-min-height-value: max(#{token($variant, '#{$row}-min-height')}, #{map.get(tokens.$touch, row-min-height)});
+    }
+  }
+}

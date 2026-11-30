@@ -2,7 +2,7 @@
 @use 'sass:list';
 @use 'sass:map';
 @use 'sass:math';
-@use 'roles' as semantic-roles;
+@use '../roles' as semantic-roles;
 
 // MIT unovue/shadcn-vue b251d9fd92aa496495e127137a7734704fb34a29.
 // Upstream copyright and full permission notice: SHADCN-NOTICE.md in this directory.

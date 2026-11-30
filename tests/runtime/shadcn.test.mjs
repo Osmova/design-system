@@ -173,13 +173,13 @@ test('local emitter rebinds native surfaces, control/button/nav/material/typogra
 test('emitter rejects unknown profiles and mathematically impossible contrast instead of hiding failure', () => {
   const options = { loadPaths: [new URL('../../', import.meta.url).pathname], silenceDeprecations: ['if-function'] }
   assert.throws(() => sass.compileString("@use 'src/themes/shadcn'; .x { @include shadcn.scheme('unknown'); }", options), /Unknown shadcn profile/)
-  assert.throws(() => sass.compileString("@use 'src/tokens/shadcn'; .x { color: shadcn.readable(#888, (white, black), light, 7); }", options), /contrast conflict/)
-  assert.throws(() => sass.compileString("@use 'src/tokens/shadcn'; .x { color: shadcn.state-fill(#888, white, white, 90%, 7); }", options), /rest fill\/pair conflict/)
+  assert.throws(() => sass.compileString("@use 'src/tokens/variants/shadcn'; .x { color: shadcn.readable(#888, (white, black), light, 7); }", options), /contrast conflict/)
+  assert.throws(() => sass.compileString("@use 'src/tokens/variants/shadcn'; .x { color: shadcn.state-fill(#888, white, white, 90%, 7); }", options), /rest fill\/pair conflict/)
 })
 
 test('local state container uses inner surface over card over canvas and can be supplied to the complete emitter', () => {
   const root = new URL('../../', import.meta.url)
-  const css = sass.compileString(`@use 'src/themes/shadcn'; @use 'src/tokens/shadcn' as tokens; @use 'sass:map';
+  const css = sass.compileString(`@use 'src/themes/shadcn'; @use 'src/tokens/variants/shadcn' as tokens; @use 'sass:map';
     .a { @include shadcn.scheme('stone', dark, true, rgba(255,255,255,.2)); }
     $profile: tokens.profile('stone', dark); $fills: tokens.role-fills($profile, dark); $pairs: tokens.role-pairs($profile, dark);
     .b { @each $role, $fill in $fills { @each $state, $weight in (hover:90%, pressed:80%) {

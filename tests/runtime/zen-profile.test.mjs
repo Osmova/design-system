@@ -72,24 +72,18 @@ test('the .qds-reading modifier removes depth and motion while every Zen boundar
 // ── Contrast is a hard gate, computed from the shipped token values ──────────
 const schemes = ['light', 'dark']
 function zenTokens(scheme) {
-  const prefix = scheme === 'dark' ? 'dark-' : 'light-'
-  const palette = scheme === 'dark' ? 'dark-' : ''
   const keys = [
-    ...[0, 1, 2, 3].map((step) => [`surface-${step}`, `${prefix}surface-${step}`]),
-    ['text', `${prefix}text`], ['text-strong', `${prefix}text-strong`], ['text-muted', `${prefix}text-muted`],
-    ['stroke-strong', `${prefix}stroke-strong`], ['border', `${prefix}border`], ['sage', `${prefix}sage`],
-    ...roles.map((role) => [role, `${palette}${role}`]),
-    ...['brand', 'accent', 'positive', 'warning', 'negative', 'info', 'focus-block', 'transient']
-      .map((wash) => [`soft-${wash}`, `${scheme === 'dark' ? 'dark-' : ''}soft-${wash}`]),
+    ...[0, 1, 2, 3].map((step) => `surface-${step}`), 'text', 'text-strong', 'text-muted', 'stroke-strong', 'border', 'sage', ...roles,
   ]
   const css = compile(`@use 'sass:map';@use 'src/tokens/default' as t;
-    $zen: map.get(t.$variants, zen);
-    .probe{${keys.map(([name, key]) => `--${name}:#{map.get($zen, '${key}')};`).join('')}
-    --on-fill:#{map.get(map.get($zen, '${prefix}on-fill'), primary)};}`)
+    $zen: map.get(t.$variants, zen, ${scheme});
+    .probe{${keys.map((key) => `--${key}:#{map.get($zen, '${key}')};`).join('')}
+    ${['brand', 'accent', 'positive', 'warning', 'negative', 'info', 'focus-block', 'transient'].map((wash) => `--soft-${wash}:#{map.get($zen, soft, ${wash})};`).join('')}
+    --on-fill:#{map.get($zen, on-fill, primary)};}`)
   return Object.fromEntries([...css.matchAll(/--([\w-]+):\s*([^;}]+)/g)].map((match) => [match[1], match[2].trim()]))
 }
 
-// qds-variant-scheme pins hover/pressed fills to these mixes over fg-strong,
+// The variant emitter pins hover/pressed fills to these mixes over fg-strong,
 // and keeps the on-fill text unmixed at pressed (text-on-fill-pressed-mix 100%).
 const FILL_STATES = { default: 1, hover: 0.88, pressed: 0.76 }
 const ROLE_FG_MIX = 0.8

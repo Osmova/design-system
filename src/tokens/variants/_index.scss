@@ -1,0 +1,62 @@
+@use 'sass:list';
+@use 'sass:map';
+@use 'default' as osmova;
+@use 'ink';
+@use 'one';
+@use 'term';
+@use 'zen';
+@use 'glass';
+
+// Canonical variant order: token scopes, sentinels and CSS partitions follow it.
+$order: win, ink, one, term, shadcn, zen, default, glass;
+$roles: primary, primary-light, primary-dark, secondary, accent, positive, negative, warning, info;
+
+// Public scheme slots; each role also generates its -rgb, on-fill generates text-on-<role> and soft surface-<name>-soft.
+$scheme-slots: list.join($roles, (
+  surface-0, surface-1, surface-2, surface-3, text, text-strong, text-muted, border, border-subtle, shadow-sm, shadow-md, shadow-lg,
+  card-acrylic-tint-rgb, card-tonal-opacity, card-fallback-tonal-opacity, card-readable-tonal-opacity, card-readable-surface-mix,
+  card-header-tonal-opacity, card-header-surface-mix, on-fill, soft,
+));
+// Public slots emitted once per variant, on its light scope.
+$slots: (
+  radius-control, radius-lg, tonal-bg-opacity, card-border-mix, card-backdrop-blur, card-backdrop-saturate, chrome-border-mix,
+  chrome-border-soft-mix, chrome-surface-mix, chrome-surface-strong-mix, separator-mix, handle-border-mix, handle-primary-mix,
+);
+// Parameters a variant's own scope reads: public rebindings or private --_qds-<variant>-* values.
+$params: (
+  font-family, font-family-display, font-weight-body, font-weight-display, radius-xs, radius-sm, radius-md, radius-xl, space-md,
+  motion-fast, motion-spring, motion-ease-out, spring, control-size-sm, control-size-md, control-size-lg, control-letter-spacing,
+  control-text-transform, fill-pressed-mix, list-item-min-height, menu-item-min-height, expansion-item-min-height,
+  touch-list-item-min-height, touch-menu-item-min-height, touch-expansion-item-min-height, toolbar-dense-min-height,
+  button-min-height, button-round-size, button-padding-inline, button-dense-padding-inline, field-label-size, field-height-sm,
+  field-height, field-height-lg, field-padding, table-row-height, table-header-height, menu-radius, pad, inset, sheet-pad,
+);
+$scheme-params: (
+  stroke-strong, fg-disabled, scrim, fg-brand, fg-accent, fg-positive, fg-negative, fg-warning, field-edge, filter-edge, filter-fill,
+  filter-text, filter-idle, tag-muted, tag-warning, field-stroke, sage, lift-2, lift-3, edge, inset, press, hc-primary, thin-opacity,
+  regular-opacity, thick-opacity, thin-brightness, regular-brightness, thick-brightness, button-fill, field-fill, standout-fill,
+  selection-fill, field-label, selection-label, segmented-thumb,
+);
+
+@function _checked($variant, $values) {
+  @each $key, $value in $values {
+    @if $key == light or $key == dark {
+      @each $slot, $paint in $value {
+        @if not list.index(list.join($scheme-slots, $scheme-params), $slot) { @error 'Unknown #{$variant} #{$key} key: #{$slot}'; }
+      }
+    } @else if not list.index(list.join($slots, $params), $key) {
+      @error 'Unknown #{$variant} key: #{$key}';
+    }
+  }
+  @return $values;
+}
+
+$variants: (
+  ink: _checked(ink, ink.$values),
+  one: _checked(one, one.$values),
+  term: _checked(term, term.$values),
+  zen: _checked(zen, zen.$values),
+  default: _checked(default, osmova.$values),
+  glass: _checked(glass, glass.$values),
+);
+$inks: ink.$inks;

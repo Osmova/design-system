@@ -1,0 +1,31 @@
+// One: neutral or true-black pages, rounded blocks, pill controls.
+$values: (
+  font-family: ('Inter Variable', Inter, 'Open Sans', SamsungOne, 'Segoe UI', sans-serif),
+  font-family-display: ('Inter Variable', Inter, 'Open Sans', 'Samsung Sharp Sans', 'Segoe UI', sans-serif),
+  radius-control: 14px, radius-lg: 24px, space-md: 1.125rem, motion-fast: 0.18s cubic-bezier(0.2, 0, 0, 1), control-size-sm: 2.5rem,
+  control-size-md: 2.75rem, control-size-lg: 3rem, tonal-bg-opacity: 0.12, card-border-mix: 18%, card-backdrop-blur: 0, card-backdrop-saturate: 1,
+  chrome-border-mix: 100%, chrome-border-soft-mix: 60%, chrome-surface-mix: 100%, chrome-surface-strong-mix: 100%, separator-mix: 100%,
+  handle-border-mix: 42%, handle-primary-mix: 0%, button-padding-inline: 1rem, button-dense-padding-inline: 0.875rem, field-label-size: 0.8125rem,
+  list-item-min-height: 3rem, menu-item-min-height: 2.5rem, expansion-item-min-height: 3rem, touch-list-item-min-height: 3.5rem,
+  touch-menu-item-min-height: 3rem, touch-expansion-item-min-height: 3.25rem, toolbar-dense-min-height: 3rem,
+  light: (
+    primary: #1b5fcf, primary-light: #5d93ec, primary-dark: #164fae, secondary: #5a6272, accent: #a35a2a, positive: #24735a, negative: #c33a3e,
+    warning: #8f6210, info: #28689a, surface-0: #ffffff, surface-1: #f2f2f2, surface-2: #e5e5e5, surface-3: #dadada, text: #1d1d1f,
+    text-strong: #0b0b0c, text-muted: #5a5a5e, border: #c6c6c9, border-subtle: #d6d6d9, field-stroke: #7a7a7f, shadow-sm: none,
+    shadow-md: 0 6px 16px rgba(0, 0, 0, 0.08), shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.12), card-acrylic-tint-rgb: '0, 0, 0', card-tonal-opacity: 0,
+    card-fallback-tonal-opacity: 0, card-readable-tonal-opacity: 0, card-readable-surface-mix: 100%, card-header-tonal-opacity: 0,
+    card-header-surface-mix: 100%,
+    on-fill: (primary: #ffffff, secondary: #ffffff, accent: #ffffff, positive: #ffffff, negative: #ffffff, warning: #ffffff, info: #ffffff),
+    soft: (brand: #e5edfb, accent: #f6ebe2, positive: #e2f0e9, warning: #f4ecda, negative: #f8e4e4, info: #e2ecf4, focus-block: #efefef, transient: #ffffff),
+  ),
+  dark: (
+    primary: #2f6fdc, primary-light: #7eaaff, primary-dark: #2559b8, secondary: #5f6878, accent: #a85f2e, positive: #277a5f, negative: #c63f43,
+    warning: #93660f, info: #2c6ea2, surface-0: #1a1a1a, surface-1: #000000, surface-2: #2c2c2c, surface-3: #383838, text: #f1f1f1,
+    text-strong: #ffffff, text-muted: #a6a6aa, border: #4c4c50, border-subtle: #333336, field-stroke: #808085, shadow-sm: none,
+    shadow-md: 0 10px 24px rgba(0, 0, 0, 0.4), shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.5), card-acrylic-tint-rgb: '255, 255, 255',
+    card-tonal-opacity: 0, card-fallback-tonal-opacity: 0, card-readable-tonal-opacity: 0, card-readable-surface-mix: 100%,
+    card-header-tonal-opacity: 0, card-header-surface-mix: 100%,
+    on-fill: (primary: #ffffff, secondary: #ffffff, accent: #ffffff, positive: #ffffff, negative: #ffffff, warning: #ffffff, info: #ffffff),
+    soft: (brand: #1a2943, accent: #37281e, positive: #1a3128, warning: #332c1a, negative: #3a2123, info: #1a2b39, focus-block: #242424, transient: #262626),
+  ),
+) !default;

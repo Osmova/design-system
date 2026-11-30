@@ -1,8 +1,10 @@
 @forward 'shadows';
-@forward 'win' show $win-light, $win-dark, $win-font, $win-palette;
+@forward 'variants/win' show $win-light, $win-dark, $win-font, $win-palette;
+@forward 'variants/index' show $variants;
 @use 'sass:color';
 @use 'sass:map';
 @use 'shadows';
+@use 'variants/index' as variants;
 
 $light-surfaces: (0: #ffffff, 1: #fafafa, 2: #f5f5f5, 3: #e5e5e5, glass: #ffffff) !default;
 $dark-surfaces: (0: #171717, 1: #0a0a0a, 2: #262626, 3: #404040, glass: #171717) !default;
@@ -121,168 +123,13 @@ $materials: (
   dark: (surface: 2, thin: 85%, regular: 92%, thick: 98%, mica-tint: 5%, stroke: rgba(255, 255, 255, 0.12), edge: rgba(255, 255, 255, 0.12), backdrop-brand: 0.18, backdrop-accent: 0.05),
 ) !default;
 
-// Selectable inks for the ink variant (data-qds-ink): one ink and one paper per scheme.
-// Dark is the same ink inverted: paper-coloured ink on a dark screen. Danger is the one red, for negative and error states.
-$ink-colors: (
-  'charcoal': (light-ink: #33363c, light-paper: #ebeae6, light-muted: #5b5e61, light-disabled: #7d7e80, light-danger: #951a15, dark-ink: #e4e2dd, dark-paper: #1e2023, dark-muted: #b8b7b4, dark-disabled: #818180, dark-danger: #f59a90),
-  'black': (light-ink: #141414, light-paper: #f1f1ee, light-muted: #454544, light-disabled: #838381, light-danger: #951a15, dark-ink: #ecebe6, dark-paper: #0b0b0b, dark-muted: #bbbab6, dark-disabled: #7c7b79, dark-danger: #f59a90),
-  'navy': (light-ink: #1f3391, light-paper: #efebe3, light-muted: #4d5ba3, light-disabled: #727db2, light-danger: #951a15, dark-ink: #ebe5d8, dark-paper: #0f1730, dark-muted: #bbb8b3, dark-disabled: #7d7e84, dark-danger: #f59a90),
-) !default;
-
-// Variant maps contain values only; theme selectors consume them in default.scss.
-$variants: (
-  'default': (
-    'font-family': ('Inter Variable', Inter, system-ui, sans-serif),
-    'font-family-display': ('Basis Grotesque', 'Osmova Sans', system-ui, sans-serif),
-    'font-weight-body': 300,
-    'font-weight-display': 400,
-    'radius-control': 8px,
-    'radius-lg': 16px,
-    'radius-xl': 24px,
-    'field-height-sm': 40px,
-    'field-height': 48px,
-    'field-height-lg': 56px,
-    'field-padding': 16px,
-    'light': (
-      'primary': #0064ff,
-      'primary-light': #2b7bff,
-      'primary-dark': #004ed6,
-      'secondary': #1f2937,
-      'accent': #6646ff,
-      'positive': #03dc97,
-      'negative': #ce274b,
-      'warning': #ffca43,
-      'surface-0': #ffffff,
-      'surface-1': #f9fafb,
-      'surface-2': #f3f4f6,
-      'surface-3': #e5e7eb,
-      'text': #4b5563,
-      'text-strong': #1f2937,
-      'text-muted': #626b79,
-      'border': #e5e7eb,
-      'field-edge': #e8e8ec,
-      'filter-edge': #d1d5db,
-      'filter-fill': #1f2937,
-      'filter-text': #ffffff,
-      'filter-idle': #374151,
-      'tag-muted': #6b7280,
-      'tag-warning': #8c6f24,
-      'stroke-strong': #687589,
-      'fg-brand': #0051cd,
-      'fg-accent': #5636e1,
-      'fg-positive': #017953,
-      'fg-negative': #b41d3e,
-      'fg-warning': #7c611b,
-      'shadow-sm': '0 1px 2px rgba(15, 23, 42, 0.07)',
-      'on-fill': #ffffff,
-    ),
-    'dark': (
-      'primary': #78a8ff,
-      'primary-light': #a4c6ff,
-      'primary-dark': #95baff,
-      'secondary': #c5cfdf,
-      'accent': #b5a1ff,
-      'positive': #44dfa3,
-      'negative': #ff8da0,
-      'warning': #ffca43,
-      'surface-0': #0b0d12,
-      'surface-1': #151821,
-      'surface-2': #1b202a,
-      'surface-3': #2b303b,
-      'text': #d0d7e4,
-      'text-strong': #f4f7fc,
-      'text-muted': #a7b2c6,
-      'border': #2b3140,
-      'field-edge': #343b49,
-      'filter-edge': #485365,
-      'filter-fill': #d0d7e4,
-      'filter-text': #0b0d12,
-      'filter-idle': #d0d7e4,
-      'tag-muted': #a7b2c6,
-      'tag-warning': #ffda79,
-      'stroke-strong': #8593ad,
-      'fg-brand': #9bbdff,
-      'fg-accent': #c3b3ff,
-      'fg-positive': #71edb8,
-      'fg-negative': #ffa4b2,
-      'fg-warning': #ffda79,
-      'shadow-sm': '0 1px 2px rgba(0, 0, 0, 0.35)',
-      'on-fill': #0b0d12,
-    ),
-  ),
-  // Ink: one ink on paper, rendered like an e-reader screen. The map holds the
-  // default charcoal ink; $ink-colors carries every selectable ink (light and dark pairs).
-  // Atkinson Hyperlegible Next (print) and Caveat (opt-in handwriting) ship as ./fonts/ink.css.
-  ink: (
-    font-family: ('Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', 'Inter Variable', Inter, system-ui, sans-serif), font-family-display: ('Caveat Variable', Caveat, 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive),
-    primary: #33363c, primary-light: #33363c, primary-dark: #33363c, secondary: #33363c, accent: #33363c, positive: #33363c, negative: #951a15, warning: #33363c, info: #33363c,
-    primary-rgb: '51, 54, 60', primary-light-rgb: '51, 54, 60', primary-dark-rgb: '51, 54, 60', secondary-rgb: '51, 54, 60', accent-rgb: '51, 54, 60', positive-rgb: '51, 54, 60', negative-rgb: '149, 26, 21', warning-rgb: '51, 54, 60', info-rgb: '51, 54, 60',
-    light-surface-0: #ebeae6, light-surface-1: #ebeae6, light-surface-2: #ebeae6, light-surface-3: #ebeae6, light-text: #33363c, light-text-strong: #33363c, light-text-muted: #5b5e61, light-border: #33363c, light-border-subtle: #33363c, light-stroke-strong: #33363c, light-fg-disabled: #7d7e80, light-scrim: transparent, light-on-fill: (primary: #ebeae6, secondary: #ebeae6, accent: #ebeae6, positive: #ebeae6, negative: #ebeae6, warning: #ebeae6, info: #ebeae6), shadow-sm: none, shadow-md: none, shadow-lg: none,
-    radius-xs: 2px, radius-sm: 3px, radius-md: 5px, radius-control: 6px, radius-lg: 9px, radius-xl: 14px, motion-fast: 60ms linear, list-item-min-height: 2.5rem, menu-item-min-height: 2.25rem, tonal-bg-opacity: 0, card-acrylic-tint-rgb: '51, 54, 60', card-tonal-opacity: 0, card-fallback-tonal-opacity: 0, card-readable-tonal-opacity: 0, card-readable-surface-mix: 100%, card-header-tonal-opacity: 0, card-header-surface-mix: 100%, card-border-mix: 100%, card-backdrop-blur: 0, card-backdrop-saturate: 1, chrome-border-mix: 100%, chrome-border-soft-mix: 100%, chrome-surface-mix: 100%, chrome-surface-strong-mix: 100%, separator-mix: 100%, handle-border-mix: 100%, handle-primary-mix: 0%, soft-brand: #ebeae6, soft-accent: #ebeae6, soft-positive: #ebeae6, soft-warning: #ebeae6, soft-negative: #ebeae6, soft-info: #ebeae6, soft-focus-block: #ebeae6, soft-transient: #ebeae6,
-    dark-primary: #e4e2dd, dark-primary-light: #e4e2dd, dark-primary-dark: #e4e2dd, dark-secondary: #e4e2dd, dark-accent: #e4e2dd, dark-positive: #e4e2dd, dark-negative: #f59a90, dark-warning: #e4e2dd, dark-info: #e4e2dd,
-    dark-primary-rgb: '228, 226, 221', dark-primary-light-rgb: '228, 226, 221', dark-primary-dark-rgb: '228, 226, 221', dark-secondary-rgb: '228, 226, 221', dark-accent-rgb: '228, 226, 221', dark-positive-rgb: '228, 226, 221', dark-negative-rgb: '245, 154, 144', dark-warning-rgb: '228, 226, 221', dark-info-rgb: '228, 226, 221',
-    dark-surface-0: #1e2023, dark-surface-1: #1e2023, dark-surface-2: #1e2023, dark-surface-3: #1e2023, dark-text: #e4e2dd, dark-text-strong: #e4e2dd, dark-text-muted: #b8b7b4, dark-border: #e4e2dd, dark-border-subtle: #e4e2dd, dark-stroke-strong: #e4e2dd, dark-fg-disabled: #818180, dark-scrim: transparent, dark-on-fill: (primary: #1e2023, secondary: #1e2023, accent: #1e2023, positive: #1e2023, negative: #1e2023, warning: #1e2023, info: #1e2023), dark-shadow-sm: none, dark-shadow-md: none, dark-shadow-lg: none, dark-card-acrylic-tint-rgb: '228, 226, 221', dark-card-tonal-opacity: 0, dark-card-fallback-tonal-opacity: 0, dark-card-readable-tonal-opacity: 0, dark-card-readable-surface-mix: 100%, dark-card-header-tonal-opacity: 0, dark-card-header-surface-mix: 100%, dark-soft-brand: #1e2023, dark-soft-accent: #1e2023, dark-soft-positive: #1e2023, dark-soft-warning: #1e2023, dark-soft-negative: #1e2023, dark-soft-info: #1e2023, dark-soft-focus-block: #1e2023, dark-soft-transient: #1e2023,
-  ),
-  zen: (
-    font-family: ('Figtree Variable', Figtree, 'Inter Variable', Inter, 'Segoe UI', system-ui, sans-serif),
-    primary: #3e5560, primary-light: #4c6470, primary-dark: #2f3e46, secondary: #4c6375, accent: #a54d3a, positive: #366958, negative: #9a3d58, warning: #805c26, info: #385e83,
-    primary-rgb: '62, 85, 96', primary-light-rgb: '76, 100, 112', primary-dark-rgb: '47, 62, 70', secondary-rgb: '76, 99, 117', accent-rgb: '165, 77, 58', positive-rgb: '54, 105, 88', negative-rgb: '154, 61, 88', warning-rgb: '128, 92, 38', info-rgb: '56, 94, 131',
-    light-sage: #4c796d, light-surface-0: #fbfdfd, light-surface-1: #f1f5f4, light-surface-2: #e8eef1, light-surface-3: #dce6ea, light-text: #2f3e46, light-text-strong: #20333e, light-text-muted: #51636e, light-border: #d7e1e5, light-border-subtle: #e3eaed, light-stroke-strong: #697e89, light-fg-disabled: #70818a, light-scrim: rgba(32, 51, 62, 0.4), light-on-fill: (primary: #fbfdfd, secondary: #fbfdfd, accent: #fbfdfd, positive: #fbfdfd, negative: #fbfdfd, warning: #fbfdfd, info: #fbfdfd),
-    shadow-sm: '0 1px 2px #2947561a,0 2px 5px -1px #2947561a', shadow-md: '0 2px 4px #2947560f,0 16px 36px -12px #29475642', shadow-lg: '0 2px 6px #2947560f,0 28px 56px -18px #29475652',
-    light-lift-2: '0 2px 4px #29475614,0 4px 12px -2px #2947561f', light-lift-3: '0 1px 2px #2947560f,0 8px 22px -8px #2947562e', light-edge: 'inset 0 1px 0 #ffffffb2', light-inset: 'inset 0 1px 4px #29475612', light-press: 'inset 0 2px 5px #29475633,inset 0 1px 1px #2947561a',
-    radius-xs: 4px, radius-sm: 7px, radius-md: 12px, radius-control: 14px, radius-lg: 24px, radius-xl: 32px, motion-fast: 160ms cubic-bezier(0.2, 0.7, 0.3, 1), motion-spring: 240ms cubic-bezier(0.34, 1.36, 0.64, 1),
-    control-size-sm: 2rem, control-size-md: 2.5rem, control-size-lg: 3rem, list-item-min-height: 2.75rem, menu-item-min-height: 2.5rem, tonal-bg-opacity: 0.14, card-acrylic-tint-rgb: '62, 85, 96', card-tonal-opacity: 0, card-fallback-tonal-opacity: 0, card-readable-tonal-opacity: 0, card-readable-surface-mix: 100%, card-header-tonal-opacity: 0, card-header-surface-mix: 100%, card-border-mix: 100%, card-backdrop-blur: 0, card-backdrop-saturate: 1, chrome-border-mix: 100%, chrome-border-soft-mix: 56%, chrome-surface-mix: 100%, chrome-surface-strong-mix: 100%, separator-mix: 100%, handle-border-mix: 64%, handle-primary-mix: 10%, soft-brand: #e1ede8, soft-accent: #f7e1d9, soft-positive: #dbece5, soft-warning: #f3e9d6, soft-negative: #f5e3ea, soft-info: #e1eef9, soft-focus-block: #e9f0f3, soft-transient: #f8fbfc,
-    dark-primary: #b0cbd8, dark-primary-light: #c7dce5, dark-primary-dark: #a5c0cf, dark-secondary: #a8bbc9, dark-accent: #f2b8a0, dark-positive: #99c9b7, dark-negative: #efadbd, dark-warning: #e4c481, dark-info: #a7c7e7,
-    dark-primary-rgb: '176, 203, 216', dark-primary-light-rgb: '199, 220, 229', dark-primary-dark-rgb: '165, 192, 207', dark-secondary-rgb: '168, 187, 201', dark-accent-rgb: '242, 184, 160', dark-positive-rgb: '153, 201, 183', dark-negative-rgb: '239, 173, 189', dark-warning-rgb: '228, 196, 129', dark-info-rgb: '167, 199, 231',
-    dark-sage: #92c4b5, dark-surface-0: #24333e, dark-surface-1: #17232d, dark-surface-2: #111d26, dark-surface-3: #324450, dark-text: #e4edf1, dark-text-strong: #f6fafc, dark-text-muted: #afc0cb, dark-border: #3b4d59, dark-border-subtle: #303f4a, dark-stroke-strong: #94aab7, dark-fg-disabled: #758997, dark-scrim: rgba(7, 16, 24, 0.62), dark-on-fill: (primary: #111d26, secondary: #111d26, accent: #111d26, positive: #111d26, negative: #111d26, warning: #111d26, info: #111d26),
-    dark-shadow-sm: '0 1px 2px #00000066,0 1px 1px #00000033', dark-shadow-md: '0 2px 4px #0000004c,0 18px 40px -12px #0000009e', dark-shadow-lg: '0 2px 6px #0000004c,0 30px 60px -18px #000000b8',
-    dark-lift-2: '0 2px 4px #0000005c,0 6px 14px -4px #0000006b', dark-lift-3: '0 1px 2px #0000004c,0 10px 24px -8px #00000080', dark-edge: 'inset 0 1px 0 #ffffff0f', dark-inset: 'inset 0 1px 5px #07101855', dark-press: 'inset 0 2px 6px #0000008c,inset 0 1px 1px #0000004c',
-    dark-card-acrylic-tint-rgb: '176, 203, 216', dark-card-tonal-opacity: 0, dark-card-fallback-tonal-opacity: 0, dark-card-readable-tonal-opacity: 0, dark-card-readable-surface-mix: 100%, dark-card-header-tonal-opacity: 0, dark-card-header-surface-mix: 100%, dark-soft-brand: #2b4445, dark-soft-accent: #503b3c, dark-soft-positive: #29423f, dark-soft-warning: #453c2d, dark-soft-negative: #48313f, dark-soft-info: #2b4156, dark-soft-focus-block: #303f4a, dark-soft-transient: #24333e,
-  ),
-  glass: (
-    light-thin-opacity: 76%, light-regular-opacity: 86%, light-thick-opacity: 94%, light-thin-brightness: 1, light-regular-brightness: 1, light-thick-brightness: 1,
-    dark-thin-opacity: 65%, dark-regular-opacity: 78%, dark-thick-opacity: 88%, dark-thin-brightness: 0.45, dark-regular-brightness: 0.49, dark-thick-brightness: 0.65,
-    font-family: (-apple-system, BlinkMacSystemFont, 'Inter Variable', Inter, 'Segoe UI Variable Text', system-ui, sans-serif), font-family-display: (-apple-system, BlinkMacSystemFont, 'Inter Variable', Inter, 'Segoe UI Variable Display', system-ui, sans-serif),
-    primary: #0860cc, primary-light: #3f8bf0, primary-dark: #0850b0, secondary: #5b5b61, accent: #9a3fb0, positive: #167a3c, negative: #cf2b26, warning: #9a5b00, info: #4b49c6,
-    primary-rgb: '8, 96, 204', primary-light-rgb: '63, 139, 240', primary-dark-rgb: '8, 80, 176', secondary-rgb: '91, 91, 97', accent-rgb: '154, 63, 176', positive-rgb: '22, 122, 60', negative-rgb: '207, 43, 38', warning-rgb: '154, 91, 0', info-rgb: '75, 73, 198',
-    light-surface-0: #ffffff, light-surface-1: #f2f2f7, light-surface-2: #e5e5ea, light-surface-3: #d1d1d6, light-text: #1c1c1e, light-text-strong: #000000, light-text-muted: #636366, light-border: #d1d1d6, light-border-subtle: #e5e5ea, light-stroke-strong: #727278, light-hc-primary: #0040dd, light-hc-primary-rgb: '0, 64, 221', light-fg-disabled: #aeaeb2, light-scrim: rgba(0, 0, 0, 0.4), light-on-fill: (primary: #ffffff, secondary: #ffffff, accent: #ffffff, positive: #ffffff, negative: #ffffff, warning: #ffffff, info: #ffffff), shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08), shadow-md: 0 8px 24px rgba(0, 0, 0, 0.1), shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.16),
-    light-edge: rgba(60, 60, 67, 0.12), light-button-fill: rgba(120, 120, 128, 0.12), light-field-fill: rgba(118, 118, 128, 0.12), light-standout-fill: rgba(118, 118, 128, 0.18), light-selection-fill: rgba(120, 120, 128, 0.16), light-field-label: #56565b, light-selection-label: #0849a3, light-segmented-thumb: #ffffff,
-    radius-control: 0.625rem, radius-lg: 1.625rem, menu-radius: 1.25rem, pad: 1rem, inset: 0.375rem, sheet-pad: 1.5rem, spring: cubic-bezier(0.32, 1.28, 0.6, 1), list-item-min-height: 2.75rem, menu-item-min-height: 2.25rem, tonal-bg-opacity: 0.12, motion-fast: 0.22s cubic-bezier(0.32, 0.72, 0, 1), motion-ease-out: cubic-bezier(0.32, 0.72, 0, 1), card-acrylic-tint-rgb: '242, 242, 247', card-tonal-opacity: 0, card-fallback-tonal-opacity: 0, card-readable-tonal-opacity: 0, card-readable-surface-mix: 100%, card-header-tonal-opacity: 0, card-header-surface-mix: 100%, card-border-mix: 100%, card-backdrop-blur: 20px, card-backdrop-saturate: 1.6, chrome-border-mix: 100%, chrome-border-soft-mix: 52%, chrome-surface-mix: 86%, chrome-surface-strong-mix: 100%, separator-mix: 100%, handle-border-mix: 60%, handle-primary-mix: 12%, soft-brand: #e4eefc, soft-accent: #f3e4f7, soft-positive: #e0f0e6, soft-warning: #fdefd9, soft-negative: #fbe4e3, soft-info: #e8e8fb, soft-focus-block: #d6e6fb, soft-transient: #fbfbfd,
-    dark-primary: #5aa9ff, dark-primary-light: #8cc3ff, dark-primary-dark: #3a86dd, dark-secondary: #aeaeb4, dark-accent: #dca0ec, dark-positive: #5fd98a, dark-negative: #ff6b64, dark-warning: #ffc452, dark-info: #a3a1f5,
-    dark-primary-rgb: '90, 169, 255', dark-primary-light-rgb: '140, 195, 255', dark-primary-dark-rgb: '58, 134, 221', dark-secondary-rgb: '174, 174, 180', dark-accent-rgb: '220, 160, 236', dark-positive-rgb: '95, 217, 138', dark-negative-rgb: '255, 107, 100', dark-warning-rgb: '255, 196, 82', dark-info-rgb: '163, 161, 245',
-    dark-surface-0: #1c1c1e, dark-surface-1: #000000, dark-surface-2: #2c2c2e, dark-surface-3: #3a3a3c, dark-text: #f2f2f7, dark-text-strong: #ffffff, dark-text-muted: #98989f, dark-border: #48484a, dark-border-subtle: #38383a, dark-stroke-strong: #929298, dark-hc-primary: #8cc3ff, dark-hc-primary-rgb: '140, 195, 255', dark-fg-disabled: #636366, dark-scrim: rgba(0, 0, 0, 0.6), dark-on-fill: (primary: #1c1c1e, secondary: #1c1c1e, accent: #1c1c1e, positive: #1c1c1e, negative: #1c1c1e, warning: #1c1c1e, info: #1c1c1e), dark-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.5), dark-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5), dark-shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.6), dark-card-acrylic-tint-rgb: '44, 44, 46', dark-card-tonal-opacity: 0, dark-card-fallback-tonal-opacity: 0, dark-card-readable-tonal-opacity: 0, dark-card-readable-surface-mix: 100%, dark-card-header-tonal-opacity: 0, dark-card-header-surface-mix: 100%, dark-soft-brand: #142a44, dark-soft-accent: #35213b, dark-soft-positive: #16301f, dark-soft-warning: #3a2d12, dark-soft-negative: #3b1c1a, dark-soft-info: #22213f, dark-soft-focus-block: #1b3b5e, dark-soft-transient: #232325,
-    dark-edge: rgba(235, 235, 245, 0.10), dark-button-fill: rgba(120, 120, 128, 0.24), dark-field-fill: rgba(118, 118, 128, 0.24), dark-standout-fill: rgba(118, 118, 128, 0.30), dark-selection-fill: rgba(120, 120, 128, 0.30), dark-field-label: #b2b2b8, dark-selection-label: #a7d3ff, dark-segmented-thumb: #48484a,
-  ),
-  one: (
-    font-family: ('Inter Variable', Inter, 'Open Sans', SamsungOne, 'Segoe UI', sans-serif), font-family-display: ('Inter Variable', Inter, 'Open Sans', 'Samsung Sharp Sans', 'Segoe UI', sans-serif),
-    primary: #1b5fcf, primary-light: #5d93ec, primary-dark: #164fae, secondary: #5a6272, accent: #a35a2a, positive: #24735a, negative: #c33a3e, warning: #8f6210, info: #28689a,
-    primary-rgb: '27, 95, 207', primary-light-rgb: '93, 147, 236', primary-dark-rgb: '22, 79, 174', secondary-rgb: '90, 98, 114', accent-rgb: '163, 90, 42', positive-rgb: '36, 115, 90', negative-rgb: '195, 58, 62', warning-rgb: '143, 98, 16', info-rgb: '40, 104, 154',
-    light-surface-0: #ffffff, light-surface-1: #f2f2f2, light-surface-2: #e5e5e5, light-surface-3: #dadada, light-text: #1d1d1f, light-text-strong: #0b0b0c, light-text-muted: #5a5a5e, light-border: #c6c6c9, light-border-subtle: #d6d6d9, light-field-stroke: #7a7a7f, light-on-fill: (primary: #ffffff, secondary: #ffffff, accent: #ffffff, positive: #ffffff, negative: #ffffff, warning: #ffffff, info: #ffffff), shadow-sm: none, shadow-md: 0 6px 16px rgba(0, 0, 0, 0.08), shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.12),
-    radius-control: 14px, radius-lg: 24px, space-md: 1.125rem, motion-fast: 0.18s cubic-bezier(0.2, 0, 0, 1), control-size-sm: 2.5rem, control-size-md: 2.75rem, control-size-lg: 3rem, tonal-bg-opacity: 0.12, card-acrylic-tint-rgb: '0, 0, 0', card-tonal-opacity: 0, card-fallback-tonal-opacity: 0, card-readable-tonal-opacity: 0, card-readable-surface-mix: 100%, card-header-tonal-opacity: 0, card-header-surface-mix: 100%, card-border-mix: 18%, card-backdrop-blur: 0, card-backdrop-saturate: 1, chrome-border-mix: 100%, chrome-border-soft-mix: 60%, chrome-surface-mix: 100%, chrome-surface-strong-mix: 100%, separator-mix: 100%, handle-border-mix: 42%, handle-primary-mix: 0%, soft-brand: #e5edfb, soft-accent: #f6ebe2, soft-positive: #e2f0e9, soft-warning: #f4ecda, soft-negative: #f8e4e4, soft-info: #e2ecf4, soft-focus-block: #efefef, soft-transient: #ffffff, button-padding-inline: 1rem, button-dense-padding-inline: 0.875rem, field-label-size: 0.8125rem, list-item-min-height: 3rem, menu-item-min-height: 2.5rem, expansion-item-min-height: 3rem, touch-list-item-min-height: 3.5rem, touch-menu-item-min-height: 3rem, touch-expansion-item-min-height: 3.25rem, toolbar-dense-min-height: 3rem,
-    dark-primary: #2f6fdc, dark-primary-light: #7eaaff, dark-primary-dark: #2559b8, dark-secondary: #5f6878, dark-accent: #a85f2e, dark-positive: #277a5f, dark-negative: #c63f43, dark-warning: #93660f, dark-info: #2c6ea2,
-    dark-primary-rgb: '47, 111, 220', dark-primary-light-rgb: '126, 170, 255', dark-primary-dark-rgb: '37, 89, 184', dark-secondary-rgb: '95, 104, 120', dark-accent-rgb: '168, 95, 46', dark-positive-rgb: '39, 122, 95', dark-negative-rgb: '198, 63, 67', dark-warning-rgb: '147, 102, 15', dark-info-rgb: '44, 110, 162',
-    dark-surface-0: #1a1a1a, dark-surface-1: #000000, dark-surface-2: #2c2c2c, dark-surface-3: #383838, dark-text: #f1f1f1, dark-text-strong: #ffffff, dark-text-muted: #a6a6aa, dark-border: #4c4c50, dark-border-subtle: #333336, dark-field-stroke: #808085, dark-on-fill: (primary: #ffffff, secondary: #ffffff, accent: #ffffff, positive: #ffffff, negative: #ffffff, warning: #ffffff, info: #ffffff), dark-shadow-sm: none, dark-shadow-md: 0 10px 24px rgba(0, 0, 0, 0.4), dark-shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.5), dark-card-acrylic-tint-rgb: '255, 255, 255', dark-card-tonal-opacity: 0, dark-card-fallback-tonal-opacity: 0, dark-card-readable-tonal-opacity: 0, dark-card-readable-surface-mix: 100%, dark-card-header-tonal-opacity: 0, dark-card-header-surface-mix: 100%, dark-soft-brand: #1a2943, dark-soft-accent: #37281e, dark-soft-positive: #1a3128, dark-soft-warning: #332c1a, dark-soft-negative: #3a2123, dark-soft-info: #1a2b39, dark-soft-focus-block: #242424, dark-soft-transient: #262626,
-  ),
-  term: (
-    font-family: (ui-monospace, 'SFMono-Regular', 'Cascadia Code', 'JetBrains Mono', 'Fira Code', Consolas, monospace), font-family-display: (ui-monospace, 'SFMono-Regular', 'Cascadia Code', 'JetBrains Mono', 'Fira Code', Consolas, monospace),
-    primary: #fcc40d, primary-light: #ffe066, primary-dark: #c49a00, secondary: #d4a800, accent: #fcc40d, positive: #5cb85c, negative: #e86a6a, warning: #f0a030, info: #6ca0dc,
-    primary-rgb: '252, 196, 13', primary-light-rgb: '255, 224, 102', primary-dark-rgb: '196, 154, 0', secondary-rgb: '212, 168, 0', accent-rgb: '252, 196, 13', positive-rgb: '92, 184, 92', negative-rgb: '232, 106, 106', warning-rgb: '240, 160, 48', info-rgb: '108, 160, 220',
-    light-surface-0: #f8f6f0, light-surface-1: #eeebe2, light-surface-2: #e4e0d4, light-surface-3: #d8d3c5, light-text: #1b1a16, light-text-strong: #0e0d0b, light-text-muted: #55514a, light-border: #807b6e, light-border-subtle: #b9b3a5, light-stroke-strong: #5c5850, light-on-fill: (primary: #0e0d0b, secondary: #0e0d0b, accent: #0e0d0b, positive: #0e0d0b, negative: #0e0d0b, warning: #0e0d0b, info: #0e0d0b), shadow-sm: none, shadow-md: none, shadow-lg: none,
-    radius-control: 6px, radius-lg: 10px, tonal-bg-opacity: 0.1, card-acrylic-tint-rgb: '252, 196, 13', card-tonal-opacity: 0, card-fallback-tonal-opacity: 0, card-readable-tonal-opacity: 0, card-readable-surface-mix: 100%, card-header-tonal-opacity: 0, card-header-surface-mix: 100%, card-border-mix: 100%, card-backdrop-blur: 0, card-backdrop-saturate: 1, chrome-border-mix: 100%, chrome-border-soft-mix: 72%, chrome-surface-mix: 100%, chrome-surface-strong-mix: 100%, separator-mix: 100%, handle-border-mix: 76%, handle-primary-mix: 12%, button-min-height: 2rem, button-padding-inline: 0.75rem, button-dense-padding-inline: 0.625rem, button-round-size: 2rem, control-letter-spacing: 0.035em, control-text-transform: uppercase, fill-pressed-mix: 82%, field-label-size: 0.75rem, menu-item-min-height: 2rem, list-item-min-height: 2.375rem, expansion-item-min-height: 2.375rem, table-row-height: 2.25rem, table-header-height: 2.25rem,
-    dark-primary: #fcc40d, dark-primary-light: #ffe066, dark-primary-dark: #c49a00, dark-secondary: #d4a800, dark-accent: #fcc40d, dark-positive: #5cb85c, dark-negative: #e05555, dark-warning: #f0a030, dark-info: #6ca0dc,
-    dark-primary-rgb: '252, 196, 13', dark-primary-light-rgb: '255, 224, 102', dark-primary-dark-rgb: '196, 154, 0', dark-secondary-rgb: '212, 168, 0', dark-accent-rgb: '252, 196, 13', dark-positive-rgb: '92, 184, 92', dark-negative-rgb: '224, 85, 85', dark-warning-rgb: '240, 160, 48', dark-info-rgb: '108, 160, 220',
-    dark-surface-0: #141412, dark-surface-1: #0c0c0b, dark-surface-2: #1c1c19, dark-surface-3: #262622, dark-text: #ece7dc, dark-text-strong: #fbf6ea, dark-text-muted: #aba390, dark-border: #6c685d, dark-border-subtle: #44423b, dark-stroke-strong: #a29c8b, dark-on-fill: (primary: #0e0d0b, secondary: #0e0d0b, accent: #0e0d0b, positive: #0e0d0b, negative: #0e0d0b, warning: #0e0d0b, info: #0e0d0b), dark-shadow-sm: none, dark-shadow-md: none, dark-shadow-lg: none, dark-card-acrylic-tint-rgb: '252, 196, 13', dark-card-tonal-opacity: 0, dark-card-fallback-tonal-opacity: 0, dark-card-readable-tonal-opacity: 0, dark-card-readable-surface-mix: 100%, dark-card-header-tonal-opacity: 0, dark-card-header-surface-mix: 100%,
-  ),
-) !default;
-
 // The neutral base uses the Osmova roles, with foreground-safe light brand,
 // accent and danger shades that also hold contrast against a lightened fill.
-$_osmova: map.get($variants, default);
-$_palette-roles: primary, primary-light, primary-dark, secondary, accent, positive, negative, warning, info;
+$_osmova: map.get(variants.$variants, default);
 
 @function _osmova-roles($scheme, $overrides) {
   $result: ();
-  @each $role in $_palette-roles {
+  @each $role in variants.$roles {
     $result: map.set($result, $role, map.get($overrides, $role) or map.get($_osmova, $scheme, $role));
   }
   @return $result;
@@ -298,7 +145,7 @@ $dark-palette: _osmova-roles(dark, (info: map.get($_osmova, dark, primary))) !de
 
 @function _role-channels($values) {
   $result: ();
-  @each $role in $_palette-roles {
+  @each $role in variants.$roles {
     $value: map.get($values, $role);
     $result: map.set($result, $role, '#{color.channel($value, 'red', $space: rgb)}, #{color.channel($value, 'green', $space: rgb)}, #{color.channel($value, 'blue', $space: rgb)}');
   }

@@ -1,7 +1,7 @@
 @use 'sass:color';
 @use 'sass:map';
 @use '../tokens/shadows';
-@use '../tokens/win' as tokens;
+@use '../tokens/variants/win' as tokens;
 @use '../tokens/default' as defaults;
 @use 'fallbacks';
 @use 'quasar-roles';

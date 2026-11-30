@@ -4,7 +4,7 @@
 @use 'sass:selector';
 @use 'quasar-roles';
 @use 'sass:string';
-@use '../tokens/shadcn' as tokens;
+@use '../tokens/variants/shadcn' as tokens;
 @use '../tokens/default' as defaults;
 
 // Declaration-only reusable emitter. Include at an unlayered component boundary

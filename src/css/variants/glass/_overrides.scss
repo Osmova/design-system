@@ -1,6 +1,7 @@
 @use '../../../tokens/roles';
 @use 'controls' as glass;
 @use '../../../themes/default' as theme;
+@use '../../../themes/variant-emitter' as emitter;
 @use '../../selectors';
 
 @mixin button {
@@ -49,11 +50,11 @@
   #{$glass} .q-card.q-card--square { border-radius: 0; }
   // Glass's own tokens resolved on the light root, so a dark block re-points them at its inverted surfaces.
   .qds-ui.qds-theme-light.qds-variant-glass #{$glass-local-dark} {
-    $surface: theme.qds-variant-token(glass, dark-surface-0);
+    $surface: emitter.token(glass, surface-0, dark);
     --qds-stroke-strong: color-mix(in srgb, var(--qds-surface-0) 48%, var(--qds-text-strong));
     @include theme.qds-glass-paint(dark);
-    --qds-stroke-focus: var(--_qds-glass-highlight, #{theme.qds-variant-token(glass, dark-primary)});
-    --qds-stroke-error: #{theme.qds-variant-token(glass, dark-negative)};
+    --qds-stroke-focus: var(--_qds-glass-highlight, #{emitter.token(glass, primary, dark)});
+    --qds-stroke-error: #{emitter.token(glass, negative, dark)};
     --qds-segmented-track-bg: var(--qds-bg-surface-2);
     @include theme.qds-glass-ink(dark, $local: true);
     --_qds-glass-nested: var(--qds-bg-surface-2);
@@ -64,20 +65,20 @@
   }
   .qds-ui.qds-theme-light.qds-variant-glass #{$glass-local-dark} :is(.q-checkbox, .q-radio, .q-toggle, .q-slider) {
     @each $role in roles.$names {
-      --qds-color-#{$role}: #{theme.qds-variant-token(glass, 'dark-#{$role}')};
-      --qds-text-on-#{$role}: #{theme.qds-variant-token(glass, dark-surface-0)};
+      --qds-color-#{$role}: #{emitter.token(glass, $role, dark)};
+      --qds-text-on-#{$role}: #{emitter.token(glass, surface-0, dark)};
     }
   }
   .qds-ui.qds-theme-light.qds-variant-glass :is(.q-menu--dark, .q-drawer--dark, .q-bar--dark, .q-select__dialog--dark, .q-dialog__inner--minimized > .q-card--dark) {
-    $surface: theme.qds-variant-token(glass, dark-surface-0);
-    --qds-fg-default: #{theme.qds-variant-token(glass, dark-text)};
-    --qds-fg-strong: #{theme.qds-variant-token(glass, dark-text-strong)};
+    $surface: emitter.token(glass, surface-0, dark);
+    --qds-fg-default: #{emitter.token(glass, text, dark)};
+    --qds-fg-strong: #{emitter.token(glass, text-strong, dark)};
     --qds-bg-card: #{$surface};
-    --qds-stroke-strong: #{theme.qds-variant-token(glass, dark-stroke-strong)};
+    --qds-stroke-strong: #{emitter.token(glass, stroke-strong, dark)};
     --qds-menu-bg: var(--qds-material-regular-bg);
     @media (prefers-contrast: more) {
       --_qds-glass-control-edge: var(--_qds-glass-ink-muted);
-      --qds-stroke-focus: var(--_qds-glass-highlight, #{theme.qds-variant-token(glass, dark-hc-primary)});
+      --qds-stroke-focus: var(--_qds-glass-highlight, #{emitter.token(glass, hc-primary, dark)});
     }
   }
   @media (prefers-contrast: more), (forced-colors: active) {

@@ -1,6 +1,6 @@
 @use 'sass:map';
 @use '../../../tokens/shadows';
-@use '../../../tokens/win' as win;
+@use '../../../tokens/variants/win' as win;
 @use '../../importance';
 
 @mixin base {
