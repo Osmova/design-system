@@ -9,6 +9,7 @@ $field: '.q-field:not(.q-field--borderless, .qds-field--ghost)';
 $filter: '.q-chip--clickable[aria-pressed]:where(:not(.qds-solid))';
 $segment: '.q-btn-toggle > .q-btn.q-btn-item';
 $selected: ':is([aria-pressed="true"], .q-btn--active, .qds-active)';
+$picker-thumb: ':is(.q-color-picker .q-tab--active, .q-time__header-ampm .q-time__link--active)';
 $edge: var(--_qds-osmova-control-edge, var(--_qds-osmova-filter-edge));
 
 @mixin styles {
@@ -25,7 +26,7 @@ $edge: var(--_qds-osmova-control-edge, var(--_qds-osmova-filter-edge));
   #{$scope} .q-tabs--vertical .q-tab .q-tab__indicator { inset-block: calc(50% - 0.5rem); }
   #{$scope} .q-tab:not(.q-tab--active):hover .q-tab__indicator { opacity: 0; }
 
-  #{$scope} #{$field} { --qds-field-radius: var(--qds-radius-control); --_qds-osmova-field-stroke: var(--_qds-osmova-validation, var(--_qds-osmova-control-edge, var(--_qds-osmova-field-edge))); }
+  #{$scope} #{$field} { --qds-fg-muted: var(--_qds-osmova-field-muted); --qds-field-radius: var(--qds-radius-control); --_qds-osmova-field-stroke: var(--_qds-osmova-validation, var(--_qds-osmova-control-edge, var(--_qds-osmova-field-edge))); }
   #{$scope} #{$field}:is(.q-field--highlighted, :focus-within):where(:not(.q-field--disabled)) { --_qds-osmova-field-stroke: var(--_qds-osmova-validation, var(--qds-stroke-focus)); }
   #{$scope} .q-field--error { --_qds-osmova-validation: var(--qds-stroke-error); }
   #{$scope} :is(.qds-field--positive, .qds-field--warning):not(.q-field--error) { --qds-field-tone: var(--qds-field-tone-fg); --_qds-osmova-validation: var(--qds-field-tone-fg); }
@@ -36,10 +37,13 @@ $edge: var(--_qds-osmova-control-edge, var(--_qds-osmova-filter-edge));
   #{$scope} #{$field}:is(.q-field--highlighted, :focus-within):where(:not(.q-field--readonly, .q-field--disabled)) .q-field__control { box-shadow: 0 0 0 4px color-mix(in srgb, var(--_qds-osmova-field-stroke) 8%, transparent); }
   #{$scope} :is(.q-field--borderless, .qds-field--ghost):focus-within .q-field__control { outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus); }
 
+  #{$scope} :is(:is(.q-card, .qds-card) :is(.q-card, .qds-card), .qds-tile:not([class*="qds-tile--"])):where(:not(#{card.$framed}, :focus-visible)) { outline: var(--qds-border-width-control) solid var(--qds-card-border); outline-offset: calc(-1 * var(--qds-border-width-control)); }
   #{$scope} .q-btn-toggle { gap: var(--qds-space-xs); padding: 0; }
   #{$scope} :is(#{$segment}, #{$filter}) { border-color: #{$edge}; border-radius: var(--qds-radius-full); box-shadow: none; }
   #{$scope} #{$segment} { --qds-fg-muted: var(--_qds-osmova-filter-idle); }
   #{$scope} #{$segment}#{$selected} { --qds-fg-strong: var(--_qds-osmova-filter-text); border-color: var(--qds-segmented-thumb-bg); box-shadow: none; }
+  #{$scope} :is(.q-color-picker .q-tab, .q-time__header-ampm .q-time__link) { transition: none; }
+  #{$scope} #{$picker-thumb} { color: var(--_qds-osmova-filter-text); box-shadow: none; }
   #{$scope} #{$filter} {
     --_qds-osmova-chip-fill: transparent;
     --_qds-osmova-chip-label: var(--_qds-osmova-filter-idle);
@@ -79,7 +83,8 @@ $edge: var(--_qds-osmova-control-edge, var(--_qds-osmova-filter-edge));
 
   @media (forced-colors: active) {
     #{$scope} #{$field}:focus-within .q-field__control { outline: 2px solid Highlight; outline-offset: 2px; }
-    #{$scope} :is(#{$segment}#{$selected}, #{$filter}.q-chip--selected) { --qds-segmented-thumb-bg: Highlight; --_qds-osmova-filter-text: HighlightText; forced-color-adjust: none; }
+    #{$scope} :is(#{$segment}#{$selected}, #{$filter}.q-chip--selected, #{$picker-thumb}) { --qds-segmented-thumb-bg: Highlight; --_qds-osmova-filter-text: HighlightText; forced-color-adjust: none; }
+    #{$scope} #{$picker-thumb}:focus-visible { outline-color: HighlightText; }
     #{$scope} :is(.q-tab--active, .q-item--active):where(:not(:focus-visible)) { outline: 2px solid Highlight; outline-offset: -2px; }
   }
 }
