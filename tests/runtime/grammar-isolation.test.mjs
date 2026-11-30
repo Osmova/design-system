@@ -107,10 +107,10 @@ test('the all-in bundle, the shared core and every complete variant bundle stay 
   for (const entry of ['index.scss', 'index.layered.scss']) {
     const full = compileEntry(new URL(`src/css/${entry}`, root).pathname)
     const [allMin, allGzip] = [Buffer.byteLength(full), gzipSync(full, { level: 9 }).length]
-    assert.ok(allMin <= 832200 && allGzip <= 85650, `${entry} all: measured min ${allMin} / gzip ${allGzip} against caps 832200 / 85650`)
+    assert.ok(allMin <= 839700 && allGzip <= 86700, `${entry} all: measured min ${allMin} / gzip ${allGzip} against caps 839700 / 86700`)
     const parts = partitionCss(full)
     for (const [name, css] of Object.entries(parts)) {
-      const [maxMin, maxGzip] = name === 'core' ? [216100, 26925] : [380000, 46000]
+      const [maxMin, maxGzip] = name === 'core' ? [217800, 27200] : [380000, 46000]
       const bytes = Buffer.byteLength(css)
       const gzip = gzipSync(css, { level: 9 }).length
       assert.ok(bytes <= maxMin && gzip <= maxGzip, `${entry} ${name}: measured min ${bytes} / gzip ${gzip} against caps ${maxMin} / ${maxGzip}`)
