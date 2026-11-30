@@ -19,7 +19,7 @@ const icons = {
   listIndentDecrease: 'list-indent-decrease', link: 'link', maximize: 'maximize', quote: 'quote',
   textAlignStart: 'text-align-start', textAlignEnd: 'text-align-end', textAlignCenter: 'text-align-center',
   textAlignJustify: 'text-align-justify', code: 'code', type: 'type', minus: 'minus', printer: 'printer',
-  calendar: 'calendar', clock: 'clock',
+  calendar: 'calendar', clock: 'clock', minimize: 'minimize', expand: 'expand', pin: 'pin',
 }
 
 // Quasar's standard icon-set keys map to the same glyph choices as qdsIconSet.
@@ -51,8 +51,14 @@ const groups = {
   table: { arrowUp: 'arrowUp', warning: 'warning', firstPage: 'chevronsLeft', prevPage: 'chevronLeft', nextPage: 'chevronRight', lastPage: 'chevronsRight' },
   tree: { icon: 'chevronRight' },
   uploader: { done: 'check', clear: 'x', add: 'plus', upload: 'cloudUpload', removeQueue: 'trash', removeUploaded: 'squareCheck' },
+  qds: {
+    close: 'x', minimize: 'minus', fullscreen: 'expand', pinned: 'pin',
+    embedded: { on: 'minimize', off: 'maximize' }, maximize: { on: 'maximize', off: 'minimize' },
+  },
 }
 
+const stroke = 'fill:none;stroke:currentColor;stroke-width:var(--qds-icon-stroke-width,2);stroke-linecap:round;stroke-linejoin:round'
+const STYLE = '__STYLE__'
 const formatNumber = (value) => String(Number(value))
 
 function toPath(tag, attrs) {
@@ -92,21 +98,22 @@ for (const [key, name] of Object.entries(icons)) {
   glyphPaths.set(key, nodes.map(([tag, attrs]) => {
     const d = toPath(tag, attrs)
     if (!d) throw new Error(`Empty path for ${name}`)
-    return `${d}@@fill:none;stroke:currentColor;stroke-width:var(--qds-icon-stroke,2);stroke-linecap:round;stroke-linejoin:round`
+    return `${d}@@${STYLE}`
   }).join('&&') + '|0 0 24 24')
 }
 
+const glyph = (group, key, icon) => {
+  if (!glyphPaths.has(icon)) throw new Error(`Missing Lucide glyph mapping: ${group}.${key} -> ${icon}`)
+  return glyphPaths.get(icon)
+}
 const iconSet = { name: 'qds-lucide' }
 for (const [group, entries] of Object.entries(groups)) {
-  for (const [key, icon] of Object.entries(entries)) {
-    if (!glyphPaths.has(icon)) throw new Error(`Missing Lucide glyph mapping: ${group}.${key} -> ${icon}`)
-  }
-  iconSet[group] = Object.fromEntries(Object.entries(entries).map(([key, icon]) => {
-    if (!glyphPaths.has(icon)) throw new Error(`Missing glyph mapping: ${group}.${key} uses ${icon}`)
-    return [key, glyphPaths.get(icon)]
-  }))
+  iconSet[group] = Object.fromEntries(Object.entries(entries).map(([key, icon]) => [key, typeof icon === 'string'
+    ? glyph(group, key, icon)
+    : Object.fromEntries(Object.entries(icon).map(([side, name]) => [side, glyph(group, `${key}.${side}`, name)]))]))
 }
-const source = `/** @license lucide-static v1.81.0 (ISC); Feather-derived icons include Feather MIT attribution in LUCIDE-NOTICE.md. */\n\nconst qdsLucideIconSet = ${JSON.stringify(iconSet, null, 2)} as const\n\nexport type QdsLucideIconSet = typeof qdsLucideIconSet\nexport { qdsLucideIconSet }\nexport default qdsLucideIconSet\n`
+const body = JSON.stringify(iconSet, null, 2).replace(/"([^"]*__STYLE__[^"]*)"/g, (_, value) => `\`${value.replaceAll(STYLE, '${s}')}\``)
+const source = `/** @license lucide-static v1.81.0 (ISC); Feather-derived icons include Feather MIT attribution in LUCIDE-NOTICE.md. */\n\nconst s = '${stroke}'\n\nconst qdsLucideIconSet = ${body} as const\n\nexport type QdsLucideIconSet = typeof qdsLucideIconSet\nexport { qdsLucideIconSet }\nexport default qdsLucideIconSet\n`
 
 if (process.argv.includes('--check')) {
   const current = await readFile(output, 'utf8').catch(() => '')

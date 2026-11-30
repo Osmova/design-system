@@ -60,11 +60,19 @@ function assertValidPathData(data, label) {
 
 test('generated Lucide set covers Quasar icon-set keys with stroke-preserving raw SVG paths', () => {
   assert.equal(qdsLucideIconSet.name, 'qds-lucide')
-  assert.deepEqual(Object.keys(qdsLucideIconSet), Object.keys(qdsIconSet), 'Quasar top-level icon-set keys')
-  for (const [group, sourceGroup] of Object.entries(qdsIconSet)) {
-    if (group === 'name') continue
-    assert.deepEqual(Object.keys(qdsLucideIconSet[group]), Object.keys(sourceGroup), `${group} keys`)
-    for (const [key, value] of Object.entries(qdsLucideIconSet[group])) {
+  assert.deepEqual(Object.keys(qdsLucideIconSet), [...Object.keys(qdsIconSet), 'qds'], 'Quasar top-level icon-set keys plus the QdsWindow group')
+  assert.deepEqual(Object.keys(qdsLucideIconSet.qds), ['close', 'minimize', 'fullscreen', 'pinned', 'embedded', 'maximize'])
+  const { embedded, maximize, ...flatQds } = qdsLucideIconSet.qds
+  const sets = [...Object.entries(qdsIconSet).filter(([group]) => group !== 'name')
+    .map(([group, sourceGroup]) => {
+      assert.deepEqual(Object.keys(qdsLucideIconSet[group]), Object.keys(sourceGroup), `${group} keys`)
+      return [group, qdsLucideIconSet[group]]
+    }),
+    ['qds', { ...flatQds, embeddedOn: embedded.on, embeddedOff: embedded.off, maximizeOn: maximize.on, maximizeOff: maximize.off }]]
+  assert.equal(embedded.on, maximize.off)
+  assert.equal(embedded.off, maximize.on)
+  for (const [group, glyphs] of sets) {
+    for (const [key, value] of Object.entries(glyphs)) {
       assert.equal(typeof value, 'string', `${group}.${key} should be a Quasar icon string`)
       const [paths, viewBox, extra] = value.split('|')
       assert.equal(viewBox, '0 0 24 24', `${group}.${key} viewBox`)
@@ -73,7 +81,8 @@ test('generated Lucide set covers Quasar icon-set keys with stroke-preserving ra
         const [data, style, extraSegment] = segment.split('@@')
         assertValidPathData(data, `${group}.${key}`)
         assert.equal(extraSegment, undefined, `${group}.${key} path encoding`)
-        assert.equal(style, 'fill:none;stroke:currentColor;stroke-width:var(--qds-icon-stroke,2);stroke-linecap:round;stroke-linejoin:round', `${group}.${key} stroke style`)
+        assert.match(style, /stroke-width:var\(--qds-icon-stroke-width,2\)/, `${group}.${key} uses the registered stroke token`)
+        assert.equal(style, 'fill:none;stroke:currentColor;stroke-width:var(--qds-icon-stroke-width,2);stroke-linecap:round;stroke-linejoin:round', `${group}.${key} stroke style`)
       }
     }
   }
