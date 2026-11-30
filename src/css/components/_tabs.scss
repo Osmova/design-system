@@ -41,6 +41,6 @@ $track-pad: 0.1875rem;
 
   .qds-ui .q-tab-panels { color: var(--qds-fg-default); background: transparent; }
   .qds-ui .q-tabs + .q-tab-panels { margin-block-start: var(--qds-space-sm); }
-  .qds-ui .q-tab-panel { padding: var(--_qds-tab-panel-padding, 0); }
+  .qds-ui .q-tab-panel { padding: var(--qds-tab-panel-padding); }
   .qds-ui .q-tab-panels .q-panel--inactive { pointer-events: none; }
 }

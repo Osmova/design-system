@@ -54,6 +54,11 @@
   @each $key in padding-inline, dense-padding-inline {
     $d: map.set($d, '--qds-button-#{$key}', '#{map.get(tokens.$components, button, $key)}');
   }
+  @each $component, $keys in (badge: (min-height, padding), chip: (padding), avatar: (initials-scale)) {
+    @each $key in $keys {
+      $d: map.set($d, '--qds-#{$component}-#{$key}', '#{map.get(tokens.$components, $component, $key)}');
+    }
+  }
   $d: map.set($d, '--qds-button-elevated-shadow-hover', '#{map.get(tokens.$components, button, if(sass($dark): dark-elevated-shadow-hover; else: elevated-shadow-hover))}');
   @each $key in tonal-opacity, fallback-tonal-opacity, readable-tonal-opacity, header-tonal-opacity {
     $d: map.set($d, '--qds-card-#{$key}', '#{map.get(tokens.$components, card, if(sass($dark): 'dark-#{$key}'; else: $key))}');
@@ -62,6 +67,9 @@
   $d: map.merge($d, fallbacks.qds-soft-surfaces(if(sass($dark): tokens.$dark-soft-surfaces; else: tokens.$light-soft-surfaces)));
   $d: map.merge($d, fallbacks.qds-semantic-tokens(if(sass($dark): tokens.$dark-semantic; else: tokens.$light-semantic)));
   $d: map.merge($d, fallbacks.qds-role-fg(if(sass($dark): tokens.$dark-role-fg; else: tokens.$light-role-fg)));
+  @each $key, $value in tokens.$inherited {
+    $d: map.set($d, '--qds-#{$key}', '#{$value}');
+  }
   $d: map.merge($d, fallbacks.qds-material-tokens($scheme));
   // 0.11 resolved the light Mica tint at :root, before win rebinds primary.
   @if not $dark {

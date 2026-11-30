@@ -22,8 +22,6 @@ $tie: '.qds-variant-win:where(.qds-ui,.qds-ui *)';
     }
     #{$win} :is(.q-card, .qds-card) :is(.q-card, .qds-card, .qds-tile):is([tabindex], a, .cursor-pointer) { border: var(--qds-border-width-control) solid var(--qds-stroke-strong); }
   }
-  @include avatar;
-  @include banner;
 }
 
 @mixin avatar {
@@ -80,7 +78,6 @@ $tie: '.qds-variant-win:where(.qds-ui,.qds-ui *)';
 
   @media (forced-colors: active) { #{$win} .q-tree__node--selected::after { background: Highlight; forced-color-adjust: none; } }
 
-  @include complex-media;
 }
 
 @mixin complex-media {

@@ -61,7 +61,7 @@
   @each $token in control-stroke-default, control-stroke-secondary, control-stroke-top, control-stroke-bottom {
     $d: map.set($d, '--qds-#{$token}', 'var(--qds-border-subtle)');
   }
-  $d: map.set($d, '--qds-control-stroke-strong', '#{emitter.token(one, field-stroke, $scheme)}');
+  $d: map.set($d, '--qds-field-border', '#{emitter.token(one, field-stroke, $scheme)}');
   $d: map.set($d, '--qds-color-primary-pressed', 'color-mix(in srgb, var(--qds-color-primary-dark) 88%, var(--qds-fill-state-base))');
   $d: map.set($d, '--qds-button-radius', 'var(--qds-radius-full)');
   $d: map.set($d, '--qds-segmented-track-bg', 'var(--qds-surface-2)');
@@ -554,6 +554,7 @@ $glass-dark: selectors.dark(glass);
   $d: map.set($d, '--qds-segmented-track-bg', 'var(--qds-surface-2)');
   $d: map.set($d, '--qds-stroke-focus', 'var(--qds-fg-brand)');
   $d: map.set($d, '--qds-tab-active-rail', 'var(--qds-fg-brand)');
+  $d: map.set($d, '--qds-field-shadow', 'inset 0 0 0 1px var(--qds-border)');
   @return $d;
 }
 

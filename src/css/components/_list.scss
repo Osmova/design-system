@@ -15,7 +15,7 @@
   .qds-ui .q-item {
     position: relative;
     min-height: var(--qds-list-item-min-height);
-    padding: var(--_qds-item-padding, 0.5rem 0.75rem);
+    padding: var(--qds-item-padding);
     color: var(--qds-fg-default);
     border-radius: var(--qds-row-radius);
     transition: background-color var(--qds-motion-fast);

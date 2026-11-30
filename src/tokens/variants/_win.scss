@@ -154,4 +154,22 @@ $components: (
   button: (padding-inline: 0.75rem, dense-padding-inline: 0.5rem, dense-radius: 6px, dense-font-size: 0.75rem, fab-size: 3rem, fab-mini-size: 2.5rem, elevated-shadow: none, elevated-shadow-hover: shadows.qds-shadow(4), dark-elevated-shadow: none, dark-elevated-shadow-hover: shadows.qds-shadow(4, dark)),
   card: (acrylic-tint-rgb: '255, 255, 255', dark-acrylic-tint-rgb: '255, 255, 255', tonal-opacity: 0.016, fallback-tonal-opacity: 0.012, readable-tonal-opacity: 0.032, readable-surface-mix: 100%, header-tonal-opacity: 0.026, header-surface-mix: 100%, dark-tonal-opacity: 0.018, dark-fallback-tonal-opacity: 0.014, dark-readable-tonal-opacity: 0.032, dark-readable-surface-mix: 100%, dark-header-tonal-opacity: 0.028, dark-header-surface-mix: 100%, border-mix: 22%, backdrop-blur: 0, backdrop-saturate: 1),
   field: (padding-inline: 0.75rem, label-size: 0.8125rem, focus-border-width: 2px, min-height: 3rem, dense-min-height: 2.5rem, focus-stroke-mix: 20%, halo-mix: 24%),
+  badge: (min-height: 1.25rem, padding: 0 0.5rem),
+  chip: (padding: 0 0.75rem),
+  avatar: (initials-scale: 0.375em),
+) !default;
+
+// 0.11 values the shared base has moved off.
+$inherited: (
+  chip-icon-size: var(--qds-control-icon-size-md),
+  toggle-track-width: var(--qds-control-size-lg), toggle-track-height: calc(var(--qds-control-size-lg) / 2), toggle-thumb-inset: 0.1875rem,
+  slider-label-bg: var(--qds-surface-0), slider-label-text: var(--qds-text-strong), slider-label-border: var(--qds-border-subtle),
+  field-border: var(--qds-control-stroke-default),
+  menu-item-padding-block: 0.25rem, menu-item-padding-inline: 0.625rem,
+  notification-radius: var(--qds-radius-md),
+  row-radius: var(--qds-radius-control), toolbar-bg: var(--qds-mica-alt),
+  item-padding: 0.375rem 0.75rem, tab-panel-padding: var(--qds-space-md),
+  sidebar-bg: var(--qds-mica-alt), sidebar-text: var(--qds-fg-default), sidebar-border: var(--qds-stroke-subtle),
+  card-radius: var(--qds-radius-lg), card-shadow: var(--qds-card-shadow-value, none),
+  handle-color: color-mix(in srgb, var(--qds-border) var(--qds-handle-border-mix, 58%), var(--qds-color-primary) var(--qds-handle-primary-mix, 10%)),
 ) !default;

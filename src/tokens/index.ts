@@ -458,6 +458,8 @@ export const QDS_TOKENS = [
   '--qds-menu-border',
   '--qds-menu-item-min-height',
   '--qds-menu-item-min-height-value',
+  '--qds-menu-item-padding-block',
+  '--qds-menu-item-padding-inline',
   '--qds-menu-radius',
   '--qds-menu-shadow',
 
@@ -493,6 +495,7 @@ export const QDS_TOKENS = [
   // ── List (derived) ──────────────────────────────────────────────────
   '--qds-list-item-min-height',
   '--qds-list-item-min-height-value',
+  '--qds-item-padding',
   '--qds-list-item-dense-min-height',
 
   // ── Expansion (derived) ─────────────────────────────────────────────
@@ -542,6 +545,11 @@ export const QDS_TOKENS = [
   '--qds-tab-active-bg',
   '--qds-tab-active-text',
   '--qds-tab-active-rail',
+  '--qds-tab-panel-padding',
+
+  // ── Tooltip (derived) ───────────────────────────────────────────────
+  '--qds-tooltip-bg',
+  '--qds-tooltip-fg',
 
   // ── Toggle (derived) ────────────────────────────────────────────────
   '--qds-toggle-track-width',

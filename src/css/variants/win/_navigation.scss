@@ -5,7 +5,6 @@ $w: '.qds-ui:where(.qds-variant-win, .qds-variant-win *)';
 $rail: "#{$w} .q-item:is(.q-item--active, [aria-selected='true'])::before, #{$w} #{selectors.$nav-parent}::before";
 
 @mixin list {
-  #{selectors.variant(win)} { --_qds-item-padding: 0.375rem 0.75rem; --_qds-tab-panel-padding: var(--qds-space-md); }
   #{$w} .q-list--bordered { border-radius: var(--qds-radius-lg); }
   #{$w} .q-item.q-item--dense { min-height: var(--qds-control-size-md); padding-block: 0.125rem; }
   #{$w} .q-item.q-hoverable:hover,
@@ -64,8 +63,6 @@ $rail: "#{$w} .q-item:is(.q-item--active, [aria-selected='true'])::before, #{$w}
   #{$w} .q-bar.q-bar--dense { height: 1.75rem; font-size: var(--qds-font-size-body2); }
   #{$w} .q-bar.q-bar--dark { color: var(--qds-bar-dark-fg); background: var(--qds-bar-dark-bg); }
 
-  #{$w} .q-drawer { color: var(--qds-fg-default); background: var(--qds-mica-alt); }
-  #{$w} .q-drawer.q-drawer--bordered { border-color: var(--qds-stroke-subtle); }
   #{$w} .q-drawer .q-layout__shadow::after { box-shadow: var(--qds-shadow-16); }
 }
 
@@ -157,8 +154,6 @@ $rail: "#{$w} .q-item:is(.q-item--active, [aria-selected='true'])::before, #{$w}
 @mixin tabs {
   $win: selectors.variant(win);
   $win-tab: '.q-tab:where(:not(.q-color-picker .q-tab, .disabled))';
-
-  @include compat;
 
   // WinUI SelectorBar / NavigationView: primary labels, a 16 x 3px accent pill, no hover pill.
   #{$win} #{$win-tab} { color: var(--qds-fg-default); }
