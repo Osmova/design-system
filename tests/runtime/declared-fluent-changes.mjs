@@ -64,7 +64,8 @@ export const ADDED_IMPORTANT_RULE = /^@layer qds-important\|[^|]*\.q-field__focu
 
 export function applyDeclaredFluentChanges(css, { layered = false } = {}) {
   const mediaScrim = '--qds-media-scrim-strong: rgba(0, 0, 0, 0.86);'
-  const text = headingChanges(css.replaceAll(ON_FILL[0], ON_FILL[1]).replace(CARD_CHROME[0], CARD_CHROME.join('')).replace(mediaScrim, `${mediaScrim}--qds-media-scrim-fg: #ffffff;`))
+  const scrimFg = css.includes('--qds-media-scrim-fg') ? css : css.replace(mediaScrim, `${mediaScrim}--qds-media-scrim-fg: #ffffff;`)
+  const text = headingChanges(scrimFg.replaceAll(ON_FILL[0], ON_FILL[1]).replace(CARD_CHROME[0], CARD_CHROME.join('')))
   return layered
     ? text.replace(FOCUS_RING, '$1$2').replace(TERM_BAR, '$1var(--qds-bg-card)$2')
     : text.replace(FOCUS_RING, '$1outline:var(--qds-focus-ring-width) solid var(--qds-stroke-focus) !important;$2').replace(TERM_BAR, '$1var(--qds-bg-card)$2')
@@ -80,6 +81,7 @@ export function revertDeclaredFluentChanges(css) {
   return stripped.join('')
     .split('}').map(block => block.replace(ON_FILL[1], ON_FILL[0])).join('}')
     .replace(CARD_CHROME.join(''), CARD_CHROME[0])
+    .replace(/^\s*--qds-media-scrim-fg:[^;]*;\n/m, '')
     .replace(TERM_BAR, '$1var(--qds-surface-0)$2')
     .replace(HEADING_FAMILY[1], HEADING_FAMILY[0])
     .replace(/:where\(body\.qds-ui\) (h[1-6]):where\((:not\([^)]*\))\)/g, 'body.qds-ui :where($1$2)')
@@ -262,7 +264,6 @@ const variant = (name) => `.qds-variant-${name}:is(.qds-ui,.qds-ui *)`
 const ONE_TABS = ':is(.qds-ui.qds-variant-one,.qds-ui .qds-variant-one)'
 const TERM_BAR_SCOPE = ':is(.qds-ui.qds-variant-term,.qds-ui .qds-variant-term)'
 const SHADCN_REVIEW = variant('shadcn')
-const GLASS_REVIEW = variant('glass')
 const SELECTED_OPTION = '.qds-option-group--card :is(.q-checkbox,.q-radio,.q-toggle):has(>.q-checkbox__inner--truthy,>.q-radio__inner--truthy,>.q-toggle__inner--truthy)'
 const PICKER_HEADER = '.q-color-picker__header input'
 const PICKER_TUNE = '.q-color-picker__tune-tab input'
@@ -327,7 +328,7 @@ const LANE_A_RULES = new Map([
   ]],
   [TERM_BAR_EDGE, [TERM_BAR_EDGE, `${TERM_BAR_SCOPE} .q-bar--dark:where(:not([class*=bg-],[style*=background]))>.q-btn--flat{color:inherit}`]],
   [GROUP_BADGE, [GROUP_BADGE, ...['win', 'default'].map(name => `${variant(name)} ${FLOATING_BADGE}{top:calc(-1*var(--qds-space-sm))}`)]],
-  [ONE_TREE_HEADER, [`${GLASS_REVIEW} .q-tree__node--selected::after,${ONE_TABS} .q-tree__node--selected::after{display:none}`, ONE_TREE_HEADER]],
+  [ONE_TREE_HEADER, [`${ONE_TABS} .q-tree__node--selected::after{display:none}`, ONE_TREE_HEADER]],
   [SEPARATOR_ITEM, [SEPARATOR_ITEM, ...['one', 'term'].map(name => `${variant(name)} .q-list--separator>.q-virtual-scroll__content>.q-item-type+.q-item-type{border-radius:0}`)]],
   [`.qds-ui ${SELECTED_OPTION}{background:var(--qds-surface-brand-soft);border-color:var(--qds-stroke-focus)}`, [
     `.qds-ui ${SELECTED_OPTION}{background:var(--qds-surface-brand-soft)}`,

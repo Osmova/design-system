@@ -108,7 +108,7 @@ $win: '.qds-variant-win:is(.qds-ui,.qds-ui *)';
   #{glass.$glass} .q-tree__node-header:focus-visible { outline-color: #{glass.$focus}; }
 
   // Glass and One mark tree selection by fill alone.
-  #{glass.$glass} .q-tree__node--selected::after,
+  #{glass.$glass} .q-tree__node--selected::after { display: none; }
   #{$one} .q-tree__node--selected::after { display: none; }
   #{glass.$glass} .q-inner-loading { @include materials.solid(var(--qds-surface-0)); }
   #{$one} .q-tree__node-header { min-height: 2.75rem; }
