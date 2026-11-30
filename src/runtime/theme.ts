@@ -58,8 +58,15 @@ export interface DesignSystemOptions {
    * Supply this option only when you need `configureDesignSystem` to apply it
    * after Quasar is already mounted (e.g. runtime switching). Requires Quasar
    * to be present on the app instance; silently ignored otherwise.
+   * With `iconSets`, it is the fallback for variants the map does not cover.
    */
   iconSet?: object
+  /**
+   * Per-variant Quasar icon sets (`default` is the Osmova key, not a catch-all), resolved as
+   * `iconSets[variant] ?? iconSet ?? installed set`. Client-only, applied after the root mounts;
+   * one switching controller per Quasar instance.
+   */
+  iconSets?: Partial<Record<DesignSystemVariantName, QuasarIconSetLike>>
 }
 
 export interface DesignSystemState {
@@ -105,7 +112,7 @@ interface QuasarDarkLike {
   set?: (value: boolean) => void
 }
 
-interface QuasarIconSetLike {
+export interface QuasarIconSetLike {
   [key: string]: unknown
 }
 
@@ -114,10 +121,17 @@ interface QuasarLike {
   iconSet?: QuasarIconSetLike
 }
 
+interface IconSetSwitcher {
+  activate: (variant: DesignSystemVariantName) => void
+  applyVariant: (variant: DesignSystemVariantName) => void
+  onRelease: (restore: () => void) => void
+  release: () => void
+}
+
 export const DESIGN_SYSTEM_THEME_KEY = Symbol('bastvi-quasar-design-system')
 
 export const DEFAULT_DESIGN_SYSTEM_OPTIONS: Required<
-  Omit<DesignSystemOptions, 'target' | 'iconSet' | 'themes' | 'variants'>
+  Omit<DesignSystemOptions, 'target' | 'iconSet' | 'iconSets' | 'themes' | 'variants'>
 > = {
   enabled: true,
   mode: 'system',
@@ -142,6 +156,10 @@ const LEGACY_VARIANT_CLASSES = [
 ]
 let fallbackController: DesignSystemController | null = null
 
+// Quasar's client icon set is module-shared: only its latest switcher may restore it.
+const iconSetOwners = new WeakMap<QuasarIconSetLike, object>()
+const iconSwitchers = new WeakMap<DesignSystemController, IconSetSwitcher>()
+
 export function configureDesignSystem(app: App, options: DesignSystemOptions = {}): DesignSystemController {
   const q = app.config.globalProperties?.$q as unknown as QuasarLike | undefined
   const controller = createDesignSystemController(options, q)
@@ -151,11 +169,47 @@ export function configureDesignSystem(app: App, options: DesignSystemOptions = {
   controller.initialize()
   fallbackController = controller
 
-  if (options.iconSet && q?.iconSet) {
+  const icons = iconSwitchers.get(controller)
+  if (icons) {
+    if (typeof app.mount === 'function' && isRootMounted(app) === false) {
+      deferIconSwitchingToMount(app, controller, icons)
+    } else {
+      icons.activate(controller.variant.value)
+    }
+  } else if (options.iconSet && q?.iconSet) {
     Object.assign(q.iconSet, options.iconSet)
   }
 
   return controller
+}
+
+// One-shot `mount` wrapper: applies the latest variant's set once mount/hydration returns.
+function deferIconSwitchingToMount(app: App, controller: DesignSystemController, icons: IconSetSwitcher): void {
+  const originalMount = app.mount
+  let installed = true
+
+  function restore() {
+    if (installed && app.mount === wrapper) {
+      app.mount = originalMount
+    }
+    installed = false
+  }
+
+  function wrapper(this: App, ...args: Parameters<App['mount']>) {
+    restore()
+    const result = originalMount.apply(this, args)
+    icons.activate(controller.variant.value)
+    return result
+  }
+
+  app.mount = wrapper
+  icons.onRelease(restore)
+}
+
+function isRootMounted(app: App): boolean {
+  // Vue internals, set only by `mount`; absent flags defer to the mount wrapper.
+  const mounted = app as unknown as { _instance?: unknown; _container?: unknown }
+  return mounted._instance != null || mounted._container != null
 }
 
 export function useDesignSystem(): DesignSystemController {
@@ -185,6 +239,7 @@ export function createDesignSystemController(
   q?: QuasarLike,
 ): DesignSystemController {
   const target = options.target === undefined ? getDefaultTarget() : options.target
+  const icons = createIconSetSwitcher(q, options)
 
   const variantRegistry: Record<string, DesignSystemVariant> = { ...DESIGN_SYSTEM_VARIANTS }
   if (options.themes) {
@@ -223,6 +278,7 @@ export function createDesignSystemController(
     state.resolvedMode = resolveMode()
     state.isDark = state.resolvedMode === 'dark'
     q?.dark?.set?.(state.isDark)
+    icons?.applyVariant(state.variant)
 
     if (!target) {
       return
@@ -367,6 +423,7 @@ export function createDesignSystemController(
   }
 
   const destroy = () => {
+    icons?.release()
     detachSystemListener()
     if (target) {
       target.classList.remove(DESIGN_SYSTEM_SCOPE_CLASS, state.rootClass, 'qds-theme-light', 'qds-theme-dark')
@@ -382,7 +439,7 @@ export function createDesignSystemController(
     state.initialized = false
   }
 
-  return {
+  const controller: DesignSystemController = {
     state: readonly(state) as Readonly<DesignSystemState>,
     mode: computed(() => state.mode),
     resolvedMode: computed(() => state.resolvedMode),
@@ -418,6 +475,154 @@ export function createDesignSystemController(
       return state.inkColor
     },
   }
+
+  if (icons) {
+    iconSwitchers.set(controller, icons)
+  }
+
+  return controller
+}
+
+function createIconSetSwitcher(
+  q: QuasarLike | undefined,
+  options: DesignSystemOptions,
+): IconSetSwitcher | null {
+  const live = q?.iconSet
+  const map = options.iconSets
+  if (!live || !map || typeof map !== 'object') {
+    return null
+  }
+
+  const isClient = typeof window !== 'undefined'
+  const fallback = options.iconSet && typeof options.iconSet === 'object'
+    ? options.iconSet as Record<string, unknown>
+    : undefined
+  const installed = plainIconData(live)
+  const restoreData = fallback ? plainIconData(fallback) : installed
+  const written = new Map<string, unknown>()
+  const removed = new Set<string>()
+  const owner = {}
+  let activated = false
+  let applied: QuasarIconSetLike | null = null
+  let restoreMount: (() => void) | null = null
+
+  const write = (next: QuasarIconSetLike) => {
+    const data = plainIconData(next)
+    if (isClient && typeof live.set === 'function') {
+      live.set(data)
+    } else {
+      Object.assign(live, data)
+    }
+    for (const key of Object.keys(data)) {
+      written.set(key, live[key])
+      removed.delete(key)
+    }
+  }
+
+  // `set` merges, so drop keys this switcher introduced that the next set lacks.
+  const dropStale = (effective: QuasarIconSetLike) => {
+    for (const [key, value] of [...written]) {
+      if (hasOwn(effective, key) || live[key] !== value) {
+        continue
+      }
+
+      if (hasOwn(installed, key)) {
+        live[key] = installed[key]
+        written.set(key, live[key])
+      } else {
+        delete live[key]
+        written.delete(key)
+        removed.add(key)
+      }
+    }
+  }
+
+  const resolve = (variant: DesignSystemVariantName): QuasarIconSetLike => {
+    const mapped = hasOwn(map, variant) ? map[variant] : undefined
+    return mapped ?? fallback ?? installed
+  }
+
+  const applyVariant = (variant: DesignSystemVariantName) => {
+    if (!isClient || activated !== true) {
+      return
+    }
+
+    const effective = resolve(variant)
+    if (effective === applied && iconSetOwners.get(live) === owner) {
+      return
+    }
+    if (effective === installed && applied === null && written.size === 0) {
+      applied = effective
+      return
+    }
+
+    iconSetOwners.set(live, owner)
+    write(effective)
+    dropStale(effective)
+    applied = effective
+  }
+
+  if (fallback) {
+    write(fallback)
+  }
+
+  return {
+    activate: (variant) => {
+      activated = true
+      applyVariant(variant)
+    },
+    applyVariant,
+    onRelease: (restore) => {
+      restoreMount = restore
+    },
+    release: () => {
+      if (restoreMount) {
+        const restore = restoreMount
+        restoreMount = null
+        restore()
+      }
+
+      if (!isClient || iconSetOwners.get(live) !== owner) {
+        return
+      }
+
+      // Restore only fields still holding what this switcher wrote.
+      for (const [key, value] of written) {
+        if (live[key] !== value) {
+          continue
+        }
+
+        if (hasOwn(restoreData, key)) {
+          live[key] = restoreData[key]
+        } else {
+          delete live[key]
+        }
+      }
+      for (const key of removed) {
+        if (!hasOwn(live, key) && hasOwn(restoreData, key)) {
+          live[key] = restoreData[key]
+        }
+      }
+      written.clear()
+      removed.clear()
+      applied = null
+      iconSetOwners.delete(live)
+    },
+  }
+}
+
+function plainIconData(source: QuasarIconSetLike): QuasarIconSetLike {
+  const data: QuasarIconSetLike = {}
+  for (const key of Object.keys(source)) {
+    if (key !== 'set') {
+      data[key] = source[key]
+    }
+  }
+  return data
+}
+
+function hasOwn(target: Record<string, unknown>, key: string): boolean {
+  return Object.prototype.hasOwnProperty.call(target, key)
 }
 
 function normalizeMode(value: unknown): DesignSystemMode {
