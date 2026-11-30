@@ -23,6 +23,10 @@
 
   #{$win} .q-dialog__inner > .q-card > .q-card__actions { padding-block-start: var(--qds-space-md); }
   #{$win} .q-dialog__title { font-size: var(--qds-font-size-h5); }
+
+  #{$win} .q-dialog__inner > .q-bottom-sheet::before { content: none; }
+  #{$win} .q-loading .q-loading__backdrop:not([class*='bg-']) { background: var(--qds-bg-overlay); }
+  #{$win} .q-loading .q-loading__box { border: 0; }
 }
 
 @mixin dialog {

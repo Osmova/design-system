@@ -7,9 +7,19 @@
     margin-inline: auto;
     padding-block-end: var(--qds-space-sm);
     overflow: hidden auto;
-    border-radius: var(--qds-card-radius) var(--qds-card-radius) 0 0;
+    border-radius: var(--qds-radius-box) var(--qds-radius-box) 0 0;
     box-shadow: var(--qds-material-edge), var(--qds-shadow-lg);
     @include materials.material(thick);
+  }
+
+  .qds-ui .q-dialog__inner > .q-bottom-sheet::before {
+    content: '';
+    display: block;
+    width: 6.25rem;
+    height: var(--qds-space-sm);
+    margin: var(--qds-space-md) auto 0;
+    background: var(--qds-bg-surface-2);
+    border-radius: var(--qds-radius-full);
   }
 
   .qds-ui .q-dialog__inner > .q-bottom-sheet--grid { width: min(44rem, calc(100vw - 2 * var(--qds-space-md))); }
@@ -21,13 +31,13 @@
 
   .qds-ui .q-bottom-sheet .q-card__section { padding: var(--qds-space-md) var(--qds-space-lg); }
   .qds-ui .q-bottom-sheet .q-dialog__message { color: var(--qds-fg-muted); }
-  .qds-ui .q-bottom-sheet--list .q-bottom-sheet__item { min-height: var(--qds-list-item-min-height); margin-inline: var(--qds-space-sm); padding-inline: var(--qds-space-md); border-radius: var(--qds-radius-control); }
+  .qds-ui .q-bottom-sheet--list .q-bottom-sheet__item { min-height: var(--qds-list-item-min-height); margin-inline: var(--qds-space-sm); padding-inline: var(--qds-space-md); border-radius: var(--qds-radius-item); }
   .qds-ui .q-bottom-sheet--list .q-bottom-sheet__item > .q-item__section--avatar:empty { display: none; }
   .qds-ui .q-bottom-sheet--grid .q-bottom-sheet__item { margin: var(--qds-space-xs); padding: var(--qds-space-sm); border-radius: var(--qds-radius-control); }
   .qds-ui .q-bottom-sheet--grid .q-bottom-sheet__item:hover { background: var(--qds-state-hover); }
   .qds-ui .q-bottom-sheet--grid .q-bottom-sheet__item:focus-visible { outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus); outline-offset: calc(-1 * var(--qds-focus-ring-width)); }
 
-  .qds-ui .q-loading .q-loading__backdrop:not([class*='bg-']) { background: var(--qds-bg-overlay); opacity: 1; }
+  .qds-ui .q-loading .q-loading__backdrop:not([class*='bg-']) { background: color-mix(in srgb, var(--qds-bg-canvas) 80%, transparent); opacity: 1; }
   .qds-ui .q-loading .q-loading__box {
     gap: var(--qds-space-sm);
     min-width: 8rem;
@@ -35,7 +45,8 @@
     padding: var(--qds-space-lg);
     color: var(--qds-fg-default);
     background: var(--qds-bg-flyout);
-    border-radius: var(--qds-card-radius);
+    border: var(--qds-border-width-control) solid var(--qds-material-stroke);
+    border-radius: var(--qds-radius-box);
     box-shadow: var(--qds-shadow-lg);
   }
   .qds-ui .q-loading .q-loading__spinner { color: var(--qds-color-primary); }
