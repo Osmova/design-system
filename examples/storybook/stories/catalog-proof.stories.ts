@@ -1,9 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { h, type VNode } from 'vue'
 
-// Shared catalog: ONE copy of demos + control semantics for both hosts. The
-// Storybook adapter maps catalog control rows into CSF argTypes/args statically
-// (explicit export per case — no Histoire bridge, no iframe substitution).
+// Maps the shared catalog control rows into static CSF argTypes/args, one export per case.
 interface CatalogControlRow {
   key: string
   kind: 'toggle' | 'select' | 'number' | 'text'
@@ -24,7 +22,6 @@ interface CatalogManifestCase {
   fixtures: string
   subelements: string[]
   hostIdMap: {
-    histoireVariantTitle: string
     storybookExport: string
   }
   disposition: 'implemented' | 'planned'
@@ -97,7 +94,7 @@ function scaffold(catalogCase: CatalogManifestCase, renderArgs: (demoArgs: DemoA
     setup(): () => VNode {
       return () => h(
         QdsPreviewScaffold,
-        { caseId: catalogCase.id, title: catalogCase.title, themeControls: false },
+        { caseId: catalogCase.id, title: catalogCase.title },
         { default: () => renderArgs(storyArgs) },
       )
     },

@@ -8,24 +8,16 @@ import {
 } from '../../dist/index.js'
 import { useCatalogPreviewController } from './index.js'
 
-const props = withDefaults(defineProps<{
+const props = defineProps<{
   /** Stable case id, e.g. `actions/button`. */
   caseId: string
   /** Human title for the proof header. */
   title: string
-  /** Storybook's toolbar is authoritative; Histoire uses these local controls. */
-  themeControls?: boolean
-}>(), { themeControls: true })
+}>()
 
-/**
- * Shared preview shell for both hosts (Histoire and Storybook): renders the
- * demo slot on top of the same per-document controller readout, so control and
- * lifecycle semantics are identical.
- */
+// Renders the demo slot above the live per-document controller readout; the Storybook toolbar owns theme changes.
 const resolution = useCatalogPreviewController()
 const controller = computed(() => resolution.controller)
-
-const paletteOptions = SHADCN_BASE_COLORS.map((c) => c.name)
 
 const resolvedModeLabel = computed(() => controller.value?.state.resolvedMode ?? '—')
 const modeLabel = computed(() => controller.value?.state.mode ?? '—')
@@ -66,21 +58,6 @@ const variantClassLabel = computed(() => {
   return variant?.cssClass ?? '∅'
 })
 
-const variantNames = Object.keys(DESIGN_SYSTEM_VARIANTS)
-const modeNames = ['light', 'dark', 'system']
-
-function setMode(event: Event): void {
-  controller.value?.setMode((event.target as HTMLSelectElement).value as 'light' | 'dark' | 'system')
-}
-
-function setVariant(event: Event): void {
-  controller.value?.setVariant((event.target as HTMLSelectElement).value)
-}
-
-function setPalette(event: Event): void {
-  controller.value?.setShadcnBaseColor((event.target as HTMLSelectElement).value as ShadcnBaseColor)
-}
-
 function paletteLabelFor(name: string): string {
   return (SHADCN_BASE_COLORS.find((p: { name: ShadcnBaseColor }) => p.name === name)?.label) ?? name
 }
@@ -100,23 +77,6 @@ function paletteLabelFor(name: string): string {
           palette: {{ paletteLabel }} ({{ paletteLabelFor(paletteLabel) }})
         </span>
         <span>body: {{ scopeStateLabel }}</span>
-      </div>
-      <div v-if="controller && props.themeControls !== false" class="qds-catalog-proof__theme-controls">
-        <label>mode
-          <select aria-label="mode" :value="modeLabel" @change="setMode">
-            <option v-for="name in modeNames" :key="name" :value="name">{{ name }}</option>
-          </select>
-        </label>
-        <label>variant
-          <select aria-label="variant" :value="variantLabel" @change="setVariant">
-            <option v-for="name in variantNames" :key="name" :value="name">{{ name }}</option>
-          </select>
-        </label>
-        <label v-if="variantLabel === 'shadcn'">shadcn palette
-          <select aria-label="shadcn palette" :value="paletteLabel" @change="setPalette">
-            <option v-for="name in paletteOptions" :key="name" :value="name">{{ paletteLabelFor(name) }}</option>
-          </select>
-        </label>
       </div>
       <p v-if="!controller" class="qds-catalog-proof__blocked" role="alert">
         Controller blocker: {{ resolution.reason }}
@@ -186,17 +146,6 @@ function paletteLabelFor(name: string): string {
   gap: 0.5rem 1rem;
   font-family: ui-monospace, monospace;
   opacity: 0.8;
-}
-
-.qds-catalog-proof__theme-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-}
-
-.qds-catalog-proof__theme-controls select {
-  font: inherit;
-  min-width: 5.5rem;
 }
 
 .qds-catalog-proof__blocked {

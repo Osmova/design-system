@@ -133,9 +133,9 @@ test('shell chrome keeps identical geometry and type across every variant and mo
   }
 })
 
-test('header links reach both deployed catalogs', async ({ page }) => {
+test('header link reaches the deployed catalog', async ({ page }) => {
   await page.goto('/')
-  for (const [name, label] of [['histoire', 'Histoire'], ['storybook', 'Storybook']] as const) {
+  for (const [name, label] of [['storybook', 'Storybook']] as const) {
     const link = page.locator(`[data-test="qds-link-${name}"]`)
     await expect(link).toBeVisible()
     await expect(link).toHaveAttribute('href', `${name}/`)
