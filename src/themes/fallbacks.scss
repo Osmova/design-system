@@ -1,269 +1,317 @@
 @use 'sass:map';
 @use '../tokens/default' as tokens;
 
-@mixin qds-on-fill($foregrounds) {
+// Declaration maps merge before emission, so a scope writes each property once.
+@mixin emit($decls) {
+  @each $name, $value in $decls { #{$name}: #{$value}; }
+}
+
+@function merge($maps...) {
+  $result: ();
+  @each $map in $maps { $result: map.merge($result, $map); }
+  @return $result;
+}
+
+@function qds-on-fill($foregrounds) {
+  $d: ();
   @each $role, $foreground in $foregrounds {
-    --qds-text-on-#{$role}: #{$foreground};
+    $d: map.set($d, '--qds-text-on-#{$role}', '#{$foreground}');
   }
+  @return $d;
 }
 
-@mixin qds-role-fg($foregrounds) {
+@mixin qds-on-fill($foregrounds) { @include emit(qds-on-fill($foregrounds)); }
+
+@function qds-role-fg($foregrounds) {
+  $d: ();
   @each $role, $foreground in $foregrounds {
-    --qds-fg-#{$role}: #{$foreground};
+    $d: map.set($d, '--qds-fg-#{$role}', '#{$foreground}');
   }
+  @return $d;
 }
 
-@mixin qds-soft-surfaces($surfaces) {
-  --qds-surface-brand-soft: #{map.get($surfaces, brand)};
-  --qds-surface-accent-soft: #{map.get($surfaces, accent)};
-  --qds-surface-positive-soft: #{map.get($surfaces, positive)};
-  --qds-surface-warning-soft: #{map.get($surfaces, warning)};
-  --qds-surface-negative-soft: #{map.get($surfaces, negative)};
-  --qds-surface-info-soft: #{map.get($surfaces, info)};
-  --qds-surface-focus-block: #{map.get($surfaces, focus-block)};
-  --qds-surface-transient: #{map.get($surfaces, transient)};
+@mixin qds-role-fg($foregrounds) { @include emit(qds-role-fg($foregrounds)); }
+
+@function qds-soft-surfaces($surfaces) {
+  $d: ();
+  $d: map.set($d, '--qds-surface-brand-soft', '#{map.get($surfaces, brand)}');
+  $d: map.set($d, '--qds-surface-accent-soft', '#{map.get($surfaces, accent)}');
+  $d: map.set($d, '--qds-surface-positive-soft', '#{map.get($surfaces, positive)}');
+  $d: map.set($d, '--qds-surface-warning-soft', '#{map.get($surfaces, warning)}');
+  $d: map.set($d, '--qds-surface-negative-soft', '#{map.get($surfaces, negative)}');
+  $d: map.set($d, '--qds-surface-info-soft', '#{map.get($surfaces, info)}');
+  $d: map.set($d, '--qds-surface-focus-block', '#{map.get($surfaces, focus-block)}');
+  $d: map.set($d, '--qds-surface-transient', '#{map.get($surfaces, transient)}');
+  @return $d;
 }
 
-@mixin qds-semantic-tokens($scheme) {
+@mixin qds-soft-surfaces($surfaces) { @include emit(qds-soft-surfaces($surfaces)); }
+
+@function qds-semantic-tokens($scheme) {
+  $d: ();
   // Foreground aliases — track --qds-text-* which variants override
-  --qds-fg-default: var(--qds-text);
-  --qds-fg-strong: var(--qds-text-strong);
-  --qds-fg-muted: var(--qds-text-muted);
-  --qds-fg-disabled: #{map.get($scheme, fg-disabled)};
-  --qds-fg-on-brand: #{map.get($scheme, fg-on-brand)};
-  --qds-fg-brand: #{map.get($scheme, fg-brand)};
+  $d: map.set($d, '--qds-fg-default', 'var(--qds-text)');
+  $d: map.set($d, '--qds-fg-strong', 'var(--qds-text-strong)');
+  $d: map.set($d, '--qds-fg-muted', 'var(--qds-text-muted)');
+  $d: map.set($d, '--qds-fg-disabled', '#{map.get($scheme, fg-disabled)}');
+  $d: map.set($d, '--qds-fg-on-brand', '#{map.get($scheme, fg-on-brand)}');
+  $d: map.set($d, '--qds-fg-brand', '#{map.get($scheme, fg-brand)}');
   // Background aliases — track --qds-surface-* which variants override
-  --qds-bg-canvas: var(--qds-surface-0);
-  --qds-bg-surface-1: var(--qds-surface-1);
-  --qds-bg-surface-2: var(--qds-surface-2);
-  --qds-bg-layer: var(--qds-surface-3);
-  --qds-bg-flyout: var(--qds-surface-0);
-  --qds-bg-overlay: #{map.get($scheme, bg-overlay)};
-  --qds-bg-card: var(--qds-surface-0);
-  --qds-bg-card-hover: var(--qds-surface-1);
+  $d: map.set($d, '--qds-bg-canvas', 'var(--qds-surface-0)');
+  $d: map.set($d, '--qds-bg-surface-1', 'var(--qds-surface-1)');
+  $d: map.set($d, '--qds-bg-surface-2', 'var(--qds-surface-2)');
+  $d: map.set($d, '--qds-bg-layer', 'var(--qds-surface-3)');
+  $d: map.set($d, '--qds-bg-flyout', 'var(--qds-surface-0)');
+  $d: map.set($d, '--qds-bg-overlay', '#{map.get($scheme, bg-overlay)}');
+  $d: map.set($d, '--qds-bg-card', 'var(--qds-surface-0)');
+  $d: map.set($d, '--qds-bg-card-hover', 'var(--qds-surface-1)');
   // Stroke aliases — track --qds-border-* which variants override
-  --qds-stroke-default: var(--qds-border);
-  --qds-stroke-subtle: var(--qds-border-subtle);
-  --qds-stroke-strong: #{map.get($scheme, stroke-strong)};
-  --qds-stroke-focus: #{map.get($scheme, stroke-focus)};
-  --qds-stroke-error: var(--qds-color-negative);
-  --qds-stroke-divider: var(--qds-border-subtle);
+  $d: map.set($d, '--qds-stroke-default', 'var(--qds-border)');
+  $d: map.set($d, '--qds-stroke-subtle', 'var(--qds-border-subtle)');
+  $d: map.set($d, '--qds-stroke-strong', '#{map.get($scheme, stroke-strong)}');
+  $d: map.set($d, '--qds-stroke-focus', '#{map.get($scheme, stroke-focus)}');
+  $d: map.set($d, '--qds-stroke-error', 'var(--qds-color-negative)');
+  $d: map.set($d, '--qds-stroke-divider', 'var(--qds-border-subtle)');
   // State layers — these are new, not aliased
-  --qds-state-hover: #{map.get($scheme, state-hover)};
-  --qds-state-pressed: #{map.get($scheme, state-pressed)};
-  --qds-state-selected: #{map.get($scheme, state-selected)};
-  --qds-state-disabled: #{map.get($scheme, state-disabled)};
-  --qds-state-focus-indicator: #{map.get($scheme, state-focus-indicator)};
-  --qds-focus-ring-paint: color-mix(in srgb, var(--qds-stroke-focus) calc(var(--qds-focus-ring-opacity) * 100%), transparent);
+  $d: map.set($d, '--qds-state-hover', '#{map.get($scheme, state-hover)}');
+  $d: map.set($d, '--qds-state-pressed', '#{map.get($scheme, state-pressed)}');
+  $d: map.set($d, '--qds-state-selected', '#{map.get($scheme, state-selected)}');
+  $d: map.set($d, '--qds-state-disabled', '#{map.get($scheme, state-disabled)}');
+  $d: map.set($d, '--qds-state-focus-indicator', '#{map.get($scheme, state-focus-indicator)}');
+  $d: map.set($d, '--qds-focus-ring-paint', 'color-mix(in srgb, var(--qds-stroke-focus) calc(var(--qds-focus-ring-opacity) * 100%), transparent)');
   // Win11 control and card layers
   @each $token in control-fill-default, control-fill-hover, control-fill-pressed, control-fill-disabled, control-fill-input-active, control-stroke-default, control-stroke-secondary, control-stroke-strong, control-stroke-top, control-stroke-bottom, control-stroke-on-accent-top, control-stroke-on-accent-bottom, card-fill, card-stroke {
-    --qds-#{$token}: #{map.get($scheme, $token)};
+    $d: map.set($d, '--qds-#{$token}', '#{map.get($scheme, $token)}');
   }
-  --qds-segmented-track-bg: #{map.get($scheme, segmented-track-bg)};
-  --qds-segmented-thumb-bg: #{map.get($scheme, segmented-thumb-bg)};
-  --qds-bar-dark-bg: #{map.get($scheme, bar-dark-bg)};
-  --qds-bar-dark-fg: #{map.get($scheme, bar-dark-fg)};
+  $d: map.set($d, '--qds-segmented-track-bg', '#{map.get($scheme, segmented-track-bg)}');
+  $d: map.set($d, '--qds-segmented-thumb-bg', '#{map.get($scheme, segmented-thumb-bg)}');
+  $d: map.set($d, '--qds-bar-dark-bg', '#{map.get($scheme, bar-dark-bg)}');
+  $d: map.set($d, '--qds-bar-dark-fg', '#{map.get($scheme, bar-dark-fg)}');
+  @return $d;
 }
 
-@mixin qds-typography-tokens {
+@mixin qds-semantic-tokens($scheme) { @include emit(qds-semantic-tokens($scheme)); }
+
+@function qds-typography-tokens() {
+  $d: ();
   @each $name, $style in tokens.$typography {
-    --qds-font-size-#{$name}: #{map.get($style, size)};
-    --qds-line-height-#{$name}: #{map.get($style, line-height)};
-    --qds-font-weight-#{$name}: #{map.get(map.get(tokens.$font, weight), map.get($style, weight))};
+    $d: map.set($d, '--qds-font-size-#{$name}', '#{map.get($style, size)}');
+    $d: map.set($d, '--qds-line-height-#{$name}', '#{map.get($style, line-height)}');
+    $d: map.set($d, '--qds-font-weight-#{$name}', '#{map.get(map.get(tokens.$font, weight), map.get($style, weight))}');
     @if map.has-key($style, letter-spacing) {
-      --qds-letter-spacing-#{$name}: #{map.get($style, letter-spacing)};
+      $d: map.set($d, '--qds-letter-spacing-#{$name}', '#{map.get($style, letter-spacing)}');
     }
   }
+  @return $d;
 }
 
-@mixin qds-shadow-steps($scheme, $fluent: false) {
+@mixin qds-typography-tokens() { @include emit(qds-typography-tokens()); }
+
+@function qds-shadow-steps($scheme, $fluent: false) {
+  $d: ();
   @each $step, $level in (2: xs, 4: sm, 8: md, 16: md, 28: lg, 64: lg) {
-    --qds-shadow-#{$step}: #{if(sass($fluent): tokens.qds-shadow($step, $scheme); else: var(--qds-shadow-#{$level}))};
+    $d: map.set($d, '--qds-shadow-#{$step}', '#{if(sass($fluent): tokens.qds-shadow($step, $scheme); else: var(--qds-shadow-#{$level}))}');
   }
+  @return $d;
 }
 
-@mixin qds-elevation-tokens {
-  --qds-elevation-card: var(--qds-shadow-sm);
-  --qds-elevation-flyout: var(--qds-shadow-md);
-  --qds-elevation-dialog: var(--qds-shadow-lg);
+@mixin qds-shadow-steps($scheme, $fluent: false) { @include emit(qds-shadow-steps($scheme, $fluent)); }
+
+@function qds-elevation-tokens() {
+  $d: ();
+  $d: map.set($d, '--qds-elevation-card', 'var(--qds-shadow-sm)');
+  $d: map.set($d, '--qds-elevation-flyout', 'var(--qds-shadow-md)');
+  $d: map.set($d, '--qds-elevation-dialog', 'var(--qds-shadow-lg)');
+  @return $d;
 }
 
-@mixin qds-derived-tokens($fill: tokens.$fill-state, $field: map.get(tokens.$components, field), $fluent: false) {
-  --qds-elevation-1: var(--qds-shadow-sm);
-  --qds-elevation-2: var(--qds-shadow-md);
-  --qds-elevation-3: var(--qds-shadow-lg);
-  --qds-interactive-bg: var(--qds-surface-0);
-  --qds-interactive-bg-hover: var(--qds-surface-1);
-  --qds-interactive-bg-active: var(--qds-surface-2);
-  --qds-interactive-border: var(--qds-border-subtle);
-  --qds-interactive-border-strong: var(--qds-border);
-  --qds-interactive-text: var(--qds-text);
-  --qds-interactive-text-muted: var(--qds-text-muted);
+@mixin qds-elevation-tokens() { @include emit(qds-elevation-tokens()); }
+
+@function qds-derived-tokens($fill: tokens.$fill-state, $field: map.get(tokens.$components, field), $fluent: false) {
+  $d: ();
+  $d: map.set($d, '--qds-elevation-1', 'var(--qds-shadow-sm)');
+  $d: map.set($d, '--qds-elevation-2', 'var(--qds-shadow-md)');
+  $d: map.set($d, '--qds-elevation-3', 'var(--qds-shadow-lg)');
+  $d: map.set($d, '--qds-interactive-bg', 'var(--qds-surface-0)');
+  $d: map.set($d, '--qds-interactive-bg-hover', 'var(--qds-surface-1)');
+  $d: map.set($d, '--qds-interactive-bg-active', 'var(--qds-surface-2)');
+  $d: map.set($d, '--qds-interactive-border', 'var(--qds-border-subtle)');
+  $d: map.set($d, '--qds-interactive-border-strong', 'var(--qds-border)');
+  $d: map.set($d, '--qds-interactive-text', 'var(--qds-text)');
+  $d: map.set($d, '--qds-interactive-text-muted', 'var(--qds-text-muted)');
   // This is the generic fallback for variants without explicit role washes.
   // Fluent light/dark and the editorial variants replace it with tuned values.
-  --qds-surface-brand-soft: rgba(var(--qds-color-primary-rgb), 0.12);
-  --qds-surface-accent-soft: rgba(var(--qds-color-accent-rgb), 0.14);
-  --qds-surface-positive-soft: rgba(var(--qds-color-positive-rgb), 0.14);
-  --qds-surface-warning-soft: rgba(var(--qds-color-warning-rgb), 0.14);
-  --qds-surface-negative-soft: rgba(var(--qds-color-negative-rgb), 0.14);
-  --qds-surface-info-soft: rgba(var(--qds-color-info-rgb), 0.14);
-  --qds-surface-focus-block: rgba(var(--qds-color-primary-rgb), 0.18);
-  --qds-surface-transient: color-mix(in srgb, var(--qds-surface-0) 92%, var(--qds-color-primary));
-  --qds-fill-hover-mix: #{map.get($fill, hover-mix)};
-  --qds-fill-pressed-mix: #{map.get($fill, pressed-mix)};
-  --qds-fill-state-base: var(--qds-surface-0);
-  --qds-text-on-fill-pressed-mix: #{map.get($fill, on-pressed-mix)};
-  --qds-color-primary-hover: color-mix(in srgb, var(--qds-color-primary) var(--qds-fill-hover-mix), var(--qds-fill-state-base));
-  --qds-color-primary-pressed: color-mix(in srgb, var(--qds-color-primary) var(--qds-fill-pressed-mix), var(--qds-fill-state-base));
-  --qds-fg-primary: var(--qds-fg-brand);
+  $d: map.set($d, '--qds-surface-brand-soft', 'rgba(var(--qds-color-primary-rgb), 0.12)');
+  $d: map.set($d, '--qds-surface-accent-soft', 'rgba(var(--qds-color-accent-rgb), 0.14)');
+  $d: map.set($d, '--qds-surface-positive-soft', 'rgba(var(--qds-color-positive-rgb), 0.14)');
+  $d: map.set($d, '--qds-surface-warning-soft', 'rgba(var(--qds-color-warning-rgb), 0.14)');
+  $d: map.set($d, '--qds-surface-negative-soft', 'rgba(var(--qds-color-negative-rgb), 0.14)');
+  $d: map.set($d, '--qds-surface-info-soft', 'rgba(var(--qds-color-info-rgb), 0.14)');
+  $d: map.set($d, '--qds-surface-focus-block', 'rgba(var(--qds-color-primary-rgb), 0.18)');
+  $d: map.set($d, '--qds-surface-transient', 'color-mix(in srgb, var(--qds-surface-0) 92%, var(--qds-color-primary))');
+  $d: map.set($d, '--qds-fill-hover-mix', '#{map.get($fill, hover-mix)}');
+  $d: map.set($d, '--qds-fill-pressed-mix', '#{map.get($fill, pressed-mix)}');
+  $d: map.set($d, '--qds-fill-state-base', 'var(--qds-surface-0)');
+  $d: map.set($d, '--qds-text-on-fill-pressed-mix', '#{map.get($fill, on-pressed-mix)}');
+  $d: map.set($d, '--qds-color-primary-hover', 'color-mix(in srgb, var(--qds-color-primary) var(--qds-fill-hover-mix), var(--qds-fill-state-base))');
+  $d: map.set($d, '--qds-color-primary-pressed', 'color-mix(in srgb, var(--qds-color-primary) var(--qds-fill-pressed-mix), var(--qds-fill-state-base))');
+  $d: map.set($d, '--qds-fg-primary', 'var(--qds-fg-brand)');
   @each $role in secondary, accent, positive, negative, warning, info {
-    --qds-fg-#{$role}: color-mix(in srgb, var(--qds-color-#{$role}) 50%, var(--qds-text-strong));
+    $d: map.set($d, '--qds-fg-#{$role}', 'color-mix(in srgb, var(--qds-color-#{$role}) 50%, var(--qds-text-strong))');
   }
-  --qds-button-size-sm: var(--qds-control-size-sm);
-  --qds-button-size-md: var(--qds-control-size-md);
-  --qds-button-size-lg: var(--qds-control-size-lg);
-  --qds-field-size-sm: var(--qds-control-size-sm);
-  --qds-field-size-md: var(--qds-control-size-md);
-  --qds-field-size-lg: #{if(sass($fluent): var(--qds-control-size-lg); else: max(var(--qds-control-size-xl), var(--qds-control-size-lg)))};
-  --qds-field-size-labeled: var(--qds-control-size-lg);
-  --qds-field-size-dense-labeled: var(--qds-control-size-md);
-  --qds-field-label-size-rest: 0.875rem;
-  --qds-field-label-size-float: 0.75rem;
-  --qds-field-label-gap: 0.25rem;
-  --qds-field-label-column: 8rem;
-  --qds-field-value-inset-block-start: 1.25rem;
-  --qds-field-value-inset-block-end: 0.5rem;
-  --qds-field-value-inset-block-start-dense: 1rem;
-  --qds-field-value-inset-block-end-dense: 0.375rem;
-  --qds-field-transition: var(--qds-motion-fast);
-  --qds-field-label-weight: var(--qds-font-weight-regular);
-  --qds-field-shadow: none;
-  --qds-field-focus-stroke: color-mix(in srgb, currentColor #{map.get($field, focus-stroke-mix)}, var(--qds-control-stroke-default));
-  --qds-field-focus-halo: none;
-  --qds-control-halo: #{if(sass($fluent): 0 0 8px color-mix(in srgb, currentColor map.get($field, halo-mix), transparent); else: none)};
-  --qds-field-description-color: color-mix(in srgb, var(--qds-text-muted) 75%, var(--qds-text));
-  --qds-field-help-gap: var(--qds-space-xs);
-  --qds-row-gap: 0.125rem;
-  --qds-row-radius: var(--qds-radius-control);
-  --qds-row-inset: var(--qds-space-sm);
-  --qds-progress-stripe: rgba(255, 255, 255, 0.24);
-  --qds-button-min-height: var(--qds-control-size-md);
-  --qds-button-dense-min-height: var(--qds-control-size-sm);
-  --qds-button-round-size: var(--qds-control-size-md);
-  --qds-compact-action-size: var(--qds-control-size-md);
-  --qds-compact-action-icon-size: var(--qds-control-icon-size-md);
-  --qds-control-icon-color: var(--qds-text-muted);
-  --qds-interactive-icon: var(--qds-control-icon-color);
-  --qds-field-bg: var(--qds-control-fill-default);
-  --qds-field-bg-disabled: var(--qds-control-fill-disabled);
-  --qds-field-bg-hover: var(--qds-control-fill-hover);
-  --qds-field-border: var(--qds-control-stroke-default);
-  --qds-field-border-strong: var(--qds-control-stroke-strong);
-  --qds-field-placeholder: var(--qds-text-muted);
-  --qds-surface-muted: var(--qds-surface-2);
-  --qds-sidebar-bg: var(--qds-surface-1);
-  --qds-sidebar-text: var(--qds-text);
-  --qds-sidebar-border: var(--qds-border-subtle);
-  --qds-button-icon-size: var(--qds-control-icon-size-md);
-  --qds-button-dense-icon-size: var(--qds-control-icon-size-sm);
-  --qds-field-icon-size: var(--qds-control-icon-size-md);
-  --qds-field-dense-icon-size: var(--qds-control-icon-size-sm);
-  --qds-chip-icon-size: var(--qds-control-icon-size-md);
-  --qds-chip-dense-icon-size: var(--qds-control-icon-size-sm);
-  --qds-button-icon-gap: var(--qds-inline-icon-gap);
-  --qds-button-dense-icon-gap: var(--qds-inline-icon-dense-gap);
-  --qds-button-radius: var(--qds-radius-control);
-  --qds-chip-icon-gap: var(--qds-inline-icon-gap);
-  --qds-chip-dense-icon-gap: var(--qds-inline-icon-dense-gap);
-  --qds-chip-radius: var(--qds-radius-full);
-  --qds-badge-icon-gap: var(--qds-inline-icon-gap);
-  --qds-badge-dense-icon-gap: var(--qds-inline-icon-dense-gap);
-  --qds-badge-radius: var(--qds-radius-full);
-  --qds-card-bg: linear-gradient(135deg, rgba(var(--qds-card-acrylic-tint-rgb), var(--qds-card-tonal-opacity)), transparent 72%), var(--qds-surface-glass);
-  --qds-card-bg-fallback: linear-gradient(135deg, rgba(var(--qds-card-acrylic-tint-rgb), var(--qds-card-fallback-tonal-opacity)), transparent 72%), var(--qds-surface-0);
-  --qds-card-bg-readable: linear-gradient(135deg, rgba(var(--qds-card-acrylic-tint-rgb), var(--qds-card-readable-tonal-opacity)), transparent 72%), color-mix(in srgb, var(--qds-surface-0) var(--qds-card-readable-surface-mix), var(--qds-surface-glass));
-  --qds-card-bg-opaque: linear-gradient(135deg, rgba(var(--qds-card-acrylic-tint-rgb), var(--qds-card-readable-tonal-opacity)), transparent 72%), var(--qds-surface-0);
-  --qds-card-border: color-mix(in srgb, var(--qds-border) var(--qds-card-border-mix), transparent);
-  --qds-card-border-strong: color-mix(in srgb, var(--qds-border) 44%, transparent);
-  --qds-card-header-bg: linear-gradient(135deg, rgba(var(--qds-card-acrylic-tint-rgb), var(--qds-card-header-tonal-opacity)), transparent 76%), color-mix(in srgb, var(--qds-surface-0) var(--qds-card-header-surface-mix), var(--qds-surface-glass));
-  --qds-card-header-bg-opaque: linear-gradient(135deg, rgba(var(--qds-card-acrylic-tint-rgb), var(--qds-card-header-tonal-opacity)), transparent 76%), var(--qds-surface-0);
-  --qds-card-header-border: var(--qds-separator-color);
-  --qds-card-radius: var(--qds-radius-lg);
-  --qds-card-shadow: var(--qds-card-shadow-value, none);
-  --qds-chrome-border: color-mix(in srgb, var(--qds-border-subtle) var(--qds-chrome-border-mix, 46%), transparent);
-  --qds-chrome-border-soft: color-mix(in srgb, var(--qds-border-subtle) var(--qds-chrome-border-soft-mix, 24%), transparent);
-  --qds-chrome-surface: color-mix(in srgb, var(--qds-surface-1) var(--qds-chrome-surface-mix, 86%), transparent);
-  --qds-chrome-surface-strong: color-mix(in srgb, var(--qds-surface-0) var(--qds-chrome-surface-strong-mix, 92%), transparent);
-  --qds-chrome-shadow: var(--qds-chrome-shadow-value, none);
-  --qds-media-frame-shadow: var(--qds-media-frame-shadow-value, var(--qds-card-shadow));
-  --qds-separator-color: color-mix(in srgb, var(--qds-border-subtle) var(--qds-separator-mix, 34%), transparent);
-  --qds-handle-color: color-mix(in srgb, var(--qds-border) var(--qds-handle-border-mix, 58%), var(--qds-color-primary) var(--qds-handle-primary-mix, 10%));
-  --qds-menu-bg: var(--qds-material-regular-bg);
-  --qds-menu-border: var(--qds-border-subtle);
-  --qds-menu-item-min-height: var(--qds-menu-item-min-height-value, 2rem);
-  --qds-menu-radius: max(var(--qds-radius-md), var(--qds-radius-control));
-  --qds-menu-shadow: var(--qds-shadow-md);
-  --qds-notification-radius: var(--qds-radius-md);
-  --qds-notification-shadow: var(--qds-shadow-md);
-  --qds-list-item-min-height: var(--qds-list-item-min-height-value, 2.25rem);
-  --qds-expansion-item-min-height: var(--qds-expansion-item-min-height-value, 2.75rem);
-  --qds-table-header-height: var(--qds-table-header-height-value, 2.5rem);
-  --qds-table-row-height: var(--qds-table-row-height-value, 2.5rem);
-  --qds-toolbar-bg: var(--qds-mica-alt);
-  --qds-field-label-bg: var(--qds-bg-canvas);
-  --qds-slider-label-bg: var(--qds-surface-0);
-  --qds-slider-label-text: var(--qds-text-strong);
-  --qds-slider-label-border: var(--qds-border-subtle);
-  --qds-tab-radius: var(--qds-radius-control);
-  --qds-tab-hover-bg: color-mix(in srgb, var(--qds-surface-2) 88%, var(--qds-color-primary) 12%);
-  --qds-tab-active-bg: rgba(var(--qds-color-primary-rgb), var(--qds-tonal-bg-opacity));
-  --qds-tab-active-text: color-mix(in srgb, var(--qds-color-primary) var(--qds-tonal-text-mix), var(--qds-text-strong));
-  --qds-tab-active-rail: var(--qds-color-primary);
-  --qds-toggle-track-width: var(--qds-control-size-lg);
-  --qds-toggle-track-height: calc(var(--qds-control-size-lg) / 2);
-  --qds-toggle-thumb-inset: 0.1875rem;
+  $d: map.set($d, '--qds-button-size-sm', 'var(--qds-control-size-sm)');
+  $d: map.set($d, '--qds-button-size-md', 'var(--qds-control-size-md)');
+  $d: map.set($d, '--qds-button-size-lg', 'var(--qds-control-size-lg)');
+  $d: map.set($d, '--qds-field-size-sm', 'var(--qds-control-size-sm)');
+  $d: map.set($d, '--qds-field-size-md', 'var(--qds-control-size-md)');
+  $d: map.set($d, '--qds-field-size-lg', '#{if(sass($fluent): var(--qds-control-size-lg); else: max(var(--qds-control-size-xl), var(--qds-control-size-lg)))}');
+  $d: map.set($d, '--qds-field-size-labeled', 'var(--qds-control-size-lg)');
+  $d: map.set($d, '--qds-field-size-dense-labeled', 'var(--qds-control-size-md)');
+  $d: map.set($d, '--qds-field-label-size-rest', '0.875rem');
+  $d: map.set($d, '--qds-field-label-size-float', '0.75rem');
+  $d: map.set($d, '--qds-field-label-gap', '0.25rem');
+  $d: map.set($d, '--qds-field-label-column', '8rem');
+  $d: map.set($d, '--qds-field-value-inset-block-start', '1.25rem');
+  $d: map.set($d, '--qds-field-value-inset-block-end', '0.5rem');
+  $d: map.set($d, '--qds-field-value-inset-block-start-dense', '1rem');
+  $d: map.set($d, '--qds-field-value-inset-block-end-dense', '0.375rem');
+  $d: map.set($d, '--qds-field-transition', 'var(--qds-motion-fast)');
+  $d: map.set($d, '--qds-field-label-weight', 'var(--qds-font-weight-regular)');
+  $d: map.set($d, '--qds-field-shadow', 'none');
+  $d: map.set($d, '--qds-field-focus-stroke', 'color-mix(in srgb, currentColor #{map.get($field, focus-stroke-mix)}, var(--qds-control-stroke-default))');
+  $d: map.set($d, '--qds-field-focus-halo', 'none');
+  $d: map.set($d, '--qds-control-halo', '#{if(sass($fluent): 0 0 8px color-mix(in srgb, currentColor map.get($field, halo-mix), transparent); else: none)}');
+  $d: map.set($d, '--qds-field-description-color', 'color-mix(in srgb, var(--qds-text-muted) 75%, var(--qds-text))');
+  $d: map.set($d, '--qds-field-help-gap', 'var(--qds-space-xs)');
+  $d: map.set($d, '--qds-row-gap', '0.125rem');
+  $d: map.set($d, '--qds-row-radius', 'var(--qds-radius-control)');
+  $d: map.set($d, '--qds-row-inset', 'var(--qds-space-sm)');
+  $d: map.set($d, '--qds-progress-stripe', 'rgba(255, 255, 255, 0.24)');
+  $d: map.set($d, '--qds-button-min-height', 'var(--qds-control-size-md)');
+  $d: map.set($d, '--qds-button-dense-min-height', 'var(--qds-control-size-sm)');
+  $d: map.set($d, '--qds-button-round-size', 'var(--qds-control-size-md)');
+  $d: map.set($d, '--qds-compact-action-size', 'var(--qds-control-size-md)');
+  $d: map.set($d, '--qds-compact-action-icon-size', 'var(--qds-control-icon-size-md)');
+  $d: map.set($d, '--qds-control-icon-color', 'var(--qds-text-muted)');
+  $d: map.set($d, '--qds-interactive-icon', 'var(--qds-control-icon-color)');
+  $d: map.set($d, '--qds-field-bg', 'var(--qds-control-fill-default)');
+  $d: map.set($d, '--qds-field-bg-disabled', 'var(--qds-control-fill-disabled)');
+  $d: map.set($d, '--qds-field-bg-hover', 'var(--qds-control-fill-hover)');
+  $d: map.set($d, '--qds-field-border', 'var(--qds-control-stroke-default)');
+  $d: map.set($d, '--qds-field-border-strong', 'var(--qds-control-stroke-strong)');
+  $d: map.set($d, '--qds-field-placeholder', 'var(--qds-text-muted)');
+  $d: map.set($d, '--qds-surface-muted', 'var(--qds-surface-2)');
+  $d: map.set($d, '--qds-sidebar-bg', 'var(--qds-surface-1)');
+  $d: map.set($d, '--qds-sidebar-text', 'var(--qds-text)');
+  $d: map.set($d, '--qds-sidebar-border', 'var(--qds-border-subtle)');
+  $d: map.set($d, '--qds-button-icon-size', 'var(--qds-control-icon-size-md)');
+  $d: map.set($d, '--qds-button-dense-icon-size', 'var(--qds-control-icon-size-sm)');
+  $d: map.set($d, '--qds-field-icon-size', 'var(--qds-control-icon-size-md)');
+  $d: map.set($d, '--qds-field-dense-icon-size', 'var(--qds-control-icon-size-sm)');
+  $d: map.set($d, '--qds-chip-icon-size', 'var(--qds-control-icon-size-md)');
+  $d: map.set($d, '--qds-chip-dense-icon-size', 'var(--qds-control-icon-size-sm)');
+  $d: map.set($d, '--qds-button-icon-gap', 'var(--qds-inline-icon-gap)');
+  $d: map.set($d, '--qds-button-dense-icon-gap', 'var(--qds-inline-icon-dense-gap)');
+  $d: map.set($d, '--qds-button-radius', 'var(--qds-radius-control)');
+  $d: map.set($d, '--qds-chip-icon-gap', 'var(--qds-inline-icon-gap)');
+  $d: map.set($d, '--qds-chip-dense-icon-gap', 'var(--qds-inline-icon-dense-gap)');
+  $d: map.set($d, '--qds-chip-radius', 'var(--qds-radius-full)');
+  $d: map.set($d, '--qds-badge-icon-gap', 'var(--qds-inline-icon-gap)');
+  $d: map.set($d, '--qds-badge-dense-icon-gap', 'var(--qds-inline-icon-dense-gap)');
+  $d: map.set($d, '--qds-badge-radius', 'var(--qds-radius-full)');
+  $d: map.set($d, '--qds-card-bg', 'linear-gradient(135deg, rgba(var(--qds-card-acrylic-tint-rgb), var(--qds-card-tonal-opacity)), transparent 72%), var(--qds-surface-glass)');
+  $d: map.set($d, '--qds-card-bg-fallback', 'linear-gradient(135deg, rgba(var(--qds-card-acrylic-tint-rgb), var(--qds-card-fallback-tonal-opacity)), transparent 72%), var(--qds-surface-0)');
+  $d: map.set($d, '--qds-card-bg-readable', 'linear-gradient(135deg, rgba(var(--qds-card-acrylic-tint-rgb), var(--qds-card-readable-tonal-opacity)), transparent 72%), color-mix(in srgb, var(--qds-surface-0) var(--qds-card-readable-surface-mix), var(--qds-surface-glass))');
+  $d: map.set($d, '--qds-card-bg-opaque', 'linear-gradient(135deg, rgba(var(--qds-card-acrylic-tint-rgb), var(--qds-card-readable-tonal-opacity)), transparent 72%), var(--qds-surface-0)');
+  $d: map.set($d, '--qds-card-border', 'color-mix(in srgb, var(--qds-border) var(--qds-card-border-mix), transparent)');
+  $d: map.set($d, '--qds-card-border-strong', 'color-mix(in srgb, var(--qds-border) 44%, transparent)');
+  $d: map.set($d, '--qds-card-header-bg', 'linear-gradient(135deg, rgba(var(--qds-card-acrylic-tint-rgb), var(--qds-card-header-tonal-opacity)), transparent 76%), color-mix(in srgb, var(--qds-surface-0) var(--qds-card-header-surface-mix), var(--qds-surface-glass))');
+  $d: map.set($d, '--qds-card-header-bg-opaque', 'linear-gradient(135deg, rgba(var(--qds-card-acrylic-tint-rgb), var(--qds-card-header-tonal-opacity)), transparent 76%), var(--qds-surface-0)');
+  $d: map.set($d, '--qds-card-header-border', 'var(--qds-separator-color)');
+  $d: map.set($d, '--qds-card-radius', 'var(--qds-radius-lg)');
+  $d: map.set($d, '--qds-card-shadow', 'var(--qds-card-shadow-value, none)');
+  $d: map.set($d, '--qds-chrome-border', 'color-mix(in srgb, var(--qds-border-subtle) var(--qds-chrome-border-mix, 46%), transparent)');
+  $d: map.set($d, '--qds-chrome-border-soft', 'color-mix(in srgb, var(--qds-border-subtle) var(--qds-chrome-border-soft-mix, 24%), transparent)');
+  $d: map.set($d, '--qds-chrome-surface', 'color-mix(in srgb, var(--qds-surface-1) var(--qds-chrome-surface-mix, 86%), transparent)');
+  $d: map.set($d, '--qds-chrome-surface-strong', 'color-mix(in srgb, var(--qds-surface-0) var(--qds-chrome-surface-strong-mix, 92%), transparent)');
+  $d: map.set($d, '--qds-chrome-shadow', 'var(--qds-chrome-shadow-value, none)');
+  $d: map.set($d, '--qds-media-frame-shadow', 'var(--qds-media-frame-shadow-value, var(--qds-card-shadow))');
+  $d: map.set($d, '--qds-separator-color', 'color-mix(in srgb, var(--qds-border-subtle) var(--qds-separator-mix, 34%), transparent)');
+  $d: map.set($d, '--qds-handle-color', 'color-mix(in srgb, var(--qds-border) var(--qds-handle-border-mix, 58%), var(--qds-color-primary) var(--qds-handle-primary-mix, 10%))');
+  $d: map.set($d, '--qds-menu-bg', 'var(--qds-material-regular-bg)');
+  $d: map.set($d, '--qds-menu-border', 'var(--qds-border-subtle)');
+  $d: map.set($d, '--qds-menu-item-min-height', 'var(--qds-menu-item-min-height-value, 2rem)');
+  $d: map.set($d, '--qds-menu-radius', 'max(var(--qds-radius-md), var(--qds-radius-control))');
+  $d: map.set($d, '--qds-menu-shadow', 'var(--qds-shadow-md)');
+  $d: map.set($d, '--qds-notification-radius', 'var(--qds-radius-md)');
+  $d: map.set($d, '--qds-notification-shadow', 'var(--qds-shadow-md)');
+  $d: map.set($d, '--qds-list-item-min-height', 'var(--qds-list-item-min-height-value, 2.25rem)');
+  $d: map.set($d, '--qds-expansion-item-min-height', 'var(--qds-expansion-item-min-height-value, 2.75rem)');
+  $d: map.set($d, '--qds-table-header-height', 'var(--qds-table-header-height-value, 2.5rem)');
+  $d: map.set($d, '--qds-table-row-height', 'var(--qds-table-row-height-value, 2.5rem)');
+  $d: map.set($d, '--qds-toolbar-bg', 'var(--qds-mica-alt)');
+  $d: map.set($d, '--qds-field-label-bg', 'var(--qds-bg-canvas)');
+  $d: map.set($d, '--qds-slider-label-bg', 'var(--qds-surface-0)');
+  $d: map.set($d, '--qds-slider-label-text', 'var(--qds-text-strong)');
+  $d: map.set($d, '--qds-slider-label-border', 'var(--qds-border-subtle)');
+  $d: map.set($d, '--qds-tab-radius', 'var(--qds-radius-control)');
+  $d: map.set($d, '--qds-tab-hover-bg', 'color-mix(in srgb, var(--qds-surface-2) 88%, var(--qds-color-primary) 12%)');
+  $d: map.set($d, '--qds-tab-active-bg', 'rgba(var(--qds-color-primary-rgb), var(--qds-tonal-bg-opacity))');
+  $d: map.set($d, '--qds-tab-active-text', 'color-mix(in srgb, var(--qds-color-primary) var(--qds-tonal-text-mix), var(--qds-text-strong))');
+  $d: map.set($d, '--qds-tab-active-rail', 'var(--qds-color-primary)');
+  $d: map.set($d, '--qds-toggle-track-width', 'var(--qds-control-size-lg)');
+  $d: map.set($d, '--qds-toggle-track-height', 'calc(var(--qds-control-size-lg) / 2)');
+  $d: map.set($d, '--qds-toggle-thumb-inset', '0.1875rem');
+  // Primary-derived aliases re-resolve against each scope's palette.
+  $d: map.set($d, '--qds-banner-accent', 'var(--qds-color-primary)');
+  $d: map.set($d, '--qds-banner-accent-rgb', 'var(--qds-color-primary-rgb)');
+  $d: map.set($d, '--qds-notify-accent', 'var(--qds-color-primary)');
+  $d: map.set($d, '--qds-notify-accent-rgb', 'var(--qds-color-primary-rgb)');
+  $d: map.set($d, '--qds-pagination-active-border', 'rgba(var(--qds-color-primary-rgb), var(--qds-tonal-border-opacity))');
+  @return $d;
 }
+
+@mixin qds-derived-tokens($fill: tokens.$fill-state, $field: map.get(tokens.$components, field), $fluent: false) { @include emit(qds-derived-tokens($fill, $field, $fluent)); }
 
 // Neutral root fallbacks for component-scoped tokens so inventory parity holds.
 // Component overrides in src/css/components/* re-assign these at element scope;
 // these values are the generic :root defaults only.
-@mixin qds-component-fallbacks {
+@function qds-component-fallbacks() {
+  $d: ();
   // Banner
-  --qds-banner-accent: var(--qds-color-primary);
-  --qds-banner-accent-rgb: var(--qds-color-primary-rgb);
-  --qds-banner-text: var(--qds-text);
+  $d: map.set($d, '--qds-banner-text', 'var(--qds-text)');
   // Notification
-  --qds-notify-accent: var(--qds-color-primary);
-  --qds-notify-accent-rgb: var(--qds-color-primary-rgb);
-  --qds-notify-bg: var(--qds-surface-transient);
-  --qds-notify-text: var(--qds-text);
+  $d: map.set($d, '--qds-notify-bg', 'var(--qds-surface-transient)');
+  $d: map.set($d, '--qds-notify-text', 'var(--qds-text)');
   // Pagination
-  --qds-pagination-active-bg: var(--qds-surface-brand-soft);
-  --qds-pagination-active-border: rgba(var(--qds-color-primary-rgb), var(--qds-tonal-border-opacity));
-  --qds-pagination-active-text: var(--qds-text-strong);
+  $d: map.set($d, '--qds-pagination-active-bg', 'var(--qds-surface-brand-soft)');
+  $d: map.set($d, '--qds-pagination-active-text', 'var(--qds-text-strong)');
   // Scrollbar
-  --qds-scrollbar-size: 0.625rem;
-  --qds-scrollbar-thumb: var(--qds-handle-color);
-  --qds-scrollbar-thumb-hover: color-mix(in srgb, var(--qds-handle-color) 72%, var(--qds-text-muted));
+  $d: map.set($d, '--qds-scrollbar-size', '0.625rem');
+  $d: map.set($d, '--qds-scrollbar-thumb', 'var(--qds-handle-color)');
+  $d: map.set($d, '--qds-scrollbar-thumb-hover', 'color-mix(in srgb, var(--qds-handle-color) 72%, var(--qds-text-muted))');
   // Selection controls
-  --qds-selection-inner-size: var(--qds-icon-size-lg);
-  --qds-selection-mark-size: var(--qds-icon-size-md);
-  --qds-selection-mark-offset: calc((var(--qds-selection-inner-size) - var(--qds-selection-mark-size)) / 2);
+  $d: map.set($d, '--qds-selection-inner-size', 'var(--qds-icon-size-lg)');
+  $d: map.set($d, '--qds-selection-mark-size', 'var(--qds-icon-size-md)');
+  $d: map.set($d, '--qds-selection-mark-offset', 'calc((var(--qds-selection-inner-size) - var(--qds-selection-mark-size)) / 2)');
   // Stepper
-  --qds-stepper-rail: var(--qds-separator-color);
-  --qds-stepper-rail-active: var(--qds-color-primary);
+  $d: map.set($d, '--qds-stepper-rail', 'var(--qds-separator-color)');
+  $d: map.set($d, '--qds-stepper-rail-active', 'var(--qds-color-primary)');
   // Table
-  --qds-table-header-bg: var(--qds-surface-1);
-  --qds-table-header-text: var(--qds-text-muted);
-  --qds-table-row-hover-bg: var(--qds-surface-brand-soft);
-  --qds-table-selected-bg: var(--qds-surface-focus-block);
-  --qds-table-sort-icon: var(--qds-color-primary);
+  $d: map.set($d, '--qds-table-header-bg', 'var(--qds-surface-1)');
+  $d: map.set($d, '--qds-table-header-text', 'var(--qds-text-muted)');
+  $d: map.set($d, '--qds-table-row-hover-bg', 'var(--qds-surface-brand-soft)');
+  $d: map.set($d, '--qds-table-selected-bg', 'var(--qds-surface-focus-block)');
+  $d: map.set($d, '--qds-table-sort-icon', 'var(--qds-color-primary)');
   // Timeline
-  --qds-timeline-rail: var(--qds-separator-color);
+  $d: map.set($d, '--qds-timeline-rail', 'var(--qds-separator-color)');
   // Chat
-  --qds-chat-bubble-bg: var(--qds-surface-1);
-  --qds-chat-bubble-fg: var(--qds-text);
+  $d: map.set($d, '--qds-chat-bubble-bg', 'var(--qds-surface-1)');
+  $d: map.set($d, '--qds-chat-bubble-fg', 'var(--qds-text)');
+  @return $d;
 }
+
+@mixin qds-component-fallbacks() { @include emit(qds-component-fallbacks()); }
 
 // Guaranteed base-token layer for swapped/missing themes and Quasar deltas.
 @layer qds.tokens {
@@ -449,56 +497,64 @@
     --qds-glass-saturate: #{map.get(map.get(tokens.$effects, glass), saturate)};
     --qds-glass-border-mix: #{map.get(map.get(tokens.$effects, glass), border-mix)};
 
-    @include qds-derived-tokens;
-    @include qds-semantic-tokens(tokens.$light-semantic);
-    @include qds-role-fg(tokens.$light-role-fg);
-    @include qds-typography-tokens;
-    @include qds-elevation-tokens;
-    @include qds-component-fallbacks;
+    @include emit(merge(qds-derived-tokens(), qds-semantic-tokens(tokens.$light-semantic), qds-role-fg(tokens.$light-role-fg),
+      qds-typography-tokens(), qds-elevation-tokens(), qds-component-fallbacks()));
   }
 }
 
 // materials
-@mixin qds-opaque-control-layers {
-  --qds-control-fill-default: var(--qds-surface-0);
-  --qds-control-fill-hover: var(--qds-surface-1);
-  --qds-control-fill-pressed: var(--qds-surface-2);
-  --qds-control-fill-disabled: var(--qds-surface-2);
-  --qds-control-fill-input-active: var(--qds-surface-0);
-  --qds-card-fill: var(--qds-surface-0);
-  --qds-card-stroke: var(--qds-stroke-subtle);
-  --qds-control-stroke-on-accent-top: transparent;
-  --qds-control-stroke-on-accent-bottom: transparent;
-  --qds-control-halo: none;
+@function qds-opaque-control-layers() {
+  $d: ();
+  $d: map.set($d, '--qds-control-fill-default', 'var(--qds-surface-0)');
+  $d: map.set($d, '--qds-control-fill-hover', 'var(--qds-surface-1)');
+  $d: map.set($d, '--qds-control-fill-pressed', 'var(--qds-surface-2)');
+  $d: map.set($d, '--qds-control-fill-disabled', 'var(--qds-surface-2)');
+  $d: map.set($d, '--qds-control-fill-input-active', 'var(--qds-surface-0)');
+  $d: map.set($d, '--qds-card-fill', 'var(--qds-surface-0)');
+  $d: map.set($d, '--qds-card-stroke', 'var(--qds-stroke-subtle)');
+  $d: map.set($d, '--qds-control-stroke-on-accent-top', 'transparent');
+  $d: map.set($d, '--qds-control-stroke-on-accent-bottom', 'transparent');
+  $d: map.set($d, '--qds-control-halo', 'none');
+  @return $d;
 }
 
-@mixin qds-acrylic($scheme, $level) {
+@mixin qds-opaque-control-layers() { @include emit(qds-opaque-control-layers()); }
+
+@function qds-acrylic($scheme, $level) {
+  $d: ();
   $values: map.get(tokens.$materials, $scheme);
-  --qds-material-#{$level}-bg: color-mix(in srgb, var(--qds-surface-#{map.get($values, surface)}) #{map.get($values, $level)}, transparent);
-  --qds-material-#{$level}-filter: blur(var(--qds-material-#{$level}-blur)) saturate(var(--qds-material-saturate));
+  $d: map.set($d, '--qds-material-#{$level}-bg', 'color-mix(in srgb, var(--qds-surface-#{map.get($values, surface)}) #{map.get($values, $level)}, transparent)');
+  $d: map.set($d, '--qds-material-#{$level}-filter', 'blur(var(--qds-material-#{$level}-blur)) saturate(var(--qds-material-saturate))');
+  @return $d;
 }
 
-@mixin qds-material-tokens($scheme) {
+@mixin qds-acrylic($scheme, $level) { @include emit(qds-acrylic($scheme, $level)); }
+
+@function qds-material-tokens($scheme) {
+  $d: ();
   @if $scheme == solid {
     @each $level in thin, regular, thick {
-      --qds-material-#{$level}-bg: var(--qds-surface-0);
-      --qds-material-#{$level}-filter: none;
+      $d: map.set($d, '--qds-material-#{$level}-bg', 'var(--qds-surface-0)');
+      $d: map.set($d, '--qds-material-#{$level}-filter', 'none');
     }
-    --qds-material-edge: inset 0 0 0 0 transparent;
-    --qds-mica-alt: var(--qds-surface-1);
-    --qds-backdrop: var(--qds-surface-1);
-    @include qds-opaque-control-layers;
+    $d: map.set($d, '--qds-material-edge', 'inset 0 0 0 0 transparent');
+    $d: map.set($d, '--qds-mica-alt', 'var(--qds-surface-1)');
+    $d: map.set($d, '--qds-backdrop', 'var(--qds-surface-1)');
+    $d: map.merge($d, qds-opaque-control-layers());
   } @else {
     $values: map.get(tokens.$materials, $scheme);
     @each $level in thin, regular, thick {
-      @include qds-acrylic($scheme, $level);
+      $d: map.merge($d, qds-acrylic($scheme, $level));
     }
-    --qds-material-stroke: #{map.get($values, stroke)};
-    --qds-material-edge: inset 0 1px 0 #{map.get($values, edge)};
-    --qds-mica-alt: color-mix(in srgb, var(--qds-color-primary) #{map.get($values, mica-tint)}, var(--qds-surface-1));
-    --qds-backdrop: radial-gradient(ellipse 64rem 36rem at 0% 0%, rgba(var(--qds-color-primary-rgb), #{map.get($values, backdrop-brand)}), transparent 72%), radial-gradient(ellipse 48rem 32rem at 100% 0%, rgba(var(--qds-color-accent-rgb), #{map.get($values, backdrop-accent)}), transparent 72%), var(--qds-surface-1);
+    $d: map.set($d, '--qds-material-stroke', '#{map.get($values, stroke)}');
+    $d: map.set($d, '--qds-material-edge', 'inset 0 1px 0 #{map.get($values, edge)}');
+    $d: map.set($d, '--qds-mica-alt', 'color-mix(in srgb, var(--qds-color-primary) #{map.get($values, mica-tint)}, var(--qds-surface-1))');
+    $d: map.set($d, '--qds-backdrop', 'radial-gradient(ellipse 64rem 36rem at 0% 0%, rgba(var(--qds-color-primary-rgb), #{map.get($values, backdrop-brand)}), transparent 72%), radial-gradient(ellipse 48rem 32rem at 100% 0%, rgba(var(--qds-color-accent-rgb), #{map.get($values, backdrop-accent)}), transparent 72%), var(--qds-surface-1)');
   }
+  @return $d;
 }
+
+@mixin qds-material-tokens($scheme) { @include emit(qds-material-tokens($scheme)); }
 
 @layer qds.tokens {
   :root {
