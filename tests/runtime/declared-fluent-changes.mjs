@@ -100,6 +100,58 @@ const CHIP_EDGE = ['border:var(--qds-border-width-control) solid;border-color:va
 const ACCENT_EDGE = '{border-color:var(--qds-control-stroke-on-accent-top) var(--qds-control-stroke-on-accent-top) var(--qds-control-stroke-on-accent-bottom)}'
 const PILL_BUTTON_EDGE = '.qds-ui [class*=q-btn--round]{--qds-control-stroke-top: var(--qds-control-stroke-default);--qds-control-stroke-bottom: var(--qds-control-stroke-top);--qds-control-stroke-on-accent-bottom: var(--qds-control-stroke-on-accent-top)}'
 
+// Dense native labels keep the static QDS transform; Shadcn separates input and ring paint.
+const STATIC_DENSE_LABEL = '.qds-ui .q-field--dense:not(.qds-field--float,.qds-field--stacked-animated) .q-field__label{transform:none}'
+const SHADCN_SCOPE = '.qds-variant-shadcn:is(.qds-ui,.qds-ui *) '
+const SHADCN_FIELD = `${SHADCN_SCOPE}.q-field`
+const FIELD_CONTROL = ' .q-field__control'
+const FIELD_FOLDS = new Map()
+function foldField(prefix, classes, suffix = '') {
+  FIELD_FOLDS.set(classes.map(name => `${prefix}.${name}${suffix}`).join(','), `${prefix}:is(.${classes.join(',.')})${suffix}`)
+}
+foldField('.qds-ui ', ['q-field--standard', 'q-field--borderless'])
+foldField('.qds-ui ', ['q-field--auto-height', 'q-textarea'], FIELD_CONTROL)
+foldField('.qds-ui ', ['q-field--outlined', 'q-field--filled', 'q-field--standout'], FIELD_CONTROL)
+foldField('.qds-ui ', ['q-field--filled', 'q-field--standard'], `${FIELD_CONTROL}::before`)
+foldField('.qds-ui ', ['q-field--filled', 'q-field--standout'], FIELD_CONTROL)
+foldField('.qds-ui ', ['q-field--filled', 'q-field--standout'], `${FIELD_CONTROL}:hover`)
+for (const [classes, suffix] of [
+  [['native', 'prefix', 'suffix'], ''], [['prefix', 'suffix'], ''], [['native', 'input'], '::placeholder'],
+  [['before', 'prepend'], ''], [['after', 'append'], ''],
+]) foldField('.qds-ui .q-field ', classes.map(name => `q-field__${name}`), suffix)
+for (const suffix of ['', '.q-field--dense', ' .q-field__control-container', ' .q-field__label']) {
+  foldField('.qds-ui ', ['qds-field--float', 'qds-field--stacked-animated'], suffix)
+}
+foldField(SHADCN_SCOPE, ['q-field--filled', 'q-field--standout'], `.q-field--readonly${FIELD_CONTROL}:hover`)
+const ONE_FIELD = ':is(.q-field--outlined,.q-field--filled)'
+for (const suffix of ['', FIELD_CONTROL]) {
+  FIELD_FOLDS.set(`.qds-ui.qds-variant-one ${ONE_FIELD}${suffix},.qds-ui .qds-variant-one ${ONE_FIELD}${suffix}`, `:is(.qds-ui.qds-variant-one,.qds-ui .qds-variant-one) ${ONE_FIELD}${suffix}`)
+}
+const OUTLINED_BACKGROUND = `${SHADCN_FIELD}--outlined${FIELD_CONTROL}`
+const READONLY_BACKGROUND = `${SHADCN_FIELD}--readonly${FIELD_CONTROL}:hover{background:var(--qds-control-fill-default)}`
+
+export function normalizeDeclaredFieldTokens(rule) {
+  return rule.includes('qds-variant-shadcn') ? rule.replace(/--_qds-edge: light-dark\(#[\da-f]{6},#[\da-f]{6}\);/, '') : rule
+}
+
+export function applyDeclaredFieldFixes(rule) {
+  const head = rule.slice(0, rule.lastIndexOf('|') + 1)
+  const selector = rule.slice(head.length, rule.indexOf('{'))
+  const fold = FIELD_FOLDS.get(selector)
+  if (fold) return [`${head}${fold}${rule.slice(rule.indexOf('{'))}`]
+  if (rule === `${head}${OUTLINED_BACKGROUND}{background:var(--qds-control-fill-default)}`) return [`${head}${OUTLINED_BACKGROUND},${READONLY_BACKGROUND}`]
+  if (rule === `${head}${READONLY_BACKGROUND}`) return []
+  if (selector === '.qds-ui .q-field--labeled .q-field__label') return [rule, `${head}${STATIC_DENSE_LABEL}`]
+  if (rule.includes('.qds-ui .qds-field--start .q-field__label{')) return [rule.replace('.qds-field--start .q-field__label', '.qds-field--start.q-field--labeled .q-field__label')]
+  if (rule.endsWith(`${SHADCN_FIELD}{--qds-field-stroke: var(--qds-control-stroke-strong)}`)) {
+    return [rule, `${head}@supports(color: light-dark(black, white))|@media not (prefers-contrast: more)|${SHADCN_FIELD}--outlined:where(:not(.q-field--readonly,.q-field--disabled)){--qds-field-stroke: var(--_qds-edge)}`]
+  }
+  if (rule.includes(`${SHADCN_FIELD}--highlighted:not(`) && rule.endsWith(' .q-field__control::before{border-color:var(--qds-stroke-focus)}')) {
+    return [rule.replace('border-color:var(--qds-stroke-focus)', 'border-color:var(--qds-field-focus-stroke)')]
+  }
+  return [rule]
+}
+
 export function applyDeclaredFixes(rules) {
   const out = []
   for (const rule of rules) {

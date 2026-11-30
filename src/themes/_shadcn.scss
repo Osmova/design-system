@@ -12,7 +12,7 @@
 // All upstream primitives: --qds-shadcn-{slot}; native aliases: --qds-* below.
 @mixin scheme($palette: neutral, $scheme: light, $bridge: true, $state-container: null) {
   @include aliases;
-  @include palette($palette, $scheme, $state-container);
+  @include palette($palette, $scheme, $state-container, $field-edge: true);
   @if $bridge { @include bridge; }
 }
 
@@ -37,7 +37,8 @@
   $values: map.set($values, '--qds-text-muted', tokens.readable(map.get($source, muted-foreground), $backgrounds, $scheme));
   // The ring is painted at 50% opacity: verify that actual composite, not just
   // its opaque color. Pinned border/input remain decorative, not control proof.
-  $values: map.set($values, '--qds-stroke-strong', tokens.readable(map.get($source, ring), $backgrounds, $scheme, 3, 0.5));
+  $ring: tokens.readable(map.get($source, ring), $backgrounds, $scheme, 3, 0.5);
+  $values: map.set($values, '--qds-stroke-strong', $ring);
   $values: map.set($values, '--qds-card-acrylic-tint-rgb', tokens.rgb-channels($card));
   @each $role, $fill in $fills {
     $values: map.set($values, '--qds-color-#{$role}', $fill);
@@ -59,13 +60,25 @@
   @return $values;
 }
 
+@function field-edge($values, $scheme) {
+  $fill: map.get($values, '--qds-shadcn-background');
+  $input: tokens.composite(map.get($values, '--qds-shadcn-input'), $fill);
+  @return tokens.readable($input, ($fill,), $scheme, 3);
+}
+
 // Delta mode is only valid after a same-scope Neutral palette of that scheme.
 // Complete public emitters keep $delta:false; grouped scopes opt in explicitly.
-@mixin palette($palette: neutral, $scheme: light, $state-container: null, $delta: false) {
+@mixin palette($palette: neutral, $scheme: light, $state-container: null, $delta: false, $field-edge: false) {
   $values: palette-values($palette, $scheme, $state-container);
   $base: ();
   @if $delta { $base: palette-values(neutral, $scheme, $state-container); }
   @each $name, $value in $values {
+    // Native local schemes select from the inherited pair without another palette emission.
+    @if $field-edge and $name == '--qds-shadcn-foreground' {
+      $light: if($scheme == light, $values, palette-values($palette, light, $state-container));
+      $dark: if($scheme == dark, $values, palette-values($palette, dark, $state-container));
+      --_qds-edge: light-dark(#{field-edge($light, light)},#{field-edge($dark, dark)});
+    }
     @if not map.has-key($base, $name) or map.get($base, $name) != $value { #{$name}: #{$value}; }
   }
 }
@@ -290,7 +303,7 @@
     #{$scope} { @include scheme; }
     @each $palette in tokens.$base-colors {
       @if $palette != neutral {
-        #{$scope}[data-qds-shadcn-base-color='#{$palette}'] { @include palette($palette, light, null, true); }
+        #{$scope}[data-qds-shadcn-base-color='#{$palette}'] { @include palette($palette, light, null, true, $field-edge: true); }
       }
     }
     @each $palette in tokens.$base-colors {
