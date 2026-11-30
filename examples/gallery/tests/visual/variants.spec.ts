@@ -66,6 +66,16 @@ test.describe('QDS variant distinctiveness lab', () => {
     expect.soft(await computed(page, '.q-header', 'box-shadow', '::before'), 'the scroll edge rules a hairline divider').toContain('inset')
   })
 
+  test('glass dense buttons stay capsules', async ({ page }) => {
+    await page.goto('/#components?variant=glass')
+    await applyTheme(page, 'light', 'glass')
+    const radii = await page.locator('.q-btn--dense:not(.q-btn--round, .qds-field-group > *)').evaluateAll((buttons) =>
+      buttons.filter((button) => (button as HTMLElement).offsetParent).map((button) => getComputedStyle(button).borderTopLeftRadius),
+    )
+    expect(radii.length).toBeGreaterThan(0)
+    for (const radius of radii) expect.soft(radius, 'dense buttons are capsules').toBe('9999px')
+  })
+
   // A bare-class fallback (0,1,0) never beats the dark scope (0,3,1).
   for (const mode of ['light', 'dark'] as const) {
     test(`glass ${mode} keeps labels legible over the painted gallery backdrop`, async ({ page, isMobile }) => {

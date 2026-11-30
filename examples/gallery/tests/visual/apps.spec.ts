@@ -508,7 +508,7 @@ test.describe('apps', () => {
         return width
       })
       expect.soft(Number.parseFloat(await style(panel, 'padding-top')), 'panels sit one large space below the tabs').toBeCloseTo(spaceLg, 0)
-      expect.soft(Number.parseFloat(await style(panel, 'padding-inline-start')), 'panels align with the tab strip').toBe(0)
+      expect.soft(Number.parseFloat(await style(panel, 'padding-inline-start')), 'panels inset only the card edge room from the tab strip').toBe(4)
       const tabs = tablist.getByRole('tab')
       await expect(tabs).toHaveCount(4)
 
@@ -575,6 +575,33 @@ test.describe('apps', () => {
     await expect(tabs.last()).toBeFocused()
     await expect.poll(async () => (await measure()).lastVisible, 'the last tab label scrolls fully into the strip').toBe(true)
     expect.soft((await measure()).covered, 'no arrow covers a label once scrolled to the end').toEqual([])
+  })
+
+  test('settings subpage card keeps room inside the clipping panel', async ({ page }) => {
+    for (const mode of MODES) {
+      for (const variant of ['win', 'default', 'shadcn', 'term', 'glass'] as Variant[]) {
+        await openApps(page, mode, variant)
+        const room = await page.locator(byHook('qds-apps-subpage-panels')).evaluate((panels) => {
+          const p = panels.getBoundingClientRect()
+          const c = panels.querySelector('.q-tab-panel > .qds-settings-group')!.getBoundingClientRect()
+          return [c.left - p.left, p.right - c.right, p.bottom - c.bottom]
+        })
+        for (const side of room) expect.soft(side, `${mode}/${variant} card edge clears the panel clip`).toBeGreaterThanOrEqual(4)
+      }
+    }
+  })
+
+  test('glass docked drawer has no border box outside its material', async ({ page }) => {
+    for (const mode of MODES) {
+      await openApps(page, mode, 'glass')
+      const drawer = await page.locator('.q-drawer--bordered').first().evaluate((element) => ({
+        border: getComputedStyle(element).borderRightWidth,
+        drawer: element.getBoundingClientRect().width,
+        content: element.querySelector('.q-drawer__content')!.getBoundingClientRect().width,
+      }))
+      expect.soft(drawer.border, `${mode} drawer border width`).toBe('0px')
+      expect.soft(drawer.content, `${mode} material spans the drawer`).toBe(drawer.drawer)
+    }
   })
 
   test('settings subpage tabs follow the tablist keyboard pattern', async ({ page }) => {
