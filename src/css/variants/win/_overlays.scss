@@ -1,10 +1,23 @@
 @use '../../materials';
 @use '../../selectors';
 
+// Overlay paint from 0.11 that the shared anatomy no longer carries.
+@mixin compat {
+  $win: selectors.variant(win);
+
+  #{$win} .q-menu.q-transition--fade-leave-active { transition: opacity min(var(--q-transition-duration, 300ms), var(--qds-motion-duration-medium)) var(--qds-motion-ease-in-out); }
+  #{$win} .q-menu.q-transition--fade-enter-from { transform: scale3d(0.98, 0.98, 1); }
+  #{$win} .q-menu.q-transition--fade-leave-to { transform: none; }
+  #{$win} .q-menu .q-item { padding-inline: 0.625rem; }
+  #{$win} .q-menu .q-item:not(.q-item--dense) { padding-block: 0.25rem; }
+  #{$win} .q-menu .q-item + .q-item { margin-block-start: var(--qds-row-gap); }
+}
+
 @mixin dialog {
   $win: selectors.variant(win);
   $win-dialog-fill: linear-gradient(var(--_qds-win-layer-alt), var(--_qds-win-layer-alt)), var(--qds-bg-surface-1);
 
+  @include compat;
   #{$win} :where(.q-dialog__inner--minimized) > .q-card:not(.q-bottom-sheet) {
     border-color: var(--_qds-win-surface-stroke);
     @include materials.solid($win-dialog-fill);

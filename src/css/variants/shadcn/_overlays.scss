@@ -10,7 +10,6 @@
   #{$shadcn} .q-menu .q-list { padding: 0; }
   #{$shadcn} .q-menu .q-item { min-height: var(--qds-menu-item-min-height); padding: var(--qds-space-xs) var(--qds-space-sm); gap: var(--qds-space-sm); border-radius: var(--qds-row-radius); font-size: var(--qds-font-size-body); line-height: var(--qds-line-height-body); }
   #{$shadcn} .q-menu :is(.q-item--dense, .q-list--dense > .q-item) { min-height: calc(var(--qds-control-size-sm) - var(--qds-space-xs)); }
-  #{$shadcn} .q-menu .q-item + .q-item { margin-block-start: 0; }
   #{$shadcn} .q-menu .q-item__section--avatar { min-width: var(--qds-control-icon-size-md); padding-inline-end: 0; }
   #{$shadcn} .q-menu .q-item__section--side { padding-inline-start: 0; color: var(--qds-fg-muted); }
   #{$shadcn} .q-menu :is(.q-item__label--caption, .q-item__label--header) { color: var(--qds-fg-muted); font-size: var(--qds-font-size-caption); }
