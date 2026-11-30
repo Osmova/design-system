@@ -18,6 +18,7 @@ import '@osmova/quasar-design-system/fonts/ink.css'
 import {
   configureDesignSystem,
   qdsIconSet,
+  qdsLucideIconSet,
 } from '@osmova/quasar-design-system'
 
 import App from './App.vue'
@@ -49,6 +50,7 @@ const ds = configureDesignSystem(app, {
   variant: initial.variant ?? 'win',
   inkColor: initial.ink,
   shadcnBaseColor: initial.palette,
+  iconSets: { shadcn: qdsLucideIconSet },
   persist: false,
   target: basePreview ? null : undefined,
 })
