@@ -20,6 +20,9 @@
     box-shadow: var(--qds-material-edge), var(--qds-shadow-16);
     @include materials.material(thin);
   }
+
+  #{$win} .q-dialog__inner > .q-card > .q-card__actions { padding-block-start: var(--qds-space-md); }
+  #{$win} .q-dialog__title { font-size: var(--qds-font-size-h5); }
 }
 
 @mixin dialog {

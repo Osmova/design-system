@@ -8,7 +8,7 @@
   .qds-ui :where(.q-dialog__inner--minimized) > .q-card {
     width: min(32rem, calc(100vw - 2 * var(--qds-space-md)));
     border: var(--qds-border-width-control) solid var(--qds-material-stroke);
-    border-radius: var(--qds-card-radius);
+    border-radius: var(--qds-radius-box);
     box-shadow: var(--qds-material-edge), var(--qds-shadow-lg);
     @include materials.material(thick);
   }
@@ -22,12 +22,12 @@
   .qds-ui .q-dialog__inner.q-transition--scale-leave-active { --qds-dialog-motion: min(var(--q-transition-duration, 300ms), var(--qds-motion-duration-medium)); }
   .qds-ui .q-dialog__inner:is(.q-transition--scale-enter-from, .q-transition--scale-leave-to) { opacity: 1; transform: none; }
   .qds-ui .q-dialog__inner:is(.q-transition--scale-enter-active, .q-transition--scale-leave-active) > * { transition: opacity var(--qds-dialog-motion) var(--qds-motion-ease-out), transform var(--qds-dialog-motion) var(--qds-motion-ease-out); }
-  .qds-ui .q-dialog__inner:is(.q-transition--scale-enter-from, .q-transition--scale-leave-to) > * { opacity: 0; transform: scale3d(0.96, 0.96, 1); }
+  .qds-ui .q-dialog__inner:is(.q-transition--scale-enter-from, .q-transition--scale-leave-to) > * { opacity: 0; transform: scale3d(0.95, 0.95, 1); }
 
   .qds-ui .q-dialog__inner > .q-card > .q-card__section { padding: var(--qds-space-sm) var(--qds-space-lg); }
   .qds-ui .q-dialog__inner > .q-card > .q-card__section:first-child { padding-block-start: var(--qds-space-lg); }
   .qds-ui .q-dialog__inner > .q-card > .q-card__section:last-child { padding-block-end: var(--qds-space-lg); }
-  .qds-ui .q-dialog__inner > .q-card > .q-card__actions { gap: var(--qds-space-sm); padding: var(--qds-space-md) var(--qds-space-lg) var(--qds-space-lg); }
+  .qds-ui .q-dialog__inner > .q-card > .q-card__actions { gap: var(--qds-space-sm); padding: var(--qds-space-sm) var(--qds-space-lg) var(--qds-space-lg); }
   .qds-ui .q-dialog__inner--minimized { padding: var(--qds-space-md); }
 
   // Mobile select dialog: the width important caps Quasar's pinned 90vw for even gutters.
@@ -35,7 +35,7 @@
 
   .qds-ui .q-dialog__title {
     color: var(--qds-fg-strong);
-    font-size: var(--qds-font-size-h5);
+    font-size: 1.125rem;
     font-weight: var(--qds-font-weight-h5);
     line-height: var(--qds-line-height-h5);
     letter-spacing: normal;
