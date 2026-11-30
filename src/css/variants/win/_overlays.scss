@@ -11,6 +11,15 @@
   #{$win} .q-menu .q-item { padding-inline: 0.625rem; }
   #{$win} .q-menu .q-item:not(.q-item--dense) { padding-block: 0.25rem; }
   #{$win} .q-menu .q-item + .q-item { margin-block-start: var(--qds-row-gap); }
+
+  #{$win} .q-tooltip {
+    padding: var(--qds-space-xs) 0.6875rem;
+    color: var(--qds-fg-default);
+    border: var(--qds-border-width-control) solid var(--qds-material-stroke);
+    outline: 0;
+    box-shadow: var(--qds-material-edge), var(--qds-shadow-16);
+    @include materials.material(thin);
+  }
 }
 
 @mixin dialog {

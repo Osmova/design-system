@@ -1,16 +1,14 @@
-@use '../materials';
-
 @mixin styles {
+  // The transparent outline turns visible under forced colours.
   .qds-ui .q-tooltip {
     max-width: min(20rem, calc(100vw - 2rem));
-    padding: var(--qds-space-xs) 0.6875rem;
+    padding: 0.375rem 0.75rem;
     font-size: var(--qds-font-size-caption);
     line-height: var(--qds-line-height-caption);
-    color: var(--qds-fg-default);
-    border: var(--qds-border-width-control) solid var(--qds-material-stroke);
-    border-radius: var(--qds-radius-control);
-    box-shadow: var(--qds-material-edge), var(--qds-shadow-16);
-    @include materials.material(thin);
+    color: var(--qds-tooltip-fg, var(--qds-bg-canvas));
+    background: var(--qds-tooltip-bg, var(--qds-fg-strong));
+    border-radius: var(--qds-radius-field);
+    outline: var(--qds-border-width-control) solid transparent;
   }
 
   // Pickers opened from QPopupProxy take the menu surface instead of their own frame.
