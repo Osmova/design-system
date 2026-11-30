@@ -30,8 +30,9 @@ $separator-dark-color: qds-native(separator-dark, map.get(tokens.$borders, dark-
 // Keep the native 4px generic corner: QChip subtracts from this Sass number.
 $generic-border-radius: map.get(tokens.$radius, sm) !default;
 $button-border-radius: qds-native(button-radius, map.get(tokens.$radius, control)) !default;
-$input-border-radius: map.get(tokens.$radius, control) !default;
-$field-border-radius: map.get(tokens.$radius, control) !default;
+// Native-only consumers keep win's 4px field corner.
+$input-border-radius: map.get(tokens.$radius, sm) !default;
+$field-border-radius: map.get(tokens.$radius, sm) !default;
 $button-padding: 8px 16px !default;
 $button-font-weight: map.get(map.get(tokens.$font, weight), medium) !default;
 $button-text-transform: none !default;
