@@ -153,7 +153,7 @@ $boxed: ':where(:not(.q-field--borderless, .qds-field--ghost))';
   #{$glass} .q-field.q-field--readonly { --_qds-glass-well: var(--_qds-glass-role-wash, var(--qds-bg-surface-2)); --_qds-glass-field-edge: var(--qds-control-stroke-default); }
   #{$glass} .q-field.q-field--readonly:is(.q-field--filled, .q-field--standout) { --_qds-glass-field-edge: var(--_qds-glass-field-label); }
   #{$glass} :is(.qds-pin .q-field, .q-field:has(input[autocomplete~='one-time-code' i])) .q-field__control { border: 1px solid var(--_qds-glass-forced-edge, var(--_qds-glass-field-label)); }
-  #{$glass} .qds-field--dropzone .q-field__control { border-style: dashed; }
+  #{$glass} .qds-field--dropzone { --_qds-glass-field-edge: var(--qds-control-stroke-default); }
   #{$glass} .q-field#{$boxed}.q-field--auto-height:where(:not(.qds-field--dropzone)) .q-field__native { min-height: calc(var(--qds-field-height) - 2px); }
   #{$glass} .q-field#{$boxed}:where(:not(.qds-field--dropzone)) .q-field__control .q-field__marginal { height: calc(var(--qds-field-height) - 2px); }
   #{$glass} .q-field__control::before,
@@ -180,12 +180,10 @@ $boxed: ':where(:not(.q-field--borderless, .qds-field--ghost))';
     #{$glass} .q-field .q-field__control { border: 1px solid #{$edge}; }
     #{$glass} .q-field .q-field__focusable-action:not(:focus-visible) { outline: 1px solid #{$edge}; outline-offset: -1px; }
   }
-  #{$glass} .q-field.q-field--readonly .q-field__control { border-style: dashed; }
+  #{$glass} :is(.q-field.q-field--readonly, .qds-field--dropzone) .q-field__control { border-style: dashed; }
 }
 
 @mixin tabs {
-  // The bar is a continuous material shelf; only its inset controls float.
-  #{$glass} .q-bar { border: 0; box-shadow: none; }
   // In content, tabs use a recessed track; bar tabs float in an inset capsule.
   #{$glass} .q-tabs--horizontal:not(.q-color-picker *) { padding: var(--_qds-glass-inset); border-radius: var(--qds-radius-full); background: var(--qds-segmented-track-bg); box-shadow: inset 0 0 0 1px var(--qds-material-stroke); @include contrast-frame; }
   // Outside scroll arrows keep the gutter Quasar reserves for them inside the track.
