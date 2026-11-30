@@ -68,10 +68,9 @@ const maximized = ref(false)
 
 .catalog-window__stage {
   padding: var(--qds-space-md);
+  border: 1px solid var(--qds-chrome-border-soft);
   border-radius: var(--qds-radius-xl);
-  background:
-    radial-gradient(circle at top right, rgba(var(--qds-color-primary-rgb), 0.13), transparent 24rem),
-    var(--qds-surface-1);
+  background: var(--qds-surface-1);
 }
 
 .catalog-window__content {
