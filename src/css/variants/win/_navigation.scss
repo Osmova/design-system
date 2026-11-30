@@ -58,7 +58,7 @@ $rail: "#{$w} .q-item:is(.q-item--active, [aria-selected='true'])::before, #{$w}
 }
 
 @mixin shell {
-  #{$w} .q-toolbar { column-gap: normal; padding-inline: var(--qds-space-sm); }
+  #{$w} .q-toolbar { padding-inline: var(--qds-space-sm); }
   #{$w} .q-toolbar__title { padding-inline: var(--qds-space-sm); font-family: inherit; }
   #{$w} .q-bar { height: 2.25rem; padding-inline: var(--qds-space-sm); background: var(--qds-bg-surface-1); border: 0; box-shadow: none; }
   #{$w} .q-bar.q-bar--dense { height: 1.75rem; font-size: var(--qds-font-size-body2); }

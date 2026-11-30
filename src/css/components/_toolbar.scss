@@ -3,7 +3,7 @@
   .qds-ui .q-header { border-bottom: var(--qds-border-width-control) solid var(--qds-stroke-subtle); }
   .qds-ui :is(.q-header, .q-footer) .q-layout__shadow::after { box-shadow: none; }
   .qds-ui :is(.q-header, .q-footer) .q-toolbar { background: transparent; }
-  .qds-ui .q-toolbar { min-height: 3rem; column-gap: var(--qds-space-xs); padding-inline: var(--qds-space-md); }
+  .qds-ui .q-toolbar { min-height: 3rem; padding-inline: var(--qds-space-md); }
   .qds-ui .q-toolbar:where(.q-toolbar--dense) { min-height: var(--qds-toolbar-dense-min-height); }
 
   .qds-ui .q-toolbar__title {
