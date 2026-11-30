@@ -8,6 +8,9 @@
 @function token($variant, $key, $scheme: null) {
   $values: map.get(variants.$variants, $variant);
   @if $scheme { $values: map.get($values, $scheme); }
+  @if not map.has-key($values, $key) {
+    @error 'Missing #{$variant} #{if(sass($scheme): '#{$scheme} '; else: '')}key: #{$key}';
+  }
   @return map.get($values, $key);
 }
 
@@ -29,10 +32,11 @@
   $values: map.get(variants.$variants, $variant, $scheme);
   $d: palette($values);
   @each $slot in variants.$scheme-slots {
-    @if not list.index(variants.$roles, $slot) and map.has-key($values, $slot) and not list.index((on-fill, soft), $slot) {
+    @if not list.index(variants.$roles, $slot) and map.has-key($values, $slot) and not list.index((on-fill, soft, card-acrylic-tint), $slot) {
       $d: map.set($d, '--qds-#{$slot}', map.get($values, $slot));
     }
   }
+  $d: map.set($d, '--qds-card-acrylic-tint-rgb', channels(token($variant, card-acrylic-tint, $scheme)));
   $d: map.set($d, '--qds-surface-glass', 'var(--qds-surface-0)');
   $d: map.merge($d, fallbacks.qds-on-fill(map.get($values, on-fill)));
   @if $scheme == light {

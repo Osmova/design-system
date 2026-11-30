@@ -676,7 +676,7 @@ $qds-material-scopes: '#{$qds-one-scopes}, .qds-variant-term, #{selectors.dark(t
 :where(.qds-ui) .qds-theme-dark:where(:not([class*='qds-variant-'], [class*='qds-variant-'] *)) {
   @include quasar-roles.bridge;
 }
-@each $variant in default, glass, ink, one, term, zen {
+@each $variant in map.keys(variants.$variants) {
   .qds-variant-#{$variant} { @include quasar-roles.bridge; }
 }
 @include win.native-roles;
