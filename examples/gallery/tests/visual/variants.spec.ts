@@ -2,6 +2,26 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { CANONICAL_VARIANTS, applyTheme, computed, customProperty, expectGalleryPage, resolvedColor, waitForThemePaint } from './helpers'
 
 test.describe('QDS variant distinctiveness lab', () => {
+  test('One vertical tabs use a rounded track that keeps labels inside', async ({ page }) => {
+    await page.goto('/#components')
+    const tabs = page.locator('[data-test="qds-tabs-vertical"]')
+    for (const mode of ['light', 'dark'] as const) {
+      await applyTheme(page, mode, 'one')
+      await expect(tabs.locator('.q-tabs__content')).toHaveCSS('border-radius', await customProperty(page, '--qds-radius-lg'))
+      await expect(tabs.locator('.q-tab--active')).toHaveCSS('border-radius', await customProperty(page, '--qds-radius-control'))
+      for (const text of ['Home', 'Personalization']) {
+        const inside = await tabs.getByText(text, { exact: true }).evaluate((label) => {
+          const range = document.createRange()
+          range.selectNodeContents(label)
+          const text = range.getBoundingClientRect()
+          const track = label.closest('.q-tabs__content')!.getBoundingClientRect()
+          return text.left >= track.left && text.right <= track.right
+        })
+        expect.soft(inside, `${mode}: ${text} fits inside the vertical track`).toBe(true)
+      }
+    }
+  })
+
   test('mounts five canonical comparison cards with deliberate visual systems', async ({ page }) => {
     await page.goto('/#variants')
     await applyTheme(page, 'light', 'win')
