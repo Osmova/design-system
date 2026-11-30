@@ -16,7 +16,7 @@ test('Win native filled states and accessible edges work in default and layered 
   const browser = await chromium.launch({ headless: true })
   try {
     for (const layered of [false, true]) {
-      const css = readFileSync(new URL(`../../dist/css/${layered ? 'layered/' : ''}index.css`, import.meta.url), 'utf8')
+      const css = readFileSync(new URL(`../../dist/css/${layered ? 'layered/' : ''}variants/win.css`, import.meta.url), 'utf8')
       for (const mode of ['light', 'dark']) {
         const page = await mount(browser, css, { layered, mode })
         try {
@@ -94,7 +94,7 @@ test('Win neutral, tonal, flat and outline actions keep pointer/keyboard held pa
   const browser = await chromium.launch({ headless: true })
   try {
     for (const layered of [false, true]) for (const mode of ['light', 'dark']) {
-      const css = readFileSync(new URL(`../../dist/css/${layered ? 'layered/' : ''}index.css`, import.meta.url), 'utf8')
+      const css = readFileSync(new URL(`../../dist/css/${layered ? 'layered/' : ''}variants/win.css`, import.meta.url), 'utf8')
       const page = await mount(browser, css, { layered, mode })
       try {
         await page.evaluate(roles => {
@@ -134,7 +134,7 @@ test('Win field shapes preserve native readonly/disabled semantics and restore g
   const browser = await chromium.launch({ headless: true })
   try {
     for (const layered of [false, true]) for (const mode of ['light', 'dark']) {
-      const css = readFileSync(new URL(`../../dist/css/${layered ? 'layered/' : ''}index.css`, import.meta.url), 'utf8')
+      const css = readFileSync(new URL(`../../dist/css/${layered ? 'layered/' : ''}variants/win.css`, import.meta.url), 'utf8')
       const page = await mount(browser, css, { layered, mode })
       try {
         await page.evaluate(() => {
@@ -203,7 +203,7 @@ test('Win native navigation keeps keyboard/current/RTL cues and card hierarchy i
   const browser = await chromium.launch({ headless: true })
   try {
     for (const layered of [false, true]) for (const mode of ['light', 'dark']) {
-      const css = readFileSync(new URL(`../../dist/css/${layered ? 'layered/' : ''}index.css`, import.meta.url), 'utf8')
+      const css = readFileSync(new URL(`../../dist/css/${layered ? 'layered/' : ''}variants/win.css`, import.meta.url), 'utf8')
       const page = await mount(browser, css, { layered, mode })
       try {
         await page.emulateMedia({ colorScheme: mode })
@@ -293,7 +293,7 @@ test('Win native portals, rich selection and plugin lifecycles retain contrast a
   const browser = await chromium.launch({ headless: true })
   try {
     for (const layered of [false, true]) for (const mode of ['light', 'dark']) {
-      const css = readFileSync(new URL(`../../dist/css/${layered ? 'layered/' : ''}index.css`, import.meta.url), 'utf8')
+      const css = readFileSync(new URL(`../../dist/css/${layered ? 'layered/' : ''}variants/win.css`, import.meta.url), 'utf8')
       const page = await mount(browser, css, { layered, mode })
       try {
         await page.emulateMedia({ colorScheme: mode })
@@ -359,7 +359,7 @@ test('Win optional native windows restore their edge in both extension deliverie
   try {
     for (const layered of [false, true]) {
       const extension = compile(new URL(`../../src/css/extensions/qwindow${layered ? '.layered' : ''}.scss`, import.meta.url).pathname, { style: 'compressed', silenceDeprecations: ['if-function'] }).css
-      const css = readFileSync(new URL(`../../dist/css/${layered ? 'layered/' : ''}index.css`, import.meta.url), 'utf8')
+      const css = readFileSync(new URL(`../../dist/css/${layered ? 'layered/' : ''}variants/win.css`, import.meta.url), 'utf8')
       for (const mode of ['light', 'dark']) {
         const page = await mount(browser, css, { layered, mode })
         try {

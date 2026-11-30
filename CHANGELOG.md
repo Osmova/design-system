@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Breaking
+
+- **Osmova is the default.** Without a `variant` option, the runtime now applies `default` (Osmova), and `./css` and `./css/layered` ship the base plus Osmova. `css/variants/default.css` (and its layered twin) is an identical alias. To keep Win, pass `variant: 'win'` and import `@osmova/quasar-design-system/css/variants/win` (`css/layered/variants/win` for layered setups), or `css/all` if you switch variants. Variants saved in `localStorage` are kept, including the old `fluent`, `studio` and `air` names, which still mean Win.
+
 ### Changed
 
 - **One component catalog.** Storybook now covers every skinned Quasar family, with toolbar switches for variant, mode, shadcn palette and ink colour. Histoire is removed; the old `/histoire/` address forwards to `/storybook/`.

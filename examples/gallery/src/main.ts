@@ -47,7 +47,7 @@ app.use(Quasar, {
 // of mode/variant between matrix cells).
 const ds = configureDesignSystem(app, {
   mode: initial.mode ?? 'system',
-  variant: initial.variant ?? 'win',
+  variant: initial.variant,
   inkColor: initial.ink,
   shadcnBaseColor: initial.palette,
   iconSets: { shadcn: qdsLucideIconSet },

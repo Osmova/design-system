@@ -84,7 +84,8 @@ test('selector ownership, layer/routing and ordered partitions match both compil
       assert.deepEqual(checkOrder(split, Boolean(prefix)), [name], path)
       assert.deepEqual(split, full.filter((r) => r.owner === null || r.owner === name), path)
     }
-    assert.equal(read(`dist/css/${prefix}index.css`), read(`${variantsDir}win.css`), `F1 core still ships Win: ${entry}`)
+    assert.equal(read(`dist/css/${prefix}index.css`), read(`${variantsDir}default.css`), `core is the byte-identical Osmova alias: ${entry}`)
+    assert.notEqual(read(`dist/css/${prefix}index.css`), read(`${variantsDir}win.css`), `win ships only as its variant file: ${entry}`)
     console.log(`${entry}: ${full.length} selector branches, ${VARIANT_SCOPES.length + 1} ordered partitions`)
   }
 })

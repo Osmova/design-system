@@ -52,7 +52,7 @@ setup((app) => {
   const controller = configureDesignSystem(app, {
     persist: false,
     mode: 'light',
-    variant: 'win',
+    variant: 'default',
   })
   ownPreviewController(app, controller)
 })
@@ -128,7 +128,7 @@ const preview: Preview = {
   },
   initialGlobals: {
     mode: 'light',
-    variant: 'win',
+    variant: 'default',
     shadcnBaseColor: 'neutral',
     inkColor: 'charcoal',
   },

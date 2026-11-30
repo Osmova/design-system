@@ -72,7 +72,7 @@ test('native Theme menu supports keyboard selection, dismissal and isolated stat
 test('wordmark renders in the loaded Plus Jakarta Sans face with weight contrast while the chrome stays Inter', async ({ page }) => {
   const fontRequests: string[] = []
   page.on('request', request => { if (request.resourceType() === 'font') fontRequests.push(request.url()) })
-  await page.goto('/')
+  await page.goto('/#tokens?variant=win')
   await waitForThemePaint(page)
   const evidence = await page.evaluate(() => {
     const title = document.querySelector('.gallery-title')!

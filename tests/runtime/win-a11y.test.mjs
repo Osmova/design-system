@@ -32,7 +32,7 @@ async function systemColor(page, color) {
 }
 
 async function fixture(browser, layered, mode, width = 1280) {
-  const css = readFileSync(new URL(`../../dist/css/${layered ? 'layered/' : ''}index.css`, import.meta.url), 'utf8')
+  const css = readFileSync(new URL(`../../dist/css/${layered ? 'layered/' : ''}variants/win.css`, import.meta.url), 'utf8')
   const page = await mount(browser, css, { layered, mode })
   await page.addStyleTag({ content: 'body { margin: 0; } #busy .q-linear-progress__model::before, #busy .q-linear-progress__model::after { animation: none !important; transform: translateX(30%) scaleX(.35); }' })
   await page.setViewportSize({ width, height: 900 })
