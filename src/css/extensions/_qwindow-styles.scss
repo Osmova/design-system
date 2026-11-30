@@ -59,6 +59,8 @@ $zen: '.qds-variant-zen:is(.qds-ui, .qds-ui *)';
   .qds-ui.qds-variant-term .qds-window,
   .qds-ui .qds-variant-term .qds-window { border-color: color-mix(in srgb, var(--qds-color-primary) 24%, var(--qds-border)); }
   :is(.qds-variant-one,.qds-variant-term):is(.qds-ui,.qds-ui *) .qds-window { --qds-window-close-ring: var(--qds-fg-negative); }
+  .qds-variant-one:is(.qds-ui, .qds-ui *) .qds-window__chrome,
+  .qds-variant-term:is(.qds-ui, .qds-ui *) .qds-window__chrome { padding-inline-start: var(--qds-space-md); }
 
   #{$shadcn} {
     .qds-window { color: var(--qds-fg-default); background: var(--qds-bg-card); border-color: var(--qds-stroke-default); box-shadow: var(--qds-shadow-lg); }
