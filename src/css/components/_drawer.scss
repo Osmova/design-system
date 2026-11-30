@@ -29,7 +29,7 @@ $shadcn: '.qds-variant-shadcn:is(.qds-ui, .qds-ui *)';
   #{$glass} .q-drawer { padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); background: transparent; }
   #{$glass} .q-drawer--left { padding-left: env(safe-area-inset-left); }
   #{$glass} .q-drawer--right { padding-right: env(safe-area-inset-right); }
-  #{$glass} .q-drawer.q-drawer--bordered { border-color: transparent; }
+  #{$glass} .q-drawer.q-drawer--bordered { border-width: 0; }
   #{$glass} .q-drawer__content {
     @include glass.material;
     @include glass.contrast-frame;
