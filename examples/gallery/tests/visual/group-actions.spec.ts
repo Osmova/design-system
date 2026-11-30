@@ -101,10 +101,13 @@ async function rect(page: Page, selector: string) {
 test.describe('forms', () => {
   for (const mode of MODES) {
     for (const variant of CANONICAL_VARIANTS) {
-      test(`focus switches to the input-active fill and shows the bar (${mode} / ${variant})`, async ({ page }) => {
+      // Win keeps its 0.11 fill and bar; the shared base draws the role edge plus a soft ring.
+      const legacy = variant === 'win' || variant === 'ink'
+      test(`focus ${legacy ? 'switches to the input-active fill and shows the bar' : 'draws the role edge and ring'} (${mode} / ${variant})`, async ({ page }) => {
         await openForms(page, mode, variant)
         const target = field('qds-forms-state-focus')
         const active = await resolvedColor(page, '--qds-control-fill-input-active')
+        const edge = await resolvedColor(page, '--qds-stroke-focus')
         const rest = await paint(page, target)
         expect.soft(rest.barShown, 'bar is hidden at rest').toBe(false)
         expect.soft(rest.haloToken, 'fields carry no halo by default').toBe('none')
@@ -114,15 +117,20 @@ test.describe('forms', () => {
         await settle(page)
         if (variant === 'ink') {
           await expect.poll(async () => (await paint(page, target)).barShown, 'ink carries focus on the bar').toBe(true)
-        } else {
+        } else if (variant === 'win') {
           await expect
             .poll(async () => distance((await paint(page, target)).background, active), 'focused fill settles on the input-active layer')
             .toBeLessThanOrEqual(1.5)
+        } else {
+          await expect.poll(async () => (await paint(page, target)).halo.length, 'focus adds the soft ring').toBeGreaterThan(0)
         }
         const focused = await paint(page, target)
         if (variant === 'ink') expect.soft(parseColor(focused.background)[3], 'ink focused fill stays opaque').toBe(1)
-        if (variant === 'one') expect.soft(focused.barShown, 'One focus draws the perimeter instead of the bar').toBe(false)
-        else expect.soft(focused.barShown, 'focus shows the bottom bar').toBe(true)
+        if (legacy) expect.soft(focused.barShown, 'focus shows the bottom bar').toBe(true)
+        else {
+          expect.soft(focused.barShown, 'outlined focus draws no bar').toBe(false)
+          expect.soft(distance(focused.stroke, edge), `focused edge ${focused.stroke} is the focus stroke`).toBeLessThanOrEqual(1.5)
+        }
         expect.soft(focused.haloToken, 'focused fields keep the halo token at none').toBe('none')
       })
     }
@@ -314,6 +322,17 @@ test.describe('forms', () => {
         expect.soft(height, `${variant} ${size} control height`).toBeCloseTo(tokens[size], 0)
       }
     }
+  })
+
+  test('shared base keeps the floating label inside a taller control', async ({ page }) => {
+    await openForms(page, 'light', 'term')
+    const target = byHook('qds-forms-state-rest')
+    const labeled = await tokenLength(page, '--qds-field-size-labeled')
+    const control = await rect(page, `${target} .q-field__control`)
+    const label = await rect(page, `${target} .q-field__label`)
+    expect.soft(control.height, 'labeled control takes the labeled size').toBeCloseTo(labeled, 0)
+    expect.soft(label.top, 'label starts inside the control').toBeGreaterThanOrEqual(control.top - 0.5)
+    expect.soft(label.bottom, 'label ends inside the control').toBeLessThanOrEqual(control.bottom + 0.5)
   })
 
   test('ghost fields are borderless and fill on hover and focus', async ({ page }, testInfo) => {
