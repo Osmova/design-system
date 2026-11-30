@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { compileString } from 'sass'
+
+const loadPaths = [new URL('../../', import.meta.url).pathname]
+const compile = (source) => compileString(source, { loadPaths, style: 'compressed', silenceDeprecations: ['if-function'] }).css
+const emptyTerm = "@use 'src/tokens/variants/term' with ($values: (light: (), dark: ()));"
+
+test('an unknown variant key fails compilation', () => {
+  assert.throws(() => compile(`@use 'src/tokens/variants/term' with ($values: (bogus-slot: 1, light: (), dark: ()));
+    @use 'src/tokens/variants/index';`), /Unknown term key: bogus-slot/)
+  assert.throws(() => compile(`@use 'src/tokens/variants/term' with ($values: (light: (bogus-paint: #000), dark: ()));
+    @use 'src/tokens/variants/index';`), /Unknown term light key: bogus-paint/)
+})
+
+test('a missing variant key fails compilation', () => {
+  assert.throws(() => compile(`${emptyTerm} @use 'src/themes/variant-emitter' as emitter;
+    .probe { --x: #{emitter.token(term, radius-control)}; }`), /Missing term key: radius-control/)
+  assert.throws(() => compile(`${emptyTerm} @use 'src/themes/variant-emitter' as emitter;
+    .probe { --x: #{emitter.token(term, primary, light)}; }`), /Missing term light key: primary/)
+})

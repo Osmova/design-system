@@ -11,10 +11,10 @@
 $order: win, ink, one, term, shadcn, zen, default, glass;
 $roles: primary, primary-light, primary-dark, secondary, accent, positive, negative, warning, info;
 
-// Public scheme slots; each role also generates its -rgb, on-fill generates text-on-<role> and soft surface-<name>-soft.
+// Public scheme slots; roles and card-acrylic-tint also generate -rgb, on-fill text-on-<role>, soft surface-<name>-soft.
 $scheme-slots: list.join($roles, (
   surface-0, surface-1, surface-2, surface-3, text, text-strong, text-muted, border, border-subtle, shadow-sm, shadow-md, shadow-lg,
-  card-acrylic-tint-rgb, on-fill, soft,
+  card-acrylic-tint, on-fill, soft,
 ));
 // Public slots emitted once per variant, on its light scope.
 $slots: (
@@ -51,11 +51,11 @@ $scheme-params: (
 }
 
 $variants: (
+  default: _checked(default, osmova.$values),
+  glass: _checked(glass, glass.$values),
   ink: _checked(ink, ink.$values),
   one: _checked(one, one.$values),
   term: _checked(term, term.$values),
   zen: _checked(zen, zen.$values),
-  default: _checked(default, osmova.$values),
-  glass: _checked(glass, glass.$values),
 );
 $inks: ink.$inks;
