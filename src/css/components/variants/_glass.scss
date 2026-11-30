@@ -77,8 +77,6 @@ $native-action: ":where(a[href], button, input, select, textarea, summary, [cont
   #{$glass} .q-btn { border-radius: var(--qds-button-radius); letter-spacing: -0.01em; text-transform: none; }
   #{$glass} .q-btn:is(.q-btn--round, .q-btn--fab, .q-btn--fab-mini) { border-radius: var(--qds-radius-full); }
   #{$glass} .q-btn:not(.q-btn--dense, .q-btn--fab, .q-btn--fab-mini, .q-pagination *) { min-width: clamp(var(--qds-button-size-sm), calc(var(--qds-button-min-height) + (1em - 0.875rem) * 2), var(--qds-button-size-lg)); }
-  // Dense controls are small rounded rectangles; calendar cells keep their circles.
-  #{$glass} .q-btn--dense:not(.q-btn--round, [class*='q-date__'] > *) { border-radius: calc(var(--qds-radius-control) - 0.25rem); }
   #{$glass} .q-date__calendar-item > .q-btn { min-height: 0; }
   #{$glass} .q-pagination .q-btn:not(.q-btn--round) { border-radius: var(--qds-radius-control); }
   #{$glass} .q-btn:is(.q-btn--standard, .q-btn--unelevated, .q-btn--push):not(.q-btn-toggle > *, .qds-field-group > *) { border-color: transparent; box-shadow: none; }
