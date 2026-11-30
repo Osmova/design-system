@@ -1,5 +1,28 @@
-import { expect, test } from '@playwright/test'
-import { computed, customProperty, waitForThemePaint } from './helpers'
+import { expect, test, type Locator } from '@playwright/test'
+import { applyTheme, computed, customProperty, resolvedColor, waitForThemePaint } from './helpers'
+
+function paintedContrast(locator: Locator, compare: 'text' | 'placeholder' | 'fill') {
+  return locator.evaluate((element, compare) => {
+    const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
+    const paint = (color: string) => { context.fillStyle = color; context.fillRect(0, 0, 1, 1) }
+    const luminance = () => Array.from(context.getImageData(0, 0, 1, 1).data.slice(0, 3), channel => {
+      const value = channel / 255
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+    }).reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0.05)
+    const fills: string[] = []
+    for (let node: Element | null = compare === 'fill' ? element.parentElement : element; node; node = node.parentElement) {
+      fills.unshift(getComputedStyle(node).backgroundColor)
+    }
+    paint('white')
+    fills.forEach(paint)
+    const backdrop = luminance()
+    const color = compare === 'fill' ? getComputedStyle(element).backgroundColor
+      : getComputedStyle(element, compare === 'placeholder' ? '::placeholder' : null).color
+    paint(color)
+    const foreground = luminance()
+    return Math.max(foreground, backdrop) / Math.min(foreground, backdrop)
+  }, compare)
+}
 
 test('Osmova fields use one border for rest, focus and validation', async ({ page }) => {
   await page.goto('/#forms?variant=default&mode=light')
@@ -38,12 +61,16 @@ test('Osmova fields use one border for rest, focus and validation', async ({ pag
 })
 
 test('Osmova fields rest on a fill distinct from page and card', async ({ page }) => {
-  for (const [mode, fill, disabled] of [['light', 'rgb(236, 238, 241)', '#9ca3af'], ['dark', 'rgb(34, 39, 51)', '#5b6475']]) {
+  const control = '[data-test="qds-forms-state-rest"] .q-field__control'
+  for (const [mode, disabled] of [['light', '#9ca3af'], ['dark', '#5b6475']] as const) {
     await page.goto(`/#forms?variant=default&mode=${mode}`)
     await expect(page.locator('body')).toHaveAttribute('data-qds-resolved', mode)
     await waitForThemePaint(page)
-    expect(await computed(page, '[data-test="qds-forms-state-rest"] .q-field__control', 'background-color')).toBe(fill)
-    expect(await computed(page, '[data-test="qds-forms-state-rest"] .q-field__control', 'border-color', '::before')).not.toBe(fill)
+    const fill = await computed(page, control, 'background-color')
+    if (mode === 'light') expect(await paintedContrast(page.locator(control), 'fill')).toBeGreaterThanOrEqual(1.24)
+    else expect(fill).toBe('rgb(34, 39, 51)')
+    expect(await paintedContrast(page.locator(`${control} input`), 'placeholder')).toBeGreaterThanOrEqual(4.5)
+    expect(await computed(page, control, 'border-color', '::before')).not.toBe(fill)
     expect(await customProperty(page, '--qds-fg-disabled')).toBe(disabled)
   }
 })
@@ -82,6 +109,62 @@ test('Osmova segments and filter chips share the pill selection treatment', asyn
   expect(await computed(page, `${chips}[aria-pressed="true"]`, 'background-color')).toBe('rgb(31, 41, 55)')
   expect(await computed(page, `${chips}[aria-pressed="true"]`, 'color')).toBe('rgb(255, 255, 255)')
 })
+
+for (const mode of ['light', 'dark'] as const) {
+  test(`Default ${mode} pairs picker labels and icons with the active fill`, async ({ page }) => {
+    await page.goto(`/#catalog?variant=default&mode=${mode}`)
+    await applyTheme(page, mode, 'default')
+    const color = page.locator('[data-test="qds-catalog-color-spectrum"]')
+    const header = color.locator('.q-color-picker__header-tabs .q-tab--active')
+    const icon = color.locator('.q-color-picker__footer .q-tab--active .q-icon')
+    const time = page.locator('[data-test="qds-catalog-time"] .q-time__header-ampm')
+    const activeTime = time.locator('.q-time__link--active')
+    await waitForThemePaint(page)
+    for (const label of [header.locator('.q-tab__label'), icon, activeTime]) {
+      expect(await paintedContrast(label, 'text')).toBeGreaterThanOrEqual(4.5)
+    }
+    await color.getByRole('tab', { name: 'HEXA', exact: true }).click()
+    await expect(header).toHaveText('HEXA')
+    await waitForThemePaint(page)
+    expect(await paintedContrast(header.locator('.q-tab__label'), 'text')).toBeGreaterThanOrEqual(4.5)
+    await time.getByText('PM', { exact: true }).click()
+    await expect(activeTime).toHaveText('PM')
+    await waitForThemePaint(page)
+    expect(await paintedContrast(activeTime, 'text')).toBeGreaterThanOrEqual(4.5)
+
+    await page.emulateMedia({ forcedColors: 'active' })
+    const pair = await page.evaluate(() => {
+      const probe = document.createElement('span')
+      probe.style.cssText = 'forced-color-adjust: none; color: HighlightText; background-color: Highlight'
+      document.body.append(probe)
+      const { color, backgroundColor } = getComputedStyle(probe)
+      probe.remove()
+      return { color, backgroundColor }
+    })
+    for (const thumb of [header, color.locator('.q-color-picker__footer .q-tab--active'), activeTime]) {
+      await expect(thumb).toHaveCSS('color', pair.color)
+      await expect(thumb).toHaveCSS('background-color', pair.backgroundColor)
+    }
+    await expect(icon).toHaveCSS('color', pair.color)
+  })
+
+  test(`Default ${mode} adds a soft edge to nested cards and neutral tiles`, async ({ page }) => {
+    await page.goto(`/#components?variant=default&mode=${mode}`)
+    await applyTheme(page, mode, 'default')
+    const edge = await resolvedColor(page, '--qds-card-border')
+    const card = page.locator('[data-test="qds-card-header-action"]')
+    await expect(card).toHaveCSS('outline-style', 'solid')
+    await expect(card).toHaveCSS('outline-color', edge)
+    await expect(card).toHaveCSS('outline-offset', '-1px')
+
+    await page.goto(`/#apps?variant=default&mode=${mode}`)
+    const tiles = page.locator('[data-test="qds-apps-tiles"]')
+    const neutral = tiles.locator('.qds-tile:not([class*="qds-tile--"])').first()
+    await expect(neutral).toHaveCSS('outline-style', 'solid')
+    await expect(neutral).toHaveCSS('outline-color', edge)
+    await expect(tiles.locator('.qds-tile[class*="qds-tile--"]').first()).not.toHaveCSS('outline-color', edge)
+  })
+}
 
 test('Osmova local-dark cards repaint when the variant sits below the theme root', async ({ page }) => {
   await page.goto('/#catalog?variant=win&mode=light')

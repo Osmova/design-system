@@ -17,7 +17,7 @@ $dark: '.qds-variant-default:is(.qds-theme-dark, .qds-theme-dark *, body.qds-ui.
   @each $token in surface-0, surface-1, surface-2, surface-3, text, text-strong, text-muted, border, stroke-strong, shadow-sm, fg-brand, fg-accent, fg-positive, fg-negative, fg-warning, fg-disabled {
     --qds-#{$token}: #{map.get($values, $token)};
   }
-  @each $token in field-edge, field-fill, filter-edge, filter-fill, filter-text, filter-idle, tag-muted, tag-warning {
+  @each $token in field-edge, field-fill, field-muted, filter-edge, filter-fill, filter-text, filter-idle, tag-muted, tag-warning {
     --_qds-osmova-#{$token}: #{map.get($values, $token)};
   }
   --_qds-osmova-tag-primary: #{if(sass($name == light): var(--qds-color-primary); else: var(--qds-fg-brand))};
