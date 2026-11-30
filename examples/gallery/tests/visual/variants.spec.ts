@@ -1044,6 +1044,37 @@ test.describe('QDS variant distinctiveness lab', () => {
   })
 })
 
+for (const mode of ['light', 'dark'] as const) {
+  test(`Zen ${mode} uses a straight rating mark and flush picker header`, async ({ page }) => {
+    await page.goto(`/#catalog?variant=zen&mode=${mode}`)
+    await applyTheme(page, mode, 'zen')
+    const rating = '[data-test="qds-rating-active"] .q-rating__icon--active'
+    expect(await computed(page, rating, 'border-bottom-width', '::after')).toBe('2px')
+    expect(await computed(page, rating, 'border-radius', '::after')).toBe('0px')
+    expect(await computed(page, rating, 'border-bottom-color', '::after')).toBe(await computed(page, rating, 'color'))
+    const [left, width, icon] = await page.locator(rating).first().evaluate(el => {
+      const mark = getComputedStyle(el, '::after')
+      return [parseFloat(mark.left), parseFloat(mark.width), el.getBoundingClientRect().width]
+    })
+    expect(Math.abs(left * 2 + width - icon)).toBeLessThanOrEqual(1)
+    expect(width).toBeLessThan(icon / 2)
+
+    const header = '[data-test="qds-catalog-color"] .q-color-picker__header'
+    await expect(page.locator(`${header} .q-color-picker__header-tabs`)).toHaveCSS('box-shadow', 'none')
+    await expect(page.locator(`${header} .q-color-picker__header-tabs`)).toHaveCSS('border-radius', '0px')
+    await expect(page.locator(`${header} .q-color-picker__header-banner`)).toHaveCSS('background-color', await resolvedColor(page, '--qds-bg-flyout'))
+  })
+
+  test(`Zen ${mode} field inset follows the field padding token`, async ({ page }) => {
+    await page.goto(`/#forms?variant=zen&mode=${mode}`)
+    await applyTheme(page, mode, 'zen')
+    const pin = page.locator('[data-test="qds-forms-pin"] .q-field').first()
+    await expect(page.locator('.q-field:not(.qds-pin .q-field) .q-field__control').first()).toHaveCSS('padding-inline-start', '16px')
+    await pin.evaluate(el => (el as HTMLElement).style.setProperty('--qds-field-padding-inline', '0px'))
+    await expect(pin.locator('.q-field__control')).toHaveCSS('padding-inline-start', '0px')
+  })
+}
+
 function systemHighlight(page: Page) {
   return page.evaluate(() => {
     const sample = document.createElement('span')
