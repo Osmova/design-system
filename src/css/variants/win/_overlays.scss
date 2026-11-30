@@ -27,6 +27,12 @@
   #{$win} .q-dialog__inner > .q-bottom-sheet::before { content: none; }
   #{$win} .q-loading .q-loading__backdrop:not([class*='bg-']) { background: var(--qds-bg-overlay); }
   #{$win} .q-loading .q-loading__box { border: 0; }
+
+  #{$win} .q-notification { padding-inline-start: calc(var(--qds-space-md) + 3px); border-color: transparent; }
+  #{$win} .q-notification::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; width: 3px; background: var(--qds-notify-accent); border-start-start-radius: inherit; border-end-start-radius: inherit; }
+  #{$win} .q-notification__message { font-weight: inherit; }
+  #{$win} .q-notification__caption { font-size: 0.9em; }
+  #{$win} .q-notification__progress { height: 3px; opacity: var(--qds-tonal-border-opacity); }
 }
 
 @mixin dialog {
