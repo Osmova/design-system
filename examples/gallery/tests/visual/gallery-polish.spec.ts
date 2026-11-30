@@ -1,0 +1,174 @@
+import { expect, test, type Page } from '@playwright/test'
+import { applyTheme, type Mode, type Variant } from './helpers'
+
+// Gallery-only layout polish: demo copy, artwork and spacing owned by the example app.
+const VARIANTS: Variant[] = ['win', 'default', 'shadcn', 'glass', 'zen', 'one', 'term', 'ink']
+const MODES: Mode[] = ['light', 'dark']
+const byHook = (hook: string) => `[data-test="${hook}"]`
+
+async function open(page: Page, route: string, mode: Mode, variant: Variant) {
+  await page.goto(`/#${route}`)
+  await applyTheme(page, mode, variant)
+}
+
+for (const variant of VARIANTS) for (const mode of MODES) {
+  test.describe(`gallery polish ${variant}/${mode}`, () => {
+    test('catalog badge hugs its text and the intro banner keeps the package radius', async ({ page }) => {
+      await open(page, 'catalog', mode, variant)
+      const badge = page.locator('.catalog-heading .q-badge')
+      const { width, heading } = await badge.evaluate((element) => ({
+        width: element.getBoundingClientRect().width,
+        heading: element.parentElement!.getBoundingClientRect().width,
+      }))
+      expect(width, 'badge is a pill, not a full-width bar').toBeLessThan(heading / 2)
+
+      const radii = await page.locator('.catalog-section .q-banner').evaluateAll((banners) =>
+        banners.map((banner) => getComputedStyle(banner).borderTopLeftRadius))
+      expect(radii.length).toBeGreaterThan(1)
+      expect(new Set(radii).size, 'every catalog banner shares one radius').toBe(1)
+    })
+
+    test('carousel artwork keeps its title box inside the cover crop', async ({ page }) => {
+      await open(page, 'catalog', mode, variant)
+      const { markup, width, height } = await page.locator(`${byHook('qds-carousel')} .catalog-carousel-image`).first().evaluate((image) => {
+        const slide = image.closest('.q-carousel__slide') as HTMLElement
+        const rect = image.getBoundingClientRect()
+        return { markup: decodeURIComponent(slide.style.backgroundImage), width: rect.width, height: rect.height }
+      })
+      const box = markup.match(/<rect x="(\d+)" y="(\d+)" width="(\d+)" height="(\d+)" rx="32"/)
+      expect(box, 'baked title box present').not.toBeNull()
+      const [x, y, w, h] = box!.slice(1).map(Number)
+      const scale = Math.max(width / 960, height / 540)
+      const crop = { left: (960 - width / scale) / 2, right: (960 + width / scale) / 2, top: (540 - height / scale) / 2, bottom: (540 + height / scale) / 2 }
+      expect(x, 'box starts inside the crop').toBeGreaterThanOrEqual(crop.left)
+      expect(x + w, 'box ends inside the crop').toBeLessThanOrEqual(crop.right)
+      expect(y, 'box top inside the crop').toBeGreaterThanOrEqual(crop.top)
+      expect(y + h, 'box bottom inside the crop').toBeLessThanOrEqual(crop.bottom)
+    })
+
+    test('vertical carousel text clears its controls', async ({ page }) => {
+      await open(page, 'catalog', mode, variant)
+      const geometry = await page.locator(byHook('qds-carousel-vertical')).evaluate((carousel) => {
+        const slide = carousel.querySelector('.q-carousel__slide')!
+        const range = document.createRange()
+        range.selectNodeContents(slide)
+        const controls = [...carousel.querySelectorAll('.q-carousel__control .q-btn')].map((button) => button.getBoundingClientRect().right)
+        return { text: range.getBoundingClientRect().left, controls: Math.max(...controls) }
+      })
+      expect(geometry.text, 'slide text starts after the left controls').toBeGreaterThanOrEqual(geometry.controls)
+    })
+
+    test('state proof tiles keep a gap above the carousel', async ({ page }) => {
+      await open(page, 'catalog', mode, variant)
+      const gap = await page.evaluate(() => {
+        const proof = document.querySelector('[data-test="qds-img-error"]')!.closest('.catalog-grid')!
+        const carousel = document.querySelector('[data-test="qds-carousel"]')!
+        return carousel.getBoundingClientRect().top - proof.getBoundingClientRect().bottom
+      })
+      expect(gap).toBeGreaterThanOrEqual(8)
+    })
+
+    test('forms copy is variant neutral and the verification code stays on one row', async ({ page }) => {
+      await open(page, 'forms', mode, variant)
+      await expect(page.locator(byHook('qds-forms-variants'))).not.toContainText(/Fluent|Osmova/)
+      const boxes = page.locator(`${byHook('qds-forms-pin')} > .q-field`)
+      await expect(boxes).toHaveCount(6)
+      const tops = await boxes.evaluateAll((fields) => fields.map((field) => Math.round(field.getBoundingClientRect().top)))
+      expect(new Set(tops).size, 'six digits share one row').toBe(1)
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+      expect(overflow).toBeLessThanOrEqual(1)
+    })
+
+    test('apps copy names no variant and the tiles leave no orphan row', async ({ page }) => {
+      await open(page, 'apps', mode, variant)
+      await expect(page.locator(byHook('qds-apps-subpage'))).not.toContainText(/Fluent|underline/)
+      const rows = await page.locator(`${byHook('qds-apps-tiles')} .qds-tile`).evaluateAll((tiles) => {
+        const counts = new Map<number, number>()
+        for (const tile of tiles) {
+          const top = Math.round(tile.getBoundingClientRect().top)
+          counts.set(top, (counts.get(top) ?? 0) + 1)
+        }
+        return [...counts.values()]
+      })
+      expect(rows.at(-1), 'the last tile row holds more than one tile unless the grid is one column').toBeGreaterThan(rows.length === 6 ? 0 : 1)
+    })
+
+    test('standalone outlined field aligns with the card content column', async ({ page }) => {
+      await open(page, 'components', mode, variant)
+      const columns = await page.evaluate(() => {
+        const standalone = document.querySelector('[data-test="qds-control-input-standalone"] .q-field')!.getBoundingClientRect().left
+        const card = [...document.querySelectorAll('.q-card')].find((element) => element.querySelector('[data-test="qds-field-start-form"]'))!
+        const style = getComputedStyle(card)
+        return { standalone, content: card.getBoundingClientRect().left + parseFloat(style.paddingLeft) + parseFloat(style.borderLeftWidth) }
+      })
+      expect(Math.abs(columns.standalone - columns.content)).toBeLessThanOrEqual(1)
+    })
+
+    test('floating-label captions and the table header slot keep their spacing', async ({ page }) => {
+      await open(page, 'components', mode, variant)
+      const gap = await page.evaluate(() => {
+        const caption = document.querySelector('[data-test="qds-field-float-value"] > div')!.getBoundingClientRect()
+        const label = document.querySelector('[data-test="qds-field-float-value"] .q-field')!.getBoundingClientRect()
+        return label.top - caption.bottom
+      })
+      expect(gap, 'caption clears the floated label').toBeGreaterThanOrEqual(8)
+      const indent = await page.evaluate(() => {
+        const top = document.querySelector('[data-test="qds-table-official-modes"] .qds-demo-table-top')!
+        const left = top.getBoundingClientRect().left
+        return [...top.children].map((child) => Math.round(child.getBoundingClientRect().left - left))
+      })
+      expect(indent[0], 'title starts on the slot edge').toBe(0)
+      if (indent.length > 2 && indent[2] > 0) expect(indent[1], 'wrapped controls start on the slot edge').toBe(0)
+    })
+
+    test('pagination keeps a gap under the table', async ({ page }) => {
+      await open(page, 'components', mode, variant)
+      const gap = await page.evaluate(() => {
+        const table = document.querySelector('[data-test="qds-table-no-chrome"]')!.getBoundingClientRect()
+        const pagination = document.querySelector('[data-test="qds-pagination"]')!.getBoundingClientRect()
+        return pagination.top - table.bottom
+      })
+      expect(gap).toBeGreaterThanOrEqual(12)
+    })
+
+    test('catalog option groups share one selection colour', async ({ page }) => {
+      await open(page, 'catalog', mode, variant)
+      const colours = await page.evaluate(() => ['qds-catalog-option-radio', 'qds-catalog-option-checkbox'].map((hook) =>
+        document.querySelector(`[data-test="${hook}"] .q-checkbox, [data-test="${hook}"] .q-radio`)!.className.match(/text-\w+/)?.[0]))
+      expect(new Set(colours).size).toBe(1)
+    })
+
+    test('catalog tab panels keep package padding and progress tracks follow the scheme', async ({ page }) => {
+      await open(page, 'catalog', mode, variant)
+      const padding = await page.locator(`${byHook('qds-tab-panels')} .q-tab-panel`).first().evaluate((panel) => parseFloat(getComputedStyle(panel).paddingLeft))
+      expect(padding, 'gallery panel reset stays on the outer panels').toBeGreaterThan(0)
+      for (const hook of ['qds-knob', 'qds-circular-progress']) {
+        const track = await page.locator(`${byHook(hook)} .q-circular-progress__track`).evaluate((element) => element.getAttribute('class'))
+        expect(track, `${hook} track follows the scheme separator`).toMatch(mode === 'dark' ? /\btext-dark-separator\b/ : /\btext-separator\b/)
+      }
+    })
+
+    test('window stage is a bounded panel in both modes', async ({ page }) => {
+      await open(page, 'window', mode, variant)
+      const width = await page.locator(byHook('qds-window-stage')).evaluate((stage) => getComputedStyle(stage).borderTopWidth)
+      expect(width).not.toBe('0px')
+    })
+  })
+}
+
+test('loading placeholder artwork is scheme neutral', async ({ request }) => {
+  const svg = await (await request.get('/qds-media-loading.svg')).text()
+  const fills = [...svg.matchAll(/(?:fill|stroke)="(#[0-9a-f]{3,6})"/gi)].map((match) => match[1].toLowerCase())
+  expect(fills.length).toBeGreaterThan(0)
+  expect(new Set(fills), 'only the mid grey, translucent on rects').toEqual(new Set(['#808080']))
+})
+
+test('compact timeline icon stays inside its demo frame', async ({ page }) => {
+  await open(page, 'catalog', 'light', 'win')
+  const geometry = await page.locator(byHook('qds-timeline-dense')).evaluate((timeline) => {
+    const frame = timeline.closest('.catalog-demo')!.getBoundingClientRect()
+    const dots = [...timeline.querySelectorAll('.q-timeline__dot')].map((dot) => dot.getBoundingClientRect().left)
+    return { frame: frame.left, dot: Math.min(...dots) }
+  })
+  expect(geometry.dot).toBeGreaterThanOrEqual(geometry.frame)
+})
