@@ -565,12 +565,4 @@
     @include qds-material-tokens(solid);
     --qds-material-stroke: var(--qds-border-subtle);
   }
-
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    :root { @include qds-material-tokens(solid); }
-  }
-
-  @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-    :root { @include qds-material-tokens(solid); }
-  }
 }

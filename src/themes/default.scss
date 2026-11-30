@@ -239,8 +239,6 @@
   @include qds-zen-contrast;
 }
 
-// Ink's emission is isolated like zen's: it was rebuilt for 0.10.0, and the
-// frozen default-theme hash re-inserts the retired emission it replaced.
 @mixin qds-ink-scopes {
   @layer qds.tokens {
   .qds-variant-ink {
@@ -287,9 +285,6 @@
   }
 }
 
-// Zen's emission is isolated in one mixin so the frozen pre-Zen default
-// theme hash stays verifiable by removing a single include, the same way
-// shadcn.scopes is removed. The hash is never regenerated.
 @mixin qds-zen-scopes {
   @layer qds.tokens {
   .qds-variant-zen {
@@ -569,7 +564,7 @@ $glass-dark: '.qds-theme-dark.qds-variant-glass, .qds-theme-dark .qds-variant-gl
 
 
 $qds-one-scopes: '.qds-variant-one, .qds-theme-dark.qds-variant-one, .qds-theme-dark .qds-variant-one, body.qds-ui.body--dark.qds-variant-one, body.qds-ui.body--dark .qds-variant-one';
-$qds-material-scopes: '.qds-theme-dark, body.qds-ui.body--dark, .qds-variant-one, .qds-theme-dark.qds-variant-one, .qds-theme-dark .qds-variant-one, body.qds-ui.body--dark.qds-variant-one, body.qds-ui.body--dark .qds-variant-one, .qds-variant-term, .qds-theme-dark.qds-variant-term, .qds-theme-dark .qds-variant-term, body.qds-ui.body--dark.qds-variant-term, body.qds-ui.body--dark .qds-variant-term';
+$qds-material-scopes: '.qds-variant-one, .qds-theme-dark.qds-variant-one, .qds-theme-dark .qds-variant-one, body.qds-ui.body--dark.qds-variant-one, body.qds-ui.body--dark .qds-variant-one, .qds-variant-term, .qds-theme-dark.qds-variant-term, .qds-theme-dark .qds-variant-term, body.qds-ui.body--dark.qds-variant-term, body.qds-ui.body--dark .qds-variant-term';
 
 @layer qds.tokens {
   // fallbacks.scss is also a standalone entry and emits the full base contract.
@@ -611,9 +606,7 @@ $qds-material-scopes: '.qds-theme-dark, body.qds-ui.body--dark, .qds-variant-one
     @each $key in elevated-shadow, elevated-shadow-hover {
       $d: map.set($d, '--qds-button-#{$key}', map.get($button, dark-#{$key}));
     }
-    @each $key in acrylic-tint-rgb, tonal-opacity, fallback-tonal-opacity, readable-tonal-opacity, readable-surface-mix, header-tonal-opacity, header-surface-mix {
-      $d: map.set($d, '--qds-card-#{$key}', map.get($card, dark-#{$key}));
-    }
+    $d: map.set($d, '--qds-card-acrylic-tint-rgb', map.get($card, dark-acrylic-tint-rgb));
     @include fallbacks.emit(fallbacks.merge($d, fallbacks.qds-derived-tokens(), fallbacks.qds-semantic-tokens(tokens.$dark-semantic),
       fallbacks.qds-role-fg(tokens.$dark-role-fg), fallbacks.qds-material-tokens(solid), ('--qds-material-stroke': 'var(--qds-border-subtle)')));
   }

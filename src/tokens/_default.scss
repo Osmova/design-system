@@ -103,7 +103,7 @@ $inline: (icon-gap: 0.5rem, dense-icon-gap: 0.375rem, variant-dense-icon-gap: 0.
 $focus-ring: (width: 2px, offset: 2px, opacity: 0.30) !default;
 $components: (
   button: (padding-inline: 0.75rem, dense-padding-inline: 0.5rem, dense-radius: 6px, dense-font-size: 0.75rem, fab-size: 3rem, fab-mini-size: 2.5rem, elevated-shadow: none, elevated-shadow-hover: qds-shadow(4), dark-elevated-shadow: none, dark-elevated-shadow-hover: qds-shadow(4, dark)),
-  card: (acrylic-tint-rgb: '255, 255, 255', dark-acrylic-tint-rgb: '255, 255, 255', tonal-opacity: 0, fallback-tonal-opacity: 0, readable-tonal-opacity: 0, readable-surface-mix: 100%, header-tonal-opacity: 0, header-surface-mix: 100%, dark-tonal-opacity: 0, dark-fallback-tonal-opacity: 0, dark-readable-tonal-opacity: 0, dark-readable-surface-mix: 100%, dark-header-tonal-opacity: 0, dark-header-surface-mix: 100%, border-mix: 22%, backdrop-blur: 0, backdrop-saturate: 1),
+  card: (acrylic-tint-rgb: '255, 255, 255', dark-acrylic-tint-rgb: '255, 255, 255', tonal-opacity: 0, fallback-tonal-opacity: 0, readable-tonal-opacity: 0, readable-surface-mix: 100%, header-tonal-opacity: 0, header-surface-mix: 100%, border-mix: 22%, backdrop-blur: 0, backdrop-saturate: 1),
   badge: (min-height: 1.25rem, padding: 0 0.5rem),
   avatar: (initials-scale: 0.375em),
   spinner: (static-arc: 89 200, static-offset: 0),
