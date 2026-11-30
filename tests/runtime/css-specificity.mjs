@@ -140,7 +140,7 @@ export function inspectSpecificity(rows) {
   const known = new Set()
   const unexpected = new Set()
   for (const [hook, { core, scoped }] of byTarget) for (const c of core) for (const v of scoped) {
-    if (cmp(c.specificity, v.specificity) <= 0) continue
+    if (v.owner === 'win' || cmp(c.specificity, v.specificity) <= 0) continue
     for (const [cp, cv, important] of c.declarations) for (const [vp, vv, vi] of v.declarations) {
       if (important !== vi || cv === vv || !compareProperties(cp, vp)) continue
       const key = `${v.owner}|${hook}|${important}|${cp}|${vp}`

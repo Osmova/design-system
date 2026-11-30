@@ -16,3 +16,14 @@
     @include importance.declarations { outline: var(--qds-focus-ring-width) solid Highlight !important; }
   }
 }
+
+@mixin outline-ring($inset: false) {
+  outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus);
+  @if $inset {
+    outline-offset: calc(-1 * var(--qds-focus-ring-width));
+    box-shadow: inset 0 0 0 calc(var(--qds-focus-ring-width) + var(--qds-focus-ring-spread)) var(--qds-focus-ring-paint);
+  } @else {
+    outline-offset: 0;
+    box-shadow: 0 0 0 calc(var(--qds-focus-ring-width) + var(--qds-focus-ring-spread)) var(--qds-focus-ring-paint);
+  }
+}

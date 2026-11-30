@@ -1,9 +1,10 @@
 @mixin styles {
   .qds-ui :is(.q-layout, .q-page-container) { color: var(--qds-fg-default); background: transparent; }
-  .qds-ui .q-drawer { color: var(--qds-fg-default); background: var(--qds-mica-alt); }
-  .qds-ui .q-drawer.q-drawer--bordered { border-color: var(--qds-stroke-subtle); }
+  .qds-ui .q-drawer { color: var(--qds-sidebar-text); background: var(--qds-sidebar-bg); }
+  .qds-ui .q-drawer.q-drawer--bordered { border-color: var(--qds-sidebar-border); }
   .qds-ui .q-drawer .q-list { padding: var(--qds-space-sm); }
   .qds-ui .q-drawer .q-list > .q-item + .q-item { margin-block-start: var(--qds-row-gap); }
-  .qds-ui .q-drawer .q-layout__shadow::after { box-shadow: var(--qds-shadow-16); }
+  .qds-ui .q-drawer .q-item__label--header { color: color-mix(in srgb, var(--qds-sidebar-text) 70%, transparent); }
+  .qds-ui .q-drawer .q-layout__shadow::after { box-shadow: var(--qds-shadow-lg); }
   .qds-ui .q-drawer--mini .q-list { padding-inline: var(--qds-space-xs); }
 }

@@ -1,43 +1,46 @@
+@use '../anatomy/focus';
+$line: ':where(.qds-tabs--line, .qds-subpage-tabs)';
+$track-pad: 0.1875rem;
+
 @mixin styles {
   .qds-ui .q-tabs { color: var(--qds-fg-default); }
 
+  .qds-ui .q-tabs__content {
+    min-width: 0;
+    padding: $track-pad;
+    background: var(--qds-segmented-track-bg);
+    border-radius: calc(var(--qds-tab-radius) + #{$track-pad});
+  }
+
   .qds-ui .q-tab {
-    min-height: var(--qds-tab-min-height);
-    padding-inline: 0.75rem;
-    color: var(--qds-fg-muted);
-    border-radius: var(--qds-radius-sm);
+    min-height: calc(var(--qds-tab-min-height) - 2 * #{$track-pad});
+    padding-inline: var(--qds-space-sm);
+    color: var(--qds-fg-default);
+    border-radius: var(--qds-tab-radius);
     opacity: 1;
-    transition: color var(--qds-motion-fast);
+    transition: color var(--qds-motion-fast), background-color var(--qds-motion-fast), box-shadow var(--qds-motion-fast);
   }
 
-  .qds-ui .q-tabs--dense .q-tab { min-height: var(--qds-control-size-md); }
+  .qds-ui :where(.q-tabs--dense) .q-tab { min-height: calc(var(--qds-control-size-sm) - 2 * #{$track-pad}); }
   .qds-ui .q-tab > .q-focus-helper { display: none; }
-  .qds-ui .q-tab:is(:hover, .q-tab--active) { color: var(--qds-fg-strong); }
-  .qds-ui .q-tab.disabled { color: var(--qds-fg-disabled); }
-  .qds-ui .q-tab:focus-visible { outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus); outline-offset: calc(-1 * var(--qds-focus-ring-width)); }
-
-  .qds-ui .q-tab .q-tab__indicator {
-    height: 3px;
-    color: var(--qds-tab-active-rail);
-    border-radius: var(--qds-radius-full);
-    transition: opacity var(--qds-motion-fast);
-  }
-
-  .qds-ui .q-tabs--horizontal .q-tab > .q-tab__indicator { inset-inline: 0.75rem; }
-  .qds-ui .q-tab:not(.q-tab--active):not(.disabled):hover .q-tab__indicator { color: var(--qds-stroke-default); opacity: 1; }
-  .qds-ui .q-tabs--vertical .q-tab { justify-content: flex-start; }
-  .qds-ui .q-tabs--vertical .q-tab .q-tab__indicator { width: 3px; height: auto; inset-block: 0.5rem; }
-
-  // Fluent keeps the vertical indicator at the start; switch-indicator moves it to the end.
-  .qds-ui .q-tabs--vertical .q-tab__indicator.absolute-right { right: auto; inset-inline-start: 0; }
-  .qds-ui .q-tabs--vertical .q-tab__indicator.absolute-left { left: auto; inset-inline-end: 0; }
-
+  .qds-ui .q-tab:where(.q-tab--active) { color: var(--qds-fg-strong); background: var(--qds-segmented-thumb-bg); box-shadow: var(--qds-shadow-sm); }
+  .qds-ui .q-tab:focus-visible { @include focus.outline-ring($inset: true); }
+  .qds-ui .q-tab__label { font-size: var(--qds-font-size-body1); line-height: var(--qds-line-height-body1); font-weight: var(--qds-font-weight-medium); }
+  .qds-ui .q-tab__icon { width: var(--qds-control-icon-size-md); height: var(--qds-control-icon-size-md); font-size: var(--qds-control-icon-size-md); }
+  .qds-ui .q-tab__indicator { display: none; }
   .qds-ui .q-tab__content > .q-badge--floating { translate: none; }
-  .qds-ui .q-tabs .q-tabs__arrow { color: var(--qds-fg-muted); text-shadow: none; }
-  .qds-ui .q-tabs .q-tabs__arrow:hover { color: var(--qds-fg-strong); }
+  .qds-ui .q-tabs__arrow { color: var(--qds-fg-muted); text-shadow: none; }
+  .qds-ui .q-tabs__arrow:hover { color: var(--qds-fg-strong); }
+
+  .qds-ui #{$line} .q-tabs__content { padding: 0; background: none; border-radius: 0; }
+  .qds-ui #{$line} .q-tab { min-height: var(--qds-tab-min-height); padding-inline: 0.75rem; color: var(--qds-fg-muted); background: none; box-shadow: none; }
+  .qds-ui #{$line} .q-tab:where(:hover, .q-tab--active) { color: var(--qds-fg-strong); }
+  .qds-ui #{$line} .q-tab__indicator { display: block; height: 2px; color: var(--qds-tab-active-rail); border-radius: var(--qds-radius-full); }
+  .qds-ui #{$line} .q-tab__indicator:where(.absolute-bottom, .absolute-top) { inset-inline: calc(50% - 0.75rem); }
+  .qds-ui #{$line} .q-tab__indicator:where(.absolute-left, .absolute-right) { width: 2px; height: auto; inset-block: calc(50% - 0.75rem); }
+
   .qds-ui .q-tab-panels { color: var(--qds-fg-default); background: transparent; }
-  .qds-ui .q-tab-panel { padding: var(--qds-space-md); }
-  .qds-ui .q-tab-panels .q-panel--inactive { pointer-events: none; }
-  .qds-ui .q-tabs__content { min-width: 0; }
+  .qds-ui .q-tabs + .q-tab-panels { margin-block-start: var(--qds-space-sm); }
+  .qds-ui .q-tab-panel { padding: var(--_qds-tab-panel-padding, 0); }
   .qds-ui .q-tab-panels .q-panel--inactive { pointer-events: none; }
 }
