@@ -37,8 +37,8 @@ $dark-on-fill: (primary: #0a0a0a, secondary: #0a0a0a, accent: #0a0a0a, positive:
 $light-semantic: _neutral-semantic(light) !default;
 $dark-semantic: _neutral-semantic(dark) !default;
 $variant-states: (
-  light: (state-hover: rgba(0, 0, 0, 0.04), state-pressed: rgba(0, 0, 0, 0.08)),
-  dark: (state-hover: rgba(255, 255, 255, 0.06), state-pressed: rgba(255, 255, 255, 0.10)),
+  light: (state-hover: rgba(0, 0, 0, 0.04), state-pressed: rgba(0, 0, 0, 0.08), state-disabled: rgba(0, 0, 0, 0.04)),
+  dark: (state-hover: rgba(255, 255, 255, 0.06), state-pressed: rgba(255, 255, 255, 0.10), state-disabled: rgba(255, 255, 255, 0.04)),
   state-selected: color-mix(in srgb, var(--qds-color-primary) calc(var(--qds-tonal-bg-opacity) * 100%), transparent),
 );
 

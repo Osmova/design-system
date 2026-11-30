@@ -63,11 +63,13 @@ try {
               probe.style.backgroundColor = value
               return style.backgroundColor
             }
-            const states = selection == null ? [] : ['hover', 'pressed', 'selected'].map(state => paint(`var(--qds-state-${state})`))
-            const expectedStates = selection == null ? [] : (selection === 0 ? ['transparent', 'transparent', 'transparent'] : [
+            const states = selection == null ? [] : ['hover', 'pressed', 'selected', 'disabled'].map(state => paint(`var(--qds-state-${state})`))
+            const disabled = mode === 'light' ? 'rgba(0, 0, 0, .04)' : 'rgba(255, 255, 255, .04)'
+            const expectedStates = selection == null ? [] : (selection === 0 ? ['transparent', 'transparent', 'transparent', disabled] : [
               mode === 'light' ? 'rgba(0, 0, 0, .04)' : 'rgba(255, 255, 255, .06)',
               mode === 'light' ? 'rgba(0, 0, 0, .08)' : 'rgba(255, 255, 255, .10)',
               `color-mix(in srgb, var(--qds-color-primary) ${selection}%, transparent)`,
+              disabled,
             ]).map(paint)
             return { width, native: values('--q-'), semantic: values('--qds-color-'), states, expectedStates, coarse: matchMedia('(pointer: coarse)').matches }
           })
@@ -85,9 +87,9 @@ try {
             assert.equal(row.native[3], '#44dfa3', `${context}: local-dark native positive`)
           }
           if (row.states.some((value, j) => value !== row.expectedStates[j])) {
-            failures.push(`${context}/${i} state hover/pressed/selected: ${row.states.join(' / ')} != ${row.expectedStates.join(' / ')}`)
+            failures.push(`${context}/${i} state hover/pressed/selected/disabled: ${row.states.join(' / ')} != ${row.expectedStates.join(' / ')}`)
           }
-          if (!coarse && !layered && custom && row.states.length) console.log(`${variant}/${mode} hover/pressed/selected: ${row.states.join(' / ')}`)
+          if (!coarse && !layered && custom && row.states.length) console.log(`${variant}/${mode} hover/pressed/selected/disabled: ${row.states.join(' / ')}`)
           checked++
         }
       }
