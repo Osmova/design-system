@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble only the three verified static builds; never rebuild here."""
+"""Assemble only the two verified static builds; never rebuild here."""
 import argparse
 import hashlib
 import json
@@ -7,13 +7,20 @@ from pathlib import Path
 import re
 import shutil
 
+HISTOIRE_REDIRECT = (
+    '<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
+    '<meta http-equiv="refresh" content="0; url=../storybook/">'
+    '<link rel="canonical" href="../storybook/"><title>Component catalog moved</title></head>'
+    '<body><p>The component catalog moved to <a href="../storybook/">Storybook</a>.</p></body></html>\n'
+)
 
-def assemble(gallery, histoire, storybook, output, sha, run_id, repository):
+
+def assemble(gallery, storybook, output, sha, run_id, repository):
     if not re.fullmatch(r"[0-9a-f]{40}", sha) or not re.fullmatch(r"[0-9]+", str(run_id)):
         raise ValueError("Invalid release identity")
     if output.exists():
         raise ValueError("Output must not already exist")
-    for source in (gallery, histoire, storybook):
+    for source in (gallery, storybook):
         if source.is_symlink() or not source.is_dir():
             raise ValueError("Missing build directory")
         for path in source.rglob("*"):
@@ -26,8 +33,10 @@ def assemble(gallery, histoire, storybook, output, sha, run_id, repository):
     if any((gallery / name).exists() for name in ("histoire", "storybook", "release.json", "SHA256SUMS")):
         raise ValueError("Build collides with reserved site paths")
     shutil.copytree(gallery, output)
-    shutil.copytree(histoire, output / "histoire")
     shutil.copytree(storybook, output / "storybook")
+    # The retired /histoire/ catalog URL forwards to Storybook.
+    (output / "histoire").mkdir()
+    (output / "histoire" / "index.html").write_text(HISTOIRE_REDIRECT, encoding="utf-8")
     for name in ("index.html", "histoire/index.html", "storybook/index.html",
                  "conformance.html", "conformance-layered.html"):
         if not (output / name).is_file():
@@ -48,9 +57,8 @@ if __name__ == "__main__":
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--repository", required=True)
     parser.add_argument("--gallery", default="examples/gallery/dist")
-    parser.add_argument("--histoire", default=".histoire/dist")
     parser.add_argument("--storybook", default="examples/storybook/storybook-static")
     parser.add_argument("--output", default="site")
     args = parser.parse_args()
-    assemble(Path(args.gallery), Path(args.histoire), Path(args.storybook), Path(args.output),
+    assemble(Path(args.gallery), Path(args.storybook), Path(args.output),
              args.sha, args.run_id, args.repository)
