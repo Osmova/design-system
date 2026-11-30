@@ -8,7 +8,7 @@ $tie: '.qds-variant-win:where(.qds-ui,.qds-ui *)';
   $win: selectors.variant(win);
   $local-dark: selectors.$local-dark;
 
-  #{$win} .q-card { --_qds-card-pad: var(--qds-space-md); --_qds-card-stack: var(--qds-space-md); --_qds-card-gap: 0; --_qds-card-actions-pad: var(--qds-space-sm); --_qds-card-btn-gap: var(--qds-space-sm); }
+  #{$win} .q-card { --_qds-card-pad: var(--qds-space-md); --_qds-card-stack: var(--qds-space-md); --_qds-card-gap: normal; --_qds-card-actions-pad: var(--qds-space-sm); --_qds-card-btn-gap: var(--qds-space-sm); }
   #{$tie} :where(.q-card, .qds-card):is(.qds-card--readable, .qds-card--contrast, .qds-card--opaque, .qds-card--solid) { background: var(--qds-card-fill); }
 
   .qds-ui.qds-theme-light.qds-variant-win #{$local-dark} {

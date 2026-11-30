@@ -90,7 +90,8 @@ $explicit-dark: selectors.$explicit-dark;
   .qds-ui .q-card > .q-card__section:is(.qds-card__header--accent, .qds-card-header--accent) { color: var(--qds-fg-strong); background: var(--qds-surface-brand-soft); }
   .qds-ui :where(.q-card) > .q-card__section--vert { padding: var(--_qds-card-pad, var(--qds-space-lg)); }
   .qds-ui :where(.q-card > .q-card__section--vert:not(.qds-card__header, .qds-card-header)) + .q-card__section--vert { padding-block-start: var(--_qds-card-stack, 0); }
-  .qds-ui :where(.q-card) > .q-card__actions { gap: var(--_qds-card-gap, var(--qds-space-sm)); padding: var(--_qds-card-actions-pad, var(--qds-space-sm) var(--qds-space-lg) var(--qds-space-lg)); }
+  .qds-ui :where(.q-card > .q-card__actions) { gap: var(--_qds-card-gap, var(--qds-space-sm)); }
+  .qds-ui :where(.q-card) > .q-card__actions { padding: var(--_qds-card-actions-pad, var(--qds-space-sm) var(--qds-space-lg) var(--qds-space-lg)); }
   .qds-ui :where(.q-card__actions--horiz) > .q-btn-item + .q-btn-item { margin-inline-start: var(--_qds-card-btn-gap, 0); }
   .qds-ui :is(.q-card, .qds-card) :is(.q-card, .qds-card, .qds-tile) { background: var(--qds-bg-surface-1); box-shadow: none; }
   .qds-ui :is(.q-card, .qds-card) :is(.q-card, .qds-card, .qds-tile):where(:not(#{$framed})) { border: 0; }
