@@ -36,9 +36,9 @@ const variants = [
   { name: 'borderless', props: { borderless: true }, class: '' },
 ] as const
 const sizes = [
-  { name: 'dense', dense: true, class: '', label: 'Dense (24)' },
-  { name: 'default', dense: false, class: '', label: 'Default (32)' },
-  { name: 'lg', dense: false, class: 'qds-field--lg', label: 'Large (40)' },
+  { name: 'dense', dense: true, class: '', label: 'Dense' },
+  { name: 'default', dense: false, class: '', label: 'Default' },
+  { name: 'lg', dense: false, class: 'qds-field--lg', label: 'Large' },
 ] as const
 
 const workspace = ref('Northwind Ops')
@@ -193,6 +193,7 @@ function onPinBackspace(index: number) {
             <label class="qds-form-field__label" for="forms-handle">Handle</label>
             <span class="qds-form-field__hint">Optional</span>
           </div>
+          <p class="qds-form-field__description">Appears in mentions and profile links.</p>
           <q-input
             v-model="handle"
             for="forms-handle"
@@ -208,7 +209,8 @@ function onPinBackspace(index: number) {
           <p id="forms-handle-error" class="qds-form-field__error" role="alert">Handle is already taken.</p>
         </div>
 
-        <div data-test="qds-forms-label-hint">
+        <div class="qds-form-field" data-test="qds-forms-label-hint">
+          <p class="qds-form-field__description">Shown next to your avatar.</p>
           <q-input v-model="displayName" name="forms-display-name" outlined label-slot>
             <template #label>Display name <span class="qds-field__hint">Optional</span></template>
           </q-input>
@@ -240,8 +242,7 @@ function onPinBackspace(index: number) {
 
     <q-card class="q-pa-lg" data-test="qds-forms-variants">
       <div class="text-h6 qds-display q-mb-xs">Variants &amp; sizes</div>
-      <div v-if="ds.variant.value === 'default'" class="qds-text-muted q-mb-md">Osmova heights 40 / 48 / 56: <code>dense</code>, default, <code>.qds-field--lg</code>.</div>
-      <div v-else class="qds-text-muted q-mb-md">Fluent heights 24 / 32 / 40: <code>dense</code>, default, <code>.qds-field--lg</code>.</div>
+      <div class="qds-text-muted q-mb-md">Heights: <code>dense</code>, default, <code>.qds-field--lg</code>.</div>
       <div class="forms-matrix">
         <template v-for="variant in variants" :key="variant.name">
           <div class="forms-matrix__label qds-text-muted"><code>{{ variant.class || variant.name }}</code></div>
@@ -256,7 +257,7 @@ function onPinBackspace(index: number) {
               :name="`forms-${variant.name}-${size.name}`"
               :dense="size.dense"
               :class="[variant.class, size.class]"
-              :label="ds.variant.value === 'default' ? size.label.split(' (')[0] : size.label"
+              :label="size.label"
               placeholder="Type here"
             />
           </div>
@@ -409,7 +410,7 @@ function onPinBackspace(index: number) {
           </q-file>
         </div>
 
-        <div data-test="qds-forms-pin-block">
+        <div class="forms-grid__full" data-test="qds-forms-pin-block">
           <div id="forms-pin-label" class="qds-form-field__label q-mb-xs">Verification code</div>
           <div class="qds-pin" role="group" aria-labelledby="forms-pin-label" data-test="qds-forms-pin">
             <q-input
@@ -556,11 +557,15 @@ function onPinBackspace(index: number) {
   align-items: start;
 }
 
+.forms-grid__full {
+  grid-column: 1 / -1;
+}
+
 .forms-matrix {
   display: grid;
   grid-template-columns: minmax(6rem, auto) repeat(3, minmax(0, 1fr));
   gap: var(--qds-space-md);
-  align-items: end;
+  align-items: start;
 }
 
 .forms-matrix__label {
