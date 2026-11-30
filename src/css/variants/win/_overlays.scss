@@ -8,8 +8,7 @@
   #{$win} .q-menu.q-transition--fade-leave-active { transition: opacity min(var(--q-transition-duration, 300ms), var(--qds-motion-duration-medium)) var(--qds-motion-ease-in-out); }
   #{$win} .q-menu.q-transition--fade-enter-from { transform: scale3d(0.98, 0.98, 1); }
   #{$win} .q-menu.q-transition--fade-leave-to { transform: none; }
-  #{$win} .q-menu .q-item { padding-inline: 0.625rem; }
-  #{$win} .q-menu .q-item:not(.q-item--dense) { padding-block: 0.25rem; }
+  #{$win} { --qds-menu-item-padding-block: 0.25rem; --qds-menu-item-padding-inline: 0.625rem; }
   #{$win} .q-menu .q-item + .q-item { margin-block-start: var(--qds-row-gap); }
 
   #{$win} .q-tooltip {

@@ -27,7 +27,7 @@
 
   .qds-ui .q-menu .q-item {
     min-height: var(--qds-menu-item-min-height);
-    padding: 0.375rem var(--qds-space-sm);
+    padding: var(--qds-menu-item-padding-block, 0.375rem) var(--qds-menu-item-padding-inline, var(--qds-space-sm));
     border-radius: var(--qds-radius-item);
   }
 
