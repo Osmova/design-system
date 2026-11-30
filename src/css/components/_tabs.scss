@@ -52,8 +52,8 @@ $win-tab: '.q-tab:where(:not(.q-color-picker .q-tab, .disabled))';
   .qds-ui .q-tab__content > .q-badge--floating { translate: none; }
   .qds-ui .q-tabs .q-tabs__arrow { min-width: var(--qds-control-size-sm); color: var(--qds-fg-muted); font-size: var(--qds-control-icon-size-md); text-shadow: none; }
   .qds-ui .q-tabs--vertical .q-tabs__arrow { height: var(--qds-control-size-sm); }
-  // Match the reserved space to the arrow hit area in both native placements.
-  .qds-ui .q-tabs--scrollable:where(:not(body.mobile .q-tabs--mobile-without-arrows)) {
+  // Outside arrows reserve exactly their hit area.
+  .qds-ui .q-tabs--scrollable.q-tabs__arrows--outside:where(:not(body.mobile .q-tabs--mobile-without-arrows)) {
     &.q-tabs--horizontal { padding-inline: var(--qds-control-size-sm); }
     &.q-tabs--vertical { padding-block: var(--qds-control-size-sm); }
   }

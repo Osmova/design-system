@@ -110,6 +110,10 @@ $win: '.qds-variant-win:is(.qds-ui,.qds-ui *)';
   // Glass and One mark tree selection by fill alone.
   #{glass.$glass} .q-tree__node--selected::after { display: none; }
   #{$one} .q-tree__node--selected::after { display: none; }
+  @media (forced-colors: active) {
+    #{glass.$glass} .q-tree__node--selected { outline: 1px solid Highlight; outline-offset: -1px; }
+    #{$one} .q-tree__node--selected { outline: 1px solid Highlight; outline-offset: -1px; }
+  }
   #{glass.$glass} .q-inner-loading { @include materials.solid(var(--qds-surface-0)); }
   #{$one} .q-tree__node-header { min-height: 2.75rem; }
   #{$term} .q-linear-progress { border-radius: 0; }

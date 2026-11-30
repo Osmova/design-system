@@ -42,7 +42,7 @@ $shadcn-roles: ':is(.bg-primary, .bg-secondary, .bg-accent, .bg-positive, .bg-ne
   // Selected cards: fill, accent label and weight; only stroke variants and high contrast add the edge.
   .qds-ui .qds-option-group--card :is(.q-checkbox, .q-radio, .q-toggle):has(> .q-checkbox__inner--truthy, > .q-radio__inner--truthy, > .q-toggle__inner--truthy) {
     background: var(--qds-surface-brand-soft);
-    :is(.q-checkbox__label, .q-radio__label, .q-toggle__label) { color: var(--qds-fg-brand); font-weight: var(--qds-font-weight-semibold); }
+    &:not(.disabled) :is(.q-checkbox__label, .q-radio__label, .q-toggle__label) { color: var(--qds-fg-brand); font-weight: var(--qds-font-weight-semibold); }
   }
   @each $v in ink, term {
     .qds-variant-#{$v}:is(.qds-ui, .qds-ui *) .qds-option-group--card :is(.q-checkbox, .q-radio, .q-toggle):has(> .q-checkbox__inner--truthy, > .q-radio__inner--truthy, > .q-toggle__inner--truthy) { border-color: var(--qds-stroke-focus); }
@@ -268,6 +268,9 @@ $shadcn-roles: ':is(.bg-primary, .bg-secondary, .bg-accent, .bg-positive, .bg-ne
     .q-option-group :is(.q-checkbox, .q-radio, .q-toggle).disabled:is(:hover, :focus-within) { background: transparent; }
     .qds-option-group--card :is(.q-checkbox, .q-radio, .q-toggle) { background: var(--qds-bg-card); border-color: var(--qds-card-stroke); }
     .qds-option-group--card :is(.q-checkbox, .q-radio, .q-toggle):has(> .q-checkbox__inner--truthy, > .q-radio__inner--truthy, > .q-toggle__inner--truthy) { background: var(--qds-state-selected); }
+    @media (prefers-contrast: more), (forced-colors: active) {
+      .qds-option-group--card :is(.q-checkbox, .q-radio, .q-toggle):has(> .q-checkbox__inner--truthy, > .q-radio__inner--truthy, > .q-toggle__inner--truthy) { border-color: var(--qds-stroke-focus); }
+    }
     .qds-option-group--card :is(.q-checkbox, .q-radio, .q-toggle):focus-visible { outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus); }
     .q-file .q-field__native { min-width: 0; overflow-wrap: anywhere; }
     .q-file .q-field__native > div { min-width: 0; }

@@ -275,7 +275,7 @@ const FLOATING_BADGE = '.q-btn-group>.q-btn-item .q-badge--floating'
 const RADIUS_FULL = 'border-radius:var(--qds-radius-full)'
 const TAB_TRACK = '{gap:var(--qds-space-xs);padding:var(--qds-space-xs);background:var(--qds-segmented-track-bg);' + RADIUS_FULL + '}'
 const TAB_ARROW = '.qds-ui .q-tabs .q-tabs__arrow'
-const SCROLLING_TABS = '.qds-ui .q-tabs--scrollable:where(:not(body.mobile .q-tabs--mobile-without-arrows))'
+const SCROLLING_TABS = '.qds-ui .q-tabs--scrollable.q-tabs__arrows--outside:where(:not(body.mobile .q-tabs--mobile-without-arrows))'
 const CAPTIONS = '.qds-ui .q-img__content>:is(.absolute-bottom,.absolute-top),.qds-ui .q-img__caption'
 const OLD_PICKER_FILL = 'color:var(--qds-fg-default);background:var(--qds-control-fill-default);border:var(--qds-border-width-control) solid '
 const NEW_PICKER_FILL = `${OLD_PICKER_FILL}rgba(0,0,0,0);border-radius:var(--qds-radius-control)`
@@ -295,6 +295,7 @@ const LANE_A_RULES = new Map([
   ]],
   ['.qds-ui .q-parallax{overflow:hidden;color:var(--qds-text-on-solid);background:var(--qds-bg-surface-1);border-radius:var(--qds-card-radius)}', [
     '.qds-ui .q-parallax{overflow:hidden;color:var(--qds-media-scrim-fg);background:var(--qds-media-scrim-strong);border-radius:var(--qds-card-radius)}',
+    '.qds-ui .q-parallax__content{background:linear-gradient(180deg, var(--qds-media-scrim), var(--qds-media-scrim-strong))}',
   ]],
   [`${SHADCN_REVIEW} .q-parallax{color:var(--qds-fg-default)}`, []],
   [`${ONE_TABS} .q-tabs .q-tabs__content${TAB_TRACK}`, [
@@ -328,20 +329,21 @@ const LANE_A_RULES = new Map([
   ]],
   [TERM_BAR_EDGE, [TERM_BAR_EDGE, `${TERM_BAR_SCOPE} .q-bar--dark:where(:not([class*=bg-],[style*=background]))>.q-btn--flat{color:inherit}`]],
   [GROUP_BADGE, [GROUP_BADGE, ...['win', 'default'].map(name => `${variant(name)} ${FLOATING_BADGE}{top:calc(-1*var(--qds-space-sm))}`)]],
-  [ONE_TREE_HEADER, [`${ONE_TABS} .q-tree__node--selected::after{display:none}`, ONE_TREE_HEADER]],
+  [ONE_TREE_HEADER, [`${ONE_TABS} .q-tree__node--selected::after{display:none}`, `@media(forced-colors: active)|${ONE_TABS} .q-tree__node--selected{outline:1px solid Highlight;outline-offset:-1px}`, ONE_TREE_HEADER]],
   [SEPARATOR_ITEM, [SEPARATOR_ITEM, ...['one', 'term'].map(name => `${variant(name)} .q-list--separator>.q-virtual-scroll__content>.q-item-type+.q-item-type{border-radius:0}`)]],
   [`.qds-ui ${SELECTED_OPTION}{background:var(--qds-surface-brand-soft);border-color:var(--qds-stroke-focus)}`, [
     `.qds-ui ${SELECTED_OPTION}{background:var(--qds-surface-brand-soft)}`,
-    `.qds-ui ${SELECTED_OPTION} :is(.q-checkbox__label,.q-radio__label,.q-toggle__label){color:var(--qds-fg-brand);font-weight:var(--qds-font-weight-semibold)}`,
+    `.qds-ui ${SELECTED_OPTION}:not(.disabled) :is(.q-checkbox__label,.q-radio__label,.q-toggle__label){color:var(--qds-fg-brand);font-weight:var(--qds-font-weight-semibold)}`,
     ...['ink', 'term'].map(name => `${variant(name)} ${SELECTED_OPTION}${OPTION_STROKE}`),
     `${CONTRAST}.qds-ui ${SELECTED_OPTION}${OPTION_STROKE}`,
   ]],
   ['.qds-ui :is(.q-date__months,.q-date__years-content){gap:var(--qds-space-xs)}', ['.qds-ui :is(.q-date__months,.q-date__years-content){row-gap:var(--qds-space-xs)}']],
-  [`.qds-ui ${EDITOR_TOOLBAR}`, [`.qds-ui .q-editor__toolbar{flex-wrap:wrap;${EDITOR_TOOLBAR.slice(EDITOR_TOOLBAR.indexOf('{') + 1)}`]],
+  [`.qds-ui ${EDITOR_TOOLBAR}`, [`.qds-ui ${EDITOR_TOOLBAR}`, '.qds-ui .q-editor__toolbar:first-child{flex-wrap:wrap}']],
   ['.qds-ui .qds-pin>.q-field{flex:none;width:var(--qds-field-height)}', ['.qds-ui .qds-pin>.q-field{flex:none;width:var(--qds-field-height);--qds-field-padding-inline: 0}']],
+  ['.qds-ui .qds-pin .q-field__control{padding-inline:0}', ['.qds-ui .qds-pin>.q-field .q-field__control{padding-inline:0}']],
   [TERM_LOADING, [TERM_LOADING, `${REDUCED_MOTION}.qds-ui ${STATIC_SPINNER}`]],
   [`${REDUCED_MOTION}:is(.qds-ui.qds-variant-shadcn,.qds-ui .qds-variant-shadcn) ${STATIC_SPINNER}`, []],
-  [`${SHADCN_REVIEW} ${SELECTED_OPTION}${OPTION_STROKE}`, [`${SHADCN_REVIEW} ${SELECTED_OPTION}{background:var(--qds-state-selected)}`]],
+  [`${SHADCN_REVIEW} ${SELECTED_OPTION}${OPTION_STROKE}`, [`${SHADCN_REVIEW} ${SELECTED_OPTION}{background:var(--qds-state-selected)}`, `${CONTRAST}${SHADCN_REVIEW} ${SELECTED_OPTION}${OPTION_STROKE}`]],
 ])
 
 function applyLaneAReviewFixes(rule) {
