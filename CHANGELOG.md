@@ -4,11 +4,65 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## [Unreleased]
+## [0.11.0] — UNRELEASED
 
 ### Added
 
+- **Osmova variant.** A new selectable variant, `default` (label Osmova), with its own stylesheet at `css/variants/default` and `css/layered/variants/default`:
+  - electric blue actions on white and midnight surfaces;
+  - soft card edges, neutral navigation with a leading accent rail, and pill filters and segments;
+  - fields are 40, 48 and 56px for small, regular and large.
+
+  `fonts/default.css` is optional and adds Osmova Sans for headings and Inter for body text.
 - **`--qds-media-scrim-fg`.** Text colour for media captions and parallax content on the black media scrim. It stays light in every scheme.
+
+### Changed
+
+- **Zen is redrawn.** Cool mist and slate surfaces replace the linen paper, with restrained sage and sunset accents and 24 and 32px block radii.
+  - Control edges are soft at rest. Increased contrast and forced colours bring strong edges back on buttons, chips, list items and tabs.
+  - Selected rows, tabs and menu items read through a soft brand fill, brand label and semibold weight.
+  - Headings are upright in the UI face. The italic serif display voice is gone.
+  - Foreground, focus rings and selection cues resolve against the surface they sit on, including author-painted cards and toolbars, footer docks, colour pickers, readonly and joined fields, and action icons.
+  - `.qds-reading` still removes decorative depth and motion.
+- **Glass gets layered materials.**
+  - Bars, toolbars, button groups, segmented controls, FABs and menus share thin, regular and thick glass materials with a soft sheen and edge highlight.
+  - Header and footer toolbars paint one glass surface. Add `qds-glass-bar` to a `QToolbar` to float it as a capsule.
+  - `QBar` is glass instead of a flat grey fill.
+  - Dark blocks inside a light page, including drawers, bars and select dialogs, keep their own glass and ink.
+  - Without `backdrop-filter`, and under reduced transparency, forced colours and increased contrast, every material still resolves to an opaque surface.
+- **CSS size.** The all-variants bundle (`css/all`) is about 86 KB gzipped (layered about 87 KB), up from about 72 KB, mostly the Osmova variant and the Zen and Glass reworks. The default `css` bundle grows by about 0.3 KB gzipped, and the single-variant cap is unchanged.
+- **Documented choices.** The glass slider knob stays white on light cards; the rail and fill carry the state at 3:1 or more. Term keeps one amber accent, so `primary` and `accent` are the same colour.
+
+### Fixed
+
+- **Table controls.** `QTable` selection marks and pagination icons take the muted ink, with the check glyph in the table surface colour, and stay at 3:1 or more in every variant.
+- **Toasts.** Notify actions coloured white take the default ink on the repainted toast. Glass treats role toasts as surfaces, not fills.
+- **Header and footer toolbars** inherit the author's ink from the chrome, in the shared layer and in ink.
+- **QRange.** The drag-only track gets the same focus ring as the slider thumb.
+- **Glass contrast.**
+  - Labels, selection marks and focus rings follow the nearest painted role surface, in controls and bars.
+  - Cards, tables, steppers, banners, carousels, trees, ratings and knobs reset to a neutral ink inside role fills.
+  - Soft banners, transparent surfaces and focusable surfaces stay legible in role fills.
+  - The selected pagination page draws its increased-contrast edge in its own foreground.
+- **Osmova accessibility.**
+  - Focused readonly fields show the 2px focus stroke.
+  - Resting fields use a fill distinct from the page and card surfaces.
+  - Positive and warning selection graphics keep 3:1 in light.
+  - Disabled controls have their own foreground in light and dark.
+  - Dark surfaces repaint when the variant sits below the theme root.
+- **Shadcn outlined fields and outline buttons.** The resting stroke no longer matches the focus ring colour. Fields and outline buttons share a calibrated 3:1 edge per palette, light and dark, with a strong edge under increased contrast.
+- **Dense native date labels** now use the static QDS label in every variant instead of a floating transform.
+- **Media.** Image captions and parallax text stay light on the scrim in every variant, including before the image loads.
+- **Pickers.** Active colour-picker tabs and AM/PM segments are readable in Osmova and ink, light and dark, and keep a visible focus ring, also in forced colours.
+- **Forms.** PIN fields fit their digits in every variant. Picker inputs follow the field grammar. Selected option cards keep a 3:1 edge under increased contrast. Date month and year grids space their rows evenly.
+- **Navigation and data.** Tab scroll arrows use the control icon size and only reserve space when they sit outside the tabs. The editor toolbar wraps on narrow screens. Badges in button groups, dark bars, tree selection (with a forced-colours outline in One and glass), loading overlays, virtual rows, pagination and window titles are aligned and readable.
+- **Glass.** The bordered drawer no longer shows an unblurred strip. `QBar` is one edgeless material. Drop zones match the field rhythm with a dashed edge, and dense buttons stay capsules.
+- **Zen and ink polish.** The Zen rating mark, colour-picker header tabs and field padding are cleaned up. Ink adds a gap between stacked cards in an expansion list, and a steady gap under stepper captions.
+
+### Migration
+
+- `CanonicalDesignSystemVariantName` and `DESIGN_SYSTEM_VARIANTS` gain `default`. Exhaustive switches over the variant name need a new case; stored `default` values are accepted by the runtime.
+- Zen colours, radii and heading style change. Apps that pinned the old linen palette or relied on italic headings should override those tokens on the variant scope.
 
 ## [0.10.2] — 2026-11-25
 
