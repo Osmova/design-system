@@ -1,0 +1,127 @@
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:string';
+@use '../selectors';
+@use '../variants/glass/floating' as glass;
+
+// Shell surfaces each variant floats by default; `.qds-floating` opts in anywhere, `.qds-floating-off` opts out.
+$defaults: (shadcn: (drawer,), default: (drawer, header), glass: (drawer, header)) !default;
+$scope-params: (
+  default: (--qds-floating-radius: var(--qds-radius-xl), --qds-floating-shadow: var(--qds-shadow-sm)),
+  glass: (--qds-floating-radius: var(--qds-radius-lg), --_qds-floating-bar-radius: var(--qds-radius-full)),
+) !default;
+$bar-params: (
+  default: (
+    --_qds-floating-bar-max: 67.5rem, --qds-toolbar-padding: 0.75rem var(--qds-space-lg), --qds-toolbar-gap: var(--qds-space-sm),
+    --qds-button-min-height: 2.75rem, --qds-button-dense-min-height: 2.75rem,
+  ),
+) !default;
+
+$off: ':not(.qds-floating-off, .qds-floating-off *, .qds-inset)';
+$drawer: '.q-drawer:not(.q-drawer--mobile)';
+
+@function _fill($template, $condition) {
+  $at: string.index($template, '{c}');
+  @return string.slice($template, 1, $at - 1) + $condition + string.slice($template, $at + 3);
+}
+
+// Every selector for `$template`, whose `{c}` marks the floating surface: the opt-in class, then each variant default.
+@function on($surface, $template, $variant: null) {
+  $out: ();
+  @if $variant {
+    $scope: selectors.variant($variant);
+    $out: list.append($out, '#{$scope} #{_fill($template, '.qds-floating')}', comma);
+    @if list.index(map.get($defaults, $variant) or (), $surface) { $out: list.append($out, '#{$scope} #{_fill($template, $off)}', comma); }
+    @return $out;
+  }
+  $out: list.append($out, '.qds-ui #{_fill($template, '.qds-floating')}', comma);
+  @each $name, $surfaces in $defaults {
+    @if list.index($surfaces, $surface) { $out: list.append($out, '#{selectors.variant($name)} #{_fill($template, $off)}', comma); }
+  }
+  @return $out;
+}
+
+@mixin bar($surface, $template) {
+  #{on($surface, $template)} {
+    max-inline-size: var(--_qds-floating-bar-max, none);
+    margin-inline: auto;
+    background: var(--qds-toolbar-bg);
+    border: var(--qds-border-width-control) solid var(--qds-stroke-subtle);
+    border-radius: var(--_qds-floating-bar-radius, var(--qds-floating-radius));
+    box-shadow: var(--qds-floating-shadow);
+  }
+}
+
+@mixin styles {
+  @each $name, $params in $scope-params {
+    #{selectors.variant($name)} { @each $token, $value in $params { #{$token}: #{$value}; } }
+  }
+
+  // The gap is a transparent border: QLayout offsets by the full width, and mini drawers force padding to 0.
+  #{on(drawer, '#{$drawer}:has(> .q-drawer__content{c})')} {
+    background-clip: padding-box;
+    border: var(--qds-floating-gap) solid transparent;
+    border-radius: calc(var(--qds-floating-radius) + var(--qds-floating-gap));
+  }
+  #{on(drawer, '#{$drawer}:has(> .q-drawer__content{c}) > .q-layout__shadow')} { display: none; }
+  #{on(drawer, '#{$drawer} > .q-drawer__content{c}')} {
+    border: var(--qds-border-width-control) solid var(--qds-sidebar-border);
+    border-radius: var(--qds-floating-radius);
+    box-shadow: var(--qds-floating-shadow);
+  }
+  #{on(drawer, '#{$drawer} > .q-drawer__content{c} .q-expansion-item__content')} {
+    margin-inline-start: 0.875rem;
+    padding-inline-start: 0.625rem;
+    border-inline-start: var(--qds-border-width-control) solid var(--qds-sidebar-border);
+  }
+  #{on(drawer, '#{$drawer} > .q-drawer__content{c} .q-expansion-item__content .q-item')} { min-height: 1.75rem; }
+  #{on(drawer, '#{$drawer} > .q-drawer__content{c} .q-item .q-badge')} { min-height: 1.25rem; font-variant-numeric: tabular-nums; }
+  #{on(drawer, '.q-drawer--mini#{$drawer} > .q-drawer__content{c} .q-list')} { padding-inline: var(--qds-space-sm); }
+  #{on(drawer, '.q-drawer--mini#{$drawer} > .q-drawer__content{c} .q-item')} { min-height: 2rem; border-radius: var(--qds-radius-md); }
+
+  #{on(header, '.q-header{c}')}, #{on(footer, '.q-footer{c}')} {
+    background: transparent;
+    border-color: transparent;
+    border-width: 0;
+    box-shadow: none;
+  }
+  #{on(header, '.q-header{c}')} { padding: max(var(--qds-floating-gap), env(safe-area-inset-top)) max(var(--qds-floating-gap), env(safe-area-inset-right)) 0 max(var(--qds-floating-gap), env(safe-area-inset-left)); }
+  #{on(footer, '.q-footer{c}')} { padding: 0 max(var(--qds-floating-gap), env(safe-area-inset-right)) max(var(--qds-floating-gap), env(safe-area-inset-bottom)) max(var(--qds-floating-gap), env(safe-area-inset-left)); }
+  #{on(header, '.q-header{c} > .q-layout__shadow')}, #{on(footer, '.q-footer{c} > .q-layout__shadow')} { display: none; }
+  @include bar(header, '.q-header{c} > .q-toolbar');
+  @include bar(footer, '.q-footer{c} > .q-toolbar');
+  @each $name, $params in $bar-params {
+    #{on(header, '.q-header{c} > .q-toolbar', $name)}, #{on(footer, '.q-footer{c} > .q-toolbar', $name)} {
+      @each $token, $value in $params { #{$token}: #{$value}; }
+    }
+  }
+
+  // Inset: the drawer sits flush on the sidebar canvas and the page becomes the card.
+  $inset: '.qds-ui .q-layout:has(> .q-drawer-container > #{$drawer} > .q-drawer__content.qds-inset)';
+  #{$inset} { background: var(--qds-sidebar-bg); }
+  #{$inset} > :is(.q-header, .q-footer), #{$inset} > .q-drawer-container > .q-drawer { background: transparent; border-color: transparent; box-shadow: none; }
+  #{$inset} > .q-page-container > .q-page { isolation: isolate; }
+  #{$inset} > .q-page-container > .q-page::before {
+    content: '';
+    position: absolute;
+    inset: var(--qds-floating-gap);
+    inset-inline-start: 0;
+    z-index: -1;
+    background: var(--qds-bg-canvas);
+    border: var(--qds-border-width-control) solid var(--qds-stroke-subtle);
+    border-radius: var(--qds-floating-radius);
+    box-shadow: var(--qds-floating-shadow);
+    pointer-events: none;
+  }
+  .qds-ui .q-layout:has(> .q-drawer-container > .q-drawer--right:not(.q-drawer--mobile) > .q-drawer__content.qds-inset) > .q-page-container > .q-page::before { inset-inline: var(--qds-floating-gap) 0; }
+
+  @media (forced-colors: active) {
+    #{on(drawer, '#{$drawer}:has(> .q-drawer__content{c})')} { border-color: Canvas; }
+  }
+
+  @include glass.styles(
+    $drawer: on(drawer, '#{$drawer} > .q-drawer__content{c}', glass),
+    $on-top: on(drawer, '.q-drawer--on-top:not(.q-drawer--mini, .q-drawer--mobile):has(> .q-drawer__content{c})', glass),
+    $bars: list.join(on(header, '.q-header{c}', glass), on(footer, '.q-footer{c}', glass), comma),
+  );
+}
