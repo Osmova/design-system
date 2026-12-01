@@ -4,11 +4,11 @@
 @mixin menu {
   $shadcn: selectors.variant(shadcn);
 
-  #{$shadcn} .q-menu { padding: var(--qds-space-xs); border-color: var(--qds-menu-border); box-shadow: var(--qds-menu-shadow); @include materials.solid(var(--qds-menu-bg)); }
+  #{$shadcn} .q-menu { padding: var(--qds-space-xs); border-color: var(--qds-menu-border); box-shadow: var(--qds-menu-shadow); @include materials.solid; }
   #{$shadcn} .q-menu--square { border-radius: 0; }
   #{$shadcn} .q-menu > .q-card--flat:not(.q-card--bordered) { background: transparent; border: 0; box-shadow: none; }
   #{$shadcn} .q-menu .q-list { padding: 0; }
-  #{$shadcn} .q-menu .q-item { min-height: var(--qds-menu-item-min-height); padding: var(--qds-space-xs) var(--qds-space-sm); gap: var(--qds-space-sm); border-radius: var(--qds-row-radius); font-size: var(--qds-font-size-body); line-height: var(--qds-line-height-body); }
+  #{$shadcn} .q-menu .q-item { padding: var(--qds-space-xs) var(--qds-space-sm); gap: var(--qds-space-sm); font-size: var(--qds-font-size-body); line-height: var(--qds-line-height-body); }
   #{$shadcn} .q-menu :is(.q-item--dense, .q-list--dense > .q-item) { min-height: calc(var(--qds-control-size-sm) - var(--qds-space-xs)); }
   #{$shadcn} .q-menu .q-item__section--avatar { min-width: var(--qds-control-icon-size-md); padding-inline-end: 0; }
   #{$shadcn} .q-menu .q-item__section--side { padding-inline-start: 0; color: var(--qds-fg-muted); }
@@ -16,7 +16,6 @@
   #{$shadcn} .q-menu .q-item:not(.disabled):is(:hover, :focus-visible, .q-manual-focusable--focused, .q-item--active, [aria-selected='true']) { background: var(--qds-state-selected); }
   #{$shadcn} .q-menu .q-item:not(.disabled):active { background: var(--qds-state-pressed); }
   #{$shadcn} .q-menu .q-item > .q-focus-helper { opacity: 0; }
-  #{$shadcn} .q-menu .q-item:focus-visible { outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus); outline-offset: calc(-1 * var(--qds-focus-ring-width)); }
   @media (prefers-reduced-motion: reduce) { #{$shadcn} .q-menu:is(.q-transition--fade-enter-active, .q-transition--fade-leave-active) { transition: none; } }
   @media (forced-colors: active) { #{$shadcn} .q-menu { background: Canvas; color: CanvasText; border-color: CanvasText; box-shadow: none; } #{$shadcn} .q-menu .q-item:not(.disabled):is(:hover, :focus-visible, .q-manual-focusable--focused, .q-item--active, [aria-selected='true']) { outline: var(--qds-focus-ring-width) solid Highlight; } }
 }
@@ -28,7 +27,7 @@
   #{$shadcn} .q-notification:is(.bg-primary, .bg-secondary, .bg-accent, .bg-positive, .bg-negative, .bg-warning, .bg-info) { --qds-notify-accent: var(--_qds-fill); --qds-notify-on-accent: var(--_qds-on); --qds-notify-icon: var(--_qds-fg); }
   #{$shadcn} :is(.q-notification__icon, .q-notification__spinner) { color: var(--qds-notify-icon); font-size: var(--qds-icon-size-lg); }
   #{$shadcn} .q-notification__avatar { font-size: var(--qds-control-size-sm); }
-  #{$shadcn} .q-notification__message { overflow-wrap: anywhere; font-weight: var(--qds-font-weight-medium); }
+  #{$shadcn} .q-notification__message { overflow-wrap: anywhere; }
   #{$shadcn} .q-notification__caption { font-size: var(--qds-font-size-caption); line-height: var(--qds-line-height-caption); font-weight: var(--qds-font-weight-regular); }
   #{$shadcn} .q-notification__actions { color: var(--qds-fg-default); gap: var(--qds-space-xs); }
   #{$shadcn} .q-notification__progress { inset-inline: 0; bottom: 0; height: var(--qds-border-width-control); }
@@ -48,7 +47,7 @@
   #{$shadcn} .q-dialog__message { color: var(--qds-fg-muted); font-size: var(--qds-font-size-body); line-height: var(--qds-line-height-body); }
   #{$shadcn} .q-dialog-plugin__form { max-height: min(50dvh, 24rem); }
   #{$shadcn} .q-dialog-plugin__form .q-option-group > div + div { margin-block-start: var(--qds-space-sm); }
-  #{$shadcn} .q-dialog__inner > .q-card > .q-card__actions { gap: var(--qds-space-sm); padding: var(--qds-space-md) var(--qds-space-lg) var(--qds-space-lg); }
+  #{$shadcn} .q-dialog__inner > .q-card > .q-card__actions { padding: var(--qds-space-md) var(--qds-space-lg) var(--qds-space-lg); }
   @media (prefers-reduced-motion: reduce) { #{$shadcn} .q-dialog__inner:is(.q-transition--scale-enter-active, .q-transition--scale-leave-active), #{$shadcn} .q-dialog__inner:is(.q-transition--scale-enter-active, .q-transition--scale-leave-active) > * { transition: none; } }
   @media (forced-colors: active) { #{$shadcn} .q-dialog__inner > .q-card { background: Canvas; color: CanvasText; border-color: CanvasText; box-shadow: none; } }
 }
@@ -57,9 +56,7 @@
   $shadcn: selectors.variant(shadcn);
 
   #{$shadcn} .q-tooltip { border-radius: var(--qds-row-radius); box-shadow: var(--qds-shadow-sm); }
-  #{$shadcn} .q-popup-edit { padding: var(--qds-space-md); }
-  #{$shadcn} .q-popup-edit__buttons { gap: var(--qds-space-sm); margin-block-start: var(--qds-space-sm); }
-  #{$shadcn} .q-popup-edit__buttons .q-btn + .q-btn { margin-inline-start: 0; }
+  #{$shadcn} .q-popup-edit__buttons { margin-block-start: var(--qds-space-sm); }
   @media (forced-colors: active) { #{$shadcn} .q-tooltip { background: CanvasText; color: Canvas; border-color: CanvasText; box-shadow: none; } }
 }
 
@@ -75,7 +72,7 @@
   #{$shadcn} .q-bottom-sheet__item:active { background: var(--qds-state-pressed); }
   #{$shadcn} .q-bottom-sheet__item > .q-focus-helper { opacity: 0; }
   #{$shadcn} .q-bottom-sheet__item:focus-visible { outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus); outline-offset: calc(-1 * var(--qds-focus-ring-width)); }
-  #{$shadcn} .q-loading .q-loading__box { border: var(--qds-border-width-control) solid var(--qds-border); @include materials.solid(var(--qds-bg-flyout)); }
+  #{$shadcn} .q-loading .q-loading__box { border: var(--qds-border-width-control) solid var(--qds-border); @include materials.solid; }
   #{$shadcn} .q-loading .q-loading__message { margin: 0; font-size: var(--qds-font-size-body); line-height: var(--qds-line-height-body); overflow-wrap: anywhere; }
   @media (max-width: 599.98px) { #{$shadcn} .q-bottom-sheet--grid .q-bottom-sheet__item { flex-basis: calc(33.333% - 2 * var(--qds-space-xs)); } }
   @media (prefers-reduced-motion: reduce) { #{$shadcn} .q-loading { transition: none; } #{$shadcn} .q-loading__spinner, #{$shadcn} .q-loading__spinner * { animation: none; } }
