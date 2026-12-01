@@ -21,10 +21,9 @@ const counterparts: Record<string, { native: string; upstream: string; heightBou
   table: { native: '[data-oracle="table"] thead th', upstream: '[data-family="table"] thead th', heightBound: 1, radiusBound: 0 },
   menu: { native: '[data-oracle-popup="menu"]', upstream: '[data-family="menu"][data-case="popup"]', radiusBound: 1 },
   dialog: { native: '[data-oracle-popup="dialog"]', upstream: '[data-family="dialog"][data-case="popup"]', radiusBound: 1 },
-  sidebar: { native: '[data-oracle="sidebar"] .q-list', upstream: '[data-family="sidebar"] [data-case="default"]', radiusBound: 0 },
+  sidebar: { native: '[data-oracle="sidebar"] .q-drawer__content', upstream: '[data-family="sidebar"] [data-case="default"]', heightBound: 1, radiusBound: 0 },
   tooltip: { native: '[data-oracle-popup="tooltip"]', upstream: '[data-family="tooltip"][data-case="popup"]', heightBound: 1, radiusBound: 1 },
-  // QBottomSheet keeps the drawer anatomy (R10 top corners); the pinned Sheet supplies its text block.
-  sheet: { native: '.q-bottom-sheet .q-dialog__message', upstream: '[data-slot="sheet-description"]', radiusBound: 0 },
+  sheet: { native: '.q-bottom-sheet', upstream: '[data-family="sheet"][data-case="popup"]', heightBound: 1, radiusBound: 0 },
   skeleton: { native: '[data-oracle="skeleton"] [data-case="default"]', upstream: '[data-family="skeleton"] [data-case="default"]', heightBound: 0, radiusBound: 1 },
   separator: { native: '[data-oracle="separator"] .q-separator', upstream: '[data-family="separator"] [data-case="default"]', heightBound: 0, radiusBound: 0 },
 }

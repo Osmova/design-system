@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { h, ref } from 'vue'
-import { QBadge, QBtn, QCard, QCardActions, QCardSection, QCheckbox, QDialog, QDrawer, QIcon, QInput, QItem, QItemLabel, QItemSection, QLayout, QList, QMarkupTable, QMenu, QPage, QPageContainer, QRadio, QSelect, QSeparator, QSkeleton, QSpace, QTab, QTabPanel, QTabPanels, QTabs, QToggle, QTooltip, useQuasar } from 'quasar'
+import { QBadge, QBtn, QCard, QCardActions, QCardSection, QCheckbox, QDialog, QDrawer, QIcon, QInput, QItem, QItemLabel, QItemSection, QLayout, QList, QMarkupTable, QMenu, QPage, QPageContainer, QRadio, QSelect, QSeparator, QSkeleton, QTab, QTabPanel, QTabPanels, QTabs, QToggle, QTooltip, useQuasar } from 'quasar'
 import { Folder, House, Settings } from 'lucide-static'
 const name = ref('Alex Morgan')
 const checked = ref(true)
@@ -48,8 +48,8 @@ const visible = (family: string) => !query.has('oracle') || query.get('oracle') 
       <q-card flat bordered data-case="provider" style="overflow: hidden">
         <q-layout container style="height: 320px">
           <q-drawer class="qds-floating-off" :model-value="true" :width="256" :breakpoint="0" show-if-above behavior="desktop">
-            <div class="column no-wrap" style="height: 100%">
-            <div class="q-pa-sm"><div class="q-px-sm q-py-xs" style="font-weight: 600">Acme workspace</div></div>
+            <div class="qds-sidebar">
+            <div class="qds-sidebar__header"><div class="qds-sidebar__title">Acme workspace</div></div>
             <q-separator />
             <q-list data-case="default">
               <q-item-label header>Application</q-item-label>
@@ -57,8 +57,7 @@ const visible = (family: string) => !query.has('oracle') || query.get('oracle') 
               <q-item clickable><q-item-section avatar><FolderIcon /></q-item-section><q-item-section>Projects</q-item-section><q-item-section side><q-badge label="12" /></q-item-section></q-item>
               <q-item disable><q-item-section avatar><SettingsIcon /></q-item-section><q-item-section>Settings</q-item-section></q-item>
             </q-list>
-            <q-space />
-            <div class="q-pa-sm"><div class="q-px-sm q-py-xs text-caption qds-text-muted">Alex Morgan</div></div>
+            <div class="qds-sidebar__footer"><div class="qds-sidebar__caption">Alex Morgan</div></div>
             </div>
           </q-drawer>
           <q-page-container><q-page class="flex flex-center"><p class="qds-text-muted gt-xs">Workspace content</p></q-page></q-page-container>

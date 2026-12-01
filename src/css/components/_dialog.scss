@@ -8,7 +8,7 @@
   .qds-ui :where(.q-dialog__inner--minimized) > .q-card {
     width: min(32rem, calc(100vw - 2 * var(--qds-space-md)));
     border: var(--qds-border-width-control) solid var(--qds-material-stroke);
-    border-radius: var(--qds-radius-overlay);
+    border-radius: var(--qds-radius-box);
     box-shadow: var(--qds-material-edge), var(--qds-shadow-lg);
     @include materials.material(thick);
   }

@@ -42,8 +42,9 @@
   $values: map.set($values, '--_qds-shadcn-input-fill', if(sass($scheme == light): transparent; else: 'color-mix(in srgb, var(--qds-shadcn-input) 30%, transparent)'));
   $values: map.set($values, '--qds-control-fill-default', if(sass($scheme == light): 'var(--qds-shadcn-background)'; else: 'var(--_qds-shadcn-input-fill)'));
   $values: map.set($values, '--qds-tab-active-bg', if(sass($scheme == light): 'var(--qds-shadcn-background)'; else: 'var(--_qds-shadcn-input-fill)'));
+  $values: map.set($values, '--_qds-shadcn-radius-overlay', 0.625rem);
   $values: map.set($values, '--_qds-shadcn-tab-fg', if(sass($scheme == light): 'var(--qds-shadcn-foreground)'; else: 'var(--qds-shadcn-muted-foreground)'));
-  $values: map.set($values, '--_qds-tab-active-border', if(sass($scheme == light): transparent; else: 'var(--qds-shadcn-input)'));
+  $values: map.set($values, '--_qds-shadcn-tab-active-border', if(sass($scheme == light): transparent; else: 'var(--qds-shadcn-input)'));
   @each $role, $fill in $fills {
     $values: map.set($values, '--qds-color-#{$role}', $fill);
     $values: map.set($values, '--qds-color-#{$role}-rgb', tokens.rgb-channels($fill));
@@ -158,11 +159,11 @@
     chrome-border: 'var(--qds-border)', chrome-border-soft: 'var(--qds-border)',
     chrome-surface: 'var(--qds-shadcn-sidebar)', chrome-surface-strong: 'var(--qds-shadcn-sidebar)',
     sidebar-bg: 'var(--qds-shadcn-sidebar)', sidebar-text: 'var(--qds-shadcn-sidebar-foreground)', sidebar-border: 'var(--qds-shadcn-sidebar-border)',
-    floating-radius: 'var(--qds-radius-overlay)', floating-shadow: 'var(--qds-shadow-sm)',
+    floating-radius: 'var(--_qds-shadcn-radius-overlay)', floating-shadow: 'var(--qds-shadow-sm)',
     chrome-shadow: 'var(--qds-chrome-shadow-value, none)', media-frame-shadow: 'var(--qds-media-frame-shadow-value, var(--qds-card-shadow))',
     toolbar-bg: 'var(--qds-shadcn-background)', separator-color: 'var(--qds-border)', handle-color: 'var(--qds-text-muted)',
     menu-bg: 'var(--qds-shadcn-popover)', menu-border: 'var(--qds-border)', menu-radius: 0.5rem, menu-shadow: 'var(--qds-shadow-md)',
-    menu-item-min-height: 'var(--qds-menu-item-min-height-value, 2rem)', radius-overlay: 0.625rem, notification-radius: 'var(--qds-radius-overlay)', notification-shadow: 'var(--qds-shadow-md)',
+    menu-item-min-height: 'var(--qds-menu-item-min-height-value, 2rem)', notification-radius: 'var(--_qds-shadcn-radius-overlay)', notification-shadow: 'var(--qds-shadow-md)',
     list-item-min-height: 'var(--qds-list-item-min-height-value, 2.25rem)', expansion-item-min-height: 'var(--qds-expansion-item-min-height-value, 2.75rem)',
     table-header-height: 'var(--qds-table-header-height-value, 2.5rem)', table-row-height: 'var(--qds-table-row-height-value, 2.5rem)',
     field-label-bg: 'var(--qds-bg-canvas)', slider-label-bg: 'var(--qds-surface-0)', slider-label-text: 'var(--qds-text-strong)', slider-label-border: 'var(--qds-border-subtle)',

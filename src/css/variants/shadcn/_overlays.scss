@@ -43,7 +43,7 @@
   $shadcn: selectors.variant(shadcn);
 
   #{$shadcn} .q-dialog__inner > .q-card { color: var(--qds-fg-default); border: var(--qds-border-width-control) solid var(--qds-border); box-shadow: var(--qds-shadow-lg); @include materials.solid(var(--qds-bg-canvas)); }
-  #{$shadcn} .q-dialog__inner--standard > .q-card { border-radius: var(--qds-radius-overlay); }
+  #{$shadcn} .q-dialog__inner--standard > .q-card { border-radius: var(--_qds-shadcn-radius-overlay); }
   #{$shadcn} .q-dialog__inner--maximized > .q-card { border: 0; box-shadow: none; }
   #{$shadcn} .q-dialog__inner > .q-card > .q-card__section--vert { padding: var(--qds-space-md) var(--qds-space-lg) 0; }
   #{$shadcn} .q-dialog__inner > .q-card > .q-card__section--vert:first-child { padding-block-start: var(--qds-space-lg); }

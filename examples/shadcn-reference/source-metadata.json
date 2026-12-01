@@ -24,7 +24,7 @@
   "intentionalComparisonAdaptations": {
     "font": "shared src/fonts/shadcn.css (Geist) and its local woff2 files; no QDS reset, tokens, CSS, or runtime",
     "icons": "Vite @lucide/vue import alias to lucide-static glyphs (the QDS Lucide icon-set source version); no component source edits",
-    "sidebar": "upstream noncollapsible fixture, explicit open=true/defaultOpen=true; no cookie-dependent fixture state; random SidebarMenuSkeleton is not rendered",
+    "sidebar": "upstream noncollapsible fixture, explicit open=true/defaultOpen=true; no cookie-dependent fixture state; random SidebarMenuSkeleton is not rendered; the comparison frame is height: 322px (320px inside its 1px border, matching the native q-layout container) and the provider gets h-full so the noncollapsible Sidebar fills it",
     "capture": "capture=1 or setCapture(true) disables animation/transition/caret painting only; normal mode retains upstream motion"
   },
   "automation": {

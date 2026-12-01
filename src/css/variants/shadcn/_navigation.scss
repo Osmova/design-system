@@ -12,7 +12,8 @@
   #{$shadcn} .q-expansion-item > .q-expansion-item__container > .q-item.q-item--dense .q-expansion-item__toggle-icon { font-size: var(--qds-control-icon-size-sm); }
   #{$shadcn} .q-item.disabled { color: var(--qds-text-strong); cursor: not-allowed; }
   // Quasar pins .disabled at opacity 0.6 !important; the filter scales it to the token.
-  #{$shadcn} :is(.q-item, .q-tab, .q-checkbox, .q-radio, .q-toggle).disabled { filter: opacity(calc(var(--qds-disabled-opacity) / 0.6)); }
+  #{$shadcn} :is(.q-item, .q-tab, .q-checkbox, .q-radio, .q-toggle).disabled, #{$shadcn} .q-field--disabled .q-field__control-container { filter: opacity(calc(var(--qds-disabled-opacity) / 0.6)); }
+  @media (forced-colors: active) { #{$shadcn} :is(.q-item, .q-tab, .q-checkbox, .q-radio, .q-toggle).disabled, #{$shadcn} .q-field--disabled .q-field__control-container { filter: none; } }
   @supports (color: light-dark(#000, #fff)) {
     #{$shadcn} .q-item.disabled { color: light-dark(color-mix(in srgb, var(--qds-text-strong) 15%, #000), color-mix(in srgb, var(--qds-text-strong) 15%, #fff)); }
   }
@@ -39,7 +40,7 @@
   $shadcn: selectors.variant(shadcn);
 
   // The native scroll container remains intact in either orientation.
-  #{$shadcn} .q-tabs .q-tabs__content { padding: calc(var(--qds-space-xs) * 0.75); background: var(--qds-segmented-track-bg); border-radius: var(--qds-radius-overlay); }
+  #{$shadcn} .q-tabs .q-tabs__content { padding: calc(var(--qds-space-xs) * 0.75); background: var(--qds-segmented-track-bg); border-radius: var(--_qds-shadcn-radius-overlay); }
   #{$shadcn} .q-tabs .q-tab { min-height: calc(var(--qds-tab-min-height) - var(--qds-space-xs) * 1.5); padding-inline: var(--qds-space-sm); border: var(--qds-border-width-control) solid transparent; border-radius: var(--qds-tab-radius); }
   #{$shadcn} .q-tabs .q-tab:not(.q-tab--active, .q-color-picker *) { color: var(--_qds-shadcn-tab-fg); }
   #{$shadcn} .q-tabs--vertical .q-tab { justify-content: flex-start; }
@@ -47,7 +48,7 @@
   #{$shadcn} .q-tabs--dense .q-tab { min-height: calc(var(--qds-control-size-sm) - var(--qds-space-xs) * 1.5); }
   #{$shadcn} .q-tabs .q-tab--full { min-height: var(--qds-control-size-lg); }
   #{$shadcn} .q-tab:not(.disabled):hover { background: var(--qds-tab-hover-bg); }
-  #{$shadcn} .q-tabs .q-tab.q-tab--active { color: var(--qds-tab-active-text); background: var(--qds-tab-active-bg); border-color: var(--_qds-tab-active-border); box-shadow: var(--qds-shadow-sm); }
+  #{$shadcn} .q-tabs .q-tab.q-tab--active { color: var(--qds-tab-active-text); background: var(--qds-tab-active-bg); border-color: var(--_qds-shadcn-tab-active-border); box-shadow: var(--qds-shadow-sm); }
   #{$shadcn} .q-tabs .q-tab:focus-visible { box-shadow: inset 0 0 0 var(--qds-focus-ring-width) color-mix(in srgb, var(--qds-stroke-focus) calc(var(--qds-focus-ring-opacity) * 100%), transparent), var(--qds-shadow-sm); }
   #{$shadcn} .q-tab .q-tab__indicator { display: none; }
   #{$shadcn} .q-tab .q-tab__content { min-width: 0; padding-block: var(--qds-space-xs); gap: var(--qds-inline-icon-dense-gap); }
@@ -139,6 +140,11 @@
   #{$shadcn} .q-drawer .q-item.q-hoverable:not(.disabled):hover { color: var(--qds-shadcn-sidebar-accent-foreground); background: var(--qds-shadcn-sidebar-accent); }
   #{$shadcn} .q-drawer--mini .q-item { padding-inline: var(--qds-space-sm); }
   #{$shadcn} .q-drawer--mini .q-item__section--avatar { min-width: 0; padding-inline-end: 0; }
+  #{$shadcn} .qds-sidebar { display: flex; flex-direction: column; height: 100%; }
+  #{$shadcn} .qds-sidebar > .q-list { flex: 1 1 auto; min-height: 0; overflow: auto; }
+  #{$shadcn} :is(.qds-sidebar__header, .qds-sidebar__footer) { display: flex; flex-direction: column; gap: var(--qds-space-sm); padding: var(--qds-space-sm); }
+  #{$shadcn} .qds-sidebar__title { padding: var(--qds-space-xs) var(--qds-space-sm); font-size: var(--qds-font-size-body); line-height: var(--qds-line-height-body); font-weight: var(--qds-font-weight-semibold); }
+  #{$shadcn} .qds-sidebar__caption { padding: var(--qds-space-xs) var(--qds-space-sm); color: var(--qds-fg-muted); font-size: var(--qds-font-size-caption); line-height: var(--qds-line-height-caption); }
   #{$shadcn} .q-drawer .q-toolbar { padding-inline: var(--qds-space-sm); background: transparent; }
   #{$shadcn} .q-drawer--on-top .q-layout__shadow::after { box-shadow: var(--qds-shadow-lg); }
   #{$shadcn} .q-drawer__backdrop { background: var(--qds-bg-overlay); }

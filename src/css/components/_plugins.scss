@@ -7,7 +7,7 @@
     margin-inline: auto;
     padding-block-end: var(--qds-space-sm);
     overflow: hidden auto;
-    border-radius: var(--qds-radius-overlay) var(--qds-radius-overlay) 0 0;
+    border-radius: var(--qds-radius-box) var(--qds-radius-box) 0 0;
     box-shadow: var(--qds-material-edge), var(--qds-shadow-lg);
     @include materials.material(thick);
   }

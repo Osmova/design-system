@@ -179,7 +179,6 @@ export const QDS_TOKENS = [
   '--qds-radius-control',
   '--qds-radius-field',
   '--qds-radius-box',
-  '--qds-radius-overlay',
   '--qds-radius-selector',
   '--qds-radius-item',
   '--qds-radius-check',
