@@ -12,6 +12,14 @@ const entries = [['index', ''], ['index.layered', 'layered/']]
 const bridges = /^--q-(primary|secondary|accent|positive|negative|warning|info)$/
 const order = ['qds.base', 'qds.utilities', 'qds.quasar']
 const explicitModifier = /\.qds-(?:card--borderless|tabs--(?:ink|line))(?![\w-])/
+const modifierOverrides = [
+  'glass|.q-tab__content|false|color|color',
+  'glass|.q-tab__indicator|false|display|display',
+  'ink|.q-tab__indicator|false|display|display',
+  'one|.q-tab__indicator|false|display|display',
+  'shadcn|.q-tab__indicator|false|display|display',
+  'zen|.q-tab__indicator|false|height|height',
+]
 const owner = (selector, at) => at.some((node) => node.name.endsWith('keyframes')) ? null : ownerOfSelector(selector)
 
 function rules(css) {
@@ -76,8 +84,12 @@ test('selector ownership, layer/routing and ordered partitions match both compil
   for (const [entry, prefix] of entries) {
     const full = rules(compileEntry(new URL(`src/css/${entry}.scss`, root).pathname))
     assert.deepEqual(checkOrder(full, Boolean(prefix)), [...VARIANT_SCOPES].sort(), entry)
-    const { inherited, unexpected } = inspectSpecificity(full.filter((r) => r.owner || !explicitModifier.test(r.selector)))
-    assert.deepEqual(unexpected, [], `${entry}: new shared-over-variant specificity exceptions`)
+    const { inherited, unexpected } = inspectSpecificity(full)
+    const isModifier = (entry) => explicitModifier.test(entry)
+    assert.deepEqual(unexpected.filter((e) => !isModifier(e)), [], `${entry}: new shared-over-variant specificity exceptions`)
+    assert.deepEqual([...new Set(unexpected.filter(isModifier).map((e) => e.split(' (')[0]))].sort(), modifierOverrides, `${entry}: explicit modifiers override exactly these variant declarations`)
+    const edges = full.filter((r) => /\.q-(?:header|footer)\b/.test(r.selector) && r.declarations.some(([p]) => p.startsWith('border')))
+    assert.deepEqual(inspectSpecificity(edges, { hookPattern: /\.q-(?:header|footer)\b/g }).unexpected, [], `${entry}: a shared header/footer edge must not out-rank a variant edge`)
     console.log(`${entry}: ${inherited} inherited same-hook specificity exceptions`)
     const variantsDir = `dist/css/${prefix}variants/`
     assert.deepEqual(readdirSync(new URL(variantsDir, root)).sort(), VARIANT_SCOPES.map((v) => `${v}.css`).sort())

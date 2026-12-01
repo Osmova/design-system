@@ -13,6 +13,7 @@ $explicit-dark: selectors.$explicit-dark;
     box-shadow: none;
     backdrop-filter: none;
   }
+  .qds-ui .qds-card--borderless:is(.q-card.cursor-pointer, a.q-card, .q-card[tabindex='0']):hover:not(.qds-card--transient, .qds-material) { background: var(--qds-bg-card-hover); }
 }
 
 @mixin styles {

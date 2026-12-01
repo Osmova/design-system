@@ -120,7 +120,7 @@ zen|.q-toggle__track|false|border-color|border
 zen|.q-toggle__track|false|border-color|border-color
 `.trim().split('\n'))
 
-export function inspectSpecificity(rows) {
+export function inspectSpecificity(rows, { hookPattern } = {}) {
   const byTarget = new Map()
   const cache = new Map()
   for (const row of rows) {
@@ -131,11 +131,14 @@ export function inspectSpecificity(rows) {
       const ast = parse(row.selector, { context: 'selector' })
       const nodes = list(ast)
       const target = nodes.slice(nodes.findLastIndex((n) => n.type === 'Combinator') + 1)
-      cache.set(row.selector, { specificity: spec(ast), hook: generate(fromPlainObject({ type: 'Selector', children: target })) })
+      const hook = generate(fromPlainObject({ type: 'Selector', children: target }))
+      cache.set(row.selector, { specificity: spec(ast), hooks: hookPattern ? [...new Set(hook.match(hookPattern) ?? [])] : [hook] })
     }
-    const { hook, specificity } = cache.get(row.selector)
-    if (!byTarget.has(hook)) byTarget.set(hook, { core: [], scoped: [] })
-    byTarget.get(hook)[row.owner ? 'scoped' : 'core'].push({ ...row, declarations, specificity })
+    const { hooks, specificity } = cache.get(row.selector)
+    for (const hook of hooks) {
+      if (!byTarget.has(hook)) byTarget.set(hook, { core: [], scoped: [] })
+      byTarget.get(hook)[row.owner ? 'scoped' : 'core'].push({ ...row, declarations, specificity })
+    }
   }
   const known = new Set()
   const unexpected = new Set()
