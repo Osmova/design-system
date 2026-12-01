@@ -193,7 +193,7 @@ onMounted(settle)
       <section v-show="visible('sidebar')" class="reference-family reference-wide" data-family="sidebar" aria-labelledby="sidebar-heading">
         <h2 id="sidebar-heading">Sidebar</h2>
         <div class="reference-sidebar">
-          <SidebarProvider :default-open="true" :open="true" class="min-h-0" data-case="provider">
+          <SidebarProvider :default-open="true" :open="true" class="h-full min-h-0" data-case="provider">
             <Sidebar collapsible="none" data-case="default">
               <SidebarHeader><span class="px-2 py-1 text-sm font-semibold">Acme workspace</span></SidebarHeader>
               <SidebarSeparator />
