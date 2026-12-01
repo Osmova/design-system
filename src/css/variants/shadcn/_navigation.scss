@@ -68,6 +68,8 @@
   $shadcn: selectors.variant(shadcn);
 
   #{$shadcn} .q-table__container { --qds-table-bg: transparent; border-radius: 0; --qds-table-divider: var(--qds-stroke-divider); --qds-table-header-text: var(--qds-fg-default); --qds-table-row-hover-bg: color-mix(in srgb, var(--qds-state-hover) 50%, var(--qds-bg-card)); }
+  // The frameless table is transparent, so the grey-8 check glyph takes the page colour instead.
+  #{$shadcn} .q-table__container .text-grey-8 > .q-checkbox__bg { --qds-selection-on: var(--qds-bg-canvas); }
   #{$shadcn} .q-table :is(th, td) { padding: var(--qds-space-sm); }
   #{$shadcn} .q-table th { font-weight: var(--qds-font-weight-body-strong); }
   #{$shadcn} .q-table :is(th, td):has(.q-checkbox) { padding-inline-end: 0; }
