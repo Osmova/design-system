@@ -61,6 +61,7 @@ const inkTab = ref('inbox')
 const lineTab = ref('cases')
 const filters = ['All', 'Projects', 'Agency', 'Clients'] as const
 const activeFilter = ref<string>('All')
+const removableChip = ref(true)
 
 const tableColumns = [
   { name: 'surface', label: 'Surface', field: 'surface', align: 'left' as const, sortable: true },
@@ -179,7 +180,7 @@ function notify(type: 'positive' | 'negative' | 'warning' | 'info') {
         <q-chip label="Neutral" />
         <q-chip color="primary" label="Primary" />
         <q-chip color="positive"><PhCheck :size="16" weight="regular" /> Done</q-chip>
-        <q-chip color="warning" label="Removable" removable remove-aria-label="Remove Removable chip" />
+        <q-chip v-model="removableChip" color="warning" label="Removable" removable remove-aria-label="Remove Removable chip" />
         <q-chip outline color="accent" label="Outline" />
         <q-chip clickable color="info" label="Clickable" />
         <q-chip dense color="info"><PhInfo :size="14" weight="regular" /> Dense</q-chip>

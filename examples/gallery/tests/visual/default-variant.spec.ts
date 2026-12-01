@@ -94,6 +94,26 @@ for (const mode of ['light', 'dark']) {
     await expect(content).toBeHidden()
   })
 
+  test(`Osmova touch targets preserve static chips and calendar layout in ${mode}`, async ({ page, hasTouch }) => {
+    test.skip(!hasTouch, 'coarse pointer only')
+    await page.goto(open('components'))
+    const chip = page.getByRole('button', { name: 'Remove Removable chip' })
+    const box = (await chip.boundingBox())!
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(24)
+    expect((await page.locator(byHook('qds-chip-tonal')).boundingBox())!.height).toBe(28)
+    expect((await page.locator(`${byHook('qds-tabs-scroll')} .q-tab--active`).boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    await chip.tap({ position: { x: 1, y: box.height / 2 } })
+    await expect(chip).toBeHidden()
+
+    await page.goto(open('catalog'))
+    const cell = page.locator(`${byHook('qds-catalog-date')} .q-date__calendar-item:has(> button:not(.disabled))`).first()
+    const day = cell.locator('button')
+    const [dayBox, cellBox] = await Promise.all([day.boundingBox(), cell.boundingBox()])
+    expect(dayBox!.width).toBeCloseTo(cellBox!.width)
+    expect(dayBox!.height).toBeCloseTo(cellBox!.height)
+    expect(dayBox!.height).toBeGreaterThanOrEqual(40)
+  })
+
   test(`Osmova tooltip opens by focus and dismisses in ${mode}`, async ({ page }) => {
     await page.goto(open('components'))
     const target = page.locator(byHook('qds-tooltip-hover-target'))
