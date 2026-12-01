@@ -688,9 +688,9 @@ test.describe('QDS variant distinctiveness lab', () => {
           expect.soft(failures(links, paint => paint.decorationContrast < 3), `${contrast} underline`).toEqual([])
           expect.soft(failures(symbols, paint => paint.textContrast < 3), `${contrast} icons`).toEqual([])
           expect.soft(failures(marks, paint => paint.markWidth !== '2px' || paint.markContrast < 3), `${contrast} selected marks`).toEqual([])
-          const rails = await glassPaints(page.locator('[data-fill-probe] .q-tree__node--selected'), '::after')
-          expect(rails).toHaveLength(8)
-          expect.soft(failures(rails, paint => paint.fillContrast < 3), `${contrast} tree selection rail`).toEqual([])
+          const selectedRows = page.locator('[data-fill-probe] .q-tree__node--selected')
+          expect(await selectedRows.evaluateAll(rows => rows.map(row => getComputedStyle(row, '::after').display))).toEqual(Array(8).fill('none'))
+          expect.soft(failures(await glassPaints(selectedRows), paint => paint.fillContrast <= 1), `${contrast} tree selection fill`).toEqual([])
           expect.soft(failures(focus, paint => paint.outlineStyle !== 'solid'
             || parseFloat(paint.outlineWidth) < 2
             || (parseFloat(paint.outlineOffset) < 0 ? paint.outlineOnFill : paint.outlineOnSurface) < 3), `${contrast} focus`).toEqual([])
