@@ -203,6 +203,7 @@ $role-fills: '.bg-primary, .bg-secondary, .bg-accent, .bg-positive, .bg-negative
   }
 
   .qds-ui .q-dialog .q-stepper { background: transparent; }
+  .qds-ui .q-stepper__header--contracted .q-stepper__label { display: block; position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
   #{$shadcn} {
     :is(.q-stepper, .q-uploader, .q-editor) { color: var(--qds-fg-default); background: var(--qds-bg-card); border: var(--qds-border-width-control) solid var(--qds-stroke-default); box-shadow: var(--qds-card-shadow); }

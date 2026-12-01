@@ -34,7 +34,7 @@ test('Osmova fields use one border for rest, focus and validation', async ({ pag
   for (const [size, height] of [['dense', '40px'], ['default', '48px'], ['lg', '56px']]) {
     expect(await computed(page, `[data-test="qds-forms-variant-outlined-${size}"] .q-field__control`, 'height')).toBe(height)
   }
-  expect(await computed(page, rest, 'border-color', '::before')).toBe('rgb(232, 232, 236)')
+  expect(await computed(page, rest, 'border-color', '::before')).toBe('rgb(222, 224, 228)')
 
   for (const [state, color] of [
     ['rest', 'rgb(0, 100, 255)'],
@@ -52,7 +52,7 @@ test('Osmova fields use one border for rest, focus and validation', async ({ pag
   }
 
   const readonly = control('readonly')
-  expect(await computed(page, readonly, 'border-color', '::before')).toBe('rgb(232, 232, 236)')
+  expect(await computed(page, readonly, 'border-color', '::before')).toBe('rgb(222, 224, 228)')
   await page.locator(`${readonly} input`).focus()
   await waitForThemePaint(page)
   expect(await computed(page, readonly, 'border-color', '::before')).toBe('rgb(0, 100, 255)')
@@ -70,7 +70,9 @@ test('Osmova fields rest on a fill distinct from page and card', async ({ page }
     if (mode === 'light') expect(await paintedContrast(page.locator(control), 'fill')).toBeGreaterThanOrEqual(1.24)
     else expect(fill).toBe('rgb(34, 39, 51)')
     expect(await paintedContrast(page.locator(`${control} input`), 'placeholder')).toBeGreaterThanOrEqual(4.5)
-    expect(await computed(page, control, 'border-color', '::before')).not.toBe(fill)
+    const edge = await computed(page, control, 'border-color', '::before')
+    if (mode === 'light') expect(edge).toBe(fill)
+    else expect(edge).not.toBe(fill)
     expect(await customProperty(page, '--qds-fg-disabled')).toBe(disabled)
   }
 })

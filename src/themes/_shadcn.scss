@@ -63,7 +63,7 @@
 @function field-edge($values, $scheme) {
   $fill: map.get($values, '--qds-shadcn-background');
   $input: tokens.composite(map.get($values, '--qds-shadcn-input'), $fill);
-  @return tokens.readable($input, ($fill,), $scheme, 3);
+  @return tokens.readable($input, ($fill, map.get($values, '--qds-shadcn-card')), $scheme, 3);
 }
 
 // Delta mode is only valid after a same-scope Neutral palette of that scheme.
