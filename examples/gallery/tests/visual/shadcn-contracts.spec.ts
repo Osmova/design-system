@@ -28,7 +28,7 @@ for (const entry of ['/conformance.html', '/conformance-layered.html']) {
       await settle(page)
       const key = `${palette}-${mode}`
       expect(await page.evaluate(() => [...document.styleSheets].some(sheet => sheet.href?.includes('gallery'))), 'no gallery helper stylesheet').toBe(false)
-      expect(await page.locator('[data-conformance]').evaluate(element => getComputedStyle(element).fontFamily)).toContain('Inter')
+      expect(await page.locator('[data-conformance]').evaluate(element => getComputedStyle(element).fontFamily)).toContain('Geist')
       expect((await paint(page.locator(native('default-button')))).background).toEqual(cell(expectations, key, expectationSlots, 'color-primary'))
 
       for (const role of roles) {
@@ -62,9 +62,8 @@ for (const entry of ['/conformance.html', '/conformance-layered.html']) {
       // they are not silently used to lower the semantic contrast requirement.
       await keyboardFocus(page, native('default-button'))
       const focused = await paint(page.locator(native('default-button')))
-      expect(focused.outlineStyle).not.toBe('none')
-      expect(focused.outlineWidth).toBeGreaterThanOrEqual(2)
-      expect(focused.focusContrast, 'meaningful focus boundary').toBeGreaterThanOrEqual(3)
+      expect(focused.outerBand, 'upstream 3px ring').toBe(true)
+      expect(focused.focusOutsideContrast, 'meaningful focus boundary').toBeGreaterThanOrEqual(3)
       await keyboardFocus(page, '[data-native="anatomy"] input')
       const field = page.locator('[data-native="anatomy"] .q-field').first()
       await expect(field).toHaveClass(/q-field--focused/)

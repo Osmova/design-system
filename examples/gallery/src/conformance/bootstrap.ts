@@ -1,6 +1,6 @@
 import { createApp } from 'vue'
 import { BottomSheet, Dialog, Loading, LoadingBar, Notify, Quasar } from 'quasar'
-import { configureDesignSystem, qdsIconSet } from '@osmova/quasar-design-system'
+import { configureDesignSystem, qdsIconSet, qdsLucideIconSet } from '@osmova/quasar-design-system'
 import NativeConformance from './NativeConformance.vue'
 
 const query = new URLSearchParams(location.search)
@@ -11,7 +11,7 @@ app.use(Quasar, {
   config: { loadingBar: { skipHijack: true } },
 })
 const ds = configureDesignSystem(app, {
-  variant: 'shadcn', mode: 'light', persist: query.get('persist') === '1',
+  variant: 'shadcn', mode: 'light', iconSets: { shadcn: qdsLucideIconSet }, persist: query.get('persist') === '1',
   storageKey: 'qds.shadcn.conformance',
 })
 ;(window as unknown as { __qdsGallery: typeof ds }).__qdsGallery = ds

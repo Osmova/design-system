@@ -201,6 +201,7 @@ export const QDS_TOKENS = [
   '--qds-font-family',
   '--qds-font-family-display',
   '--qds-font-family-accent',
+  '--qds-font-family-mono',
   '--qds-font-weight-regular',
   '--qds-font-weight-medium',
   '--qds-font-weight-semibold',

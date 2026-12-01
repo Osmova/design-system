@@ -36,7 +36,8 @@ function split(container, entries) {
     } else if (node.type === 'atrule' && node.nodes && !LEAF_AT_RULES.has(node.name)) {
       split(node, entries)
     } else {
-      entries.push({ node, path: parents(node), owner: 'core' })
+      const owner = node.type === 'atrule' && node.name === 'keyframes' ? VARIANT_SCOPES.find(name => node.params.startsWith(`qds-variant-${name}-`)) : undefined
+      entries.push({ node, path: parents(node), owner: owner ?? 'core' })
     }
   }
 }

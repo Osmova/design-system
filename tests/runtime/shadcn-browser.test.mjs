@@ -135,7 +135,7 @@ for (const entry of ['index.scss', 'index.layered.scss']) {
         assert.deepEqual(parseRgb(actual.color), parseRgb(p['--qds-shadcn-foreground']), `${entry}/${palette} local dark foreground`)
         assert.deepEqual(parseRgb(actual.values['--q-primary']), parseRgb(p['--qds-color-primary']), `${entry}/${palette} local bridge`)
         assert.deepEqual(parseRgb(actual.values['--qds-card-bg']), parseRgb(p['--qds-shadcn-card']), `${entry}/${palette} card alias rebind`)
-        assert.deepEqual(parseRgb(actual.values['--qds-control-fill-default']), parseRgb(p['--qds-shadcn-background']), `${entry}/${palette} control rebind`)
+        assert.equal(actual.values['--qds-control-fill-default'].replace(/\s+/g, ' '), `color-mix(in srgb, ${p['--qds-shadcn-input']} 30%, transparent)`, `${entry}/${palette} control rebind`)
       }
       // Complete grouped color boundary against the actual native local-dark
       // inversion, not just synthetic aliases; compare every public token to
@@ -165,9 +165,10 @@ for (const entry of ['index.scss', 'index.layered.scss']) {
             ['--qds-fg-strong','--qds-shadcn-foreground'],
             ['--qds-bg-card','--qds-shadcn-card'],
             ['--qds-bg-flyout','--qds-shadcn-popover'],
-            ['--qds-control-fill-default','--qds-shadcn-background'],
-            ['--qds-control-stroke-strong','--qds-stroke-strong'],
           ]) assert.deepEqual(parseRgb(values[token]), parseRgb(profile[source]), `${entry}/${palette}/${target} ${token} pinned oracle`)
+          // Exact shadcn edges and dark input/30 fill; the 3:1 floor only joins under contrast preferences.
+          assert.equal(values['--qds-control-fill-default'], `color-mix(in srgb, ${profile['--qds-shadcn-input']} 30%, transparent)`, `${entry}/${palette}/${target} control fill`)
+          assert.equal(values['--qds-control-stroke-strong'], `color-mix(in srgb, ${profile['--qds-stroke-strong']} 0%, ${profile['--qds-shadcn-input']})`, `${entry}/${palette}/${target} control edge`)
           for (const role of roles) {
             for (const token of [`--qds-fg-${role}`, `--qds-text-on-${role}`, `--qds-color-${role}`, `--qds-color-${role}-hover`, `--qds-color-${role}-pressed`]) {
               assert.deepEqual(parseRgb(values[token]), parseRgb(profile[token]), `${entry}/${palette}/${target} ${token} calibrated oracle`)

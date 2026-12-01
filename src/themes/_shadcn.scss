@@ -5,7 +5,6 @@
 @use 'quasar-roles';
 @use 'sass:string';
 @use '../tokens/variants/shadcn' as tokens;
-@use '../tokens/default' as defaults;
 
 // Declaration-only reusable emitter. Include at an unlayered component boundary
 // AFTER native local-dark inversion. Palette belongs to the same scope as mode.
@@ -40,6 +39,12 @@
   // its opaque color. Pinned border/input remain decorative, not control proof.
   $values: map.set($values, '--qds-stroke-strong', tokens.readable(map.get($source, ring), $backgrounds, $scheme, 3, 0.5));
   $values: map.set($values, '--qds-card-acrylic-tint-rgb', tokens.rgb-channels($card));
+  $values: map.set($values, '--_qds-shadcn-input-fill', if(sass($scheme == light): transparent; else: 'color-mix(in srgb, var(--qds-shadcn-input) 30%, transparent)'));
+  $values: map.set($values, '--qds-control-fill-default', if(sass($scheme == light): 'var(--qds-shadcn-background)'; else: 'var(--_qds-shadcn-input-fill)'));
+  $values: map.set($values, '--qds-tab-active-bg', if(sass($scheme == light): 'var(--qds-shadcn-background)'; else: 'var(--_qds-shadcn-input-fill)'));
+  $values: map.set($values, '--_qds-shadcn-radius-overlay', 0.625rem);
+  $values: map.set($values, '--_qds-shadcn-tab-fg', if(sass($scheme == light): 'var(--qds-shadcn-foreground)'; else: 'var(--qds-shadcn-muted-foreground)'));
+  $values: map.set($values, '--_qds-shadcn-tab-active-border', if(sass($scheme == light): transparent; else: 'var(--qds-shadcn-input)'));
   @each $role, $fill in $fills {
     $values: map.set($values, '--qds-color-#{$role}', $fill);
     $values: map.set($values, '--qds-color-#{$role}-rgb', tokens.rgb-channels($fill));
@@ -102,7 +107,8 @@
 // This map is also the dependency graph used to rebind local scheme boundaries.
 @function alias-values() {
   $values: map.merge(tokens.$geometry, (
-    font-family: map.get(defaults.$font, body), font-family-display: 'var(--qds-font-family)', font-family-accent: 'var(--qds-font-family)',
+    font-family: ('Geist', 'Geist Variable', ui-sans-serif, system-ui, sans-serif), font-family-display: 'var(--qds-font-family)', font-family-accent: 'var(--qds-font-family)',
+    font-family-mono: ('Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace),
     font-size-body: 0.875rem, line-height-body: 1.25rem, font-size-body-strong: 0.875rem, line-height-body-strong: 1.25rem,
     font-weight-body-strong: 500, font-size-body1: 0.875rem, line-height-body1: 1.25rem, font-size-body2: 0.875rem, line-height-body2: 1.25rem,
     font-size-caption: 0.75rem, line-height-caption: 1rem,
@@ -111,8 +117,8 @@
     interactive-bg: 'var(--qds-surface-0)', interactive-bg-hover: 'var(--qds-surface-1)', interactive-bg-active: 'var(--qds-surface-2)',
     interactive-border: 'var(--qds-border-subtle)', interactive-border-strong: 'var(--qds-border)',
     interactive-text: 'var(--qds-text)', interactive-text-muted: 'var(--qds-text-muted)',
-    field-label-gap: 0.25rem, field-label-column: 8rem, field-transition: 'var(--qds-motion-fast)',
-    field-label-weight: 'var(--qds-font-weight-regular)', field-shadow: none, field-help-gap: 'var(--qds-space-xs)',
+    field-label-gap: 0.5rem, field-label-column: 8rem, field-transition: 'var(--qds-motion-fast)',
+    field-label-weight: 'var(--qds-font-weight-medium)', field-shadow: none, field-help-gap: 'var(--qds-space-xs)',
     field-min-height: 'var(--qds-control-size-md)', field-dense-min-height: 'var(--qds-control-size-sm)',
     field-size-labeled: 'var(--qds-control-size-md)', field-size-dense-labeled: 'var(--qds-control-size-sm)',
     field-hint-size: 0.875rem, field-error-size: 'var(--qds-field-hint-size)',
@@ -125,7 +131,7 @@
     compact-action-size: 'var(--qds-control-size-md)', compact-action-icon-size: 'var(--qds-control-icon-size-md)',
     button-icon-gap: 'var(--qds-inline-icon-gap)', button-dense-icon-gap: 'var(--qds-inline-icon-dense-gap)', button-radius: 'var(--qds-radius-control)',
     chip-icon-gap: 'var(--qds-inline-icon-gap)', chip-dense-icon-gap: 'var(--qds-inline-icon-dense-gap)', chip-radius: 'var(--qds-radius-full)',
-    badge-icon-gap: 'var(--qds-inline-icon-gap)', badge-dense-icon-gap: 'var(--qds-inline-icon-dense-gap)', badge-radius: 'var(--qds-radius-full)',
+    badge-icon-gap: 0.25rem, badge-dense-icon-gap: 0.25rem, badge-radius: 'var(--qds-radius-full)',
     surface-0: 'var(--qds-shadcn-background)', surface-1: 'var(--qds-shadcn-card)', surface-2: 'var(--qds-shadcn-muted)',
     surface-3: 'var(--qds-shadcn-accent)', surface-glass: 'var(--qds-shadcn-card)',
     text: 'var(--qds-shadcn-foreground)', text-strong: 'var(--qds-shadcn-foreground)',
@@ -134,12 +140,14 @@
     border: 'var(--qds-shadcn-border)', border-subtle: 'var(--qds-shadcn-border)',
     fill-hover-mix: 90%, fill-pressed-mix: 80%, fill-state-base: 'var(--qds-bg-card)', text-on-fill-pressed-mix: 100%,
     surface-focus-block: 'var(--qds-shadcn-accent)', surface-transient: 'var(--qds-shadcn-popover)',
+    tooltip-bg: 'var(--qds-shadcn-foreground)', tooltip-fg: 'var(--qds-shadcn-background)',
     bg-canvas: 'var(--qds-shadcn-background)', bg-surface-1: 'var(--qds-shadcn-card)', bg-surface-2: 'var(--qds-shadcn-muted)',
     bg-layer: 'var(--qds-shadcn-accent)', bg-flyout: 'var(--qds-shadcn-popover)', bg-card: 'var(--qds-shadcn-card)',
-    bg-card-hover: 'var(--qds-shadcn-accent)', bg-overlay: 'rgba(0, 0, 0, 0.5)',
+    bg-card-hover: 'var(--qds-shadcn-accent)', bg-overlay: 'rgba(0, 0, 0, 0.8)',
     stroke-default: 'var(--qds-border)', stroke-subtle: 'var(--qds-border-subtle)', stroke-divider: 'var(--qds-border)',
-    stroke-focus: 'var(--qds-stroke-strong)', stroke-error: 'var(--qds-fg-negative)', control-stroke-strong: 'var(--qds-stroke-strong)',
-    control-fill-default: 'var(--qds-shadcn-background)', control-fill-hover: 'var(--qds-shadcn-accent)',
+    stroke-focus: 'var(--qds-stroke-strong)', stroke-error: 'var(--qds-fg-negative)',
+    control-stroke-strong: 'color-mix(in srgb, var(--qds-stroke-strong) var(--_qds-shadcn-edge-floor, 0%), var(--qds-shadcn-input))',
+    control-fill-hover: 'var(--qds-shadcn-accent)',
     control-fill-pressed: 'var(--qds-shadcn-muted)', control-fill-disabled: 'var(--qds-shadcn-muted)', control-fill-input-active: 'var(--qds-shadcn-background)',
     control-stroke-on-accent-top: transparent, control-stroke-on-accent-bottom: transparent,
     card-fill: 'var(--qds-shadcn-card)', card-stroke: 'var(--qds-border)', card-radius: 0.875rem, row-radius: 0.375rem,
@@ -150,22 +158,24 @@
     card-border: 'var(--qds-border)', card-border-strong: 'var(--qds-border)', card-header-border: 'var(--qds-border)',
     chrome-border: 'var(--qds-border)', chrome-border-soft: 'var(--qds-border)',
     chrome-surface: 'var(--qds-shadcn-sidebar)', chrome-surface-strong: 'var(--qds-shadcn-sidebar)',
+    sidebar-bg: 'var(--qds-shadcn-sidebar)', sidebar-text: 'var(--qds-shadcn-sidebar-foreground)', sidebar-border: 'var(--qds-shadcn-sidebar-border)',
+    floating-radius: 'var(--_qds-shadcn-radius-overlay)', floating-shadow: 'var(--qds-shadow-sm)',
     chrome-shadow: 'var(--qds-chrome-shadow-value, none)', media-frame-shadow: 'var(--qds-media-frame-shadow-value, var(--qds-card-shadow))',
     toolbar-bg: 'var(--qds-shadcn-background)', separator-color: 'var(--qds-border)', handle-color: 'var(--qds-text-muted)',
     menu-bg: 'var(--qds-shadcn-popover)', menu-border: 'var(--qds-border)', menu-radius: 0.5rem, menu-shadow: 'var(--qds-shadow-md)',
-    menu-item-min-height: 'var(--qds-menu-item-min-height-value, 2rem)', notification-radius: 'var(--qds-radius-md)', notification-shadow: 'var(--qds-shadow-md)',
+    menu-item-min-height: 'var(--qds-menu-item-min-height-value, 2rem)', notification-radius: 'var(--_qds-shadcn-radius-overlay)', notification-shadow: 'var(--qds-shadow-md)',
     list-item-min-height: 'var(--qds-list-item-min-height-value, 2.25rem)', expansion-item-min-height: 'var(--qds-expansion-item-min-height-value, 2.75rem)',
     table-header-height: 'var(--qds-table-header-height-value, 2.5rem)', table-row-height: 'var(--qds-table-row-height-value, 2.5rem)',
     field-label-bg: 'var(--qds-bg-canvas)', slider-label-bg: 'var(--qds-surface-0)', slider-label-text: 'var(--qds-text-strong)', slider-label-border: 'var(--qds-border-subtle)',
-    tab-radius: 'var(--qds-radius-control)', tab-hover-bg: 'var(--qds-shadcn-accent)', tab-active-bg: 'var(--qds-shadcn-background)',
+    tab-radius: 'var(--qds-radius-control)', tab-hover-bg: 'var(--qds-shadcn-accent)',
     tab-active-text: 'var(--qds-text)', tab-active-rail: transparent,
     segmented-track-bg: 'var(--qds-shadcn-muted)', segmented-thumb-bg: 'var(--qds-shadcn-background)',
     bar-dark-bg: 'var(--qds-shadcn-primary)', bar-dark-fg: 'var(--qds-shadcn-primary-foreground)',
-    toggle-track-width: 'var(--qds-control-size-lg)', toggle-track-height: 'calc(var(--qds-control-size-lg) / 2)', toggle-thumb-inset: 0.1875rem,
-    shadow-sm: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
+    toggle-track-width: 2rem, toggle-track-height: 1.15rem, toggle-thumb-inset: 0.075rem,
+    shadow-xs: '0 1px 2px 0 rgba(0, 0, 0, 0.05)', shadow-sm: '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1)',
     shadow-md: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1)',
     shadow-lg: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1)',
-    button-elevated-shadow: 'var(--qds-shadow-sm)', button-elevated-shadow-hover: 'var(--qds-shadow-sm)', card-shadow: 'var(--qds-shadow-sm)',
+    button-elevated-shadow: none, button-elevated-shadow-hover: none, card-shadow: 'var(--qds-shadow-sm)',
     banner-accent: 'var(--qds-color-primary)', banner-accent-rgb: 'var(--qds-color-primary-rgb)', banner-text: 'var(--qds-text)',
     notify-accent: 'var(--qds-color-primary)', notify-accent-rgb: 'var(--qds-color-primary-rgb)', notify-bg: 'var(--qds-surface-transient)', notify-text: 'var(--qds-text)',
     pagination-active-bg: 'var(--qds-surface-brand-soft)', pagination-active-border: 'rgba(var(--qds-color-primary-rgb), var(--qds-tonal-border-opacity))',
@@ -174,7 +184,7 @@
     selection-inner-size: 'var(--qds-icon-size-lg)', selection-mark-size: 'var(--qds-icon-size-md)',
     selection-mark-offset: 'calc((var(--qds-selection-inner-size) - var(--qds-selection-mark-size)) / 2)',
     stepper-rail: 'var(--qds-separator-color)', stepper-rail-active: 'var(--qds-color-primary)',
-    table-header-bg: 'var(--qds-surface-1)', table-header-text: 'var(--qds-text-muted)', table-row-hover-bg: 'var(--qds-surface-brand-soft)',
+    table-header-bg: transparent, table-header-text: 'var(--qds-text-muted)', table-row-hover-bg: 'var(--qds-surface-brand-soft)',
     table-selected-bg: 'var(--qds-surface-focus-block)', table-sort-icon: 'var(--qds-color-primary)',
     timeline-rail: 'var(--qds-separator-color)', chat-bubble-bg: 'var(--qds-surface-1)', chat-bubble-fg: 'var(--qds-text)',
   ));
@@ -292,6 +302,7 @@
   @layer qds.tokens {
     #{$scope} {
       @include scheme($bridge: false);
+      @media (prefers-contrast: more), (forced-colors: active) { --_qds-shadcn-edge-floor: 100%; }
       @media (pointer: coarse) {
         --qds-control-size-sm: 2.5rem;
         --qds-control-size-md: 2.75rem;

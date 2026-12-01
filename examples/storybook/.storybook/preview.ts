@@ -8,6 +8,7 @@ import * as quasar from 'quasar'
 import {
   configureDesignSystem,
   qdsIconSet,
+  qdsLucideIconSet,
   DESIGN_SYSTEM_VARIANTS,
   INK_COLORS,
   SHADCN_BASE_COLORS,
@@ -28,6 +29,7 @@ import '@osmova/quasar-design-system/fonts/open-sans.css'
 import '@osmova/quasar-design-system/fonts/selawik.css'
 import '@osmova/quasar-design-system/fonts/zen.css'
 import '@osmova/quasar-design-system/fonts/ink.css'
+import '@osmova/quasar-design-system/fonts/shadcn.css'
 
 // The gallery relies on the Quasar Vite auto-import; the catalog registers every native component instead.
 const components = Object.fromEntries(
@@ -53,6 +55,7 @@ setup((app) => {
     persist: false,
     mode: 'light',
     variant: 'default',
+    iconSets: { shadcn: qdsLucideIconSet },
   })
   ownPreviewController(app, controller)
 })
