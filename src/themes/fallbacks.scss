@@ -486,6 +486,8 @@
     --qds-field-error-size: var(--qds-field-hint-size);
     --qds-tab-min-height: #{map.get(map.get(tokens.$components, tab), min-height)};
     --qds-toolbar-dense-min-height: #{map.get(map.get(tokens.$components, toolbar), dense-min-height)};
+    --qds-toolbar-padding: 0 var(--qds-space-md);
+    --qds-toolbar-gap: 0;
 
     --qds-list-item-min-height-value: 2.25rem;
     --qds-list-item-dense-min-height: 2rem;
