@@ -55,7 +55,6 @@
 @mixin popup {
   $shadcn: selectors.variant(shadcn);
 
-  #{$shadcn} .q-tooltip { border-radius: var(--qds-row-radius); box-shadow: var(--qds-shadow-sm); }
   #{$shadcn} .q-popup-edit__buttons { margin-block-start: var(--qds-space-sm); }
   @media (forced-colors: active) { #{$shadcn} .q-tooltip { background: CanvasText; color: Canvas; border-color: CanvasText; box-shadow: none; } }
 }
