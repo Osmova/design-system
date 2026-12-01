@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { h, ref } from 'vue'
 import { QBadge, QBtn, QCard, QCardActions, QCardSection, QCheckbox, QDialog, QDrawer, QInput, QItem, QItemLabel, QItemSection, QLayout, QList, QMarkupTable, QMenu, QPage, QPageContainer, QRadio, QSelect, QSeparator, QSpace, QTab, QTabPanel, QTabPanels, QTabs, QToggle } from 'quasar'
-import { PhHouse, PhFolder, PhGearSix } from '@phosphor-icons/vue'
-import { ppX } from 'quasar-extras-svg-icons/phosphor-icons-v2'
+import { Folder, House, Settings } from 'lucide-static'
 const name = ref('Alex Morgan')
 const checked = ref(true)
 const enabled = ref(true)
@@ -13,6 +12,8 @@ const menu = ref(false)
 const dialog = ref(false)
 const invoices = [{ id: 'INV001', status: 'Paid', method: 'Credit Card', amount: '$250.00' }, { id: 'INV002', status: 'Pending', method: 'PayPal', amount: '$150.00' }, { id: 'INV003', status: 'Unpaid', method: 'Bank Transfer', amount: '$350.00' }]
 const query = new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search)
+const lucide = (svg: string) => () => h('svg', { xmlns: 'http://www.w3.org/2000/svg', width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', innerHTML: svg.slice(svg.indexOf('>') + 1, svg.lastIndexOf('</svg>')) })
+const [HouseIcon, FolderIcon, SettingsIcon] = [House, Folder, Settings].map(lucide)
 const visible = (family: string) => !query.has('oracle') || query.get('oracle') === family
 </script>
 <template>
@@ -30,7 +31,7 @@ const visible = (family: string) => !query.has('oracle') || query.get('oracle') 
       <q-dialog v-model="dialog" aria-labelledby="qds-oracle-dialog-title">
         <q-card data-oracle-popup="dialog" style="width: 512px; max-width: calc(100vw - 32px)">
           <q-card-section>
-            <div class="row items-start no-wrap"><h2 id="qds-oracle-dialog-title" class="q-dialog__title q-ma-none col">Edit profile</h2><q-btn flat dense round :icon="ppX" aria-label="Close profile" @click="dialog = false" /></div>
+            <div class="row items-start no-wrap"><h2 id="qds-oracle-dialog-title" class="q-dialog__title q-ma-none col">Edit profile</h2><q-btn flat dense round :icon="$q.iconSet.chip.remove" aria-label="Close profile" @click="dialog = false" /></div>
             <p class="q-dialog__message q-mb-none">Make changes to your profile here. Click save when you are done.</p>
           </q-card-section>
           <q-card-section><label>Name<q-input v-model="name" outlined /></label></q-card-section>
@@ -45,9 +46,9 @@ const visible = (family: string) => !query.has('oracle') || query.get('oracle') 
           <q-drawer :model-value="true" :width="256" :breakpoint="0" show-if-above behavior="desktop">
             <q-list data-case="default" style="height: 100%; display: flex; flex-direction: column">
               <q-item-label header>Acme workspace</q-item-label><q-separator /><q-item-label header>Application</q-item-label>
-              <q-item clickable active><q-item-section avatar><PhHouse :size="16" /></q-item-section><q-item-section>Home</q-item-section></q-item>
-              <q-item clickable><q-item-section avatar><PhFolder :size="16" /></q-item-section><q-item-section>Projects</q-item-section><q-item-section side>12</q-item-section></q-item>
-              <q-item disable><q-item-section avatar><PhGearSix :size="16" /></q-item-section><q-item-section>Settings</q-item-section></q-item>
+              <q-item clickable active><q-item-section avatar><HouseIcon /></q-item-section><q-item-section>Home</q-item-section></q-item>
+              <q-item clickable><q-item-section avatar><FolderIcon /></q-item-section><q-item-section>Projects</q-item-section><q-item-section side>12</q-item-section></q-item>
+              <q-item disable><q-item-section avatar><SettingsIcon /></q-item-section><q-item-section>Settings</q-item-section></q-item>
               <q-space /><q-separator /><q-item dense><q-item-section><q-item-label caption>Alex Morgan</q-item-label></q-item-section></q-item>
             </q-list>
           </q-drawer>

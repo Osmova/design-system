@@ -80,11 +80,11 @@ for (const palette of ['neutral', 'gray', 'zinc', 'stone', 'slate'] as const) {
         const styles = getComputedStyle(element)
         return { height: element.getBoundingClientRect().height, radius: styles.borderRadius, fontSize: styles.fontSize, font: styles.fontFamily }
       })).toMatchObject({ height: 36, radius: '8px', fontSize: '14px' })
-      await expect(button).toHaveCSS('font-family', /Inter Variable/)
+      await expect(button).toHaveCSS('font-family', /Geist/)
       await expect(page.locator('[data-family="input"] input[data-case="default"]')).toHaveCSS('height', '36px')
       await expect(page.locator('[data-slot="card"]')).toHaveCSS('border-radius', '14px')
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
-      expect(await page.evaluate(() => document.fonts.check('500 14px "Inter Variable"'))).toBe(true)
+      expect(await page.evaluate(() => document.fonts.check('500 14px "Geist"'))).toBe(true)
       await captureRepeat(page, testInfo, `${palette}-${mode}`, true)
     })
   }

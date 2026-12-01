@@ -44,10 +44,10 @@ export async function settle() {
   state.ready = false
   document.documentElement.dataset.referenceReady = 'false'
   await nextTick()
-  const faces = await document.fonts.load('400 14px "Inter Variable"', 'Reference œ')
-  if (faces.length === 0) throw new Error('The local Inter font-face is not available')
-  await document.fonts.load('500 14px "Inter Variable"', 'Reference œ')
-  await document.fonts.load('600 18px "Inter Variable"', 'Reference œ')
+  const faces = await document.fonts.load('400 14px "Geist"', 'Reference œ')
+  if (faces.length === 0) throw new Error('The local Geist font-face is not available')
+  await document.fonts.load('500 14px "Geist"', 'Reference œ')
+  await document.fonts.load('600 18px "Geist"', 'Reference œ')
   await document.fonts.ready
   // Reka floating-position observers and Vue DOM updates finish before capture.
   await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
@@ -128,8 +128,8 @@ export const reference = {
       normalization: ['gray', 'slate'].includes(state.palette)
         ? { colors: 'hsl(source triplet), no color conversion', sidebarAliases: LEGACY_SIDEBAR_ALIASES, radius: 'neutral.light.radius' }
         : { colors: 'verbatim OKLCH', radius: `${state.palette}.light.radius in both modes` },
-      icons: 'Phosphor regular via Vite import alias',
-      font: 'shared local Inter Variable',
+      icons: 'lucide-static via Vite import alias',
+      font: 'shared local Geist',
     }
   },
 }

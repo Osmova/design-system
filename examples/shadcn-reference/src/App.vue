@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
-import { PhPlus, PhHouse, PhFolder, PhGearSix } from '@phosphor-icons/vue'
+import { Folder, House, Plus, Settings } from '@lucide/vue'
 import { Button } from '@/registry/new-york-v4/ui/button'
 import { Input } from '@/registry/new-york-v4/ui/input'
 import { Checkbox } from '@/registry/new-york-v4/ui/checkbox'
@@ -50,7 +50,7 @@ onMounted(settle)
     <header class="reference-toolbar" data-reference-chrome>
       <div>
         <h1 class="text-xl font-semibold">shadcn-vue reference</h1>
-        <p class="reference-caption">New York v4 · pinned source · local Inter / Phosphor</p>
+        <p class="reference-caption">New York v4 · pinned source · local Geist / Lucide</p>
       </div>
       <div class="reference-row">
         <label class="reference-field">
@@ -77,7 +77,7 @@ onMounted(settle)
           </div>
           <div class="reference-row">
             <Button v-for="size in buttonSizes" :key="size" :size="size" :data-case="`size-${size}`">Button</Button>
-            <Button variant="outline" size="icon" aria-label="Add item" data-case="icon"><PhPlus /></Button>
+            <Button variant="outline" size="icon" aria-label="Add item" data-case="icon"><Plus /></Button>
             <Button disabled data-case="disabled">Disabled</Button>
             <Button aria-invalid="true" data-case="invalid">Invalid</Button>
           </div>
@@ -194,9 +194,9 @@ onMounted(settle)
               <SidebarHeader><span class="px-2 py-1 text-sm font-semibold">Acme workspace</span></SidebarHeader>
               <SidebarSeparator />
               <SidebarContent><SidebarGroup><SidebarGroupLabel>Application</SidebarGroupLabel><SidebarGroupContent><SidebarMenu>
-                <SidebarMenuItem><SidebarMenuButton :is-active="true"><PhHouse /><span>Home</span></SidebarMenuButton></SidebarMenuItem>
-                <SidebarMenuItem><SidebarMenuButton><PhFolder /><span>Projects</span></SidebarMenuButton><SidebarMenuBadge>12</SidebarMenuBadge></SidebarMenuItem>
-                <SidebarMenuItem><SidebarMenuButton disabled><PhGearSix /><span>Settings</span></SidebarMenuButton></SidebarMenuItem>
+                <SidebarMenuItem><SidebarMenuButton :is-active="true"><House /><span>Home</span></SidebarMenuButton></SidebarMenuItem>
+                <SidebarMenuItem><SidebarMenuButton><Folder /><span>Projects</span></SidebarMenuButton><SidebarMenuBadge>12</SidebarMenuBadge></SidebarMenuItem>
+                <SidebarMenuItem><SidebarMenuButton disabled><Settings /><span>Settings</span></SidebarMenuButton></SidebarMenuItem>
               </SidebarMenu></SidebarGroupContent></SidebarGroup></SidebarContent>
               <SidebarFooter><span class="px-2 py-1 text-xs text-muted-foreground">Alex Morgan</span></SidebarFooter>
             </Sidebar>

@@ -28,7 +28,7 @@ for (const entry of ['/conformance.html', '/conformance-layered.html']) {
       await settle(page)
       const key = `${palette}-${mode}`
       expect(await page.evaluate(() => [...document.styleSheets].some(sheet => sheet.href?.includes('gallery'))), 'no gallery helper stylesheet').toBe(false)
-      expect(await page.locator('[data-conformance]').evaluate(element => getComputedStyle(element).fontFamily)).toContain('Inter')
+      expect(await page.locator('[data-conformance]').evaluate(element => getComputedStyle(element).fontFamily)).toContain('Geist')
       expect((await paint(page.locator(native('default-button')))).background).toEqual(cell(expectations, key, expectationSlots, 'color-primary'))
 
       for (const role of roles) {

@@ -14,6 +14,7 @@ import '@osmova/quasar-design-system/fonts/open-sans.css'
 import '@osmova/quasar-design-system/fonts/selawik.css'
 import '@osmova/quasar-design-system/fonts/zen.css'
 import '@osmova/quasar-design-system/fonts/ink.css'
+import '@osmova/quasar-design-system/fonts/shadcn.css'
 
 import {
   configureDesignSystem,

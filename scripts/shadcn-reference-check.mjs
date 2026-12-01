@@ -41,7 +41,7 @@ assert.throws(() => modernPalette(source, 'nonexistent'))
 assert.throws(() => buildPalettes(source, { ...gray, name: 'wrong' }, slate))
 
 // Ensure the pinned tree is self-contained and every upstream import has either
-// a vendored destination, a declared dependency, or the audited Phosphor alias.
+// a vendored destination, a declared dependency, or the audited Lucide alias.
 const files = new Set(manifest.files.map(file => resolve(root, file.local)))
 const packageJson = JSON.parse(await text('package.json'))
 const declared = new Set([...Object.keys(packageJson.dependencies), ...Object.keys(packageJson.devDependencies)])
@@ -67,7 +67,7 @@ for (const file of manifest.files.filter(file => /\.(vue|ts)$/.test(file.path) &
   }
 }
 const icons = await text('src/icons.ts')
-for (const name of iconNames) assert.match(icons, new RegExp(`as ${name}\\b`))
+for (const name of iconNames) assert.match(icons, new RegExp(`export const ${name}\\b`))
 const css = await text('src/style.css')
 const upstreamCss = await text('upstream/apps/v4/assets/css/main.css')
 for (const declaration of css.matchAll(/--radius-[\w-]+: [^;]+;/g)) assert.ok(upstreamCss.includes(declaration[0]), `Non-upstream geometry: ${declaration[0]}`)

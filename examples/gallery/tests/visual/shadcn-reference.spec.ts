@@ -43,8 +43,8 @@ for (const palette of SHADCN_PALETTES) for (const mode of ['light', 'dark'] as c
       const upstream = ref.locator('[data-family="button"] [data-case="default"]')
       const [n, u] = [await metrics(native), await metrics(upstream)]
       expect(n.text).toBe(u.text)
-      expect(n.font).toContain('Inter')
-      expect(u.font).toContain('Inter')
+      expect(n.font).toContain('Geist')
+      expect(u.font).toContain('Geist')
       expect(Math.abs(n.height - u.height), 'coarse pointer/native sizing may differ within 8px').toBeLessThanOrEqual(8)
       expect(Math.abs(n.radius - u.radius)).toBeLessThanOrEqual(2)
       expect(Math.abs(n.radiusY - u.radiusY)).toBeLessThanOrEqual(2)
@@ -72,8 +72,8 @@ for (const palette of SHADCN_PALETTES) for (const mode of ['light', 'dark'] as c
         await settle(page)
         const [nativeMetrics, upstreamMetrics] = [await metrics(nativePart), await metrics(upstreamPart)]
         await info.attach(`independent-${family}-metrics`, { body: JSON.stringify({ palette, mode, viewport: page.viewportSize(), native: nativeMetrics, upstream: upstreamMetrics, bounds: mapping }), contentType: 'application/json' })
-        expect(nativeMetrics.font, `${family} local font`).toContain('Inter')
-        expect(upstreamMetrics.font, `${family} oracle local font`).toContain('Inter')
+        expect(nativeMetrics.font, `${family} local font`).toContain('Geist')
+        expect(upstreamMetrics.font, `${family} oracle local font`).toContain('Geist')
         for (let corner = 0; corner < 4; corner++) for (const axis of ['x', 'y'] as const) {
           expect(Math.abs(nativeMetrics.usedCorners[corner][axis] - upstreamMetrics.usedCorners[corner][axis]), `${family} used corner ${corner}/${axis} geometry bound`).toBeLessThanOrEqual(mapping.radiusBound)
         }
