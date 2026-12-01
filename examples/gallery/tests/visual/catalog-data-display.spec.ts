@@ -66,6 +66,7 @@ test.describe('QDS catalog data display gate', () => {
       for (const mode of ['light', 'dark'] as const) {
         await applyGalleryTheme(page, mode, variant)
         for (const spinner of ['[data-test="qds-spinner"]', '[data-test="qds-catalog-inner-loading"] .q-spinner-mat']) {
+          await page.locator(spinner).first().scrollIntoViewIfNeeded()
           expect.soft(parseFloat(await computed(page, `${spinner} .path`, 'animation-duration')), `${variant}/${mode}: ${spinner} animation collapses`).toBeLessThan(0.001)
           await expect.configure({ soft: true }).poll(() => computed(page, `${spinner} .path`, 'stroke-dasharray'), { message: `${variant}/${mode}: ${spinner}` }).toBe('89px, 200px')
         }
