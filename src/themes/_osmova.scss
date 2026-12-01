@@ -39,6 +39,7 @@ $dark: '.qds-variant-default:is(.qds-theme-dark, .qds-theme-dark *, body.qds-ui.
 
 @function paint($scheme) {
   $d: ();
+  $d: fallbacks.merge($d, fallbacks.qds-derived-tokens(), fallbacks.qds-component-fallbacks(), fallbacks.qds-shadow-steps($scheme));
   $d: map.merge($d, scheme($scheme));
   $d: map.merge($d, fallbacks.qds-material-tokens(solid));
   $d: map.merge($d, fallbacks.qds-elevation-tokens());
@@ -102,6 +103,10 @@ $dark: '.qds-variant-default:is(.qds-theme-dark, .qds-theme-dark *, body.qds-ui.
   $d: map.set($d, '--qds-row-radius', 'var(--qds-radius-control)');
   $d: map.set($d, '--qds-stroke-focus', 'var(--_qds-osmova-forced-focus, var(--qds-color-primary))');
   $d: map.set($d, '--qds-state-focus-indicator', 'var(--qds-stroke-focus)');
+  $d: map.set($d, '--qds-focus-ring-paint', 'color-mix(in srgb, var(--qds-stroke-focus) calc(var(--qds-focus-ring-opacity) * 100%), transparent)');
+  $d: map.set($d, '--qds-state-disabled', 'var(--qds-surface-2)');
+  $d: map.set($d, '--qds-bar-dark-bg', 'var(--qds-surface-1)');
+  $d: map.set($d, '--qds-bar-dark-fg', 'var(--qds-text)');
   $d: map.set($d, '--qds-stroke-error', 'var(--qds-fg-negative)');
   @each $edge in border-subtle, stroke-default, stroke-subtle, stroke-divider, control-stroke-default, control-stroke-secondary, control-stroke-strong, control-stroke-top, control-stroke-bottom, card-border, chrome-border, menu-border, material-stroke {
     $d: map.set($d, '--qds-#{$edge}', 'var(--qds-border)');
@@ -132,6 +137,20 @@ $dark: '.qds-variant-default:is(.qds-theme-dark, .qds-theme-dark *, body.qds-ui.
   $d: map.set($d, '--qds-stepper-rail-active', 'var(--qds-color-primary)');
   $d: map.set($d, '--qds-chat-bubble-bg', 'var(--qds-surface-2)');
   $d: map.set($d, '--qds-chat-bubble-fg', 'var(--qds-text)');
+  $d: map.set($d, '--qds-inline-icon-dense-gap', '#{map.get(tokens.$inline, variant-dense-icon-gap)}');
+  @each $control in button, chip, badge {
+    $d: map.set($d, '--qds-#{$control}-dense-icon-gap', 'var(--qds-inline-icon-dense-gap)');
+  }
+  $d: map.set($d, '--qds-button-radius', 'var(--qds-radius-control)');
+  $d: map.set($d, '--qds-radius-box', 'var(--qds-radius-lg)');
+  $d: map.set($d, '--qds-card-radius', 'var(--qds-radius-box)');
+  $d: map.set($d, '--qds-notification-radius', 'var(--qds-radius-box)');
+  $d: map.set($d, '--qds-menu-radius', 'var(--qds-radius-control)');
+  $d: map.set($d, '--qds-field-size-sm', '#{map.get($profile, field-height-sm)}');
+  $d: map.set($d, '--qds-field-size-md', '#{map.get($profile, field-height)}');
+  $d: map.set($d, '--qds-field-size-lg', '#{map.get($profile, field-height-lg)}');
+  $d: map.set($d, '--qds-field-size-labeled', 'var(--qds-field-size-md)');
+  $d: map.set($d, '--qds-field-size-dense-labeled', 'var(--qds-field-size-sm)');
   @return $d;
 }
 
@@ -150,20 +169,6 @@ $dark: '.qds-variant-default:is(.qds-theme-dark, .qds-theme-dark *, body.qds-ui.
       --qds-font-weight-h2: var(--qds-font-weight-bold);
       --qds-font-size-body: 0.9375rem;
       @each $token, $value in map.get($profile, overline) { --qds-#{$token}-overline: #{$value}; }
-      --qds-inline-icon-dense-gap: #{map.get(tokens.$inline, variant-dense-icon-gap)};
-      @each $control in button, chip, badge {
-        --qds-#{$control}-dense-icon-gap: var(--qds-inline-icon-dense-gap);
-      }
-      --qds-button-radius: var(--qds-radius-control);
-      --qds-radius-box: var(--qds-radius-lg);
-      --qds-card-radius: var(--qds-radius-box);
-      --qds-notification-radius: var(--qds-radius-box);
-      --qds-menu-radius: var(--qds-radius-control);
-      --qds-field-size-sm: #{map.get($profile, field-height-sm)};
-      --qds-field-size-md: #{map.get($profile, field-height)};
-      --qds-field-size-lg: #{map.get($profile, field-height-lg)};
-      --qds-field-size-labeled: var(--qds-field-size-md);
-      --qds-field-size-dense-labeled: var(--qds-field-size-sm);
       --qds-field-padding-inline: #{map.get($profile, field-padding)};
     }
 
