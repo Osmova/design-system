@@ -103,7 +103,8 @@ test('native role fills, pairs and RGB come from the same profile with exact sha
       const p = emitted[`${palette}-${scheme}`]
       const expected = {
         primary: p['--qds-shadcn-primary'], secondary: p['--qds-shadcn-secondary'], accent: p['--qds-shadcn-accent'],
-        negative: p['--qds-shadcn-destructive'], positive: scheme === 'light' ? '#15803d' : '#22c55e',
+        // Dark destructive fills are upstream's destructive/60 composited over the background.
+        negative: scheme === 'light' ? p['--qds-shadcn-destructive'] : `rgb(${mix(parseRgb(p['--qds-shadcn-destructive']), parseRgb(p['--qds-shadcn-background']), 0.6).slice(0, 3).map(Math.round).join(', ')})`, positive: scheme === 'light' ? '#15803d' : '#22c55e',
         warning: '#f59e0b', info: scheme === 'light' ? '#2563eb' : '#60a5fa',
       }
       for (const role of roles) {
@@ -160,7 +161,7 @@ test('local emitter rebinds native surfaces, control/button/nav/material/typogra
       'material-regular-filter': 'none', 'card-bg': 'var(--qds-shadcn-card)',
       'card-backdrop-blur': '0px', 'field-focus-stroke': 'var(--qds-stroke-focus)',
       'fill-hover-mix': '90%', 'fill-pressed-mix': '80%', 'fill-state-base': 'var(--qds-bg-card)',
-      'button-elevated-shadow': 'var(--qds-shadow-sm)',
+      'button-elevated-shadow': 'none',
     })) assert.equal(p[`--qds-${name}`], value, name)
     // Every var() alias emitted by the local emitter points to a declaration in
     // that emitter or the universal base contract, never an unregistered token.

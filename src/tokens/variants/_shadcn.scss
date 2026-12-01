@@ -168,13 +168,13 @@ $legacy: (
 @function role-fills($profile, $scheme) {
   @return (
     primary: map.get($profile, primary), secondary: map.get($profile, secondary), accent: map.get($profile, accent),
-    negative: map.get($profile, destructive), positive: if(sass($scheme == light): #15803d; else: #22c55e),
+    negative: if(sass($scheme == light): map.get($profile, destructive); else: srgb(composite(color.change(map.get($profile, destructive), $alpha: 0.6), map.get($profile, background)))), positive: if(sass($scheme == light): #15803d; else: #22c55e),
     warning: #f59e0b, info: if(sass($scheme == light): #2563eb; else: #60a5fa),
   );
 }
 
 @function role-pairs($profile, $scheme) {
-  $negative: map.get($profile, destructive);
+  $negative: map.get(role-fills($profile, $scheme), negative);
   @return (
     primary: map.get($profile, primary-foreground), secondary: map.get($profile, secondary-foreground),
     accent: map.get($profile, accent-foreground),
@@ -245,7 +245,7 @@ $geometry: (
   field-value-inset-block-start: 0.5rem, field-value-inset-block-end: 0.5rem,
   field-value-inset-block-start-dense: 0.375rem, field-value-inset-block-end-dense: 0.375rem,
   list-item-min-height-value: 2.25rem, menu-item-min-height-value: 2rem, expansion-item-min-height-value: 2.25rem,
-  table-row-height-value: 2.5rem, table-header-height-value: 2.5rem, tab-min-height: 2.25rem, toolbar-dense-min-height: 2.5rem,
+  table-row-height-value: 2.3125rem, table-header-height-value: 2.5rem, tab-min-height: 2.25rem, toolbar-dense-min-height: 2.5rem,
   row-gap: 0.125rem, row-inset: 0.5rem, tonal-bg-opacity: 0.1, tonal-hover-opacity: 0.15, tonal-border-opacity: 0.2, tonal-text-mix: 100%,
   focus-ring-width: 3px, focus-ring-offset: 0px, focus-ring-opacity: 0.5,
   card-tonal-opacity: 0, card-fallback-tonal-opacity: 0, card-readable-tonal-opacity: 0, card-header-tonal-opacity: 0,

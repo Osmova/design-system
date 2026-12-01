@@ -243,7 +243,8 @@
   $d: map.set($d, '--qds-menu-item-min-height', 'var(--qds-menu-item-min-height-value, 2rem)');
   $d: map.set($d, '--qds-menu-radius', 'max(var(--qds-radius-md), var(--qds-radius-control))');
   $d: map.set($d, '--qds-menu-shadow', 'var(--qds-shadow-md)');
-  $d: map.set($d, '--qds-notification-radius', 'var(--qds-radius-box)');
+  $d: map.set($d, '--qds-radius-overlay', 'var(--qds-radius-box)');
+  $d: map.set($d, '--qds-notification-radius', 'var(--qds-radius-overlay)');
   $d: map.set($d, '--qds-notification-shadow', 'var(--qds-shadow-toast)');
   $d: map.set($d, '--qds-list-item-min-height', 'var(--qds-list-item-min-height-value, 2.25rem)');
   $d: map.set($d, '--qds-expansion-item-min-height', 'var(--qds-expansion-item-min-height-value, 2.75rem)');
