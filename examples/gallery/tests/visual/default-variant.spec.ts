@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { CANONICAL_VARIANTS, computed, resolvedColor, waitForThemePaint } from './helpers'
+import { CANONICAL_VARIANTS, applyTheme, computed, resolvedColor, resolvedShadow, waitForThemePaint, type Variant } from './helpers'
 import { byHook, paint } from './shadcn-browser'
 
 test('Osmova fields use one border for rest, focus and validation', async ({ page }) => {
@@ -93,6 +93,40 @@ for (const mode of ['light', 'dark']) {
     }
   })
 
+  test(`Osmova card, heading, overline and dialog tokens are measured in ${mode}`, async ({ page }) => {
+    await page.goto(open('components'))
+    const card = page.locator(byHook('qds-card-default'))
+    await expect(card).toHaveCSS('background-color', await resolvedColor(page, '--qds-surface-0'))
+    await expect(card).toHaveCSS('border-top-width', '1px')
+    await expect(card).toHaveCSS('box-shadow', 'none')
+    const borderless = page.locator(byHook('qds-card-borderless'))
+    await expect(borderless).toHaveCSS('background-color', await resolvedColor(page, '--qds-bg-surface-1'))
+    await expect(borderless).toHaveCSS('border-top-width', '0px')
+    await expect(borderless).toHaveCSS('box-shadow', 'none')
+
+    await page.locator(byHook('qds-dialog-persistent-trigger')).click()
+    const dialog = page.locator(byHook('qds-dialog-persistent'))
+    await expect(dialog).toBeVisible()
+    await waitForThemePaint(page)
+    await expect(dialog).toHaveCSS('border-radius', '16px')
+    expect(await computed(page, byHook('qds-dialog-persistent'), 'box-shadow')).toContain(await resolvedShadow(page, '--qds-shadow-lg'))
+    await page.keyboard.press('Escape')
+
+    await page.goto(open('typography'))
+    const strong = await resolvedColor(page, '--qds-fg-strong')
+    for (const level of ['h2', 'h3', 'h6']) await expect(page.locator(`.text-${level}`).last()).toHaveCSS('color', strong)
+    await expect(page.locator(byHook('qds-type-overline-capitalize'))).toHaveCSS('color', await resolvedColor(page, '--qds-fg-brand'))
+  })
+
+  test(`Osmova drawer paints from its own surface, text and edge tokens in ${mode}`, async ({ page }) => {
+    await page.goto('/conformance.html')
+    await applyTheme(page, mode as 'light' | 'dark', 'default')
+    const drawer = page.locator('[data-native="layout"] .q-drawer')
+    await expect(drawer).toHaveCSS('background-color', await resolvedColor(page, '--qds-surface-1'))
+    await expect(drawer).toHaveCSS('color', await resolvedColor(page, '--qds-text'))
+    expect(await resolvedColor(page, '--qds-sidebar-border')).toBe(await resolvedColor(page, '--qds-border'))
+  })
+
   test(`Osmova popup proxy has one readable surface in ${mode}`, async ({ page }) => {
     await page.goto(open('components'))
     const trigger = page.locator(byHook('qds-popup-proxy-trigger'))
@@ -150,5 +184,24 @@ for (const mode of ['light', 'dark']) {
     await expect(tooltip).toBeVisible()
     await page.keyboard.press('Tab')
     await expect(tooltip).toBeHidden()
+  })
+}
+
+const darkBarEdge: Partial<Record<Variant, string>> = { win: '--qds-stroke-subtle', one: '--qds-stroke-subtle', term: '--qds-stroke-subtle', default: '--qds-stroke-subtle', shadcn: '--qds-stroke-divider', zen: '--qds-stroke-default' }
+
+for (const variant of CANONICAL_VARIANTS) {
+  test(`Dark header and footer edges keep their ${variant} ownership`, async ({ page }) => {
+    await page.goto('/conformance.html')
+    await applyTheme(page, 'dark', variant)
+    const edges = [
+      await computed(page, '[data-native="layout"] .q-header', 'border-bottom-color'),
+      await computed(page, '[data-native="layout"] .q-footer', 'border-top-color'),
+    ]
+    const token = darkBarEdge[variant]
+    for (const edge of edges) {
+      expect(edge).not.toBe('rgba(255, 255, 255, 0.28)')
+      if (token) expect(edge).toBe(await resolvedColor(page, token))
+      if (variant === 'glass') expect(edge).toBe('rgba(0, 0, 0, 0)')
+    }
   })
 }
