@@ -60,6 +60,7 @@ $font: (
   body: ('Inter Variable', Inter, 'Open Sans', 'Segoe UI Variable Text', 'Segoe UI', 'SF Pro Text', 'Avenir Next', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif),
   display: null,
   accent: null,
+  mono: (ui-monospace, 'SFMono-Regular', 'Cascadia Code', Menlo, Consolas, monospace),
   weight: (regular: 400, medium: 500, semibold: 600, bold: 700),
 ) !default;
 @if map.get($font, display) == null {

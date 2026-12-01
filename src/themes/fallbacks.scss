@@ -378,6 +378,7 @@
 
     --qds-font-family: #{map.get(tokens.$font, body)};
     --qds-font-family-display: #{map.get(tokens.$font, display)};
+    --qds-font-family-mono: #{map.get(tokens.$font, mono)};
     @if map.get(tokens.$font, accent) != null {
       --qds-font-family-accent: #{map.get(tokens.$font, accent)};
     } @else {

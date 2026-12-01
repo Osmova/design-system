@@ -37,9 +37,12 @@ function defineFloatingSurface(name: string, Native: Component, drawer = false) 
 
       return () => {
         const floats = props.floating ?? DRAWER_FLOATS_BY_DEFAULT.has(ds?.variant.value ?? '')
+        // shadcn sidebars keep 16rem/18rem whether floating or docked.
+        const sized = floats || ds?.variant.value === 'shadcn'
 
         return h(Native, {
-          ...(drawer && floats ? { width: mobile() ? FLOATING_MOBILE_WIDTH : FLOATING_WIDTH, miniWidth: FLOATING_MINI_WIDTH } : {}),
+          ...(drawer && sized ? { width: mobile() ? FLOATING_MOBILE_WIDTH : FLOATING_WIDTH } : {}),
+          ...(drawer && floats ? { miniWidth: FLOATING_MINI_WIDTH } : {}),
           ...attrs,
           class: [floatingClass(props.floating), attrs.class],
           ref: inner,

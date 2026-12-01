@@ -107,6 +107,7 @@
 @function alias-values() {
   $values: map.merge(tokens.$geometry, (
     font-family: ('Geist', 'Geist Variable', ui-sans-serif, system-ui, sans-serif), font-family-display: 'var(--qds-font-family)', font-family-accent: 'var(--qds-font-family)',
+    font-family-mono: ('Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace),
     font-size-body: 0.875rem, line-height-body: 1.25rem, font-size-body-strong: 0.875rem, line-height-body-strong: 1.25rem,
     font-weight-body-strong: 500, font-size-body1: 0.875rem, line-height-body1: 1.25rem, font-size-body2: 0.875rem, line-height-body2: 1.25rem,
     font-size-caption: 0.75rem, line-height-caption: 1rem,

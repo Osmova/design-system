@@ -3,6 +3,7 @@
   body.qds-ui.qds-variant-shadcn { background: var(--qds-backdrop); }
   .qds-variant-shadcn:is(.qds-ui,.qds-ui *) {
     :where(h1, h2, h3, h4, h5, h6, .qds-display) { font-family: var(--qds-font-family); }
+    :where(code, kbd, samp, pre) { font-family: var(--qds-font-family-mono); }
     :where(a[href]:not([class*='q-'])) { color: var(--qds-fg-primary); text-decoration-color: currentColor; text-underline-offset: var(--qds-space-xs); }
     :where(a[href], [role='button'][tabindex], [role='link'][tabindex]):not([class*='q-']):focus-visible { outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus); outline-offset: var(--qds-focus-ring-offset); box-shadow: var(--qds-field-focus-halo); }
   }
