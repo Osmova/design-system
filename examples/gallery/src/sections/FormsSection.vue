@@ -561,15 +561,6 @@ function onPinBackspace(index: number) {
   grid-column: 1 / -1;
 }
 
-.forms-grid__full .qds-pin {
-  flex-wrap: nowrap;
-}
-
-.forms-grid__full .qds-pin :deep(.q-field) {
-  flex: 0 1 var(--qds-field-height);
-  min-width: 0;
-}
-
 .forms-matrix {
   display: grid;
   grid-template-columns: minmax(6rem, auto) repeat(3, minmax(0, 1fr));

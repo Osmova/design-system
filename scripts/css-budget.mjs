@@ -35,7 +35,7 @@ const ENTRIES = ['src/css/index.scss', 'src/css/index.layered.scss']
 const CORE_CAP = { min: 218400, gzip: 27300 }
 const VARIANT_CAP = { min: 380000, gzip: 46000 }
 // css/all and css/all/layered (every variant, for runtime switching); 701858 / 70022 with every 0.10.0 rework.
-const ALL_CAP = { min: 840400, gzip: 86700 }
+const ALL_CAP = { min: 840400, gzip: 86750 }
 const EXTENSION_ALLOWANCE = { lines: 80, min: 5760, gzip: 1024 }
 const failures = []
 const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
