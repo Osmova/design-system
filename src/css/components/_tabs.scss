@@ -57,7 +57,7 @@ $track-pad: 0.1875rem;
 @mixin modifiers {
   $ink: '.q-tabs.qds-tabs--ink';
   $rail: '.q-tabs.qds-tabs--line';
-  $tab: '.q-tabs__content .q-tab[role="tab"]';
+  $tab: '.q-tabs__content .q-tab[role="tab"][aria-selected]';
 
   .qds-ui #{$ink} #{$tab} { border-radius: var(--qds-radius-full); }
   .qds-ui #{$ink} #{$tab}.q-tab--active { color: var(--qds-bg-canvas); background: var(--qds-fg-strong); box-shadow: none; }
