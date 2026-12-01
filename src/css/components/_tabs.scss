@@ -62,8 +62,11 @@ $track-pad: 0.1875rem;
   .qds-ui #{$ink} #{$tab} { border-radius: var(--qds-radius-full); }
   .qds-ui #{$ink} #{$tab}.q-tab--active { color: var(--qds-bg-canvas); background: var(--qds-fg-strong); box-shadow: none; }
   .qds-ui #{$ink} #{$tab} > .q-tab__indicator { display: none; }
+  @media (forced-colors: active) {
+    .qds-ui #{$ink} #{$tab}.q-tab--active { outline: 2px solid Highlight; outline-offset: -2px; }
+  }
 
   .qds-ui #{$rail}:not(.q-color-picker *, .qds-glass-bar) { background: none; box-shadow: none; }
-  @include line($rail, $tab, '#{$tab} > .q-tab__indicator', var(--qds-focus-ring-width));
+  @include line($rail, $tab, '#{$tab} > .q-tab__indicator', 2px);
   .qds-ui :is(#{$ink}, #{$rail}) .q-tab > .q-tab__content { color: inherit; }
 }
