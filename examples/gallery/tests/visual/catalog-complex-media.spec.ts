@@ -373,7 +373,7 @@ test.describe('QDS catalog complex media gate', () => {
   test('QEditor toolbar wraps instead of clipping its actions', async ({ page }) => {
     test.setTimeout(60_000)
     await page.goto('/#catalog')
-    const toolbar = page.locator('[data-test="qds-editor"] .q-editor__toolbar:first-child')
+    const toolbar = page.locator('.qds-editor-proof .q-editor__toolbar:first-child')
     for (const variant of CANONICAL_VARIANTS) {
       for (const mode of ['light', 'dark'] as const) {
         await applyGalleryTheme(page, mode, variant)
