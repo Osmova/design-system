@@ -28,13 +28,14 @@ const BASELINE = '750a603ef16298337599a52ae92ce7858196d4cc'
 // 0.10.2 (owner OK to ship the pill-seam patch 2026-11-25): core 215200/26800->215400/26850, all min 716200->716400. Carried onto 0.11: core 215800/26875->216000/26925, all min 832000->832200.
 // 0.11 cross-variant contrast and focus fixes (owner rule: caps secondary to quality): core min 216000->216100, all gzip 85600->85650.
 // 0.11 catalog review fixes (owner rule: caps secondary to quality; measured 2026-11-30): lines 5590->5650, core 216100/26925->217800/27200, all 832200/85650->839700/86700, extension min 5632->5760.
+// 0.11 CI fixes (owner rule: caps secondary to quality): core 217800/27200->218400/27300, all min 839700->840400.
 const LIMITS = { important: 54, doubled: 0, lines: 5650 }
 // Opt-in delivery: ./css is the shared grammar plus the unscoped win default; each variant file is that grammar plus the one variant.
 const ENTRIES = ['src/css/index.scss', 'src/css/index.layered.scss']
-const CORE_CAP = { min: 217800, gzip: 27200 }
+const CORE_CAP = { min: 218400, gzip: 27300 }
 const VARIANT_CAP = { min: 380000, gzip: 46000 }
 // css/all and css/all/layered (every variant, for runtime switching); 701858 / 70022 with every 0.10.0 rework.
-const ALL_CAP = { min: 839700, gzip: 86700 }
+const ALL_CAP = { min: 840400, gzip: 86750 }
 const EXTENSION_ALLOWANCE = { lines: 80, min: 5760, gzip: 1024 }
 const failures = []
 const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })

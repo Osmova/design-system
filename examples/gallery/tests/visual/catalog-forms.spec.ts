@@ -402,7 +402,7 @@ test.describe('QDS catalog form picker gate', () => {
     for (const variant of ['win', 'default', 'shadcn', 'glass', 'one'] as const) {
       for (const mode of ['light', 'dark'] as const) {
         await applyTheme(page, mode, variant)
-        expect.soft(await borderColors(page, selected), `${variant}/${mode}: selection does not change the edge`).toEqual(await borderColors(page, idle))
+        await expect.configure({ soft: true }).poll(async () => (await borderColors(page, selected)).join() === (await borderColors(page, idle)).join(), { message: `${variant}/${mode}: selection does not change the edge` }).toBe(true)
         expect.soft(await computed(page, selected, 'background-color'), `${variant}/${mode}: selection uses a fill`).not.toBe(await computed(page, idle, 'background-color'))
         expect.soft(await computed(page, `${selected} .q-radio__label`, 'color')).toBe(await resolvedColor(page, '--qds-fg-brand'))
         expect.soft(await computed(page, `${selected} .q-radio__label`, 'font-weight')).toBe(await customProperty(page, '--qds-font-weight-semibold'))

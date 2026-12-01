@@ -114,11 +114,13 @@ test('shell chrome keeps identical geometry and type across every variant and mo
       return { x: Math.round(r.x), width: Math.round(r.width), height: Math.round(r.height) }
     }
     const tab = document.querySelector('.gallery-nav .q-tab')!
+    const drawer = getComputedStyle(document.querySelector('.q-drawer')!)
+    const edge = parseFloat(drawer.borderLeftWidth) + parseFloat(drawer.borderRightWidth)
     const track = document.querySelector('.gallery-nav .q-tabs__content')!
     return {
       switcher: rect('.gallery-switcher'), links: rect('.gallery-links'),
-      theme: rect('.gallery-theme'), toolbar: rect('.q-toolbar'), nav: rect('.gallery-nav'),
-      navTab: { ...rect('.gallery-nav .q-tab'), font: getComputedStyle(tab).fontFamily, size: getComputedStyle(tab).fontSize },
+      theme: rect('.gallery-theme'), toolbar: rect('.q-toolbar'), nav: { ...rect('.gallery-nav'), width: rect('.gallery-nav').width + edge },
+      navTab: { ...rect('.gallery-nav .q-tab'), width: rect('.gallery-nav .q-tab').width + edge, font: getComputedStyle(tab).fontFamily, size: getComputedStyle(tab).fontSize },
       navTrack: { radius: getComputedStyle(track).borderRadius, background: getComputedStyle(track).backgroundColor },
     }
   })

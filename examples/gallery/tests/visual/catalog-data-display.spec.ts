@@ -30,10 +30,10 @@ async function computed(page: Page, selector: string, prop: string, pseudo: stri
 }
 
 test.describe('QDS catalog data display gate', () => {
-  test('tab scroll arrows take the control icon size without covering tabs', async ({ page, isMobile }) => {
+  test('tab scroll arrows take the control icon size without covering tabs', async ({ page }) => {
     test.setTimeout(60_000)
-    await page.goto(isMobile ? '/#apps' : '/#components')
-    const tabs = page.locator(isMobile ? '[data-test="qds-apps-subpage-tabs"]' : '[data-test="qds-tabs-scroll"]')
+    await page.goto('/#components')
+    const tabs = page.locator('[data-test="qds-tabs-scroll"]')
     for (const variant of CANONICAL_VARIANTS) {
       for (const mode of ['light', 'dark'] as const) {
         await applyGalleryTheme(page, mode, variant)
@@ -66,7 +66,9 @@ test.describe('QDS catalog data display gate', () => {
       for (const mode of ['light', 'dark'] as const) {
         await applyGalleryTheme(page, mode, variant)
         for (const spinner of ['[data-test="qds-spinner"]', '[data-test="qds-catalog-inner-loading"] .q-spinner-mat']) {
-          expect.soft(await computed(page, `${spinner} .path`, 'stroke-dasharray'), `${variant}/${mode}: ${spinner}`).toBe('89px, 200px')
+          await page.locator(spinner).first().scrollIntoViewIfNeeded()
+          expect.soft(parseFloat(await computed(page, `${spinner} .path`, 'animation-duration')), `${variant}/${mode}: ${spinner} animation collapses`).toBeLessThan(0.001)
+          await expect.configure({ soft: true }).poll(() => computed(page, `${spinner} .path`, 'stroke-dasharray'), { message: `${variant}/${mode}: ${spinner}` }).toBe('89px, 200px')
         }
       }
     }

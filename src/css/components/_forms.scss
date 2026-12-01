@@ -98,6 +98,8 @@ $shadcn-roles: ':is(.bg-primary, .bg-secondary, .bg-accent, .bg-positive, .bg-ne
   .qds-ui :is(.q-date__header-title-label, .q-time__header-label) { font-weight: var(--qds-font-weight-semibold); }
   .qds-ui :is(.q-date__view, .q-date__months, .q-date__years) { padding: var(--qds-space-sm); }
   .qds-ui :is(.q-date__months, .q-date__years-content) { row-gap: var(--qds-space-xs); }
+  .qds-ui .q-date__years-item { min-width: 0; }
+  .qds-ui .q-date__years-item > .q-btn { padding-inline: var(--qds-space-xs); }
   .qds-ui .q-date__calendar-weekdays > div { color: var(--qds-fg-muted); font-weight: var(--qds-font-weight-semibold); opacity: 1; }
 
   .qds-ui :is(.q-date__calendar-item, .q-date__months-item, .q-date__years-item) > :is(.q-btn, div) {

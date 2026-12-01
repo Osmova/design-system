@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { expectGalleryPage, resolvedColor } from './helpers'
+import { expectGalleryPage, resolvedColor, waitForThemePaint } from './helpers'
 
 async function forceTheme(page: Page, mode: 'light' | 'dark' = 'light', variant: 'win' | 'ink' | 'one' | 'term' = 'win') {
   await page.waitForFunction(() => Boolean((window as unknown as { __qdsGallery?: unknown }).__qdsGallery))
@@ -10,6 +10,7 @@ async function forceTheme(page: Page, mode: 'light' | 'dark' = 'light', variant:
   }, { mode, variant })
   await expect(page.locator('body')).toHaveClass(new RegExp(`qds-variant-${variant}`))
   await expect(page.locator('body')).toHaveClass(new RegExp(mode === 'dark' ? 'qds-theme-dark' : 'qds-theme-light'))
+  await waitForThemePaint(page)
 }
 
 async function resolvedBackground(page: Page, value: string) {
