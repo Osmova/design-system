@@ -3,9 +3,9 @@ import { palettes, PALETTE_NAMES, type PaletteMode, type PaletteName } from './p
 import { LEGACY_SIDEBAR_ALIASES } from './palette-data.mjs'
 
 export const UPSTREAM_COMMIT = 'b251d9fd92aa496495e127137a7734704fb34a29'
-export const FAMILIES = ['button', 'input', 'selection', 'tabs', 'badge', 'card', 'table', 'menu', 'dialog', 'sidebar'] as const
+export const FAMILIES = ['button', 'input', 'selection', 'tabs', 'badge', 'card', 'table', 'menu', 'dialog', 'sidebar', 'tooltip', 'sheet', 'skeleton', 'separator'] as const
 export type Family = typeof FAMILIES[number]
-export type Overlay = 'menu' | 'dialog' | 'select' | null
+export type Overlay = 'menu' | 'dialog' | 'select' | 'tooltip' | 'sheet' | null
 
 const query = new URLSearchParams(window.location.search)
 const initialPalette = query.get('palette') as PaletteName
@@ -20,6 +20,8 @@ export const state = reactive({
 export const menuOpen = ref(false)
 export const dialogOpen = ref(false)
 export const selectOpen = ref(false)
+export const tooltipOpen = ref(false)
+export const sheetOpen = ref(false)
 export const fixtureRevision = ref(0)
 
 function applyTheme() {
@@ -80,15 +82,19 @@ async function setFamily(family: Family | 'all') {
 }
 
 async function openOverlay(overlay: Overlay) {
-  if (![null, 'menu', 'dialog', 'select'].includes(overlay)) throw new Error(`Unsupported overlay: ${overlay}`)
+  if (![null, 'menu', 'dialog', 'select', 'tooltip', 'sheet'].includes(overlay)) throw new Error(`Unsupported overlay: ${overlay}`)
   // Never capture unrelated overlapping overlays or stale focus traps.
   menuOpen.value = false
   dialogOpen.value = false
   selectOpen.value = false
+  tooltipOpen.value = false
+  sheetOpen.value = false
   await nextTick()
   menuOpen.value = overlay === 'menu'
   dialogOpen.value = overlay === 'dialog'
   selectOpen.value = overlay === 'select'
+  tooltipOpen.value = overlay === 'tooltip'
+  sheetOpen.value = overlay === 'sheet'
   await settle()
 }
 

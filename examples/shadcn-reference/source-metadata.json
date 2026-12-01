@@ -29,10 +29,10 @@
   },
   "automation": {
     "hook": "window.__shadcnReference",
-    "query": "?mode=light|dark&palette=neutral|gray|zinc|stone|slate&family=all|button|input|selection|tabs|badge|card|table|menu|dialog|sidebar&capture=1",
+    "query": "?mode=light|dark&palette=neutral|gray|zinc|stone|slate&family=all|button|input|selection|tabs|badge|card|table|menu|dialog|sidebar|tooltip|sheet|skeleton|separator&capture=1",
     "readiness": "hook.ready and html[data-reference-ready=true], after local font loading, Vue nextTick and two animation frames",
     "setters": ["setMode", "setPalette", "setBaseColor", "setFamily", "setCapture", "openOverlay", "reset", "settle"],
-    "overlayValues": ["menu", "dialog", "select", null],
+    "overlayValues": ["menu", "dialog", "select", "tooltip", "sheet", null],
     "dataSelectors": ["[data-family]", "[data-case]", "[data-slot]", "[data-reference-root]"],
     "isolation": "separate document/origin or iframe only; never import reference CSS into the Quasar gallery",
     "network": "dev/build/runtime use committed files only; --acquire is the sole explicit upstream network maintenance action"

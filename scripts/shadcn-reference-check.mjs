@@ -75,7 +75,7 @@ assert.ok(css.includes('source(none)'))
 assert.ok(css.includes('@source "../upstream/apps/v4/registry/new-york-v4/ui"'))
 assert.ok(!css.includes('qds-'))
 const app = await text('src/App.vue')
-for (const family of ['button', 'input', 'selection', 'tabs', 'badge', 'card', 'table', 'menu', 'dialog', 'sidebar']) assert.ok(app.includes(`data-family="${family}"`), `Missing fixture: ${family}`)
+for (const family of ['button', 'input', 'selection', 'tabs', 'badge', 'card', 'table', 'menu', 'dialog', 'sidebar', 'tooltip', 'sheet', 'skeleton', 'separator']) assert.ok(app.includes(`data-family="${family}"`), `Missing fixture: ${family}`)
 assert.ok(!app.includes('<SidebarMenuSkeleton'))
 assert.ok(app.includes(':default-open="true" :open="true"'))
 
@@ -91,4 +91,4 @@ for (const file of [...manifest.files.filter(file => file.path.endsWith('.vue'))
     assert.deepEqual(result.errors, [], `${file.local}: invalid template`)
   }
 }
-console.log('PASS: five palettes × two modes, exact source values, complete slots, import closure, icon aliases, upstream radius scale, ten fixture families and Vue template syntax')
+console.log('PASS: five palettes × two modes, exact source values, complete slots, import closure, icon aliases, upstream radius scale, fourteen fixture families and Vue template syntax')
