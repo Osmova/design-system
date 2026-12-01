@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FloatingShellScenes from './FloatingShellScenes.vue'
 type SceneVariant = 'win' | 'ink' | 'one' | 'term'
 
 type Scene = {
@@ -105,6 +106,7 @@ const materials = [
         </div>
       </article>
     </div>
+    <FloatingShellScenes />
   </section>
 </template>
 
