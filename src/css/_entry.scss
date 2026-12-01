@@ -20,7 +20,6 @@
 @use 'components/pagination';
 @use 'components/drawer';
 @use 'components/footer';
-@use 'components/floating';
 @use 'components/selection';
 @use 'components/plugins';
 @use 'components/breadcrumbs';
@@ -40,6 +39,7 @@
 @use 'variants/zen' as zen;
 @use 'variants/ink' as ink;
 @use 'variants/default' as osmova;
+@use 'variants/floating' as variant-floating;
 
 @mixin quasar-styles {
   @include button.styles;
@@ -78,7 +78,7 @@
   @include zen.styles;
   @include ink.styles;
   @include osmova.styles;
-  @include floating.styles;
+  @include variant-floating.styles;
 }
 
 @mixin styles($layered: false) {
