@@ -71,4 +71,7 @@
   .qds-ui .q-tree__node-collapsible > .q-tree__node-body::after,
   .qds-ui .q-tree--no-connectors .q-tree__children::before { display: none; }
   .qds-ui :is(.q-virtual-scroll__padding, .q-virtual-scroll__slice) { border-color: var(--qds-stroke-subtle); }
+  @media (prefers-reduced-motion: reduce) {
+    .qds-ui .q-spinner-mat > .path { stroke-dasharray: var(--qds-spinner-static-arc); stroke-dashoffset: var(--qds-spinner-static-offset); }
+  }
 }

@@ -262,11 +262,12 @@
     display: none;
   }
 
-  .qds-ui .q-slider:where(:not(.disabled)) .q-slider__thumb:where(:hover, .q-slider--focus) {
+  // QRange's drag-only track takes the thumb's focus ring.
+  .qds-ui .q-slider:where(:not(.disabled)) :is(.q-slider__thumb:where(:hover, .q-slider--focus), .q-slider__track-container:where(:focus-visible)) {
     box-shadow: 0 0 0 calc(var(--qds-focus-ring-spread) + 1px) var(--qds-focus-ring-paint);
   }
 
-  .qds-ui .q-slider .q-slider__thumb:where(.q-slider--focus) { @include focus.forced-ring; }
+  .qds-ui .q-slider :is(.q-slider__thumb:where(.q-slider--focus), .q-slider__track-container:where(:focus-visible)) { @include focus.forced-ring; }
 
   .qds-ui .q-slider .q-slider__pin {
     color: var(--qds-slider-label-bg);

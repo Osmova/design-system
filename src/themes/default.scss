@@ -291,6 +291,7 @@
       '--qds-font-family-display': 'var(--qds-font-family)',
       '--qds-motion-fast': emitter.token(zen, motion-fast),
       '--_qds-zen-spring': emitter.token(zen, motion-spring),
+      '--qds-field-padding-inline': emitter.token(zen, field-padding),
       '--qds-font-weight-h5': 450,
       '--qds-font-weight-h6': 500,
       '--qds-letter-spacing-overline': '0.1em',

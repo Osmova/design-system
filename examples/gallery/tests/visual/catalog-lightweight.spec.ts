@@ -223,6 +223,26 @@ test.describe('QDS catalog lightweight primitives gate', () => {
     ).toBeLessThanOrEqual(1)
   })
 
+  test('glass QBars share one edgeless material surface', async ({ page }) => {
+    for (const mode of ['light', 'dark'] as const) {
+      await applyTheme(page, mode, 'glass')
+      const bars = await page.locator('.q-bar[data-test^="qds-bar-"]').evaluateAll((elements) =>
+        elements.map((bar) => {
+          const style = getComputedStyle(bar)
+          return { hook: bar.getAttribute('data-test'), filter: style.backdropFilter, border: style.borderTopWidth, shadow: style.boxShadow }
+        }),
+      )
+      expect(bars.length).toBe(4)
+      for (const bar of bars) {
+        expect.soft(bar.border, `${mode} ${bar.hook} has no resting border`).toBe('0px')
+        expect.soft(bar.shadow, `${mode} ${bar.hook} has no resting edge or lift`).toBe('none')
+        expect.soft(bar.filter, `${mode} ${bar.hook} is material`).toContain('blur')
+      }
+      const light = bars.filter((bar) => bar.hook !== 'qds-bar-dark')
+      expect.soft(new Set(light.map((bar) => bar.filter)).size, `${mode} bars share one material`).toBe(1)
+    }
+  })
+
   test('honors explicit QBar dark semantics inside light QDS variants', async ({ page }) => {
     await applyTheme(page, 'light', 'win')
 

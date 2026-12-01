@@ -327,15 +327,15 @@ function notify(type: 'positive' | 'negative' | 'warning' | 'info') {
       <div class="qds-text-muted q-mb-md">Add a class per field when a form needs the older floating or side-label layouts.</div>
       <div class="qds-field-demo-grid">
         <div data-test="qds-field-float">
-          <div class="qds-text-muted q-mb-xs"><code>qds-field--float</code> (empty)</div>
+          <div class="qds-text-muted q-mb-md"><code>qds-field--float</code> (empty)</div>
           <q-input model-value="" name="components-float" label="Floating label" outlined class="qds-field--float" />
         </div>
         <div data-test="qds-field-float-value">
-          <div class="qds-text-muted q-mb-xs"><code>qds-field--float</code> (with value)</div>
+          <div class="qds-text-muted q-mb-md"><code>qds-field--float</code> (with value)</div>
           <q-input model-value="Floated value" name="components-float-value" label="Floating label" outlined class="qds-field--float" />
         </div>
         <div data-test="qds-field-stacked-animated">
-          <div class="qds-text-muted q-mb-xs"><code>qds-field--stacked-animated</code></div>
+          <div class="qds-text-muted q-mb-md"><code>qds-field--stacked-animated</code></div>
           <q-input model-value="Filled value" name="components-stacked-animated" label="Animated top" outlined class="qds-field--stacked-animated" />
         </div>
       </div>
@@ -348,7 +348,7 @@ function notify(type: 'positive' | 'negative' | 'warning' | 'info') {
     </q-card>
 
     <!-- Standalone outlined field (no card ancestor) for label-bg regression -->
-    <div data-test="qds-control-input-standalone" class="q-pa-md" style="max-width: 20rem">
+    <div data-test="qds-control-input-standalone" class="q-py-md q-px-lg" style="max-width: 20rem">
       <q-input model-value="value" name="components-standalone" label="Standalone outlined" outlined />
     </div>
 
@@ -493,12 +493,12 @@ function notify(type: 'positive' | 'negative' | 'warning' | 'info') {
           data-test="qds-table-official-modes"
         >
           <template #top="scope">
-            <div class="row items-center full-width q-col-gutter-sm">
-              <div class="col-grow">
+            <div class="qds-demo-table-top">
+              <div class="qds-demo-table-top__title">
                 <div class="text-subtitle1 qds-text-strong">Surface audit</div>
                 <div class="qds-text-muted">Explicit dark mode with selectable columns and custom table controls.</div>
               </div>
-              <div class="col-auto">
+              <div>
                 <q-select
                   v-model="tableVisibleColumns"
                   :options="tableVisibleColumnOptions"
@@ -514,7 +514,7 @@ function notify(type: 'positive' | 'negative' | 'warning' | 'info') {
                   style="min-width: 11rem"
                 />
               </div>
-              <div class="col-auto">
+              <div>
                 <q-btn
                   flat
                   color="primary"
@@ -544,7 +544,7 @@ function notify(type: 'positive' | 'negative' | 'warning' | 'info') {
           data-test="qds-table-no-chrome"
         />
       </div>
-      <q-pagination v-model="page" data-test="qds-pagination" :max="7" direction-links boundary-links color="primary" />
+      <q-pagination v-model="page" class="q-mt-md" data-test="qds-pagination" :max="7" direction-links boundary-links color="primary" />
       <div class="q-mt-md" role="group" aria-label="Input mode pagination">
         <q-pagination
           v-model="inputPage"
@@ -900,6 +900,19 @@ function notify(type: 'positive' | 'negative' | 'warning' | 'info') {
 
 .qds-demo-scroll-tabs {
   max-width: 18rem;
+}
+
+.qds-demo-table-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--qds-space-sm);
+  inline-size: 100%;
+}
+
+.qds-demo-table-top__title {
+  flex: 1 1 16rem;
+  min-inline-size: 0;
 }
 
 .qds-demo-context-target {

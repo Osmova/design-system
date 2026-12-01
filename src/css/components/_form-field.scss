@@ -145,11 +145,11 @@ $wrap: '.qds-ui .qds-field-group:where(:has(> :nth-child(3)):not(:has(> .q-field
 
   .qds-ui .qds-pin {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: var(--qds-space-sm);
   }
 
-  .qds-ui .qds-pin > .q-field { flex: none; width: var(--qds-field-height); }
+  .qds-ui .qds-pin > .q-field { flex: 0 1 var(--qds-field-height); min-width: 0; --qds-field-padding-inline: 0; }
   .qds-ui .qds-pin .q-field__control { padding-inline: 0; }
   .qds-ui .qds-pin .q-field__native { text-align: center; font-variant-numeric: tabular-nums; }
 

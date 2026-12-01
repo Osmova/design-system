@@ -2,6 +2,26 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { CANONICAL_VARIANTS, applyTheme, computed, customProperty, expectGalleryPage, resolvedColor, waitForThemePaint } from './helpers'
 
 test.describe('QDS variant distinctiveness lab', () => {
+  test('One vertical tabs use a rounded track that keeps labels inside', async ({ page }) => {
+    await page.goto('/#components')
+    const tabs = page.locator('[data-test="qds-tabs-vertical"]')
+    for (const mode of ['light', 'dark'] as const) {
+      await applyTheme(page, mode, 'one')
+      await expect(tabs.locator('.q-tabs__content')).toHaveCSS('border-radius', await customProperty(page, '--qds-radius-lg'))
+      await expect(tabs.locator('.q-tab--active')).toHaveCSS('border-radius', await customProperty(page, '--qds-radius-control'))
+      for (const text of ['Home', 'Personalization']) {
+        const inside = await tabs.getByText(text, { exact: true }).evaluate((label) => {
+          const range = document.createRange()
+          range.selectNodeContents(label)
+          const text = range.getBoundingClientRect()
+          const track = label.closest('.q-tabs__content')!.getBoundingClientRect()
+          return text.left >= track.left && text.right <= track.right
+        })
+        expect.soft(inside, `${mode}: ${text} fits inside the vertical track`).toBe(true)
+      }
+    }
+  })
+
   test('mounts five canonical comparison cards with deliberate visual systems', async ({ page }) => {
     await page.goto('/#variants')
     await applyTheme(page, 'light', 'win')
@@ -64,6 +84,16 @@ test.describe('QDS variant distinctiveness lab', () => {
     expect.soft(await computed(page, '.q-header', 'backdrop-filter', '::before'), 'the scroll edge blurs content under the bar').not.toBe('none')
     expect.soft(await computed(page, '.q-header', 'mask-image', '::before'), 'the scroll edge is a uniform bar, not a fade').toBe('none')
     expect.soft(await computed(page, '.q-header', 'box-shadow', '::before'), 'the scroll edge rules a hairline divider').toContain('inset')
+  })
+
+  test('glass dense buttons stay capsules', async ({ page }) => {
+    await page.goto('/#components?variant=glass')
+    await applyTheme(page, 'light', 'glass')
+    const radii = await page.locator('.q-btn--dense:not(.q-btn--round, .qds-field-group > *, .q-pagination *)').evaluateAll((buttons) =>
+      buttons.filter((button) => (button as HTMLElement).offsetParent).map((button) => getComputedStyle(button).borderTopLeftRadius),
+    )
+    expect(radii.length).toBeGreaterThan(0)
+    for (const radius of radii) expect.soft(radius, 'dense buttons are capsules').toBe('9999px')
   })
 
   // A bare-class fallback (0,1,0) never beats the dark scope (0,3,1).
@@ -658,9 +688,9 @@ test.describe('QDS variant distinctiveness lab', () => {
           expect.soft(failures(links, paint => paint.decorationContrast < 3), `${contrast} underline`).toEqual([])
           expect.soft(failures(symbols, paint => paint.textContrast < 3), `${contrast} icons`).toEqual([])
           expect.soft(failures(marks, paint => paint.markWidth !== '2px' || paint.markContrast < 3), `${contrast} selected marks`).toEqual([])
-          const rails = await glassPaints(page.locator('[data-fill-probe] .q-tree__node--selected'), '::after')
-          expect(rails).toHaveLength(8)
-          expect.soft(failures(rails, paint => paint.fillContrast < 3), `${contrast} tree selection rail`).toEqual([])
+          const selectedRows = page.locator('[data-fill-probe] .q-tree__node--selected')
+          expect(await selectedRows.evaluateAll(rows => rows.map(row => getComputedStyle(row, '::after').display))).toEqual(Array(8).fill('none'))
+          expect.soft(failures(await glassPaints(selectedRows), paint => paint.fillContrast <= 1), `${contrast} tree selection fill`).toEqual([])
           expect.soft(failures(focus, paint => paint.outlineStyle !== 'solid'
             || parseFloat(paint.outlineWidth) < 2
             || (parseFloat(paint.outlineOffset) < 0 ? paint.outlineOnFill : paint.outlineOnSurface) < 3), `${contrast} focus`).toEqual([])
@@ -1043,6 +1073,39 @@ test.describe('QDS variant distinctiveness lab', () => {
     expect.soft(on, 'the on track resolves to glass primary').toBe('rgb(8, 96, 204)')
   })
 })
+
+for (const mode of ['light', 'dark'] as const) {
+  test(`Zen ${mode} uses a straight rating mark and flush picker header`, async ({ page }) => {
+    await page.goto(`/#catalog?variant=zen&mode=${mode}`)
+    await applyTheme(page, mode, 'zen')
+    const rating = '[data-test="qds-rating-active"] .q-rating__icon--active'
+    expect(await computed(page, rating, 'border-bottom-width', '::after')).toBe('2px')
+    expect(await computed(page, rating, 'border-radius', '::after')).toBe('0px')
+    expect(await computed(page, rating, 'border-bottom-color', '::after')).toBe(await computed(page, rating, 'color'))
+    const [left, width, icon] = await page.locator(rating).first().evaluate(el => {
+      const mark = getComputedStyle(el, '::after')
+      return [parseFloat(mark.left), parseFloat(mark.width), el.getBoundingClientRect().width]
+    })
+    expect(Math.abs(left * 2 + width - icon)).toBeLessThanOrEqual(1)
+    expect(width).toBeLessThan(icon / 2)
+
+    const header = '[data-test="qds-catalog-color"] .q-color-picker__header'
+    await expect(page.locator(`${header} .q-color-picker__header-tabs`)).toHaveCSS('box-shadow', 'none')
+    await expect(page.locator(`${header} .q-color-picker__header-tabs`)).toHaveCSS('border-radius', '0px')
+  })
+
+  test(`Zen ${mode} field inset follows the field padding token`, async ({ page }) => {
+    await page.goto(`/#forms?variant=zen&mode=${mode}`)
+    await applyTheme(page, mode, 'zen')
+    await expect(page.locator('.q-field:not(.qds-pin .q-field) .q-field__control').first()).toHaveCSS('padding-inline-start', '16px')
+    const pins = page.locator('[data-test="qds-forms-pin"] .q-field__control')
+    for (const control of await pins.all()) {
+      await expect(control).toHaveCSS('padding-inline-start', '0px')
+      const [scroll, client] = await control.locator('input').evaluate(el => [el.scrollWidth, el.clientWidth])
+      expect(scroll).toBeLessThanOrEqual(client)
+    }
+  })
+}
 
 function systemHighlight(page: Page) {
   return page.evaluate(() => {

@@ -50,8 +50,8 @@ $native-action: ":where(a[href], button, input, select, textarea, summary, [cont
       }
     }
   }
-  // Role banners are repainted as soft tints, so they are surfaces rather than fills.
-  #{$glass} .q-banner:is(.bg-positive, .bg-negative, .bg-warning, .bg-info) { @include reset-ink; }
+  // Role banners and toasts are repainted, so they are surfaces rather than fills.
+  #{$glass} :is(.q-banner:is(.bg-positive, .bg-negative, .bg-warning, .bg-info), .q-notification#{$role-fill}) { @include reset-ink; }
   #{$glass} :is(.q-list, .q-item, .q-tabs, .q-tab-panels, .q-expansion-item, .q-checkbox__label, .q-radio__label, .q-toggle__label) { color: var(--_qds-glass-surface-ink, var(--qds-fg-default)); }
   #{$glass} :where(.q-tab, .q-item, .q-bottom-sheet__item, .q-toolbar, .q-toolbar__title, .q-list, a[href]:not([class*='q-'])),
   #{$glass} #{$role-fill} > :where(.q-icon, .q-toolbar__title) { --_qds-context-role-text: #{$ink}; }
@@ -80,8 +80,6 @@ $native-action: ":where(a[href], button, input, select, textarea, summary, [cont
   #{$glass} .q-btn { border-radius: var(--qds-button-radius); letter-spacing: -0.01em; text-transform: none; }
   #{$glass} .q-btn:is(.q-btn--round, .q-btn--fab, .q-btn--fab-mini) { border-radius: var(--qds-radius-full); }
   #{$glass} .q-btn:not(.q-btn--dense, .q-btn--fab, .q-btn--fab-mini, .q-pagination *) { min-width: clamp(var(--qds-button-size-sm), calc(var(--qds-button-min-height) + (1em - 0.875rem) * 2), var(--qds-button-size-lg)); }
-  // Dense controls are small rounded rectangles; calendar cells keep their circles.
-  #{$glass} .q-btn--dense:not(.q-btn--round, [class*='q-date__'] > *) { border-radius: calc(var(--qds-radius-control) - 0.25rem); }
   #{$glass} .q-date__calendar-item > .q-btn { min-height: 0; }
   #{$glass} .q-pagination .q-btn:not(.q-btn--round) { border-radius: var(--qds-radius-control); }
   #{$glass} .q-btn:is(.q-btn--standard, .q-btn--unelevated, .q-btn--push):not(.q-btn-toggle > *, .qds-field-group > *) { border-color: transparent; box-shadow: none; }
@@ -158,8 +156,9 @@ $boxed: ':where(:not(.q-field--borderless, .qds-field--ghost))';
   #{$glass} .q-field.q-field--readonly { --_qds-glass-well: var(--_qds-glass-role-wash, var(--qds-bg-surface-2)); --_qds-glass-field-edge: var(--qds-control-stroke-default); }
   #{$glass} .q-field.q-field--readonly:is(.q-field--filled, .q-field--standout) { --_qds-glass-field-edge: var(--_qds-glass-field-label); }
   #{$glass} :is(.qds-pin .q-field, .q-field:has(input[autocomplete~='one-time-code' i])) .q-field__control { border: 1px solid var(--_qds-glass-forced-edge, var(--_qds-glass-field-label)); }
-  #{$glass} .q-field#{$boxed}.q-field--auto-height .q-field__native { min-height: calc(var(--qds-field-height) - 2px); }
-  #{$glass} .q-field#{$boxed} .q-field__control .q-field__marginal { height: calc(var(--qds-field-height) - 2px); }
+  #{$glass} .qds-field--dropzone { --_qds-glass-field-edge: var(--qds-control-stroke-default); }
+  #{$glass} .q-field#{$boxed}.q-field--auto-height:where(:not(.qds-field--dropzone)) .q-field__native { min-height: calc(var(--qds-field-height) - 2px); }
+  #{$glass} .q-field#{$boxed}:where(:not(.qds-field--dropzone)) .q-field__control .q-field__marginal { height: calc(var(--qds-field-height) - 2px); }
   #{$glass} .q-field__control::before,
   #{$glass} .q-field__control::after { display: none; }
   #{$glass} .q-field--dense .q-field__control { border-radius: calc(var(--qds-radius-control) - 0.25rem); }
@@ -184,7 +183,7 @@ $boxed: ':where(:not(.q-field--borderless, .qds-field--ghost))';
     #{$glass} .q-field .q-field__control { border: 1px solid #{$edge}; }
     #{$glass} .q-field .q-field__focusable-action:not(:focus-visible) { outline: 1px solid #{$edge}; outline-offset: -1px; }
   }
-  #{$glass} .q-field.q-field--readonly .q-field__control { border-style: dashed; }
+  #{$glass} :is(.q-field.q-field--readonly, .qds-field--dropzone) .q-field__control { border-style: dashed; }
 }
 
 @mixin tabs {

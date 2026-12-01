@@ -33,7 +33,7 @@
 
   .qds-ui .q-btn-group > .q-btn-item .q-badge--floating { inset-inline: calc(100% - var(--qds-space-sm)) auto; }
   .qds-ui .q-btn-group > .q-btn-item:has(.q-badge--floating) { z-index: 1; }
-  .qds-ui .q-badge--multi-line { word-break: normal; }
+  .qds-ui .q-badge--multi-line { padding-block: var(--qds-space-xs); word-break: normal; border-radius: min(var(--qds-badge-radius), var(--qds-radius-md)); }
   .qds-ui .q-badge--dense { gap: var(--qds-badge-dense-icon-gap); }
 
   .qds-ui .q-badge--outline {

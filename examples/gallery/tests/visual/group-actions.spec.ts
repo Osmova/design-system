@@ -167,7 +167,7 @@ test.describe('forms', () => {
 
     test(`option cards mark the selected tile (${mode})`, async ({ page }) => {
       await openForms(page, mode)
-      const focus = await resolvedColor(page, '--qds-stroke-focus')
+      const accent = await resolvedColor(page, '--qds-fg-brand')
 
       for (const [hook, control] of [['qds-forms-option-cards-radio', '.q-radio'], ['qds-forms-option-cards-checkbox', '.q-checkbox']] as const) {
         const tiles = page.locator(`${byHook(hook)} .qds-option-group--card ${control}`)
@@ -184,7 +184,8 @@ test.describe('forms', () => {
         const on = await read(selected)
         const off = await read(unselected)
         expect.soft(off.width, `${hook} tiles are bordered`).toBeGreaterThan(0)
-        expect.soft(distance(on.border, focus), `${hook} selected stroke ${on.border} leans to the focus stroke`).toBeLessThan(distance(off.border, focus))
+        expect.soft(on.border, `${hook} selection does not change the edge`).toBe(off.border)
+        await expect.soft(selected.locator(`${control}__label`)).toHaveCSS('color', accent)
         expect.soft(on.background, `${hook} selected tile carries a soft tint`).not.toBe(off.background)
       }
     })
@@ -296,6 +297,17 @@ test.describe('forms', () => {
     await expect(checked).not.toHaveAttribute('aria-label', before ?? '')
     await expect(checked).toBeFocused()
     await expect(group.locator('[tabindex="0"]')).toHaveCount(1)
+  })
+
+  test('verification code digits fit their boxes', async ({ page }) => {
+    test.setTimeout(60_000)
+    for (const variant of ['win', 'ink', 'one', 'term', 'shadcn', 'default', 'glass'] as Variant[]) {
+      for (const mode of MODES) {
+        await openForms(page, mode, variant)
+        const clipped = await page.locator(`${byHook('qds-forms-pin')} .q-field__native`).evaluateAll((inputs) => inputs.filter((el) => el.scrollWidth > el.clientWidth).length)
+        expect.soft(clipped, `${variant}/${mode}: clipped pin digits`).toBe(0)
+      }
+    }
   })
 
   test('required fields show a mark', async ({ page }) => {
@@ -578,6 +590,15 @@ test.describe('forms', () => {
       [getComputedStyle(control), getComputedStyle(control, '::before')].some((style) => style.borderTopStyle === 'dashed'),
     )
     expect.soft(dashed, 'dropzone draws a dashed tile').toBe(true)
+    for (const variant of ['shadcn', 'glass'] as Variant[]) {
+      await applyTheme(page, 'light', variant)
+      const zone = await page.locator(`${byHook('qds-forms-dropzone')} .q-field__control`).evaluate((control) => {
+        const style = getComputedStyle(control)
+        return { height: control.getBoundingClientRect().height, dashed: [style, getComputedStyle(control, '::before')].some((s) => s.borderTopStyle === 'dashed' && s.display !== 'none' && s.borderTopWidth !== '0px') }
+      })
+      expect.soft(zone.height, `${variant} dropzone follows the 96px zone rhythm`).toBeLessThanOrEqual(97)
+      expect.soft(zone.dashed, `${variant} dropzone paints a dashed edge`).toBe(true)
+    }
 
     const pins = await page.locator(`${byHook('qds-forms-pin')} .q-field__control`).evaluateAll((controls) =>
       controls.map((control) => control.getBoundingClientRect()).map(({ width, height }) => ({ width, height })),

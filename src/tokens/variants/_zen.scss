@@ -1,7 +1,7 @@
 // Zen: cool mist and slate, sage and sunset accents.
 $values: (
   font-family: ('Figtree Variable', Figtree, 'Inter Variable', Inter, 'Segoe UI', system-ui, sans-serif),
-  radius-xs: 4px, radius-sm: 7px, radius-md: 12px, radius-control: 14px, radius-lg: 24px, radius-xl: 32px,
+  radius-xs: 4px, radius-sm: 7px, radius-md: 12px, radius-control: 14px, radius-lg: 24px, radius-xl: 32px, field-padding: 1rem,
   motion-fast: 160ms cubic-bezier(0.2, 0.7, 0.3, 1), motion-spring: 240ms cubic-bezier(0.34, 1.36, 0.64, 1), control-size-sm: 2rem,
   control-size-md: 2.5rem, control-size-lg: 3rem, list-item-min-height: 2.75rem, menu-item-min-height: 2.5rem, tonal-bg-opacity: 0.14,
   card-border-mix: 100%, card-backdrop-blur: 0, card-backdrop-saturate: 1, chrome-border-mix: 100%, chrome-border-soft-mix: 56%,

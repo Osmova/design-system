@@ -384,7 +384,7 @@ function backDialog() {
 
     <q-card class="q-pa-lg" data-test="qds-apps-subpage">
       <div class="text-h6 qds-display q-mb-xs">Settings subpage</div>
-      <div class="qds-text-muted q-mb-md">Four related subpages behind a 36px underline tab row. Arrow keys move between tabs.</div>
+      <div class="qds-text-muted q-mb-md">Four related subpages behind a compact tab row. Arrow keys move between tabs.</div>
       <q-tabs v-model="subpage" class="qds-subpage-tabs" align="left" no-caps outside-arrows mobile-arrows aria-label="Workspace settings" data-test="qds-apps-subpage-tabs">
         <q-tab
           v-for="page in subpages"
@@ -740,6 +740,12 @@ function backDialog() {
 
 .apps-screen > .qds-tile-grid {
   padding-inline: var(--qds-space-lg);
+}
+
+@media (min-width: 1100px) {
+  .apps-screen > .qds-tile-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .apps-activity {

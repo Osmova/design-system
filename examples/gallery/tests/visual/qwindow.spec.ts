@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { expectGalleryPage, resolvedColor } from './helpers'
+import { expectGalleryPage, resolvedColor, waitForThemePaint } from './helpers'
 
 async function forceTheme(page: Page, mode: 'light' | 'dark' = 'light', variant: 'win' | 'ink' | 'one' | 'term' = 'win') {
   await page.waitForFunction(() => Boolean((window as unknown as { __qdsGallery?: unknown }).__qdsGallery))
@@ -10,6 +10,7 @@ async function forceTheme(page: Page, mode: 'light' | 'dark' = 'light', variant:
   }, { mode, variant })
   await expect(page.locator('body')).toHaveClass(new RegExp(`qds-variant-${variant}`))
   await expect(page.locator('body')).toHaveClass(new RegExp(mode === 'dark' ? 'qds-theme-dark' : 'qds-theme-light'))
+  await waitForThemePaint(page)
 }
 
 async function resolvedBackground(page: Page, value: string) {
@@ -36,6 +37,37 @@ async function resolvedLength(page: Page, value: string) {
 }
 
 test.describe('QDS optional QWindow extension', () => {
+  test('One and term window titles align with the body and close icons meet 3:1', async ({ page }) => {
+    await page.goto('/#window')
+    const shell = page.locator('.qds-window').filter({ hasText: 'QDS window shell' })
+    for (const variant of ['one', 'term'] as const) {
+      for (const mode of ['light', 'dark'] as const) {
+        await forceTheme(page, mode, variant)
+        const { contrast, inset } = await shell.evaluate((el) => {
+          const title = el.querySelector('.qds-window__title')!
+          const body = el.querySelector('.qds-window__body')!
+          const bar = el.querySelector('.qds-window__titlebar')!
+          const icon = el.querySelector('.qds-window__action--close svg')!
+          const ctx = document.createElement('canvas').getContext('2d')!
+          const luminance = (color: string) => {
+            ctx.fillStyle = color
+            ctx.fillRect(0, 0, 1, 1)
+            return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3).reduce((sum, channel, i) => {
+              const s = channel / 255
+              return sum + [0.2126, 0.7152, 0.0722][i] * (s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4)
+            }, 0)
+          }
+          const fg = luminance(getComputedStyle(icon).color)
+          const bg = luminance(getComputedStyle(bar).backgroundColor)
+          const bodyLeft = body.getBoundingClientRect().left + parseFloat(getComputedStyle(body).paddingLeft)
+          return { inset: Math.abs(title.getBoundingClientRect().left - bodyLeft), contrast: (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05) }
+        })
+        expect.soft(contrast, `${variant}/${mode}: close contrast`).toBeGreaterThanOrEqual(3)
+        expect.soft(inset, `${variant}/${mode}: title and body align`).toBeLessThanOrEqual(0.5)
+      }
+    }
+  })
+
   test('mounts centered, token-sized QWindow chrome with a neutral close action at rest', async ({ page }) => {
     await page.goto('/#window')
     await forceTheme(page)

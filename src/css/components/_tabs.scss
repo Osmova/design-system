@@ -34,7 +34,13 @@ $track-pad: 0.1875rem;
   .qds-ui .q-tab__icon { width: var(--qds-control-icon-size-md); height: var(--qds-control-icon-size-md); font-size: var(--qds-control-icon-size-md); }
   .qds-ui .q-tab__indicator { display: none; }
   .qds-ui .q-tab__content > .q-badge--floating { translate: none; }
-  .qds-ui .q-tabs__arrow { color: var(--qds-fg-muted); text-shadow: none; }
+  .qds-ui .q-tabs__arrow { min-width: var(--qds-control-size-sm); color: var(--qds-fg-muted); font-size: var(--qds-control-icon-size-md); text-shadow: none; }
+  .qds-ui .q-tabs--vertical .q-tabs__arrow { height: var(--qds-control-size-sm); }
+  // Outside arrows reserve exactly their hit area.
+  .qds-ui .q-tabs--scrollable.q-tabs__arrows--outside:where(:not(body.mobile .q-tabs--mobile-without-arrows)) {
+    &.q-tabs--horizontal { padding-inline: var(--qds-control-size-sm); }
+    &.q-tabs--vertical { padding-block: var(--qds-control-size-sm); }
+  }
   .qds-ui .q-tabs__arrow:hover { color: var(--qds-fg-strong); }
 
   @include line($line, '.q-tab', '.q-tab__indicator', 2px);

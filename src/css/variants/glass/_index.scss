@@ -3,6 +3,7 @@
 @use '../../../themes/default' as theme;
 @use '../../../themes/variant-emitter' as emitter;
 @use '../../selectors';
+@use '../../materials';
 
 @mixin styles {
   $glass: selectors.variant(glass);
@@ -138,7 +139,7 @@
   #{$glass} .q-toolbar.qds-glass-bar:where(#{glass.$role-fill}) { border-radius: var(--qds-radius-full); @include glass.contrast-frame(var(--_qds-glass-surface-ink, var(--_qds-glass-control-edge))); }
   #{$glass} .q-toolbar.qds-glass-bar .q-btn:focus-visible { outline-offset: -3px; }
   #{$glass} .q-toolbar__title { padding-inline: 0; font-weight: var(--qds-font-weight-bold); letter-spacing: -0.01em; }
-  #{$glass} .q-bar { color: var(--_qds-glass-surface-ink, var(--qds-fg-default)); border-radius: var(--qds-radius-control); @include glass.material; @include glass.contrast-frame(var(--_qds-glass-surface-ink, var(--_qds-glass-control-edge))); }
+  #{$glass} .q-bar { color: var(--_qds-glass-surface-ink, var(--qds-fg-default)); border-radius: var(--qds-radius-control); @include glass.material; box-shadow: none; @include glass.contrast-frame(var(--_qds-glass-surface-ink, var(--_qds-glass-control-edge))); }
   #{$glass} .q-separator { background: var(--qds-border-subtle); }
 
   // Glass banners float as rounded glass; the role reads from the icon, not an edge stripe.
@@ -177,7 +178,11 @@
   #{$glass} .q-tooltip { @include glass.material; @include glass.contrast-frame; }
 
   #{$glass} .q-pagination { --qds-pagination-text: var(--_qds-glass-surface-ink); --qds-pagination-active-bg: var(--_qds-glass-role-selection, var(--_qds-glass-selection-fill)); --qds-pagination-active-text: var(--_qds-glass-surface-ink, var(--_qds-glass-selection-label)); }
-  #{$glass} .q-pagination .q-btn[aria-current='page'].q-btn--outline { --_qds-context-role-text: var(--_qds-glass-surface-ink); }
+  #{$glass} .q-pagination .q-btn[aria-current='page'].q-btn--outline {
+    --_qds-context-role-text: var(--_qds-glass-surface-ink);
+    --qds-pagination-active-border: color-mix(in srgb, currentColor 45%, transparent);
+    @media (prefers-contrast: more) { --qds-pagination-active-border: var(--_qds-glass-surface-ink, var(--_qds-glass-control-edge)); }
+  }
   #{$glass} .q-pagination .q-btn[aria-current='page'].q-btn--outline:focus-visible { --_qds-focus-on-surface: var(--_qds-glass-highlight, var(--_qds-glass-surface-ink)); }
   #{$glass} .q-pagination .q-btn[aria-current='page']:is(.q-btn--push, .q-btn--unelevated):focus-visible { --_qds-focus-on-surface: currentColor; outline-offset: -3px; }
   #{$glass} .q-pagination .q-btn[aria-current='page']:is(.q-btn--flat, .q-btn--standard):focus-visible { --_qds-focus-on-surface: var(--_qds-glass-highlight-text, var(--qds-pagination-active-text)); outline-offset: -3px; }
@@ -203,7 +208,7 @@
   #{$glass} .q-drawer { padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); background: transparent; }
   #{$glass} .q-drawer--left { padding-left: env(safe-area-inset-left); }
   #{$glass} .q-drawer--right { padding-right: env(safe-area-inset-right); }
-  #{$glass} .q-drawer.q-drawer--bordered { border-color: transparent; }
+  #{$glass} .q-drawer.q-drawer--bordered { border-width: 0; }
   #{$glass} .q-drawer__content {
     @include glass.material;
     @include glass.contrast-frame;
@@ -263,17 +268,21 @@
   #{$glass} .q-btn-group:not(.q-btn-toggle) > .q-btn:not(:last-child) { border-start-end-radius: 0; border-end-end-radius: 0; }
   #{$glass} .q-btn-group:not(.q-btn-toggle) > .q-btn:not(:first-child) { border-start-start-radius: 0; border-end-start-radius: 0; }
 
+  // Picker inputs follow the fill-only field grammar; increased contrast restores the edge.
+  #{$glass} :is(.q-color-picker__header, .q-color-picker__tune-tab) input { border-color: transparent; }
   @media (prefers-contrast: more), (forced-colors: active) {
-    #{$glass} :is(.q-date--bordered, .q-time--bordered, .q-color-picker--bordered, .q-color-picker__tune-tab input) { border-color: var(--_qds-glass-forced-edge, var(--_qds-glass-control-edge)); }
+    #{$glass} :is(.q-date--bordered, .q-time--bordered, .q-color-picker--bordered, :is(.q-color-picker__header, .q-color-picker__tune-tab) input) { border-color: var(--_qds-glass-forced-edge, var(--_qds-glass-control-edge)); }
   }
 
   #{glass.$glass} .q-tree { color: var(--_qds-glass-surface-ink, var(--qds-fg-default)); }
   #{glass.$glass} :is(.q-tree__arrow, .q-tree__icon, .q-tree__spinner) { color: var(--_qds-glass-surface-ink, var(--qds-fg-muted)); }
   #{glass.$glass} .q-tree__node--selected { background: var(--_qds-glass-role-selection, var(--qds-surface-brand-soft)); }
-  #{glass.$glass} .q-tree__node--selected::after { background: var(--_qds-glass-surface-ink, var(--qds-tab-active-rail)); }
   #{glass.$glass} #{glass.$role-fill} .q-tree__node-header-content { color: var(--_qds-glass-surface-ink, var(--qds-fg-default)); }
   #{glass.$glass} .q-tree__node--selected .q-tree__node-header-content { color: var(--_qds-glass-surface-ink, var(--qds-fg-strong)); }
   #{glass.$glass} .q-tree__node-header:focus-visible { outline-color: #{glass.$focus}; }
+  // Selection reads through fill alone; forced colours draw a system outline.
+  @media (forced-colors: active) { #{glass.$glass} .q-tree__node--selected { outline: 1px solid Highlight; outline-offset: -1px; } }
+  #{glass.$glass} .q-inner-loading { @include materials.solid(var(--qds-surface-0)); }
 
   // Arrow buttons paint their own flyout, so their label keeps its neutral colour on any fill.
   #{$glass} .q-carousel :is(.q-carousel__control, .q-carousel__prev-arrow, .q-carousel__next-arrow) .q-btn > .q-btn__content { color: inherit; }
@@ -283,6 +292,4 @@
   #{$glass} .q-timeline__subtitle { color: var(--_qds-glass-surface-ink, var(--qds-fg-muted)); }
   #{$glass} .q-knob { color: var(--_qds-glass-surface-ink, var(--qds-color-primary)); }
   #{$glass} .q-knob .q-circular-progress__text { color: var(--_qds-glass-surface-ink, var(--qds-fg-strong)); }
-  // Captions sit on the black media scrim in both schemes, unlike text on a glass role fill.
-  #{$glass} .q-img__content > :is(.absolute-bottom, .absolute-top) { color: white; }
 }

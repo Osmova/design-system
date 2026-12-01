@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
-import { MATRIX_VARIANTS, coarsePointer, customProperty, gotoGalleryPage, resolvedColor, resolvedShadow } from './helpers'
+import { CANONICAL_VARIANTS, MATRIX_VARIANTS, applyTheme as applyGalleryTheme, coarsePointer, customProperty, gotoGalleryPage, resolvedColor, resolvedShadow } from './helpers'
 
 type Mode = 'light' | 'dark'
 type Variant = 'win' | 'ink' | 'one'
@@ -30,6 +30,150 @@ async function computed(page: Page, selector: string, prop: string, pseudo: stri
 }
 
 test.describe('QDS catalog data display gate', () => {
+  test('tab scroll arrows take the control icon size without covering tabs', async ({ page }) => {
+    test.setTimeout(60_000)
+    await page.goto('/#components')
+    const tabs = page.locator('[data-test="qds-tabs-scroll"]')
+    for (const variant of CANONICAL_VARIANTS) {
+      for (const mode of ['light', 'dark'] as const) {
+        await applyGalleryTheme(page, mode, variant)
+        await expect(tabs).toHaveClass(/q-tabs--scrollable/)
+        const iconSize = await tabs.evaluate((el) => {
+          const probe = document.createElement('span')
+          probe.style.fontSize = 'var(--qds-control-icon-size-md)'
+          el.append(probe)
+          const size = getComputedStyle(probe).fontSize
+          probe.remove()
+          return size
+        })
+        await expect(tabs.locator('.q-tabs__arrow--right'), `${variant}/${mode}: arrow glyph size`).toHaveCSS('font-size', iconSize)
+        const clearance = await tabs.evaluate((el) => {
+          const content = el.querySelector('.q-tabs__content')!.getBoundingClientRect()
+          const left = el.querySelector('.q-tabs__arrow--left')!.getBoundingClientRect()
+          const right = el.querySelector('.q-tabs__arrow--right')!.getBoundingClientRect()
+          return Math.min(content.left - left.right, right.left - content.right)
+        })
+        expect.soft(clearance, `${variant}/${mode}: arrows stay outside the content`).toBeGreaterThanOrEqual(-0.5)
+      }
+    }
+  })
+
+  test('reduced motion leaves a static spinner arc in every variant', async ({ page }) => {
+    test.setTimeout(60_000)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/#catalog')
+    for (const variant of CANONICAL_VARIANTS) {
+      for (const mode of ['light', 'dark'] as const) {
+        await applyGalleryTheme(page, mode, variant)
+        for (const spinner of ['[data-test="qds-spinner"]', '[data-test="qds-catalog-inner-loading"] .q-spinner-mat']) {
+          await page.locator(spinner).first().scrollIntoViewIfNeeded()
+          expect.soft(parseFloat(await computed(page, `${spinner} .path`, 'animation-duration')), `${variant}/${mode}: ${spinner} animation collapses`).toBeLessThan(0.001)
+          await expect.configure({ soft: true }).poll(() => computed(page, `${spinner} .path`, 'stroke-dasharray'), { message: `${variant}/${mode}: ${spinner}` }).toBe('89px, 200px')
+        }
+      }
+    }
+  })
+
+  test('term native dark bars pair their flat action ink with the dark surface', async ({ page }) => {
+    await page.goto('/#catalog')
+    const bar = '[data-test="qds-bar-dark"]'
+    for (const mode of ['light', 'dark'] as const) {
+      await applyGalleryTheme(page, mode, 'term')
+      const fg = await computed(page, `${bar} .q-btn .q-icon`, 'color')
+      const bg = await computed(page, bar, 'background-color')
+      expect.soft(fg).toBe(await resolvedColor(page, '--qds-bar-dark-fg'))
+      expect.soft(bg).toBe(await resolvedColor(page, '--qds-bar-dark-bg'))
+      const contrast = await page.evaluate(([fg, bg]) => {
+        const ctx = document.createElement('canvas').getContext('2d')!
+        const luminance = (color: string) => {
+          ctx.fillStyle = color
+          ctx.fillRect(0, 0, 1, 1)
+          return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3).reduce((sum, channel, i) => {
+            const v = channel / 255
+            return sum + [0.2126, 0.7152, 0.0722][i] * (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+          }, 0)
+        }
+        const [a, b] = [luminance(fg), luminance(bg)]
+        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+      }, [fg, bg])
+      expect.soft(contrast, `${mode}: term dark-bar action contrast`).toBeGreaterThanOrEqual(3)
+    }
+  })
+
+  test('tree selection, loading and virtual row separators follow variant grammar', async ({ page }) => {
+    await page.goto('/#catalog')
+    const selected = '[data-test="qds-tree-primary"] .q-tree__node--selected'
+    const loading = '[data-test="qds-catalog-inner-loading"]'
+    const row = '[data-test="qds-catalog-virtual-scroll"] .q-item + .q-item'
+    for (const mode of ['light', 'dark'] as const) {
+      for (const variant of ['one', 'glass', 'term'] as const) {
+        await applyGalleryTheme(page, mode, variant)
+        if (variant !== 'term') {
+          expect.soft(await computed(page, selected, 'display', '::after')).toBe('none')
+          expect.soft(await computed(page, selected, 'background-color')).not.toBe('rgba(0, 0, 0, 0)')
+        }
+        if (variant === 'glass') {
+          expect.soft(await computed(page, loading, 'background-color')).toBe(await resolvedColor(page, '--qds-surface-0'))
+          expect.soft(await computed(page, loading, 'backdrop-filter')).toBe('none')
+        } else {
+          expect.soft(await computed(page, row, 'border-radius')).toBe('0px')
+          expect.soft(await computed(page, row, 'border-top-width')).toBe('1px')
+        }
+      }
+    }
+  })
+
+  test('an active outline page retains the glass button edge', async ({ page }) => {
+    await page.goto('/#components')
+    const current = page.locator('[data-test="qds-pagination-outline"] .q-btn--outline[aria-current="page"]')
+    for (const mode of ['light', 'dark'] as const) {
+      await applyGalleryTheme(page, mode, 'glass')
+      await expect(current).toHaveCSS('border-top-width', '1px')
+      const [actual, expected] = await current.evaluate((el) => {
+        const probe = document.createElement('span')
+        probe.style.borderColor = 'color-mix(in srgb, currentColor 45%, transparent)'
+        el.append(probe)
+        const result = [getComputedStyle(el).borderTopColor, getComputedStyle(probe).borderTopColor]
+        probe.remove()
+        return result
+      })
+      expect.soft(actual).toBe(expected)
+    }
+  })
+
+  test('badge padding and group anchoring keep labels readable', async ({ page }) => {
+    await page.goto('/#components')
+    const multiline = page.locator('[data-test="qds-badge-multiline"]')
+    const group = page.locator('[data-test="qds-badge-floating-group"]')
+    for (const mode of ['light', 'dark'] as const) {
+      await applyGalleryTheme(page, mode, 'term')
+      const [padding, minimum, shape, limit] = await multiline.evaluate((el) => {
+        const style = getComputedStyle(el)
+        const probe = document.createElement('span')
+        probe.style.paddingBlockStart = 'var(--qds-space-xs)'
+        probe.style.borderTopLeftRadius = 'var(--qds-radius-md)'
+        el.append(probe)
+        const expected = getComputedStyle(probe)
+        const values = [style.paddingBlockStart, expected.paddingBlockStart, style.borderTopLeftRadius, expected.borderTopLeftRadius].map(parseFloat)
+        probe.remove()
+        return values
+      })
+      expect.soft(padding).toBeGreaterThanOrEqual(minimum)
+      expect.soft(shape).toBeLessThanOrEqual(limit)
+      for (const variant of ['win', 'default'] as const) {
+        await applyGalleryTheme(page, mode, variant)
+        const overlap = await group.evaluate((el) => {
+          const badge = el.querySelector('.q-badge--floating')!.getBoundingClientRect()
+          const label = document.createRange()
+          label.selectNodeContents(el.querySelector('.q-btn:nth-child(2) .q-btn__content')!)
+          const text = label.getBoundingClientRect()
+          return badge.left < text.right && badge.right > text.left && badge.top < text.bottom && badge.bottom > text.top
+        })
+        expect.soft(overlap, `${variant}/${mode}: counter stays off the neighbouring label`).toBe(false)
+      }
+    }
+  })
+
   test('catalog coverage tab skins remaining Quasar primitives', async ({ page }) => {
     await page.goto('/')
     await gotoGalleryPage(page, 'Catalog')

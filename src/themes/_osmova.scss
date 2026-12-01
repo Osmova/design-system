@@ -15,16 +15,19 @@ $dark: '.qds-variant-default:is(.qds-theme-dark, .qds-theme-dark *, body.qds-ui.
     $d: map.set($d, '--qds-color-#{$role}', '#{$value}');
     $d: map.set($d, '--qds-color-#{$role}-rgb', '#{color.channel($value, 'red')}, #{color.channel($value, 'green')}, #{color.channel($value, 'blue')}');
   }
-  @each $token in surface-0, surface-1, surface-2, surface-3, text, text-strong, text-muted, border, stroke-strong, shadow-sm, fg-brand, fg-accent, fg-positive, fg-negative, fg-warning {
+  @each $token in surface-0, surface-1, surface-2, surface-3, text, text-strong, text-muted, border, stroke-strong, shadow-sm, fg-brand, fg-accent, fg-positive, fg-negative, fg-warning, fg-disabled {
     $d: map.set($d, '--qds-#{$token}', '#{map.get($values, $token)}');
   }
   @each $level in md, lg {
     $d: map.set($d, '--qds-shadow-#{$level}', map.get($values, overlay-shadow));
   }
-  @each $token in field-edge, filter-edge, filter-fill, filter-text, filter-idle, tag-muted, tag-warning {
+  @each $token in field-edge, field-fill, field-muted, filter-edge, filter-fill, filter-text, filter-idle, tag-muted, tag-warning {
     $d: map.set($d, '--_qds-osmova-#{$token}', '#{map.get($values, $token)}');
   }
   $d: map.set($d, '--_qds-osmova-tag-primary', '#{if(sass($name == light): var(--qds-color-primary); else: var(--qds-fg-brand))}');
+  @each $role in positive, warning {
+    $d: map.set($d, '--_qds-osmova-graphic-#{$role}', 'var(--qds-#{if(sass($name == light): fg; else: color)}-#{$role})');
+  }
   @each $role in primary, secondary, accent, positive, negative, warning, info, solid {
     $on-fill: map.get($values, on-fill);
     @if $name == light and ($role == positive or $role == warning) {

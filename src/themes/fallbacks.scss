@@ -355,6 +355,7 @@
     @include qds-on-fill(tokens.$light-on-fill);
     --qds-media-scrim: rgba(0, 0, 0, 0.58);
     --qds-media-scrim-strong: rgba(0, 0, 0, 0.86);
+    --qds-media-scrim-fg: #{map.get(tokens.$dark-text, strong)};
     --qds-border: #{map.get(tokens.$borders, light)};
     --qds-border-subtle: #{map.get(tokens.$borders, subtle)};
 

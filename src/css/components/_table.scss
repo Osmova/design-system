@@ -21,6 +21,8 @@
   .qds-ui .q-table__container :is(.q-table__top, .q-table__bottom, thead, tr, th, td) { border-color: var(--qds-table-divider); }
   .qds-ui :is(.q-table__top, .q-table__bottom) { color: var(--qds-fg-muted); }
   .qds-ui .q-table { color: inherit; background: transparent; }
+  // QTable's default grey-8 controls fall below 3:1 on dark cards.
+  .qds-ui .q-table__container .text-grey-8 > :is(.q-checkbox__bg, .q-btn__content) { --qds-selection-on: var(--qds-table-bg); color: var(--qds-fg-muted); }
   .qds-ui .q-table thead tr { height: var(--qds-table-header-height); background: var(--qds-table-header-bg); }
   // Native-tie specificity: Quasar's dense, edge and expandable cell paddings keep winning.
   .qds-ui :where(.q-table) :is(th, td) { padding: 0.5rem 0.75rem; }

@@ -28,6 +28,7 @@
     $d: map.set($d, if(sass($key == default): '--qds-text'; else: '--qds-text-#{$key}'), $value);
   }
   $d: map.set($d, '--qds-text-on-solid', '#{map.get(tokens.$dark-text, strong)}');
+  $d: map.set($d, '--qds-media-scrim-fg', '#{map.get(tokens.$dark-text, strong)}');
   $d: map.merge($d, fallbacks.qds-on-fill(if(sass($dark): tokens.$dark-on-fill; else: tokens.$light-on-fill)));
   $d: map.set($d, '--qds-border', '#{map.get(tokens.$borders, if(sass($dark): dark; else: light))}');
   $d: map.set($d, '--qds-border-subtle', '#{map.get(tokens.$borders, if(sass($dark): dark-subtle; else: subtle))}');

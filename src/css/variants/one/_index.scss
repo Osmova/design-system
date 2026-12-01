@@ -24,6 +24,8 @@
 
   .qds-ui.qds-variant-one :is(.q-field--outlined, .q-field--filled) .q-field__control,
   .qds-ui .qds-variant-one :is(.q-field--outlined, .q-field--filled) .q-field__control { padding-inline: max(var(--qds-field-padding-inline), var(--qds-space-md)); }
+  // PIN cells fit their digit; the One field inset would clip it.
+  #{$one} .qds-pin > .q-field .q-field__control { padding-inline: 0; }
 
   // One fields draw the full perimeter instead of the focus bar.
   #{$one-field} .q-field__control::before { border-width: var(--qds-border-width-control); }
@@ -38,6 +40,7 @@
 
   #{$one} .q-list--bordered { background: var(--qds-surface-0); border-radius: var(--qds-card-radius); }
   #{$one} .q-list--separator > .q-item + .q-item { margin-inline-start: var(--qds-space-md); padding-inline-start: 0; border-radius: 0; }
+  #{$one} .q-list--separator > .q-virtual-scroll__content > .q-item-type + .q-item-type { border-radius: 0; }
   #{$one} .q-item { padding-inline: var(--qds-space-md); border-radius: var(--qds-radius-control); }
   #{$one} .q-item:is(.q-item--active, [aria-selected='true']) { color: var(--qds-fg-brand); background-color: var(--qds-surface-brand-soft); }
   #{$one} .q-expansion-item--expanded > .q-expansion-item__container > .q-item { background-color: var(--qds-surface-focus-block); }
@@ -47,14 +50,16 @@
 
   #{$one} .q-notification { --qds-notify-bg: var(--qds-notify-wash); --qds-notification-radius: var(--qds-radius-lg); @include materials.solid; }
 
-  #{$one} .q-tabs .q-tabs__content {
+  #{$one} .q-tabs:where(:not(.q-color-picker *)) .q-tabs__content {
     gap: var(--qds-space-xs);
     padding: var(--qds-space-xs);
     background: var(--qds-segmented-track-bg);
     border-radius: var(--qds-radius-full);
   }
 
+  #{$one} .q-tabs--vertical .q-tabs__content { border-radius: var(--qds-radius-lg); }
   #{$one} .q-tab { min-height: var(--qds-control-size-md); border-radius: var(--qds-radius-full); }
+  #{$one} .q-tabs--vertical .q-tab { border-radius: var(--qds-radius-control); }
   #{$one} .q-tab .q-tab__indicator { display: none; }
   #{$one} .q-tab.q-tab--active { background: var(--qds-segmented-thumb-bg); box-shadow: var(--qds-shadow-2); }
 
@@ -105,6 +110,7 @@
   :is(.qds-ui.qds-variant-one, .qds-ui .qds-variant-one) .qds-field-group > .q-btn { --qds-button-radius: calc(var(--qds-radius-control) + 0.25rem); }
 
   #{$one} .q-tree__node-header { min-height: 2.75rem; }
+  @media (forced-colors: active) { #{$one} .q-tree__node--selected { outline: 1px solid Highlight; outline-offset: -1px; } }
 
   #{$one} :is(.q-stepper, .q-carousel):where(:not(.q-stepper--bordered, .qds-media--framed)) { border-color: transparent; }
   #{$one} .q-carousel { background: var(--qds-card-fill); }

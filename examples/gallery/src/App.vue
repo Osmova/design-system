@@ -692,7 +692,7 @@ watch(tab, revealActiveGalleryTab)
   color: var(--qds-bg-card);
 }
 
-.gallery-panels :deep(.q-tab-panel) {
+.gallery-panels > :deep(.q-panel > .q-tab-panel) {
   padding: 0;
 }
 

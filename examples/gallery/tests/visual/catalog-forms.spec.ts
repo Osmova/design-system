@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
-import { MATRIX_VARIANTS, expectGalleryPage, gotoGalleryPage } from './helpers'
+import { CANONICAL_VARIANTS, MATRIX_VARIANTS, customProperty, expectGalleryPage, gotoGalleryPage, waitForThemePaint } from './helpers'
 
 type Mode = 'light' | 'dark'
-type Variant = 'win' | 'ink' | 'one' | 'term'
+type Variant = 'win' | 'ink' | 'one' | 'term' | 'shadcn' | 'zen' | 'default' | 'glass'
 
 async function applyTheme(page: Page, mode: Mode, variant: Variant) {
   await page.evaluate(
@@ -48,6 +48,35 @@ async function resolvedColor(page: Page, name: string): Promise<string> {
     },
     name,
   )
+}
+
+// Length tokens are authored in mixed units (px/rem), so compare the resolved used value.
+async function tokenPx(page: Page, name: string): Promise<number> {
+  return page.locator('body').evaluate(
+    (el, name) => {
+      const probe = document.createElement('div')
+      probe.style.borderRadius = `var(${name})`
+      ;(el as Element).append(probe)
+      const px = Number.parseFloat(getComputedStyle(probe).borderTopLeftRadius)
+      probe.remove()
+      return px
+    },
+    name,
+  )
+}
+
+async function borderColors(page: Page, selector: string): Promise<string[]> {
+  return page.locator(selector).first().evaluate((el) => {
+    const style = getComputedStyle(el)
+    return [style.borderTopColor, style.borderRightColor, style.borderBottomColor, style.borderLeftColor]
+  })
+}
+
+async function cornerRadii(page: Page, selector: string): Promise<number[]> {
+  return page.locator(selector).first().evaluate((el) => {
+    const style = getComputedStyle(el)
+    return [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomRightRadius, style.borderBottomLeftRadius].map((v) => Number.parseFloat(v))
+  })
 }
 
 test.describe('QDS catalog form picker gate', () => {
@@ -303,6 +332,83 @@ test.describe('QDS catalog form picker gate', () => {
     expect.soft(await computed(page, '.q-popup-edit', 'background-color'), 'QPopupEdit popup uses surfaced background').not.toBe('rgba(0, 0, 0, 0)')
   })
 
+  test('QColor picker inputs follow field grammar and One picker tabs keep symmetric corners', async ({ page }) => {
+    await page.goto('/#catalog')
+
+    const strokeVariants: Variant[] = ['ink', 'term', 'shadcn']
+    const headerInput = '[data-test="qds-catalog-color"] .q-color-picker__header input'
+    const tuneInput = '[data-test="qds-catalog-color-tune"] .q-color-picker__tune-tab input'
+    const transparent = ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)']
+
+    for (const mode of ['light', 'dark'] as const) {
+      for (const variant of CANONICAL_VARIANTS) {
+        await applyTheme(page, mode, variant)
+        const controlRadius = await tokenPx(page, '--qds-radius-control')
+        const fill = await resolvedColor(page, '--qds-control-fill-default')
+        const strokes = strokeVariants.includes(variant)
+
+        for (const [name, selector] of [['header', headerInput], ['tune', tuneInput]] as const) {
+          const edges = await borderColors(page, selector)
+          if (strokes) {
+            expect.soft(edges.some((c) => c !== 'rgba(0, 0, 0, 0)'), `${mode}/${variant} QColor ${name} input keeps its stroke edge`).toBe(true)
+          } else {
+            expect.soft(edges, `${mode}/${variant} QColor ${name} input has no hard outline`).toEqual(transparent)
+          }
+          expect.soft(await computed(page, selector, 'border-radius'), `${mode}/${variant} QColor ${name} input uses the control radius`).toBe(`${controlRadius}px`)
+          expect.soft(await computed(page, selector, 'background-color'), `${mode}/${variant} QColor ${name} input uses the field fill`).toBe(fill)
+        }
+      }
+    }
+
+    for (const mode of ['light', 'dark'] as const) {
+      await applyTheme(page, mode, 'one')
+      const track = '[data-test="qds-catalog-color"] .q-color-picker__header-tabs .q-tabs__content'
+      const activeTab = '[data-test="qds-catalog-color"] .q-color-picker__header-tabs .q-tab--active'
+      const controlRadius = await tokenPx(page, '--qds-radius-control')
+      const pillRadius = await tokenPx(page, '--qds-radius-full')
+
+      expect.soft(await computed(page, track, 'border-radius'), 'One QColor tab track is the segmented radius, not a capsule').toBe(`${controlRadius}px`)
+      expect.soft(controlRadius, 'One QColor tab track radius stays below the capsule radius').toBeLessThan(pillRadius)
+
+      const corners = await cornerRadii(page, activeTab)
+      await expect(page.locator(activeTab), 'One QColor picker has an active tab').toBeVisible()
+      expect.soft(new Set(corners).size, `One active picker tab corners are symmetric: ${corners.join(' ')}`).toBe(1)
+      expect.soft(corners[0], 'One active picker tab is softened, not square').toBeGreaterThan(0)
+      expect.soft(corners[0], 'One active picker tab stays inside the track radius').toBeLessThanOrEqual(controlRadius)
+    }
+  })
+
+  test('QDate month and year grids keep three items per row', async ({ page }) => {
+    test.setTimeout(60_000)
+    await page.goto('/#catalog')
+    for (const variant of CANONICAL_VARIANTS) {
+      for (const mode of ['light', 'dark'] as const) {
+        await applyTheme(page, mode, variant)
+        for (const [hook, item] of [['qds-catalog-date-months', '.q-date__months-item'], ['qds-catalog-date-years', '.q-date__years-item']] as const) {
+          const tops = await page.locator(`[data-test="${hook}"] ${item}`).evaluateAll((items) => items.slice(0, 3).map((el) => Math.round(el.getBoundingClientRect().top)))
+          expect.soft(new Set(tops).size, `${variant}/${mode}: ${hook} first row ${tops.join(' ')}`).toBe(1)
+        }
+      }
+    }
+  })
+
+  test('option cards select by fill and accent label instead of a strong edge', async ({ page }) => {
+    test.setTimeout(60_000)
+    await page.goto('/#forms')
+    const group = '[data-test="qds-forms-option-cards-radio"]'
+    const selected = `${group} .q-radio[aria-checked="true"]`
+    const idle = `${group} .q-radio[aria-checked="false"]`
+    for (const variant of ['win', 'default', 'shadcn', 'glass', 'one'] as const) {
+      for (const mode of ['light', 'dark'] as const) {
+        await applyTheme(page, mode, variant)
+        await expect.configure({ soft: true }).poll(async () => (await borderColors(page, selected)).join() === (await borderColors(page, idle)).join(), { message: `${variant}/${mode}: selection does not change the edge` }).toBe(true)
+        expect.soft(await computed(page, selected, 'background-color'), `${variant}/${mode}: selection uses a fill`).not.toBe(await computed(page, idle, 'background-color'))
+        expect.soft(await computed(page, `${selected} .q-radio__label`, 'color')).toBe(await resolvedColor(page, '--qds-fg-brand'))
+        expect.soft(await computed(page, `${selected} .q-radio__label`, 'font-weight')).toBe(await customProperty(page, '--qds-font-weight-semibold'))
+      }
+    }
+  })
+
   test('QSelect supports dialog, cover-menu, empty, and max-value modes without visual regressions', async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/#catalog')
@@ -423,6 +529,54 @@ test.describe('QDS catalog form picker gate', () => {
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await page.evaluate(() => { document.documentElement.removeAttribute('dir') })
   })
+
+  for (const mode of ['light', 'dark'] as const) {
+    test(`Ink ${mode} pairs AM/PM with ink and paper in every ink color`, async ({ page }) => {
+      for (const ink of ['charcoal', 'black', 'navy']) {
+        await page.goto(`/#catalog?variant=ink&mode=${mode}&ink=${ink}`)
+        await expect(page.locator('body')).toHaveAttribute('data-qds-ink', ink)
+        await expect(page.locator('body')).toHaveAttribute('data-qds-resolved', mode)
+        await waitForThemePaint(page)
+        const header = page.locator('[data-test="qds-catalog-time"] .q-time__header')
+        const tray = header.locator('.q-time__header-ampm')
+        const active = tray.locator('.q-time__link--active')
+        const inactive = tray.locator('.q-time__link:not(.q-time__link--active)')
+        const inkColor = await resolvedColor(page, '--qds-fg-strong')
+        const paper = await resolvedColor(page, '--qds-bg-card')
+        await expect(header).toHaveCSS('background-color', inkColor)
+        await expect(tray).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+        for (const period of ['PM', 'AM']) {
+          await tray.getByText(period, { exact: true }).click()
+          await expect(active).toHaveText(period)
+          await expect(active).toHaveCSS('color', inkColor)
+          await expect(active).toHaveCSS('background-color', paper)
+          await expect(inactive).toHaveCSS('color', paper)
+          const ratio = await active.evaluate(el => {
+            const lum = (rgb: string) => rgb.match(/\d+/g)!.slice(0, 3).map((channel, index) => {
+              const n = Number(channel) / 255
+              return (n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4) * [0.2126, 0.7152, 0.0722][index]
+            }).reduce((sum, value) => sum + value, 0.05)
+            const style = getComputedStyle(el)
+            const a = lum(style.color), b = lum(style.backgroundColor)
+            return Math.max(a, b) / Math.min(a, b)
+          })
+          expect(ratio, `${ink} ${period} contrast (same pair, inverted for inactive)`).toBeGreaterThanOrEqual(4.5)
+        }
+      }
+    })
+
+    test(`Ink ${mode} separates expansion panels and stepper captions`, async ({ page }) => {
+      await page.goto(`/#catalog?variant=ink&mode=${mode}`)
+      await applyTheme(page, mode, 'ink')
+      const gap = await page.locator('[data-test="qds-expansion-disabled"]').evaluate(el =>
+        el.getBoundingClientRect().top - el.previousElementSibling!.getBoundingClientRect().bottom)
+      expect(gap).toBeGreaterThanOrEqual(4)
+      const title = page.locator('[data-test="qds-stepper-vertical"] .q-stepper__tab--active .q-stepper__title')
+      await expect(title.locator('+ .q-stepper__caption')).toBeVisible()
+      expect(parseFloat(await title.evaluate(el => getComputedStyle(el).paddingBlockEnd))).toBeGreaterThanOrEqual(2)
+      await expect(title).toHaveCSS('text-decoration-line', 'underline')
+    })
+  }
 
   test('Term and Ink dark selected date/time use semantic on-primary text, not white', async ({ page }) => {
     await page.goto('/#catalog')
