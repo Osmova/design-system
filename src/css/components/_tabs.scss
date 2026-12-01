@@ -1,5 +1,7 @@
+@use 'sass:map';
+@use '../../tokens/default' as tokens;
 @use '../anatomy/focus';
-$line: ':where(.qds-tabs--line, .qds-subpage-tabs)';
+$line: ':where(.qds-subpage-tabs)';
 $track-pad: 0.1875rem;
 
 @mixin styles {
@@ -22,8 +24,11 @@ $track-pad: 0.1875rem;
   }
 
   .qds-ui :where(.q-tabs--dense) .q-tab { min-height: calc(var(--qds-control-size-sm) - 2 * #{$track-pad}); }
+  @media (pointer: coarse) {
+    .qds-ui .q-tabs.q-tabs--dense .q-tab:not(.disabled) { min-height: max(var(--qds-tab-min-height), #{map.get(tokens.$touch, tab-min-height)}); }
+  }
   .qds-ui .q-tab > .q-focus-helper { display: none; }
-  .qds-ui .q-tab:where(.q-tab--active) { color: var(--qds-fg-strong); background: var(--qds-segmented-thumb-bg); box-shadow: var(--qds-shadow-sm); }
+  .qds-ui .q-tab:where(.q-tab--active) { color: var(--qds-segmented-thumb-fg, var(--qds-fg-strong)); background: var(--qds-segmented-thumb-bg); box-shadow: var(--qds-shadow-sm); }
   .qds-ui .q-tab:focus-visible { @include focus.outline-ring($inset: true); }
   .qds-ui .q-tab__label { font-size: var(--qds-font-size-body1); line-height: var(--qds-line-height-body1); font-weight: var(--qds-font-weight-medium); }
   .qds-ui .q-tab__icon { width: var(--qds-control-icon-size-md); height: var(--qds-control-icon-size-md); font-size: var(--qds-control-icon-size-md); }
@@ -32,15 +37,33 @@ $track-pad: 0.1875rem;
   .qds-ui .q-tabs__arrow { color: var(--qds-fg-muted); text-shadow: none; }
   .qds-ui .q-tabs__arrow:hover { color: var(--qds-fg-strong); }
 
-  .qds-ui #{$line} .q-tabs__content { padding: 0; background: none; border-radius: 0; }
-  .qds-ui #{$line} .q-tab { min-height: var(--qds-tab-min-height); padding-inline: 0.75rem; color: var(--qds-fg-muted); background: none; box-shadow: none; }
-  .qds-ui #{$line} .q-tab:where(:hover, .q-tab--active) { color: var(--qds-fg-strong); }
-  .qds-ui #{$line} .q-tab__indicator { display: block; height: 2px; color: var(--qds-tab-active-rail); border-radius: var(--qds-radius-full); }
-  .qds-ui #{$line} .q-tab__indicator:where(.absolute-bottom, .absolute-top) { inset-inline: calc(50% - 0.75rem); }
-  .qds-ui #{$line} .q-tab__indicator:where(.absolute-left, .absolute-right) { width: 2px; height: auto; inset-block: calc(50% - 0.75rem); }
+  @include line($line, '.q-tab', '.q-tab__indicator', 2px);
 
   .qds-ui .q-tab-panels { color: var(--qds-fg-default); background: transparent; }
   .qds-ui .q-tabs + .q-tab-panels { margin-block-start: var(--qds-space-sm); }
   .qds-ui .q-tab-panel { padding: var(--qds-tab-panel-padding); }
   .qds-ui .q-tab-panels .q-panel--inactive { pointer-events: none; }
+}
+
+@mixin line($line, $tab, $indicator, $weight) {
+  .qds-ui #{$line} .q-tabs__content { padding: 0; background: none; border-radius: 0; }
+  .qds-ui #{$line} #{$tab} { min-height: var(--qds-tab-min-height); padding-inline: 0.75rem; color: var(--qds-fg-muted); background: none; box-shadow: none; }
+  .qds-ui #{$line} #{$tab}:where(:hover, .q-tab--active) { color: var(--qds-fg-strong); }
+  .qds-ui #{$line} #{$indicator} { display: block; height: $weight; color: var(--qds-tab-active-rail); border-radius: var(--qds-radius-full); }
+  .qds-ui #{$line} #{$indicator}:where(.absolute-bottom, .absolute-top) { inset-inline: calc(50% - 0.75rem); }
+  .qds-ui #{$line} #{$indicator}:where(.absolute-left, .absolute-right) { width: $weight; height: auto; inset-block: calc(50% - 0.75rem); }
+}
+
+@mixin modifiers {
+  $ink: '.q-tabs.qds-tabs--ink';
+  $rail: '.q-tabs.qds-tabs--line';
+  $tab: '.q-tabs__content .q-tab[role="tab"][aria-selected]';
+
+  .qds-ui #{$ink} #{$tab} { border-radius: var(--qds-radius-full); }
+  .qds-ui #{$ink} #{$tab}.q-tab--active { color: var(--qds-bg-canvas); background: var(--qds-fg-strong); box-shadow: none; }
+  .qds-ui #{$ink} #{$tab} > .q-tab__indicator { display: none; }
+
+  .qds-ui #{$rail}:not(.q-color-picker *, .qds-glass-bar) { background: none; box-shadow: none; }
+  @include line($rail, $tab, '#{$tab} > .q-tab__indicator', var(--qds-focus-ring-width));
+  .qds-ui :is(#{$ink}, #{$rail}) .q-tab > .q-tab__content { color: inherit; }
 }

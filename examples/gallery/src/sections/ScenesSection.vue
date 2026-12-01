@@ -110,6 +110,7 @@ const materials = [
 
 <style scoped>
 .scenes-section {
+  --_qds-scene-frame-radius: var(--qds-radius-xl);
   display: grid;
   gap: var(--qds-space-lg);
 }
@@ -153,7 +154,7 @@ const materials = [
   gap: clamp(2rem, 7vw, 5rem);
   isolation: isolate;
   padding: clamp(1rem, 3vw, 1.5rem);
-  border-radius: calc(var(--qds-card-radius) + 0.75rem);
+  border-radius: var(--_qds-scene-frame-radius);
   background-image: var(--scene-wallpaper);
   background-position: center;
   background-size: cover;
@@ -251,7 +252,7 @@ const materials = [
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--qds-space-lg);
   padding: clamp(1.5rem, 5vw, 3rem);
-  border-radius: calc(var(--qds-card-radius) + 0.75rem);
+  border-radius: var(--qds-radius-xl);
   background:
     radial-gradient(circle at 12% 20%, rgb(var(--qds-color-primary-light-rgb)), transparent 42%),
     radial-gradient(circle at 88% 24%, rgb(var(--qds-color-accent-rgb)), transparent 40%),

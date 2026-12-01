@@ -77,6 +77,8 @@
   @include zen.styles;
   @include ink.styles;
   @include osmova.styles;
+  @include card.modifiers;
+  @include tabs.modifiers;
 }
 
 @mixin styles($layered: false) {

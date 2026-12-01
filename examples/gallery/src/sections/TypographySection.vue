@@ -16,6 +16,9 @@ const weights = [
       <div v-for="level in scale" :key="level" :class="`text-${level}`">
         {{ level.toUpperCase() }} — Calm enterprise surfaces
       </div>
+      <div class="qds-text-muted q-mt-sm" data-test="qds-type-display-stack">
+        Osmova uses licensed Basis Grotesque when installed, otherwise Instrument Sans. Body copy uses Inter.
+      </div>
     </div>
 
     <div class="qds-card q-pa-lg">
@@ -46,6 +49,19 @@ const weights = [
       </div>
     </div>
 
+    <div class="qds-card q-pa-lg" data-test="qds-type-prose">
+      <div class="text-h6 qds-display q-mb-md">Prose specimen</div>
+      <div class="qds-demo-prose">
+        <h2 class="qds-demo-prose__title">Calm enterprise surfaces</h2>
+        <p class="qds-demo-prose__lead">
+          Toolbars, rows and fields stay dense: the compact scale is what makes a workboard readable at a glance.
+        </p>
+        <p class="qds-demo-prose__body">
+          Long-form copy needs more breathing room. This block uses a narrower measure and looser leading without changing controls or table rows.
+        </p>
+      </div>
+    </div>
+
     <div class="qds-card q-pa-lg">
       <div class="text-h6 qds-display q-mb-md">Accent family</div>
       <p class="accent-text">
@@ -56,6 +72,33 @@ const weights = [
 </template>
 
 <style scoped>
+.qds-demo-prose {
+  max-width: 68ch;
+}
+
+.qds-demo-prose__title {
+  margin: 0 0 var(--qds-space-sm);
+  color: var(--qds-fg-strong);
+  font-family: var(--qds-font-family-display);
+  font-size: clamp(var(--qds-font-size-h4), var(--qds-font-size-h5) + 2vw, var(--qds-font-size-h1));
+  font-weight: var(--qds-font-weight-h2);
+  line-height: 1.15;
+}
+
+.qds-demo-prose__lead {
+  margin: 0 0 var(--qds-space-md);
+  color: var(--qds-text-strong);
+  font-size: var(--qds-font-size-subtitle1);
+  line-height: calc(var(--qds-font-size-subtitle1) * 1.6);
+}
+
+.qds-demo-prose__body {
+  margin: 0;
+  color: var(--qds-text);
+  font-size: var(--qds-font-size-body1);
+  line-height: calc(var(--qds-font-size-body1) * 1.7);
+}
+
 .qds-demo-role-button {
   display: inline-block;
   padding: var(--qds-space-xs) var(--qds-space-sm);

@@ -6,6 +6,15 @@ $framed: '.q-card--bordered, .qds-card--readable, .qds-card--contrast, .qds-card
 $local-dark: selectors.$local-dark;
 $explicit-dark: selectors.$explicit-dark;
 
+@mixin modifiers {
+  .qds-ui .qds-card--borderless:is(.q-card, .qds-card):not(.qds-card--transient, .qds-material) {
+    background: var(--qds-bg-surface-1);
+    border: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+}
+
 @mixin styles {
   // A `dark` prop on a light page re-points the semantic aliases at an inverted surface.
   #{$explicit-dark} {

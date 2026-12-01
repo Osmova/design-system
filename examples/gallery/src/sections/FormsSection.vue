@@ -88,6 +88,24 @@ const channelOptions = [
   { label: 'SMS', value: 'sms', disable: true },
 ]
 
+const faqEntries = [
+  {
+    question: 'Do variants change component behaviour?',
+    caption: 'No',
+    answer: 'Variants are mood shifts expressed as CSS classes over the same token system, so markup and behaviour stay identical.',
+  },
+  {
+    question: 'Can a page adopt one variant without the runtime controller?',
+    caption: 'Yes',
+    answer: 'Keep the variant, mode and palette attributes on one element and import the matching variant stylesheet; persistence and system syncing become the app job.',
+  },
+  {
+    question: 'Where do the design values live?',
+    caption: 'src/tokens',
+    answer: 'One Sass map emits the public --qds-* custom properties; component rules read them through var() instead of keeping a second copy of a value.',
+  },
+] as const
+
 const timezone = ref('UTC+01:00 Paris')
 const timezoneOptions = ['UTC', 'UTC+01:00 Paris', 'UTC-05:00 New York']
 
@@ -311,11 +329,11 @@ function onPinBackspace(index: number) {
       <div class="qds-field-group q-mb-lg" role="group" aria-label="Invite member" data-test="qds-forms-field-group">
         <q-input v-model="memberQuery" name="forms-member" outlined placeholder="name@example.com" aria-label="Member email" />
         <q-select v-model="memberRole" name="forms-member-role" :options="roleOptions" outlined aria-label="Role" />
-        <q-btn unelevated color="primary" no-caps label="Invite" />
+        <q-btn unelevated color="secondary" no-caps label="Invite" data-test="qds-forms-field-group-action" />
       </div>
       <div class="qds-field-group q-mb-sm" role="group" aria-label="Join waitlist" data-test="qds-forms-field-group-pair">
         <q-input v-model="waitlistEmail" name="forms-waitlist" outlined placeholder="you@example.com" aria-label="Waitlist email" />
-        <q-btn unelevated color="primary" no-caps label="Join" />
+        <q-btn unelevated color="secondary" no-caps label="Join" data-test="qds-forms-field-group-pair-action" />
       </div>
       <div class="qds-field-group q-mb-lg" role="group" aria-label="Filter members" data-test="qds-forms-field-group-button-first">
         <q-btn outline no-caps label="Filter" />
@@ -545,10 +563,36 @@ function onPinBackspace(index: number) {
         </div>
       </div>
     </q-card>
+
+    <q-card class="q-pa-lg" data-test="qds-forms-faq">
+      <div class="text-h6 qds-display q-mb-xs">Divider-only FAQ</div>
+      <div class="qds-text-muted q-mb-md">Roomy block padding on the spacing scale with separators as the only cue.</div>
+      <q-list separator class="qds-demo-faq" data-test="qds-faq-list">
+        <q-expansion-item
+          v-for="(entry, index) in faqEntries"
+          :key="entry.question"
+          :label="entry.question"
+          :caption="entry.caption"
+          :default-opened="index === 0"
+          header-class="qds-demo-faq__header"
+          :data-test="`qds-faq-entry-${index + 1}`"
+        >
+          <div class="qds-demo-faq__body qds-text-muted">{{ entry.answer }}</div>
+        </q-expansion-item>
+      </q-list>
+    </q-card>
   </div>
 </template>
 
 <style scoped>
+.qds-demo-faq :deep(.qds-demo-faq__header) {
+  padding-block: var(--qds-space-md);
+}
+
+.qds-demo-faq__body {
+  padding: 0 var(--qds-space-lg) var(--qds-space-md);
+}
+
 .forms-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));

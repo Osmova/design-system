@@ -84,6 +84,11 @@
     box-shadow: none;
   }
 
+  @media (pointer: coarse) {
+    .qds-ui .q-date__calendar-item { padding: 0; }
+    .qds-ui .q-date__calendar-item > .q-btn { width: 100%; height: 100%; min-height: var(--qds-button-dense-min-height); padding: 0; }
+  }
+
   .qds-ui .q-date__calendar-item--out { opacity: var(--qds-disabled-opacity); }
   .qds-ui .q-date .q-date__today { color: var(--qds-fg-strong); box-shadow: none; }
   .qds-ui .q-date :where(.q-date__today) { background-color: var(--qds-state-hover); }
@@ -107,7 +112,7 @@
   }
 
   .qds-ui .q-time__header-ampm .q-time__link { min-width: 2.25rem; padding: 0.125rem var(--qds-space-xs); text-align: center; }
-  .qds-ui .q-time__header-ampm .q-time__link--active { background: var(--qds-segmented-thumb-bg); box-shadow: var(--qds-shadow-sm); }
+  .qds-ui .q-time__header-ampm .q-time__link--active { color: var(--qds-segmented-thumb-fg, var(--qds-fg-strong)); background: var(--qds-segmented-thumb-bg); box-shadow: var(--qds-shadow-sm); }
   .qds-ui .q-time__container-child { background: var(--qds-surface-muted); }
 
   .qds-ui .q-time__clock-position {
@@ -153,9 +158,9 @@
     transition: background-color var(--qds-motion-fast), color var(--qds-motion-fast), box-shadow var(--qds-motion-fast);
   }
 
-  .qds-ui .q-color-picker .q-tab:hover { color: var(--qds-fg-strong); }
+  .qds-ui .q-color-picker .q-tab:not(.q-tab--active):hover { color: var(--qds-fg-strong); }
   .qds-ui .q-color-picker .q-tab .q-icon { font-size: var(--qds-control-icon-size-md); }
-  .qds-ui .q-color-picker .q-tab--active { color: var(--qds-fg-strong); background: var(--qds-segmented-thumb-bg); box-shadow: var(--qds-shadow-sm); }
+  .qds-ui .q-color-picker .q-tab--active { color: var(--qds-segmented-thumb-fg, var(--qds-fg-strong)); background: var(--qds-segmented-thumb-bg); box-shadow: var(--qds-shadow-sm); }
   .qds-ui .q-color-picker .q-tab__indicator,
   .qds-ui .q-color-picker .q-tab::before { display: none; }
   .qds-ui .q-color-picker__header-banner { border-block-end: var(--qds-border-width-control) solid var(--qds-stroke-divider); }
