@@ -167,6 +167,13 @@ Neutral comes first; add `color` when the control carries meaning.
 
 Chips stay soft by default because they usually sit in groups; `.qds-solid` is only meaningful on chips. Buttons sit on the 24/32/40px scale (`size="sm"`, default, `size="lg"`); `dense` uses the 24px step.
 
+## Card and Tab Treatments
+
+- Add `.qds-card--borderless` to a content `QCard` for a tinted surface without a border or shadow.
+- Add `.qds-tabs--ink` to `QTabs` for a solid ink pill, or `.qds-tabs--line` for an underline without an active fill.
+
+These classes work across variants. In Osmova, the unmodified card is flat with a hairline, and the active tab uses a tonal pill.
+
 ## Fields
 
 `QInput`, `QSelect`, and the other `QField` controls place the label **above** a 32px control (24px dense) with a 1px stroke and a 2px brand bar on focus. No markup changes are needed.
@@ -232,7 +239,7 @@ The package is structured around `src/themes/`. For now there is one real theme,
 - `one`: Samsung One UI-inspired neutral grey or true-black pages, rounded blocks, pill controls, a calm blue accent, and touch-friendly rhythm.
 - `term`: opaque amber developer UI on warm cream or near-black panes, with crisp hairline rules, amber fills carrying dark ink, and a monospace-forward feel.
 - `zen`: cool mist and slate surfaces, rounded cards, pill buttons, and restrained sage and sunset accents. Control edges are soft at rest and stronger in contrast modes. The opt-in `.qds-reading` class removes decorative depth and motion.
-- `default` (Osmova) uses electric blue actions, soft card edges, neutral navigation with leading accent rails, and pill filters. Import `@osmova/quasar-design-system/fonts/default.css` for Osmova Sans headings and Inter Light body text.
+- `default` (Osmova) keeps electric blue as the primary role and uses `secondary` for ink actions. Cards are flat and filters use ink pills. Import `@osmova/quasar-design-system/fonts/default.css` for Instrument Sans display fallback and Inter Light body text; licensed Basis Grotesque is first in the display stack but not bundled.
 - `glass`: inspired by Apple's design language. Controls and bars float on a translucent functional layer above opaque content: bars carry no fill of their own and pick up a divider once content scrolls under them, overlay sidebars and sheets float inset, and menus open with a short spring. Prominent controls are capsules, dense ones rounded rectangles, and nested shapes are concentric with their container. Tint is reserved for role fills and selection. It uses the native system font stack and ships no Apple font, symbol or artwork. Control edges are soft or absent; text keeps 4.5:1, and focus rings and state indicators (switch tracks, checkbox and radio boxes, slider rails, errors) keep 3:1. Translucency is decoration only: without `backdrop-filter`, under reduced transparency, forced colours or increased contrast it resolves to opaque surfaces, and increased contrast and forced colours restore a 3:1 edge on every control. Toolbars inside content stay plain; add `qds-glass-bar` to a `QToolbar` to float its buttons on glass.
 - `shadcn`: opaque New York-inspired native Quasar controls with Neutral (default), Gray, Zinc, Stone, and Slate base palettes, compact 36px regular controls, 8px control radii, and 14px card radii. No Tailwind or Reka dependency is required by the package.
 

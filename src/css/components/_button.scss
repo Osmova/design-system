@@ -94,7 +94,7 @@ $accent-fills: ();
 
   .qds-ui .q-btn:where(#{$solid}, .q-btn--outline) {
     border-color: var(--qds-control-stroke-default);
-    box-shadow: var(--qds-shadow-xs);
+    box-shadow: var(--qds-button-rest-shadow, var(--qds-shadow-xs));
   }
 
   .qds-ui .q-btn:where(.q-btn--outline) { background-color: var(--qds-control-fill-default); }

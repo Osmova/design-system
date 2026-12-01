@@ -444,6 +444,8 @@
     --qds-fab-mini-size: #{map.get(map.get(tokens.$components, button), fab-mini-size)};
     --qds-button-elevated-shadow: #{map.get(map.get(tokens.$components, button), elevated-shadow)};
     --qds-button-elevated-shadow-hover: #{map.get(map.get(tokens.$components, button), elevated-shadow-hover)};
+    --qds-button-rest-shadow: initial;
+    --qds-segmented-thumb-fg: initial;
 
     --qds-card-acrylic-tint-rgb: #{map.get(map.get(tokens.$components, card), acrylic-tint-rgb)};
     --qds-card-tonal-opacity: #{map.get(map.get(tokens.$components, card), tonal-opacity)};

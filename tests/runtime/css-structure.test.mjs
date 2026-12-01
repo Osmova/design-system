@@ -11,6 +11,7 @@ const read = (path) => readFileSync(new URL(path, root), 'utf8')
 const entries = [['index', ''], ['index.layered', 'layered/']]
 const bridges = /^--q-(primary|secondary|accent|positive|negative|warning|info)$/
 const order = ['qds.base', 'qds.utilities', 'qds.quasar']
+const explicitModifier = /\.qds-(?:card--borderless|tabs--(?:ink|line))(?![\w-])/
 const owner = (selector, at) => at.some((node) => node.name.endsWith('keyframes')) ? null : ownerOfSelector(selector)
 
 function rules(css) {
@@ -25,7 +26,7 @@ function rules(css) {
 }
 
 function checkOrder(rows, layered) {
-  const variantSeen = new Set()
+  const stages = new Map()
   const sentinels = new Set()
   let lastNormalLayer = -1
   for (const { at, selector, declarations, owner } of rows) {
@@ -50,8 +51,9 @@ function checkOrder(rows, layered) {
         lastNormalLayer = index
       }
       const bucket = `${layer}/${important}`
-      if (owner) variantSeen.add(bucket)
-      else assert.ok(!variantSeen.has(bucket), `shared-after-variant ${bucket}: ${selector} { ${prop} }`)
+      const stage = owner ? 1 : Number(!important && explicitModifier.test(selector)) * 2
+      assert.ok(stage >= (stages.get(bucket) ?? 0), `shared/variant/modifier order ${bucket}: ${selector} { ${prop} }`)
+      stages.set(bucket, stage)
     }
   }
   return [...sentinels].sort()
@@ -74,7 +76,7 @@ test('selector ownership, layer/routing and ordered partitions match both compil
   for (const [entry, prefix] of entries) {
     const full = rules(compileEntry(new URL(`src/css/${entry}.scss`, root).pathname))
     assert.deepEqual(checkOrder(full, Boolean(prefix)), [...VARIANT_SCOPES].sort(), entry)
-    const { inherited, unexpected } = inspectSpecificity(full)
+    const { inherited, unexpected } = inspectSpecificity(full.filter((r) => r.owner || !explicitModifier.test(r.selector)))
     assert.deepEqual(unexpected, [], `${entry}: new shared-over-variant specificity exceptions`)
     console.log(`${entry}: ${inherited} inherited same-hook specificity exceptions`)
     const variantsDir = `dist/css/${prefix}variants/`

@@ -23,7 +23,7 @@ $slots: (
 );
 // Parameters a variant's own scope reads: public rebindings or private --_qds-<variant>-* values.
 $params: (
-  font-family, font-family-display, font-weight-body, font-weight-display, radius-xs, radius-sm, radius-md, radius-xl, space-md,
+  font-family, font-family-display, font-weight-body, font-weight-display, overline, radius-xs, radius-sm, radius-md, radius-xl, space-md,
   motion-fast, motion-spring, motion-ease-out, spring, control-size-sm, control-size-md, control-size-lg, control-letter-spacing,
   control-text-transform, fill-pressed-mix, list-item-min-height, menu-item-min-height, expansion-item-min-height,
   touch-list-item-min-height, touch-menu-item-min-height, touch-expansion-item-min-height, toolbar-dense-min-height,
@@ -34,7 +34,7 @@ $scheme-params: (
   stroke-strong, fg-disabled, scrim, fg-brand, fg-accent, fg-positive, fg-negative, fg-warning, field-edge, filter-edge, filter-fill,
   filter-text, filter-idle, tag-muted, tag-warning, field-stroke, sage, lift-2, lift-3, edge, inset, press, hc-primary, thin-opacity,
   regular-opacity, thick-opacity, thin-brightness, regular-brightness, thick-brightness, button-fill, field-fill, standout-fill,
-  selection-fill, field-label, selection-label, segmented-thumb,
+  selection-fill, field-label, selection-label, segmented-thumb, overlay-shadow,
 );
 
 @function _checked($variant, $values) {

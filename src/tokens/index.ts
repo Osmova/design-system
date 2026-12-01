@@ -343,6 +343,7 @@ export const QDS_TOKENS = [
   '--qds-button-round-size',
   '--qds-button-elevated-shadow',
   '--qds-button-elevated-shadow-hover',
+  '--qds-button-rest-shadow',
   '--qds-fab-size',
   '--qds-fab-mini-size',
 
@@ -605,6 +606,7 @@ export const QDS_TOKENS = [
   // ── Semantic segmented control ──────────────────────────────────────
   '--qds-segmented-track-bg',
   '--qds-segmented-thumb-bg',
+  '--qds-segmented-thumb-fg',
   '--qds-bar-dark-bg',
   '--qds-bar-dark-fg',
 

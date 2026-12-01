@@ -92,6 +92,11 @@ $tonal-fills: map.set($tonal-fills, 'grey', (fg: var(--qds-fg-default), bg: var(
 
   .qds-ui .q-chip .q-chip__icon--remove { border-radius: var(--qds-radius-full); }
 
+  @media (pointer: coarse) {
+    .qds-ui .q-chip.q-chip--clickable:not(.disabled) { min-height: var(--qds-control-size-sm); }
+    .qds-ui .q-chip .q-chip__icon.q-chip__icon--remove { min-width: var(--qds-control-size-xs); height: var(--qds-control-size-xs); }
+  }
+
   @each $fill, $tone in $tonal-fills {
     .qds-ui .q-chip.bg-#{$fill}:not(.qds-solid) {
       @include importance.declarations { color: map.get($tone, fg) !important; background-color: map.get($tone, bg) !important; }
