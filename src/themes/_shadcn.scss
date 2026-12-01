@@ -155,6 +155,8 @@
     card-border: 'var(--qds-border)', card-border-strong: 'var(--qds-border)', card-header-border: 'var(--qds-border)',
     chrome-border: 'var(--qds-border)', chrome-border-soft: 'var(--qds-border)',
     chrome-surface: 'var(--qds-shadcn-sidebar)', chrome-surface-strong: 'var(--qds-shadcn-sidebar)',
+    sidebar-bg: 'var(--qds-shadcn-sidebar)', sidebar-text: 'var(--qds-shadcn-sidebar-foreground)', sidebar-border: 'var(--qds-shadcn-sidebar-border)',
+    floating-radius: 'var(--qds-radius-overlay)', floating-shadow: 'var(--qds-shadow-sm)',
     chrome-shadow: 'var(--qds-chrome-shadow-value, none)', media-frame-shadow: 'var(--qds-media-frame-shadow-value, var(--qds-card-shadow))',
     toolbar-bg: 'var(--qds-shadcn-background)', separator-color: 'var(--qds-border)', handle-color: 'var(--qds-text-muted)',
     menu-bg: 'var(--qds-shadcn-popover)', menu-border: 'var(--qds-border)', menu-radius: 0.5rem, menu-shadow: 'var(--qds-shadow-md)',
