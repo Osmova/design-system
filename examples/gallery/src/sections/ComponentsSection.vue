@@ -57,6 +57,10 @@ const denseToggle = ref(true)
 const slider = ref(42)
 const range = ref({ min: 24, max: 76 })
 const verticalTab = ref('network')
+const inkTab = ref('inbox')
+const lineTab = ref('cases')
+const filters = ['All', 'Projects', 'Agency', 'Clients'] as const
+const activeFilter = ref<string>('All')
 
 const tableColumns = [
   { name: 'surface', label: 'Surface', field: 'surface', align: 'left' as const, sortable: true },
@@ -179,8 +183,26 @@ function notify(type: 'positive' | 'negative' | 'warning' | 'info') {
         <q-chip outline color="accent" label="Outline" />
         <q-chip clickable color="info" label="Clickable" />
         <q-chip dense color="info"><PhInfo :size="14" weight="regular" /> Dense</q-chip>
-        <q-chip class="qds-solid" color="primary" label="Solid" />
         <q-chip color="grey" label="Grey" data-test="qds-chip-grey" />
+      </div>
+      <div class="text-subtitle2 qds-text-muted q-mt-md q-mb-xs">Role chips: <strong>tonal</strong> fill by default, <strong>solid</strong> role fill with <code>qds-solid</code></div>
+      <div class="qds-button-row" role="group" aria-label="Tonal and solid role chips">
+        <q-chip color="primary" label="Tonal" data-test="qds-chip-tonal" />
+        <q-chip class="qds-solid" color="primary" label="Solid" data-test="qds-chip-solid" />
+        <q-chip class="qds-solid" color="positive" label="Solid positive" data-test="qds-chip-solid-positive" />
+        <q-chip class="qds-solid" color="warning" label="Solid warning" data-test="qds-chip-solid-warning" />
+      </div>
+      <div class="text-subtitle2 qds-text-muted q-mt-md q-mb-xs">Roomy filter row (<code>--qds-chip-padding</code> rebound in scope)</div>
+      <div class="qds-button-row qds-demo-filter-row" role="group" aria-label="Filter specimens" data-test="qds-filter-row">
+        <q-chip
+          v-for="filter in filters"
+          :key="filter"
+          clickable
+          :selected="activeFilter === filter"
+          :label="filter"
+          :data-test="`qds-filter-${filter.toLowerCase()}`"
+          @update:selected="activeFilter = filter"
+        />
       </div>
       <div class="text-subtitle2 qds-text-muted q-mt-md q-mb-xs">Floating, multiline, square &amp; avatar</div>
       <div class="qds-button-row items-start q-pt-sm">
@@ -231,6 +253,31 @@ function notify(type: 'positive' | 'negative' | 'warning' | 'info') {
         </div>
       </div>
     </q-card>
+
+    <div class="row q-col-gutter-md" role="group" aria-label="Card treatments" data-test="qds-card-treatments">
+      <div class="col-12 col-sm-6">
+        <q-card data-test="qds-card-default">
+          <q-card-section>
+            <div class="text-subtitle1 qds-text-strong">Default card</div>
+            <div class="qds-text-muted">Surface fill, one hairline edge, no shadow.</div>
+          </q-card-section>
+          <q-card-actions align="right">
+            <q-btn flat no-caps label="Details" />
+          </q-card-actions>
+        </q-card>
+      </div>
+      <div class="col-12 col-sm-6">
+        <q-card class="qds-card--borderless" data-test="qds-card-borderless">
+          <q-card-section>
+            <div class="text-subtitle1 qds-text-strong"><code>qds-card--borderless</code></div>
+            <div class="qds-text-muted">Tinted fill with the edge removed: one cue instead of two.</div>
+          </q-card-section>
+          <q-card-actions align="right">
+            <q-btn flat no-caps label="Details" />
+          </q-card-actions>
+        </q-card>
+      </div>
+    </div>
 
     <!-- QInput / field -->
     <q-card class="q-pa-lg">
@@ -309,20 +356,29 @@ function notify(type: 'positive' | 'negative' | 'warning' | 'info') {
       <div class="text-h6 qds-display q-mb-md">Dialogs, tooltips &amp; popups</div>
       <div class="qds-button-row">
         <q-btn unelevated color="primary" label="Open dialog" no-caps @click="dialogOpen = true" />
-        <q-btn outline color="info" no-caps @click="tooltipOpen = !tooltipOpen">
+        <q-btn outline color="info" no-caps data-test="qds-tooltip-hover-target">
           Tooltip target
           <PhInfo :size="18" weight="regular" />
-          <q-tooltip v-model="tooltipOpen" anchor="top middle" self="bottom middle" no-parent-event>
-            Tokenized tooltip surface with QDS depth.
+          <q-tooltip anchor="top middle" self="bottom middle" data-test="qds-tooltip-hover">
+            Opens on hover and keyboard focus; closes on blur and Escape.
           </q-tooltip>
         </q-btn>
-        <q-btn outline color="accent" no-caps>
+        <q-btn outline color="info" no-caps data-test="qds-tooltip-toggle-target" @click="tooltipOpen = !tooltipOpen">
+          Tooltip on tap
+          <q-tooltip v-model="tooltipOpen" no-parent-event anchor="top middle" self="bottom middle" data-test="qds-tooltip-toggle">
+            Controlled <code>no-parent-event</code> tooltip for a tap-only target.
+          </q-tooltip>
+        </q-btn>
+        <q-btn outline color="accent" no-caps data-test="qds-popup-proxy-trigger">
           Popup proxy
           <PhCalendarBlank :size="18" weight="regular" />
           <q-popup-proxy>
-            <div class="q-pa-md" style="min-width: 220px">
+            <div class="qds-demo-popup-card q-pa-md" data-test="qds-popup-proxy-card">
               <div class="text-subtitle2 qds-text-strong q-mb-xs">Popup surface</div>
-              <div class="qds-text-muted">Uses menu tokens for radius, border, and depth.</div>
+              <div class="qds-text-muted">One painted surface: a menu on desktop, a dialog on mobile.</div>
+              <div class="qds-actions q-mt-sm">
+                <q-btn flat no-caps label="Dismiss" v-close-popup />
+              </div>
             </div>
           </q-popup-proxy>
         </q-btn>
@@ -541,31 +597,41 @@ function notify(type: 'positive' | 'negative' | 'warning' | 'info') {
       <div class="row q-col-gutter-md">
         <div class="col-12 col-md-5">
           <q-tabs v-model="verticalTab" vertical align="left" no-caps class="qds-card qds-vertical-tabs-demo q-pa-xs" data-test="qds-tabs-vertical">
-            <q-tab name="home" label="Home" />
-            <q-tab name="network" label="Network & internet" />
-            <q-tab name="personalization" label="Personalization" />
+            <q-tab name="home" :icon="ppHouse" label="Home" />
+            <q-tab name="network" :icon="ppLink" label="Network & internet" />
+            <q-tab name="personalization" :icon="ppPencilSimple" label="Personalization" />
           </q-tabs>
         </div>
-        <div class="col-12 col-md-7">
-          <div class="qds-card q-pa-md" style="border-radius: var(--qds-radius-md)">
-            <div class="text-subtitle1 qds-text-strong">Short rounded rail</div>
-            <div class="qds-text-muted">
-              Active tabs use a tokenized 2px accent underline that respects padding and avoids boxed fills.
-            </div>
+        <div class="col-12 col-md-7 column" style="gap: var(--qds-space-md)">
+          <div>
+            <div class="text-subtitle2 qds-text-muted q-mb-xs">Tonal pill (default)</div>
+            <q-tabs v-model="horizontalTab" align="left" no-caps data-test="qds-tabs-horizontal">
+              <q-tab name="overview" :icon="ppHouse" label="Overview" />
+              <q-tab name="alerts" :icon="ppBell" label="Alerts">
+                <q-badge color="negative" floating>3</q-badge>
+              </q-tab>
+              <q-tab name="archive" :icon="ppArchive" label="Archive" disable />
+            </q-tabs>
+          </div>
+          <div>
+            <div class="text-subtitle2 qds-text-muted q-mb-xs"><code>qds-tabs--ink</code></div>
+            <q-tabs v-model="inkTab" align="left" no-caps class="qds-tabs--ink" data-test="qds-tabs-ink">
+              <q-tab name="inbox" :icon="ppHouse" label="Inbox" />
+              <q-tab name="queue" :icon="ppBell" label="Queue" />
+              <q-tab name="drop" :icon="ppArchive" label="Archive" />
+            </q-tabs>
+          </div>
+          <div>
+            <div class="text-subtitle2 qds-text-muted q-mb-xs"><code>qds-tabs--line</code></div>
+            <q-tabs v-model="lineTab" align="left" no-caps class="qds-tabs--line" data-test="qds-tabs-line">
+              <q-tab name="cases" :icon="ppHouse" label="Cases" />
+              <q-tab name="clients" :icon="ppLink" label="Clients" />
+              <q-tab name="agency" :icon="ppPencilSimple" label="Agency" />
+            </q-tabs>
           </div>
         </div>
       </div>
       <div class="row q-col-gutter-md q-mt-sm">
-        <div class="col-12 col-md-7">
-          <div class="text-subtitle2 qds-text-muted q-mb-xs">Icons, badge &amp; disabled</div>
-          <q-tabs v-model="horizontalTab" align="left" no-caps data-test="qds-tabs-horizontal">
-            <q-tab name="overview" :icon="ppHouse" label="Overview" />
-            <q-tab name="alerts" :icon="ppBell" label="Alerts">
-              <q-badge color="negative" floating>3</q-badge>
-            </q-tab>
-            <q-tab name="archive" :icon="ppArchive" label="Archive" disable />
-          </q-tabs>
-        </div>
         <div class="col-12 col-md-5">
           <div class="text-subtitle2 qds-text-muted q-mb-xs">Scroll arrows</div>
           <q-tabs v-model="scrollTab" dense no-caps outside-arrows mobile-arrows class="qds-demo-scroll-tabs" data-test="qds-tabs-scroll">
@@ -813,6 +879,20 @@ function notify(type: 'positive' | 'negative' | 'warning' | 'info') {
 </template>
 
 <style scoped>
+/* The desktop menu already provides the surface. */
+.qds-ui .q-dialog__inner > .qds-demo-popup-card {
+  min-inline-size: 16rem;
+  color: var(--qds-fg-default);
+  background: var(--qds-card-bg-opaque);
+  border: var(--qds-border-width-control) solid var(--qds-material-stroke);
+  border-radius: var(--qds-radius-box);
+  box-shadow: var(--qds-material-edge), var(--qds-shadow-lg);
+}
+
+.qds-demo-filter-row {
+  --qds-chip-padding: var(--qds-space-sm) var(--qds-space-lg);
+}
+
 .qds-demo-multiline-badge {
   max-width: 12rem;
 }

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { computed, waitForThemePaint } from './helpers'
+import { computed, resolvedColor, waitForThemePaint } from './helpers'
+import { byHook, paint } from './shadcn-browser'
 
 test('Osmova fields use one border for rest, focus and validation', async ({ page }) => {
   await page.goto('/#forms?variant=default&mode=light')
@@ -12,6 +13,11 @@ test('Osmova fields use one border for rest, focus and validation', async ({ pag
     expect(await computed(page, `[data-test="qds-forms-variant-outlined-${size}"] .q-field__control`, 'height')).toBe(height)
   }
   expect(await computed(page, rest, 'border-color', '::before')).toBe('rgb(232, 232, 236)')
+  for (const [variant, width] of [['outlined', '2px'], ['filled', '0px'], ['standout', '1px']]) {
+    const field = `${byHook(`qds-forms-variant-${variant}-default`)} .q-field__control`
+    expect(await computed(page, field, 'box-shadow')).toBe('none')
+    expect(await computed(page, field, 'border-width', '::before')).toBe(width)
+  }
 
   for (const [state, color] of [
     ['rest', 'rgb(0, 100, 255)'],
@@ -46,3 +52,67 @@ test('Osmova segments and filter chips share the pill selection treatment', asyn
   expect(await computed(page, `${chips}[aria-pressed="true"]`, 'background-color')).toBe('rgb(31, 41, 55)')
   expect(await computed(page, `${chips}[aria-pressed="true"]`, 'color')).toBe('rgb(255, 255, 255)')
 })
+
+for (const mode of ['light', 'dark']) {
+  const open = (section: string) => `/#${section}?variant=default&mode=${mode}`
+
+  test(`Osmova selected tabs and picker labels are readable in ${mode}`, async ({ page }) => {
+    await page.goto(open('components'))
+    for (const kind of ['horizontal', 'vertical', 'ink', 'line']) {
+      const active = `${byHook(`qds-tabs-${kind}`)} .q-tab--active`
+      for (const part of ['.q-tab__label', '.q-tab__icon']) {
+        expect((await paint(page.locator(`${active} ${part}`))).textContrast, `${kind} ${part}`).toBeGreaterThanOrEqual(4.5)
+      }
+    }
+    for (const kind of ['horizontal', 'ink', 'line']) {
+      const indicator = `${byHook(`qds-tabs-${kind}`)} .q-tab--active .q-tab__indicator`
+      expect(await computed(page, indicator, 'display')).toBe(kind === 'line' ? 'block' : 'none')
+    }
+    await page.goto(open('catalog'))
+    for (const selector of [
+      `${byHook('qds-catalog-color')} .q-tab--active .q-tab__icon`,
+      `${byHook('qds-catalog-time')} .q-time__header-ampm .q-time__link--active`,
+    ]) {
+      expect((await paint(page.locator(selector).first())).textContrast, selector).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  test(`Osmova popup proxy has one readable surface in ${mode}`, async ({ page }) => {
+    await page.goto(open('components'))
+    const trigger = page.locator(byHook('qds-popup-proxy-trigger'))
+    const mobile = (page.viewportSize()?.width ?? 0) < 450
+    const content = page.locator(byHook('qds-popup-proxy-card'))
+    await trigger.click()
+    const surface = mobile ? content : page.locator('.q-menu').filter({ has: content })
+    await expect(surface).toBeVisible()
+    await waitForThemePaint(page)
+    const background = await surface.evaluate(element => getComputedStyle(element).backgroundColor)
+    expect(background).toBe(await resolvedColor(page, mobile ? '--qds-bg-card' : '--qds-bg-flyout'))
+    expect((await paint(content.locator('.qds-text-muted'))).textContrast).toBeGreaterThanOrEqual(4.5)
+    if (!mobile) await expect(content).toHaveCSS('box-shadow', 'none')
+    await page.keyboard.press('Escape')
+    await expect(content).toBeHidden()
+  })
+
+  test(`Osmova tooltip opens by focus and dismisses in ${mode}`, async ({ page }) => {
+    await page.goto(open('components'))
+    const target = page.locator(byHook('qds-tooltip-hover-target'))
+    const tooltip = page.locator(byHook('qds-tooltip-hover'))
+    if (await page.evaluate(() => matchMedia('(hover: hover)').matches)) {
+      await target.hover()
+      await expect(tooltip).toBeVisible()
+      await page.mouse.move(0, 0)
+      await expect(tooltip).toBeHidden()
+    }
+    await page.keyboard.press('Tab')
+    await target.focus()
+    await expect(tooltip).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(tooltip).toBeHidden()
+    await page.keyboard.press('Shift+Tab')
+    await page.keyboard.press('Tab')
+    await expect(tooltip).toBeVisible()
+    await page.keyboard.press('Tab')
+    await expect(tooltip).toBeHidden()
+  })
+}
