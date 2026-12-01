@@ -28,7 +28,8 @@ export function checkSourceAndExtensions() {
   console.log(`core source: ${JSON.stringify(source)}; lines report-only; important ≤ ${importantCap}, doubled = 0`)
   assert.ok(source.important <= importantCap, 'core important cap')
   assert.equal(source.doubled, 0, 'core doubled selector cap')
-  for (const [entry, lines, min, gzip] of [['qwindow', 107, 9490, 1582], ['qwindow.layered', 109, 9884, 1623]]) {
+  // 0.11.0 reconciliation: +2 lines for the One/term window title inset (d686e04), measured 109/9650/1603 and 111/10044/1644.
+  for (const [entry, lines, min, gzip] of [['qwindow', 109, 9650, 1603], ['qwindow.layered', 111, 10044, 1644]]) {
     const path = `extensions/${entry}.scss`
     const totals = { ...budget(['extensions/_qwindow-styles.scss', path]), ...size(compileEntry(new URL(path, cssRoot).pathname)) }
     console.log(`${entry}: ${JSON.stringify(totals)}; caps: ${lines} lines/${min} min/${gzip} gzip; important ≤ 4, doubled = 6`)
