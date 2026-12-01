@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { computed, resolvedColor, waitForThemePaint } from './helpers'
+import { CANONICAL_VARIANTS, computed, resolvedColor, waitForThemePaint } from './helpers'
 import { byHook, paint } from './shadcn-browser'
 
 test('Osmova fields use one border for rest, focus and validation', async ({ page }) => {
@@ -74,6 +74,22 @@ for (const mode of ['light', 'dark']) {
       `${byHook('qds-catalog-time')} .q-time__header-ampm .q-time__link--active`,
     ]) {
       expect((await paint(page.locator(selector).first())).textContrast, selector).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  test(`Explicit card and tab styles work across variants in ${mode}`, async ({ page }) => {
+    for (const variant of CANONICAL_VARIANTS) {
+      await page.goto(`/?specimen=${variant}#components?variant=${variant}&mode=${mode}`)
+      await expect(page.locator('body')).toHaveAttribute('data-qds-variant', variant)
+      const card = page.locator(byHook('qds-card-borderless'))
+      await expect(card).toHaveCSS('border-top-width', '0px')
+      await expect(card).toHaveCSS('box-shadow', 'none')
+      const ink = page.locator(`${byHook('qds-tabs-ink')} .q-tab--active`)
+      const line = page.locator(`${byHook('qds-tabs-line')} .q-tab--active`)
+      await expect(ink).toHaveCSS('background-color', await resolvedColor(page, '--qds-fg-strong'))
+      expect((await paint(ink.locator('.q-tab__label'))).textContrast, variant).toBeGreaterThanOrEqual(4.5)
+      await expect(line).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+      await expect(line.locator('.q-tab__indicator')).toHaveCSS('display', 'block')
     }
   })
 

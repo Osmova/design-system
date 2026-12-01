@@ -60,7 +60,7 @@ $track-pad: 0.1875rem;
   $tab: '.q-tabs__content .q-tab[role="tab"]';
 
   .qds-ui #{$ink} #{$tab} { border-radius: var(--qds-radius-full); }
-  .qds-ui #{$ink} .q-tabs__content .q-tab.q-tab--active { color: var(--qds-bg-canvas); background: var(--qds-fg-strong); box-shadow: none; }
+  .qds-ui #{$ink} #{$tab}.q-tab--active { color: var(--qds-bg-canvas); background: var(--qds-fg-strong); box-shadow: none; }
   .qds-ui #{$ink} #{$tab} > .q-tab__indicator { display: none; }
 
   .qds-ui #{$rail}:not(.q-color-picker *, .qds-glass-bar) { background: none; box-shadow: none; }
