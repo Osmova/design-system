@@ -43,6 +43,7 @@ $edge: var(--_qds-osmova-control-edge, var(--_qds-osmova-filter-edge));
   #{$scope} #{$field-framed}:is(#{$field-focus}, .q-field--error, .qds-field--positive, .qds-field--warning) .q-field__control::before { border: var(--qds-field-focus-border-width) solid var(--qds-field-stroke); }
   #{$scope} #{$field-framed} .q-field__control::after { display: none; }
   #{$scope} #{$field}#{$field-focus} .q-field__control { box-shadow: 0 0 0 var(--qds-space-xs) color-mix(in srgb, var(--_qds-osmova-field-stroke) 8%, transparent); }
+  #{$scope} #{$field-framed}#{$field-focus} .q-field__control { background: var(--qds-control-fill-default); }
   #{$scope} :is(.q-field--borderless, .qds-field--ghost):focus-within .q-field__control { outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus); }
 
   #{$scope} .q-btn-toggle { gap: var(--qds-space-xs); padding: 0; }
