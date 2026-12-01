@@ -18,7 +18,7 @@
   #{$shadcn} .q-card > .q-card__section--vert:where(:not(.qds-card__header, .qds-card-header)) + .q-card__section--vert { padding-block-start: 0; }
   #{$shadcn} .q-card > .q-card__section:is(.qds-card__header, .qds-card-header) { padding: var(--qds-space-lg); }
   #{$shadcn} .q-card > .q-card__section:is(.qds-card__header--accent, .qds-card-header--accent) { color: var(--qds-fg-default); background: var(--qds-state-selected); }
-  #{$shadcn} .q-card > .q-card__actions { padding: var(--qds-space-sm) var(--qds-space-lg) var(--qds-space-lg); gap: var(--qds-space-sm); }
+  #{$shadcn} .q-card > .q-card__actions { padding: 0 var(--qds-space-lg) var(--qds-space-lg); gap: var(--qds-space-sm); }
   #{$shadcn} .q-card > .q-card__actions--vert { padding: var(--qds-space-lg); }
   #{$shadcn} .q-card > .q-card__actions .q-btn + .q-btn { margin-inline-start: 0; }
   #{$shadcn} :is(.q-card, .qds-card) :is(.q-card, .qds-card, .qds-tile) { background: var(--qds-card-fill); border: var(--qds-border-width-control) solid var(--qds-card-stroke); box-shadow: var(--qds-shadow-sm); }
@@ -64,7 +64,7 @@
     .q-circular-progress { color: var(--qds-fg-primary); }
     .q-inner-loading { @include materials.solid(var(--qds-bg-card)); }
     .q-inner-loading > .q-spinner { color: var(--qds-fg-primary); }
-    .q-skeleton { background: var(--qds-bg-surface-2); }
+    .q-skeleton { background: color-mix(in srgb, var(--qds-shadcn-primary) 10%, transparent); }
     .q-skeleton--anim-wave::after { background: linear-gradient(90deg, transparent, var(--qds-bg-layer), transparent); }
     .q-tree__node--selected::after { display: none; }
     .q-tree__node-header:active { background: var(--qds-state-pressed); }

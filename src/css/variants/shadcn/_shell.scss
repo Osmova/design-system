@@ -1,5 +1,6 @@
 @use '../../../tokens/roles';
 @mixin base {
+  body.qds-ui.qds-variant-shadcn { background: var(--qds-backdrop); }
   .qds-variant-shadcn:is(.qds-ui,.qds-ui *) {
     :where(h1, h2, h3, h4, h5, h6, .qds-display) { font-family: var(--qds-font-family); }
     :where(a[href]:not([class*='q-'])) { color: var(--qds-fg-primary); text-decoration-color: currentColor; text-underline-offset: var(--qds-space-xs); }

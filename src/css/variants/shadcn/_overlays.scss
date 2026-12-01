@@ -8,11 +8,12 @@
   #{$shadcn} .q-menu--square { border-radius: 0; }
   #{$shadcn} .q-menu > .q-card--flat:not(.q-card--bordered) { background: transparent; border: 0; box-shadow: none; }
   #{$shadcn} .q-menu .q-list { padding: 0; }
-  #{$shadcn} .q-menu .q-item { padding: var(--qds-space-xs) var(--qds-space-sm); gap: var(--qds-space-sm); font-size: var(--qds-font-size-body); line-height: var(--qds-line-height-body); }
+  #{$shadcn} .q-menu .q-item { padding: 0.375rem var(--qds-space-sm); gap: var(--qds-space-sm); font-size: var(--qds-font-size-body); line-height: var(--qds-line-height-body); }
   #{$shadcn} .q-menu :is(.q-item--dense, .q-list--dense > .q-item) { min-height: calc(var(--qds-control-size-sm) - var(--qds-space-xs)); }
   #{$shadcn} .q-menu .q-item__section--avatar { min-width: var(--qds-control-icon-size-md); padding-inline-end: 0; }
-  #{$shadcn} .q-menu .q-item__section--side { padding-inline-start: 0; color: var(--qds-fg-muted); }
-  #{$shadcn} .q-menu :is(.q-item__label--caption, .q-item__label--header) { color: var(--qds-fg-muted); font-size: var(--qds-font-size-caption); }
+  #{$shadcn} .q-menu .q-item__section--side { padding-inline-start: 0; color: var(--qds-fg-muted); font-size: var(--qds-font-size-caption); line-height: var(--qds-line-height-caption); letter-spacing: 0.1em; }
+  #{$shadcn} .q-menu .q-item__label--caption { color: var(--qds-fg-muted); font-size: var(--qds-font-size-caption); }
+  #{$shadcn} .q-menu .q-item__label--header { min-height: 0; padding: 0.375rem var(--qds-space-sm); color: var(--qds-fg-default); font-size: var(--qds-font-size-body); line-height: var(--qds-line-height-body); font-weight: var(--qds-font-weight-medium); letter-spacing: normal; }
   #{$shadcn} .q-menu .q-item:not(.disabled):is(:hover, :focus-visible, .q-manual-focusable--focused, .q-item--active, [aria-selected='true']) { background: var(--qds-state-selected); }
   #{$shadcn} .q-menu .q-item:not(.disabled):active { background: var(--qds-state-pressed); }
   #{$shadcn} .q-menu .q-item > .q-focus-helper { opacity: 0; }
@@ -43,7 +44,10 @@
   #{$shadcn} .q-dialog__inner > .q-card { color: var(--qds-fg-default); border: var(--qds-border-width-control) solid var(--qds-border); box-shadow: var(--qds-shadow-lg); @include materials.solid(var(--qds-bg-canvas)); }
   #{$shadcn} .q-dialog__inner--standard > .q-card { border-radius: var(--qds-radius-overlay); }
   #{$shadcn} .q-dialog__inner--maximized > .q-card { border: 0; box-shadow: none; }
-  #{$shadcn} .q-dialog__title { font-size: var(--qds-font-size-h6); line-height: var(--qds-line-height-h6); font-weight: var(--qds-font-weight-semibold); }
+  #{$shadcn} .q-dialog__inner > .q-card > .q-card__section--vert { padding: var(--qds-space-md) var(--qds-space-lg) 0; }
+  #{$shadcn} .q-dialog__inner > .q-card > .q-card__section--vert:first-child { padding-block-start: var(--qds-space-lg); }
+  #{$shadcn} .q-dialog__inner > .q-card > .q-card__section--vert:last-child { padding-block-end: var(--qds-space-lg); }
+  #{$shadcn} .q-dialog__title { font-size: 1.125rem; line-height: 1; font-weight: var(--qds-font-weight-semibold); }
   #{$shadcn} .q-dialog__message { color: var(--qds-fg-muted); font-size: var(--qds-font-size-body); line-height: var(--qds-line-height-body); }
   #{$shadcn} .q-dialog-plugin__form { max-height: min(50dvh, 24rem); }
   #{$shadcn} .q-dialog-plugin__form .q-option-group > div + div { margin-block-start: var(--qds-space-sm); }
@@ -63,6 +67,9 @@
   $shadcn: selectors.variant(shadcn);
 
   #{$shadcn} .q-dialog__inner > .q-bottom-sheet { color: var(--qds-fg-default); border: var(--qds-border-width-control) solid var(--qds-border); box-shadow: var(--qds-shadow-lg); @include materials.solid(var(--qds-bg-canvas)); }
+  #{$shadcn} .q-dialog__inner > .q-bottom-sheet > .q-card__section--vert { padding: 0.375rem var(--qds-space-md) 0; }
+  #{$shadcn} .q-dialog__inner > .q-bottom-sheet > .q-card__section--vert:first-child { padding-block-start: var(--qds-space-md); }
+  #{$shadcn} .q-bottom-sheet .q-dialog__title { font-size: 1rem; line-height: 1.5rem; }
   #{$shadcn} .q-bottom-sheet__item { font-size: var(--qds-font-size-body); line-height: var(--qds-line-height-body); }
   #{$shadcn} .q-bottom-sheet--list :is(.q-icon, img) { font-size: var(--qds-icon-size-lg); width: var(--qds-icon-size-lg); height: var(--qds-icon-size-lg); }
   #{$shadcn} .q-bottom-sheet--grid .q-bottom-sheet__item { flex: 1 0 calc(25% - 2 * var(--qds-space-xs)); min-width: var(--qds-control-size-lg); }
