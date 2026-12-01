@@ -39,6 +39,7 @@
 @use 'variants/zen' as zen;
 @use 'variants/ink' as ink;
 @use 'variants/default' as osmova;
+@use 'variants/floating' as variant-floating;
 
 @mixin quasar-styles {
   @include button.styles;
@@ -79,6 +80,7 @@
   @include osmova.styles;
   @include card.modifiers;
   @include tabs.modifiers;
+  @include variant-floating.styles;
 }
 
 @mixin styles($layered: false) {

@@ -526,6 +526,8 @@ export const QDS_TOKENS = [
   // ── Toolbar (derived) ───────────────────────────────────────────────
   '--qds-toolbar-bg',
   '--qds-toolbar-dense-min-height',
+  '--qds-toolbar-padding',
+  '--qds-toolbar-gap',
 
   // ── Tile (component) ────────────────────────────────────────────────
   '--qds-tile-min-width',

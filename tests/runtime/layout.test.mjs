@@ -133,3 +133,17 @@ test('an unset floating drawer follows the variant default for the mini rail', a
   assert.ok(classesOf(off, 'div', 'q-drawer__content').includes('qds-floating-off'))
   assert.ok(!classesOf(shadcn, 'div', 'q-drawer__content').includes('qds-floating'), 'the variant default stays CSS-driven')
 })
+
+test('a floating drawer defaults to 256px on desktop and 288px on mobile; the author width wins', async () => {
+  const [desktop, mobile, authored, off] = await Promise.all([
+    render({ floating: true, behavior: 'desktop' }, null, null),
+    render({ floating: true, behavior: 'mobile' }, null, null),
+    render({ floating: true, behavior: 'desktop', width: 300 }, null, null),
+    render({ behavior: 'desktop' }, null, null),
+  ])
+
+  assert.match(desktop, /--q-drawer-width:256px/)
+  assert.match(mobile, /width:288px/)
+  assert.match(authored, /--q-drawer-width:300px/)
+  assert.match(off, /--q-drawer-width:300px/)
+})
