@@ -298,6 +298,10 @@ const ONE_TREE_HEADER = `${ONE_TABS} .q-tree__node-header{min-height:2.75rem}`
 
 // 0.11 review Lane A: compare the exact amended rules in their original cascade order.
 const LANE_A_RULES = new Map([
+  // Quasar emits q-textarea--autogrow; keep the resize declaration and cascade slot.
+  [`${SHADCN_REVIEW} .q-textarea.q-field--autogrow .q-field__native{resize:none}`, [
+    `${SHADCN_REVIEW} .q-textarea.q-textarea--autogrow .q-field__native{resize:none}`,
+  ]],
   [`${CAPTIONS}{color:var(--qds-text-on-solid);background:linear-gradient(180deg, transparent, var(--qds-media-scrim))}`, [
     `${CAPTIONS}{color:var(--qds-media-scrim-fg);background:linear-gradient(180deg, var(--qds-media-scrim), var(--qds-media-scrim-strong))}`,
   ]],
