@@ -25,9 +25,9 @@ $dark: '.qds-variant-default:is(.qds-theme-dark, .qds-theme-dark *, body.qds-ui.
   @each $token in field-edge, field-fill, field-muted, filter-edge, filter-fill, filter-text, filter-idle, tag-muted, tag-warning {
     $d: map.set($d, '--_qds-osmova-#{$token}', '#{map.get($values, $token)}');
   }
-  // In light the outlined field fill doubles as its rest edge, so filled and standout rest on their own surfaces.
-  $d: map.set($d, '--_qds-osmova-field-fill-filled', '#{if(sass($name == light): var(--qds-surface-2); else: var(--_qds-osmova-field-fill))}');
-  $d: map.set($d, '--_qds-osmova-field-fill-standout', '#{if(sass($name == light): var(--qds-surface-0); else: var(--_qds-osmova-field-fill))}');
+  // Light outlined fields are white with the site's grey edge, so filled and standout rest on their own greys.
+  $d: map.set($d, '--_qds-osmova-field-fill-filled', '#{if(sass($name == light): map.get($values, filled-fill); else: var(--_qds-osmova-field-fill))}');
+  $d: map.set($d, '--_qds-osmova-field-fill-standout', '#{if(sass($name == light): var(--qds-surface-2); else: var(--_qds-osmova-field-fill))}');
   $d: map.set($d, '--_qds-osmova-tag-primary', '#{if(sass($name == light): var(--qds-color-primary); else: var(--qds-fg-brand))}');
   @each $role in positive, warning {
     $d: map.set($d, '--_qds-osmova-graphic-#{$role}', 'var(--qds-#{if(sass($name == light): fg; else: color)}-#{$role})');
@@ -178,6 +178,7 @@ $dark: '.qds-variant-default:is(.qds-theme-dark, .qds-theme-dark *, body.qds-ui.
       --qds-font-size-body: 0.9375rem;
       @each $token, $value in map.get($profile, overline) { --qds-#{$token}-overline: #{$value}; }
       --qds-field-padding-inline: #{map.get($profile, field-padding)};
+      --qds-field-focus-border-width: #{map.get($profile, field-edge-width)};
     }
 
     #{$dark} {
