@@ -30,6 +30,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - **shadcn tab panels.** 0.11.0 padded them `md` on the block axis and `xs` inline; 0.12 follows upstream `TabsContent` with no padding, so content sits flush under the tab list.
 - **One component catalog.** Storybook now covers every skinned Quasar family, with toolbar switches for variant, mode, shadcn palette and ink colour. Histoire is removed; the old `/histoire/` address forwards to `/storybook/`.
 
+### Fixed
+
+- **`fonts/open-sans.css` now matches the font stacks.** The face is declared as `'Open Sans'`, the name the QDS stacks use, so importing the file takes effect. `'Open Sans Variable'` stays declared on the same files for stacks written against 0.11. `fonts/zen.css` keeps Fraunces Variable italic as an opt-in display face; no stack names it, so set `--qds-font-family-display` to use it.
+
 ## [0.11.0] — 2026-11-30
 
 ### Added
