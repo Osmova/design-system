@@ -83,8 +83,7 @@ $rail: "#{$w} .q-item:is(.q-item--active, [aria-selected='true'])::before, #{$w}
   #{$w} .q-tab:is(:hover, .q-tab--active) { color: var(--qds-fg-strong); }
   #{$w} .q-tab.disabled:not(.q-color-picker *) { color: var(--qds-fg-disabled); }
   #{$w} .q-tab:focus-visible:not(.q-color-picker *) { outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus); outline-offset: calc(-1 * var(--qds-focus-ring-width)); box-shadow: none; }
-  #{$w} .q-tab__icon { width: 24px; height: 24px; font-size: 24px; }
-  #{$w} .q-tabs__arrow { font-size: var(--qds-control-icon-size-md); }
+  #{$w} .q-tab__icon:where(:not(.q-tabs__arrow)) { width: 24px; height: 24px; font-size: 24px; }
 
   #{$w} .q-tab .q-tab__indicator {
     display: block;

@@ -31,7 +31,8 @@ $track-pad: 0.1875rem;
   .qds-ui .q-tab:where(.q-tab--active) { color: var(--qds-segmented-thumb-fg, var(--qds-fg-strong)); background: var(--qds-segmented-thumb-bg); box-shadow: var(--qds-shadow-sm); }
   .qds-ui .q-tab:focus-visible { @include focus.outline-ring($inset: true); }
   .qds-ui .q-tab__label { font-size: var(--qds-font-size-body1); line-height: var(--qds-line-height-body1); font-weight: var(--qds-font-weight-medium); }
-  .qds-ui .q-tab__icon { width: var(--qds-control-icon-size-md); height: var(--qds-control-icon-size-md); font-size: var(--qds-control-icon-size-md); }
+  // Scroll arrows carry .q-tab__icon too; they keep Quasar's full-height geometry.
+  .qds-ui .q-tab__icon:where(:not(.q-tabs__arrow)) { width: var(--qds-control-icon-size-md); height: var(--qds-control-icon-size-md); font-size: var(--qds-control-icon-size-md); }
   .qds-ui .q-tab__indicator { display: none; }
   .qds-ui .q-tab__content > .q-badge--floating { translate: none; }
   .qds-ui .q-tabs__arrow { min-width: var(--qds-control-size-sm); color: var(--qds-fg-muted); font-size: var(--qds-control-icon-size-md); text-shadow: none; }
