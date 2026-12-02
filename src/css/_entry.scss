@@ -41,6 +41,7 @@
 @use 'variants/default' as osmova;
 @use 'variants/floating' as variant-floating;
 @use 'variants/panels' as variant-panels;
+@use 'variants/field-labels' as variant-field-labels;
 
 @mixin quasar-styles {
   @include button.styles;
@@ -81,6 +82,7 @@
   @include osmova.styles;
   @include variant-floating.styles;
   @include variant-panels.styles;
+  @include variant-field-labels.styles;
   @include card.modifiers;
   @include tabs.modifiers;
 }
