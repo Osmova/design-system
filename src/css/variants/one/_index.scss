@@ -7,8 +7,7 @@
   $nav-parent: selectors.$nav-parent;
   $subpage-tabs: selectors.$subpage-tabs;
 
-  .qds-ui .qds-variant-one .q-btn:where(:not(.q-btn--fab, .q-btn--fab-mini, .q-btn--round, .q-btn--dense)),
-  .qds-ui.qds-variant-one .q-btn:where(:not(.q-btn--fab, .q-btn--fab-mini, .q-btn--round, .q-btn--dense)) {
+  #{$one} .q-btn:where(:not(.q-btn--fab, .q-btn--fab-mini, .q-btn--round, .q-btn--dense)) {
     padding-inline: max(var(--qds-button-padding-inline), var(--qds-space-md));
   }
 
@@ -16,21 +15,18 @@
   #{$one} :is(.q-card, .qds-card) :is(.q-card, .qds-card, .qds-tile, .qds-settings-card, .q-carousel) { --qds-card-fill: var(--qds-surface-focus-block); --qds-control-fill-default: var(--qds-surface-0); }
   #{$one} :is(.q-card, .qds-card) :is(.q-card, .qds-card, .qds-tile):where(:not(.qds-material, .qds-card--transient)) { background: var(--qds-card-fill); }
 
-  .qds-ui.qds-variant-one .q-field,
-  .qds-ui .qds-variant-one .q-field { --qds-field-fill: var(--qds-control-fill-default); }
+  #{$one} .q-field { --qds-field-fill: var(--qds-control-fill-default); }
 
-  .qds-ui.qds-variant-one :is(.q-field--outlined, .q-field--filled),
-  .qds-ui .qds-variant-one :is(.q-field--outlined, .q-field--filled) { --qds-field-radius: calc(var(--qds-radius-control) + 0.25rem); }
+  #{$one} :is(.q-field--outlined, .q-field--filled) { --qds-field-radius: calc(var(--qds-radius-control) + 0.25rem); }
 
-  .qds-ui.qds-variant-one :is(.q-field--outlined, .q-field--filled) .q-field__control,
-  .qds-ui .qds-variant-one :is(.q-field--outlined, .q-field--filled) .q-field__control { padding-inline: max(var(--qds-field-padding-inline), var(--qds-space-md)); }
+  #{$one} :is(.q-field--outlined, .q-field--filled) .q-field__control { padding-inline: max(var(--qds-field-padding-inline), var(--qds-space-md)); }
   // PIN cells fit their digit; the One field inset would clip it.
   #{$one} .qds-pin > .q-field .q-field__control { padding-inline: 0; }
 
   // One fields draw the full perimeter instead of the focus bar.
   #{$one-field} { --_qds-field-edge: var(--qds-border-width-control); --_qds-field-edge-active: var(--qds-field-focus-border-width); }
   #{$one-field}.q-field--highlighted:not(.q-field--error, .qds-field--positive, .qds-field--warning) .q-field__control::before { border-color: var(--qds-stroke-focus); }
-  :is(.qds-ui.qds-variant-one, .qds-ui .qds-variant-one) :is(.qds-field--positive, .qds-field--warning) { --qds-field-tone: var(--qds-field-tone-fg); }
+  #{$one} :is(.qds-field--positive, .qds-field--warning) { --qds-field-tone: var(--qds-field-tone-fg); }
 
   #{$one} .q-menu { border-radius: var(--qds-card-radius); }
   #{$one} .q-menu .q-list { padding: var(--qds-space-sm); }
@@ -74,8 +70,7 @@
   #{$one} .q-table__container:where(:not(.q-table--bordered, .qds-table--bordered)) { border-color: transparent; }
   #{$one} :is(.q-table__top, .q-table__bottom) { min-height: 3.5rem; }
 
-  .qds-ui .qds-variant-one .q-pagination .q-btn,
-  .qds-ui.qds-variant-one .q-pagination .q-btn {
+  #{$one} .q-pagination .q-btn {
     flex-basis: 2.75rem;
     height: 2.75rem;
   }
@@ -90,7 +85,7 @@
   #{$one} .q-drawer--mini { background: var(--qds-card-fill); }
   #{$one} .q-drawer--mini .q-list { margin: 0; background: transparent; }
 
-  :is(.qds-ui.qds-variant-one, .qds-ui .qds-variant-one) .q-footer {
+  #{$one} .q-footer {
     border-start-start-radius: var(--qds-card-radius);
     border-start-end-radius: var(--qds-card-radius);
     box-shadow: var(--qds-shadow-8);
@@ -106,7 +101,7 @@
   #{$one} .q-date__arrow { width: auto; --qds-button-dense-min-height: 1.75rem; }
   #{$one} .q-date__calendar-days { --qds-button-dense-min-height: 2rem; }
 
-  :is(.qds-ui.qds-variant-one, .qds-ui .qds-variant-one) .qds-field-group > .q-btn { --qds-button-radius: calc(var(--qds-radius-control) + 0.25rem); }
+  #{$one} .qds-field-group > .q-btn { --qds-button-radius: calc(var(--qds-radius-control) + 0.25rem); }
 
   #{$one} .q-tree__node-header { min-height: 2.75rem; }
   #{$one} .q-tree__node--selected::after { display: none; }
