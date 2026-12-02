@@ -35,7 +35,7 @@ async function mount(browser, bodyClass, ink, options = {}) {
   await page.addScriptTag({ content: assets.quasar })
   await page.evaluate((roleNames) => {
     const { createApp, h, reactive, nextTick } = Vue
-    const { QBtn, QInput, QTabs, QTab, QMenu, QList, QItem, QItemSection, QItemLabel, QSeparator, QChip, QToggle, QBadge, QBanner } = Quasar
+    const { QBtn, QInput, QTabs, QTab, QMenu, QList, QItem, QItemSection, QItemLabel, QSeparator, QChip, QToggle, QBadge, QBanner, QBar } = Quasar
     const state = reactive({ value: 'Ruled paper', tab: 'notes', side: 'pens', menu: false, on: true, off: false })
     const field = (id, props) => h('div', { id }, h(QInput, { modelValue: state.value, 'onUpdate:modelValue': (v) => { state.value = v }, ...props }))
     const app = createApp({ setup: () => () => [
@@ -85,6 +85,7 @@ async function mount(browser, bodyClass, ink, options = {}) {
             () => [['overview', 'Overview'], ['notes', 'Notes'], ['sketches', 'Sketches'], ['archive', 'Archive']].map(([name, label]) => h(QTab, { name, label, disable: name === 'archive' })))),
           h('div', { id: 'vtabs' }, h(QTabs, { vertical: true, modelValue: state.side, 'onUpdate:modelValue': (v) => { state.side = v }, style: 'width:200px' },
             () => [['pens', 'Pens'], ['paper', 'Paper'], ['ink', 'Ink wells']].map(([name, label]) => h(QTab, { name, label })))),
+          h(QBar, { id: 'dark-bar', dark: true }, () => h('span', 'Dark bar')),
         ]),
         h(QBtn, { id: 'anchor', label: 'Open menu', outline: true, onClick: () => { state.menu = true } }, () => h(QMenu, {
           id: 'menu', noParentEvent: true, modelValue: state.menu, 'onUpdate:modelValue': (v) => { state.menu = v }, transitionDuration: 0, anchor: 'bottom left', self: 'top left', offset: [0, 10],
@@ -186,6 +187,21 @@ try {
         s[name] = await read(page, selector, [...PAINT, 'border-bottom-color', 'border-bottom-width', 'border-bottom-style'], pseudo)
       }
       const menuFill = opaque(s.menu['background-color'], `${at} menu`)
+      // Tabs sit on the page with no segmented track; a dark bar keeps its own ink fill.
+      const track = await read(page, '#tabs .q-tabs__content', ['padding-top', 'background-color'])
+      assert.equal(rgb(track['background-color'])[3], 0, `${at} tabs carry no segmented track`)
+      assert.equal(parseFloat(track['padding-top']), 0, `${at} tabs track has no inset`)
+      const bar = await page.locator('#dark-bar').evaluate((el) => {
+        const probe = document.createElement('span')
+        probe.style.background = 'var(--qds-bar-dark-bg)'
+        el.append(probe)
+        const expected = getComputedStyle(probe).backgroundColor
+        probe.remove()
+        const { color, backgroundColor } = getComputedStyle(el)
+        return { expected, color, backgroundColor }
+      })
+      assert.deepEqual(opaque(bar.backgroundColor, `${at} dark bar`), opaque(bar.expected, `${at} dark bar token`), `${at} dark bar paints --qds-bar-dark-bg`)
+      record(at, 'dark bar text', contrast(rgb(bar.color), rgb(bar.backgroundColor)), 4.5)
 
       for (const [label, color, fill] of [
         ['button label', s.button.color, opaque(s.button['background-color'], `${at} button`)], ['outline label', s.outline.color, pageFill], ['flat label', s.flat.color, pageFill],

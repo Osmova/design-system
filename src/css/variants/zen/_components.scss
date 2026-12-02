@@ -169,7 +169,7 @@ $ease: var(--qds-motion-fast);
     color: var(--_qds-zen-surface-ink, var(--qds-fg-default));
   }
   // The tray is the tabs element itself; the shared segmented track inside it steps aside.
-  #{$zen} .q-tabs__content { padding: 0; background: none; border-radius: 0; }
+  #{$zen} .q-tabs__content:not(.q-color-picker *) { padding: 0; background: none; border-radius: inherit; }
   #{$zen} .q-tab {
     min-height: var(--qds-tab-min-height);
     padding: 0 var(--qds-space-md);
@@ -183,7 +183,8 @@ $ease: var(--qds-motion-fast);
   #{$zen} .q-tab__label { font-size: 0.875rem; font-weight: var(--qds-font-weight-medium); text-transform: none; letter-spacing: 0; }
   #{$zen} .q-tab--active { background: var(--_qds-zen-tab-tray, var(--qds-surface-brand-soft)); color: var(--_qds-zen-surface-ink, var(--qds-fg-brand)); }
   #{$zen} .q-tab--active .q-tab__label { font-weight: var(--qds-font-weight-semibold); }
-  #{$zen} .q-tab .q-tab__indicator { display: block; height: 3px; border-radius: var(--qds-radius-full); color: var(--_qds-zen-surface-ink, var(--qds-fg-brand)); }
+  #{$zen} .q-tab:not(.q-color-picker *) .q-tab__indicator { display: block; }
+  #{$zen} .q-tab .q-tab__indicator { height: 3px; border-radius: var(--qds-radius-full); color: var(--_qds-zen-surface-ink, var(--qds-fg-brand)); }
   #{$zen} #{$painted-surface} :is(.q-tab:not(.disabled), .q-tab__indicator, .q-tabs__arrow) {
     @include importance.declarations { color: var(--_qds-zen-surface-ink, var(--qds-fg-brand)) !important; }
   }
@@ -479,6 +480,8 @@ $ease: var(--qds-motion-fast);
   #{$zen} #{$selected-item}#{$role-fill} #{$selected-content} { color: #{$surface-ink}; }
   #{$zen} :is(.q-checkbox, .q-radio, .q-toggle):not(.disabled, .qds-option-group--card *) :is(.q-checkbox__label, .q-radio__label, .q-toggle__label) { color: #{$surface-ink}; }
   #{$zen} :is(.q-checkbox, .q-radio, .q-toggle):focus-visible :is(.q-checkbox__inner, .q-radio__inner, .q-toggle__inner) { outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus); outline-offset: 0; }
+  #{$zen} .q-checkbox:focus-visible .q-checkbox__inner { border-radius: var(--qds-radius-sm); }
+  #{$zen} .q-toggle:focus-visible .q-toggle__inner { outline-offset: var(--qds-focus-ring-offset); }
   #{$zen} :is(.q-checkbox, .q-radio, .q-toggle):not(.qds-option-group--card *):focus-visible :is(.q-checkbox__inner, .q-radio__inner, .q-toggle__inner) { outline-color: #{$outer-focus}; }
   #{$zen} .q-checkbox .q-checkbox__bg,
   #{$zen} .q-toggle .q-toggle__track { border-color: #{$surface-edge}; }
