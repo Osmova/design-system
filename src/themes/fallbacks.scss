@@ -355,7 +355,8 @@
     @include qds-on-fill(tokens.$light-on-fill);
     --qds-media-scrim: rgba(0, 0, 0, 0.58);
     --qds-media-scrim-strong: rgba(0, 0, 0, 0.86);
-    --qds-media-scrim-fg: #{map.get(tokens.$dark-text, strong)};
+    // Pure white on the black scrim, as in 0.11.0 (T178 requires it).
+    --qds-media-scrim-fg: #ffffff;
     --qds-border: #{map.get(tokens.$borders, light)};
     --qds-border-subtle: #{map.get(tokens.$borders, subtle)};
 
