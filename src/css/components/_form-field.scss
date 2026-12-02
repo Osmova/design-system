@@ -121,10 +121,13 @@ $wrap: '.qds-ui .qds-field-group:where(:has(> :nth-child(3)):not(:has(> .q-field
   .qds-ui .qds-field--dropzone {
     --qds-field-height: 6rem;
     --qds-field-icon: calc(2 * var(--qds-icon-size-md));
+    --_qds-field-edge: var(--qds-border-width-control);
   }
 
   .qds-ui .qds-field--dropzone .q-field__control { flex-direction: column; justify-content: center; }
-  .qds-ui .qds-field--dropzone .q-field__control::before { border: var(--qds-border-width-control) dashed var(--qds-stroke-default); }
+  // Framed zones take their widths from the field edge parameters; the other modes draw the tile edge here.
+  .qds-ui .qds-field--dropzone .q-field__control::before { border-style: dashed; border-color: var(--qds-stroke-default); }
+  .qds-ui .qds-field--dropzone:where(:not(.q-field--outlined, .q-field--filled, .q-field--standout)) .q-field__control::before { border-width: var(--qds-border-width-control); }
   .qds-ui .qds-field--dropzone .q-field__marginal {
     justify-content: center;
     height: auto;

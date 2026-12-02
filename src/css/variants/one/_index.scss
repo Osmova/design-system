@@ -28,9 +28,7 @@
   #{$one} .qds-pin > .q-field .q-field__control { padding-inline: 0; }
 
   // One fields draw the full perimeter instead of the focus bar.
-  #{$one-field} .q-field__control::before { border-width: var(--qds-border-width-control); }
-  #{$one-field} .q-field__control::after { display: none; }
-  #{$one-field}:is(.q-field--highlighted, .q-field--error, .qds-field--positive, .qds-field--warning) .q-field__control::before { border-width: var(--qds-field-focus-border-width); }
+  #{$one-field} { --_qds-field-edge: var(--qds-border-width-control); --_qds-field-edge-active: var(--qds-field-focus-border-width); }
   #{$one-field}.q-field--highlighted:not(.q-field--error, .qds-field--positive, .qds-field--warning) .q-field__control::before { border-color: var(--qds-stroke-focus); }
   :is(.qds-ui.qds-variant-one, .qds-ui .qds-variant-one) :is(.qds-field--positive, .qds-field--warning) { --qds-field-tone: var(--qds-field-tone-fg); }
 
