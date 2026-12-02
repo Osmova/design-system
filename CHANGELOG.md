@@ -49,7 +49,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - **Osmova outlined dropzone.** It draws the dashed tile edge, as in other variants, instead of a solid 2px edge.
 - **In-field labels keep their own line** in every variant except win and shadcn, which stack the label above the control:
   - a labelled field that shows its placeholder raises the label to its floated place instead of drawing it over the placeholder;
-  - labelled selects and files start their value, chips included, on the value line under the label; more chips grow the field;
+  - labelled selects and files start their value, chips included, on the value line under the label; chips keep the end inset, and more chips grow the field;
   - from 45rem, `.qds-field--start` labels keep their beside-the-control place and size with a placeholder shown, and a start select or file keeps its one-line height;
   - a labelled dropzone stacks its icon, label and prompt in one centred column;
   - glass labelled textareas keep the value inset under the label.

@@ -28,6 +28,9 @@ $placeholder-shown: ':has(+ :is(.q-field__native, .q-field__input):placeholder-s
         padding-block: var(--qds-field-value-inset-block-start) 0;
       }
       #{$scope} .q-field--labeled.q-field--auto-height.q-field--dense:where(:not(.qds-field--dropzone)) .q-field__native { padding-block-start: var(--qds-field-value-inset-block-start-dense); }
+      // One value line fills the field exactly; chips are taller, so they keep the end inset instead of the bottom edge.
+      #{$scope} .q-field--labeled.q-field--auto-height:where(:not(.qds-field--dropzone)) .q-field__native:where(:has(.q-chip)) { padding-block-end: var(--qds-field-value-inset-block-end); }
+      #{$scope} .q-field--labeled.q-field--auto-height.q-field--dense:where(:not(.qds-field--dropzone)) .q-field__native:where(:has(.q-chip)) { padding-block-end: var(--qds-field-value-inset-block-end-dense); }
       // A dropzone stacks icon, label and prompt in one centred column.
       #{$scope} .qds-field--dropzone.q-field--labeled .q-field__control-container { flex-direction: column; align-items: center; }
       #{$scope} .qds-field--dropzone.q-field--labeled .q-field__label { position: static; max-width: 100%; transform: none; }
