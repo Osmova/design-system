@@ -90,6 +90,9 @@ $native-action: ":where(a[href], button, input, select, textarea, summary, [cont
   // A button joined to fields shares their edge: the field radius and no lift of its own.
   #{$glass} .qds-field-group > .q-btn { --qds-button-radius: var(--qds-radius-control); }
   #{$glass} .q-btn:focus-visible { outline: var(--qds-focus-ring-width) solid #{$focus}; outline-offset: 2px; }
+  // QBtn's important `no-outline` clears the button's own outline, so the ring is drawn on its focus helper.
+  #{$glass} .q-btn:focus-visible > .q-focus-helper { display: block; opacity: 1; background: none; outline: var(--qds-focus-ring-width) solid var(--_qds-focus-on-surface, #{$focus}); outline-offset: inherit; transition: none; }
+  #{$glass} .q-btn:focus-visible > .q-focus-helper::before, #{$glass} .q-btn:focus-visible > .q-focus-helper::after { content: none; }
   #{$glass} .q-btn:where(:not(#{$role-fill}, .qds-tonal, .q-btn-toggle > [aria-pressed='true'], .q-pagination [aria-current='page'])) {
     --_qds-context-role-text: var(--_qds-glass-surface-ink);
     --_qds-focus-on-surface: var(--_qds-glass-forced-edge, var(--_qds-glass-surface-ink));
