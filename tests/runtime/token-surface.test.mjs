@@ -69,8 +69,8 @@ test('optional window deliveries read registered tokens or their own local prope
 })
 
 test('consumer hook tokens stay unset: only the :root fallback may assign them', () => {
-  // Theme-seeded defaults: the variant token layers assign these two on purpose.
-  const themeSeeded = new Set(['--qds-button-rest-shadow', '--qds-segmented-thumb-fg'])
+  // Theme-seeded defaults: the variant token layers assign these on purpose (win seeds the touch sizes).
+  const themeSeeded = new Set(['--qds-button-rest-shadow', '--qds-segmented-thumb-fg', '--qds-chip-touch-min-height', '--qds-date-touch-item-padding', '--qds-date-touch-day-width'])
   const hooks = new Set()
   fromSource('themes/fallbacks').walkDecls(/^--qds-/, (decl) => {
     if (decl.value === 'initial' && decl.parent.selector === ':root' && !themeSeeded.has(decl.prop)) hooks.add(decl.prop)

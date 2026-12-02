@@ -49,6 +49,8 @@ $edge: var(--_qds-osmova-control-edge, var(--_qds-osmova-filter-edge));
   #{$scope} :is(.q-field--outlined, #{$field-framed}#{$field-stroke-focus}) { --_qds-field-edge: var(--qds-field-focus-border-width); }
   #{$scope} .q-field--outlined .q-field__control::before,
   #{$scope} #{$field-framed}:is(#{$field-stroke-focus}, .q-field--error, .qds-field--positive, .qds-field--warning) .q-field__control::before { border-style: solid; border-color: var(--qds-field-stroke); }
+  // The dropzone keeps the shared dashed tile in every state; only its own control, not nested fields.
+  #{$scope} .qds-field--dropzone.q-field--outlined > .q-field__inner > .q-field__control::before { border-style: dashed; }
   #{$scope} #{$field}#{$field-focus} .q-field__control { box-shadow: 0 0 0 var(--qds-space-xs) color-mix(in srgb, var(--_qds-osmova-field-stroke) 8%, transparent); }
   #{$scope} #{$field-framed}#{$field-focus} .q-field__control { background: var(--qds-control-fill-default); }
   #{$scope} :is(.q-field--borderless, .qds-field--ghost):focus-within .q-field__control { outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus); }

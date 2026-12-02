@@ -478,6 +478,10 @@
     --qds-chip-padding: #{map.get(map.get(tokens.$components, chip), padding)};
     --qds-chip-dense-min-height: #{map.get(map.get(tokens.$components, chip), dense-min-height)};
     --qds-chip-dense-padding: #{map.get(map.get(tokens.$components, chip), dense-padding)};
+    // Theme-seeded touch hooks: unset here so each read falls back to its own default; win seeds its 0.11.0 sizes.
+    --qds-chip-touch-min-height: initial;
+    --qds-date-touch-item-padding: initial;
+    --qds-date-touch-day-width: initial;
 
     --qds-field-padding-inline: #{map.get(map.get(tokens.$components, field), padding-inline)};
     --qds-field-label-size: #{map.get(map.get(tokens.$components, field), label-size)};

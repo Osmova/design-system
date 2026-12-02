@@ -590,7 +590,7 @@ test.describe('forms', () => {
       [getComputedStyle(control), getComputedStyle(control, '::before')].some((style) => style.borderTopStyle === 'dashed'),
     )
     expect.soft(dashed, 'dropzone draws a dashed tile').toBe(true)
-    for (const variant of ['shadcn', 'glass'] as Variant[]) {
+    for (const variant of ['shadcn', 'glass', 'default'] as Variant[]) {
       await applyTheme(page, 'light', variant)
       const zone = await page.locator(`${byHook('qds-forms-dropzone')} .q-field__control`).evaluate((control) => {
         const style = getComputedStyle(control)
