@@ -58,7 +58,8 @@
   }
 
   #{$one} .q-tabs--vertical .q-tabs__content { border-radius: var(--qds-radius-lg); }
-  #{$one} .q-tab { min-height: var(--qds-control-size-md); border-radius: var(--qds-radius-full); }
+  // Colour-picker tabs keep the picker's segmented shape inside its track (73e6c70).
+  #{$one} .q-tab:where(:not(.q-color-picker *)) { min-height: var(--qds-control-size-md); border-radius: var(--qds-radius-full); }
   #{$one} .q-tabs--vertical .q-tab { border-radius: var(--qds-radius-control); }
   #{$one} .q-tab .q-tab__indicator { display: none; }
   #{$one} .q-tab.q-tab--active { background: var(--qds-segmented-thumb-bg); box-shadow: var(--qds-shadow-2); }
