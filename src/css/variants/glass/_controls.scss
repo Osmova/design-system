@@ -80,7 +80,8 @@ $native-action: ":where(a[href], button, input, select, textarea, summary, [cont
   #{$glass} .q-btn { border-radius: var(--qds-button-radius); letter-spacing: -0.01em; text-transform: none; }
   #{$glass} .q-btn:is(.q-btn--round, .q-btn--fab, .q-btn--fab-mini) { border-radius: var(--qds-radius-full); }
   #{$glass} .q-btn:not(.q-btn--dense, .q-btn--fab, .q-btn--fab-mini, .q-pagination *) { min-width: clamp(var(--qds-button-size-sm), calc(var(--qds-button-min-height) + (1em - 0.875rem) * 2), var(--qds-button-size-lg)); }
-  #{$glass} .q-date__calendar-item > .q-btn { min-height: 0; }
+  // Touch keeps the shared coarse floor, so a day stays a full-size target.
+  @media not (pointer: coarse) { #{$glass} .q-date__calendar-item > .q-btn { min-height: 0; } }
   #{$glass} .q-pagination .q-btn:not(.q-btn--round) { border-radius: var(--qds-radius-control); }
   #{$glass} .q-btn:is(.q-btn--standard, .q-btn--unelevated, .q-btn--push):not(.q-btn-toggle > *, .qds-field-group > *) { border-color: transparent; box-shadow: none; }
   #{$glass} .q-btn:is(.q-btn--standard, .q-btn--unelevated, .q-btn--push):where(:not([class*='bg-'], .q-btn-toggle > *, .qds-field-group > *, :hover, :active)) { background-color: var(--_qds-glass-role-wash, var(--_qds-glass-button-fill)); }
