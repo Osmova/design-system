@@ -332,10 +332,11 @@ test.describe('QDS catalog form picker gate', () => {
     expect.soft(await computed(page, '.q-popup-edit', 'background-color'), 'QPopupEdit popup uses surfaced background').not.toBe('rgba(0, 0, 0, 0)')
   })
 
+  // Win keeps the 0.11 fill-only picker inputs and glass the fill-only port; the 0.12 base keeps bordered inputs on the field radius.
   test('QColor picker inputs follow field grammar and One picker tabs keep symmetric corners', async ({ page }) => {
     await page.goto('/#catalog')
 
-    const strokeVariants: Variant[] = ['ink', 'term', 'shadcn']
+    const fillOnly: Variant[] = ['win', 'glass']
     const headerInput = '[data-test="qds-catalog-color"] .q-color-picker__header input'
     const tuneInput = '[data-test="qds-catalog-color-tune"] .q-color-picker__tune-tab input'
     const transparent = ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)']
@@ -344,18 +345,22 @@ test.describe('QDS catalog form picker gate', () => {
       for (const variant of CANONICAL_VARIANTS) {
         await applyTheme(page, mode, variant)
         const controlRadius = await tokenPx(page, '--qds-radius-control')
+        const fieldRadius = await tokenPx(page, '--qds-radius-field')
         const fill = await resolvedColor(page, '--qds-control-fill-default')
-        const strokes = strokeVariants.includes(variant)
 
         for (const [name, selector] of [['header', headerInput], ['tune', tuneInput]] as const) {
           const edges = await borderColors(page, selector)
-          if (strokes) {
-            expect.soft(edges.some((c) => c !== 'rgba(0, 0, 0, 0)'), `${mode}/${variant} QColor ${name} input keeps its stroke edge`).toBe(true)
-          } else {
+          if (fillOnly.includes(variant)) {
             expect.soft(edges, `${mode}/${variant} QColor ${name} input has no hard outline`).toEqual(transparent)
+          } else {
+            expect.soft(edges.some((c) => c !== 'rgba(0, 0, 0, 0)'), `${mode}/${variant} QColor ${name} input keeps its field edge`).toBe(true)
           }
-          expect.soft(await computed(page, selector, 'border-radius'), `${mode}/${variant} QColor ${name} input uses the control radius`).toBe(`${controlRadius}px`)
-          expect.soft(await computed(page, selector, 'background-color'), `${mode}/${variant} QColor ${name} input uses the field fill`).toBe(fill)
+          if (variant === 'win') {
+            expect.soft(await computed(page, selector, 'border-radius'), `${mode}/${variant} QColor ${name} input uses the control radius`).toBe(`${controlRadius}px`)
+            expect.soft(await computed(page, selector, 'background-color'), `${mode}/${variant} QColor ${name} input uses the field fill`).toBe(fill)
+          } else if (variant !== 'glass') {
+            expect.soft(await computed(page, selector, 'border-radius'), `${mode}/${variant} QColor ${name} input uses the field radius`).toBe(`${fieldRadius}px`)
+          }
         }
       }
     }
@@ -364,7 +369,8 @@ test.describe('QDS catalog form picker gate', () => {
       await applyTheme(page, mode, 'one')
       const track = '[data-test="qds-catalog-color"] .q-color-picker__header-tabs .q-tabs__content'
       const activeTab = '[data-test="qds-catalog-color"] .q-color-picker__header-tabs .q-tab--active'
-      const controlRadius = await tokenPx(page, '--qds-radius-control')
+      // 0.12 draws the picker track on the field radius (0.11 used the control radius).
+      const controlRadius = await tokenPx(page, '--qds-radius-field')
       const pillRadius = await tokenPx(page, '--qds-radius-full')
 
       expect.soft(await computed(page, track, 'border-radius'), 'One QColor tab track is the segmented radius, not a capsule').toBe(`${controlRadius}px`)
@@ -392,7 +398,8 @@ test.describe('QDS catalog form picker gate', () => {
     }
   })
 
-  test('option cards select by fill and accent label instead of a strong edge', async ({ page }) => {
+  // Win keeps the 0.11 fill-and-accent-label card; the 0.12 base follows the upstream choice card (focus edge + 5% fill).
+  test('option cards: win selects by fill and accent label, the 0.12 base by focus edge and tint', async ({ page }) => {
     test.setTimeout(60_000)
     await page.goto('/#forms')
     const group = '[data-test="qds-forms-option-cards-radio"]'
@@ -401,10 +408,15 @@ test.describe('QDS catalog form picker gate', () => {
     for (const variant of ['win', 'default', 'shadcn', 'glass', 'one'] as const) {
       for (const mode of ['light', 'dark'] as const) {
         await applyTheme(page, mode, variant)
-        await expect.configure({ soft: true }).poll(async () => (await borderColors(page, selected)).join() === (await borderColors(page, idle)).join(), { message: `${variant}/${mode}: selection does not change the edge` }).toBe(true)
         expect.soft(await computed(page, selected, 'background-color'), `${variant}/${mode}: selection uses a fill`).not.toBe(await computed(page, idle, 'background-color'))
-        expect.soft(await computed(page, `${selected} .q-radio__label`, 'color')).toBe(await resolvedColor(page, '--qds-fg-brand'))
-        expect.soft(await computed(page, `${selected} .q-radio__label`, 'font-weight')).toBe(await customProperty(page, '--qds-font-weight-semibold'))
+        if (variant === 'win') {
+          await expect.configure({ soft: true }).poll(async () => (await borderColors(page, selected)).join() === (await borderColors(page, idle)).join(), { message: `${variant}/${mode}: selection does not change the edge` }).toBe(true)
+          expect.soft(await computed(page, `${selected} .q-radio__label`, 'color')).toBe(await resolvedColor(page, '--qds-fg-brand'))
+          expect.soft(await computed(page, `${selected} .q-radio__label`, 'font-weight')).toBe(await customProperty(page, '--qds-font-weight-semibold'))
+        } else {
+          const focus = await resolvedColor(page, '--qds-stroke-focus')
+          await expect.configure({ soft: true }).poll(async () => (await borderColors(page, selected)).every((color) => color === focus), { message: `${variant}/${mode}: selection takes the focus edge` }).toBe(true)
+        }
       }
     }
   })

@@ -35,6 +35,16 @@ const RANGE = `
   </div>
 </div>`
 
+const dateField = (id: string, type: string, dense: boolean) => `
+<label class="q-field row no-wrap items-start q-field--outlined q-input q-field--labeled${dense ? ' q-field--dense' : ''}" style="width: 16rem; margin: 1rem">
+  <div class="q-field__inner relative-position col self-stretch"><div class="q-field__control relative-position row no-wrap" tabindex="-1">
+    <div class="q-field__control-container col relative-position row no-wrap q-anchor--skip">
+      <div class="q-field__label no-pointer-events absolute ellipsis">${type} label</div>
+      <input class="q-field__native q-placeholder" tabindex="0" data-cv="${id}" type="${type}" value="">
+    </div></div></div></label>`
+const DATES = `<div data-cv-fixture style="position: absolute; top: 0; left: 0; background: var(--qds-bg-canvas)">
+${dateField('date', 'date', false)}${dateField('date-dense', 'date', true)}${dateField('time-dense', 'time', true)}</div>`
+
 // Resolves any computed colour through canvas, then composites the element's own and ancestor fills.
 async function paint(page: Page, selector: string, property: 'color' | 'background-color' | 'border-top-color' | 'outline-color') {
   return page.locator(selector).first().evaluate((element, property) => {
@@ -123,6 +133,21 @@ test.describe('cross-variant paint', () => {
       expect.soft(ring.width, `${mode}/${variant} drag track outline width`).toBeGreaterThanOrEqual(1)
       const edge = await paint(page, '[data-cv="range-track"]', 'outline-color')
       expect.soft(ratio(edge.luminance, edge.backdropLuminance), `${mode}/${variant} drag track ring contrast`).toBeGreaterThanOrEqual(3)
+    }
+  })
+
+  test('native date and time labels never sit on their format text', async ({ page }) => {
+    for (const mode of MODES) for (const variant of CANONICAL_VARIANTS) {
+      await applyTheme(page, mode, variant)
+      await mount(page, DATES)
+      for (const id of ['date', 'date-dense', 'time-dense']) {
+        const box = await page.locator(`[data-cv="${id}"]`).evaluate((input) => {
+          const label = input.previousElementSibling!.getBoundingClientRect()
+          const field = input.getBoundingClientRect()
+          return { labelBottom: label.bottom, valueTop: field.top + parseFloat(getComputedStyle(input).paddingTop) }
+        })
+        expect.soft(box.labelBottom, `${mode}/${variant} ${id}: label clears the format text`).toBeLessThanOrEqual(box.valueTop + 2)
+      }
     }
   })
 

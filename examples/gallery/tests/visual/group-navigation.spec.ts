@@ -372,16 +372,25 @@ test.describe('apps', () => {
     }
   })
 
-  test('glass docked drawer has no border box outside its material', async ({ page }) => {
+  // 0.12 floats the glass drawer (fde1d71): the material sits inside a transparent gap instead of a border box.
+  test('glass docked drawer floats its material inside a transparent gap', async ({ page }) => {
     for (const mode of MODES) {
       await openApps(page, mode, 'glass')
-      const drawer = await page.locator('.q-drawer:has(> [data-test="qds-apps-nav-drawer"])').evaluate((element) => ({
-        border: getComputedStyle(element).borderRightWidth,
-        drawer: element.getBoundingClientRect().width,
-        content: element.querySelector('.q-drawer__content')!.getBoundingClientRect().width,
-      }))
-      expect.soft(drawer.border, `${mode} drawer border width`).toBe('0px')
-      expect.soft(drawer.content, `${mode} material spans the drawer`).toBe(drawer.drawer)
+      const drawer = await page.locator('.q-drawer:has(> [data-test="qds-apps-nav-drawer"])').evaluate((element) => {
+        const style = getComputedStyle(element)
+        const content = element.querySelector('.q-drawer__content')!
+        return {
+          gapColor: style.borderRightColor,
+          gap: parseFloat(style.borderRightWidth) + parseFloat(style.borderLeftWidth),
+          drawer: element.getBoundingClientRect().width,
+          content: content.getBoundingClientRect().width,
+          radius: parseFloat(getComputedStyle(content).borderTopLeftRadius),
+        }
+      })
+      expect.soft(drawer.gapColor, `${mode} gap paints nothing`).toBe('rgba(0, 0, 0, 0)')
+      expect.soft(drawer.gap, `${mode} drawer floats inside a gap`).toBeGreaterThan(0)
+      expect.soft(drawer.content, `${mode} material fills the drawer inside the gap`).toBeCloseTo(drawer.drawer - drawer.gap, 0)
+      expect.soft(drawer.radius, `${mode} floating material is rounded`).toBeGreaterThan(0)
     }
   })
 
