@@ -191,7 +191,7 @@
   #{$shadcn} {
     .q-option-group :is(.q-checkbox, .q-radio, .q-toggle).disabled:is(:hover, :focus-within) { background: transparent; }
     .qds-option-group--card :is(.q-checkbox, .q-radio, .q-toggle) { background: var(--qds-bg-card); border-color: var(--qds-card-stroke); }
-    .qds-option-group--card :is(.q-checkbox, .q-radio, .q-toggle):has(> .q-checkbox__inner--truthy, > .q-radio__inner--truthy, > .q-toggle__inner--truthy) { border-color: var(--qds-stroke-focus); }
+    .qds-option-group--card :is(.q-checkbox, .q-radio, .q-toggle):has(> .q-checkbox__inner--truthy, > .q-radio__inner--truthy, > .q-toggle__inner--truthy) { background: color-mix(in srgb, var(--qds-color-primary) 5%, var(--qds-bg-card)); border-color: var(--qds-stroke-focus); }
     .qds-option-group--card :is(.q-checkbox, .q-radio, .q-toggle):focus-visible { outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus); }
     .q-file .q-field__native { min-width: 0; overflow-wrap: anywhere; }
     .q-file .q-field__native > div { min-width: 0; }
