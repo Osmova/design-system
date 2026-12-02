@@ -17,7 +17,7 @@
   #{$one} :is(.q-card, .qds-card) :is(.q-card, .qds-card, .qds-tile):where(:not(.qds-material, .qds-card--transient)) { background: var(--qds-card-fill); }
 
   .qds-ui.qds-variant-one .q-field,
-  .qds-ui .qds-variant-one .q-field { --qds-field-fill: var(--qds-control-fill-default); --qds-field-stroke: var(--qds-field-border); }
+  .qds-ui .qds-variant-one .q-field { --qds-field-fill: var(--qds-control-fill-default); }
 
   .qds-ui.qds-variant-one :is(.q-field--outlined, .q-field--filled),
   .qds-ui .qds-variant-one :is(.q-field--outlined, .q-field--filled) { --qds-field-radius: calc(var(--qds-radius-control) + 0.25rem); }
