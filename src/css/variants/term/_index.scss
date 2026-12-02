@@ -38,7 +38,6 @@
 
   #{$term} .q-menu { border-radius: var(--qds-radius-sm); }
   #{$term} .q-menu .q-item { border-radius: var(--qds-radius-xs); }
-  #{$term} .q-list--separator > .q-virtual-scroll__content > .q-item-type + .q-item-type { border-radius: 0; }
 
   #{$term} .q-bar:not(.q-bar--dark) { background: var(--qds-bg-card); border: var(--qds-border-width-control) solid var(--qds-border-subtle); }
   #{$term} .q-bar--dark:where(:not([class*='bg-'], [style*='background'])) > .q-btn--flat { color: inherit; }
