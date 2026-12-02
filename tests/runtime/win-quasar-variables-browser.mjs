@@ -497,7 +497,9 @@ async function mount(browser, side, adoption, { mode, pointer, extension = false
         ]))),
         h(QTooltip, { modelValue: true, targetStyle: 'position:static' }, 'Native tooltip'),
       ]),
-      h(QDialog, { modelValue: true, persistent: true, transitionDuration: 0 }, () => h(QCard, {}, () => h(QCardSection, {}, () => 'Dialog'))),
+      // allowFocusOutside: the open dialog's focus trap would otherwise pull the #range keyboard focus back
+      // (a behaviour prop only; the dialog renders the same markup and classes).
+      h(QDialog, { modelValue: true, persistent: true, transitionDuration: 0, allowFocusOutside: true }, () => h(QCard, {}, () => h(QCardSection, {}, () => 'Dialog'))),
       h(QLayout, { id: 'layout', container: true, style: 'height:420px' }, () => [
         h(QHeader, () => h(QToolbar, {}, () => [h(QToolbarTitle, {}, 'Title'), h(QSeparator, { vertical: true })])),
         h(QDrawer, { modelValue: true, side: 'left', width: 120 }, () => 'Drawer'),
@@ -508,8 +510,11 @@ async function mount(browser, side, adoption, { mode, pointer, extension = false
     Quasar.Notify.create({ message: 'Native notification', timeout: 0, attrs: { id: 'notification' } })
   }, { mode, ROLES })
   assert.deepEqual(errors, [], `${side}/${adoption}: fixture page errors`)
-  // Keyboard focus on the drag-only range track, so its focus paint is compared too.
+  // Keyboard focus on the drag-only range track, so its focus paint is compared too. The open dialog
+  // queues its own focus until its show transition ends; wait for it to land first, or on a slow run it
+  // lands after ours and takes the focus away from the track before sampling.
   if (!nativeOnly) {
+    await page.waitForFunction(() => document.querySelector('.q-dialog__inner')?.contains(document.activeElement) === true, null, { timeout: 15000 })
     await page.keyboard.press('Shift')
     await page.locator('#range .q-slider__track-container').focus()
     assert.equal(await page.locator('#range .q-slider__track-container').evaluate((el) => el.matches(':focus-visible')), true, `${side}/${adoption}: range track takes keyboard focus`)
@@ -519,6 +524,9 @@ async function mount(browser, side, adoption, { mode, pointer, extension = false
     for (const animation of document.getAnimations()) { try { animation.finish() } catch { animation.cancel() } }
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
   })
+  if (!nativeOnly) {
+    assert.equal(await page.locator('#range .q-slider__track-container').evaluate((el) => el.matches(':focus-visible')), true, `${side}/${adoption}: range track keeps keyboard focus until sampling`)
+  }
   return page
 }
 
