@@ -218,7 +218,9 @@ export const QDS_TOKENS = [
   '--qds-motion-duration-slow',
   '--qds-motion-ease-out',
   '--qds-motion-ease-in-out',
+  // Legacy composite (drawer/bottom-sheet curve); not an alias of the shadcn Sheet tokens below.
   '--qds-motion-sheet',
+  // shadcn Sheet: open 500ms, close 300ms, ease-in-out.
   '--qds-motion-duration-sheet-open',
   '--qds-motion-duration-sheet-close',
   '--qds-motion-ease-sheet',

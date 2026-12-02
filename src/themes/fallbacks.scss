@@ -398,7 +398,9 @@
     --qds-motion-duration-slow: #{map.get(tokens.$motion, duration-slow)};
     --qds-motion-ease-out: #{map.get(tokens.$motion, ease-out)};
     --qds-motion-ease-in-out: #{map.get(tokens.$motion, ease-in-out)};
+    // Legacy composite (drawer/bottom-sheet curve); not an alias of the shadcn Sheet open/close/ease tokens below.
     --qds-motion-sheet: #{map.get(tokens.$motion, sheet)};
+    // shadcn Sheet: open 500ms, close 300ms, ease-in-out (cubic-bezier(0.4, 0, 0.2, 1)).
     --qds-motion-duration-sheet-open: #{map.get(tokens.$motion, duration-sheet-open)};
     --qds-motion-duration-sheet-close: #{map.get(tokens.$motion, duration-sheet-close)};
     --qds-motion-ease-sheet: #{map.get(tokens.$motion, ease-sheet)};
