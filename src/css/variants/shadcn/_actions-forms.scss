@@ -156,6 +156,8 @@
     .q-slider .q-slider__markers { color: var(--qds-control-stroke-strong); }
     .q-slider .q-slider__inner { background: var(--qds-control-stroke-strong); }
     .q-slider .q-slider__thumb.q-slider--focus { box-shadow: var(--qds-field-focus-halo); }
+    // Upstream draws the same ring on hover (hover:ring-4); focus also carries the 3:1 outline, so hover stays distinct.
+    .q-slider:where(:not(.disabled)) .q-slider__thumb:hover { box-shadow: var(--qds-field-focus-halo); }
     .q-slider .q-slider__track-container:focus-visible { outline: var(--qds-border-width-control) solid var(--qds-stroke-focus); outline-offset: var(--qds-focus-ring-offset); }
     .q-radio .q-radio__inner--truthy#{$shadcn-roles} .q-radio__check { fill: var(--_qds-text); }
     .q-checkbox:not(.disabled):hover :is(.q-checkbox__inner--truthy, .q-checkbox__inner--indet)#{$shadcn-roles},
