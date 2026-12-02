@@ -143,8 +143,7 @@
   #{$glass} .q-separator { background: var(--qds-border-subtle); }
 
   // Glass banners float as rounded glass; the role reads from the icon, not an edge stripe.
-  #{$glass} .q-notification { padding-inline-start: var(--qds-space-md); border-color: var(--qds-material-stroke); box-shadow: var(--qds-material-edge), var(--qds-shadow-md); }
-  #{$glass} .q-notification::before { content: none; }
+  #{$glass} .q-notification { padding-inline-start: var(--qds-space-md); }
 
   @include glass.tabs;
 

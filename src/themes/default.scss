@@ -352,6 +352,7 @@
   // Content stays opaque under the glass layer; the shared material tokens carry an acrylic card fill.
   $d: map.set($d, '--qds-card-fill', 'var(--qds-surface-0)');
   $d: map.set($d, '--qds-notification-radius', 'var(--qds-radius-lg)');
+  $d: map.set($d, '--qds-notification-shadow', 'var(--qds-material-edge), var(--qds-shadow-md)');
   @each $role in secondary, accent, positive, negative, warning, info {
     $d: map.set($d, '--qds-fg-#{$role}', 'color-mix(in srgb, var(--qds-color-#{$role}) 86%, var(--qds-text-strong))');
   }
