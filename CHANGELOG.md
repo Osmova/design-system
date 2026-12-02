@@ -12,6 +12,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Changed
 
+- **shadcn field and outline-button rest edge.** 0.11.0 calibrated it to 3:1 at rest; 0.12 uses the exact upstream input colour and restores the 3:1 edge only under `prefers-contrast: more` and forced colours.
+- **Option cards outside win.** 0.11.0 selected them by fill and an accent label only; 0.12 follows the upstream choice card, with the focus edge and a 5% primary tint. Win keeps the 0.11.0 card.
+- **Colour-picker inputs outside win and glass.** 0.11.0 made them fill-only on the control radius; 0.12 keeps them bordered on the field radius, like other fields. Win keeps the 0.11.0 inputs; glass stays fill-only.
 - **One component catalog.** Storybook now covers every skinned Quasar family, with toolbar switches for variant, mode, shadcn palette and ink colour. Histoire is removed; the old `/histoire/` address forwards to `/storybook/`.
 
 ## [0.11.0] — 2026-11-30
