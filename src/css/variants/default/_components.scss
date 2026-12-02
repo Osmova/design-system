@@ -29,7 +29,8 @@ $edge: var(--_qds-osmova-control-edge, var(--_qds-osmova-filter-edge));
     color-scheme: dark;
   }
   #{$scope} :is(.q-toolbar__title, .q-table__title, .q-dialog__title) { font-family: var(--qds-font-family-display); }
-  #{$scope} :where(h1, h2, h3, h4, h5, h6, .text-h1, .text-h2, .text-h3, .text-h4, .text-h5, .text-h6) { color: var(--qds-fg-strong); }
+  // Headings on media keep the scrim ink.
+  #{$scope} :where(h1, h2, h3, h4, h5, h6, .text-h1, .text-h2, .text-h3, .text-h4, .text-h5, .text-h6):where(:not(.q-parallax__content *, .q-img__content *)) { color: var(--qds-fg-strong); }
   #{$scope} .text-overline { color: var(--qds-fg-brand); }
   #{$scope} .q-tab.q-tab--active:where(:not(.q-color-picker *, .qds-subpage-tabs *, .qds-tabs--line *)) { color: var(--qds-tab-active-text); background: var(--qds-tab-active-bg); border-radius: var(--qds-radius-full); box-shadow: none; }
   #{$scope} .q-item:is(.q-item--active, [aria-selected="true"]) { background-color: var(--qds-state-selected); }
