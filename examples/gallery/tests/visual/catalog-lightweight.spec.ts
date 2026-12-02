@@ -309,3 +309,17 @@ for (const variant of CANONICAL_VARIANTS) {
     expect(Math.abs(fullLeft - fullRight), 'a selected star stays symmetric').toBeLessThan(fullLeft * 0.1)
   })
 }
+
+test('Osmova restyles the outline star and leaves the half-star glyph alone', async ({ page }) => {
+  await page.goto('/#catalog')
+  await applyTheme(page, 'light', 'default')
+  const geometry = (hook: string, index: number) => page.locator(`[data-test="${hook}"] .q-rating__icon`).nth(index)
+    .evaluate((icon) => getComputedStyle(icon.querySelector('svg > path')!).getPropertyValue('d'))
+  const numbers = (value: string) => value.match(/-?[\d.]+/g)?.map(Number) ?? []
+  // The restyle path in variants/default/_components.scss.
+  expect(numbers(await geometry('qds-rating-active', 4)), 'an inactive star takes the QDS star path').toEqual(
+    [128, 30, 155, 92, 224, 98, 173, 145, 189, 215, 128, 179, 67, 215, 83, 145, 32, 98, 101, 92],
+  )
+  // An unstyled path computes its own d attribute.
+  expect(numbers(await geometry('qds-rating-half', 2)).slice(0, 2), 'the half star keeps its own glyph').toEqual([239.18, 97.26])
+})
