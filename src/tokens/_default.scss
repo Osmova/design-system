@@ -131,7 +131,10 @@ $materials: (
 
 // The neutral base uses the Osmova roles, with foreground-safe light brand,
 // accent and danger shades that also hold contrast against a lightened fill.
+// The base keeps its 0.11 slate secondary and violet accent: Osmova's site palette is its own.
 $_osmova: map.get(variants.$variants, default);
+$_base-roles: (light: (secondary: #1f2937, accent: #5636e1), dark: (accent: #b5a1ff));
+$_base-fg: (light: (accent: #5636e1), dark: (accent: #c3b3ff));
 
 @function _osmova-roles($scheme, $overrides) {
   $result: ();
@@ -141,13 +144,12 @@ $_osmova: map.get(variants.$variants, default);
   @return $result;
 }
 
-$palette: _osmova-roles(light, (
+$palette: _osmova-roles(light, map.merge(map.get($_base-roles, light), (
   primary: map.get($_osmova, light, fg-brand),
-  accent: map.get($_osmova, light, fg-accent),
   negative: map.get($_osmova, light, fg-negative),
   info: map.get($_osmova, light, fg-brand),
-)) !default;
-$dark-palette: _osmova-roles(dark, (info: map.get($_osmova, dark, primary))) !default;
+))) !default;
+$dark-palette: _osmova-roles(dark, map.merge(map.get($_base-roles, dark), (info: map.get($_osmova, dark, primary)))) !default;
 
 @function _role-channels($values) {
   $result: ();
@@ -163,7 +165,7 @@ $dark-palette: _osmova-roles(dark, (info: map.get($_osmova, dark, primary))) !de
   @each $role in accent, positive, negative, warning {
     $values: map.set($values, $role, map.get($_osmova, $scheme, 'fg-#{$role}'));
   }
-  @return $values;
+  @return map.merge($values, map.get($_base-fg, $scheme));
 }
 
 // Keep the Sass surface maps available to consumers of tokens/default.
