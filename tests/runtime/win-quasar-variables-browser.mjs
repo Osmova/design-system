@@ -30,6 +30,20 @@ const LOCK_WAIT_SECONDS = Number(process.env.QDS_PLAYWRIGHT_LOCK_WAIT ?? 1800)
 const MIN_MEMORY_KIB = 2 * 1024 * 1024
 const REPORT = process.env.QDS_WIN_VARS_REPORT ?? '/tmp/qds-win-quasar-variables-drift.json'
 
+// Declared changes: value-exact per scheme, so any other value or row still fails.
+// owner exception to the 0.11.0 freeze, 0.12: readable/contrast cards paint their own fill in win.
+const CARD_GRADIENT = 'linear-gradient(135deg, rgba(255, 255, 255, 0.03), rgba(0, 0, 0, 0) 72%), none'
+const DECLARED = new Map(['#card-readable.qds-card', '#card-contrast.qds-card'].flatMap((sample) => [
+  [`light|${sample}|background-color`, ['rgba(255, 255, 255, 0.7)', 'color(srgb 1 1 1)']],
+  [`light|${sample}|background-image`, ['none', CARD_GRADIENT]],
+  [`dark|${sample}|background-color`, ['rgba(255, 255, 255, 0.05)', 'color(srgb 0.160784 0.160784 0.160784)']],
+  [`dark|${sample}|background-image`, ['none', CARD_GRADIENT]],
+]))
+const declared = (row) => {
+  const values = DECLARED.get(`${row.scope.split('/')[1]}|${row.sample}|${row.property}`)
+  return Boolean(values) && normalize(row.baseline) === normalize(values[0]) && normalize(row.candidate) === normalize(values[1])
+}
+
 const root = new URL('../../', import.meta.url)
 const repo = fileURLToPath(root)
 const require = createRequire(import.meta.url)
@@ -651,6 +665,7 @@ async function runBrowser() {
       ...Object.fromEntries(Object.entries(extensionDiff).map(([adoption, rows]) => [`extension:${adoption}`, rows])),
     },
     drift: [],
+    declared: [],
   }
   try {
     const { observations } = await collect(browser)
@@ -679,12 +694,13 @@ async function runBrowser() {
         row.layer = nativeKeys.has(`${row.group}|${row.sample}|${row.property}`)
           ? 'quasar-variables (native Sass layer moved too)'
           : 'QDS entry (native layer held, win scope did not compensate)'
-        report.drift.push(row)
+        if (declared(row)) report.declared.push(row)
+        else report.drift.push(row)
       }
     }
     const unprobed = Object.entries(observations.get([...observations.keys()][0]).samples).filter(([, value]) => !value).map(([key]) => key)
     report.unprobed = unprobed
-    console.log(`win computed comparison: ${compared} scope pairs, ${report.drift.length} drift rows; ${unprobed.length} samples absent from the fixture DOM on the first page`)
+    console.log(`win computed comparison: ${compared} scope pairs, ${report.drift.length} undeclared drift rows, ${report.declared.length} declared; ${unprobed.length} samples absent from the fixture DOM on the first page`)
   } finally {
     await browser.close()
     writeFileSync(REPORT, JSON.stringify(report, null, 2))
@@ -701,7 +717,7 @@ async function runBrowser() {
     for (const row of report.drift.slice(0, 25)) console.log(`  ${row.scope} ${row.group} ${row.sample} ${row.property}: ${short(row.baseline)} -> ${short(row.candidate)} [${row.layer}]`)
     assert.fail(`${report.drift.length} win drift rows vs ${BASELINE_REF}; full table in ${REPORT}`)
   }
-  console.log(`win quasar-variables browser proof: win computed paint matches ${BASELINE_REF} in both adoptions, both schemes and both pointer types (report: ${REPORT})`)
+  console.log(`win quasar-variables browser proof: win computed paint matches ${BASELINE_REF} in both adoptions, both schemes and both pointer types, apart from ${report.declared.length} declared rows (report: ${REPORT})`)
 }
 
 printInventories()
