@@ -23,6 +23,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 ### Changed
 
 - **Osmova field sizes.** Small, regular and large fields are now 36, 46 and 54px (`2.25rem`, `2.875rem`, `3.375rem`); 0.11.0 drew them at 40, 48 and 56px. Buttons keep their sizes, and coarse pointers do not enlarge Osmova fields (as in 0.11.0).
+- **Win readable and opaque cards.** `.qds-card--readable`, `--contrast`, `--opaque` and `--solid` cards now paint their own readable/opaque fill in win too, instead of the translucent card fill; this is a deliberate 0.12 exception to the 0.11.0 Win freeze.
 - **shadcn field and outline-button rest edge.** 0.11.0 calibrated it to 3:1 at rest; 0.12 uses the exact upstream input colour and restores the 3:1 edge only under `prefers-contrast: more` and forced colours.
 - **Option cards outside win.** 0.11.0 selected them by fill and an accent label only; 0.12 follows the upstream choice card, with the focus edge and a 5% primary tint. Win keeps the 0.11.0 card.
 - **Colour-picker inputs outside win and glass.** 0.11.0 made them fill-only on the control radius; 0.12 keeps them bordered on the field radius, like other fields. Win keeps the 0.11.0 inputs; glass stays fill-only.
