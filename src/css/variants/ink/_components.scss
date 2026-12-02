@@ -140,7 +140,7 @@ $fills: '.bg-secondary, .bg-accent, .bg-positive, .bg-negative, .bg-warning, .bg
 }
 
 @mixin chips {
-  #{$ink} .q-chip { border: #{$line} solid #{$i}; border-radius: #{$hand-sm}; background: #{$p}; box-shadow: none; color: #{$i}; font-weight: var(--qds-font-weight-medium); }
+  #{$ink} .q-chip { border: #{$line} solid #{$i}; border-radius: #{$hand-sm}; background: var(--qds-chip-fill-rest, #{$p}); box-shadow: none; color: #{$i}; font-weight: var(--qds-font-weight-medium); }
   #{$ink} .q-chip.bg-primary, #{$ink} .q-chip--selected, #{$ink} .q-chip.qds-solid:not(#{$fills}) { color: #{$p}; background: #{$i}; }
   // QDS chips are tonal by default; in ink the primary tone is the solid ink itself.
   #{$ink} .q-chip.bg-primary:not(.qds-solid) { --qds-surface-brand-soft: #{$i}; --qds-fg-primary: #{$p}; }
