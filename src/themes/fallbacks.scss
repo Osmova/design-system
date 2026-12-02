@@ -324,25 +324,12 @@
 // Guaranteed base-token layer for swapped/missing themes and Quasar deltas.
 @layer qds.tokens {
   :root {
-    --qds-color-primary: #{map.get(tokens.$palette, primary)};
-    --qds-color-primary-light: #{map.get(tokens.$palette, primary-light)};
-    --qds-color-primary-dark: #{map.get(tokens.$palette, primary-dark)};
-    --qds-color-secondary: #{map.get(tokens.$palette, secondary)};
-    --qds-color-accent: #{map.get(tokens.$palette, accent)};
-    --qds-color-positive: #{map.get(tokens.$palette, positive)};
-    --qds-color-negative: #{map.get(tokens.$palette, negative)};
-    --qds-color-warning: #{map.get(tokens.$palette, warning)};
-    --qds-color-info: #{map.get(tokens.$palette, info)};
-
-    --qds-color-primary-rgb: #{map.get(tokens.$palette-rgb, primary)};
-    --qds-color-primary-light-rgb: #{map.get(tokens.$palette-rgb, primary-light)};
-    --qds-color-primary-dark-rgb: #{map.get(tokens.$palette-rgb, primary-dark)};
-    --qds-color-secondary-rgb: #{map.get(tokens.$palette-rgb, secondary)};
-    --qds-color-accent-rgb: #{map.get(tokens.$palette-rgb, accent)};
-    --qds-color-positive-rgb: #{map.get(tokens.$palette-rgb, positive)};
-    --qds-color-negative-rgb: #{map.get(tokens.$palette-rgb, negative)};
-    --qds-color-warning-rgb: #{map.get(tokens.$palette-rgb, warning)};
-    --qds-color-info-rgb: #{map.get(tokens.$palette-rgb, info)};
+    @each $role in primary, primary-light, primary-dark, secondary, accent, positive, negative, warning, info {
+      --qds-color-#{$role}: #{map.get(tokens.$palette, $role)};
+    }
+    @each $role in primary, primary-light, primary-dark, secondary, accent, positive, negative, warning, info {
+      --qds-color-#{$role}-rgb: #{map.get(tokens.$palette-rgb, $role)};
+    }
 
     --qds-surface-0: #{map.get(tokens.$light-surfaces, 0)};
     --qds-surface-1: #{map.get(tokens.$light-surfaces, 1)};

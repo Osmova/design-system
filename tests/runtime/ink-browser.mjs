@@ -4,32 +4,14 @@
 // INK_SHOTS=<dir> also writes a review board per ink and scheme there.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
-import { compile } from 'sass'
+import { inlineBundleBrowser, root } from './inline-bundle-browser.mjs'
 import { contrast } from './shadcn-fixtures.mjs'
 
-const root = new URL('../../', import.meta.url)
-const require = createRequire(import.meta.url)
-const galleryRequire = createRequire(new URL('examples/gallery/package.json', root))
-let chromium
-try { ({ chromium } = galleryRequire('@playwright/test')) }
-catch (cause) {
-  throw new Error('The Ink browser proof requires the full pnpm workspace install (including examples/gallery). Run pnpm install --frozen-lockfile, then pnpm -C examples/gallery exec playwright install chromium.', { cause })
-}
+const { chromium, assets } = inlineBundleBrowser('Ink')
 
 const fontsDir = new URL('src/fonts/', root)
 const fontFaces = readFileSync(new URL('ink.css', fontsDir), 'utf8')
   .replace(/url\('\.\/files\/([^']+)'\)/g, (_, file) => `url(data:font/woff2;base64,${readFileSync(new URL(`files/${file}`, fontsDir)).toString('base64')})`)
-
-const assets = {
-  vue: readFileSync(require.resolve('vue/dist/vue.global.prod.js'), 'utf8'),
-  quasar: readFileSync(require.resolve('quasar/dist/quasar.umd.prod.js'), 'utf8'),
-  quasarCss: readFileSync(require.resolve('quasar/dist/quasar.prod.css'), 'utf8'),
-  // Sass emits a BOM and @charset; injected into <style> they drop the first at-rule.
-  qds: compile(new URL('src/css/index.scss', root).pathname, {
-    style: 'compressed', loadPaths: [new URL('node_modules/', root).pathname], silenceDeprecations: ['if-function'],
-  }).css.replace(/^﻿/, '').replace(/^@charset "[^"]*";/, ''),
-}
 
 const fixture = `body { margin: 0; padding: 28px 32px 48px; background: var(--qds-surface-1); }
   #app { width: 900px; display: grid; gap: 22px; }
