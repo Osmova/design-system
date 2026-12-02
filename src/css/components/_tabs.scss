@@ -50,8 +50,9 @@ $track-pad: 0.1875rem;
   .qds-ui .q-tabs + .q-tab-panels { margin-block-start: var(--qds-space-sm); }
   .qds-ui .q-tab-panel { padding: var(--qds-tab-panel-padding); }
   .qds-ui .q-tab-panels .q-panel--inactive { pointer-events: none; }
-  // Quasar clips panels for their slide; with flush panels the clip keeps room for focus rings and card edges.
-  .qds-ui .q-tab-panels.q-panel-parent { overflow-clip-margin: calc(var(--qds-focus-ring-width) + var(--qds-focus-ring-offset) + var(--qds-focus-ring-spread)); }
+  // Quasar clips panels for their slide; with flush panels the clip keeps room for focus rings and card edges
+  // (width + offset + spread is at most 7px). A plain length: Chromium 149 computes math functions here to 0.
+  .qds-ui .q-tab-panels.q-panel-parent { overflow-clip-margin: 0.5rem; }
 }
 
 @mixin line($line, $tab, $indicator, $weight) {
