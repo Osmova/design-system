@@ -3,6 +3,9 @@
 $framed: ':where(.q-field--outlined, .q-field--filled, .q-field--standout)';
 $ringed: ':where(.q-field--outlined, .q-field--filled, .q-field--standout, .q-field--borderless, .qds-field--ghost)';
 $toned: ':where(.q-field--highlighted, .q-field--error, .qds-field--positive, .qds-field--warning)';
+// A labelled native that always shows its own format text (Quasar's list); one class of weight, so a label at
+// (0,4,0) ties Quasar's dense rule and still yields to variant label grammars that come later.
+$native-formatted: ":has(+ :where(.q-field__native, .q-field__input):is(:autofill, [type='color'], [type='date'], [type='datetime-local'], [type='month'], [type='time'], [type='week']))";
 
 @mixin styles {
   .qds-ui .q-field {
@@ -119,6 +122,14 @@ $toned: ':where(.q-field--highlighted, .q-field--error, .qds-field--positive, .q
   }
 
   .qds-ui .q-field--labeled:where(.q-field--float) .q-field__label {
+    top: var(--qds-field-float-top);
+    transform: none;
+    font-size: var(--qds-field-label-size-float);
+  }
+
+  // Date-like natives always show their own format text, so the label stays floated (Quasar's own rule would otherwise
+  // shift it onto the value, at (0,4,0) when dense).
+  .qds-ui .q-field--labeled:where(:not(.qds-field--start)) .q-field__label#{$native-formatted} {
     top: var(--qds-field-float-top);
     transform: none;
     font-size: var(--qds-field-label-size-float);

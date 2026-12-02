@@ -2,6 +2,7 @@
 @use '../../../tokens/roles';
 @use '../../../tokens/default' as tokens;
 @use '../../components/button';
+@use '../../components/field';
 @use '../../importance';
 @use '../../selectors';
 
@@ -178,6 +179,9 @@ $no-pagination: ':where(:not(.q-pagination *))';
   #{$ui} :is(.qds-field--float, .qds-field--stacked-animated):not(.q-field--float) :is(.q-field__prefix, .q-field__suffix) { opacity: 0; }
   @media (min-width: 45rem) { #{$ui} .qds-field--start { padding-top: 0; } }
   #{$ui} .q-field--dense:not(.qds-field--float, .qds-field--stacked-animated) .q-field__label { transform: none; }
+  // Formatted natives: the stacked label keeps its band; the floating patterns take their floated state.
+  #{$ui} .q-field--labeled:where(:not(.qds-field--float, .qds-field--stacked-animated, .qds-field--start)) .q-field__label#{field.$native-formatted} { top: calc(-1 * var(--qds-field-band)); font-size: var(--qds-field-label-font); }
+  #{$ui} :is(.qds-field--float, .qds-field--stacked-animated) .q-field__label#{field.$native-formatted} { top: var(--qds-field-float-top); max-width: calc(100% - var(--qds-space-md)); padding-inline: var(--qds-space-xs); margin-inline-start: calc(-1 * var(--qds-space-xs)); transform: translateY(var(--qds-field-float-shift)); font-size: var(--qds-field-label-size-float); background: var(--qds-field-label-mask, transparent); border-radius: var(--qds-radius-xs); }
   @media (min-width: 45rem) { #{$ui} .qds-field--start.q-field--labeled .q-field__label { top: 50%; inset-inline-start: calc(-1 * (var(--qds-field-label-column) + var(--qds-space-md))); transform: translateY(-50%); } }
   #{$ui} .q-rating { gap: 0.125rem; color: var(--qds-color-accent); }
   #{$ui} .q-rating .q-rating__icon { color: var(--qds-stroke-strong); transition: color var(--qds-motion-fast), opacity var(--qds-motion-fast), transform var(--qds-motion-fast); }
