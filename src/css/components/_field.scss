@@ -129,7 +129,7 @@ $native-formatted: ":has(+ :where(.q-field__native, .q-field__input):is(:autofil
 
   // Date-like natives always show their own format text, so the label stays floated (Quasar's own rule would otherwise
   // shift it onto the value, at (0,4,0) when dense).
-  .qds-ui .q-field--labeled:where(:not(.qds-field--start)) .q-field__label#{$native-formatted} {
+  .qds-ui .q-field--labeled .q-field__label#{$native-formatted} {
     top: var(--qds-field-float-top);
     transform: none;
     font-size: var(--qds-field-label-size-float);
@@ -315,6 +315,9 @@ $native-formatted: ":has(+ :where(.q-field__native, .q-field__input):is(:autofil
       white-space: normal;
       overflow: visible;
     }
+
+    // Start labels sit beside the control, so formatted natives keep that position (Quasar shifts them when dense).
+    .qds-ui .qds-field--start .q-field__label#{$native-formatted} { top: 50%; transform: translateY(-50%); font-size: var(--qds-field-label-size-rest); }
   }
 
   @media (forced-colors: active) {
