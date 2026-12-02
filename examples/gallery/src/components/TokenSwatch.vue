@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import type { QdsToken } from '@osmova/quasar-design-system'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { useDesignSystem, type QdsToken } from '@osmova/quasar-design-system'
 
 const props = defineProps<{
   token: QdsToken | string
@@ -9,6 +9,19 @@ const props = defineProps<{
 }>()
 
 const cssVar = computed(() => `var(${props.token})`)
+
+// Some public tokens belong to one variant (shadcn role states) and a few are mix percentages, not colours:
+// draw a chip only for a resolved colour and print anything else, so no swatch renders empty.
+const ds = useDesignSystem()
+const root = ref<HTMLElement | null>(null)
+const resolved = ref('')
+async function readToken() {
+  await nextTick()
+  if (root.value) resolved.value = getComputedStyle(root.value).getPropertyValue(props.token).trim()
+}
+onMounted(readToken)
+watch([ds.variant, ds.resolvedMode, ds.shadcnBaseColor, ds.inkColor], readToken)
+const isColor = computed(() => resolved.value !== '' && CSS.supports('color', resolved.value))
 const kind = computed(() => props.kind ?? 'color')
 const boxStyle = computed(() => {
   if (props.token.includes('radius')) {
@@ -30,12 +43,15 @@ const boxStyle = computed(() => {
 </script>
 
 <template>
-  <div class="qds-card q-pa-sm column" style="gap: 0.5rem">
+  <div ref="root" class="qds-card q-pa-sm column" style="gap: 0.5rem">
     <div
-      v-if="kind === 'color'"
+      v-if="kind === 'color' && isColor"
       class="swatch swatch--color"
       :style="{ background: cssVar }"
     />
+    <div v-else-if="kind === 'color'" class="swatch swatch--value" data-test="qds-token-swatch-value">
+      {{ resolved || 'Not set in this variant' }}
+    </div>
     <div
       v-else-if="kind === 'box'"
       class="swatch swatch--box"
@@ -56,6 +72,15 @@ const boxStyle = computed(() => {
 }
 .swatch--box {
   background: var(--qds-surface-0);
+}
+.swatch--value {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-style: dashed;
+  border-radius: var(--qds-radius-sm);
+  font-size: 0.75rem;
+  color: var(--qds-text-muted);
 }
 .token-name {
   font-size: 0.68rem;
