@@ -13,7 +13,7 @@ $roles: primary, primary-light, primary-dark, secondary, accent, positive, negat
 
 // Public scheme slots; roles and card-acrylic-tint also generate -rgb, on-fill text-on-<role>, soft surface-<name>-soft.
 $scheme-slots: list.join($roles, (
-  surface-0, surface-1, surface-2, surface-3, text, text-strong, text-muted, border, border-subtle, shadow-sm, shadow-md, shadow-lg,
+  surface-0, surface-1, surface-2, surface-3, text, text-strong, text-muted, border, border-subtle, shadow-xs, shadow-sm, shadow-md, shadow-lg,
   card-acrylic-tint, on-fill, soft,
 ));
 // Public slots emitted once per variant, on its light scope.
