@@ -234,7 +234,7 @@ $no-pagination: ':where(:not(.q-pagination *))';
   #{$ui} .q-option-group--inline { gap: var(--qds-space-xs) var(--qds-space-md); }
   #{$ui} .q-option-group :is(.q-checkbox, .q-radio, .q-toggle) { min-height: var(--qds-control-size-md); padding-inline: 0 var(--qds-space-sm); border-radius: var(--qds-radius-control); transition: background-color var(--qds-motion-fast); }
   #{$ui} .q-option-group :is(.q-checkbox, .q-radio, .q-toggle):is(:hover, :focus-within) { background: var(--qds-state-hover); }
-  #{$ui} .qds-option-group--card :is(.q-checkbox, .q-radio, .q-toggle) { padding-block: var(--qds-space-xs); background: var(--qds-control-fill-default); border: var(--qds-border-width-control) solid var(--qds-control-stroke-secondary); border-radius: var(--qds-radius-control); }
+  #{$ui} .qds-option-group--card :is(.q-checkbox, .q-radio, .q-toggle) { min-height: var(--qds-control-size-lg); padding-block: var(--qds-space-xs); padding-inline: var(--qds-space-sm) var(--qds-space-md); background: var(--qds-control-fill-default); border: var(--qds-border-width-control) solid var(--qds-control-stroke-secondary); border-radius: var(--qds-radius-control); }
   #{$ui} .qds-option-group--card :is(.q-checkbox, .q-radio, .q-toggle):hover { background: var(--qds-control-fill-hover); }
   // 0.11.0: selected cards read through fill, accent label and weight; increased contrast adds the edge.
   #{$ui} .qds-option-group--card :is(.q-checkbox, .q-radio, .q-toggle):has(> .q-checkbox__inner--truthy, > .q-radio__inner--truthy, > .q-toggle__inner--truthy) { background: var(--qds-surface-brand-soft); border-color: var(--qds-control-stroke-secondary); }
