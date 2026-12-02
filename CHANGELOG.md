@@ -10,11 +10,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 - **Osmova is the default.** Without a `variant` option, the runtime now applies `default` (Osmova), and `./css` and `./css/layered` ship the base plus Osmova. `css/variants/default.css` (and its layered twin) is an identical alias. To keep Win, pass `variant: 'win'` and import `@osmova/quasar-design-system/css/variants/win` (`css/layered/variants/win` for layered setups), or `css/all` if you switch variants. Variants saved in `localStorage` are kept, including the old `fluent`, `studio` and `air` names, which still mean Win.
 
+### Added
+
+- **Public tokens for the shadcn anatomy.**
+  - `--qds-chip-fill-rest`: an unset consumer hook for the chip rest fill. Set it on `:root` or an ancestor; the variant default applies while it is unset.
+  - `--qds-motion-duration-moderate`: a 200ms step between `base` (150ms) and `slow` (250ms).
+  - `--qds-motion-duration-sheet-open` (500ms), `--qds-motion-duration-sheet-close` (300ms) and `--qds-motion-ease-sheet` (`cubic-bezier(0.4, 0, 0.2, 1)`) for the shadcn Sheet. The older `--qds-motion-sheet` is unchanged: it is the drawer and bottom-sheet curve, not an alias of these.
+  - `--qds-font-size-lg` and `--qds-line-height-lg`: the 18/28 `text-lg` step. No weight token comes with it.
+
 ### Changed
 
 - **shadcn field and outline-button rest edge.** 0.11.0 calibrated it to 3:1 at rest; 0.12 uses the exact upstream input colour and restores the 3:1 edge only under `prefers-contrast: more` and forced colours.
 - **Option cards outside win.** 0.11.0 selected them by fill and an accent label only; 0.12 follows the upstream choice card, with the focus edge and a 5% primary tint. Win keeps the 0.11.0 card.
 - **Colour-picker inputs outside win and glass.** 0.11.0 made them fill-only on the control radius; 0.12 keeps them bordered on the field radius, like other fields. Win keeps the 0.11.0 inputs; glass stays fill-only.
+- **shadcn dialog and expansion motion.** The dialog now enters and leaves in 200ms (was 250ms in, 150ms out), and the expansion chevron rotates in 200ms with the standard ease (was 300ms).
 - **One component catalog.** Storybook now covers every skinned Quasar family, with toolbar switches for variant, mode, shadcn palette and ink colour. Histoire is removed; the old `/histoire/` address forwards to `/storybook/`.
 
 ## [0.11.0] — 2026-11-30

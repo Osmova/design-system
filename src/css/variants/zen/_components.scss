@@ -288,7 +288,7 @@ $ease: var(--qds-motion-fast);
   #{$zen} .q-badge { border-radius: var(--qds-radius-full); font-weight: var(--qds-font-weight-semibold); }
   #{$zen} .q-badge:not([class*='bg-']) { border: 1px solid var(--qds-stroke-default); background: #{$raised}; color: var(--qds-fg-default); }
   // Chips are pebbles: raised and bounded at rest, pressed when selected.
-  #{$zen} .q-chip { background: #{$raised}; transition: box-shadow #{$spring}, background-color #{$ease}; }
+  #{$zen} .q-chip { background: var(--qds-chip-fill-rest, #{$raised}); transition: box-shadow #{$spring}, background-color #{$ease}; }
   #{$zen} .q-chip[class*='bg-'] { box-shadow: none; }
   #{$zen} .q-chip[class*='bg-']:not(.qds-solid) { border-color: #{$tint-edge}; }
   #{$zen} .q-chip.qds-solid { border-color: transparent; }

@@ -67,3 +67,23 @@ test('optional window deliveries read registered tokens or their own local prope
     })
   }
 })
+
+test('consumer hook tokens stay unset: only the :root fallback may assign them', () => {
+  // Theme-seeded defaults: the variant token layers assign these two on purpose.
+  const themeSeeded = new Set(['--qds-button-rest-shadow', '--qds-segmented-thumb-fg'])
+  const hooks = new Set()
+  fromSource('themes/fallbacks').walkDecls(/^--qds-/, (decl) => {
+    if (decl.value === 'initial' && decl.parent.selector === ':root' && !themeSeeded.has(decl.prop)) hooks.add(decl.prop)
+  })
+  assert.ok(hooks.has('--qds-chip-fill-rest') && hooks.has('--qds-card-shadow-value'), [...hooks].join())
+
+  const entries = [['index'], ['layered', 'index']]
+  for (const path of [['variants'], ['layered', 'variants']]) for (const scope of VARIANT_SCOPES) entries.push([...path, scope])
+  for (const entry of entries) {
+    fromCompiled(...entry).walkDecls((decl) => {
+      if (!hooks.has(decl.prop)) return
+      const fallbackRule = decl.parent.selector === ':root' && decl.value === 'initial'
+      assert.ok(fallbackRule, `${entry.join('/')}: ${decl.prop} assigned in ${decl.parent.selector}`)
+    })
+  }
+})

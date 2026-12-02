@@ -89,6 +89,7 @@ $no-pagination: ':where(:not(.q-pagination *))';
   #{$ui} .q-badge--outline.text-warning,
   #{$ui} .q-badge--outline.text-info { border-color: currentColor; }
   // Tile chips keep the later 0.11 card frame.
+  // Documented exception: win is frozen at its 0.11 look and does not read --qds-chip-fill-rest.
   #{$ui} .q-chip:where(:not(.qds-tile)) { background: var(--qds-control-fill-default); border: var(--qds-border-width-control) solid color-mix(in srgb, var(--qds-control-stroke-top), var(--qds-control-stroke-bottom)); border-radius: var(--qds-chip-radius); font-weight: var(--qds-font-weight-medium); }
   #{$ui} .q-chip--square { border-radius: var(--qds-radius-sm); }
   #{$ui} .q-chip--clickable:where(:not(.q-chip--selected)):hover { background-color: var(--qds-control-fill-hover); }

@@ -97,7 +97,9 @@
   @each $name, $style in tokens.$typography {
     $d: map.set($d, '--qds-font-size-#{$name}', '#{map.get($style, size)}');
     $d: map.set($d, '--qds-line-height-#{$name}', '#{map.get($style, line-height)}');
-    $d: map.set($d, '--qds-font-weight-#{$name}', '#{map.get(map.get(tokens.$font, weight), map.get($style, weight))}');
+    @if map.has-key($style, weight) {
+      $d: map.set($d, '--qds-font-weight-#{$name}', '#{map.get(map.get(tokens.$font, weight), map.get($style, weight))}');
+    }
     @if map.has-key($style, letter-spacing) {
       $d: map.set($d, '--qds-letter-spacing-#{$name}', '#{map.get($style, letter-spacing)}');
     }
@@ -399,7 +401,9 @@
     --qds-motion-duration-slow: #{map.get(tokens.$motion, duration-slow)};
     --qds-motion-ease-out: #{map.get(tokens.$motion, ease-out)};
     --qds-motion-ease-in-out: #{map.get(tokens.$motion, ease-in-out)};
+    // Legacy composite (drawer/bottom-sheet curve); not an alias of the shadcn Sheet open/close/ease tokens below.
     --qds-motion-sheet: #{map.get(tokens.$motion, sheet)};
+    // shadcn Sheet: open 500ms, close 300ms, ease-in-out (cubic-bezier(0.4, 0, 0.2, 1)); the ease is a literal, not a variant's ease-in-out.
     --qds-motion-duration-sheet-open: #{map.get(tokens.$motion, duration-sheet-open)};
     --qds-motion-duration-sheet-close: #{map.get(tokens.$motion, duration-sheet-close)};
     --qds-motion-ease-sheet: #{map.get(tokens.$motion, ease-sheet)};
