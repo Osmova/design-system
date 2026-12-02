@@ -7,14 +7,20 @@
 // Win and shadcn stack the label above the control, so their bundles are unchanged.
 $placeholder-shown: ':has(+ :is(.q-field__native, .q-field__input):placeholder-shown, + .q-field__native .q-field__input:placeholder-shown)';
 
+@mixin floated-label {
+  top: var(--qds-field-float-top);
+  transform: none;
+  font-size: var(--qds-field-label-size-float);
+}
+
 @mixin styles {
   @each $name in tokens.$order {
     @if not list.index((win, shadcn), $name) {
       $scope: selectors.variant($name);
-      #{$scope} .q-field--labeled .q-field__label#{$placeholder-shown} {
-        top: var(--qds-field-float-top);
-        transform: none;
-        font-size: var(--qds-field-label-size-float);
+      // From 45rem start labels sit beside the control (components/_field.scss) and keep each variant's start grammar.
+      #{$scope} .q-field--labeled:where(:not(.qds-field--start)) .q-field__label#{$placeholder-shown} { @include floated-label; }
+      @media not all and (min-width: 45rem) {
+        #{$scope} .qds-field--start.q-field--labeled .q-field__label#{$placeholder-shown} { @include floated-label; }
       }
       // Select and file values, chips included, start on the value line below the label; more chips grow the field.
       #{$scope} .q-field--labeled.q-field--auto-height:where(:not(.qds-field--dropzone)) .q-field__native {
@@ -25,6 +31,10 @@ $placeholder-shown: ':has(+ :is(.q-field__native, .q-field__input):placeholder-s
       // A dropzone stacks icon, label and prompt in one centred column.
       #{$scope} .qds-field--dropzone.q-field--labeled .q-field__control-container { flex-direction: column; align-items: center; }
       #{$scope} .qds-field--dropzone.q-field--labeled .q-field__label { position: static; max-width: 100%; transform: none; }
+      // Beside the control, a start select or file keeps the shared one-line value of components/_field.scss.
+      @media (min-width: 45rem) {
+        #{$scope} .qds-field--start.q-field--labeled.q-field--auto-height .q-field__native { align-items: center; padding-block: 0; }
+      }
     }
   }
 }

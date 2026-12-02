@@ -23,6 +23,8 @@ const colorToggleOptions = [{ label: 'Day', value: 'day' }, { label: 'Week', val
 const select = ref<string | null>(null)
 const selectMultiple = ref(['Fluent', 'Ink'])
 const selectOptions = ['Fluent', 'Ink', 'One']
+const startRole = ref('Editor')
+const startRoleOptions = ['Viewer', 'Editor', 'Admin']
 const dialogOpen = ref(false)
 const persistentDialogOpen = ref(false)
 const maximizedDialogOpen = ref(false)
@@ -344,6 +346,10 @@ function notify(type: 'positive' | 'negative' | 'warning' | 'info') {
         <div class="qds-text-muted"><code>qds-form--label-start</code> + <code>qds-field--start</code></div>
         <q-input model-value="" name="components-start-first" label="First name" outlined class="qds-field--start" />
         <q-input model-value="" name="components-start-last" label="Last name" outlined class="qds-field--start" />
+      </div>
+      <div class="qds-form--label-start qds-form--label-start-md q-mt-md" data-test="qds-field-start-composed">
+        <q-input model-value="" name="components-start-email" label="Email" placeholder="name@example.com" outlined class="qds-field--start" />
+        <q-select v-model="startRole" name="components-start-role" :options="startRoleOptions" label="Role" outlined class="qds-field--start" />
       </div>
     </q-card>
 

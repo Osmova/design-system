@@ -82,3 +82,28 @@ for (const mode of ['light', 'dark'] as const satisfies Mode[]) {
     })
   }
 }
+
+// Beside-the-control labels keep each variant's start grammar, with a placeholder shown and on a one-line select.
+for (const variant of CANONICAL_VARIANTS) {
+  test(`${variant}: start labels keep their place beside a placeholder and a select`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await page.goto('/#components')
+    await applyTheme(page, 'light', variant)
+    const metrics = (hook: string) => page.locator(`[data-test="${hook}"] .qds-field--start`).evaluateAll((fields) => fields.map((field) => {
+      const label = field.querySelector('.q-field__label')!
+      const box = label.getBoundingClientRect()
+      const control = field.querySelector('.q-field__control')!.getBoundingClientRect()
+      return {
+        offset: Math.abs((box.top + box.bottom) / 2 - (control.top + control.bottom) / 2),
+        size: getComputedStyle(label).fontSize,
+        height: control.height,
+      }
+    }))
+    const [plain] = await metrics('qds-field-start-form')
+    const [placeholder, select] = await metrics('qds-field-start-composed')
+    expect(Math.abs(placeholder.offset - plain.offset), 'placeholder field label sits like a plain start label').toBeLessThanOrEqual(1)
+    expect(placeholder.size, 'placeholder field label keeps the start size').toBe(plain.size)
+    expect(Math.abs(select.offset - plain.offset), 'select label sits like a plain start label').toBeLessThanOrEqual(1)
+    expect(Math.abs(select.height - plain.height), 'select keeps the start field height').toBeLessThanOrEqual(0.5)
+  })
+}

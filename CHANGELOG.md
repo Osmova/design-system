@@ -50,6 +50,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - **In-field labels keep their own line** in every variant except win and shadcn, which stack the label above the control:
   - a labelled field that shows its placeholder raises the label to its floated place instead of drawing it over the placeholder;
   - labelled selects and files start their value, chips included, on the value line under the label; more chips grow the field;
+  - from 45rem, `.qds-field--start` labels keep their beside-the-control place and size with a placeholder shown, and a start select or file keeps its one-line height;
   - a labelled dropzone stacks its icon, label and prompt in one centred column;
   - glass labelled textareas keep the value inset under the label.
 - **Osmova light field modes read apart at rest.** Outlined keeps its grey fill and same-colour edge; filled rests on `surface-2` and standout on `surface-0` with its 1px field edge. Dark is unchanged.
