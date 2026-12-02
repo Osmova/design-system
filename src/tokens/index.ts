@@ -663,7 +663,6 @@ export const QDS_TOKENS = [
   '--qds-font-weight-h6',
   '--qds-font-size-lg',
   '--qds-line-height-lg',
-  '--qds-font-weight-lg',
   '--qds-font-size-subtitle1',
   '--qds-line-height-subtitle1',
   '--qds-font-weight-subtitle1',
