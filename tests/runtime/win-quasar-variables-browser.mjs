@@ -24,7 +24,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { compile, compileString } from 'sass'
 import postcss from 'postcss'
 
-const BASELINE_REF = '127819f'
+const BASELINE_REF = '8525f22'
 const LOCK = process.env.QDS_PLAYWRIGHT_LOCK ?? '/tmp/qds-playwright.lock'
 const LOCK_WAIT_SECONDS = Number(process.env.QDS_PLAYWRIGHT_LOCK_WAIT ?? 1800)
 const MIN_MEMORY_KIB = 2 * 1024 * 1024
