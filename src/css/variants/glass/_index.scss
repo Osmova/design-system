@@ -254,6 +254,7 @@
   #{$glass} .q-slider .q-slider__thumb--v::before { inset: -0.5rem -0.125rem; }
   #{$glass} .q-slider .q-slider__thumb-shape { display: none; }
   #{$glass} .q-slider .q-slider__thumb.q-slider--focus { outline: 0; }
+  #{$glass} .q-slider .q-slider__track-container:focus-visible { outline-color: #{glass.$focus}; }
   #{$glass} .q-slider .q-slider__thumb.q-slider--focus::before { outline: var(--qds-focus-ring-width) solid #{glass.$focus}; outline-offset: var(--qds-focus-ring-offset); }
   #{$glass} .q-slider .q-slider__inner { background: var(--_qds-glass-forced-edge, var(--_qds-glass-surface-ink, var(--qds-stroke-strong))); }
   #{$glass} .q-slider .q-slider__selection { background: var(--_qds-glass-highlight, var(--_qds-glass-on-track)); }

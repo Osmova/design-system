@@ -262,8 +262,11 @@
     display: none;
   }
 
-  // QRange's drag-only track takes the thumb's focus ring.
-  .qds-ui .q-slider:where(:not(.disabled)) :is(.q-slider__thumb:where(:hover, .q-slider--focus), .q-slider__track-container:where(:focus-visible)) {
+  // Keyboard focus on the thumb and on QRange's drag-only track: the outline carries 3:1, the soft ring is decoration.
+  // Hover paints nothing extra, so it never reads as focus.
+  .qds-ui .q-slider:where(:not(.disabled)) :is(.q-slider__thumb:where(.q-slider--focus), .q-slider__track-container:where(:focus-visible)) {
+    outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus);
+    outline-offset: var(--qds-focus-ring-offset);
     box-shadow: 0 0 0 calc(var(--qds-focus-ring-spread) + 1px) var(--qds-focus-ring-paint);
   }
 

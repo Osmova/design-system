@@ -245,7 +245,9 @@ $fills: '.bg-secondary, .bg-accent, .bg-positive, .bg-negative, .bg-warning, .bg
   #{$ink} .q-slider__selection { border-radius: 0; background: #{$i}; }
   #{$ink} .q-slider__thumb { color: #{$i}; }
   #{$ink} .q-slider__thumb-shape path { fill: #{$p}; stroke: #{$i}; stroke-width: 2.5; }
-  #{$ink} .q-slider__focus-ring { background: none; box-shadow: none; opacity: 1; }
+  // Ink draws its own ring around the knob, so the base thumb outline steps aside.
+  #{$ink} .q-slider .q-slider__focus-ring { display: block; background: none; box-shadow: none; opacity: 1; }
+  #{$ink} .q-slider .q-slider__thumb.q-slider--focus { outline: 0; box-shadow: none; }
   #{$ink} .q-slider--focus .q-slider__focus-ring { outline: #{$focus}; outline-offset: 1px; border-radius: 50%; }
   #{$ink} .q-slider { --qds-slider-label-bg: #{$i}; --qds-slider-label-text: #{$p}; --qds-slider-label-border: #{$i}; }
   #{$ink} .q-slider__marker-labels { color: var(--qds-fg-default); }
