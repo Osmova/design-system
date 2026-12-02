@@ -576,7 +576,8 @@ function createIconSetSwitcher(
   return {
     // The latest configured switcher owns the set before it mounts, so older teardown cannot restore over it.
     claim: () => {
-      if (isClient) {
+      // Idempotent: a second claim must not link the token to itself.
+      if (isClient && iconSetOwners.get(live) !== owner) {
         owner.previous = iconSetOwners.get(live)
         iconSetOwners.set(live, owner)
       }
