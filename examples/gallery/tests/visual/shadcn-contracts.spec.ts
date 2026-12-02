@@ -33,17 +33,38 @@ for (const entry of ['/conformance.html', '/conformance-layered.html']) {
         element.append(probe)
         const edge = getComputedStyle(probe).color
         probe.remove()
-        return { colorScheme, fill: backgroundColor, halo: boxShadow, stroke: borderTopColor, width: borderTopWidth, style: borderTopStyle, edge }
+        // The stroke's contrast against the fill it is drawn on, composited down the ancestor chain.
+        const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true })!
+        const rgba = (color: string) => {
+          ctx.clearRect(0, 0, 1, 1)
+          ctx.fillStyle = color
+          ctx.fillRect(0, 0, 1, 1)
+          const data = ctx.getImageData(0, 0, 1, 1).data
+          return [data[0], data[1], data[2], data[3] / 255]
+        }
+        const over = (front: number[], back: number[]) => [0, 1, 2].map(i => front[i] * front[3] + back[i] * (1 - front[3])).concat(1)
+        const luminance = (color: number[]) => color.slice(0, 3).reduce((sum, channel, index) => {
+          const n = channel / 255
+          return sum + [0.2126, 0.7152, 0.0722][index] * (n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4)
+        }, 0)
+        const chain: Element[] = []
+        for (let node: Element | null = element; node; node = node.parentElement) chain.unshift(node)
+        const surface = chain.reduce((back, node) => over(rgba(getComputedStyle(node).backgroundColor), back), [255, 255, 255, 1])
+        const [a, b] = [luminance(over(rgba(borderTopColor), surface)), luminance(surface)]
+        const strokeContrast = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+        return { colorScheme, fill: backgroundColor, halo: boxShadow, stroke: borderTopColor, width: borderTopWidth, style: borderTopStyle, edge, strokeContrast }
       }
       const stroke = async (name: string) => (await control(name).evaluate(outline)).stroke
       const label = (name: string) => field(name).locator('.q-field__label').evaluate(element => getComputedStyle(element).transform)
 
       const evidence: Record<string, unknown> = {}
       // 0.12 (43a6ec0/0d878cc): the rest edge is the exact upstream input colour; 3:1 is restored under increased contrast.
+      // Every caller samples default media, where the focus stroke alone must still reach 3:1 against its fill.
       const compare = (rest: Awaited<ReturnType<typeof outline>>, focus: Awaited<ReturnType<typeof outline>>, name: string) => {
         expect(rest.stroke, `${name}: rest edge is the upstream input colour`).toBe(rest.edge)
         expect(focus.stroke, `${name}: focus edge differs from the rest edge`).not.toBe(rest.stroke)
-        return { restEdge: rest.edge }
+        expect(focus.strokeContrast, `${name}: focus stroke against its fill`).toBeGreaterThanOrEqual(3)
+        return { restEdge: rest.edge, focusContrast: focus.strokeContrast }
       }
       const capture = async (state: string) => {
         if (entry !== '/conformance.html' || testInfo.project.name !== 'desktop' || !process.env.QDS_FIELD_CROPS) return
