@@ -18,9 +18,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   - `--qds-motion-duration-sheet-open` (500ms), `--qds-motion-duration-sheet-close` (300ms) and `--qds-motion-ease-sheet` (`cubic-bezier(0.4, 0, 0.2, 1)`) for the shadcn Sheet. The older `--qds-motion-sheet` is unchanged: it is the drawer and bottom-sheet curve, not an alias of these.
   - `--qds-font-size-lg` and `--qds-line-height-lg`: the 18/28 `text-lg` step. No weight token comes with it.
 - **Touch-size tokens that keep Win at its 0.11.0 size under coarse pointers.** `--qds-chip-touch-min-height` (default: `--qds-control-size-sm`), `--qds-date-touch-item-padding` (default `0`) and `--qds-date-touch-day-width` (default `100%`). Other variants leave them at their defaults.
+- **Root fallbacks for the touch-size tokens.** `--qds-chip-touch-min-height`, `--qds-date-touch-item-padding` and `--qds-date-touch-day-width` are declared `initial` in `themes/fallbacks`, like the other theme-seeded hooks, so each read keeps its own default. No paint change.
 
 ### Changed
 
+- **Osmova field sizes.** Small, regular and large fields are now 36, 46 and 54px (`2.25rem`, `2.875rem`, `3.375rem`); 0.11.0 drew them at 40, 48 and 56px. Buttons keep their sizes, and coarse pointers do not enlarge Osmova fields (as in 0.11.0).
+- **Win readable and opaque cards.** `.qds-card--readable`, `--contrast`, `--opaque` and `--solid` cards now paint their own readable/opaque fill in win too, instead of the translucent card fill; this is a deliberate 0.12 exception to the 0.11.0 Win freeze.
 - **shadcn field and outline-button rest edge.** 0.11.0 calibrated it to 3:1 at rest; 0.12 uses the exact upstream input colour and restores the 3:1 edge only under `prefers-contrast: more` and forced colours.
 - **Option cards outside win.** 0.11.0 selected them by fill and an accent label only; 0.12 follows the upstream choice card, with the focus edge and a 5% primary tint. Win keeps the 0.11.0 card.
 - **Colour-picker inputs outside win and glass.** 0.11.0 made them fill-only on the control radius; 0.12 keeps them bordered on the field radius, like other fields. Win keeps the 0.11.0 inputs; glass stays fill-only.
@@ -28,6 +31,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - **Flush tab panels.** 0.11.0 padded every `QTabPanel` by `md`; 0.12 panels are flush (`--qds-tab-panel-padding: 0`), and the panel clip has an `overflow-clip-margin` so focus rings and card edges are not cut. Browsers without `overflow-clip-margin` (Safari, iOS) pad the panel 0.5rem on every side in every variant except win; subpage tabs keep their `lg` top gap. Win keeps the 0.11.0 `md` padding; elsewhere, subpage tabs keep their `lg`/`xs` inset. Outside shadcn, set `--qds-tab-panel-padding` to pad panels again (Safari and iOS keep 0.5rem).
 - **shadcn tab panels.** 0.11.0 padded them `md` on the block axis and `xs` inline; 0.12 follows upstream `TabsContent` with no padding, so content sits flush under the tab list.
 - **One component catalog.** Storybook now covers every skinned Quasar family, with toolbar switches for variant, mode, shadcn palette and ink colour. Histoire is removed; the old `/histoire/` address forwards to `/storybook/`.
+- **Documented choices.**
+  - `.qds-sidebar`, `.qds-sidebar__header`, `.qds-sidebar__footer` and `.qds-sidebar__title` are shadcn-only; other variants leave them unstyled.
+  - One keeps `--qds-shadow-xs`, so its fields and buttons keep a faint rest shadow; term and ink set it to `none`.
+  - Option cards and colour-picker inputs outside win keep the 0.12 grammar described above.
+  - One, term and Osmova each keep their own rebind of the positive and warning field tone to the readable tone foreground, rather than a shared loop.
+  - `--_qds-field-edge` and `--_qds-field-edge-active` stay private; they are not public slots.
+  - Glass floats the drawer and the header by default, docked drawers included: a 6px gap, the `lg` radius and the large shadow. Add `qds-floating-off` to keep one flush.
+  - shadcn selected choice cards use a 5% primary tint in dark as in light; upstream uses 10% in dark.
+  - In Safari and iOS, win subpage tab panels keep the 0.11.0 inset with a 4px side and bottom, so a focus ring can still clip there; win stays frozen.
+  - In Safari and iOS, the 0.5rem tab-panel inset is a plain padding that overrides a consumer `--qds-tab-panel-padding`, including a larger one.
+
+### Fixed
+
+- **Osmova outlined dropzone.** It draws the dashed tile edge, as in other variants, instead of a solid 2px edge.
+- **`fonts/open-sans.css` now matches the font stacks.** The face is declared as `'Open Sans'`, the name the QDS stacks use, so the imported file takes effect where a stack reaches it (Inter unavailable) or when `--qds-font-family` names it. `'Open Sans Variable'` stays declared on the same files for stacks written against 0.11. `fonts/zen.css` keeps Fraunces Variable italic as an opt-in display face; no stack names it, so set `--qds-font-family-display` to use it.
 
 ## [0.11.0] — 2026-11-30
 
