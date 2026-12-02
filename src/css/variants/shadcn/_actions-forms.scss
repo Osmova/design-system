@@ -101,7 +101,7 @@
     .q-field--error:is(.qds-field--positive, .qds-field--warning) :is(.q-field__bottom, .q-field__marginal :is(.q-icon, svg)) { color: var(--qds-fg-negative); }
     .q-field .q-field__bottom { overflow-wrap: anywhere; }
     .q-textarea .q-field__native { resize: vertical; }
-    .q-textarea.q-field--autogrow .q-field__native { resize: none; }
+    .q-textarea.q-textarea--autogrow .q-field__native { resize: none; }
   }
 }
 
