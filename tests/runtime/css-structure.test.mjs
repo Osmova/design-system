@@ -20,7 +20,9 @@ const modifierOverrides = [
   'shadcn|.q-tab__indicator|false|display|display',
   'zen|.q-tab__indicator|false|height|height',
 ]
-const owner = (selector, at) => at.some((node) => node.name.endsWith('keyframes')) ? null : ownerOfSelector(selector)
+// Keyframes carry no selector scope: like the partition, a `qds-variant-<name>-*` name belongs to that variant, any other name is shared.
+const keyframesOwner = (at) => VARIANT_SCOPES.find((name) => at.some((node) => node.name.endsWith('keyframes') && node.params.startsWith(`qds-variant-${name}-`))) ?? null
+const owner = (selector, at) => at.some((node) => node.name.endsWith('keyframes')) ? keyframesOwner(at) : ownerOfSelector(selector)
 
 function rules(css) {
   const rules = []
