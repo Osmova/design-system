@@ -121,7 +121,13 @@ interface QuasarLike {
   iconSet?: QuasarIconSetLike
 }
 
+interface IconSetOwner {
+  previous?: IconSetOwner
+  released: boolean
+}
+
 interface IconSetSwitcher {
+  claim: () => void
   activate: (variant: DesignSystemVariantName) => void
   applyVariant: (variant: DesignSystemVariantName) => void
   onRelease: (restore: () => void) => void
@@ -157,7 +163,7 @@ const LEGACY_VARIANT_CLASSES = [
 let fallbackController: DesignSystemController | null = null
 
 // Quasar's client icon set is module-shared: only its latest switcher may restore it.
-const iconSetOwners = new WeakMap<QuasarIconSetLike, object>()
+const iconSetOwners = new WeakMap<QuasarIconSetLike, IconSetOwner>()
 const iconSwitchers = new WeakMap<DesignSystemController, IconSetSwitcher>()
 
 export function configureDesignSystem(app: App, options: DesignSystemOptions = {}): DesignSystemController {
@@ -171,6 +177,7 @@ export function configureDesignSystem(app: App, options: DesignSystemOptions = {
 
   const icons = iconSwitchers.get(controller)
   if (icons) {
+    icons.claim()
     if (typeof app.mount === 'function' && isRootMounted(app) === false) {
       deferIconSwitchingToMount(app, controller, icons)
     } else {
@@ -501,7 +508,7 @@ function createIconSetSwitcher(
   const restoreData = fallback ? plainIconData(fallback) : installed
   const written = new Map<string, unknown>()
   const removed = new Set<string>()
-  const owner = {}
+  const owner: IconSetOwner = { released: false }
   let activated = false
   let applied: QuasarIconSetLike | null = null
   let restoreMount: (() => void) | null = null
@@ -562,16 +569,18 @@ function createIconSetSwitcher(
     applied = effective
   }
 
-  // The latest configured switcher owns the set before it mounts, so older teardown cannot restore over it.
-  const previousOwner = isClient ? iconSetOwners.get(live) : undefined
-  if (isClient) {
-    iconSetOwners.set(live, owner)
-  }
   if (fallback) {
     write(fallback)
   }
 
   return {
+    // The latest configured switcher owns the set before it mounts, so older teardown cannot restore over it.
+    claim: () => {
+      if (isClient) {
+        owner.previous = iconSetOwners.get(live)
+        iconSetOwners.set(live, owner)
+      }
+    },
     activate: (variant) => {
       activated = true
       applyVariant(variant)
@@ -581,6 +590,7 @@ function createIconSetSwitcher(
       restoreMount = restore
     },
     release: () => {
+      owner.released = true
       if (restoreMount) {
         const restore = restoreMount
         restoreMount = null
@@ -611,9 +621,14 @@ function createIconSetSwitcher(
       written.clear()
       removed.clear()
       applied = null
-      // A switcher disposed before mount hands ownership back to the one it displaced.
-      if (!activated && previousOwner) {
-        iconSetOwners.set(live, previousOwner)
+      // A switcher disposed before mount hands ownership back to the latest unreleased one it displaced.
+      let previous = activated ? undefined : owner.previous
+      while (previous?.released) {
+        previous = previous.previous
+      }
+      owner.previous = undefined
+      if (previous) {
+        iconSetOwners.set(live, previous)
       } else {
         iconSetOwners.delete(live)
       }

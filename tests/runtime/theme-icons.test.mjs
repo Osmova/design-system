@@ -5,7 +5,7 @@ import { renderToString } from 'vue/server-renderer'
 import { createServer } from 'vite'
 import { chromium } from '../../node_modules/.pnpm/playwright@1.61.0/node_modules/playwright/index.mjs'
 const runtime = await import(process.env.QDS_RUNTIME_MODULE ?? '@osmova/quasar-design-system/runtime')
-const { configureDesignSystem } = runtime
+const { configureDesignSystem, createDesignSystemController } = runtime
 
 const originalWindow = Object.getOwnPropertyDescriptor(globalThis, 'window')
 const originalDocument = Object.getOwnPropertyDescriptor(globalThis, 'document')
@@ -180,7 +180,7 @@ test('only the latest client owner may restore the shared Quasar icon set', () =
   assert.equal(live.glyph, 'shadcn', 'the latest owner restores the set it actually inherited')
 })
 
-for (const [label, pendingGlyph] of [['the same glyph', 'shared'], ['different glyphs', 'pending']]) {
+for (const [label, pendingGlyph] of [['the same glyph', 'shared'], ['different glyphs, regression guard', 'pending']]) {
   test(`a configured but unmounted controller owns the icon set when the older owner is disposed (${label})`, () => {
     browserEnv()
     const live = makeIconSet({ glyph: 'installed' })
@@ -218,6 +218,38 @@ test('dispose before mount of a newer controller hands icon ownership back to th
   assert.equal(live.glyph, 'shadcn', 'disposing the unmounted controller leaves the icon set untouched')
   first.destroy()
   assert.equal(live.glyph, 'installed', 'the older owner still restores after the pending one is disposed')
+})
+
+for (const order of ['LIFO', 'non-LIFO']) {
+  for (const [label, fallback] of [['no fallback', undefined], ['same-glyph fallbacks', { glyph: 'shadcn' }]]) {
+    test(`${order} disposal of two unmounted controllers hands ownership back past released owners (${label})`, () => {
+      browserEnv()
+      const live = makeIconSet({ glyph: 'installed' })
+      const first = configureDesignSystem({ ...appWithMount(function () { return this }, live), _instance: {} }, {
+        persist: false, variant: 'shadcn', iconSets: { shadcn: { glyph: 'shadcn' } },
+      })
+      const pending = () => configureDesignSystem(appWithMount(function (container) { return container }, live), {
+        persist: false, iconSet: fallback, iconSets: { win: { glyph: 'win' } },
+      })
+      const second = pending()
+      const third = pending()
+      for (const controller of order === 'LIFO' ? [third, second] : [second, third]) controller.destroy()
+      assert.equal(live.glyph, 'shadcn', 'disposing unmounted controllers leaves the mounted glyph in place')
+      first.destroy()
+      assert.equal(live.glyph, 'installed', 'the surviving older owner restores after both are disposed')
+    })
+  }
+}
+
+test('a controller created without configureDesignSystem does not take icon ownership', () => {
+  browserEnv()
+  const live = makeIconSet({ glyph: 'installed' })
+  const first = configureDesignSystem({ ...appWithMount(function () { return this }, live), _instance: {} }, {
+    persist: false, variant: 'shadcn', iconSets: { shadcn: { glyph: 'shadcn' } },
+  })
+  createDesignSystemController({ persist: false, iconSets: { win: { glyph: 'win' } } }, { iconSet: live })
+  first.destroy()
+  assert.equal(live.glyph, 'installed', 'an unconfigured, never-destroyed controller cannot block the owner restore')
 })
 
 test('shadcn to win removes switcher-introduced keys, preserves caller changes and restores host state on dispose', () => {
