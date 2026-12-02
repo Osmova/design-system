@@ -68,6 +68,7 @@ ink|.q-toggle__track|false|border-color|border
 one|.q-item|false|border-end-end-radius|border-radius
 one|.q-item|false|border-end-start-radius|border-radius
 one|.q-item|false|padding|padding-inline
+shadcn|.q-btn|false|border|border
 shadcn|.q-btn|false|box-shadow|box-shadow
 shadcn|.q-field__control|false|border-start-end-radius|border-radius
 shadcn|.q-item|false|border-end-end-radius|border-radius
