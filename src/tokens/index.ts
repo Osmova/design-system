@@ -214,6 +214,7 @@ export const QDS_TOKENS = [
   '--qds-motion-duration-fast',
   '--qds-motion-duration-base',
   '--qds-motion-duration-medium',
+  '--qds-motion-duration-moderate',
   '--qds-motion-duration-slow',
   '--qds-motion-ease-out',
   '--qds-motion-ease-in-out',
