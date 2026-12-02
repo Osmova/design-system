@@ -92,9 +92,10 @@ $edge: var(--_qds-osmova-control-edge, var(--_qds-osmova-filter-edge));
 
   #{$scope} .q-avatar:where(:not([class*="bg-"], :has(img))) { background: var(--qds-color-secondary); color: var(--qds-text-on-secondary); }
   #{$scope} .q-rating { color: var(--qds-fg-accent); }
-  // Match the QDS Phosphor star and preserve caller-supplied glyphs.
-  #{$scope} .q-rating__icon svg > path[d^="M239.18,97.26"] { d: path("M128 30 155 92 224 98 173 145 189 215 128 179 67 215 83 145 32 98 101 92Z"); fill-opacity: 0; stroke: currentColor; stroke-linejoin: round; stroke-width: 12px; }
-  #{$scope} .q-rating__icon:is(.q-rating__icon--active, .q-rating__icon--exselected) svg > path[d^="M239.18,97.26"] { fill-opacity: 1; }
+  // Match the QDS Phosphor star and preserve caller-supplied glyphs; the half-star glyph shares the outline's prefix, so the
+  // outline is told apart by its own arc.
+  #{$scope} .q-rating__icon svg > path[d^="M239.18,97.26"][d*="a16.38,16.38,0,0,0,24.5,17.82"] { d: path("M128 30 155 92 224 98 173 145 189 215 128 179 67 215 83 145 32 98 101 92Z"); fill-opacity: 0; stroke: currentColor; stroke-linejoin: round; stroke-width: 12px; }
+  #{$scope} .q-rating__icon:is(.q-rating__icon--active, .q-rating__icon--exselected) svg > path[d^="M239.18,97.26"][d*="a16.38,16.38,0,0,0,24.5,17.82"] { fill-opacity: 1; }
 
   @media (prefers-contrast: more), (forced-colors: active) {
     #{$scope}, #{$light-root} #{selectors.$local-dark} { --_qds-osmova-control-edge: var(--_qds-osmova-forced-edge, var(--qds-stroke-strong)); }

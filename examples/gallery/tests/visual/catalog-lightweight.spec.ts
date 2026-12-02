@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { applyTheme, computed, customProperty, expectGalleryPage, resolvedColor } from './helpers'
+import { CANONICAL_VARIANTS, applyTheme, computed, customProperty, expectGalleryPage, resolvedColor } from './helpers'
 
 function durationMs(value: string): number {
   return Math.max(
@@ -275,3 +275,37 @@ test.describe('QDS catalog lightweight primitives gate', () => {
     expect(await computed(page, '[data-test="qds-bar-dark"]', 'color')).toBe(await resolvedColor(page, '--qds-fg-default'))
   })
 })
+
+// Painted coverage of each half of a star glyph, from its computed geometry (a variant may restyle the path's `d`).
+async function starHalves(page: Page, hook: string, index: number) {
+  return page.locator(`[data-test="${hook}"] .q-rating__icon`).nth(index).evaluate((icon) => {
+    const svg = icon.querySelector('svg')!
+    const box = svg.viewBox.baseVal
+    const point = svg.createSVGPoint()
+    const halves = [0, 0]
+    for (const path of svg.querySelectorAll('path')) {
+      const style = getComputedStyle(path)
+      const fills = style.fill !== 'none' && Number(style.fillOpacity) > 0
+      const strokes = style.stroke !== 'none' && parseFloat(style.strokeWidth) > 0
+      for (let y = 0; y < 64; y++) {
+        for (let x = 0; x < 64; x++) {
+          point.x = box.x + (x + 0.5) * box.width / 64
+          point.y = box.y + (y + 0.5) * box.height / 64
+          if ((fills && path.isPointInFill(point)) || (strokes && path.isPointInStroke(point))) halves[Number(x >= 32)]++
+        }
+      }
+    }
+    return halves
+  })
+}
+
+for (const variant of CANONICAL_VARIANTS) {
+  test(`${variant}: the half rating paints half a star, not a full one`, async ({ page }) => {
+    await page.goto('/#catalog')
+    await applyTheme(page, 'light', variant)
+    const [left, right] = await starHalves(page, 'qds-rating-half', 2)
+    const [fullLeft, fullRight] = await starHalves(page, 'qds-rating-active', 2)
+    expect(right, 'the right half of the half star stays an outline').toBeLessThan(left * 0.6)
+    expect(Math.abs(fullLeft - fullRight), 'a selected star stays symmetric').toBeLessThan(fullLeft * 0.1)
+  })
+}
