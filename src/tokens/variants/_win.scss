@@ -161,7 +161,7 @@ $components: (
 
 // 0.11 values the shared base has moved off.
 $inherited: (
-  chip-icon-size: var(--qds-control-icon-size-md), chip-touch-min-height: 0px,
+  chip-icon-size: var(--qds-control-icon-size-md), chip-touch-min-height: 0px, date-touch-item-padding: 1px, date-touch-day-width: 30px,
   toggle-track-width: var(--qds-control-size-lg), toggle-track-height: calc(var(--qds-control-size-lg) / 2), toggle-thumb-inset: 0.1875rem,
   slider-label-bg: var(--qds-surface-0), slider-label-text: var(--qds-text-strong), slider-label-border: var(--qds-border-subtle),
   field-border: var(--qds-control-stroke-default),

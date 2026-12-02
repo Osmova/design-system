@@ -389,6 +389,10 @@ export const QDS_TOKENS = [
   '--qds-chip-touch-min-height',
   '--qds-chip-fill-rest',
 
+  // ── Date (touch) ────────────────────────────────────────────────────
+  '--qds-date-touch-item-padding',
+  '--qds-date-touch-day-width',
+
   // ── Field ───────────────────────────────────────────────────────────
   '--qds-field-min-height',
   '--qds-field-dense-min-height',
