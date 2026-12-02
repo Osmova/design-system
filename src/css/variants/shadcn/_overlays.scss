@@ -58,6 +58,7 @@
   #{$shadcn} .q-dialog-plugin__form { max-height: min(50dvh, 24rem); }
   #{$shadcn} .q-dialog-plugin__form .q-option-group > div + div { margin-block-start: var(--qds-space-sm); }
   #{$shadcn} .q-dialog__inner > .q-card > .q-card__actions { padding: var(--qds-space-md) var(--qds-space-lg) var(--qds-space-lg); }
+  #{$shadcn} .q-dialog__inner:is(.q-transition--scale-enter-active, .q-transition--scale-leave-active) { --qds-dialog-motion: min(var(--q-transition-duration, 300ms), var(--qds-motion-duration-moderate)); }
   @media (prefers-reduced-motion: reduce) { #{$shadcn} .q-dialog__inner:is(.q-transition--scale-enter-active, .q-transition--scale-leave-active), #{$shadcn} .q-dialog__inner:is(.q-transition--scale-enter-active, .q-transition--scale-leave-active) > * { transition: none; } }
   @media (forced-colors: active) { #{$shadcn} .q-dialog__inner > .q-card { background: Canvas; color: CanvasText; border-color: CanvasText; box-shadow: none; } }
 }

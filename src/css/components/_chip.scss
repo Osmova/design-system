@@ -14,13 +14,13 @@ $tonal-fills: map.set($tonal-fills, 'grey', (fg: var(--qds-fg-default), bg: var(
 
 @mixin styles {
   .qds-ui .q-chip {
-    --qds-chip-rest-fill: var(--qds-surface-muted);
+    --qds-chip-fill-rest: var(--qds-surface-muted);
     gap: var(--qds-chip-icon-gap);
     height: auto;
     min-height: var(--qds-chip-min-height);
     padding: var(--qds-chip-padding);
     color: var(--qds-fg-default);
-    background: var(--qds-chip-rest-fill);
+    background: var(--qds-chip-fill-rest);
     border: var(--qds-border-width-control) solid transparent;
     border-radius: var(--qds-chip-radius);
     font-size: var(--qds-font-size-caption);
@@ -41,8 +41,8 @@ $tonal-fills: map.set($tonal-fills, 'grey', (fg: var(--qds-fg-default), bg: var(
     padding: var(--qds-chip-dense-padding);
   }
 
-  .qds-ui .q-chip:where(.q-chip--clickable:not(.q-chip--selected):hover) { background-color: color-mix(in srgb, var(--qds-chip-rest-fill), var(--qds-fg-default) 6%); }
-  .qds-ui .q-chip:where(.q-chip--clickable:not(.q-chip--selected):active) { background-color: color-mix(in srgb, var(--qds-chip-rest-fill), var(--qds-fg-default) 10%); }
+  .qds-ui .q-chip:where(.q-chip--clickable:not(.q-chip--selected):hover) { background-color: color-mix(in srgb, var(--qds-chip-fill-rest), var(--qds-fg-default) 6%); }
+  .qds-ui .q-chip:where(.q-chip--clickable:not(.q-chip--selected):active) { background-color: color-mix(in srgb, var(--qds-chip-fill-rest), var(--qds-fg-default) 10%); }
   .qds-ui .q-chip:where([class*='bg-']) { border-color: transparent; }
   .qds-ui .q-chip--selected:has(> .q-chip__content > svg:first-child) > .q-chip__icon--left { display: none; }
 

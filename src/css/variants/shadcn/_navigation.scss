@@ -21,7 +21,7 @@
   #{$shadcn} .q-expansion-item--expanded > .q-expansion-item__container > .q-item.q-hoverable:is(:hover, :active, .q-manual-focusable--focused) { background-image: none; }
   #{$shadcn} .q-expansion-item--expanded > .q-expansion-item__container > .q-item.q-hoverable:active { background-color: var(--qds-state-pressed); }
   #{$shadcn} .q-expansion-item .q-expansion-item__content { padding-block: var(--qds-space-xs); }
-  #{$shadcn} .q-expansion-item .q-expansion-item__toggle-icon { color: inherit; transition: transform 0.3s; }
+  #{$shadcn} .q-expansion-item .q-expansion-item__toggle-icon { color: inherit; transition: transform var(--qds-motion-duration-moderate); }
   @media (forced-colors: active) {
     #{$shadcn} .q-item:focus-visible::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; outline: var(--qds-focus-ring-width) solid Highlight; outline-offset: calc(-1 * var(--qds-focus-ring-width)); }
   }

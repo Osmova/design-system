@@ -395,10 +395,14 @@
     --qds-motion-duration-fast: #{map.get(tokens.$motion, duration-fast)};
     --qds-motion-duration-medium: #{map.get(tokens.$motion, duration-medium)};
     --qds-motion-duration-base: #{map.get(tokens.$motion, duration-base)};
+    --qds-motion-duration-moderate: #{map.get(tokens.$motion, duration-moderate)};
     --qds-motion-duration-slow: #{map.get(tokens.$motion, duration-slow)};
     --qds-motion-ease-out: #{map.get(tokens.$motion, ease-out)};
     --qds-motion-ease-in-out: #{map.get(tokens.$motion, ease-in-out)};
     --qds-motion-sheet: #{map.get(tokens.$motion, sheet)};
+    --qds-motion-duration-sheet-open: #{map.get(tokens.$motion, duration-sheet-open)};
+    --qds-motion-duration-sheet-close: #{map.get(tokens.$motion, duration-sheet-close)};
+    --qds-motion-ease-sheet: #{map.get(tokens.$motion, ease-sheet)};
 
     --qds-focus-ring-width: #{map.get(tokens.$focus-ring, width)};
     --qds-focus-ring-offset: #{map.get(tokens.$focus-ring, offset)};
@@ -463,6 +467,7 @@
     --qds-chrome-shadow-value: none;
     // Consumer hooks: `initial` falls back until an app sets them on :root.
     --qds-card-shadow-value: initial;
+    --qds-chip-fill-rest: initial;
     --qds-media-frame-shadow-value: initial;
     --qds-chrome-border-mix: #{map.get(tokens.$chrome, border-mix)};
     --qds-chrome-border-soft-mix: #{map.get(tokens.$chrome, border-soft-mix)};

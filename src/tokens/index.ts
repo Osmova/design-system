@@ -214,10 +214,14 @@ export const QDS_TOKENS = [
   '--qds-motion-duration-fast',
   '--qds-motion-duration-base',
   '--qds-motion-duration-medium',
+  '--qds-motion-duration-moderate',
   '--qds-motion-duration-slow',
   '--qds-motion-ease-out',
   '--qds-motion-ease-in-out',
   '--qds-motion-sheet',
+  '--qds-motion-duration-sheet-open',
+  '--qds-motion-duration-sheet-close',
+  '--qds-motion-ease-sheet',
 
   // ── Focus ring ──────────────────────────────────────────────────────
   '--qds-focus-ring-width',
@@ -383,6 +387,7 @@ export const QDS_TOKENS = [
   '--qds-chip-dense-min-height',
   '--qds-chip-dense-padding',
   '--qds-chip-touch-min-height',
+  '--qds-chip-fill-rest',
 
   // ── Field ───────────────────────────────────────────────────────────
   '--qds-field-min-height',
@@ -655,6 +660,9 @@ export const QDS_TOKENS = [
   '--qds-font-size-h6',
   '--qds-line-height-h6',
   '--qds-font-weight-h6',
+  '--qds-font-size-lg',
+  '--qds-line-height-lg',
+  '--qds-font-weight-lg',
   '--qds-font-size-subtitle1',
   '--qds-line-height-subtitle1',
   '--qds-font-weight-subtitle1',
