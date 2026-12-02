@@ -282,6 +282,12 @@ const SAMPLES = [
   ['roots', '#custom-root .q-btn'], ['roots', '#custom-root'],
   ['misc', '#chip .q-focus-helper'], ['misc', '#badge'], ['misc', '#breadcrumbs .q-breadcrumbs__el'],
   ['misc', '#separator'],
+  // 0.11.0 win changes: scroll arrows, option cards, picker inputs, badges, drag-only range track focus.
+  ['win 0.11', '#tabs-scroll .q-tabs__arrow--right'], ['win 0.11', '#option-cards .q-radio[aria-checked="true"]'],
+  ['win 0.11', '#option-cards .q-radio[aria-checked="true"] .q-radio__label'], ['win 0.11', '#option-cards .q-radio[aria-checked="false"]'],
+  ['win 0.11', '#color .q-color-picker__header input'], ['win 0.11', '#color-tune .q-color-picker__tune-tab input'],
+  ['win 0.11', '#badge-multi'], ['win 0.11', '#btn-group-badge .q-badge--floating'],
+  ['win 0.11', '#range .q-slider__track-container'],
 ]
 
 const PROPS = [
@@ -392,7 +398,7 @@ async function mount(browser, side, adoption, { mode, pointer, extension = false
       QLinearProgress, QCircularProgress, QKnob, QImg, QTree, QTimeline, QTimelineEntry, QStepper, QStep,
       QTable, QPagination, QDate, QEditor, QUploader, QCarousel, QCarouselSlide, QChatMessage, QForm, QLayout,
       QHeader, QFooter, QDrawer, QPage, QPageContainer, QToolbar, QToolbarTitle, QBreadcrumbs, QBreadcrumbsEl, QTooltip,
-      QDialog, QStepperNavigation,
+      QDialog, QStepperNavigation, QOptionGroup, QColor, QRange,
     } = Quasar
     const state = reactive({ tab: 'a', toggle: 'a', check: true, radio: 'a', slider: 40, rating: 3, progress: 0.4, page: 2, date: '2026-10-15', editor: 'Native editor', select: ['One'], tree: ['a'], step: 1, value: 'Project' })
     createApp({ setup: () => () => [
@@ -429,6 +435,15 @@ async function mount(browser, side, adoption, { mode, pointer, extension = false
       h('div', { id: 'select' }, [h(QSelect, { modelValue: state.select, 'onUpdate:modelValue': (v) => { state.select = v }, options: ['One', 'Two'], multiple: true, useChips: true, outlined: true, label: 'Tags' })]),
       h('div', { id: 'input-number' }, [h(QInput, { modelValue: 3, type: 'number', outlined: true })]),
       h(QTabs, { id: 'tabs', modelValue: state.tab, 'onUpdate:modelValue': (v) => { state.tab = v } }, () => ['a', 'b', 'c'].map((name) => h(QTab, { name, label: `Tab ${name}` }))),
+      h(QTabs, { id: 'tabs-scroll', modelValue: 'a', mobileArrows: true, style: 'width:180px' }, () => ['a', 'b', 'c', 'd', 'e', 'f'].map((name) => h(QTab, { name, label: `Long tab ${name}` }))),
+      h(QOptionGroup, { id: 'option-cards', class: 'qds-option-group--card', type: 'radio', modelValue: 'a', options: [{ label: 'Card A', value: 'a' }, { label: 'Card B', value: 'b' }] }),
+      h('div', { class: 'row' }, [
+        h(QColor, { id: 'color', modelValue: '#3366ff', style: 'width:220px' }),
+        h(QColor, { id: 'color-tune', modelValue: '#3366ff', defaultView: 'tune', style: 'width:220px' }),
+        h(QBadge, { id: 'badge-multi', multiLine: true, label: 'A badge long enough to wrap onto a second line', style: 'max-width:120px' }),
+        h(QBtnGroup, { id: 'btn-group-badge' }, () => [h(QBtn, { label: 'Inbox', ripple: false }, () => h(QBadge, { floating: true, label: '3' }))]),
+        h('div', { id: 'range' }, [h(QRange, { modelValue: { min: 20, max: 60 }, dragOnlyRange: true, style: 'width:160px' })]),
+      ]),
       h('div', { class: 'row' }, [
         h(QToggle, { id: 'toggle', modelValue: true, label: 'On' }),
         h(QCheckbox, { id: 'check', modelValue: state.check, 'onUpdate:modelValue': (v) => { state.check = v }, label: 'Checked' }),
@@ -493,6 +508,12 @@ async function mount(browser, side, adoption, { mode, pointer, extension = false
     Quasar.Notify.create({ message: 'Native notification', timeout: 0, attrs: { id: 'notification' } })
   }, { mode, ROLES })
   assert.deepEqual(errors, [], `${side}/${adoption}: fixture page errors`)
+  // Keyboard focus on the drag-only range track, so its focus paint is compared too.
+  if (!nativeOnly) {
+    await page.keyboard.press('Shift')
+    await page.locator('#range .q-slider__track-container').focus()
+    assert.equal(await page.locator('#range .q-slider__track-container').evaluate((el) => el.matches(':focus-visible')), true, `${side}/${adoption}: range track takes keyboard focus`)
+  }
   await page.evaluate(async () => {
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
     for (const animation of document.getAnimations()) { try { animation.finish() } catch { animation.cancel() } }
