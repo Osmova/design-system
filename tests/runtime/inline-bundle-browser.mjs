@@ -22,7 +22,7 @@ export function inlineBundleBrowser(proof) {
     // without stripping them the whole :root token block is silently dropped.
     qds: compile(new URL('src/css/index.scss', root).pathname, {
       style: 'compressed', loadPaths: [new URL('node_modules/', root).pathname], silenceDeprecations: ['if-function'],
-    }).css.replace(/^﻿/, '').replace(/^@charset "[^"]*";/, ''),
+    }).css.replace(/^\uFEFF/, '').replace(/^@charset "[^"]*";/, ''),
   }
   return { chromium, assets }
 }

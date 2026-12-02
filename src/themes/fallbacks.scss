@@ -1,5 +1,6 @@
 @use 'sass:map';
 @use '../tokens/default' as tokens;
+@use '../tokens/variants/index' as variants;
 
 // Declaration maps merge before emission, so a scope writes each property once.
 @mixin emit($decls) {
@@ -324,10 +325,10 @@
 // Guaranteed base-token layer for swapped/missing themes and Quasar deltas.
 @layer qds.tokens {
   :root {
-    @each $role in primary, primary-light, primary-dark, secondary, accent, positive, negative, warning, info {
+    @each $role in variants.$roles {
       --qds-color-#{$role}: #{map.get(tokens.$palette, $role)};
     }
-    @each $role in primary, primary-light, primary-dark, secondary, accent, positive, negative, warning, info {
+    @each $role in variants.$roles {
       --qds-color-#{$role}-rgb: #{map.get(tokens.$palette-rgb, $role)};
     }
 
