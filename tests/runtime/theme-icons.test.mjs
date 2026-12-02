@@ -271,12 +271,15 @@ test('real Vue SSR hydration keeps server glyph through delayed boot and switche
       await route.fulfill({
         status: response.status,
         headers: { 'content-type': response.headers.get('content-type') ?? 'text/plain' },
-        body: await response.arrayBuffer(),
+        // Playwright serializes only string or Buffer bodies; a bare ArrayBuffer becomes a malformed response the page waits on forever.
+        body: Buffer.from(await response.arrayBuffer()),
       })
     })
     await page.goto(url)
     await page.setContent(`<div id="app">${ssrMarkup}</div>`)
     await page.evaluate(async (origin) => {
+      // A consumer bundler injects Vue's esm-bundler feature flags; this bare Vite server does not.
+      Object.assign(globalThis, { __VUE_OPTIONS_API__: true, __VUE_PROD_DEVTOOLS__: false, __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: false })
       const [{ createSSRApp, h, reactive, nextTick }, { configureDesignSystem }] = await Promise.all([
         import(`${origin}node_modules/.vite/deps/vue.js`),
         import(`${origin}src/runtime/theme.ts`),

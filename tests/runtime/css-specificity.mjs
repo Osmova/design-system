@@ -41,8 +41,6 @@ glass|.q-item|false|border-end-start-radius|border-radius
 glass|.q-item|false|border-radius|border-radius
 glass|.q-item|false|min-height|min-height
 glass|.q-item|false|padding|padding-inline
-glass|.q-toggle__track|false|background|background
-glass|.q-toggle__track|false|border-color|border-color
 ink|.q-btn|false|background|background
 ink|.q-btn|false|border|border
 ink|.q-btn|false|box-shadow|box-shadow
@@ -54,10 +52,7 @@ ink|.q-field__control|false|border-end-end-radius|border-radius
 ink|.q-field__control|false|border-end-start-radius|border-radius
 ink|.q-field__control|false|border-start-end-radius|border-radius
 ink|.q-field__control|false|border-start-start-radius|border-radius
-ink|.q-field__control|false|box-shadow|box-shadow
-ink|.q-field__label|false|color|color
 ink|.q-icon|false|color|color
-ink|.q-item::before|false|content|content
 ink|.q-item|false|border-end-end-radius|border-radius
 ink|.q-item|false|border-end-start-radius|border-radius
 ink|.q-item|false|border-radius|border-radius
@@ -70,14 +65,11 @@ ink|.q-table__container|false|border-block-start|border
 ink|.q-toggle__thumb::after|false|background|background
 ink|.q-toggle__track|false|background|background
 ink|.q-toggle__track|false|border-color|border
-ink|.q-toggle__track|false|border-color|border-color
 one|.q-item|false|border-end-end-radius|border-radius
 one|.q-item|false|border-end-start-radius|border-radius
 one|.q-item|false|padding|padding-inline
-shadcn|.q-btn|false|border|border-color
 shadcn|.q-btn|false|box-shadow|box-shadow
 shadcn|.q-field__control|false|border-start-end-radius|border-radius
-shadcn|.q-item.q-item--dense|false|min-height|min-height
 shadcn|.q-item|false|border-end-end-radius|border-radius
 shadcn|.q-item|false|border-end-start-radius|border-radius
 shadcn|.q-item|false|border-radius|border-radius
@@ -86,8 +78,6 @@ shadcn|.q-item|false|padding|padding
 shadcn|.q-item|false|padding|padding-block
 shadcn|.q-item|false|padding|padding-inline
 shadcn|.q-tab-panel|false|padding|padding
-shadcn|.q-toggle__track|false|background|background
-shadcn|.q-toggle__track|false|border-color|border-color
 term|.q-item|false|border-end-end-radius|border-radius
 term|.q-item|false|border-end-start-radius|border-radius
 term|.q-item|false|border-radius|border-radius
@@ -101,9 +91,6 @@ zen|.q-field__control|false|border-end-end-radius|border-radius
 zen|.q-field__control|false|border-end-start-radius|border-radius
 zen|.q-field__control|false|border-start-end-radius|border-radius
 zen|.q-field__control|false|border-start-start-radius|border-radius
-zen|.q-field__control|false|box-shadow|box-shadow
-zen|.q-field__label|false|color|color
-zen|.q-field__label|false|font-size|font-size
 zen|.q-field__native|false|min-height|min-height
 zen|.q-item|false|border-end-end-radius|border-radius
 zen|.q-item|false|border-end-start-radius|border-radius
@@ -114,10 +101,6 @@ zen|.q-item|false|padding|padding-inline
 zen|.q-radio__inner--falsy|false|color|color
 zen|.q-rating__icon|false|color|color
 zen|.q-tab__indicator|false|color|color
-zen|.q-toggle__thumb::after|false|background|background
-zen|.q-toggle__track|false|background|background
-zen|.q-toggle__track|false|border-color|border
-zen|.q-toggle__track|false|border-color|border-color
 `.trim().split('\n'))
 
 export function inspectSpecificity(rows, { hookPattern } = {}) {
