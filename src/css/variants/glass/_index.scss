@@ -139,7 +139,7 @@
   #{$glass} .q-toolbar.qds-glass-bar:where(#{glass.$role-fill}) { border-radius: var(--qds-radius-full); @include glass.contrast-frame(var(--_qds-glass-surface-ink, var(--_qds-glass-control-edge))); }
   #{$glass} .q-toolbar.qds-glass-bar .q-btn:focus-visible { outline-offset: -3px; }
   #{$glass} .q-toolbar__title { padding-inline: 0; font-weight: var(--qds-font-weight-bold); letter-spacing: -0.01em; }
-  #{$glass} .q-bar { color: var(--_qds-glass-surface-ink, var(--qds-fg-default)); border-radius: var(--qds-radius-control); @include glass.material; box-shadow: none; @include glass.contrast-frame(var(--_qds-glass-surface-ink, var(--_qds-glass-control-edge))); }
+  #{$glass} .q-bar { color: var(--_qds-glass-surface-ink, var(--qds-fg-default)); border: 0; border-radius: var(--qds-radius-control); @include glass.material; box-shadow: none; @include glass.contrast-frame(var(--_qds-glass-surface-ink, var(--_qds-glass-control-edge))); }
   #{$glass} .q-separator { background: var(--qds-border-subtle); }
 
   // Glass banners float as rounded glass; the role reads from the icon, not an edge stripe.

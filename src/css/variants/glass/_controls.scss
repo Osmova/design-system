@@ -94,6 +94,9 @@ $native-action: ":where(a[href], button, input, select, textarea, summary, [cont
     --_qds-focus-on-surface: var(--_qds-glass-forced-edge, var(--_qds-glass-surface-ink));
   }
   #{$glass} .q-btn:where(:not(#{$role-fill}, .qds-tonal, .q-btn-toggle > [aria-pressed='true'], .q-pagination [aria-current='page'])) > .q-btn__content { color: var(--_qds-glass-surface-ink, inherit); }
+  // White toast actions and grey-8 table controls assume Quasar paint; take the surface ink instead.
+  #{$glass} .q-notification .text-white > .q-btn__content { color: var(--_qds-glass-surface-ink, var(--qds-fg-default)); }
+  #{$glass} .q-table__container .text-grey-8 > .q-btn__content { color: var(--_qds-glass-surface-ink, var(--qds-fg-muted)); }
   #{$glass} .q-btn:is(.q-btn--standard, .q-btn--unelevated, .q-btn--push):where(:not(#{$role-fill}, .qds-tonal, .q-btn-toggle > *, .q-pagination [aria-current='page'])):is(:hover, :active) { background-color: var(--_qds-glass-role-wash, var(--qds-button-fill)); }
   #{$glass} .q-btn:is(#{$role-fill}, .qds-tonal):not(.q-btn-toggle > *, .q-pagination [aria-current='page']):focus-visible { --_qds-focus-on-surface: currentColor; outline-offset: -3px; }
   #{$glass} .q-btn.bg-dark .q-btn__content { color: #{$ink}; }
