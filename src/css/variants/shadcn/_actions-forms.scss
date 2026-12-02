@@ -253,7 +253,7 @@
 }
 
 @mixin chip-scoped {
-  #{selectors.$shadcn} .q-chip { --qds-chip-rest-fill: var(--qds-chip-fill-rest, var(--qds-control-fill-default)); border-color: var(--qds-card-stroke); box-shadow: none; }
+  #{selectors.$shadcn} .q-chip { --qds-chip-fill-rest: var(--qds-control-fill-default); border-color: var(--qds-card-stroke); box-shadow: none; }
   #{selectors.$shadcn} .q-chip--clickable:where(:not([class*='bg-'])), #{selectors.$shadcn} .q-chip--clickable.qds-solid:is(.bg-secondary, .bg-accent):not(.disabled) { border-color: var(--qds-control-stroke-strong); }
   #{selectors.$shadcn} .q-chip .q-chip__icon--remove:hover { background: var(--qds-state-hover); opacity: 1; }
   #{selectors.$shadcn} .q-chip.q-chip--clickable[tabindex]:is(.q-chip--selected, :hover) { box-shadow: none; }
