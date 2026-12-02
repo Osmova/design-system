@@ -180,6 +180,46 @@ test('only the latest client owner may restore the shared Quasar icon set', () =
   assert.equal(live.glyph, 'shadcn', 'the latest owner restores the set it actually inherited')
 })
 
+for (const [label, pendingGlyph] of [['the same glyph', 'shared'], ['different glyphs', 'pending']]) {
+  test(`a configured but unmounted controller owns the icon set when the older owner is disposed (${label})`, () => {
+    browserEnv()
+    const live = makeIconSet({ glyph: 'installed' })
+    const first = configureDesignSystem({ ...appWithMount(function () { return this }, live), _instance: {} }, {
+      persist: false, variant: 'shadcn', iconSets: { shadcn: { glyph: 'shared' } },
+    })
+    assert.equal(live.glyph, 'shared')
+    const originalMount = function (container) { return container }
+    const pending = appWithMount(originalMount, live)
+    const second = configureDesignSystem(pending, {
+      persist: false, variant: 'win', iconSet: { glyph: pendingGlyph }, iconSets: { win: { glyph: 'win' } },
+    })
+    assert.equal(live.glyph, pendingGlyph, 'the pending controller writes its fallback when configured')
+    first.destroy()
+    assert.equal(live.glyph, pendingGlyph, 'the older owner cannot restore over the pending controller')
+    assert.equal(pending.mount('#root'), '#root')
+    assert.equal(pending.mount, originalMount)
+    assert.equal(live.glyph, 'win', 'the pending controller applies its variant once mounted')
+    second.destroy()
+    assert.equal(live.glyph, pendingGlyph, 'the latest owner restores its own fallback')
+  })
+}
+
+test('dispose before mount of a newer controller hands icon ownership back to the older owner', () => {
+  browserEnv()
+  const live = makeIconSet({ glyph: 'installed' })
+  const first = configureDesignSystem({ ...appWithMount(function () { return this }, live), _instance: {} }, {
+    persist: false, variant: 'shadcn', iconSets: { shadcn: { glyph: 'shadcn' } },
+  })
+  const originalMount = function (container) { return container }
+  const pending = appWithMount(originalMount, live)
+  const second = configureDesignSystem(pending, { persist: false, iconSets: { win: { glyph: 'win' } } })
+  second.destroy()
+  assert.equal(pending.mount, originalMount)
+  assert.equal(live.glyph, 'shadcn', 'disposing the unmounted controller leaves the icon set untouched')
+  first.destroy()
+  assert.equal(live.glyph, 'installed', 'the older owner still restores after the pending one is disposed')
+})
+
 test('shadcn to win removes switcher-introduced keys, preserves caller changes and restores host state on dispose', () => {
   browserEnv()
   const live = makeIconSet({ glyph: 'installed', installedGroup: 'initial', keep: 'initial' })

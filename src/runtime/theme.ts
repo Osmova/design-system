@@ -562,6 +562,11 @@ function createIconSetSwitcher(
     applied = effective
   }
 
+  // The latest configured switcher owns the set before it mounts, so older teardown cannot restore over it.
+  const previousOwner = isClient ? iconSetOwners.get(live) : undefined
+  if (isClient) {
+    iconSetOwners.set(live, owner)
+  }
   if (fallback) {
     write(fallback)
   }
@@ -606,7 +611,12 @@ function createIconSetSwitcher(
       written.clear()
       removed.clear()
       applied = null
-      iconSetOwners.delete(live)
+      // A switcher disposed before mount hands ownership back to the one it displaced.
+      if (!activated && previousOwner) {
+        iconSetOwners.set(live, previousOwner)
+      } else {
+        iconSetOwners.delete(live)
+      }
     },
   }
 }
