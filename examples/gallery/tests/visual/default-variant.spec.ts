@@ -55,6 +55,7 @@ test('Osmova fields use one border for rest, focus and validation', async ({ pag
     expect(await computed(page, field, 'border-width', '::before')).toBe('2px')
     // No focus bar: framed fields keep the shared ::after bar collapsed at scaleX(0).
     expect(await computed(page, field, 'transform', '::after')).toBe('matrix(0, 0, 0, 1, 0, 0)')
+    expect(await computed(page, field, 'clip-path', '::after')).toBe('inset(calc(100% - 2px) 0px 0px)')
     expect(await computed(page, field, 'box-shadow')).toContain('0px 0px 0px 4px')
   }
 

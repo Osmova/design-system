@@ -16,6 +16,9 @@ $native-formatted: ":has(+ :where(.q-field__native, .q-field__input):is(:autofil
     --qds-field-radius: var(--qds-radius-field);
     --qds-field-stroke: var(--qds-field-border);
     --qds-field-fill: var(--qds-surface-muted);
+    // Edge parameters are per field: a nested field must not inherit its host's edges.
+    --_qds-field-edge: initial;
+    --_qds-field-edge-active: initial;
     font-size: var(--qds-font-size-body1);
     line-height: var(--qds-line-height-body1);
     color: var(--qds-fg-default);
