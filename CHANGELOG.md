@@ -24,6 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - **Option cards outside win.** 0.11.0 selected them by fill and an accent label only; 0.12 follows the upstream choice card, with the focus edge and a 5% primary tint. Win keeps the 0.11.0 card.
 - **Colour-picker inputs outside win and glass.** 0.11.0 made them fill-only on the control radius; 0.12 keeps them bordered on the field radius, like other fields. Win keeps the 0.11.0 inputs; glass stays fill-only.
 - **shadcn dialog and expansion motion.** The dialog now enters and leaves in 200ms (was 250ms in, 150ms out), and the expansion chevron rotates in 200ms with the standard ease (was 300ms).
+- **Flush tab panels in Safari and iOS.** Where `overflow-clip-margin` is unsupported, flush tab panels keep a 0.5rem inset on every side so focus rings and card edges are not clipped. Win keeps its md padding.
 - **One component catalog.** Storybook now covers every skinned Quasar family, with toolbar switches for variant, mode, shadcn palette and ink colour. Histoire is removed; the old `/histoire/` address forwards to `/storybook/`.
 
 ## [0.11.0] — 2026-11-30
