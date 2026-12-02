@@ -183,6 +183,7 @@ $boxed: ':where(:not(.q-field--borderless, .qds-field--ghost))';
   #{$glass} .q-field .q-field__label::after { color: var(--_qds-glass-surface-ink, var(--qds-fg-negative)); }
   #{$glass} .q-field :is(.q-field__label, .q-field__marginal, .q-field__bottom) { --_qds-context-role-text: #{$ink}; }
   #{$glass} textarea.q-field__native { padding-block: 0.4rem; }
+  #{$glass} .q-field--labeled textarea.q-field__native { padding-block: var(--qds-field-value-inset-block-start) var(--qds-field-value-inset-block-end); }
   @media (prefers-contrast: more), (forced-colors: active) {
     #{$glass} .q-field .q-field__control { border: 1px solid #{$edge}; }
     #{$glass} .q-field .q-field__focusable-action:not(:focus-visible) { outline: 1px solid #{$edge}; outline-offset: -1px; }

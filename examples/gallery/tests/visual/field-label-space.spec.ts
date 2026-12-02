@@ -67,5 +67,18 @@ for (const mode of ['light', 'dark'] as const satisfies Mode[]) {
         expect.soft(await labelCollisions(page, `[data-test="qds-forms-${section}"]`), section).toEqual([])
       }
     })
+
+    test(`${variant} ${mode}: composed fields keep their label space`, async ({ page }) => {
+      await page.goto('/#forms')
+      await applyTheme(page, mode, variant)
+      for (const section of ['anatomy', 'compositions']) {
+        expect.soft(await labelCollisions(page, `[data-test="qds-forms-${section}"]`), section).toEqual([])
+      }
+      for (const tab of ['components', 'catalog']) {
+        await page.goto(`/#${tab}`)
+        await applyTheme(page, mode, variant)
+        expect.soft(await labelCollisions(page, '.q-page-container'), tab).toEqual([])
+      }
+    })
   }
 }

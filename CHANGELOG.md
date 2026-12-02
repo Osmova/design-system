@@ -47,6 +47,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 ### Fixed
 
 - **Osmova outlined dropzone.** It draws the dashed tile edge, as in other variants, instead of a solid 2px edge.
+- **In-field labels keep their own line** in every variant except win and shadcn, which stack the label above the control:
+  - a labelled field that shows its placeholder raises the label to its floated place instead of drawing it over the placeholder;
+  - labelled selects and files start their value, chips included, on the value line under the label; more chips grow the field;
+  - a labelled dropzone stacks its icon, label and prompt in one centred column;
+  - glass labelled textareas keep the value inset under the label.
 - **`fonts/open-sans.css` now matches the font stacks.** The face is declared as `'Open Sans'`, the name the QDS stacks use, so importing the file takes effect. `'Open Sans Variable'` stays declared on the same files for stacks written against 0.11. `fonts/zen.css` keeps Fraunces Variable italic as an opt-in display face; no stack names it, so set `--qds-font-family-display` to use it.
 
 ## [0.11.0] — 2026-11-30
