@@ -281,6 +281,7 @@
   #{glass.$glass} .q-tree__node--selected .q-tree__node-header-content { color: var(--_qds-glass-surface-ink, var(--qds-fg-strong)); }
   #{glass.$glass} .q-tree__node-header:focus-visible { outline-color: #{glass.$focus}; }
   // Selection reads through fill alone; forced colours draw a system outline.
+  #{glass.$glass} .q-tree__node--selected::after { display: none; }
   @media (forced-colors: active) { #{glass.$glass} .q-tree__node--selected { outline: 1px solid Highlight; outline-offset: -1px; } }
   #{glass.$glass} .q-inner-loading { @include materials.solid(var(--qds-surface-0)); }
 

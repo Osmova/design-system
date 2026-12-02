@@ -110,6 +110,7 @@
   :is(.qds-ui.qds-variant-one, .qds-ui .qds-variant-one) .qds-field-group > .q-btn { --qds-button-radius: calc(var(--qds-radius-control) + 0.25rem); }
 
   #{$one} .q-tree__node-header { min-height: 2.75rem; }
+  #{$one} .q-tree__node--selected::after { display: none; }
   @media (forced-colors: active) { #{$one} .q-tree__node--selected { outline: 1px solid Highlight; outline-offset: -1px; } }
 
   #{$one} :is(.q-stepper, .q-carousel):where(:not(.q-stepper--bordered, .qds-media--framed)) { border-color: transparent; }
