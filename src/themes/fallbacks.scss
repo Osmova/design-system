@@ -462,6 +462,7 @@
     --qds-chrome-shadow-value: none;
     // Consumer hooks: `initial` falls back until an app sets them on :root.
     --qds-card-shadow-value: initial;
+    --qds-chip-fill-rest: initial;
     --qds-media-frame-shadow-value: initial;
     --qds-chrome-border-mix: #{map.get(tokens.$chrome, border-mix)};
     --qds-chrome-border-soft-mix: #{map.get(tokens.$chrome, border-soft-mix)};

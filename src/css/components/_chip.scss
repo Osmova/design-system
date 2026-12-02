@@ -14,7 +14,7 @@ $tonal-fills: map.set($tonal-fills, 'grey', (fg: var(--qds-fg-default), bg: var(
 
 @mixin styles {
   .qds-ui .q-chip {
-    --qds-chip-rest-fill: var(--qds-surface-muted);
+    --qds-chip-rest-fill: var(--qds-chip-fill-rest, var(--qds-surface-muted));
     gap: var(--qds-chip-icon-gap);
     height: auto;
     min-height: var(--qds-chip-min-height);
