@@ -381,6 +381,7 @@ export const QDS_TOKENS = [
   '--qds-chip-padding',
   '--qds-chip-dense-min-height',
   '--qds-chip-dense-padding',
+  '--qds-chip-touch-min-height',
 
   // ── Field ───────────────────────────────────────────────────────────
   '--qds-field-min-height',

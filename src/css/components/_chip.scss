@@ -93,7 +93,9 @@ $tonal-fills: map.set($tonal-fills, 'grey', (fg: var(--qds-fg-default), bg: var(
   .qds-ui .q-chip .q-chip__icon--remove { border-radius: var(--qds-radius-full); }
 
   @media (pointer: coarse) {
-    .qds-ui .q-chip.q-chip--clickable:not(.disabled) { min-height: var(--qds-control-size-sm); }
+    // A touch floor over the chip's own height; a variant can lower it (win keeps its 0.11 heights with 0px).
+    .qds-ui .q-chip.q-chip--clickable:not(.disabled) { min-height: max(var(--qds-chip-min-height), var(--qds-chip-touch-min-height, var(--qds-control-size-sm))); }
+    .qds-ui :is(.q-chip--dense, .q-field--dense .q-chip).q-chip--clickable:not(.disabled) { min-height: max(var(--qds-chip-dense-min-height), var(--qds-chip-touch-min-height, var(--qds-control-size-sm))); }
     .qds-ui .q-chip .q-chip__icon.q-chip__icon--remove { min-width: var(--qds-control-size-xs); height: var(--qds-control-size-xs); }
   }
 
