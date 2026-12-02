@@ -1,9 +1,9 @@
-// Osmova: house palette, Basis Grotesque display, 8px controls and 40/48/56 fields.
+// Osmova: house palette, Basis Grotesque display, 8px controls and 36/46/54px (2.25/2.875/3.375rem) fields.
 $values: (
   font-family: ('Inter Variable', Inter, system-ui, sans-serif),
   font-family-display: ('Basis Grotesque', 'Osmova Sans', system-ui, sans-serif),
-  font-weight-body: 300, font-weight-display: 400, radius-control: 8px, radius-lg: 16px, radius-xl: 24px, field-height-sm: 40px, field-height: 48px,
-  field-height-lg: 56px, field-padding: 16px,
+  font-weight-body: 300, font-weight-display: 400, radius-control: 8px, radius-lg: 16px, radius-xl: 24px, field-height-sm: 2.25rem, field-height: 2.875rem,
+  field-height-lg: 3.375rem, field-padding: 16px,
   overline: (font-size: 0.75rem, line-height: 1.125rem, font-weight: 700, letter-spacing: 0.2em),
   light: (
     primary: #0064ff, primary-light: #2b7bff, primary-dark: #004ed6, secondary: #1f2937, accent: #6646ff, positive: #03dc97, negative: #ce274b,
