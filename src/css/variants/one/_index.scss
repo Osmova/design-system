@@ -30,7 +30,6 @@
 
   #{$one} .q-menu { border-radius: var(--qds-card-radius); }
   #{$one} .q-menu .q-list { padding: var(--qds-space-sm); }
-  #{$one} .q-menu .q-item { padding-inline: var(--qds-space-md); border-radius: var(--qds-radius-control); }
 
   #{$one} .q-list--bordered { background: var(--qds-surface-0); border-radius: var(--qds-card-radius); }
   #{$one} .q-list--separator > .q-item + .q-item { margin-inline-start: var(--qds-space-md); padding-inline-start: 0; border-radius: 0; }
