@@ -31,7 +31,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - **shadcn tab panels.** 0.11.0 padded them `md` on the block axis and `xs` inline; 0.12 follows upstream `TabsContent` with no padding, so content sits flush under the tab list.
 - **One component catalog.** Storybook now covers every skinned Quasar family, with toolbar switches for variant, mode, shadcn palette and ink colour. Histoire is removed; the old `/histoire/` address forwards to `/storybook/`.
 - **Documented choices.**
-  - The ink F2b review items (L1, L2, L4) are dropped: no definition of them exists, so nothing changes.
   - `.qds-sidebar`, `.qds-sidebar__header`, `.qds-sidebar__footer` and `.qds-sidebar__title` are shadcn-only; other variants leave them unstyled.
   - One keeps `--qds-shadow-xs`, so its fields and buttons keep a faint rest shadow; term and ink set it to `none`.
   - Option cards and colour-picker inputs outside win keep the 0.12 grammar described above.
@@ -39,15 +38,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   - `--_qds-field-edge` and `--_qds-field-edge-active` stay private; they are not public slots.
   - Glass floats the drawer and the header by default, docked drawers included: a 6px gap, the `lg` radius and the large shadow. Add `qds-floating-off` to keep one flush.
   - shadcn selected choice cards use a 5% primary tint in dark as in light; upstream uses 10% in dark.
-  - The win token oracle reads 11 more declaration rows because the shared `.q-chip` rule now covers win; win paint is unchanged.
-  - The slim `declared-fluent-changes.mjs` test helper stays for the parity tests that import it.
   - In Safari and iOS, win subpage tab panels keep the 0.11.0 inset with a 4px side and bottom, so a focus ring can still clip there; win stays frozen.
   - In Safari and iOS, the 0.5rem tab-panel inset is a plain padding that overrides a consumer `--qds-tab-panel-padding`, including a larger one.
 
 ### Fixed
 
 - **Osmova outlined dropzone.** It draws the dashed tile edge, as in other variants, instead of a solid 2px edge.
-- **`fonts/open-sans.css` now matches the font stacks.** The face is declared as `'Open Sans'`, the name the QDS stacks use, so importing the file takes effect. `'Open Sans Variable'` stays declared on the same files for stacks written against 0.11. `fonts/zen.css` keeps Fraunces Variable italic as an opt-in display face; no stack names it, so set `--qds-font-family-display` to use it.
+- **`fonts/open-sans.css` now matches the font stacks.** The face is declared as `'Open Sans'`, the name the QDS stacks use, so the imported file takes effect where a stack reaches it (Inter unavailable) or when `--qds-font-family` names it. `'Open Sans Variable'` stays declared on the same files for stacks written against 0.11. `fonts/zen.css` keeps Fraunces Variable italic as an opt-in display face; no stack names it, so set `--qds-font-family-display` to use it.
 
 ## [0.11.0] — 2026-11-30
 
