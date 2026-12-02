@@ -547,7 +547,7 @@ test.describe('QDS override gate', () => {
       expect.soft(await computed(page, focused, 'border-top-width', '::before'), `${mode}/one focus draws a 2px perimeter`).toBe('2px')
       const focusStroke = await resolvedColor(page, '--qds-stroke-focus')
       await expect.soft.poll(async () => computed(page, focused, 'border-top-color', '::before'), `${mode}/one focus perimeter is the brand stroke`).toBe(focusStroke)
-      expect.soft(await computed(page, focused, 'display', '::after'), `${mode}/one focus has no underline bar`).toBe('none')
+      expect.soft(await computed(page, focused, 'transform', '::after'), `${mode}/one focus has no underline bar`).toBe('matrix(0, 0, 0, 1, 0, 0)')
 
       await page.goto('/#components')
       await applyTheme(page, mode, 'one')
