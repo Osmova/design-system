@@ -16,6 +16,9 @@ $native-formatted: ":has(+ :where(.q-field__native, .q-field__input):is(:autofil
     --qds-field-radius: var(--qds-radius-field);
     --qds-field-stroke: var(--qds-field-border);
     --qds-field-fill: var(--qds-surface-muted);
+    // Edge parameters are per field: a nested field must not inherit its host's edges.
+    --_qds-field-edge: initial;
+    --_qds-field-edge-active: initial;
     font-size: var(--qds-font-size-body1);
     line-height: var(--qds-line-height-body1);
     color: var(--qds-fg-default);
@@ -223,9 +226,12 @@ $native-formatted: ":has(+ :where(.q-field__native, .q-field__input):is(:autofil
     transition: background-color var(--qds-field-transition), box-shadow var(--qds-field-transition);
   }
 
+  // Framed edges read two field parameters: --_qds-field-edge at rest (filled fields draw none unless a variant or
+  // modifier sets it) and --_qds-field-edge-active once focused or validated.
   .qds-ui .q-field--outlined .q-field__control::before,
-  .qds-ui .q-field--standout .q-field__control::before,
-  .qds-ui .q-field#{$framed}#{$toned} .q-field__control::before { border-width: var(--qds-border-width-control); }
+  .qds-ui .q-field--standout .q-field__control::before { border-width: var(--_qds-field-edge, var(--qds-border-width-control)); }
+  .qds-ui .q-field--filled .q-field__control::before { border-width: var(--_qds-field-edge, 0); }
+  .qds-ui .q-field#{$framed}#{$toned} .q-field__control::before { border-width: var(--_qds-field-edge-active, var(--qds-border-width-control)); }
 
   .qds-ui .q-field--standard .q-field__control::before { border-bottom-width: var(--qds-border-width-control); }
 
