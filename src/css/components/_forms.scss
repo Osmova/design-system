@@ -211,6 +211,9 @@
   }
 
   .qds-ui .q-color-picker__tune-tab input:focus-visible { outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus); outline-offset: -1px; }
+  @media (prefers-contrast: more), (forced-colors: active) {
+    .qds-ui :is(.q-color-picker__header, .q-color-picker__tune-tab) input { border-color: var(--qds-control-stroke-strong); }
+  }
   .qds-ui .q-color-picker__palette-rows { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 1px; }
 
   // Quasar pins swatch width at 10%; the grid owns the size.
