@@ -353,6 +353,9 @@
   $d: map.set($d, '--qds-card-fill', 'var(--qds-surface-0)');
   $d: map.set($d, '--qds-notification-radius', 'var(--qds-radius-lg)');
   $d: map.set($d, '--qds-notification-shadow', 'var(--qds-material-edge), var(--qds-shadow-md)');
+  // Tooltips are glass too, so their ink is the surface ink rather than the inverted default.
+  $d: map.set($d, '--qds-tooltip-bg', 'var(--qds-material-regular-bg)');
+  $d: map.set($d, '--qds-tooltip-fg', 'var(--qds-fg-default)');
   @each $role in secondary, accent, positive, negative, warning, info {
     $d: map.set($d, '--qds-fg-#{$role}', 'color-mix(in srgb, var(--qds-color-#{$role}) 86%, var(--qds-text-strong))');
   }
