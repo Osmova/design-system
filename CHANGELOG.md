@@ -52,6 +52,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   - labelled selects and files start their value, chips included, on the value line under the label; more chips grow the field;
   - a labelled dropzone stacks its icon, label and prompt in one centred column;
   - glass labelled textareas keep the value inset under the label.
+- **Osmova light field modes read apart at rest.** Outlined keeps its grey fill and same-colour edge; filled rests on `surface-2` and standout on `surface-0` with its 1px field edge. Dark is unchanged.
 - **`fonts/open-sans.css` now matches the font stacks.** The face is declared as `'Open Sans'`, the name the QDS stacks use, so importing the file takes effect. `'Open Sans Variable'` stays declared on the same files for stacks written against 0.11. `fonts/zen.css` keeps Fraunces Variable italic as an opt-in display face; no stack names it, so set `--qds-font-family-display` to use it.
 
 ## [0.11.0] — 2026-11-30

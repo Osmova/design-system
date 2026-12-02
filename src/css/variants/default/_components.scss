@@ -39,6 +39,8 @@ $edge: var(--_qds-osmova-control-edge, var(--_qds-osmova-filter-edge));
   #{$scope} .q-tab:not(.q-tab--active):hover .q-tab__indicator { opacity: 0; }
 
   #{$scope} #{$field} { --qds-fg-muted: var(--_qds-osmova-field-muted); --qds-field-radius: var(--qds-radius-control); --qds-field-shadow: none; --qds-field-fill: var(--_qds-osmova-field-fill); --qds-field-stroke: var(--_qds-osmova-field-stroke); --_qds-osmova-field-stroke: var(--_qds-osmova-validation, var(--_qds-osmova-control-edge, var(--_qds-osmova-field-edge))); }
+  #{$scope} #{$field}.q-field--filled { --qds-field-fill: var(--_qds-osmova-field-fill-filled); }
+  #{$scope} #{$field}.q-field--standout { --qds-field-fill: var(--_qds-osmova-field-fill-standout); }
   #{$scope} #{$field}#{$field-stroke-focus} { --_qds-osmova-field-stroke: var(--_qds-osmova-validation, var(--qds-stroke-focus)); }
   #{$scope} .q-field--error { --_qds-osmova-validation: var(--qds-stroke-error); }
   #{$scope} :is(.qds-field--positive, .qds-field--warning):not(.q-field--error) { --qds-field-tone: var(--qds-field-tone-fg); --_qds-osmova-validation: var(--qds-field-tone-fg); }

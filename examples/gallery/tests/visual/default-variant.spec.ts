@@ -85,6 +85,21 @@ test('Osmova fields rest on a fill distinct from page and card', async ({ page }
   }
 })
 
+test('Osmova light tells outlined, filled and standout apart at rest', async ({ page }) => {
+  await page.goto('/#forms?variant=default&mode=light')
+  await expect(page.locator('body')).toHaveAttribute('data-qds-resolved', 'light')
+  await waitForThemePaint(page)
+  const paint = async (variant: string) => {
+    const control = `${byHook(`qds-forms-variant-${variant}-default`)} .q-field__control`
+    return { fill: await computed(page, control, 'background-color'), edge: await computed(page, control, 'border-color', '::before') }
+  }
+  const [outlined, filled, standout] = await Promise.all(['outlined', 'filled', 'standout'].map(paint))
+  expect(new Set([outlined.fill, filled.fill, standout.fill]).size).toBe(3)
+  expect(filled.fill).toBe(await resolvedColor(page, '--qds-surface-2'))
+  expect(standout.fill).toBe(await resolvedColor(page, '--qds-surface-0'))
+  expect(standout.edge, 'standout keeps a visible rest edge').not.toBe(standout.fill)
+})
+
 test('Osmova light draws positive and warning graphics with the 3:1 foreground', async ({ page }) => {
   for (const [mode, positive, warning] of [['light', 'rgb(1, 121, 83)', 'rgb(124, 97, 27)'], ['dark', 'rgb(68, 223, 163)', 'rgb(255, 202, 67)']]) {
     await page.goto(`/#catalog?variant=default&mode=${mode}`)
