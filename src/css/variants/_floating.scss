@@ -9,7 +9,7 @@
 $defaults: (shadcn: (drawer,), default: (drawer, header), glass: (drawer, header)) !default;
 $scope-params: (
   default: (--qds-floating-radius: var(--qds-radius-xl), --qds-floating-shadow: var(--qds-shadow-sm)),
-  glass: (--qds-floating-radius: var(--qds-radius-lg), --_qds-floating-bar-radius: var(--qds-radius-full)),
+  glass: (--qds-floating-gap: var(--_qds-glass-inset), --qds-floating-radius: var(--qds-radius-lg), --qds-floating-shadow: var(--qds-shadow-lg), --_qds-floating-bar-radius: var(--qds-radius-full)),
 ) !default;
 $bar-params: (
   default: (
