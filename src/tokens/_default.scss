@@ -91,7 +91,7 @@ $typography: map.merge((
   display: map.get($typography, h1),
 ), $typography);
 
-$motion: (duration-fast: 150ms, duration-medium: 150ms, duration-base: 150ms, duration-moderate: 200ms, duration-slow: 250ms, ease-out: cubic-bezier(0.4, 0, 0.2, 1), ease-in-out: cubic-bezier(0.4, 0, 0.2, 1), fast: 150ms cubic-bezier(0.4, 0, 0.2, 1), base: 150ms cubic-bezier(0.4, 0, 0.2, 1), sheet: 500ms cubic-bezier(0.32, 0.72, 0, 1)) !default;
+$motion: (duration-fast: 150ms, duration-medium: 150ms, duration-base: 150ms, duration-moderate: 200ms, duration-slow: 250ms, ease-out: cubic-bezier(0.4, 0, 0.2, 1), ease-in-out: cubic-bezier(0.4, 0, 0.2, 1), fast: 150ms cubic-bezier(0.4, 0, 0.2, 1), base: 150ms cubic-bezier(0.4, 0, 0.2, 1), sheet: 500ms cubic-bezier(0.32, 0.72, 0, 1), duration-sheet-open: 500ms, duration-sheet-close: 300ms, ease-sheet: cubic-bezier(0.4, 0, 0.2, 1)) !default;
 $state-opacity: (hover: 0.08, focus: 0.12, press: 0.16, disabled: 0.5, tonal-bg: 0.10, tonal-hover: 0.15, tonal-border: 0.2, tonal-text-mix: 72%) !default;
 // Solid role fills: WinUI lightens toward the layer, capped by WCAG; variants darken toward strong text.
 $fill-state: (hover-mix: 90%, pressed-mix: 85%, on-pressed-mix: 100%, variant-hover-mix: 88%, variant-pressed-mix: 76%) !default;

@@ -399,6 +399,9 @@
     --qds-motion-ease-out: #{map.get(tokens.$motion, ease-out)};
     --qds-motion-ease-in-out: #{map.get(tokens.$motion, ease-in-out)};
     --qds-motion-sheet: #{map.get(tokens.$motion, sheet)};
+    --qds-motion-duration-sheet-open: #{map.get(tokens.$motion, duration-sheet-open)};
+    --qds-motion-duration-sheet-close: #{map.get(tokens.$motion, duration-sheet-close)};
+    --qds-motion-ease-sheet: #{map.get(tokens.$motion, ease-sheet)};
 
     --qds-focus-ring-width: #{map.get(tokens.$focus-ring, width)};
     --qds-focus-ring-offset: #{map.get(tokens.$focus-ring, offset)};

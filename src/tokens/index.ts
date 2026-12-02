@@ -219,6 +219,9 @@ export const QDS_TOKENS = [
   '--qds-motion-ease-out',
   '--qds-motion-ease-in-out',
   '--qds-motion-sheet',
+  '--qds-motion-duration-sheet-open',
+  '--qds-motion-duration-sheet-close',
+  '--qds-motion-ease-sheet',
 
   // ── Focus ring ──────────────────────────────────────────────────────
   '--qds-focus-ring-width',
