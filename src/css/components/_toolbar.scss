@@ -38,6 +38,7 @@
     box-shadow: var(--qds-shadow-xs);
   }
 
+  .qds-ui .q-bar:where(.q-bar--dark) { color: var(--qds-bar-dark-fg); background: var(--qds-bar-dark-bg); }
   .qds-ui .q-bar:where(.q-bar--dense) { height: var(--qds-control-size-sm); }
   .qds-ui .q-separator { background: var(--qds-stroke-divider); }
 }
