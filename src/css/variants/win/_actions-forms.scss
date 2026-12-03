@@ -229,7 +229,7 @@ $no-pagination: ':where(:not(.q-pagination *))';
   #{$ui} .q-btn-group:where(:not(.q-btn-toggle)) > .q-btn-item:focus-visible { outline-offset: calc((var(--qds-focus-ring-width) + var(--qds-border-width-control)) * -1); }
   #{$ui} .q-btn-group:where(:not(.q-btn-toggle)) > .q-btn-item[class*=bg-]:focus-visible { --qds-stroke-focus: currentColor; }
   #{$ui} .q-btn-toggle { gap: 0.125rem; padding: 0.125rem; background: var(--qds-segmented-track-bg); border-radius: calc(var(--qds-button-radius) + 0.125rem); }
-  #{$ui} .q-btn-toggle > .q-btn.q-btn-item { min-height: calc(var(--qds-button-min-height) - 0.25rem); border-color: transparent; border-radius: var(--qds-button-radius); }
+  #{$ui} .q-btn-toggle > .q-btn.q-btn-item { min-height: var(--_qds-segment-min-height, calc(var(--qds-button-min-height) - 0.25rem)); border-color: transparent; border-radius: var(--qds-button-radius); }
   #{$ui} .q-btn-toggle > .q-btn.q-btn-item:is([aria-pressed=true], .q-btn--active, .qds-active) { box-shadow: var(--qds-shadow-2); }
   #{$ui} .q-option-group { gap: var(--qds-space-xs); }
   #{$ui} .q-option-group--inline { gap: var(--qds-space-xs) var(--qds-space-md); }
