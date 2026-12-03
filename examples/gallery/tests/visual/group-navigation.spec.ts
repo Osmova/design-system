@@ -1,5 +1,5 @@
-import { expect, test, type Locator } from '@playwright/test'
-import { LEGACY_VARIANTS as CANONICAL_VARIANTS, coarsePointer, resolvedColor, type Variant } from './helpers'
+import { expect, test, type Locator, type Page } from '@playwright/test'
+import { LEGACY_VARIANTS as CANONICAL_VARIANTS, applyTheme, coarsePointer, customProperty, resolvedColor, type Variant } from './helpers'
 import { MODES, byHook, parseColor, distance, isTransparent, contrast, settle, openApps, box, style, focusedText, expandNav } from './apps-helpers'
 
 test.describe('apps', () => {
@@ -588,7 +588,7 @@ test.describe('base navigation anatomy', () => {
       const active = tabs.locator('.q-tab--active')
       expect.soft(distance(await style(active, 'background-color'), await resolvedColor(page, '--qds-segmented-thumb-bg')), 'active tab is the raised thumb').toBeLessThanOrEqual(2)
       expect.soft(await style(active, 'box-shadow'), 'active thumb casts a small shadow').not.toBe('none')
-      expect.soft(await style(active.locator('.q-tab__indicator'), 'display'), 'segmented tabs draw no underline').toBe('none')
+      expect.soft(await style(active.locator('.q-tab__indicator'), 'display'), 'the active tab carries the rounded bar').toBe('block')
       if (!coarse) expect.soft((await box(active)).height, 'trigger is the 36px list less its 3px padding').toBeCloseTo(30, 0)
 
       const pagination = page.locator('[data-test="qds-pagination"]')
@@ -613,7 +613,7 @@ test.describe('base navigation anatomy', () => {
       expect.soft(Number(await style(last, 'font-weight')), 'the current crumb stays regular').toBe(400)
     })
 
-    test(`drawer navigation rows fill without a rail (${mode})`, async ({ page }) => {
+    test(`drawer navigation rows fill and carry the rounded bar (${mode})`, async ({ page }) => {
       await page.goto(`./#components?embed=1&preview=base&mode=${mode}`)
       await settle(page)
       const drawer = page.locator('[data-test="qds-drawer"]')
@@ -622,7 +622,7 @@ test.describe('base navigation anatomy', () => {
       expect.soft(Number.parseFloat(await style(item, 'border-top-left-radius')), 'rows keep the item radius').toBeGreaterThan(0)
       const active = drawer.locator('.q-item--active, [aria-current="page"]').first()
       if (await active.count()) {
-        expect.soft(await style(active, 'content', '::before'), 'no selection rail').toBe('none')
+        expect.soft(await style(active, 'content', '::before'), 'the selection carries the bar').not.toBe('none')
         expect.soft(distance(await style(active, 'background-color'), await resolvedColor(page, '--qds-state-selected')), 'selection is an accent fill').toBeLessThanOrEqual(2)
         expect.soft(Number(await style(active, 'font-weight')), 'selection is medium weight').toBe(500)
       }
@@ -638,4 +638,46 @@ test.describe('base navigation anatomy', () => {
     expect.soft(Number(await style(indicator, 'opacity')), 'active underline is visible').toBe(1)
     expect.soft((await box(indicator)).width, 'the underline is a short centred mark').toBeCloseTo(24, 0)
   })
+})
+
+test.describe('active indicator bar', () => {
+  const radius = (value: string) => Number.parseFloat(value)
+  const bar = (page: Page, selector: string, pseudo?: string) =>
+    page.locator(selector).first().evaluate((element, args) => {
+      const css = getComputedStyle(element, args.pseudo)
+      return { display: css.display, radius: css.borderTopLeftRadius, background: css.backgroundColor, width: css.width, height: css.height }
+    }, { pseudo })
+
+  for (const mode of MODES) {
+    test(`tabs and the active navigation item draw a rounded bar, shadcn keeps its own look (${mode})`, async ({ page }) => {
+      await page.goto('./#components')
+      await applyTheme(page, mode, 'default')
+      const thickness = Number.parseFloat(await customProperty(page, '--qds-indicator-thickness')) * 16
+      const horizontal = await bar(page, '[data-test="qds-tabs-horizontal"] .q-tab--active .q-tab__indicator')
+      expect.soft(horizontal.display, 'horizontal bar is drawn').toBe('block')
+      expect.soft(radius(horizontal.radius), 'horizontal bar has pill ends').toBeGreaterThan(0)
+      expect.soft(Number.parseFloat(horizontal.height), 'horizontal bar uses the indicator thickness').toBeCloseTo(thickness, 1)
+      const vertical = page.locator('[data-test="qds-tabs-vertical"] .q-tab--active')
+      const verticalBar = await bar(page, '[data-test="qds-tabs-vertical"] .q-tab--active .q-tab__indicator')
+      expect.soft(radius(verticalBar.radius), 'vertical bar has pill ends').toBeGreaterThan(0)
+      expect.soft(Number.parseFloat(verticalBar.width), 'vertical bar uses the indicator thickness').toBeCloseTo(thickness, 1)
+      const edge = (await box(vertical.locator('.q-tab__indicator'))).x - (await box(vertical)).x
+      expect.soft(edge, 'vertical bar sits on the inline-start edge').toBeLessThanOrEqual(1)
+
+      await openApps(page, mode, 'default')
+      await expandNav(page)
+      const item = await bar(page, `${byHook('qds-apps-nav-drawer')} [aria-current="page"]`, '::before')
+      expect.soft(radius(item.radius), 'navigation bar has pill ends').toBeGreaterThan(0)
+      expect.soft(isTransparent(item.background), 'navigation bar is painted').toBe(false)
+      expect.soft(Number.parseFloat(item.width), 'navigation bar uses the indicator thickness').toBeCloseTo(thickness, 1)
+
+      await page.goto('./#components')
+      await applyTheme(page, mode, 'shadcn')
+      expect.soft((await bar(page, '[data-test="qds-tabs-horizontal"] .q-tab--active .q-tab__indicator')).display, 'shadcn draws no tab bar').toBe('none')
+      await openApps(page, mode, 'shadcn')
+      await expandNav(page)
+      const shadcnItem = await bar(page, `${byHook('qds-apps-nav-drawer')} [aria-current="page"]`, '::before')
+      expect.soft(isTransparent(shadcnItem.background), 'shadcn paints no navigation bar').toBe(true)
+    })
+  }
 })
