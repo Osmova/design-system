@@ -88,7 +88,7 @@ export function componentStories(def: ComponentDef): { Playground: StoryObj; Sta
         for (const key of modelKeys) watch(() => args[key], (value) => { m[key] = value })
         return { m, args, bound: computed(() => rest(args)), icons: ICONS, ...def.extra?.() }
       },
-      template: `<div class="qds-sb-playground">${templateFor(def, 'm', 'args', '"playground"', 'bound')}</div>`,
+      template: `<div class="qds-sb-playground">${templateFor(def, 'm', 'args', "'playground'", 'bound')}</div>`,
     }),
   }
 
@@ -97,7 +97,7 @@ export function componentStories(def: ComponentDef): { Playground: StoryObj; Sta
   const cellTemplate = templateFor(def, 'cell.props', 'cell.props', 'cell.name', 'rest(cell.props)')
   const darkCell = def.noDark ? '' : `
     <div class="qds-sb-cell" data-state="local dark"><span class="qds-sb-label">local dark</span>
-      <q-card dark flat class="qds-sb-dark">${templateFor(def, 'dark.props', 'dark.props', '"dark"', 'rest(dark.props)')}</q-card>
+      <q-card dark flat class="qds-sb-dark">${templateFor(def, 'dark.props', 'dark.props', "'dark'", 'rest(dark.props)')}</q-card>
     </div>`
 
   const States: StoryObj = {
