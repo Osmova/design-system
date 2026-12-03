@@ -61,6 +61,7 @@
     @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { @include theme.qds-glass-solid-optics($surface); }
     @media (prefers-reduced-transparency: reduce), (forced-colors: active), (prefers-contrast: more) { @include theme.qds-glass-solid-optics($surface); }
   }
+  .qds-ui.qds-theme-light.qds-variant-glass .q-bar--dark { --qds-segmented-track-bg: var(--_qds-glass-canvas, #{emitter.token(glass, surface-2, dark)}); }
   .qds-ui.qds-theme-light.qds-variant-glass #{$glass-local-dark} :is(.q-checkbox, .q-radio, .q-toggle, .q-slider) {
     @each $role in roles.$names {
       --qds-color-#{$role}: #{emitter.token(glass, $role, dark)};
@@ -148,7 +149,7 @@
   @include glass.tabs;
 
   #{glass.$glass} .q-rating { color: var(--_qds-glass-surface-ink, var(--qds-color-accent)); }
-  #{glass.$glass} .q-rating .q-rating__icon-container:focus-visible { outline-color: #{glass.$focus}; }
+  #{glass.$glass} .q-rating .q-rating__icon-container:focus-visible { outline: var(--qds-focus-ring-width) solid #{glass.$focus}; }
   #{glass.$glass} .q-rating:not(.disabled, .q-rating--no-dimming) .q-rating__icon:not(.q-rating__icon--active, .q-rating__icon--exselected) { color: var(--_qds-glass-role-quiet, var(--qds-stroke-strong)); }
 
   // Sheets float inset with a large radius, concentric with fields one sheet padding in.
@@ -177,6 +178,7 @@
   #{$glass} .q-tooltip { @include glass.material(regular, var(--qds-shadow-md), null); @include glass.contrast-frame; }
 
   #{$glass} .q-pagination { --qds-pagination-text: var(--_qds-glass-surface-ink); --qds-pagination-active-bg: var(--_qds-glass-role-selection, var(--_qds-glass-selection-fill)); --qds-pagination-active-text: var(--_qds-glass-surface-ink, var(--_qds-glass-selection-label)); }
+  #{$glass} .q-pagination .q-btn[aria-current='page'] { font-weight: var(--qds-font-weight-semibold); }
   #{$glass} .q-pagination .q-btn[aria-current='page'].q-btn--outline {
     --_qds-context-role-text: var(--_qds-glass-surface-ink);
     --qds-pagination-active-border: color-mix(in srgb, currentColor 45%, transparent);
