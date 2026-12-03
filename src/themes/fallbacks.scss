@@ -162,6 +162,11 @@
   @each $role in secondary, accent, positive, negative, warning, info {
     $d: map.set($d, '--qds-fg-#{$role}', 'color-mix(in srgb, var(--qds-color-#{$role}) 50%, var(--qds-text-strong))');
   }
+  // Optional third brand colour: the accent unless a variant names its own.
+  @each $token in color, text-on, fg {
+    $d: map.set($d, '--qds-#{$token}-tertiary', 'var(--qds-#{$token}-accent)');
+  }
+  $d: map.set($d, '--qds-color-tertiary-rgb', 'var(--qds-color-accent-rgb)');
   $d: map.set($d, '--qds-button-size-sm', 'var(--qds-control-size-sm)');
   $d: map.set($d, '--qds-button-size-md', 'var(--qds-control-size-md)');
   $d: map.set($d, '--qds-button-size-lg', 'var(--qds-control-size-lg)');

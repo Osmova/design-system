@@ -86,7 +86,7 @@ $edge: var(--_qds-osmova-control-edge, var(--_qds-osmova-filter-edge));
     #{$scope} .q-badge.qds-tonal.bg-#{$role} { border-color: color-mix(in srgb, var(--qds-color-#{$role}) 20%, var(--qds-bg-canvas)); }
   }
 
-  @each $role in positive, warning {
+  @each $role in accent, positive, warning {
     #{$scope} :is(.q-checkbox, .q-radio, .q-toggle, .q-slider) .text-#{$role} { --qds-selection-fill: var(--_qds-osmova-graphic-#{$role}); --qds-selection-on: var(--qds-text-on-primary); }
   }
 

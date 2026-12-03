@@ -62,6 +62,11 @@
     @if $role == info { $fg: if(sass($scheme == light): #1d4ed8; else: #93c5fd); }
     $values: map.set($values, '--qds-fg-#{$role}', tokens.readable($fg, $backgrounds, $scheme));
   }
+  // No third brand colour: tertiary follows the accent this scope rebinds.
+  @each $token in color, text-on, fg {
+    $values: map.set($values, '--qds-#{$token}-tertiary', 'var(--qds-#{$token}-accent)');
+  }
+  $values: map.set($values, '--qds-color-tertiary-rgb', 'var(--qds-color-accent-rgb)');
   @return $values;
 }
 
