@@ -90,7 +90,7 @@ $fills: '.bg-secondary, .bg-accent, .bg-positive, .bg-negative, .bg-warning, .bg
   #{$ink} .q-btn::after { content: none; }
   #{$ink} .q-btn > .q-focus-helper { display: none; }
   // QBtn carries Quasar's important `no-outline` clear, so the ring must be important too.
-  #{$ink} .q-btn:focus-visible { @include importance.declarations { outline: #{$focus} !important; } outline-offset: var(--qds-focus-ring-offset); }
+  #{$ink} .q-btn:focus-visible { @include importance.declarations { outline: var(--qds-focus-ring-width) solid var(--_qds-clear-ring, var(--qds-stroke-focus)) !important; } outline-offset: var(--qds-focus-ring-offset); }
   #{$ink} .q-btn:not(.disabled):hover { --_qds-ink-state: #{$dots}; }
   #{$ink} .q-btn:not(.disabled):active { --_qds-ink-state: #{$hatch}; transform: translate(1px, 1px); }
   #{$ink} .q-btn:is(.q-btn--flat, .q-btn--outline) { background: transparent; }

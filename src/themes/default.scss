@@ -63,6 +63,9 @@
   }
   $d: map.set($d, '--qds-field-border', '#{emitter.token(one, field-stroke, $scheme)}');
   $d: map.set($d, '--qds-color-primary-pressed', 'color-mix(in srgb, var(--qds-color-primary-dark) 88%, var(--qds-fill-state-base))');
+  // Blocks keep the 0.11 large radius; the common base moved them to radius-box.
+  $d: map.set($d, '--qds-radius-box', 'var(--qds-radius-lg)');
+  $d: map.set($d, '--qds-card-radius', 'var(--qds-radius-box)');
   $d: map.set($d, '--qds-button-radius', 'var(--qds-radius-full)');
   $d: map.set($d, '--qds-segmented-track-bg', 'var(--qds-surface-2)');
   $d: map.set($d, '--qds-stroke-error', 'var(--qds-fg-negative)');
@@ -85,6 +88,8 @@
   @each $token in control-letter-spacing, control-text-transform, button-min-height, button-padding-inline, button-dense-padding-inline, button-round-size, field-label-size {
     $d: map.set($d, '--qds-#{$token}', emitter.token(term, $token));
   }
+  $d: map.set($d, '--qds-radius-box', 'var(--qds-radius-lg)');
+  $d: map.set($d, '--qds-card-radius', 'var(--qds-radius-box)');
   $d: map.set($d, '--qds-table-row-height-value', emitter.token(term, table-row-height));
   $d: map.set($d, '--qds-table-header-height-value', emitter.token(term, table-header-height));
   @return $d;
@@ -351,6 +356,8 @@
   $d: map.set($d, '--qds-fg-brand', 'var(--qds-color-primary)');
   // Content stays opaque under the glass layer; the shared material tokens carry an acrylic card fill.
   $d: map.set($d, '--qds-card-fill', 'var(--qds-surface-0)');
+  $d: map.set($d, '--qds-radius-box', 'var(--qds-radius-lg)');
+  $d: map.set($d, '--qds-card-radius', 'var(--qds-radius-box)');
   $d: map.set($d, '--qds-notification-radius', 'var(--qds-radius-lg)');
   $d: map.set($d, '--qds-notification-shadow', 'var(--qds-material-edge), var(--qds-shadow-md)');
   // Tooltips are glass too, so their ink is the surface ink rather than the inverted default.

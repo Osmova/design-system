@@ -14,6 +14,8 @@ import {
 } from '@phosphor-icons/vue'
 import { ppArchive, ppBell, ppCopy, ppHouse, ppLink, ppPencilSimple, ppShareNetwork, ppTrash, ppX } from 'quasar-extras-svg-icons/phosphor-icons-v2'
 
+defineProps<{ basePreview?: boolean }>()
+
 const $q = useQuasar()
 
 const colors = ['primary', 'secondary', 'accent', 'positive', 'negative', 'warning', 'info'] as const
@@ -487,6 +489,14 @@ function notify(type: 'positive' | 'negative' | 'warning' | 'info') {
       <div class="text-h6 qds-display q-mb-md">QTable &amp; QPagination</div>
       <div>
         <q-table
+          v-if="basePreview"
+          :rows="tableRows"
+          :columns="tableColumns"
+          row-key="surface"
+          flat
+          data-test="qds-table-regular"
+        />
+        <q-table
           :rows="tableRows"
           :columns="tableColumns"
           row-key="surface"
@@ -612,7 +622,7 @@ function notify(type: 'positive' | 'negative' | 'warning' | 'info') {
         <div class="col-12 col-md-7 column" style="gap: var(--qds-space-md)">
           <div>
             <div class="text-subtitle2 qds-text-muted q-mb-xs">Tonal pill (default)</div>
-            <q-tabs v-model="horizontalTab" align="left" no-caps data-test="qds-tabs-horizontal">
+            <q-tabs v-model="horizontalTab" :inline-label="basePreview" align="left" no-caps data-test="qds-tabs-horizontal">
               <q-tab name="overview" :icon="ppHouse" label="Overview" />
               <q-tab name="alerts" :icon="ppBell" label="Alerts">
                 <q-badge color="negative" floating>3</q-badge>

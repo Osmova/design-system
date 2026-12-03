@@ -199,7 +199,15 @@ test.describe('QDS catalog lightweight primitives gate', () => {
       document.body.style.direction = 'rtl'
     })
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
-    expect(await computed(page, '[data-test="qds-bar-standard"]', 'padding-right')).toBe('8px')
+    const spaceXs = await page.locator('[data-test="qds-bar-standard"]').evaluate((bar) => {
+      const probe = document.createElement('span')
+      probe.style.paddingRight = 'var(--qds-space-xs)'
+      bar.append(probe)
+      const value = getComputedStyle(probe).paddingRight
+      probe.remove()
+      return value
+    })
+    expect(await computed(page, '[data-test="qds-bar-standard"]', 'padding-right'), 'RTL inline-start padding is the compact Menubar inset').toBe(spaceXs)
     const rtlGeometry = await page.locator('[data-test="qds-bar-separator-row"]').evaluate((row) => {
       const item = (selector: string) => (row.querySelector(selector) as HTMLElement).getBoundingClientRect()
       const first = item('[data-test="qds-bar-dense"]')
@@ -261,7 +269,7 @@ test.describe('QDS catalog lightweight primitives gate', () => {
       await applyTheme(page, 'light', variant)
       const expectedStandardSurface = variant === 'ink'
         ? await resolvedColor(page, '--qds-surface-0')
-        : await resolvedColor(page, '--qds-surface-1')
+        : await resolvedColor(page, '--qds-bg-canvas')
 
       expect(await computed(page, '[data-test="qds-bar-standard"]', 'background-color')).toBe(expectedStandardSurface)
       expect(await computed(page, '[data-test="qds-bar-dark"]', 'background-color')).toBe(await resolvedColor(page, '--qds-bar-dark-bg'))

@@ -32,7 +32,8 @@ $tile-roles: (alert: negative, warning: warning, positive: positive);
   .qds-ui .q-table td:has(.qds-table-segmented) { padding-block: 0; }
 
   .qds-ui .qds-table-segmented > .q-btn.q-btn-item {
-    min-block-size: calc(var(--qds-control-size-sm) - 0.25rem);
+    --_qds-segment-min-height: calc(var(--qds-control-size-sm) - 0.25rem);
+    min-block-size: var(--_qds-segment-min-height);
     padding-inline: var(--qds-space-sm);
     font-size: var(--qds-button-dense-font-size);
   }
