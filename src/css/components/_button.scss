@@ -182,10 +182,6 @@ $accent-fills: ();
     @include focus.forced-ring;
   }
 
-  .qds-ui .q-btn:where(.q-btn-dropdown--split > [class*='bg-']:focus-visible) {
-    @include focus.important-outline(var(--_qds-joined-outline));
-  }
-
   @media (forced-colors: active) {
     .qds-ui .q-btn:where(.q-btn--standard, .q-btn--unelevated, .q-btn--push, .q-btn--outline) { border-color: ButtonText; }
   }

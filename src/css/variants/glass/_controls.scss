@@ -199,7 +199,7 @@ $boxed: ':where(:not(.q-field--borderless, .qds-field--ghost))';
 }
 
 @mixin tabs {
-  #{$glass} .q-tabs__content { background: transparent; }
+  #{$glass} :is(.q-tabs--horizontal:not(.q-color-picker *), .q-tabs#{$role-fill}) > .q-tabs__content { background: transparent; }
   // In content, tabs use a recessed track; bar tabs float in an inset capsule.
   #{$glass} .q-tabs--horizontal:not(.q-color-picker *) { padding: var(--_qds-glass-inset); border-radius: var(--qds-radius-full); background: var(--qds-segmented-track-bg); box-shadow: inset 0 0 0 1px var(--qds-material-stroke); @include contrast-frame; }
   // Outside scroll arrows keep the gutter Quasar reserves for them inside the track.
