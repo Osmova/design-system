@@ -30,6 +30,9 @@
 
   .qds-ui .q-btn-toggle > .q-btn.q-btn-item:where(:not(.disabled)) { @include importance.declarations { color: var(--qds-fg-muted) !important; } }
 
+  // A coloured toggle's disabled segment would otherwise keep the role's on-fill ink (!important via .bg-<role>).
+  .qds-ui .q-btn-toggle > .q-btn.q-btn-item.disabled { --qds-button-on-fill: var(--qds-button-disabled-fg, var(--qds-fg-disabled)); }
+
   .qds-ui .q-btn-toggle > .q-btn.q-btn-item:is([aria-pressed='true'], .q-btn--active, .qds-active) {
     @include importance.declarations { color: var(--qds-segmented-thumb-fg, var(--qds-fg-strong)) !important; background-color: var(--qds-segmented-thumb-bg) !important; }
     box-shadow: var(--qds-shadow-sm);

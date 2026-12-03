@@ -112,6 +112,7 @@
   #{$one} .q-carousel { background: var(--qds-card-fill); }
   #{$one} .q-uploader:where(:not(.q-uploader--bordered, .qds-uploader--bordered)) { border: var(--qds-border-width-control) solid var(--qds-separator-color); }
   #{$one} .q-stepper__tab { min-height: 3.5rem; }
+  #{$one} .q-stepper { --_qds-stepper-error-halo: 0 0 0 0.25rem var(--qds-surface-negative-soft); }
   #{$one} .q-scrollarea { --qds-scrollbar-size: 0.75rem; }
 
   #{$one} #{$subpage-tabs} { box-shadow: none; }

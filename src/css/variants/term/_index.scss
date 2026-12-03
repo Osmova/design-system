@@ -91,6 +91,7 @@
   #{$term} .q-linear-progress { border-radius: 0; }
   #{$term} .q-inner-loading { @include materials.solid(var(--qds-surface-0)); }
 
+  #{$term} .q-stepper { --_qds-stepper-error-halo: 0 0 0 0.25rem var(--qds-surface-negative-soft); }
   #{$term} :is(.q-stepper, .q-carousel, .q-uploader, .q-editor) {
     font-family: var(--qds-font-family);
     background: var(--qds-bg-card);
