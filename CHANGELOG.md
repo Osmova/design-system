@@ -45,6 +45,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 ### Fixed
 
 - **QField clear button keyboard ring.** Every variant except win, zen and shadcn, which draw their own, now shows a 3px role-coloured ring on the focused clear action; the shared rule no longer excludes elements under a variant class. Osmova keeps the soft halo and check radius. Win keeps its 0.11.0 ring.
+- **Term pressed negative button.** The term pressed fill is mixed at 83% (was 82%), so the pressed negative label keeps 4.5:1 in light mode; other term pressed fills lighten by one percent.
 - **Osmova outlined dropzone.** It draws the dashed tile edge, as in other variants, instead of a solid 2px edge.
 - **In-field labels keep their own line** in every variant except win and shadcn, which stack the label above the control:
   - a labelled field that shows its placeholder raises the label to its floated place instead of drawing it over the placeholder;
