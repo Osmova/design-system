@@ -177,6 +177,7 @@
   #{$glass} .q-tooltip { @include glass.material(regular, var(--qds-shadow-md), null); @include glass.contrast-frame; }
 
   #{$glass} .q-pagination { --qds-pagination-text: var(--_qds-glass-surface-ink); --qds-pagination-active-bg: var(--_qds-glass-role-selection, var(--_qds-glass-selection-fill)); --qds-pagination-active-text: var(--_qds-glass-surface-ink, var(--_qds-glass-selection-label)); }
+  #{$glass} .q-pagination .q-btn[aria-current='page'] { font-weight: var(--qds-font-weight-semibold); }
   #{$glass} .q-pagination .q-btn[aria-current='page'].q-btn--outline {
     --_qds-context-role-text: var(--_qds-glass-surface-ink);
     --qds-pagination-active-border: color-mix(in srgb, currentColor 45%, transparent);
