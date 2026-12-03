@@ -23,6 +23,7 @@ export interface GalleryConfig {
   ink?: InkColor
   palette?: ShadcnBaseColor
   embed: boolean
+  basePreview: boolean
   params: URLSearchParams
 }
 
@@ -63,6 +64,7 @@ export function parseGalleryHash(hash: string): GalleryConfig {
     ink: inkColor(params.get('ink')),
     palette: basePalette(params.get('palette')),
     embed,
+    basePreview: embed && params.get('preview') === 'base',
     params,
   }
 }
