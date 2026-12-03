@@ -32,8 +32,9 @@ selectors. Anything that is not generic, reusable visual language does not belon
 - `pnpm gallery:dev` — run the example gallery (`examples/gallery`, a Quasar SPA that consumes the package).
 - `pnpm gallery:build` — build the static gallery.
 - `pnpm gallery:test` — Playwright visual gate (the release gate; keep it green).
-- `pnpm catalog:storybook` / `pnpm catalog:storybook:build` — the Storybook component catalog (`examples/storybook`); its stories
-  render the gallery's own section components, so add demos to the gallery, not to Storybook.
+- `pnpm catalog:storybook` / `pnpm catalog:storybook:build` — the Storybook component catalog (`examples/storybook`), one tree for design review. Demos stay
+  single-source in the gallery (stories render its sections); `Playground`/`States` stories render bare Quasar components with args via
+  `componentStories()`. Add demos to the gallery; add a `Components/<Family>/<Name>` story for every new skinned component (`tests/coverage.spec.ts` gates it).
 - `pnpm test:runtime` — mandatory Node SSR/controller, independent color, and browser-cascade checks.
 - `pnpm css:budget` — finite source and Sass-compressed/gzip-9 budgets, both main exports and separate optional extensions.
 - `pnpm verify:publish` — budget, build, typecheck, runtime checks, and pack dry-run; never skip runtime checks.

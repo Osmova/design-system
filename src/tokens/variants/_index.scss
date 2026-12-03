@@ -28,12 +28,12 @@ $params: (
   control-text-transform, fill-pressed-mix, list-item-min-height, menu-item-min-height, expansion-item-min-height,
   touch-list-item-min-height, touch-menu-item-min-height, touch-expansion-item-min-height, toolbar-dense-min-height,
   button-min-height, button-round-size, button-padding-inline, button-dense-padding-inline, field-label-size, field-height-sm,
-  field-height, field-height-lg, field-padding, table-row-height, table-header-height, menu-radius, pad, inset, sheet-pad,
+  field-height, field-height-lg, field-padding, field-edge-width, table-row-height, table-header-height, menu-radius, pad, inset, sheet-pad,
 );
 $scheme-params: (
-  stroke-strong, fg-disabled, scrim, fg-brand, fg-accent, fg-positive, fg-negative, fg-warning, field-edge, filter-edge, filter-fill,
+  tertiary, stroke-strong, fg-disabled, scrim, fg-brand, fg-accent, fg-tertiary, fg-positive, fg-negative, fg-warning, field-edge, filter-edge, filter-fill,
   filter-text, filter-idle, tag-muted, tag-warning, field-muted, field-stroke, sage, lift-2, lift-3, edge, inset, press, hc-primary, thin-opacity,
-  regular-opacity, thick-opacity, thin-brightness, regular-brightness, thick-brightness, button-fill, field-fill, standout-fill,
+  regular-opacity, thick-opacity, thin-brightness, regular-brightness, thick-brightness, button-fill, field-fill, filled-fill, standout-fill,
   selection-fill, field-label, selection-label, segmented-thumb, overlay-shadow,
 );
 

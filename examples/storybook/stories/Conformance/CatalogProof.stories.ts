@@ -155,7 +155,7 @@ function storyFor(
   }
 }
 const meta = {
-  title: 'QDS shared catalog proof',
+  title: 'Conformance/Catalog proof',
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',

@@ -178,7 +178,7 @@ $boxed: ':where(:not(.q-field--borderless, .qds-field--ghost))';
   #{$glass} .q-field--focused .q-field__control { outline: var(--qds-focus-ring-width) solid #{$focus}; outline-offset: 2px; }
   #{$glass} .q-field--error { --qds-stroke-error: var(--_qds-glass-surface-ink, var(--qds-fg-negative)); }
   #{$glass} .q-field--error :is(.q-field__bottom, .q-field__marginal) { color: var(--qds-stroke-error); }
-  #{$glass} .q-field .q-field__focusable-action:focus-visible { outline-color: #{$focus}; }
+  #{$glass} .q-field .q-field__focusable-action:focus-visible { --_qds-clear-ring: #{$focus}; }
   #{$glass} .q-field--labeled .q-field__label { color: var(--_qds-glass-surface-ink, var(--_qds-glass-field-label)); font-weight: var(--qds-font-weight-medium); }
   #{$glass} .q-field :is(.q-field__prefix, .q-field__suffix),
   #{$glass} .q-field :is(.q-field__native, .q-field__input)::placeholder { color: var(--_qds-glass-surface-ink, var(--_qds-glass-field-label)); }

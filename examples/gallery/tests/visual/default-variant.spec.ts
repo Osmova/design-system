@@ -1,4 +1,4 @@
-import { expect, test, type Locator } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { CANONICAL_VARIANTS, applyTheme, computed, customProperty, resolvedColor, resolvedShadow, waitForThemePaint, type Variant } from './helpers'
 import { byHook, paint } from './shadcn-browser'
 
@@ -25,6 +25,22 @@ function paintedContrast(locator: Locator, compare: 'text' | 'placeholder' | 'fi
   }, compare)
 }
 
+function colorContrast(page: Page, a: string, b: string) {
+  return page.evaluate(([a, b]) => {
+    const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
+    const luminance = (color: string) => {
+      context.fillStyle = color
+      context.fillRect(0, 0, 1, 1)
+      return Array.from(context.getImageData(0, 0, 1, 1).data.slice(0, 3), channel => {
+        const value = channel / 255
+        return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+      }).reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0.05)
+    }
+    const [x, y] = [luminance(a), luminance(b)]
+    return Math.max(x, y) / Math.min(x, y)
+  }, [a, b])
+}
+
 test('Osmova fields use one border for rest, focus and validation', async ({ page }) => {
   await page.goto('/#forms?variant=default&mode=light')
   await expect(page.locator('body')).toHaveAttribute('data-qds-variant', 'default')
@@ -35,7 +51,7 @@ test('Osmova fields use one border for rest, focus and validation', async ({ pag
   for (const [size, height] of [['dense', '36px'], ['default', '46px'], ['lg', '54px']]) {
     expect(await computed(page, `[data-test="qds-forms-variant-outlined-${size}"] .q-field__control`, 'height')).toBe(height)
   }
-  expect(await computed(page, rest, 'border-color', '::before')).toBe('rgb(222, 224, 228)')
+  expect(await computed(page, rest, 'border-color', '::before')).toBe('rgb(232, 232, 236)')
   for (const [variant, width] of [['outlined', '2px'], ['filled', '0px'], ['standout', '1px']]) {
     const field = `${byHook(`qds-forms-variant-${variant}-default`)} .q-field__control`
     expect(await computed(page, field, 'box-shadow')).toBe('none')
@@ -60,7 +76,7 @@ test('Osmova fields use one border for rest, focus and validation', async ({ pag
   }
 
   const readonly = control('readonly')
-  expect(await computed(page, readonly, 'border-color', '::before')).toBe('rgb(222, 224, 228)')
+  expect(await computed(page, readonly, 'border-color', '::before')).toBe('rgb(232, 232, 236)')
   await page.locator(`${readonly} input`).focus()
   await waitForThemePaint(page)
   expect(await computed(page, readonly, 'border-color', '::before')).toBe('rgb(0, 100, 255)')
@@ -68,19 +84,19 @@ test('Osmova fields use one border for rest, focus and validation', async ({ pag
   expect(await computed(page, readonly, 'box-shadow')).toBe('none')
 })
 
-test('Osmova fields rest on a fill distinct from page and card', async ({ page }) => {
+test('Osmova outlined fields rest white with the site grey edge in light and on a distinct fill in dark', async ({ page }) => {
   const control = '[data-test="qds-forms-state-rest"] .q-field__control'
   for (const [mode, disabled] of [['light', '#9ca3af'], ['dark', '#5b6475']] as const) {
     await page.goto(`/#forms?variant=default&mode=${mode}`)
     await expect(page.locator('body')).toHaveAttribute('data-qds-resolved', mode)
     await waitForThemePaint(page)
     const fill = await computed(page, control, 'background-color')
-    if (mode === 'light') expect(await paintedContrast(page.locator(control), 'fill')).toBeGreaterThanOrEqual(1.24)
-    else expect(fill).toBe('rgb(34, 39, 51)')
+    expect(fill).toBe(mode === 'light' ? 'rgb(255, 255, 255)' : 'rgb(34, 39, 51)')
     expect(await paintedContrast(page.locator(`${control} input`), 'placeholder')).toBeGreaterThanOrEqual(4.5)
     const edge = await computed(page, control, 'border-color', '::before')
-    if (mode === 'light') expect(edge).toBe(fill)
+    if (mode === 'light') expect(edge).toBe('rgb(232, 232, 236)')
     else expect(edge).not.toBe(fill)
+    expect(await computed(page, control, 'border-width', '::before')).toBe('2px')
     expect(await customProperty(page, '--qds-fg-disabled')).toBe(disabled)
   }
 })
@@ -95,9 +111,31 @@ test('Osmova light tells outlined, filled and standout apart at rest', async ({ 
   }
   const [outlined, filled, standout] = await Promise.all(['outlined', 'filled', 'standout'].map(paint))
   expect(new Set([outlined.fill, filled.fill, standout.fill]).size).toBe(3)
-  expect(filled.fill).toBe(await resolvedColor(page, '--qds-surface-2'))
-  expect(standout.fill).toBe(await resolvedColor(page, '--qds-surface-0'))
+  expect(outlined.fill).toBe('rgb(255, 255, 255)')
+  expect(filled.fill).toBe('rgb(209, 213, 219)')
+  expect(standout.fill).toBe(await resolvedColor(page, '--qds-surface-2'))
   expect(standout.edge, 'standout keeps a visible rest edge').not.toBe(standout.fill)
+})
+
+// 0.11's #dee0e4 fill measured 1.32:1 against white: the 0.12 site grey must stay at least as visible.
+test('Osmova light filled fields keep a 1.32:1 boundary against white and the card, with AA text', async ({ page }) => {
+  await page.goto('/#forms?variant=default&mode=light')
+  await expect(page.locator('body')).toHaveAttribute('data-qds-resolved', 'light')
+  await waitForThemePaint(page)
+  const control = page.locator(`${byHook('qds-forms-variant-filled-default')} .q-field__control`)
+  const ratio = (a: string, b: string) => colorContrast(page, a, b)
+  const fill = await control.evaluate(element => getComputedStyle(element).backgroundColor)
+  const galleryCard = await page.locator('[data-test="qds-forms-variants"]').evaluate(element => getComputedStyle(element).backgroundColor)
+  // Top-level Osmova cards paint the canvas; --qds-bg-card is the nested-card and panel surface.
+  expect(galleryCard).toBe(await resolvedColor(page, '--qds-bg-canvas'))
+  expect(galleryCard).toBe('rgb(255, 255, 255)')
+  expect(await resolvedColor(page, '--qds-bg-card')).toBe('rgb(247, 247, 248)')
+  expect(await ratio(fill, 'rgb(255, 255, 255)'), 'filled fill against white').toBeGreaterThanOrEqual(1.32)
+  expect(await ratio(fill, galleryCard), 'filled fill against the gallery card').toBeGreaterThanOrEqual(1.32)
+  expect(await ratio(fill, await resolvedColor(page, '--qds-bg-card')), 'filled fill against the card token surface').toBeGreaterThanOrEqual(1.32)
+  expect(await paintedContrast(control, 'fill'), 'filled fill against its painted backdrop').toBeGreaterThanOrEqual(1.32)
+  expect(await paintedContrast(control.locator('input'), 'placeholder'), 'filled placeholder').toBeGreaterThanOrEqual(4.5)
+  expect(await paintedContrast(control.locator('.q-field__label'), 'text'), 'filled label').toBeGreaterThanOrEqual(4.5)
 })
 
 test('Osmova light draws positive and warning graphics with the 3:1 foreground', async ({ page }) => {
@@ -114,6 +152,32 @@ test('Osmova light draws positive and warning graphics with the 3:1 foreground',
       expect(await computed(page, '[data-test="qds-catalog-checkbox"] .q-checkbox__bg', 'background-color')).toBe(color)
       expect(await computed(page, '[data-test="qds-catalog-toggle"] .q-toggle__track', 'background-color')).toBe(color)
     }
+  }
+})
+
+test('Osmova accent selection controls paint the 3:1 gold with a readable mark in light and dark', async ({ page }) => {
+  for (const [mode, gold] of [['light', 'rgb(135, 107, 36)'], ['dark', 'rgb(255, 202, 67)']]) {
+    await page.goto(`/#catalog?variant=default&mode=${mode}`)
+    await expect(page.locator('body')).toHaveAttribute('data-qds-resolved', mode)
+    await page.evaluate(() => {
+      for (const control of document.querySelectorAll('[data-test="qds-catalog-checkbox"], [data-test="qds-catalog-radio"], [data-test="qds-catalog-toggle"]')) {
+        for (const node of [control, ...control.querySelectorAll('[class*="text-"]')]) node.className = node.className.replace(/\btext-(primary|accent)\b/, 'text-accent')
+      }
+    })
+    await waitForThemePaint(page)
+    const checkbox = page.locator('[data-test="qds-catalog-checkbox"] .q-checkbox__bg')
+    const track = page.locator('[data-test="qds-catalog-toggle"] .q-toggle__track')
+    const radio = page.locator('[data-test="qds-catalog-radio"] .q-radio__inner')
+    expect(await computed(page, '[data-test="qds-catalog-checkbox"] .q-checkbox__inner', 'color')).toBe(gold)
+    expect(await checkbox.evaluate(element => getComputedStyle(element).backgroundColor)).toBe(gold)
+    expect(await track.evaluate(element => getComputedStyle(element).backgroundColor)).toBe(gold)
+    expect(await radio.evaluate(element => getComputedStyle(element).color)).toBe(gold)
+    for (const [name, control] of [['checkbox', checkbox], ['toggle track', track]] as const) {
+      expect(await paintedContrast(control, 'fill'), `${mode} accent ${name} against its backdrop`).toBeGreaterThanOrEqual(3)
+    }
+    expect(await paintedContrast(radio, 'text'), `${mode} accent radio against its backdrop`).toBeGreaterThanOrEqual(3)
+    const mark = await computed(page, '[data-test="qds-catalog-checkbox"] .q-checkbox__svg', 'color')
+    expect(await colorContrast(page, mark, gold), `${mode} accent checkbox mark on the fill`).toBeGreaterThanOrEqual(4.5)
   }
 })
 
@@ -148,7 +212,7 @@ for (const mode of ['light', 'dark']) {
     }
     for (const kind of ['horizontal', 'ink', 'line']) {
       const indicator = `${byHook(`qds-tabs-${kind}`)} .q-tab--active .q-tab__indicator`
-      expect(await computed(page, indicator, 'display')).toBe(kind === 'line' ? 'block' : 'none')
+      expect(await computed(page, indicator, 'display')).toBe(kind === 'ink' ? 'none' : 'block')
     }
     await page.goto(open('catalog'))
     for (const selector of [

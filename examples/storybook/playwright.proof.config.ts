@@ -3,7 +3,7 @@ import { defineConfig } from '@playwright/test'
 // Built production outputs only. No reused or externally managed servers.
 export default defineConfig({
   testDir: './tests',
-  testMatch: ['proof.spec.ts', 'smoke.spec.ts'],
+  testMatch: ['proof.spec.ts', 'smoke.spec.ts', 'coverage.spec.ts', 'interactions.spec.ts'],
   workers: 1,
   retries: 0,
   forbidOnly: true,

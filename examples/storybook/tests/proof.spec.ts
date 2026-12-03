@@ -25,7 +25,7 @@ async function canvas(page: Page): Promise<Frame> {
 }
 
 async function open(page: Page, index: number) {
-  await page.goto(`${origin}/?path=/story/qds-shared-catalog-proof--${cases[index]}-proof`)
+  await page.goto(`${origin}/?path=/story/conformance-catalog-proof--${cases[index]}-proof`)
   return canvas(page)
 }
 
@@ -130,7 +130,7 @@ test(`storybook: body menu portal, Escape/focus, reset and case-switch cleanup`,
   await expect(menu).toHaveCount(0)
   await anchor.click()
   await expect(menu).toBeVisible()
-  await page.locator('#qds-shared-catalog-proof--button-proof').click()
+  await page.locator('#conformance-catalog-proof--button-proof').click()
   const next = await canvas(page)
   await expect(next.locator('.qds-catalog-demo-button')).toBeVisible()
   for (const item of page.frames()) await expect(item.locator('.q-menu')).toHaveCount(0)
@@ -162,7 +162,7 @@ test(`storybook: sole theme authority, live body readout and palette cleanup`, a
 
 test(`storybook: direct 393px tabs fit the document without hiding overflow`, async ({ page }) => {
   await page.setViewportSize({ width: 393, height: 850 })
-  await page.goto(origin + '/iframe.html?id=qds-shared-catalog-proof--tabs-proof&viewMode=story&args=tabCount:12')
+  await page.goto(origin + '/iframe.html?id=conformance-catalog-proof--tabs-proof&viewMode=story&args=tabCount:12')
   await expect(page.locator('.qds-catalog-demo-tabs')).toBeVisible()
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(393)
   const geometry = await page.locator('.qds-catalog-proof').evaluate((element) => {
@@ -177,7 +177,7 @@ test(`storybook: direct 393px tabs fit the document without hiding overflow`, as
 })
 
 test('Storybook Docs exposes four unique isolated cases and actual shared source', async ({ page }) => {
-  await page.goto(origin + '/?path=/docs/qds-shared-catalog-proof--docs')
+  await page.goto(origin + '/?path=/docs/conformance-catalog-proof--docs')
   await expect.poll(() => page.frames().filter((frame) => frame.url().includes('viewMode=story')).length).toBe(5)
   const frames = page.frames().filter((frame) => frame.url().includes('viewMode=story'))
   const ids = new Set<string>()
