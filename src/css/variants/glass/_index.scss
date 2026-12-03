@@ -148,7 +148,7 @@
   @include glass.tabs;
 
   #{glass.$glass} .q-rating { color: var(--_qds-glass-surface-ink, var(--qds-color-accent)); }
-  #{glass.$glass} .q-rating .q-rating__icon-container:focus-visible { outline-color: #{glass.$focus}; }
+  #{glass.$glass} .q-rating .q-rating__icon-container:focus-visible { outline: var(--qds-focus-ring-width) solid #{glass.$focus}; }
   #{glass.$glass} .q-rating:not(.disabled, .q-rating--no-dimming) .q-rating__icon:not(.q-rating__icon--active, .q-rating__icon--exselected) { color: var(--_qds-glass-role-quiet, var(--qds-stroke-strong)); }
 
   // Sheets float inset with a large radius, concentric with fields one sheet padding in.
