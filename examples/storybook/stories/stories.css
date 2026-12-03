@@ -1,0 +1,16 @@
+/* Story chrome only: state matrices and labels. Component paint always comes from QDS. */
+.qds-sb-matrix {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--qds-sb-cell, 14rem), 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+.qds-sb-cell { min-width: 0; display: grid; gap: 0.375rem; align-content: start; }
+.qds-sb-label { font: 0.75rem/1.2 ui-monospace, monospace; opacity: 0.7; }
+.qds-sb-dark { padding: 0.75rem; }
+.qds-sb-note { margin-top: 1rem; font-size: 0.75rem; opacity: 0.7; }
+.qds-sb-playground { min-width: 0; }
+.qds-sb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 0.75rem; }
+.qds-sb-heading { margin: 1.25rem 0 0.5rem; font-size: 0.875rem; font-weight: 600; text-transform: capitalize; }
+.qds-sb-motion-dot { width: 2.5rem; height: 2.5rem; border-radius: var(--qds-radius-full); background: var(--qds-color-accent); }
+.qds-sb-motion-dot:hover { transform: translateX(2rem) scale(1.15); }

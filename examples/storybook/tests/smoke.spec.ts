@@ -13,7 +13,7 @@ const variants = Object.values(DESIGN_SYSTEM_VARIANTS)
 
 test('the catalog lists every story module', () => {
   expect(variants).toHaveLength(8)
-  for (const prefix of ['foundations--', 'components--', 'catalog--', 'native-conformance--', 'qds-shared-catalog-proof--']) {
+  for (const prefix of ['foundations-', 'components-', 'patterns-', 'conformance-native--', 'conformance-catalog-proof--']) {
     expect(stories.some((id) => id.startsWith(prefix)), prefix).toBe(true)
   }
 })
