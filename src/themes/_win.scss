@@ -171,6 +171,8 @@
       '--qds-focus-ring-offset': 1px,
       '--qds-control-icon-opacity': 1,
       '--qds-control-icon-opacity-active': 1,
+      // Win paints its own rail on .q-item--active only; routed items keep the 0.11 look.
+      '--_qds-nav-rail': transparent,
     )));
   }
 
