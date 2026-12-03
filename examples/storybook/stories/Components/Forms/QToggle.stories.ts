@@ -6,7 +6,7 @@ export default { title: 'Components/Forms/QToggle' } satisfies Meta
 const c = componentStories({
   tag: 'q-toggle',
   models: { modelValue: true },
-  args: { label: 'Notifications', leftLabel: false, dense: false, disable: false, keepColor: false, icon: 'none', checkedIcon: 'none' },
+  args: { label: 'Notifications', leftLabel: false, dense: false, disable: false, icon: 'none', checkedIcon: 'none' },
   options: { color: COLORS, size: SIZES },
   icons: ['icon', 'checkedIcon'],
   base: { label: 'Toggle', color: 'primary' },

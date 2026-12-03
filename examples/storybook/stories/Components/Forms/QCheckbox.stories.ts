@@ -6,7 +6,7 @@ export default { title: 'Components/Forms/QCheckbox' } satisfies Meta
 const c = componentStories({
   tag: 'q-checkbox',
   models: { modelValue: true },
-  args: { label: 'Accept terms', leftLabel: false, dense: false, disable: false, keepColor: false, toggleIndeterminate: false },
+  args: { label: 'Accept terms', leftLabel: false, dense: false, disable: false, toggleIndeterminate: false },
   options: { color: COLORS, size: SIZES },
   base: { label: 'Checkbox', color: 'primary' },
   states: [

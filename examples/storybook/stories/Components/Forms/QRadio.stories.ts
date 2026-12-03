@@ -6,7 +6,7 @@ export default { title: 'Components/Forms/QRadio' } satisfies Meta
 const c = componentStories({
   tag: 'q-radio',
   models: { modelValue: 'a' },
-  args: { val: 'a', label: 'Account', leftLabel: false, dense: false, disable: false, keepColor: false },
+  args: { val: 'a', label: 'Account', leftLabel: false, dense: false, disable: false },
   options: { color: COLORS, size: SIZES },
   base: { val: 'a', label: 'Radio', color: 'primary' },
   states: [
