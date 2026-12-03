@@ -1,4 +1,5 @@
 @use '../anatomy/focus';
+@use '../selectors';
 
 @mixin styles {
   .qds-ui .q-list { color: var(--qds-fg-default); }
@@ -29,6 +30,18 @@
   .qds-ui .q-item:where(.q-hoverable:active) { background-color: var(--qds-state-pressed); }
   .qds-ui .q-item:where(.q-item--active, [aria-selected='true']) { color: var(--qds-fg-strong); background-color: var(--qds-state-selected); font-weight: var(--qds-font-weight-medium); }
   .qds-ui .q-item:focus-visible { @include focus.outline-ring($inset: true); }
+  // The active navigation bar, on items inside a drawer or nav (exact router matches included); a collapsed parent with the
+  // active child carries it too. Selects, menus and plain selectable lists keep the fill alone.
+  .qds-ui :where(.q-drawer, nav) .q-item:where(.q-item--active, [aria-selected='true'], .q-router-link--exact-active):where(:not(.q-expansion-item__container > *))::before,
+  .qds-ui :where(#{selectors.$nav-parent})::before {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block: max(var(--qds-indicator-inset), calc(50% - 0.5rem));
+    width: var(--qds-indicator-thickness);
+    content: '';
+    background: var(--_qds-nav-rail, var(--qds-tab-active-rail));
+    border-radius: var(--qds-indicator-radius);
+  }
 
   .qds-ui .q-list .q-item__label--header {
     display: flex;

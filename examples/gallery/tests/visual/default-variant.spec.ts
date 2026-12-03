@@ -212,7 +212,7 @@ for (const mode of ['light', 'dark']) {
     }
     for (const kind of ['horizontal', 'ink', 'line']) {
       const indicator = `${byHook(`qds-tabs-${kind}`)} .q-tab--active .q-tab__indicator`
-      expect(await computed(page, indicator, 'display')).toBe(kind === 'line' ? 'block' : 'none')
+      expect(await computed(page, indicator, 'display')).toBe(kind === 'ink' ? 'none' : 'block')
     }
     await page.goto(open('catalog'))
     for (const selector of [
