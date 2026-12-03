@@ -131,7 +131,7 @@ $native-action: ":where(a[href], button, input, select, textarea, summary, [cont
     --qds-segmented-thumb-bg: var(--_qds-glass-highlight, var(--_qds-glass-segment-fill));
     --qds-button-fill: var(--qds-segmented-thumb-bg);
     --qds-button-on-fill: var(--qds-fg-strong);
-    --_qds-focus-on-surface: var(--_qds-glass-highlight-text, var(--_qds-glass-segment-ink));
+    --_qds-focus-on-surface: var(--_qds-glass-highlight-text, var(--_qds-glass-segment-ink, var(--qds-stroke-focus)));
     background: var(--qds-button-fill); box-shadow: var(--qds-shadow-sm); color: var(--qds-fg-strong); font-weight: var(--qds-font-weight-semibold);
   }
   #{$glass} #{$segment-selected} .q-btn__content { color: var(--qds-fg-strong); }
