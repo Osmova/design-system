@@ -214,7 +214,10 @@ try {
         if (state === 'dropdown-escape') assert.equal(await page.locator('#dropdown').getAttribute('aria-expanded'), 'false')
         if (state === 'rest' && ['win', 'base'].includes(profile)) {
           assert.equal(await page.locator('#button').evaluate((el) => getComputedStyle(el).minHeight), profile === 'base' ? '40px' : '32px', context)
-          assert.equal(await page.locator('#tabs .q-tab--active .q-tab__indicator').evaluate((el) => getComputedStyle(el).height), '3px', context)
+          // Base tabs are segmented since 86798b0: the indicator is display:none (its 2px is Quasar's native height), so only win draws the 3px pill.
+          const indicator = await page.locator('#tabs .q-tab--active .q-tab__indicator').evaluate((el) => { const { display, height } = getComputedStyle(el); return { display, height } })
+          if (profile === 'base') assert.equal(indicator.display, 'none', context)
+          else assert.equal(indicator.height, '3px', context)
         }
         checked++
       }
