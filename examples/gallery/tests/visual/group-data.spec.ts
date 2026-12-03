@@ -191,7 +191,8 @@ test.describe('apps', () => {
       expect.soft((await avatar.boundingBox())?.width, 'avatar defaults to 32px').toBeCloseTo(32, 0)
       expect.soft(Number(await style(avatar, 'font-weight')), 'avatar initials are 500').toBe(500)
 
-      const section = page.locator('.catalog-card > .q-card__section--vert:not(.qds-card__header, .qds-card-header)').first()
+      await page.goto(`./#components?embed=1&preview=base&mode=${mode}`)
+      const section = page.locator(`${byHook('qds-card-default')} > .q-card__section--vert`)
       expect.soft(await style(section, 'padding-inline-start'), 'card sections pad 24').toBe('24px')
     })
   }

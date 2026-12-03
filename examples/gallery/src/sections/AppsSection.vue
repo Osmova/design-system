@@ -684,6 +684,17 @@ function backDialog() {
   background: transparent;
 }
 
+@media (pointer: fine) {
+  .apps-table :deep(tbody .q-btn-toggle.qds-table-segmented) {
+    padding: 0.125rem;
+  }
+
+  .apps-table :deep(tbody .qds-table-segmented > .q-btn.q-btn-item) {
+    --qds-control-content-line-height: 1rem;
+    min-height: 1.25rem;
+  }
+}
+
 .apps-table__top {
   display: flex;
   flex-wrap: wrap;

@@ -598,7 +598,7 @@ test.describe('base navigation anatomy', () => {
       if (!coarse) expect.soft((await box(current)).height, 'page items are the 32px sm control').toBeCloseTo(32, 0)
 
       const muted = await resolvedColor(page, '--qds-fg-muted')
-      const table = page.locator('[data-test="qds-table-official-modes"]')
+      const table = page.locator('[data-test="qds-table-regular"]')
       const head = table.locator('thead th').first()
       expect.soft(distance(await style(head, 'color'), muted), 'table headers are muted').toBeLessThanOrEqual(2)
       expect.soft(Number(await style(head, 'font-weight')), 'table headers are medium weight').toBe(500)
@@ -616,16 +616,15 @@ test.describe('base navigation anatomy', () => {
     test(`drawer navigation rows fill and carry the rounded bar (${mode})`, async ({ page }) => {
       await page.goto(`./#components?embed=1&preview=base&mode=${mode}`)
       await settle(page)
-      const drawer = page.locator('[data-test="qds-drawer"]')
+      const drawer = page.locator('.q-drawer:has(> [data-test="qds-drawer"])')
       expect.soft(distance(await style(drawer, 'background-color'), await resolvedColor(page, '--qds-sidebar-bg')), 'drawer uses the sidebar surface').toBeLessThanOrEqual(2)
       const item = drawer.locator('.q-item').first()
       expect.soft(Number.parseFloat(await style(item, 'border-top-left-radius')), 'rows keep the item radius').toBeGreaterThan(0)
       const active = drawer.locator('.q-item--active, [aria-current="page"]').first()
-      if (await active.count()) {
-        expect.soft(await style(active, 'content', '::before'), 'the selection carries the bar').not.toBe('none')
-        expect.soft(distance(await style(active, 'background-color'), await resolvedColor(page, '--qds-state-selected')), 'selection is an accent fill').toBeLessThanOrEqual(2)
-        expect.soft(Number(await style(active, 'font-weight')), 'selection is medium weight').toBe(500)
-      }
+      await expect(active).toHaveCount(1)
+      expect.soft(await style(active, 'content', '::before'), 'the selection carries the bar').not.toBe('none')
+      expect.soft(distance(await style(active, 'background-color'), await resolvedColor(page, '--qds-state-selected')), 'selection is an accent fill').toBeLessThanOrEqual(2)
+      expect.soft(Number(await style(active, 'font-weight')), 'selection is medium weight').toBe(500)
     })
   }
 

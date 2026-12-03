@@ -27,7 +27,7 @@ import { parseGalleryHash } from './gallery-url'
 
 // Every hash parameter configures the controller before mount so the first paint is already themed.
 const initial = parseGalleryHash(window.location.hash)
-const basePreview = initial.embed && initial.params.get('preview') === 'base'
+const { basePreview } = initial
 
 const app = createApp(App)
 

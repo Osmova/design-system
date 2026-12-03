@@ -584,7 +584,7 @@ test.describe('QDS plugin/global UI surfaces', () => {
             probe.remove()
             return radius
           })
-          expect.soft(boundary.shadow, `${mode}/One toast keeps the flyout shadow`).toBe(await resolvedShadow(page, '--qds-shadow-md'))
+          expect.soft(boundary.shadow, `${mode}/One toast uses the toast shadow`).toBe(await resolvedShadow(page, '--qds-shadow-toast'))
           expect.soft(await computed(page, '.q-notification', 'background-color'), `${mode}/One info toast sits on the info soft wash`).toBe(await resolvedColor(page, '--qds-surface-info-soft'))
           expect.soft(await computed(page, '.q-notification', 'border-top-left-radius'), `${mode}/One toast uses the large radius`).toBe(largeRadius)
         }

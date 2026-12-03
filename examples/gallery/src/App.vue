@@ -399,7 +399,7 @@ watch(tab, revealActiveGalleryTab)
           <q-tab-panel name="tokens"><TokensSection /></q-tab-panel>
           <q-tab-panel name="typography"><TypographySection /></q-tab-panel>
           <q-tab-panel name="compare"><CompareSection /></q-tab-panel>
-          <q-tab-panel name="components"><ComponentsSection /></q-tab-panel>
+          <q-tab-panel name="components"><ComponentsSection :base-preview="config.basePreview" /></q-tab-panel>
           <q-tab-panel name="forms"><FormsSection /></q-tab-panel>
           <q-tab-panel name="apps"><AppsSection /></q-tab-panel>
           <q-tab-panel name="catalog"><CatalogSection /></q-tab-panel>

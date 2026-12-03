@@ -27,10 +27,10 @@
 
   .qds-ui :is(.q-notification__icon, .q-notification__spinner) { color: var(--qds-notify-accent); }
   .qds-ui .q-notification__message { font-weight: var(--qds-font-weight-medium); }
-  .qds-ui .q-notification__caption { font-size: var(--qds-font-size-body); color: var(--qds-fg-muted); opacity: 1; }
+  .qds-ui .q-notification__caption { font-size: var(--qds-font-size-body1); color: var(--qds-fg-muted); opacity: 1; }
   // White actions assume Quasar's solid toast; the repainted toast takes the default ink.
   .qds-ui .q-notification .text-white > .q-btn__content { color: var(--qds-fg-default); }
-  .qds-ui .q-notification__progress { height: calc(2 * var(--qds-border-width-control)); background: var(--qds-notify-accent); }
+  .qds-ui .q-notification__progress { height: calc(2 * var(--qds-border-width-control)); background: var(--qds-notify-accent); opacity: 1; }
 
   .qds-ui .q-notification__badge {
     color: var(--qds-notify-on-accent);
