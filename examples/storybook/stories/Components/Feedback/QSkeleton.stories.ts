@@ -5,7 +5,7 @@ export default { title: 'Components/Feedback/QSkeleton' } satisfies Meta
 
 const c = componentStories({
   tag: 'q-skeleton',
-  args: { animation: 'wave', square: false, bordered: false, width: '', height: '' },
+  args: { type: 'rect', animation: 'wave', square: false, bordered: false, width: '12rem', height: '3rem' },
   options: { type: ['rect', 'text', 'circle', 'QAvatar', 'QBtn', 'QBadge', 'QChip', 'QToolbar', 'QCheckbox', 'QRadio', 'QToggle', 'QSlider', 'QRange', 'QInput'], animation: ['wave', 'pulse', 'pulse-x', 'pulse-y', 'fade', 'blink', 'none'] },
   states: [['rect', { type: 'rect', height: '3rem' }], ['text', { type: 'text' }], ['circle', { type: 'circle' }], ['avatar', { type: 'QAvatar' }], ['button', { type: 'QBtn' }], ['input', { type: 'QInput' }], ['pulse', { type: 'rect', animation: 'pulse', height: '3rem' }], ['no animation', { type: 'rect', animation: 'none', height: '3rem' }], ['bordered', { type: 'rect', bordered: true, height: '3rem' }]],
   cell: '12rem',
