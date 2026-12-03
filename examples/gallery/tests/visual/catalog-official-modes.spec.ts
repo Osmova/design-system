@@ -8,7 +8,7 @@ async function openComponents(page: Page) {
 
 async function openCatalog(page: Page) {
   await page.goto('/#catalog')
-  await gotoGalleryPage(page, 'Catalog')
+  await expect(page.locator('[data-test="qds-tree-dark-no-connectors"]')).toBeVisible()
 }
 
 async function resolvedRadius(page: Page, token: string): Promise<string> {
