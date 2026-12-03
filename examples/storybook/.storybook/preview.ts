@@ -30,6 +30,7 @@ import '@osmova/quasar-design-system/fonts/selawik.css'
 import '@osmova/quasar-design-system/fonts/zen.css'
 import '@osmova/quasar-design-system/fonts/ink.css'
 import '@osmova/quasar-design-system/fonts/shadcn.css'
+import '../stories/stories.css'
 
 // The gallery relies on the Quasar Vite auto-import; the catalog registers every native component instead.
 const components = Object.fromEntries(
@@ -116,6 +117,15 @@ interface CatalogGlobals {
 const preview: Preview = {
   parameters: {
     layout: 'padded',
+    options: {
+      storySort: {
+        order: [
+          'Introduction', 'Guides', 'Foundations',
+          'Components', ['Overview', 'Actions', 'Forms', 'Data display', 'Navigation', 'Overlays', 'Feedback', 'Media and layout', 'Plugins', ['Overview']],
+          'Patterns', 'Conformance',
+        ],
+      },
+    },
     controls: {
       matchers: {
         color: /(background|color)$/i,
