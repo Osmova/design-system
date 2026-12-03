@@ -31,9 +31,9 @@ $tile-roles: (alert: negative, warning: warning, positive: positive);
   .qds-ui .q-btn-toggle.qds-table-segmented { vertical-align: middle; }
   .qds-ui .q-table td:has(.qds-table-segmented) { padding-block: 0; }
 
-  // Out-specifies the variant segment heights so the 24px size holds in a dense row.
-  .qds-ui .q-btn-group.q-btn-toggle.qds-table-segmented > .q-btn.q-btn-item { min-block-size: calc(var(--qds-control-size-sm) - 0.25rem); }
   .qds-ui .qds-table-segmented > .q-btn.q-btn-item {
+    --_qds-segment-min-height: calc(var(--qds-control-size-sm) - 0.25rem);
+    min-block-size: var(--_qds-segment-min-height);
     padding-inline: var(--qds-space-sm);
     font-size: var(--qds-button-dense-font-size);
   }
