@@ -566,9 +566,9 @@ function onPinBackspace(index: number) {
     </q-card>
 
     <q-card class="q-pa-lg" data-test="qds-forms-faq">
-      <div class="text-h6 qds-display q-mb-xs">Divider-only FAQ</div>
+      <div id="forms-faq-heading" class="text-h6 qds-display q-mb-xs">Divider-only FAQ</div>
       <div class="qds-text-muted q-mb-md">Roomy block padding on the spacing scale with separators as the only cue.</div>
-      <q-list separator class="qds-demo-faq" data-test="qds-faq-list">
+      <q-list separator role="group" aria-labelledby="forms-faq-heading" class="qds-demo-faq" data-test="qds-faq-list">
         <q-expansion-item
           v-for="(entry, index) in faqEntries"
           :key="entry.question"
