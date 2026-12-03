@@ -444,7 +444,16 @@ function openFluentDialog() {
 }
 
 @media (max-width: 720px) {
-  /* Only the confirmed Term/narrow overflow needs an authored demo adaptation. */
+  body.qds-variant-glass .compare__tabs,
+  body.qds-variant-glass .compare__tab-scroll > .q-tabs {
+    max-inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  body.qds-variant-glass .compare__tab-scroll :deep(.q-tab) {
+    padding-inline: var(--qds-space-xs);
+  }
+
   body.qds-variant-term .compare__tabs {
     width: 100%;
     min-width: 0;
