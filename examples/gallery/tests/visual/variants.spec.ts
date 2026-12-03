@@ -1215,12 +1215,20 @@ function glassPaints(locator: Locator, pseudo?: string, adjacent?: GlassAdjacent
       let surface = 0
       for (const ancestor of ancestors) surface = paint(getComputedStyle(ancestor).backgroundColor)
       const style = getComputedStyle(el, pseudo)
+      let ring = style
+      if (!pseudo && el.matches('.q-btn:focus-visible')) {
+        const helper = el.querySelector(':scope > .q-focus-helper')
+        if (!helper?.checkVisibility({ opacityProperty: true, visibilityProperty: true })) {
+          throw new Error('Focused QBtn has no visible focus helper')
+        }
+        ring = getComputedStyle(helper)
+      }
       if (pseudo) paint(getComputedStyle(el).backgroundColor)
       const fill = paint(style.backgroundColor)
       const fillPixel = context.getImageData(0, 0, 1, 1)
       const edge = paint(style.borderTopColor)
       context.putImageData(fillPixel, 0, 0)
-      const outline = paint(style.outlineColor)
+      const outline = paint(ring.outlineColor)
       context.putImageData(fillPixel, 0, 0)
       const marker = paint(style.borderBlockEndColor)
       context.putImageData(fillPixel, 0, 0)
@@ -1251,10 +1259,10 @@ function glassPaints(locator: Locator, pseudo?: string, adjacent?: GlassAdjacent
         border: style.borderTopColor,
         borderWidth: style.borderTopWidth,
         borderStyle: style.borderTopStyle,
-        outline: style.outlineColor,
-        outlineStyle: style.outlineStyle,
-        outlineWidth: style.outlineWidth,
-        outlineOffset: style.outlineOffset,
+        outline: ring.outlineColor,
+        outlineStyle: ring.outlineStyle,
+        outlineWidth: ring.outlineWidth,
+        outlineOffset: ring.outlineOffset,
         edgeContrast: ratio(edge, fill),
         fillContrast: ratio(fill, surface),
         adjacentContrasts,
