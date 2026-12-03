@@ -84,11 +84,10 @@ $weight-utilities: '.text-weight-thin, .text-weight-light, .text-weight-regular,
   }
 
   // Tie Quasar's important clear reset in the unlayered adoption; QDS loads later.
-  .qds-ui :where(.q-field__focusable-action:focus-visible:not([class*='qds-variant-'] *)) {
-    @include importance.declarations { outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus) !important; }
+  // Variants that draw their own ring (win, zen, shadcn) out-specify this one.
+  .qds-ui :where(.q-field__focusable-action:focus-visible) {
+    @include importance.declarations { outline: var(--qds-focus-ring-width) solid var(--_qds-clear-ring, var(--qds-stroke-focus)) !important; }
     outline-offset: 1px;
-    border-radius: var(--qds-radius-check);
-    box-shadow: 0 0 0 var(--qds-focus-ring-spread) var(--qds-focus-ring-paint);
     @media (forced-colors: active) { --qds-stroke-focus: Highlight; }
   }
 

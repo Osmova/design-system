@@ -38,6 +38,11 @@ $edge: var(--_qds-osmova-control-edge, var(--_qds-osmova-filter-edge));
   #{$scope} .q-tabs--vertical .q-tab .q-tab__indicator { inset-block: calc(50% - 0.5rem); }
   #{$scope} .q-tab:not(.q-tab--active):hover .q-tab__indicator { opacity: 0; }
 
+  // Halo and radius for the shared native clear ring (src/css/_base.scss).
+  #{$scope} .q-field__focusable-action:focus-visible {
+    border-radius: var(--qds-radius-check);
+    box-shadow: 0 0 0 var(--qds-focus-ring-spread) var(--qds-focus-ring-paint);
+  }
   #{$scope} #{$field} { --qds-fg-muted: var(--_qds-osmova-field-muted); --qds-field-radius: var(--qds-radius-control); --qds-field-shadow: none; --qds-field-fill: var(--_qds-osmova-field-fill); --qds-field-stroke: var(--_qds-osmova-field-stroke); --_qds-osmova-field-stroke: var(--_qds-osmova-validation, var(--_qds-osmova-control-edge, var(--_qds-osmova-field-edge))); }
   #{$scope} #{$field}.q-field--filled { --qds-field-fill: var(--_qds-osmova-field-fill-filled); }
   #{$scope} #{$field}.q-field--standout { --qds-field-fill: var(--_qds-osmova-field-fill-standout); }
