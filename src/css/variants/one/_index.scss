@@ -60,9 +60,10 @@
   #{$one} .q-tab.q-tab--active { background: var(--qds-segmented-thumb-bg); box-shadow: var(--qds-shadow-2); }
 
   #{$one} .q-dialog__inner > :is(.q-card, .q-bottom-sheet) {
-    --qds-surface-focus-block: color-mix(in srgb, var(--qds-surface-transient) 92%, var(--qds-text));
+    --qds-surface-focus-block: color-mix(in srgb, var(--qds-surface-transient) 91%, var(--qds-text));
     --qds-card-fill: var(--qds-surface-focus-block);
     --qds-control-fill-default: var(--qds-surface-focus-block);
+    --qds-field-bg: var(--qds-control-fill-default);
     --qds-control-fill-hover: color-mix(in srgb, var(--qds-surface-transient) 90%, var(--qds-text));
   }
 
