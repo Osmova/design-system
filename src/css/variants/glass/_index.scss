@@ -101,7 +101,7 @@
   #{$glass} .q-item:is(.q-item--active, [aria-selected='true']) { color: var(--_qds-glass-highlight-text, var(--_qds-glass-surface-ink, var(--_qds-glass-selection-label))); background-color: var(--_qds-glass-highlight, var(--_qds-glass-role-selection, var(--_qds-glass-selection-fill))); font-weight: var(--qds-font-weight-semibold); }
   #{$glass} .q-item:is(.q-item--active, [aria-selected='true']) .q-item__section--main { color: var(--_qds-glass-highlight-text, var(--_qds-glass-surface-ink, var(--_qds-glass-selection-label))); }
   #{$glass} .q-item:is(.q-item--active, [aria-selected='true']) :is(.q-item__label--caption, .q-item__label--overline, .q-item__section--side, .q-item__section--side > .q-icon) { color: var(--_qds-glass-highlight-text, var(--_qds-glass-surface-ink, var(--_qds-glass-selection-caption, var(--_qds-glass-field-label)))); }
-  #{$glass} .q-item:is(.q-item--active, [aria-selected='true'])::before,
+  #{$glass} .q-item:is(.q-item--active, [aria-selected='true'], .q-router-link--exact-active)::before,
   #{$glass} #{$nav-parent}::before { display: none; }
   #{$glass} .q-list .q-item__label--header { padding: var(--qds-space-md) var(--qds-space-md) var(--qds-space-xs); color: var(--_qds-glass-surface-ink, var(--qds-fg-muted)); font-size: var(--qds-font-size-caption); font-weight: var(--qds-font-weight-semibold); }
   #{$glass} .q-item .q-item__section--side > .q-icon { color: var(--_qds-glass-surface-ink, var(--qds-fg-muted)); font-size: var(--qds-control-icon-size-md); }
