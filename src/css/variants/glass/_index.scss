@@ -61,6 +61,7 @@
     @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { @include theme.qds-glass-solid-optics($surface); }
     @media (prefers-reduced-transparency: reduce), (forced-colors: active), (prefers-contrast: more) { @include theme.qds-glass-solid-optics($surface); }
   }
+  .qds-ui.qds-theme-light.qds-variant-glass .q-bar--dark { --qds-segmented-track-bg: var(--_qds-glass-canvas, #{emitter.token(glass, surface-2, dark)}); }
   .qds-ui.qds-theme-light.qds-variant-glass #{$glass-local-dark} :is(.q-checkbox, .q-radio, .q-toggle, .q-slider) {
     @each $role in roles.$names {
       --qds-color-#{$role}: #{emitter.token(glass, $role, dark)};
