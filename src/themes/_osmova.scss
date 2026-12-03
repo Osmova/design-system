@@ -29,7 +29,8 @@ $dark: '.qds-variant-default:is(.qds-theme-dark, .qds-theme-dark *, body.qds-ui.
   $d: map.set($d, '--_qds-osmova-field-fill-filled', '#{if(sass($name == light): map.get($values, filled-fill); else: var(--_qds-osmova-field-fill))}');
   $d: map.set($d, '--_qds-osmova-field-fill-standout', '#{if(sass($name == light): var(--qds-surface-2); else: var(--_qds-osmova-field-fill))}');
   $d: map.set($d, '--_qds-osmova-tag-primary', '#{if(sass($name == light): var(--qds-color-primary); else: var(--qds-fg-brand))}');
-  @each $role in positive, warning {
+  // Gold, green and amber selection marks use the 3:1 foreground in light.
+  @each $role in accent, positive, warning {
     $d: map.set($d, '--_qds-osmova-graphic-#{$role}', 'var(--qds-#{if(sass($name == light): fg; else: color)}-#{$role})');
   }
   @each $role in primary, secondary, accent, tertiary, positive, negative, warning, info, solid {
