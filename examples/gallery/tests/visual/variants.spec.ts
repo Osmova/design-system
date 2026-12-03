@@ -132,13 +132,40 @@ test.describe('QDS variant distinctiveness lab', () => {
       test.setTimeout(75_000)
       await page.goto('/#components?variant=glass')
       await applyTheme(page, mode, 'glass')
-      await page.locator('.gallery-header .q-toolbar').evaluate(el => el.classList.remove('qds-glass-bar'))
-      await page.evaluate(() => window.scrollTo(0, 0))
-      await waitForThemePaint(page)
-      expect(await computed(page, '.gallery-header', 'opacity', '::before')).toBe('0')
-
       const session = await page.context().newCDPSession(page)
-      await session.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }] })
+      const setTransparency = (value: 'no-preference' | 'reduce') => session.send('Emulation.setEmulatedMedia', {
+        features: [
+          { name: 'prefers-color-scheme', value: mode },
+          { name: 'forced-colors', value: 'none' },
+          { name: 'prefers-contrast', value: 'no-preference' },
+          { name: 'prefers-reduced-motion', value: 'no-preference' },
+          { name: 'prefers-reduced-transparency', value },
+        ],
+      })
+      await setTransparency('no-preference')
+      await page.evaluate(() => {
+        document.body.insertAdjacentHTML('beforeend', `
+          <section style="min-height: 200vh">
+            <header class="q-header qds-floating-off" data-scroll-header><div class="q-toolbar">Title</div></header>
+          </section>`)
+        window.scrollTo({ top: 0, behavior: 'instant' })
+      })
+      const header = page.locator('[data-scroll-header]')
+      await expect.poll(() => header.evaluate(el => {
+        const root = document.scrollingElement!
+        const edge = el.getAnimations({ subtree: true }).find(animation =>
+          animation instanceof CSSAnimation && animation.animationName === 'qds-variant-glass-edge')
+        const timeline = edge?.timeline
+        return {
+          overflow: root.scrollHeight > root.clientHeight,
+          top: root.scrollTop,
+          rootTimeline: timeline && 'source' in timeline && timeline.source === root,
+          progress: timeline?.currentTime?.toString(),
+        }
+      })).toEqual({ overflow: true, top: 0, rootTimeline: true, progress: '0%' })
+      await expect.poll(() => computed(page, '[data-scroll-header]', 'opacity', '::before')).toBe('0')
+
+      await setTransparency('reduce')
       const surface = await resolvedColor(page, '--qds-surface-0')
       const rows = {
         transparent: '<div class="q-toolbar bg-transparent"><div class="q-toolbar__title">Transparent toolbar</div></div>',
