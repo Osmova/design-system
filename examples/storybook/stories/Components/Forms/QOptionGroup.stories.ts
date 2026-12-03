@@ -7,10 +7,10 @@ const c = componentStories({
   tag: 'q-option-group',
   models: { modelValue: 'a' },
   args: { options: [{ label: 'Account', value: 'a' }, { label: 'Password', value: 'b' }, { label: 'Billing', value: 'c' }], inline: false, dense: false, disable: false, leftLabel: false },
-  options: { type: ['radio', 'toggle'], color: COLORS },
+  options: { color: COLORS },
   base: { options: [{ label: 'Account', value: 'a' }, { label: 'Password', value: 'b' }], color: 'primary' },
   states: [
-    ['radio', { modelValue: 'a', type: 'radio' }], ['toggle', { modelValue: 'a', type: 'toggle' }],
+    ['radio', { modelValue: 'a', type: 'radio' }], ['toggle', { modelValue: ['a'], type: 'toggle' }],
     ['checkbox', { modelValue: ['a'], type: 'checkbox' }], ['inline', { modelValue: 'a', inline: true }],
     ['dense', { modelValue: 'a', dense: true }], ['disabled', { modelValue: 'a', disable: true }],
     ['option card', { modelValue: 'a', class: 'qds-option-group--card' }],

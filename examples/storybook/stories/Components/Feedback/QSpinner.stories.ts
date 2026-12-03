@@ -4,7 +4,7 @@ import { componentStories } from '../../component'
 export default { title: 'Components/Feedback/QSpinner' } satisfies Meta
 
 const c = componentStories({
-  tag: 'component :is="args.type"',
+  tag: 'component :is="{A}.type"',
   args: { type: 'QSpinner', size: '2rem', color: 'primary', thickness: 5 },
   options: { type: ['QSpinner', 'QSpinnerAudio', 'QSpinnerBall', 'QSpinnerBars', 'QSpinnerBox', 'QSpinnerClock', 'QSpinnerComment', 'QSpinnerCube', 'QSpinnerDots', 'QSpinnerFacebook', 'QSpinnerGears', 'QSpinnerGrid', 'QSpinnerHearts', 'QSpinnerHourglass', 'QSpinnerInfinity', 'QSpinnerIos', 'QSpinnerOval', 'QSpinnerPie', 'QSpinnerPuff', 'QSpinnerRadio', 'QSpinnerRings', 'QSpinnerTail'] },
   omit: ['type'],

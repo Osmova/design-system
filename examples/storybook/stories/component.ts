@@ -12,7 +12,7 @@ export const COLORS = ['primary', 'secondary', 'accent', 'positive', 'negative',
 export const SIZES = ['xs', 'sm', 'md', 'lg', 'xl'] as const
 
 export interface ComponentDef {
-  /** Element tag, e.g. `q-btn` (an `:is` expression after the first space is allowed). */
+  /** Element tag, e.g. `q-btn`. `component :is="{A}.type"` is allowed; `{A}` becomes the raw props expression. */
   tag: string
   /** Playground args: also the Controls. Booleans, numbers and strings infer their control. */
   args?: Props
@@ -50,16 +50,17 @@ const closing = (tag: string) => tag.split(' ')[0]
 function argTypesFor(def: ComponentDef): Record<string, unknown> {
   const types: Record<string, unknown> = {}
   for (const [key, value] of Object.entries({ ...def.models, ...def.args })) {
-    if (typeof value === 'boolean') types[key] = { control: 'boolean' }
-    else if (typeof value === 'number') types[key] = { control: 'number' }
-    else if (typeof value === 'string') types[key] = { control: 'text' }
-    else types[key] = { control: 'object' }
+    // Explicit control types: the preview color matcher would otherwise turn `keepColor`/`bgColor` into color pickers.
+    if (typeof value === 'boolean') types[key] = { control: { type: 'boolean' } }
+    else if (typeof value === 'number') types[key] = { control: { type: 'number' } }
+    else if (typeof value === 'string') types[key] = { control: { type: 'text' } }
+    else types[key] = { control: { type: 'object' } }
   }
   for (const [key, list] of Object.entries(def.options ?? {})) {
-    types[key] = { control: 'select', options: ['', ...list], mapping: { '': undefined } }
+    types[key] = { control: { type: 'select' }, options: ['', ...list], mapping: { '': undefined } }
   }
   for (const key of def.icons ?? []) {
-    types[key] = { control: 'select', options: ['none', ...Object.keys(ICONS)], mapping: { none: undefined, ...ICONS } }
+    types[key] = { control: { type: 'select' }, options: ['none', ...Object.keys(ICONS)], mapping: { none: undefined, ...ICONS } }
   }
   return types
 }
@@ -68,7 +69,8 @@ function templateFor(def: ComponentDef, S: string, A: string, bind: string): str
   const models = Object.keys(def.models ?? {}).map((key) =>
     `:${kebab(key)}="${S}.${key}" @update:${kebab(key)}="${S}.${key} = $event"`).join(' ')
   const body = typeof def.body === 'function' ? def.body(A) : (def.body ?? '')
-  const el = `<${def.tag} v-bind="${bind}" ${models} ${def.attrs ?? ''}>${body}</${closing(def.tag)}>`
+  const tag = def.tag.replace('{A}', A)
+  const el = `<${tag} v-bind="${bind}" ${models} ${def.attrs ?? ''}>${body}</${closing(def.tag)}>`
   return def.wrap ? def.wrap(el, S, A) : el
 }
 
