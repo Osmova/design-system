@@ -614,6 +614,26 @@ async function verifyChrome(page, scheme, forced, edges = false, reducedTranspar
   }
 }
 
+// QColor keeps the shared segmented track and hidden indicator; zen's tab tray restyle stops at the picker.
+async function verifyColorPickerTabs(page, scheme) {
+  for (const part of ['.q-color-picker__header-tabs', '.q-color-picker__footer']) {
+    const selector = `#frame-color-picker ${part} .q-tabs__content`
+    const track = await page.locator(selector).evaluate((el) => {
+      const probe = document.createElement('span')
+      probe.style.background = 'var(--qds-segmented-track-bg)'
+      el.append(probe)
+      const expected = getComputedStyle(probe).backgroundColor
+      probe.remove()
+      const { paddingTop, backgroundColor } = getComputedStyle(el)
+      return { expected, paddingTop, backgroundColor }
+    })
+    assert.equal(track.backgroundColor, track.expected, `${scheme} ${part} keeps the segmented track`)
+    assert.ok(parseFloat(track.paddingTop) > 0, `${scheme} ${part} keeps the track padding`)
+    const indicator = await read(page, `#frame-color-picker ${part} .q-tab--active .q-tab__indicator`, ['display'])
+    assert.equal(indicator.display, 'none', `${scheme} ${part} indicator stays hidden`)
+  }
+}
+
 async function verifyDestinations(page, scheme, forced) {
   for (const [selector, pseudo, container] of [
     ['#list [data-current="true"]', '::before', '#list'],
@@ -937,6 +957,7 @@ try {
       await verifyRoleSelection(page, scheme, false)
       await verifyChrome(page, scheme, false)
       await verifyDestinations(page, scheme, false)
+      await verifyColorPickerTabs(page, scheme)
       await verifyGroupPerimeters(page, scheme, false)
 
       const cdp = await page.context().newCDPSession(page)

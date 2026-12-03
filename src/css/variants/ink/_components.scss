@@ -4,6 +4,7 @@
 // Print face everywhere; handwriting only for display titles and opt-in classes.
 @use '../../../tokens/roles';
 @use 'sass:map';
+@use '../../importance';
 @use '../../selectors';
 
 $ink: selectors.variant(ink);
@@ -88,6 +89,8 @@ $fills: '.bg-secondary, .bg-accent, .bg-positive, .bg-negative, .bg-warning, .bg
   #{$ink} .q-btn::before { display: block; inset: 0; border: 0; border-radius: inherit; background: var(--_qds-ink-state); box-shadow: none; }
   #{$ink} .q-btn::after { content: none; }
   #{$ink} .q-btn > .q-focus-helper { display: none; }
+  // QBtn carries Quasar's important `no-outline` clear, so the ring must be important too.
+  #{$ink} .q-btn:focus-visible { @include importance.declarations { outline: #{$focus} !important; } outline-offset: var(--qds-focus-ring-offset); }
   #{$ink} .q-btn:not(.disabled):hover { --_qds-ink-state: #{$dots}; }
   #{$ink} .q-btn:not(.disabled):active { --_qds-ink-state: #{$hatch}; transform: translate(1px, 1px); }
   #{$ink} .q-btn:is(.q-btn--flat, .q-btn--outline) { background: transparent; }
@@ -146,6 +149,8 @@ $fills: '.bg-secondary, .bg-accent, .bg-positive, .bg-negative, .bg-warning, .bg
   #{$ink} .q-chip.bg-primary:not(.qds-solid) { --qds-surface-brand-soft: #{$i}; --qds-fg-primary: #{$p}; }
   #{$ink} .q-chip--clickable:not(.q-chip--selected, .bg-primary):hover { background-image: #{$dots}; }
   #{$ink} .q-chip > .q-focus-helper { display: none; }
+  #{$ink} .q-chip:focus-visible { outline: #{$focus}; outline-offset: var(--qds-focus-ring-offset); }
+  #{$ink} .q-chip .q-chip__icon--remove:focus-visible { outline: #{$focus}; }
   #{$ink} .q-chip--outline { border-style: dashed; }
   #{$ink} .q-chip .q-chip__icon { color: inherit; opacity: 1; }
   #{$ink} .q-chip--dense { border-width: 1px; }
@@ -194,6 +199,7 @@ $fills: '.bg-secondary, .bg-accent, .bg-positive, .bg-negative, .bg-warning, .bg
   #{$ink} .q-field--standout.q-field--highlighted :is(.q-field__native, .q-field__input, .q-field__label, .q-field__marginal, .q-field__prefix, .q-field__suffix) { color: #{$p}; }
   // Focus draws one heavier ruled stroke under the field; no animated bar.
   #{$ink} .q-field .q-field__control::after { inset: auto 0 -1px; height: 0; border: 0; border-bottom: 3px solid var(--qds-stroke-focus); border-radius: 0; background: none; clip-path: none; transition: none; }
+  #{$ink} .q-field--highlighted .q-field__control::after { transform: scaleX(1); }
   #{$ink} .q-field--standout .q-field__control::after { content: none; }
   #{$ink} .q-field--outlined.q-field--highlighted .q-field__control::before { border-width: 2.5px; }
   #{$ink} .q-field__label { color: var(--qds-fg-muted); }
@@ -257,6 +263,8 @@ $fills: '.bg-secondary, .bg-accent, .bg-positive, .bg-negative, .bg-warning, .bg
 
 @mixin tabs {
   #{$ink} .q-tabs { color: var(--qds-fg-default); }
+  // Tabs sit on the page; the shared segmented track inside them steps aside (QColor keeps its own).
+  #{$ink} .q-tabs__content:not(.q-color-picker *) { padding: 0; background: none; border-radius: 0; }
   #{$ink} .q-tab {
     min-height: var(--qds-tab-min-height);
     padding-inline: 0.875rem;
@@ -351,6 +359,7 @@ $fills: '.bg-secondary, .bg-accent, .bg-positive, .bg-negative, .bg-warning, .bg
   #{$ink} .q-toolbar__title { font-weight: var(--qds-font-weight-semibold); letter-spacing: 0; }
   #{$ink} .q-bar { border-bottom: 1px solid #{$i}; }
   #{$ink} .q-bar:not(.q-bar--dark) { color: var(--qds-fg-default); background: #{$p}; }
+  #{$ink} .q-bar.q-bar--dark { color: var(--qds-bar-dark-fg); background: var(--qds-bar-dark-bg); }
   #{$ink} .q-drawer { color: var(--qds-fg-default); background: #{$p}; box-shadow: none; }
   #{$ink} .q-drawer.q-drawer--bordered, #{$ink} .q-drawer--left.q-drawer--bordered { border-color: #{$i}; border-width: 0 #{$line} 0 0; }
   #{$ink} .q-drawer--right.q-drawer--bordered { border-width: 0 0 0 #{$line}; }

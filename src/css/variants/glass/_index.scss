@@ -27,9 +27,9 @@
   #{$glass} .q-chip--clickable:where(:not(#{glass.$role-fill}, .bg-grey, .q-chip--outline, .q-chip--selected)):active { background-color: var(--_qds-glass-role-selection, var(--qds-control-fill-pressed)); }
   #{$glass} .q-chip--outline:where(:not(#{glass.$role-fill}, .bg-grey)) { background-color: transparent; }
   #{$glass} .q-chip--selected:where(:not(#{glass.$role-fill}, .bg-grey)) { color: var(--_qds-glass-surface-ink, var(--qds-fg-brand)); background-color: var(--_qds-glass-role-selection, var(--qds-surface-brand-soft)); }
-  #{$glass} .q-chip:focus-visible { outline-color: var(--_qds-glass-forced-edge, var(--_qds-glass-chip-outside, var(--qds-stroke-focus))); }
+  #{$glass} .q-chip:focus-visible { outline: var(--qds-focus-ring-width) solid var(--_qds-glass-forced-edge, var(--_qds-glass-chip-outside, var(--qds-stroke-focus))); outline-offset: var(--qds-focus-ring-offset); }
   #{$glass} :where(:not(.q-chip)) { --_qds-glass-chip-outside: var(--_qds-glass-surface-ink); }
-  #{$glass} .q-chip .q-chip__icon--remove:focus-visible { outline-color: currentColor; }
+  #{$glass} .q-chip .q-chip__icon--remove:focus-visible { outline: var(--qds-focus-ring-width) solid currentColor; }
   @media (prefers-contrast: more), (forced-colors: active) {
     #{$glass} .q-chip:is(.q-chip--clickable, :has(> .q-chip__icon--remove)) { border-color: currentColor; }
     #{$glass} .q-chip .q-chip__icon--remove { outline: 1px solid currentColor; opacity: 1; }

@@ -18,6 +18,8 @@ const modifierOverrides = [
   'ink|.q-tab__indicator|false|display|display',
   'one|.q-tab__indicator|false|display|display',
   'shadcn|.q-tab__indicator|false|display|display',
+  // Zen re-shows its 0.11 underline after 86798b0's shared hide; the ink-tabs modifier still hides it.
+  'zen|.q-tab__indicator|false|display|display',
   'zen|.q-tab__indicator|false|height|height',
 ]
 // Keyframes carry no selector scope: like the partition, a `qds-variant-<name>-*` name belongs to that variant, any other name is shared.

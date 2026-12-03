@@ -268,6 +268,9 @@ test('Zen routes only native color, focus and transparent chrome overrides throu
       assert.match(path, /prefers-reduced-transparency:\s*reduce/)
       assert.match(path, /\.bg-transparent/)
       assert.match(declaration, /^background-color:var\(--_qds-zen-surface-fill,/)
+    } else if (declaration.startsWith('outline:') && path === `${zenSelector} .q-btn:focus-visible`) {
+      // Restores the 0.11 shared button outline that ab22671 removed; only !important beats QBtn's `.no-outline`.
+      assert.match(declaration, /^outline:var\(--qds-focus-ring-width\) solid var\(--qds-stroke-focus\)\s*!important/i)
     } else if (declaration.startsWith('outline:')) {
       assert.match(path, /\.q-field__focusable-action:focus-visible$/)
       assert.match(declaration, /^outline:var\(--qds-focus-ring-width\) solid currentColor\s*!important/i)

@@ -24,7 +24,7 @@ export function reportEntry(name, full, parts) {
 export function checkSourceAndExtensions() {
   const source = budget([...names('components/'), ...names('variants/'), ...names('').filter((name) => !name.includes('/'))])
   // Owner-approved 69 -> 70: one outline beats Quasar's !important native clear reset.
-  // Owner-approved headroom 70 -> 72 (0.12); count stays 70.
+  // Owner-approved 70 -> 72 (0.12): the zen and ink button focus outlines beat QBtn's `no-outline` clear.
   const importantCap = 72
   console.log(`core source: ${JSON.stringify(source)}; lines report-only; important ≤ ${importantCap}, doubled = 0`)
   assert.ok(source.important <= importantCap, 'core important cap')

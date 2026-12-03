@@ -99,6 +99,46 @@ try {
         assert.equal(await page.locator('#append').evaluate((el) => el === document.activeElement), true)
         await page.keyboard.press('Tab')
         assert.equal(await page.locator('#next').evaluate((el) => el === document.activeElement), true)
+        // QBtn's important `no-outline` clears the button's own outline, so Glass draws the keyboard ring on its focus helper.
+        if (profile === 'glass') {
+          const ring = await page.locator('#next > .q-focus-helper').evaluate((el) => {
+            const { display, outlineStyle, outlineWidth, outlineColor } = getComputedStyle(el)
+            const layers = []
+            for (let node = el.parentElement.parentElement; node; node = node.parentElement) layers.push(getComputedStyle(node).backgroundColor)
+            return { visible: el.parentElement.matches(':focus-visible'), display, outlineStyle, outlineWidth, outlineColor, layers }
+          })
+          assert.ok(ring.visible)
+          if (ring.display === 'none' || ring.outlineStyle !== 'solid' || parseFloat(ring.outlineWidth) < 2) failures.push(`${context}/next/focus-visible/glass-ring: ${ring.display} ${ring.outlineStyle} ${ring.outlineWidth}`)
+          else {
+            const canvas = ring.layers.reverse().reduce((surface, css) => {
+              const { coords, alpha } = new Color(css).to('srgb')
+              return surface.map((channel, i) => coords[i] * alpha + channel * (1 - alpha))
+            }, [1, 1, 1])
+            const ratio = new Color(ring.outlineColor).contrast(new Color('srgb', canvas), 'WCAG21')
+            if (ratio < 3) failures.push(`${context}/next/focus-visible/glass-ring-contrast: ${ratio.toFixed(3)}:1 < 3:1`)
+          }
+          // QCheckbox, QRadio and QToggle carry `no-outline` on the root, so Glass draws the keyboard ring on `__inner`.
+          await page.evaluate(() => {
+            const { createApp, h } = Vue
+            const { QCheckbox, QRadio, QToggle } = Quasar
+            const host = document.createElement('div')
+            document.body.append(host)
+            createApp({ render: () => h('div', [
+              h(QCheckbox, { id: 'glass-check', modelValue: true, label: 'Check' }),
+              h(QRadio, { id: 'glass-radio', modelValue: 'a', val: 'a', label: 'Radio' }),
+              h(QToggle, { id: 'glass-toggle', modelValue: true, label: 'Toggle' }),
+            ]) }).use(Quasar).mount(host)
+          })
+          for (const id of ['glass-check', 'glass-radio', 'glass-toggle']) {
+            await page.locator(`#${id}`).focus(); await page.keyboard.press('Tab'); await page.keyboard.press('Shift+Tab')
+            const mark = await page.locator(`#${id} > :is(.q-checkbox__inner, .q-radio__inner, .q-toggle__inner)`).evaluate((el) => {
+              const { outlineStyle, outlineWidth } = getComputedStyle(el)
+              return { visible: el.parentElement.matches(':focus-visible'), outlineStyle, outlineWidth }
+            })
+            assert.ok(mark.visible)
+            if (mark.outlineStyle !== 'solid' || !(parseFloat(mark.outlineWidth) > 0)) failures.push(`${context}/${id}/focus-visible/glass-ring: ${mark.outlineStyle} ${mark.outlineWidth}`)
+          }
+        }
       } catch (cause) { failures.push(`${context}: ${cause.message}`) }
       finally { await page.close() }
     }
