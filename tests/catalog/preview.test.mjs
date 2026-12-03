@@ -235,7 +235,7 @@ test('real CSF exports forward every live arg and share control defaults/options
     overrides[`@qds-catalog/demos/${filename}`] = dataModule(`import { h } from '${import.meta.resolve('vue')}'; export default { props: ${JSON.stringify(entry.controls)}, setup(props) { return () => h('${name}', { ...props }) } }`)
     overrides[`@qds-catalog/demos/${filename}?raw`] = dataModule(`export default ${JSON.stringify(readFileSync(new URL('../../catalog/' + entry.demo, import.meta.url), 'utf8'))}`)
   }
-  const url = new URL('../../examples/storybook/stories/catalog-proof.stories.ts', import.meta.url)
+  const url = new URL('../../examples/storybook/stories/Conformance/CatalogProof.stories.ts', import.meta.url)
   const code = ts.transpileModule(readFileSync(url, 'utf8'), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText
   const adapter = await import(dataModule(resolveImports(code, url, overrides)))
   for (const entry of manifest.cases) {
