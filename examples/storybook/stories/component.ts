@@ -24,8 +24,8 @@ export interface ComponentDef {
   models?: Props
   /** Default slot template inside the tag. `A` is the raw props expression (`args.text`, `cell.props.text`). */
   body?: string | ((A: string) => string)
-  /** Wraps the element template. `S` is the model state expression, `A` the raw props expression. */
-  wrap?: (inner: string, S: string, A: string) => string
+  /** Wraps the element template. `S` is the model state expression, `A` the raw props expression, `K` a template expression unique per rendered cell (for per-cell refs). */
+  wrap?: (inner: string, S: string, A: string, K: string) => string
   /** Raw attribute string appended to the tag (handlers, refs). */
   attrs?: string
   /** Args kept out of v-bind (consumed by the template only). */
@@ -65,13 +65,13 @@ function argTypesFor(def: ComponentDef): Record<string, unknown> {
   return types
 }
 
-function templateFor(def: ComponentDef, S: string, A: string, bind: string): string {
+function templateFor(def: ComponentDef, S: string, A: string, K: string, bind: string): string {
   const models = Object.keys(def.models ?? {}).map((key) =>
     `:${kebab(key)}="${S}.${key}" @update:${kebab(key)}="${S}.${key} = $event"`).join(' ')
   const body = typeof def.body === 'function' ? def.body(A) : (def.body ?? '')
   const tag = def.tag.replace('{A}', A)
   const el = `<${tag} v-bind="${bind}" ${models} ${def.attrs ?? ''}>${body}</${closing(def.tag)}>`
-  return def.wrap ? def.wrap(el, S, A) : el
+  return def.wrap ? def.wrap(el, S, A, K) : el
 }
 
 export function componentStories(def: ComponentDef): { Playground: StoryObj; States: StoryObj } {
@@ -88,16 +88,16 @@ export function componentStories(def: ComponentDef): { Playground: StoryObj; Sta
         for (const key of modelKeys) watch(() => args[key], (value) => { m[key] = value })
         return { m, args, bound: computed(() => rest(args)), icons: ICONS, ...def.extra?.() }
       },
-      template: `<div class="qds-sb-playground">${templateFor(def, 'm', 'args', 'bound')}</div>`,
+      template: `<div class="qds-sb-playground">${templateFor(def, 'm', 'args', '"playground"', 'bound')}</div>`,
     }),
   }
 
   const cells: Array<[string, Props]> = (def.states ?? [['default', {}]]).map(([name, props]) => [name, { ...def.base, ...props }])
   if (!def.noFocus) cells.push(['focus (programmatic)', cells[0][1]])
-  const cellTemplate = templateFor(def, 'cell.props', 'cell.props', 'rest(cell.props)')
+  const cellTemplate = templateFor(def, 'cell.props', 'cell.props', 'cell.name', 'rest(cell.props)')
   const darkCell = def.noDark ? '' : `
     <div class="qds-sb-cell" data-state="local dark"><span class="qds-sb-label">local dark</span>
-      <q-card dark flat class="qds-sb-dark">${templateFor(def, 'dark.props', 'dark.props', 'rest(dark.props)')}</q-card>
+      <q-card dark flat class="qds-sb-dark">${templateFor(def, 'dark.props', 'dark.props', '"dark"', 'rest(dark.props)')}</q-card>
     </div>`
 
   const States: StoryObj = {
