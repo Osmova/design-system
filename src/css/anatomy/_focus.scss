@@ -10,10 +10,14 @@
   box-shadow: 0 0 0 var(--qds-focus-ring-spread) $paint;
 }
 
+@mixin important-outline($outline) {
+  @include importance.declarations { outline: $outline !important; }
+}
+
 // Forced colours drop box-shadow, so the ring becomes a system outline.
 @mixin forced-ring {
   @media (forced-colors: active) {
-    @include importance.declarations { outline: var(--qds-focus-ring-width) solid Highlight !important; }
+    @include important-outline(var(--qds-focus-ring-width) solid Highlight);
   }
 }
 
