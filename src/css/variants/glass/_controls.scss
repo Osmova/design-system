@@ -141,6 +141,7 @@ $native-action: ":where(a[href], button, input, select, textarea, summary, [cont
   @media (prefers-contrast: more), (forced-colors: active) {
     #{$glass} :is(.q-btn.q-btn-item, .q-btn.q-btn-item.disabled, .q-toolbar .q-btn-group > .q-btn) { border-color: var(--_qds-glass-forced-button, var(--_qds-glass-surface-ink, var(--_qds-glass-control-edge))); }
     #{$glass} .q-btn.q-btn-item[class*='bg-']:not(.qds-tonal, .q-btn-toggle > *, .q-pagination [aria-current='page'], .disabled) { border-color: var(--_qds-glass-forced-button, currentColor); }
+    #{$glass} .qds-option-group--card :is(.q-checkbox, .q-radio, .q-toggle):not(.disabled, :has(> [class*='__inner--truthy'])) { border-color: var(--_qds-glass-forced-button, var(--_qds-glass-control-edge)); }
   }
   @media (prefers-contrast: more) {
     #{$glass} .q-btn-toggle { background-color: var(--qds-segmented-track-bg); }
