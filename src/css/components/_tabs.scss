@@ -36,10 +36,11 @@ $track-pad: 0.1875rem;
   // The active-tab bar: a pill on the tab edge (inline-start for vertical tabs). Variants that draw their own
   // selection hide or restyle it; the role token (--qds-tab-active-rail) supplies the colour.
   .qds-ui .q-tab__indicator { display: block; height: var(--qds-indicator-thickness); color: var(--qds-tab-active-rail); border-radius: var(--qds-indicator-radius); }
-  .qds-ui .q-tab__indicator:where(.absolute-bottom, .absolute-top) { inset-inline: max(var(--qds-indicator-inset), calc(50% - 0.5rem)); }
+  // Direct children only: a narrow indicator sits inside .q-tab__content and keeps the content width.
+  .qds-ui :where(.q-tab) > .q-tab__indicator:where(.absolute-bottom, .absolute-top) { inset-inline: max(var(--qds-indicator-inset), calc(50% - 0.5rem)); }
   .qds-ui .q-tab__indicator:where(.absolute-left, .absolute-right) { width: var(--qds-indicator-thickness); height: auto; inset-block: max(var(--qds-indicator-inset), calc(50% - 0.5rem)); }
-  .qds-ui .q-tabs--vertical .q-tab__indicator.absolute-right { right: auto; inset-inline-start: 0; }
-  .qds-ui .q-tabs--vertical .q-tab__indicator.absolute-left { left: auto; inset-inline-end: 0; }
+  .qds-ui .q-tabs--vertical .q-tab__indicator.absolute-right { inset-inline: 0 auto; }
+  .qds-ui .q-tabs--vertical .q-tab__indicator.absolute-left { inset-inline: auto 0; }
   .qds-ui .q-tab__content > .q-badge--floating { translate: none; }
   .qds-ui .q-tabs__arrow { min-width: var(--qds-control-size-sm); color: var(--qds-fg-muted); font-size: var(--qds-control-icon-size-md); text-shadow: none; }
   .qds-ui .q-tabs--vertical .q-tabs__arrow { height: var(--qds-control-size-sm); }
