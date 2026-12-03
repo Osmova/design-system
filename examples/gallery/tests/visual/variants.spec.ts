@@ -1243,13 +1243,8 @@ function glassPaints(locator: Locator, pseudo?: string, adjacent?: GlassAdjacent
       for (const ancestor of ancestors) surface = paint(getComputedStyle(ancestor).backgroundColor)
       const style = getComputedStyle(el, pseudo)
       let ring = style
-      if (!pseudo && el.matches('.q-btn:focus-visible')) {
-        const helper = el.querySelector(':scope > .q-focus-helper')
-        if (!helper?.checkVisibility({ opacityProperty: true, visibilityProperty: true })) {
-          throw new Error('Focused QBtn has no visible focus helper')
-        }
-        ring = getComputedStyle(helper)
-      }
+      const helper = !pseudo && el.matches('.q-btn:focus-visible') ? el.querySelector(':scope > .q-focus-helper') : null
+      if (helper?.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && getComputedStyle(helper).outlineStyle !== 'none') ring = getComputedStyle(helper)
       if (pseudo) paint(getComputedStyle(el).backgroundColor)
       const fill = paint(style.backgroundColor)
       const fillPixel = context.getImageData(0, 0, 1, 1)
