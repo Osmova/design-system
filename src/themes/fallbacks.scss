@@ -262,6 +262,9 @@
   $d: map.set($d, '--qds-tab-active-bg', 'rgba(var(--qds-color-primary-rgb), var(--qds-tonal-bg-opacity))');
   $d: map.set($d, '--qds-tab-active-text', 'color-mix(in srgb, var(--qds-color-primary) var(--qds-tonal-text-mix), var(--qds-text-strong))');
   $d: map.set($d, '--qds-tab-active-rail', 'var(--qds-color-primary)');
+  $d: map.set($d, '--qds-indicator-thickness', '0.1875rem');
+  $d: map.set($d, '--qds-indicator-radius', 'var(--qds-radius-full)');
+  $d: map.set($d, '--qds-indicator-inset', '0.5rem');
   $d: map.set($d, '--qds-toggle-track-width', '2.25rem');
   $d: map.set($d, '--qds-toggle-track-height', '1.25rem');
   $d: map.set($d, '--qds-toggle-thumb-inset', '0.125rem');

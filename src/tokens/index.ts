@@ -562,6 +562,9 @@ export const QDS_TOKENS = [
   '--qds-tab-active-bg',
   '--qds-tab-active-text',
   '--qds-tab-active-rail',
+  '--qds-indicator-thickness',
+  '--qds-indicator-radius',
+  '--qds-indicator-inset',
   '--qds-tab-panel-padding',
 
   // ── Tooltip (derived) ───────────────────────────────────────────────
