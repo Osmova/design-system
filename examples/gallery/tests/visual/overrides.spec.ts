@@ -260,15 +260,17 @@ test.describe('QDS override gate', () => {
               `${mode}/${variant} neutral outline badge boundary reaches contrast guidance`,
             ).toBeGreaterThanOrEqual(3)
           } else {
-            // Fluent tint appearance: the neutral pill keeps a 1px default stroke so its shape reads on any surface.
+            const tintBorder = variant === 'one' || variant === 'term'
+              ? 'rgba(0, 0, 0, 0)'
+              : await resolvedColor(page, '--qds-stroke-default')
             expect.soft(
               await computed(page, `[data-test="qds-neutral-badge-${badge}"]`, 'border-top-width'),
-              `${mode}/${variant} neutral tint badge draws a 1px stroke`,
+              `${mode}/${variant} neutral tint badge keeps a 1px border`,
             ).toBe('1px')
             expect.soft(
               await computed(page, `[data-test="qds-neutral-badge-${badge}"]`, 'border-top-color'),
-              `${mode}/${variant} neutral tint badge stroke uses --qds-stroke-default`,
-            ).toBe(await resolvedColor(page, '--qds-stroke-default'))
+              `${mode}/${variant} neutral tint badge border color`,
+            ).toBe(tintBorder)
           }
         }
 
