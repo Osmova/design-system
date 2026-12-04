@@ -97,6 +97,7 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           browser: 'true'
+      - run: pnpm build
       - run: pnpm catalog:storybook:typecheck
       - run: pnpm catalog:storybook:build
       - name: Verify the production Storybook catalog
