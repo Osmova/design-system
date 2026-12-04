@@ -336,6 +336,21 @@ test.describe('forms', () => {
     }
   })
 
+  test('shadcn labelled fields keep the size ramp', async ({ page }) => {
+    await openForms(page, 'light', 'shadcn')
+    const tokens = {
+      dense: await tokenLength(page, '--qds-field-size-sm'),
+      default: await tokenLength(page, '--qds-field-size-md'),
+      lg: await tokenLength(page, '--qds-field-size-lg'),
+    }
+    for (const variant of ['outlined', 'filled', 'standout', 'ghost', 'borderless']) {
+      for (const size of ['dense', 'default', 'lg'] as const) {
+        const { height } = await paint(page, field(`qds-forms-variant-${variant}-${size}`))
+        expect.soft(height, `${variant} ${size} control height`).toBeCloseTo(tokens[size], 0)
+      }
+    }
+  })
+
   test('shared base keeps the floating label inside a taller control', async ({ page }) => {
     await openForms(page, 'light', 'term')
     const target = byHook('qds-forms-state-rest')
@@ -407,7 +422,7 @@ test.describe('forms', () => {
     })
   }
 
-  for (const variant of [...CANONICAL_VARIANTS, 'zen'] as const) {
+  for (const variant of [...CANONICAL_VARIANTS, 'zen', 'shadcn'] as const) {
     test(`field group joins its children (${variant})`, async ({ page }) => {
       await openForms(page, 'light', variant)
       const group = page.locator(byHook('qds-forms-field-group'))
@@ -597,6 +612,7 @@ test.describe('forms', () => {
         return { height: control.getBoundingClientRect().height, dashed: [style, getComputedStyle(control, '::before')].some((s) => s.borderTopStyle === 'dashed' && s.display !== 'none' && s.borderTopWidth !== '0px') }
       })
       expect.soft(zone.height, `${variant} dropzone follows the 96px zone rhythm`).toBeLessThanOrEqual(97)
+      expect.soft(zone.height, `${variant} labelled dropzone keeps the 96px zone`).toBeGreaterThanOrEqual(95)
       expect.soft(zone.dashed, `${variant} dropzone paints a dashed edge`).toBe(true)
     }
 
