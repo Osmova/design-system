@@ -2,31 +2,10 @@
 // compiled QDS bundle, and measured contrast. Nothing here is judged by eye and
 // nothing here claims anything about physical e-paper hardware.
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
-import { compile } from 'sass'
+import { inlineBundleBrowser } from './inline-bundle-browser.mjs'
 import { contrast, mix } from './shadcn-fixtures.mjs'
 
-const root = new URL('../../', import.meta.url)
-const require = createRequire(import.meta.url)
-const galleryRequire = createRequire(new URL('examples/gallery/package.json', root))
-let chromium
-try { ({ chromium } = galleryRequire('@playwright/test')) }
-catch (cause) {
-  throw new Error('The Zen browser proof requires the full pnpm workspace install (including examples/gallery). Run pnpm install --frozen-lockfile, then pnpm -C examples/gallery exec playwright install chromium.', { cause })
-}
-
-const assets = {
-  vue: readFileSync(require.resolve('vue/dist/vue.global.prod.js'), 'utf8'),
-  quasar: readFileSync(require.resolve('quasar/dist/quasar.umd.prod.js'), 'utf8'),
-  quasarCss: readFileSync(require.resolve('quasar/dist/quasar.prod.css'), 'utf8'),
-  // Sass emits a BOM and @charset, which are valid in a served stylesheet but
-  // invalidate the first at-rule when the same bytes are injected into <style>;
-  // without stripping them the whole :root token block is silently dropped.
-  qds: compile(new URL('src/css/index.scss', root).pathname, {
-    style: 'compressed', loadPaths: [new URL('node_modules/', root).pathname], silenceDeprecations: ['if-function'],
-  }).css.replace(/^\uFEFF/, '').replace(/^@charset "[^"]*";/, ''),
-}
+const { chromium, assets } = inlineBundleBrowser('Zen')
 
 const fixture = `body { margin: 24px; } #app { width: 560px; display: grid; gap: 24px; }
   .audit-grid { flex: 1 1 100%; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 8px; }
@@ -635,6 +614,26 @@ async function verifyChrome(page, scheme, forced, edges = false, reducedTranspar
   }
 }
 
+// QColor keeps the shared segmented track and hidden indicator; zen's tab tray restyle stops at the picker.
+async function verifyColorPickerTabs(page, scheme) {
+  for (const part of ['.q-color-picker__header-tabs', '.q-color-picker__footer']) {
+    const selector = `#frame-color-picker ${part} .q-tabs__content`
+    const track = await page.locator(selector).evaluate((el) => {
+      const probe = document.createElement('span')
+      probe.style.background = 'var(--qds-segmented-track-bg)'
+      el.append(probe)
+      const expected = getComputedStyle(probe).backgroundColor
+      probe.remove()
+      const { paddingTop, backgroundColor } = getComputedStyle(el)
+      return { expected, paddingTop, backgroundColor }
+    })
+    assert.equal(track.backgroundColor, track.expected, `${scheme} ${part} keeps the segmented track`)
+    assert.ok(parseFloat(track.paddingTop) > 0, `${scheme} ${part} keeps the track padding`)
+    const indicator = await read(page, `#frame-color-picker ${part} .q-tab--active .q-tab__indicator`, ['display'])
+    assert.equal(indicator.display, 'none', `${scheme} ${part} indicator stays hidden`)
+  }
+}
+
 async function verifyDestinations(page, scheme, forced) {
   for (const [selector, pseudo, container] of [
     ['#list [data-current="true"]', '::before', '#list'],
@@ -958,6 +957,7 @@ try {
       await verifyRoleSelection(page, scheme, false)
       await verifyChrome(page, scheme, false)
       await verifyDestinations(page, scheme, false)
+      await verifyColorPickerTabs(page, scheme)
       await verifyGroupPerimeters(page, scheme, false)
 
       const cdp = await page.context().newCDPSession(page)

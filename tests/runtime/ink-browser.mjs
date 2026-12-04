@@ -4,32 +4,14 @@
 // INK_SHOTS=<dir> also writes a review board per ink and scheme there.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
-import { compile } from 'sass'
+import { inlineBundleBrowser, root } from './inline-bundle-browser.mjs'
 import { contrast } from './shadcn-fixtures.mjs'
 
-const root = new URL('../../', import.meta.url)
-const require = createRequire(import.meta.url)
-const galleryRequire = createRequire(new URL('examples/gallery/package.json', root))
-let chromium
-try { ({ chromium } = galleryRequire('@playwright/test')) }
-catch (cause) {
-  throw new Error('The Ink browser proof requires the full pnpm workspace install (including examples/gallery). Run pnpm install --frozen-lockfile, then pnpm -C examples/gallery exec playwright install chromium.', { cause })
-}
+const { chromium, assets } = inlineBundleBrowser('Ink')
 
 const fontsDir = new URL('src/fonts/', root)
 const fontFaces = readFileSync(new URL('ink.css', fontsDir), 'utf8')
   .replace(/url\('\.\/files\/([^']+)'\)/g, (_, file) => `url(data:font/woff2;base64,${readFileSync(new URL(`files/${file}`, fontsDir)).toString('base64')})`)
-
-const assets = {
-  vue: readFileSync(require.resolve('vue/dist/vue.global.prod.js'), 'utf8'),
-  quasar: readFileSync(require.resolve('quasar/dist/quasar.umd.prod.js'), 'utf8'),
-  quasarCss: readFileSync(require.resolve('quasar/dist/quasar.prod.css'), 'utf8'),
-  // Sass emits a BOM and @charset; injected into <style> they drop the first at-rule.
-  qds: compile(new URL('src/css/index.scss', root).pathname, {
-    style: 'compressed', loadPaths: [new URL('node_modules/', root).pathname], silenceDeprecations: ['if-function'],
-  }).css.replace(/^﻿/, '').replace(/^@charset "[^"]*";/, ''),
-}
 
 const fixture = `body { margin: 0; padding: 28px 32px 48px; background: var(--qds-surface-1); }
   #app { width: 900px; display: grid; gap: 22px; }
@@ -53,7 +35,7 @@ async function mount(browser, bodyClass, ink, options = {}) {
   await page.addScriptTag({ content: assets.quasar })
   await page.evaluate((roleNames) => {
     const { createApp, h, reactive, nextTick } = Vue
-    const { QBtn, QInput, QTabs, QTab, QMenu, QList, QItem, QItemSection, QItemLabel, QSeparator, QChip, QToggle, QBadge, QBanner } = Quasar
+    const { QBtn, QInput, QTabs, QTab, QMenu, QList, QItem, QItemSection, QItemLabel, QSeparator, QChip, QToggle, QBadge, QBanner, QBar } = Quasar
     const state = reactive({ value: 'Ruled paper', tab: 'notes', side: 'pens', menu: false, on: true, off: false })
     const field = (id, props) => h('div', { id }, h(QInput, { modelValue: state.value, 'onUpdate:modelValue': (v) => { state.value = v }, ...props }))
     const app = createApp({ setup: () => () => [
@@ -103,6 +85,7 @@ async function mount(browser, bodyClass, ink, options = {}) {
             () => [['overview', 'Overview'], ['notes', 'Notes'], ['sketches', 'Sketches'], ['archive', 'Archive']].map(([name, label]) => h(QTab, { name, label, disable: name === 'archive' })))),
           h('div', { id: 'vtabs' }, h(QTabs, { vertical: true, modelValue: state.side, 'onUpdate:modelValue': (v) => { state.side = v }, style: 'width:200px' },
             () => [['pens', 'Pens'], ['paper', 'Paper'], ['ink', 'Ink wells']].map(([name, label]) => h(QTab, { name, label })))),
+          h(QBar, { id: 'dark-bar', dark: true }, () => h('span', 'Dark bar')),
         ]),
         h(QBtn, { id: 'anchor', label: 'Open menu', outline: true, onClick: () => { state.menu = true } }, () => h(QMenu, {
           id: 'menu', noParentEvent: true, modelValue: state.menu, 'onUpdate:modelValue': (v) => { state.menu = v }, transitionDuration: 0, anchor: 'bottom left', self: 'top left', offset: [0, 10],
@@ -204,6 +187,21 @@ try {
         s[name] = await read(page, selector, [...PAINT, 'border-bottom-color', 'border-bottom-width', 'border-bottom-style'], pseudo)
       }
       const menuFill = opaque(s.menu['background-color'], `${at} menu`)
+      // Tabs sit on the page with no segmented track; a dark bar keeps its own ink fill.
+      const track = await read(page, '#tabs .q-tabs__content', ['padding-top', 'background-color'])
+      assert.equal(rgb(track['background-color'])[3], 0, `${at} tabs carry no segmented track`)
+      assert.equal(parseFloat(track['padding-top']), 0, `${at} tabs track has no inset`)
+      const bar = await page.locator('#dark-bar').evaluate((el) => {
+        const probe = document.createElement('span')
+        probe.style.background = 'var(--qds-bar-dark-bg)'
+        el.append(probe)
+        const expected = getComputedStyle(probe).backgroundColor
+        probe.remove()
+        const { color, backgroundColor } = getComputedStyle(el)
+        return { expected, color, backgroundColor }
+      })
+      assert.deepEqual(opaque(bar.backgroundColor, `${at} dark bar`), opaque(bar.expected, `${at} dark bar token`), `${at} dark bar paints --qds-bar-dark-bg`)
+      record(at, 'dark bar text', contrast(rgb(bar.color), rgb(bar.backgroundColor)), 4.5)
 
       for (const [label, color, fill] of [
         ['button label', s.button.color, opaque(s.button['background-color'], `${at} button`)], ['outline label', s.outline.color, pageFill], ['flat label', s.flat.color, pageFill],

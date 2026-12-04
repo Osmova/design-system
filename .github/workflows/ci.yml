@@ -43,10 +43,9 @@ jobs:
       - run: pnpm gallery:build
       - name: Verify emitted consumer CSS adoption order
         run: node examples/gallery/scripts/test-consumer-css-order.mjs
-      - run: pnpm stories:build
       - run: pnpm catalog:storybook:typecheck
       - run: pnpm catalog:storybook:build
-      - name: Verify both production catalog previews
+      - name: Verify the production Storybook catalog
         run: pnpm catalog:browser:test
 
       - run: pnpm gallery:test
@@ -63,7 +62,7 @@ jobs:
         run: >-
           python3 .github/scripts/assemble-site.py
           --sha "$RELEASE_SHA" --run-id "$SOURCE_RUN_ID" --repository "$SOURCE_REPOSITORY"
-          --gallery examples/gallery/dist --histoire .histoire/dist
+          --gallery examples/gallery/dist
           --storybook examples/storybook/storybook-static
 
       - name: Upload verified production site

@@ -1,31 +1,29 @@
+@use 'sass:list';
+@use '../../tokens/roles';
 @use 'sass:map';
 @use 'button';
-@use 'variants/glass';
-@use '../materials';
 @use '../importance';
+@use '../anatomy/focus';
 
 // Palette grey takes the neutral layer, as role chips take their tonal fill.
 $tonal-fills: ();
-
-@each $role, $_ in button.$roles {
+@each $role in roles.$names {
   $tonal-fills: map.set($tonal-fills, $role, (fg: button.role-value($role, fg), bg: button.role-soft($role)));
 }
-
 $tonal-fills: map.set($tonal-fills, 'grey', (fg: var(--qds-fg-default), bg: var(--qds-bg-layer)));
-
-$glass: '.qds-variant-glass:is(.qds-ui,.qds-ui *)';
 
 @mixin styles {
   .qds-ui .q-chip {
+    --_qds-chip-rest-fill: var(--qds-chip-fill-rest, var(--qds-surface-muted));
     gap: var(--qds-chip-icon-gap);
     height: auto;
     min-height: var(--qds-chip-min-height);
     padding: var(--qds-chip-padding);
     color: var(--qds-fg-default);
-    background: var(--qds-control-fill-default);
-    // A pill's side edges are its whole end caps: per-side elevation colours would meet on the arc in hard seams.
-    border: var(--qds-border-width-control) solid color-mix(in srgb, var(--qds-control-stroke-top), var(--qds-control-stroke-bottom));
+    background: var(--_qds-chip-rest-fill);
+    border: var(--qds-border-width-control) solid transparent;
     border-radius: var(--qds-chip-radius);
+    font-size: var(--qds-font-size-caption);
     font-weight: var(--qds-font-weight-medium);
     letter-spacing: var(--qds-control-letter-spacing);
     transition:
@@ -35,9 +33,7 @@ $glass: '.qds-variant-glass:is(.qds-ui,.qds-ui *)';
       color var(--qds-motion-fast);
   }
 
-  .qds-ui .q-chip--square {
-    border-radius: var(--qds-radius-sm);
-  }
+  .qds-ui .q-chip--square { border-radius: var(--qds-radius-sm); }
 
   .qds-ui .q-chip--dense,
   .qds-ui .q-field--dense .q-chip {
@@ -45,32 +41,10 @@ $glass: '.qds-variant-glass:is(.qds-ui,.qds-ui *)';
     padding: var(--qds-chip-dense-padding);
   }
 
-  .qds-ui .q-chip--clickable:where(:not(.q-chip--selected)):hover {
-    background-color: var(--qds-control-fill-hover);
-  }
-
-  .qds-ui .q-chip--clickable:where(:not(.q-chip--selected)):active {
-    background-color: var(--qds-control-fill-pressed);
-  }
-
-  .qds-ui .q-chip:where([class*='bg-']) {
-    border-color: transparent;
-  }
-
-  .qds-ui .q-chip.q-chip--clickable[tabindex]:focus {
-    box-shadow: none;
-  }
-
-  .qds-ui .q-chip.q-chip--clickable[tabindex]:is(.q-chip--selected, :hover) {
-    box-shadow: var(--qds-control-halo);
-  }
-
+  .qds-ui .q-chip:where(.q-chip--clickable:not(.q-chip--selected):hover) { background-color: color-mix(in srgb, var(--_qds-chip-rest-fill), var(--qds-fg-default) 6%); }
+  .qds-ui .q-chip:where(.q-chip--clickable:not(.q-chip--selected):active) { background-color: color-mix(in srgb, var(--_qds-chip-rest-fill), var(--qds-fg-default) 10%); }
+  .qds-ui .q-chip:where([class*='bg-']) { border-color: transparent; }
   .qds-ui .q-chip--selected:has(> .q-chip__content > svg:first-child) > .q-chip__icon--left { display: none; }
-
-  .qds-ui .q-chip:focus-visible {
-    outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus);
-    outline-offset: var(--qds-focus-ring-offset);
-  }
 
   .qds-ui .q-chip--selected {
     color: var(--qds-fg-brand);
@@ -79,8 +53,10 @@ $glass: '.qds-variant-glass:is(.qds-ui,.qds-ui *)';
 
   .qds-ui .q-chip--outline {
     background: transparent;
-    border-color: var(--qds-stroke-default);
+    border-color: var(--qds-control-stroke-default);
   }
+
+  .qds-ui .q-chip:where(.q-chip--outline.q-chip--clickable:not(.q-chip--selected):hover) { background-color: var(--qds-state-hover); }
 
   .qds-ui .q-chip .q-chip__content {
     align-items: center;
@@ -114,13 +90,13 @@ $glass: '.qds-variant-glass:is(.qds-ui,.qds-ui *)';
     font-size: var(--qds-chip-dense-icon-size);
   }
 
-  .qds-ui .q-chip .q-chip__icon--remove {
-    border-radius: var(--qds-radius-full);
-  }
+  .qds-ui .q-chip .q-chip__icon--remove { border-radius: var(--qds-radius-full); }
 
-  .qds-ui .q-chip .q-chip__icon--remove:focus-visible {
-    outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus);
-    opacity: 1;
+  @media (pointer: coarse) {
+    // A touch floor over the chip's own height; a variant can lower it (win keeps its 0.11 heights with 0px).
+    .qds-ui .q-chip.q-chip--clickable:not(.disabled) { min-height: max(var(--qds-chip-min-height), var(--qds-chip-touch-min-height, var(--qds-control-size-sm))); }
+    .qds-ui :is(.q-chip--dense, .q-field--dense .q-chip).q-chip--clickable:not(.disabled) { min-height: max(var(--qds-chip-dense-min-height), var(--qds-chip-touch-min-height, var(--qds-control-size-sm))); }
+    .qds-ui .q-chip .q-chip__icon.q-chip__icon--remove { min-width: var(--qds-control-size-xs); height: var(--qds-control-size-xs); }
   }
 
   @each $fill, $tone in $tonal-fills {
@@ -128,7 +104,7 @@ $glass: '.qds-variant-glass:is(.qds-ui,.qds-ui *)';
       @include importance.declarations { color: map.get($tone, fg) !important; background-color: map.get($tone, bg) !important; }
     }
 
-    @if map.has-key(button.$roles, $fill) {
+    @if list.index(roles.$names, $fill) {
       .qds-ui .q-chip.bg-#{$fill}.qds-solid {
         @include importance.declarations { color: var(--qds-chip-on-fill, var(--qds-text-on-#{$fill})) !important; background-color: var(--qds-chip-fill, var(--qds-color-#{$fill})) !important; }
       }
@@ -137,44 +113,17 @@ $glass: '.qds-variant-glass:is(.qds-ui,.qds-ui *)';
         @include importance.declarations { color: var(--qds-chip-on-fill, #{button.role-value($fill, fg)}) !important; }
       }
 
-      .qds-ui .q-chip--outline.text-#{$fill} {
-        border-color: currentColor;
-      }
+      .qds-ui .q-chip--outline.text-#{$fill} { border-color: currentColor; }
     }
   }
+
+  .qds-ui .q-chip:where(:focus-visible) {
+    @include focus.ring;
+    @include focus.forced-ring;
+  }
+  .qds-ui .q-chip .q-chip__icon--remove:where(:focus-visible) { @include focus.ring($edge: currentColor); }
 
   @media (forced-colors: active) {
-    .qds-ui .q-chip {
-      border-color: ButtonText;
-    }
-  }
-
-  #{button.$shadcn} .q-chip { border-color: var(--qds-card-stroke); box-shadow: none; }
-  #{button.$shadcn} .q-chip--clickable:where(:not([class*='bg-'])), #{button.$shadcn} .q-chip--clickable.qds-solid:is(.bg-secondary, .bg-accent):not(.disabled) { border-color: var(--qds-control-stroke-strong); }
-  #{button.$shadcn} .q-chip .q-chip__icon--remove:hover { background: var(--qds-state-hover); opacity: 1; }
-  #{button.$shadcn} .q-chip.q-chip--clickable[tabindex]:is(.q-chip--selected, :hover) { box-shadow: none; }
-  #{button.$shadcn} .q-chip:is(#{button.$accent-fills}).qds-solid { --qds-chip-on-fill: var(--_qds-on); border-color: transparent; }
-  #{button.$shadcn} .q-chip:is(#{button.$accent-fills}).qds-solid.q-chip--clickable:not(.disabled):hover { --qds-chip-fill: var(--_qds-hover); }
-  #{button.$shadcn} .q-chip:is(#{button.$accent-fills}).qds-solid.q-chip--clickable:not(.disabled):active { --qds-chip-fill: var(--_qds-pressed); }
-  @media (forced-colors: active) { #{button.$shadcn} .q-chip { border-color: ButtonText; } }
-
-  // A label identifies the chip, so its edge is a hairline rather than a 3:1 ring.
-  #{$glass} .q-chip:where(:not([class*='bg-'], .q-chip--outline)) { border-color: var(--qds-material-stroke); }
-  #{$glass} .q-chip:where(:not(#{glass.$role-fill}, .bg-grey)) {
-    --qds-chip-on-fill: var(--_qds-glass-surface-ink);
-    color: var(--_qds-glass-surface-ink, var(--qds-fg-default));
-    background-color: var(--_qds-glass-role-wash, var(--qds-control-fill-default));
-  }
-  #{$glass} .q-chip--clickable:where(:not(#{glass.$role-fill}, .bg-grey, .q-chip--outline, .q-chip--selected)):hover { background-color: var(--_qds-glass-role-selection, var(--qds-control-fill-hover)); }
-  #{$glass} .q-chip--clickable:where(:not(#{glass.$role-fill}, .bg-grey, .q-chip--outline, .q-chip--selected)):active { background-color: var(--_qds-glass-role-selection, var(--qds-control-fill-pressed)); }
-  #{$glass} .q-chip--outline:where(:not(#{glass.$role-fill}, .bg-grey)) { background-color: transparent; }
-  #{$glass} .q-chip--selected:where(:not(#{glass.$role-fill}, .bg-grey)) { color: var(--_qds-glass-surface-ink, var(--qds-fg-brand)); background-color: var(--_qds-glass-role-selection, var(--qds-surface-brand-soft)); }
-  #{$glass} .q-chip:focus-visible { outline-color: var(--_qds-glass-forced-edge, var(--_qds-glass-chip-outside, var(--qds-stroke-focus))); }
-  #{$glass} :where(:not(.q-chip)) { --_qds-glass-chip-outside: var(--_qds-glass-surface-ink); }
-  #{$glass} .q-chip .q-chip__icon--remove:focus-visible { outline-color: currentColor; }
-  @media (prefers-contrast: more), (forced-colors: active) {
-    #{$glass} .q-chip:is(.q-chip--clickable, :has(> .q-chip__icon--remove)) { border-color: currentColor; }
-    #{$glass} .q-chip .q-chip__icon--remove { outline: 1px solid currentColor; opacity: 1; }
-    #{$glass} .q-chip .q-chip__icon--remove:focus-visible { outline-width: var(--qds-focus-ring-width); }
+    .qds-ui .q-chip { border-color: ButtonText; }
   }
 }

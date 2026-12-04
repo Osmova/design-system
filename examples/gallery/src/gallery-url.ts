@@ -23,12 +23,15 @@ export interface GalleryConfig {
   ink?: InkColor
   palette?: ShadcnBaseColor
   embed: boolean
+  basePreview: boolean
   params: URLSearchParams
 }
 
-// Metadata lists canonical variants only, not legacy aliases.
+const LEGACY_WIN = ['fluent', 'studio', 'air']
+
+// Metadata lists canonical variants only; old win names still open win.
 function canonicalVariant(value: string | null): DesignSystemVariantName | undefined {
-  return CANONICAL_VARIANTS.find(item => item.name === (value === 'fluent' ? 'win' : value))?.name
+  return CANONICAL_VARIANTS.find(item => item.name === (LEGACY_WIN.includes(value ?? '') ? 'win' : value))?.name
 }
 
 function inkColor(value: string | null): InkColor | undefined {
@@ -61,15 +64,16 @@ export function parseGalleryHash(hash: string): GalleryConfig {
     ink: inkColor(params.get('ink')),
     palette: basePalette(params.get('palette')),
     embed,
+    basePreview: embed && params.get('preview') === 'base',
     params,
   }
 }
 
 export function galleryHash(tab: GalleryTab, variant: DesignSystemVariantName, hash: string): string {
   const { params } = parseGalleryHash(hash)
-  // Win keeps the legacy page-only shape; unknown params stay author-owned.
+  // Osmova owns the page-only shape; unknown params stay author-owned.
   params.delete('variant')
-  if (variant !== 'win') params.set('variant', variant)
+  if (variant !== 'default') params.set('variant', variant)
   const query = params.toString()
   return tab === 'tokens' && !query ? '' : `#${tab}${query ? `?${query}` : ''}`
 }

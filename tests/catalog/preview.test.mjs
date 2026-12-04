@@ -28,23 +28,21 @@ const renderer = createRenderer({
   patchProp: (node, key, _old, value) => { node[key] = value },
 })
 
-test('actual shared scaffold defaults theme controls on and explicitly disables them for Storybook', async () => {
+test('actual shared scaffold renders the live readout with no in-canvas theme controls', async () => {
   const url = new URL('../../catalog/preview/QdsPreviewScaffold.vue', import.meta.url)
   const { descriptor } = parse(readFileSync(url, 'utf8'))
   const compiled = compileScript(descriptor, { id: 'scaffold-ssr-test', inlineTemplate: true })
   const code = ts.transpileModule(compiled.content, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText
   const helperModule = dataModule(resolveImports(ts.transpileModule(readFileSync(helperUrl, 'utf8'), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText, helperUrl))
   const { default: Scaffold } = await import(dataModule(resolveImports(code, url, { './index.js': helperModule })))
-  for (const [extra, count] of [[{}, 2], [{ themeControls: true }, 2], [{ themeControls: false }, 0]]) {
-    const app = createSSRApp({ render: () => h(Scaffold, { caseId: 'actions/button', title: 'Actual scaffold', ...extra }) })
-    const controller = configureDesignSystem(app, { target: null, persist: false, mode: 'light', variant: 'win' })
-    try {
-      const html = await renderToString(app)
-      assert.equal((html.match(/<select\b/g) ?? []).length, count)
-      assert.match(html, /mode: light \(light\)/)
-      assert.doesNotMatch(html, /Controller blocker/)
-    } finally { controller.destroy() }
-  }
+  const app = createSSRApp({ render: () => h(Scaffold, { caseId: 'actions/button', title: 'Actual scaffold' }) })
+  const controller = configureDesignSystem(app, { target: null, persist: false, mode: 'light', variant: 'win' })
+  try {
+    const html = await renderToString(app)
+    assert.equal((html.match(/<select\b/g) ?? []).length, 0)
+    assert.match(html, /mode: light \(light\)/)
+    assert.doesNotMatch(html, /Controller blocker/)
+  } finally { controller.destroy() }
 })
 
 test('injection never uses the runtime fallback, including after its owner dies', () => {
@@ -229,7 +227,7 @@ test('real CSF exports forward every live arg and share control defaults/options
   const overrides = {
     '@qds-catalog/control.json': dataModule(`export default ${JSON.stringify(controls)}`),
     '@qds-catalog/manifest.json': dataModule(`export default ${JSON.stringify(manifest)}`),
-    '@qds-catalog/preview/QdsPreviewScaffold.vue': dataModule(`import { h } from '${import.meta.resolve('vue')}'; export default { props: ['caseId', 'title', 'themeControls'], setup(props, { slots }) { return () => h('scaffold', { ...props }, slots.default()) } }`),
+    '@qds-catalog/preview/QdsPreviewScaffold.vue': dataModule(`import { h } from '${import.meta.resolve('vue')}'; export default { props: ['caseId', 'title'], setup(props, { slots }) { return () => h('scaffold', { ...props }, slots.default()) } }`),
   }
   for (const entry of manifest.cases) {
     const filename = entry.demo.split('/').pop()
@@ -237,7 +235,7 @@ test('real CSF exports forward every live arg and share control defaults/options
     overrides[`@qds-catalog/demos/${filename}`] = dataModule(`import { h } from '${import.meta.resolve('vue')}'; export default { props: ${JSON.stringify(entry.controls)}, setup(props) { return () => h('${name}', { ...props }) } }`)
     overrides[`@qds-catalog/demos/${filename}?raw`] = dataModule(`export default ${JSON.stringify(readFileSync(new URL('../../catalog/' + entry.demo, import.meta.url), 'utf8'))}`)
   }
-  const url = new URL('../../examples/storybook/stories/catalog-proof.stories.ts', import.meta.url)
+  const url = new URL('../../examples/storybook/stories/Conformance/CatalogProof.stories.ts', import.meta.url)
   const code = ts.transpileModule(readFileSync(url, 'utf8'), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText
   const adapter = await import(dataModule(resolveImports(code, url, overrides)))
   for (const entry of manifest.cases) {
@@ -248,7 +246,6 @@ test('real CSF exports forward every live arg and share control defaults/options
     const root = { children: [] }
     const app = renderer.createApp(story.render(args))
     app.mount(root)
-    assert.equal(root.children[0].themeControls, false, 'only Storybook toolbar controls theme')
     for (const row of rows) {
       assert.equal(root.children[0].children[0][row.key], row.default)
       if (row.options) assert.deepEqual(story.argTypes[row.key].options, row.options)

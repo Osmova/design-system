@@ -1,0 +1,102 @@
+@use '../../materials';
+@use '../../selectors';
+
+// Win at the shared `.qds-ui` weight, so its frozen rules keep their precedence.
+$tie: '.qds-variant-win:where(.qds-ui,.qds-ui *)';
+
+@mixin card {
+  $win: selectors.variant(win);
+  $local-dark: selectors.$local-dark;
+
+  #{$win} .q-card { --_qds-card-pad: var(--qds-space-md); --_qds-card-stack: var(--qds-space-md); --_qds-card-gap: normal; --_qds-card-actions-pad: var(--qds-space-sm); --_qds-card-btn-gap: var(--qds-space-sm); }
+
+  .qds-ui.qds-theme-light.qds-variant-win #{$local-dark} {
+    --_qds-win-focus-outer: var(--qds-surface-0);
+    --_qds-win-layer-alt: var(--qds-bg-surface-2);
+    --_qds-win-surface-stroke: var(--qds-card-stroke);
+  }
+  @media (prefers-contrast: more), (forced-colors: active) {
+    .qds-ui.qds-theme-light.qds-variant-win [class*='--dark'] {
+      @each $token in control-stroke-default, control-stroke-secondary, control-stroke-top, stroke-default, stroke-subtle { --qds-#{$token}: var(--qds-stroke-strong); }
+    }
+    #{$win} :is(.q-card, .qds-card) :is(.q-card, .qds-card, .qds-tile):is([tabindex], a, .cursor-pointer) { border: var(--qds-border-width-control) solid var(--qds-stroke-strong); }
+  }
+}
+
+@mixin avatar {
+  #{$tie} :where(.q-avatar) { font-size: 3rem; }
+  #{$tie} .q-avatar { background: var(--qds-bg-layer); font-weight: var(--qds-font-weight-semibold); }
+}
+
+@mixin banner {
+  $win: selectors.variant(win);
+
+  #{$tie} .q-banner { border: var(--qds-border-width-control) solid var(--qds-stroke-subtle); border-radius: var(--qds-radius-md); }
+  #{$win} .q-banner__avatar > .q-icon { font-size: 2.5rem; }
+  #{$win} .q-banner--dense .q-banner__avatar > .q-icon { font-size: 1.75rem; }
+  @each $role in positive, negative, warning, info {
+    #{$tie} .q-banner:is(.bg-#{$role}, .text-#{$role}) {
+      border-color: color-mix(in srgb, var(--qds-color-#{$role}) 32%, transparent);
+      border-inline-start: 0.1875rem solid var(--qds-color-#{$role});
+    }
+    #{$tie} .q-banner:is(.bg-#{$role}, .text-#{$role}) .q-banner__avatar { color: var(--qds-color-#{$role}); }
+  }
+}
+
+@mixin loading-data {
+  $win: selectors.variant(win);
+
+  #{$tie} .q-linear-progress { font-size: 2px; }
+  #{$tie} .q-linear-progress__track { background: var(--qds-stroke-subtle); }
+  #{$tie} .q-inner-loading { @include materials.backdrop(blur(0.25rem)); }
+  #{$tie} .q-skeleton { background: var(--qds-bg-layer); }
+  #{$tie} .q-tree { --qds-tree-indent: 1.5rem; }
+  #{$tie} .q-tree__node-header { border-radius: var(--qds-radius-control); }
+  #{$tie} .q-tree__node--selected { background: var(--qds-surface-brand-soft); }
+  #{$tie} .q-tree__node--selected::after {
+    position: absolute;
+    inset-block: max(0.5rem, calc(50% - 0.625rem));
+    inset-inline-start: 0;
+    width: 3px;
+    content: '';
+    background: var(--qds-tab-active-rail);
+    border-radius: var(--qds-radius-full);
+  }
+  #{$tie} .q-tree__node--selected .q-tree__node-header-content { font-weight: inherit; }
+
+  @media (prefers-contrast: more), (forced-colors: active) {
+    #{$win} .q-linear-progress { min-height: 4px; border: var(--qds-border-width-control) solid var(--qds-stroke-strong); }
+    #{$win} .q-linear-progress__track { background: var(--qds-bg-canvas); }
+    #{$win} .q-circular-progress__track { stroke: var(--qds-stroke-strong); stroke-dasharray: 2 2; }
+  }
+  @media (forced-colors: active) {
+    #{$win} .q-linear-progress__model { color: Highlight; forced-color-adjust: none; }
+  }
+  // WinUI ProgressRing draws in the accent fill, not the darker accent text.
+  #{$win} .q-spinner.text-primary { --qds-fg-primary: var(--qds-color-primary); }
+
+  @media (forced-colors: active) { #{$win} .q-tree__node--selected::after { background: Highlight; forced-color-adjust: none; } }
+
+}
+
+@mixin complex-media {
+  #{$tie} .q-stepper {
+    --qds-stepper-rail-done: var(--qds-color-positive);
+    --qds-stepper-dot-size: 1.5rem;
+    --_qds-stepper-dot-bg: var(--qds-bg-card);
+    --_qds-stepper-dot-edge: var(--qds-stepper-rail);
+    --_qds-stepper-done-on: var(--qds-text-on-positive, var(--qds-text-on-solid));
+    --_qds-stepper-error-halo: 0 0 0 0.25rem var(--qds-surface-negative-soft);
+  }
+  #{$tie} .q-stepper__title { font-weight: var(--qds-font-weight-semibold); }
+  #{$tie} :is(.q-timeline__heading-title, .q-timeline__title) { font-weight: var(--qds-font-weight-semibold); }
+  #{$tie} .q-timeline__dot::after { width: 2px; }
+  #{$tie} .q-message-name { font-weight: inherit; }
+  #{$tie} .q-message-received .q-message-text { --qds-chat-bubble-bg: var(--qds-bg-surface-1); border-color: var(--qds-stroke-subtle); }
+  #{$tie} .q-message .q-message-text { border-radius: var(--qds-radius-lg); }
+  #{$tie} .q-message-text--received:last-child { border-end-start-radius: var(--qds-radius-sm); }
+  #{$tie} .q-message-text--sent:last-child { border-end-end-radius: var(--qds-radius-sm); }
+  #{$tie} .q-editor:focus-within { box-shadow: inset 0 -2px 0 var(--qds-stroke-focus); }
+  #{$tie} .q-editor__toolbar .q-btn.q-btn--active { color: var(--qds-color-primary); }
+  #{$tie} .q-uploader__file { background: var(--qds-bg-surface-1); border: 0; }
+}

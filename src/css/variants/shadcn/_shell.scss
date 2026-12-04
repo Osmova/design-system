@@ -1,0 +1,28 @@
+@use '../../../tokens/roles';
+@mixin base {
+  body.qds-ui.qds-variant-shadcn { background: var(--qds-backdrop); }
+  .qds-variant-shadcn:is(.qds-ui,.qds-ui *) {
+    :where(h1, h2, h3, h4, h5, h6, .qds-display) { font-family: var(--qds-font-family); }
+    :where(code, kbd, samp, pre) { font-family: var(--qds-font-family-mono); }
+    :where(a[href]:not([class*='q-'])) { color: var(--qds-fg-primary); text-decoration-color: currentColor; text-underline-offset: var(--qds-space-xs); }
+    :where(a[href], [role='button'][tabindex], [role='link'][tabindex]):not([class*='q-']):focus-visible { outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus); outline-offset: var(--qds-focus-ring-offset); box-shadow: var(--qds-field-focus-halo); }
+  }
+
+  @media (forced-colors: active) {
+    .qds-variant-shadcn:is(.qds-ui,.qds-ui *) :is(.qds-focus-ring, a[href], [role='button'][tabindex], [role='link'][tabindex]):focus-visible { outline-color: Highlight; box-shadow: none; }
+  }
+}
+
+@mixin utilities {
+  // Private bindings keep role-dependent component grammar compact. Text and fill
+  // bindings stay separate so bg-primary + text-negative cannot swap the fill.
+  .qds-variant-shadcn:is(.qds-ui,.qds-ui *) {
+    @each $role in roles.$names {
+      .bg-#{$role} { --_qds-fill: var(--qds-color-#{$role}); --_qds-on: var(--qds-text-on-#{$role}); --_qds-hover: var(--qds-color-#{$role}-hover); --_qds-pressed: var(--qds-color-#{$role}-pressed); --_qds-fg: var(--qds-fg-#{$role}); --_qds-pressed-mix: var(--qds-text-on-#{$role}-pressed-mix); }
+      .text-#{$role} { --_qds-text: var(--qds-fg-#{$role}); --_qds-text-hover: var(--qds-color-#{$role}-hover); --_qds-text-pressed: var(--qds-color-#{$role}-pressed); }
+    }
+    .qds-text-muted { color: var(--qds-fg-muted); }
+    .qds-focus-ring:focus-visible { outline-color: var(--qds-stroke-focus); box-shadow: var(--qds-field-focus-halo); }
+    .qds-card { border: var(--qds-border-width-control) solid var(--qds-card-stroke); box-shadow: var(--qds-card-shadow); }
+  }
+}

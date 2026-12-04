@@ -1,0 +1,11 @@
+@use '../../../themes/default' as theme;
+@use '../../selectors';
+
+@mixin card {
+  $local-dark: selectors.$local-dark;
+
+  .qds-ui.qds-theme-light.qds-variant-zen #{$local-dark},
+  .qds-ui.qds-theme-light .qds-variant-zen #{$local-dark} {
+    @include theme.qds-zen-scheme(dark);
+  }
+}

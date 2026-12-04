@@ -145,8 +145,16 @@ for (const variant of VARIANTS) for (const mode of MODES) {
 
     test('catalog tab panels keep package padding and progress tracks follow the scheme', async ({ page }) => {
       await open(page, 'catalog', mode, variant)
-      const padding = await page.locator(`${byHook('qds-tab-panels')} .q-tab-panel`).first().evaluate((panel) => parseFloat(getComputedStyle(panel).paddingTop))
-      expect(padding, 'gallery panel reset stays on the outer panels').toBeGreaterThan(0)
+      // 0.12 panels may be flush; content must still not be clipped: padding plus the parent's clip margin covers a focus ring.
+      const room = await page.locator(`${byHook('qds-tab-panels')} .q-tab-panel`).first().evaluate((panel) => {
+        const parent = panel.closest('.q-panel-parent')!
+        const style = getComputedStyle(panel)
+        const ring = parseFloat(style.getPropertyValue('--qds-focus-ring-width')) + parseFloat(style.getPropertyValue('--qds-focus-ring-offset'))
+        const margin = parseFloat(getComputedStyle(parent).overflowClipMargin) || 0
+        return { inline: Math.min(parseFloat(style.paddingLeft), parseFloat(style.paddingRight)) + margin, block: parseFloat(style.paddingTop) + margin, ring }
+      })
+      expect(room.inline, 'gallery panel reset stays on the outer panels: no inline clipping').toBeGreaterThanOrEqual(room.ring)
+      expect(room.block, 'gallery panel reset stays on the outer panels: no block clipping').toBeGreaterThanOrEqual(room.ring)
       for (const hook of ['qds-knob', 'qds-circular-progress']) {
         const track = await page.locator(`${byHook(hook)} .q-circular-progress__track`).evaluate((element) => element.getAttribute('class'))
         expect(track, `${hook} track follows the scheme separator`).toMatch(mode === 'dark' ? /\btext-dark-separator\b/ : /\btext-separator\b/)

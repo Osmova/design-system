@@ -1,28 +1,24 @@
-@use '../importance';
-@use 'variants/mechanics';
+@use '../anatomy/focus';
 
-@use 'variants/glass';
+$framed: ':where(.q-field--outlined, .q-field--filled, .q-field--standout)';
+$ringed: ':where(.q-field--outlined, .q-field--filled, .q-field--standout, .q-field--borderless, .qds-field--ghost)';
+$toned: ':where(.q-field--highlighted, .q-field--error, .qds-field--positive, .qds-field--warning)';
+// A labelled native that always shows its own format text (Quasar's list); one class of weight, so a label at
+// (0,4,0) ties Quasar's dense rule and still yields to variant label grammars that come later.
+$native-formatted: ":has(+ :where(.q-field__native, .q-field__input):is(:autofill, [type='color'], [type='date'], [type='datetime-local'], [type='month'], [type='time'], [type='week']))";
 
-$one-field: ':is(.qds-ui.qds-variant-one, .qds-ui .qds-variant-one) :is(.q-field--outlined, .q-field--filled)';
-
-// Compatibility owns label bands, focus bars and every old-profile override.
-@mixin styles($grammar: compatibility) {
-
-  @if $grammar == compatibility { @include compatibility-styles; @include glass.field; }
-  @else if $grammar == independent { @include mechanics.field; @content; }
-  @else { @error 'Unknown field grammar: #{$grammar}'; }
-}
-
-@mixin compatibility-styles {
+@mixin styles {
   .qds-ui .q-field {
     --qds-field-height: var(--qds-field-size-md);
-    --qds-field-band: calc(var(--qds-line-height-body1) + var(--qds-field-label-gap));
-    --qds-field-label-font: var(--qds-field-label-size-rest);
+    --qds-field-float-top: var(--qds-space-xs);
     --qds-field-icon: var(--qds-field-icon-size);
     --qds-field-gap: var(--qds-space-sm);
-    --qds-field-radius: var(--qds-radius-control);
-    --qds-field-stroke: var(--qds-control-stroke-default);
-    --qds-field-fill: var(--qds-bg-surface-2);
+    --qds-field-radius: var(--qds-radius-field);
+    --qds-field-stroke: var(--qds-field-border);
+    --qds-field-fill: var(--qds-surface-muted);
+    // Edge parameters are per field: a nested field must not inherit its host's edges.
+    --_qds-field-edge: initial;
+    --_qds-field-edge-active: initial;
     font-size: var(--qds-font-size-body1);
     line-height: var(--qds-line-height-body1);
     color: var(--qds-fg-default);
@@ -30,25 +26,18 @@ $one-field: ':is(.qds-ui.qds-variant-one, .qds-ui .qds-variant-one) :is(.q-field
 
   .qds-ui .q-field--dense {
     --qds-field-height: var(--qds-field-size-sm);
-    --qds-field-band: calc(var(--qds-line-height-caption) + var(--qds-field-label-gap));
-    --qds-field-label-font: var(--qds-field-label-size-float);
+    --qds-field-float-top: 0.125rem;
     --qds-field-icon: var(--qds-field-dense-icon-size);
     --qds-field-gap: var(--qds-space-xs);
-    font-size: var(--qds-font-size-caption);
-    line-height: var(--qds-line-height-caption);
   }
 
+  // The label sits inside the control: 14px at rest, raised to 12px above the value.
+  .qds-ui .q-field--labeled { --qds-field-height: var(--qds-field-size-labeled); }
+  .qds-ui .q-field--labeled:where(.q-field--dense) { --qds-field-height: var(--qds-field-size-dense-labeled); }
   .qds-ui .qds-field--lg { --qds-field-height: var(--qds-field-size-lg); }
-  .qds-ui :is(.q-field--standard, .q-field--borderless) { --qds-field-radius: 0; }
+  .qds-ui .q-field--standard,
+  .qds-ui .q-field--borderless { --qds-field-radius: 0; }
   .qds-ui .q-field--rounded { --qds-field-radius: var(--qds-radius-full); }
-
-  .qds-ui.qds-variant-one .q-field,
-  .qds-ui .qds-variant-one .q-field { --qds-field-fill: var(--qds-control-fill-default); --qds-field-stroke: var(--qds-control-stroke-strong); }
-
-  #{$one-field} { --qds-field-radius: calc(var(--qds-radius-control) + 0.25rem); }
-
-  // Label above the control: the root reserves the band, the label sits in it.
-  .qds-ui .q-field--labeled { padding-top: var(--qds-field-band); }
 
   .qds-ui .q-field .q-field__control {
     height: var(--qds-field-height);
@@ -57,27 +46,21 @@ $one-field: ':is(.qds-ui.qds-variant-one, .qds-ui .qds-variant-one) :is(.q-field
     border-radius: var(--qds-field-radius);
   }
 
-  .qds-ui :is(.q-field--auto-height, .q-textarea) .q-field__control { height: auto; }
+  .qds-ui .q-field--auto-height .q-field__control,
+  .qds-ui .q-textarea .q-field__control { height: auto; }
 
-  .qds-ui :is(.q-field--outlined, .q-field--filled, .q-field--standout) .q-field__control { padding-inline: var(--qds-field-padding-inline); }
+  .qds-ui .q-field--outlined .q-field__control,
+  .qds-ui .q-field--filled .q-field__control,
+  .qds-ui .q-field--standout .q-field__control { padding-inline: var(--qds-field-padding-inline); }
 
   .qds-ui .q-field--rounded .q-field__control { padding-inline: calc(var(--qds-field-padding-inline) + var(--qds-space-xs)); }
-
-  #{$one-field} .q-field__control { padding-inline: max(var(--qds-field-padding-inline), var(--qds-space-md)); }
-
-  // One fields draw the full perimeter instead of the focus bar.
-  #{$one-field} .q-field__control::before { border-width: var(--qds-border-width-control); }
-  #{$one-field} .q-field__control::after { display: none; }
-  #{$one-field}:is(.q-field--highlighted, .q-field--error, .qds-field--positive, .qds-field--warning) .q-field__control::before { border-width: var(--qds-field-focus-border-width); }
-  #{$one-field}.q-field--highlighted:not(.q-field--error, .qds-field--positive, .qds-field--warning) .q-field__control::before { border-color: var(--qds-stroke-focus); }
 
   .qds-ui .q-field .q-field__control-container,
   .qds-ui .q-field--dense.q-field--labeled .q-field__control-container { padding-block: 0; }
 
-  .qds-ui .q-field--labeled .q-field__control-container { position: static; }
-  .qds-ui .q-field .q-field__control-container:has(> .q-field__shadow) { position: relative; }
-
-  .qds-ui .q-field :is(.q-field__native, .q-field__prefix, .q-field__suffix) {
+  .qds-ui .q-field .q-field__native,
+  .qds-ui .q-field .q-field__prefix,
+  .qds-ui .q-field .q-field__suffix {
     min-height: 0;
     padding-block: 0;
     font: inherit;
@@ -86,12 +69,22 @@ $one-field: ':is(.qds-ui.qds-variant-one, .qds-ui .qds-variant-one) :is(.q-field
     opacity: 1;
   }
 
-  .qds-ui .q-field :is(.q-field__prefix, .q-field__suffix) { color: var(--qds-fg-muted); }
+  .qds-ui .q-field .q-field__prefix,
+  .qds-ui .q-field .q-field__suffix { color: var(--qds-fg-muted); }
 
-  .qds-ui .q-field :is(.q-field__native, .q-field__input)::placeholder {
+  .qds-ui .q-field .q-field__native::placeholder,
+  .qds-ui .q-field .q-field__input::placeholder {
     color: var(--qds-fg-muted);
     opacity: 1;
   }
+
+  .qds-ui .q-field--labeled .q-field__native,
+  .qds-ui .q-field--labeled .q-field__prefix,
+  .qds-ui .q-field--labeled .q-field__suffix { padding-block: var(--qds-field-value-inset-block-start) var(--qds-field-value-inset-block-end); }
+
+  .qds-ui .q-field--labeled:where(.q-field--dense) .q-field__native,
+  .qds-ui .q-field--labeled:where(.q-field--dense) .q-field__prefix,
+  .qds-ui .q-field--labeled:where(.q-field--dense) .q-field__suffix { padding-block: var(--qds-field-value-inset-block-start-dense) var(--qds-field-value-inset-block-end-dense); }
 
   .qds-ui .q-field--auto-height .q-field__native,
   .qds-ui .q-field--auto-height.q-field--dense .q-field__native {
@@ -106,6 +99,8 @@ $one-field: ':is(.qds-ui.qds-variant-one, .qds-ui .qds-variant-one) :is(.q-field
     padding-block: calc((var(--qds-field-height) - 1lh) / 2);
   }
 
+  .qds-ui .q-textarea:where(.q-field--labeled) .q-field__native { padding-block: var(--qds-field-value-inset-block-start) var(--qds-field-value-inset-block-end); }
+
   .qds-ui .q-field__native .q-chip {
     min-height: min(1.5rem, calc(var(--qds-field-height) - 0.25rem));
     margin: 0;
@@ -113,19 +108,38 @@ $one-field: ':is(.qds-ui.qds-variant-one, .qds-ui .qds-variant-one) :is(.q-field
   }
 
   .qds-ui .q-field--labeled .q-field__label {
-    top: calc(-1 * var(--qds-field-band));
+    top: 50%;
     inset-inline: 0 auto;
     max-width: 100%;
-    transform: none;
-    font-size: var(--qds-field-label-font);
+    transform: translateY(-50%);
+    font-size: var(--qds-field-label-size-rest);
     font-weight: var(--qds-field-label-weight);
-    line-height: inherit;
+    line-height: 1.2;
     letter-spacing: normal;
-    color: var(--qds-fg-default);
-    transition: color var(--qds-field-transition);
+    color: var(--qds-fg-muted);
+    transition:
+      top var(--qds-field-transition),
+      transform var(--qds-field-transition),
+      font-size var(--qds-field-transition),
+      color var(--qds-field-transition);
   }
 
-  .qds-ui .q-field--dense:not(.qds-field--float, .qds-field--stacked-animated) .q-field__label { transform: none; }
+  .qds-ui .q-field--labeled:where(.q-field--float) .q-field__label {
+    top: var(--qds-field-float-top);
+    transform: none;
+    font-size: var(--qds-field-label-size-float);
+  }
+
+  // Date-like natives always show their own format text, so the label stays floated (Quasar's own rule would otherwise
+  // shift it onto the value, at (0,4,0) when dense).
+  .qds-ui .q-field--labeled .q-field__label#{$native-formatted} {
+    top: var(--qds-field-float-top);
+    transform: none;
+    font-size: var(--qds-field-label-size-float);
+  }
+
+  .qds-ui .q-field--labeled:where(.q-field--focused) .q-field__label { color: var(--qds-fg-default); }
+  .qds-ui .q-field--labeled:where(.q-field--error) .q-field__label { color: var(--qds-fg-negative); }
 
   .qds-ui :is(.q-field:has(:is(input, textarea)[required], [aria-required="true"]), .qds-field--required) .q-field__label::after,
   .qds-ui .qds-form-field--required .qds-form-field__label::after {
@@ -156,8 +170,10 @@ $one-field: ':is(.qds-ui.qds-variant-one, .qds-ui .qds-variant-one) :is(.q-field
     color: var(--qds-fg-muted);
   }
 
-  .qds-ui .q-field :is(.q-field__before, .q-field__prepend) { padding-inline: 0 var(--qds-field-gap); }
-  .qds-ui .q-field :is(.q-field__after, .q-field__append) { padding-inline: var(--qds-field-gap) 0; }
+  .qds-ui .q-field .q-field__before,
+  .qds-ui .q-field .q-field__prepend { padding-inline: 0 var(--qds-field-gap); }
+  .qds-ui .q-field .q-field__after,
+  .qds-ui .q-field .q-field__append { padding-inline: var(--qds-field-gap) 0; }
   .qds-ui .q-field .q-field__append + .q-field__append { padding-inline-start: var(--qds-space-xs); }
 
   .qds-ui .q-field :is(.q-field__prepend, .q-field__append) .q-btn:is(.q-btn--round, .q-btn--dense) {
@@ -176,10 +192,9 @@ $one-field: ':is(.qds-ui.qds-variant-one, .qds-ui .qds-variant-one) :is(.q-field
 
   .qds-ui .q-field--error .q-field__marginal :is(.q-icon, svg) { color: var(--qds-stroke-error); }
 
-  // ::before draws the stroke box; ::after is the Fluent focus bar scaling in from the centre.
+  // ::before draws the edge; ::after is the underline bar of the standard mode.
   .qds-ui .q-field .q-field__control::before {
     border: 0 solid var(--qds-field-stroke);
-    border-bottom-color: var(--qds-control-stroke-strong);
     background: none;
     opacity: 1;
     transition: border-color var(--qds-field-transition);
@@ -199,43 +214,46 @@ $one-field: ':is(.qds-ui.qds-variant-one, .qds-ui .qds-variant-one) :is(.q-field
     transition: transform var(--qds-motion-duration-fast) var(--qds-motion-ease-in-out);
   }
 
-  .qds-ui .q-field--highlighted .q-field__control::after {
+  .qds-ui .q-field:where(.q-field--standard):where(.q-field--highlighted, .q-field--error, .qds-field--positive, .qds-field--warning) .q-field__control::after {
     transform: scaleX(1);
     transition-duration: var(--qds-motion-duration-base);
     transition-timing-function: var(--qds-motion-ease-out);
   }
 
   .qds-ui .q-field--outlined .q-field__control {
-    background: var(--qds-control-fill-default);
-    box-shadow: var(--qds-field-shadow);
+    background: var(--qds-field-bg);
+    box-shadow: var(--qds-shadow-xs);
     transition: background-color var(--qds-field-transition), box-shadow var(--qds-field-transition);
   }
 
-  .qds-ui .q-field--outlined .q-field__control::before { border-width: var(--qds-border-width-control); }
+  // Framed edges read two field parameters: --_qds-field-edge at rest (filled fields draw none unless a variant or
+  // modifier sets it) and --_qds-field-edge-active once focused or validated.
+  .qds-ui .q-field--outlined .q-field__control::before,
+  .qds-ui .q-field--standout .q-field__control::before { border-width: var(--_qds-field-edge, var(--qds-border-width-control)); }
+  .qds-ui .q-field--filled .q-field__control::before { border-width: var(--_qds-field-edge, 0); }
+  .qds-ui .q-field#{$framed}#{$toned} .q-field__control::before { border-width: var(--_qds-field-edge-active, var(--qds-border-width-control)); }
 
-  .qds-ui .q-field--outlined .q-field__control:hover { background: var(--qds-control-fill-hover); }
+  .qds-ui .q-field--standard .q-field__control::before { border-bottom-width: var(--qds-border-width-control); }
 
-  .qds-ui :is(.q-field--filled, .q-field--standard) .q-field__control::before { border-bottom-width: var(--qds-border-width-control); }
-
-  .qds-ui :is(.q-field--filled, .q-field--standout) .q-field__control {
+  .qds-ui .q-field--filled .q-field__control,
+  .qds-ui .q-field--standout .q-field__control {
     background: var(--qds-field-fill);
     box-shadow: var(--qds-field-shadow);
     transition: background-color var(--qds-field-transition), box-shadow var(--qds-field-transition);
   }
 
-  .qds-ui :is(.q-field--filled, .q-field--standout) .q-field__control:hover { background: color-mix(in srgb, var(--qds-field-fill) 92%, var(--qds-fg-default)); }
-
-  .qds-ui .q-field--standout.q-field--highlighted .q-field__control { box-shadow: var(--qds-shadow-2); }
+  .qds-ui .q-field--filled .q-field__control:where(:hover),
+  .qds-ui .q-field--standout .q-field__control:where(:hover) { background: color-mix(in srgb, var(--qds-field-fill) 92%, var(--qds-fg-default)); }
 
   .qds-ui .q-field--standout.q-field--highlighted :is(.q-field__native, .q-field__prefix, .q-field__suffix, .q-field__input, .q-field__prepend, .q-field__append) { color: var(--qds-fg-default); }
 
-  .qds-ui :is(.q-field--outlined, .q-field--filled).q-field--highlighted .q-field__control { box-shadow: var(--qds-field-focus-halo); }
-  .qds-ui :is(.q-field--outlined, .q-field--filled, .q-field--standout).q-field--focused .q-field__control { background: var(--qds-control-fill-input-active); }
-  .qds-ui .q-field--outlined.q-field--highlighted .q-field__control::before { border-color: var(--qds-field-focus-stroke); }
+  .qds-ui .q-field#{$ringed}:where(.q-field--highlighted) .q-field__control { @include focus.ring($edge: null); }
+  .qds-ui .q-field:where(.q-field--filled, .q-field--standout):where(.q-field--highlighted) .q-field__control { background: var(--qds-field-bg); }
+  .qds-ui .q-field#{$framed}:where(.q-field--highlighted) .q-field__control::before { border-color: var(--qds-stroke-focus); }
 
   .qds-ui .qds-field--ghost {
     --qds-field-shadow: none;
-    --qds-field-radius: var(--qds-radius-control);
+    --qds-field-radius: var(--qds-radius-field);
   }
 
   .qds-ui .qds-field--ghost .q-field__control {
@@ -245,7 +263,7 @@ $one-field: ':is(.qds-ui.qds-variant-one, .qds-ui .qds-variant-one) :is(.q-field
   }
 
   .qds-ui .qds-field--ghost .q-field__control:hover { background: var(--qds-state-hover); }
-  .qds-ui .qds-field--ghost.q-field--focused .q-field__control { background: var(--qds-control-fill-input-active); }
+  .qds-ui .qds-field--ghost.q-field--focused .q-field__control { background: var(--qds-field-bg); }
 
   .qds-ui .qds-field--ghost .q-field__control::before,
   .qds-ui .qds-field--ghost .q-field__control:hover::before,
@@ -257,35 +275,29 @@ $one-field: ':is(.qds-ui.qds-variant-one, .qds-ui .qds-variant-one) :is(.q-field
     border-color: var(--qds-stroke-default);
   }
 
+  // Invalid shows without focus: the error edge plus its soft ring.
   .qds-ui .q-field--error .q-field__control::before,
   .qds-ui .q-field--error .q-field__control:hover::before,
   .qds-ui .q-field--error.q-field--highlighted .q-field__control::before { border-color: var(--qds-stroke-error); }
-  .qds-ui .q-field--error .q-field__control::after { border-bottom-color: var(--qds-stroke-error); transform: scaleX(1); }
-  @media (prefers-contrast: more), (forced-colors: active) {
-    .qds-variant-win:is(.qds-ui,.qds-ui *) .q-field .q-field__control::before { border-width: var(--qds-border-width-control); border-color: var(--qds-stroke-strong); }
-  }
+  .qds-ui .q-field#{$ringed}:where(.q-field--error) .q-field__control { @include focus.ring($edge: null, $paint: focus.paint(var(--qds-stroke-error))); }
 
   .qds-ui .qds-field--positive { --qds-field-tone: var(--qds-color-positive); --qds-field-tone-fg: var(--qds-fg-positive); }
   .qds-ui .qds-field--warning { --qds-field-tone: var(--qds-color-warning); --qds-field-tone-fg: var(--qds-fg-warning); }
   .qds-ui :is(.qds-field--positive, .qds-field--warning) .q-field__control { color: var(--qds-field-tone); }
-  :is(.qds-ui.qds-variant-term, .qds-ui .qds-variant-term) :is(.qds-field--positive, .qds-field--warning) { --qds-field-tone: var(--qds-field-tone-fg); }
-  :is(.qds-ui.qds-variant-one, .qds-ui .qds-variant-one) :is(.qds-field--positive, .qds-field--warning) { --qds-field-tone: var(--qds-field-tone-fg); }
 
   .qds-ui :is(.qds-field--positive, .qds-field--warning) .q-field__control::before,
   .qds-ui :is(.qds-field--positive, .qds-field--warning) .q-field__control:hover::before,
   .qds-ui :is(.qds-field--positive, .qds-field--warning).q-field--highlighted .q-field__control::before { border-color: var(--qds-field-tone); }
 
-  .qds-ui :is(.qds-field--positive, .qds-field--warning) .q-field__control::after { transform: scaleX(1); }
   .qds-ui :is(.qds-field--positive, .qds-field--warning) :is(.q-field__bottom, .q-field__append :is(.q-icon, svg)) { color: var(--qds-field-tone-fg); }
 
-  .qds-ui .q-field--disabled.q-field--outlined .q-field__control { background: var(--qds-control-fill-disabled); }
-
-  .qds-ui .q-field--disabled .q-field__control::before { border-color: var(--qds-control-stroke-default); }
+  .qds-ui .q-field--disabled.q-field--outlined .q-field__control { background: var(--qds-field-bg-disabled); }
+  .qds-ui .q-field--disabled .q-field__control::before { border-color: var(--qds-field-stroke); }
 
   .qds-ui .q-field .q-field__bottom {
     min-height: 1.25rem;
-    padding: var(--qds-field-label-gap) 0 0;
-    font-size: var(--qds-font-size-caption);
+    padding: var(--qds-field-help-gap) 0 0;
+    font-size: var(--qds-field-hint-size);
     line-height: var(--qds-line-height-caption);
     color: var(--qds-fg-muted);
   }
@@ -294,74 +306,24 @@ $one-field: ':is(.qds-ui.qds-variant-one, .qds-ui .qds-variant-one) :is(.q-field
   .qds-ui .q-field--error .q-field__bottom { color: var(--qds-fg-negative); }
   .qds-ui .q-field--error .q-field__label { animation: none; }
 
-  // Opt-in floating label: centred at rest, floated onto the border (outlined) or into a top band.
-  .qds-ui :is(.qds-field--float, .qds-field--stacked-animated) {
-    --qds-field-height: var(--qds-field-min-height);
-    --qds-field-float-top: var(--qds-space-xs);
-    --qds-field-float-shift: 0%;
-    --qds-field-value-inset: var(--qds-field-value-inset-block-start) var(--qds-field-value-inset-block-end);
-    padding-top: 0;
-  }
-
-  .qds-ui :is(.qds-field--float, .qds-field--stacked-animated).q-field--dense {
-    --qds-field-height: var(--qds-field-dense-min-height);
-    --qds-field-value-inset: var(--qds-field-value-inset-block-start-dense) var(--qds-field-value-inset-block-end-dense);
-  }
-
-  .qds-ui .qds-field--float.q-field--outlined {
-    --qds-field-float-top: 0%;
-    --qds-field-float-shift: -50%;
-    --qds-field-value-inset: 0;
-    --qds-field-label-mask: var(--qds-field-label-bg);
-  }
-
-  .qds-ui :is(.qds-field--float, .qds-field--stacked-animated) .q-field__control-container { position: relative; }
-
-  .qds-ui :is(.qds-field--float, .qds-field--stacked-animated) .q-field__label {
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: var(--qds-field-label-size-rest);
-    line-height: 1.2;
-    font-weight: var(--qds-font-weight-regular);
-    color: var(--qds-fg-muted);
-    transition:
-      top var(--qds-field-transition),
-      transform var(--qds-field-transition),
-      font-size var(--qds-field-transition),
-      color var(--qds-field-transition),
-      background-color var(--qds-field-transition);
-  }
-
-  .qds-ui :is(.qds-field--float, .qds-field--stacked-animated).q-field--float .q-field__label {
-    top: var(--qds-field-float-top);
-    max-width: calc(100% - var(--qds-space-md));
-    padding-inline: var(--qds-space-xs);
-    margin-inline-start: calc(-1 * var(--qds-space-xs));
-    transform: translateY(var(--qds-field-float-shift));
-    font-size: var(--qds-field-label-size-float);
-    background: var(--qds-field-label-mask, transparent);
-    border-radius: var(--qds-radius-xs);
-  }
-
-  .qds-ui :is(.qds-field--float, .qds-field--stacked-animated).q-field--focused .q-field__label { color: var(--qds-stroke-focus); }
-
-  .qds-ui :is(.qds-field--float, .qds-field--stacked-animated).q-field--float :is(.q-field__native, .q-field__prefix, .q-field__suffix) { padding-block: var(--qds-field-value-inset); }
-
-  .qds-ui :is(.qds-field--float, .qds-field--stacked-animated):not(.q-field--float) :is(.q-field__native, .q-field__input)::placeholder { color: transparent; }
-  .qds-ui :is(.qds-field--float, .qds-field--stacked-animated):not(.q-field--float) :is(.q-field__prefix, .q-field__suffix) { opacity: 0; }
-
   @media (min-width: 45rem) {
-    .qds-ui .qds-field--start { padding-top: 0; }
+    .qds-ui .qds-field--start { --qds-field-height: var(--qds-field-size-md); }
     .qds-ui .qds-field--start .q-field__inner { margin-inline-start: calc(var(--qds-field-label-column) + var(--qds-space-md)); }
+    .qds-ui .qds-field--start .q-field__native { padding-block: 0; }
 
-    .qds-ui .qds-field--start.q-field--labeled .q-field__label {
+    .qds-ui .qds-field--start .q-field__label {
       top: 50%;
-      inset-inline-start: calc(-1 * (var(--qds-field-label-column) + var(--qds-space-md)));
+      inset-inline-start: calc(-1 * (var(--qds-field-label-column) + var(--qds-space-md) + var(--qds-field-padding-inline)));
       width: var(--qds-field-label-column);
       transform: translateY(-50%);
+      font-size: var(--qds-field-label-size-rest);
+      color: var(--qds-fg-default);
       white-space: normal;
       overflow: visible;
     }
+
+    // Start labels sit beside the control, so formatted natives keep that position (Quasar shifts them when dense).
+    .qds-ui .qds-field--start .q-field__label#{$native-formatted} { top: 50%; transform: translateY(-50%); font-size: var(--qds-field-label-size-rest); }
   }
 
   @media (forced-colors: active) {
@@ -369,44 +331,6 @@ $one-field: ':is(.qds-ui.qds-variant-one, .qds-ui .qds-variant-one) :is(.q-field
     .qds-ui .q-field--outlined.q-field--highlighted .q-field__control::before { border-color: Highlight; }
   }
 
-  .qds-variant-shadcn:is(.qds-ui,.qds-ui *) {
-    .q-field { --qds-field-stroke: var(--qds-control-stroke-strong); }
-    @supports (color: light-dark(black, white)) {
-      @media not (prefers-contrast: more) {
-        .q-field--outlined:where(:not(.q-field--readonly, .q-field--disabled)) { --qds-field-stroke: var(--_qds-edge); }
-      }
-    }
-    .q-field:where(:not(.q-field--borderless, .qds-field--ghost)) .q-field__control { border-radius: var(--qds-field-radius); }
-    .q-field:where(:not(.q-field--borderless, .qds-field--ghost)) .q-field__control::before { border-width: var(--qds-border-width-control); border-color: var(--qds-field-stroke); border-style: solid; }
-    .q-field .q-field__control::after { display: none; }
-    .q-field--borderless .q-field__control::before { border: 0; }
-    .q-field--standard:not(.q-field--rounded) { --qds-field-radius: var(--qds-radius-control); }
-    .q-field--standard .q-field__control { border-radius: var(--qds-field-radius); padding-inline: var(--qds-field-padding-inline); }
-    .q-field--outlined .q-field__control,
-    .q-field--readonly .q-field__control:hover { background: var(--qds-control-fill-default); }
-    :is(.q-field--filled, .q-field--standout).q-field--readonly .q-field__control:hover { background: var(--qds-field-fill); }
-    .q-field--highlighted:not(.q-field--disabled) .q-field__control { box-shadow: var(--qds-field-focus-halo); }
-    .q-field--highlighted:not(.q-field--error, .qds-field--positive, .qds-field--warning, .q-field--borderless, .qds-field--ghost) .q-field__control::before { border-color: var(--qds-field-focus-stroke); }
-    .q-field--error .q-field__control { box-shadow: none; }
-    .q-field--error.q-field--highlighted .q-field__control { box-shadow: 0 0 0 var(--qds-focus-ring-width) color-mix(in srgb, var(--qds-stroke-error) 20%, transparent); }
-    .q-field--error .q-field__control::before { border-color: var(--qds-stroke-error); }
-    :is(.qds-field--positive, .qds-field--warning) .q-field__control::before { border-color: var(--qds-field-tone); }
-    .qds-field--dropzone .q-field__control::before { border-style: dashed; }
-    .q-field--disabled .q-field__control { background: var(--qds-control-fill-disabled); box-shadow: none; }
-    .q-field--disabled .q-field__control::before { border-color: var(--qds-field-stroke); }
-    .q-field .q-field__input { color: var(--qds-fg-default); font: inherit; }
-    .q-field :is(.q-field__native, .q-field__input)::selection { color: var(--qds-text-on-primary); background: var(--qds-color-primary); }
-    .q-field .q-field__focusable-action { opacity: 1; border-radius: var(--qds-radius-xs); }
-    .q-field .q-field__focusable-action:focus-visible {
-      @include importance.declarations { outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus) !important; }
-      outline-offset: var(--qds-focus-ring-offset);
-    }
-    .q-field .q-field__counter { color: var(--qds-fg-muted); font-variant-numeric: tabular-nums; }
-    .q-field--error .q-field__label { color: var(--qds-fg-negative); }
-    .q-field--error:is(.qds-field--positive, .qds-field--warning) .q-field__control::before { border-color: var(--qds-stroke-error); }
-    .q-field--error:is(.qds-field--positive, .qds-field--warning) :is(.q-field__bottom, .q-field__marginal :is(.q-icon, svg)) { color: var(--qds-fg-negative); }
-    .q-field .q-field__bottom { overflow-wrap: anywhere; }
-    .q-textarea .q-field__native { resize: vertical; }
-    .q-textarea.q-textarea--autogrow .q-field__native { resize: none; }
-  }
+  .qds-ui .q-field__control-container { min-width: 0; }
+  .qds-ui .q-field__messages { overflow-wrap: anywhere; }
 }

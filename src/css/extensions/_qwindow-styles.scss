@@ -99,4 +99,6 @@ $zen: '.qds-variant-zen:is(.qds-ui, .qds-ui *)';
   .qds-variant-zen.qds-reading:is(.qds-ui, .qds-ui *) .qds-window { border-color: var(--qds-stroke-strong); box-shadow: none; }
   @media (prefers-contrast: more), (forced-colors: active) { .qds-variant-win:is(.qds-ui,.qds-ui *) .qds-window { border-color: var(--qds-stroke-strong); } }
   @media (forced-colors: active) { :is(.qds-variant-shadcn,.qds-variant-term,.qds-variant-one):is(.qds-ui,.qds-ui *) .qds-window__action--close { --_qds-window-close-ring: Highlight; } }
+  .qds-variant-ink .qds-window { --qds-border-width-control: 2px; --qds-font-family-display: var(--qds-font-family); border-color: var(--qds-fg-strong); }
+  .qds-variant-ink .qds-window--active .qds-window__titlebar { color: var(--qds-bg-card); background: var(--qds-fg-strong); }
 }

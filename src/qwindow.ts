@@ -1,5 +1,5 @@
 import { computed, defineComponent, h, ref, useAttrs, type PropType, type StyleValue } from 'vue'
-import { QBtn } from 'quasar'
+import { QBtn, useQuasar } from 'quasar'
 import { QWindow as NativeQWindow, useQWindowResponsiveProps } from '@quasar/quasar-ui-qwindow'
 import type {
   QWindow as NativeQWindowInstance,
@@ -35,13 +35,37 @@ export interface QdsWindowDefaultSlotScope {
   zIndex: number
 }
 
-const actionIcons: Record<string, string> = {
+/** A titlebar glyph, or one per state: `on` while the action is inactive, `off` while active. */
+export type QdsWindowIcon = string | { on?: string; off?: string }
+
+/** Shape of the optional `$q.iconSet.qds` group read by `QdsWindow`. */
+export type QdsWindowIconGroup = Record<string, QdsWindowIcon | undefined>
+
+const fallbackIcons: Record<string, QdsWindowIcon> = {
   close: ppX,
-  embedded: ppCornersIn,
+  embedded: { on: ppCornersIn, off: ppCornersOut },
   fullscreen: ppArrowsOut,
-  maximize: ppCornersOut,
+  maximize: { on: ppCornersOut, off: ppCornersIn },
   minimize: ppMinus,
   pinned: ppPushPin,
+}
+
+function pickIcon(icon: QdsWindowIcon | undefined, active: boolean): string | undefined {
+  if (typeof icon === 'string') {
+    return icon
+  }
+
+  if (icon === null || typeof icon !== 'object') {
+    return undefined
+  }
+
+  const value = active ? icon.off : icon.on
+  return typeof value === 'string' ? value : undefined
+}
+
+function customIconGroup($q: ReturnType<typeof useQuasar>): QdsWindowIconGroup | undefined {
+  const group = ($q?.iconSet as { qds?: unknown } | undefined)?.qds
+  return group !== null && typeof group === 'object' ? group as QdsWindowIconGroup : undefined
 }
 
 // @quasar/quasar-ui-qwindow@3.0.0 exposes a `minimized` prop/action/method,
@@ -63,18 +87,6 @@ function callListener(listener: unknown, ...args: unknown[]) {
 
 function actionLabel(item: QWindowActionMenuItem) {
   return item.state === true ? item.off.label : item.on.label
-}
-
-function actionIcon(item: QWindowActionMenuItem): string | undefined {
-  const key = item.key
-  // Stateful actions: swap the icon to reflect the resulting state where meaningful.
-  if (key === 'embedded') {
-    return item.state === true ? ppCornersOut : ppCornersIn
-  }
-  if (key === 'maximize') {
-    return item.state === true ? ppCornersIn : ppCornersOut
-  }
-  return actionIcons[key]
 }
 
 function runAction(item: QWindowActionMenuItem) {
@@ -133,6 +145,7 @@ export const QdsWindow = defineComponent({
   props: qdsWindowProps,
   setup(props, { slots, expose }) {
     const attrs = useAttrs()
+    const $q = useQuasar()
     const windowRef = ref<NativeQWindowInstance | null>(null)
     const selected = ref(false)
 
@@ -172,13 +185,18 @@ export const QdsWindow = defineComponent({
       getPosition: () => windowRef.value?.getPosition(),
     })
 
+    function iconFor(key: string, active: boolean): string | undefined {
+      const custom = customIconGroup($q)
+      return pickIcon(custom?.[key], active) ?? pickIcon(fallbackIcons[key], active)
+    }
+
     function renderAction(item: NativeActionItem) {
       if (item === 'separator') {
         return null
       }
 
       const label = actionLabel(item)
-      const icon = actionIcon(item)
+      const icon = iconFor(item.key, item.state === true)
 
       return h(QBtn, {
         key: item.key,
@@ -200,7 +218,7 @@ export const QdsWindow = defineComponent({
     }
 
     function renderFallbackAction(key: string, label: string, handler: () => boolean | undefined) {
-      const icon = actionIcons[key]
+      const icon = iconFor(key, false)
 
       return h(QBtn, {
         key: `fallback-${key}`,

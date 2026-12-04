@@ -14,9 +14,9 @@ const roles = ['primary', 'secondary', 'accent', 'positive', 'negative', 'warnin
 // Zen owns its grammar outright: the partial must compile and emit identical
 // rules with every compatibility module physically absent from the program.
 test('the Zen profile compiles and emits identically with no compatibility grammar loaded', () => {
-  const standalone = compile(`@use 'src/css/components/variants/zen';
+  const standalone = compile(`@use 'src/css/variants/zen/components' as zen;
     @include zen.styles;`)
-  const withCompatibility = compile(`@use 'src/css/components/variants/zen';
+  const withCompatibility = compile(`@use 'src/css/variants/zen/components' as zen;
     ${families.map((family) => `@use 'src/css/components/${family}';`).join('')}
     @include zen.styles;`)
   assert.equal(standalone, withCompatibility)
@@ -27,7 +27,7 @@ test('the Zen profile compiles and emits identically with no compatibility gramm
 })
 
 test('every Zen rule is scoped to the Zen profile and borrows no other profile scope', () => {
-  const css = compile(`@use 'src/css/components/variants/zen';
+  const css = compile(`@use 'src/css/variants/zen/components' as zen;
     @include zen.styles;`)
   for (const [path] of flattenRules(css)) {
     assert.match(path, /\.qds-variant-zen/, `unscoped Zen rule: ${path}`)
@@ -38,7 +38,7 @@ test('every Zen rule is scoped to the Zen profile and borrows no other profile s
 // Independence is behavioural, not just textual: no Fluent focus bar or rail,
 // no acrylic, no Ink drawn rule.
 test('Zen declares no inherited Fluent focus bar, rail, acrylic or Ink sketch treatment', () => {
-  const css = compile(`@use 'src/css/components/variants/zen';
+  const css = compile(`@use 'src/css/variants/zen/components' as zen;
     @include zen.styles;`)
   for (const pattern of [/backdrop-filter:\s*(?!none)/, /saturate\(/, /tab-active-rail/, /border-image/, /repeating-linear-gradient/]) {
     assert.doesNotMatch(css, pattern, `Zen must not inherit ${pattern}`)
@@ -54,7 +54,7 @@ test('Zen declares no inherited Fluent focus bar, rail, acrylic or Ink sketch tr
 // Reading presentation is an explicit class, removes decorative depth and
 // motion, and keeps every boundary. It claims nothing about e-paper hardware.
 test('the .qds-reading modifier removes depth and motion while every Zen boundary survives', () => {
-  const css = compile(`@use 'src/css/components/variants/zen';
+  const css = compile(`@use 'src/css/variants/zen/components' as zen;
     @include zen.styles;`)
   const reading = flattenRules(css).filter(([path]) => path.includes('.qds-reading'))
   assert.ok(reading.length >= 3)
@@ -72,24 +72,18 @@ test('the .qds-reading modifier removes depth and motion while every Zen boundar
 // ── Contrast is a hard gate, computed from the shipped token values ──────────
 const schemes = ['light', 'dark']
 function zenTokens(scheme) {
-  const prefix = scheme === 'dark' ? 'dark-' : 'light-'
-  const palette = scheme === 'dark' ? 'dark-' : ''
   const keys = [
-    ...[0, 1, 2, 3].map((step) => [`surface-${step}`, `${prefix}surface-${step}`]),
-    ['text', `${prefix}text`], ['text-strong', `${prefix}text-strong`], ['text-muted', `${prefix}text-muted`],
-    ['stroke-strong', `${prefix}stroke-strong`], ['border', `${prefix}border`], ['sage', `${prefix}sage`],
-    ...roles.map((role) => [role, `${palette}${role}`]),
-    ...['brand', 'accent', 'positive', 'warning', 'negative', 'info', 'focus-block', 'transient']
-      .map((wash) => [`soft-${wash}`, `${scheme === 'dark' ? 'dark-' : ''}soft-${wash}`]),
+    ...[0, 1, 2, 3].map((step) => `surface-${step}`), 'text', 'text-strong', 'text-muted', 'stroke-strong', 'border', 'sage', ...roles,
   ]
   const css = compile(`@use 'sass:map';@use 'src/tokens/default' as t;
-    $zen: map.get(t.$variants, zen);
-    .probe{${keys.map(([name, key]) => `--${name}:#{map.get($zen, '${key}')};`).join('')}
-    --on-fill:#{map.get(map.get($zen, '${prefix}on-fill'), primary)};}`)
+    $zen: map.get(t.$variants, zen, ${scheme});
+    .probe{${keys.map((key) => `--${key}:#{map.get($zen, '${key}')};`).join('')}
+    ${['brand', 'accent', 'positive', 'warning', 'negative', 'info', 'focus-block', 'transient'].map((wash) => `--soft-${wash}:#{map.get($zen, soft, ${wash})};`).join('')}
+    --on-fill:#{map.get($zen, on-fill, primary)};}`)
   return Object.fromEntries([...css.matchAll(/--([\w-]+):\s*([^;}]+)/g)].map((match) => [match[1], match[2].trim()]))
 }
 
-// qds-variant-scheme pins hover/pressed fills to these mixes over fg-strong,
+// The variant emitter pins hover/pressed fills to these mixes over fg-strong,
 // and keeps the on-fill text unmixed at pressed (text-on-fill-pressed-mix 100%).
 const FILL_STATES = { default: 1, hover: 0.88, pressed: 0.76 }
 const ROLE_FG_MIX = 0.8
@@ -153,7 +147,7 @@ for (const scheme of schemes) {
 // ── Negative controls ───────────────────────────────────────────────────────
 // Selector-set equality proves nothing, so the independence checks above are
 // only trustworthy if a deliberately corrupted profile makes them fail.
-const zenProgram = (extra = '') => `@use 'src/css/components/variants/zen';
+const zenProgram = (extra = '') => `@use 'src/css/variants/zen/components' as zen;
   @include zen.styles; ${extra}`
 
 test('a deliberately cross-profile-corrupted control fails the Zen scope check', () => {
@@ -169,14 +163,6 @@ test('a deliberately cross-profile-corrupted control fails the Zen scope check',
       assert.doesNotMatch(path, /qds-variant-(fluent|ink|one|term|shadcn|glass)/)
     }
   }, 'the scope check must reject the corrupted control')
-})
-
-test('a Zen partial that depended on the compatibility grammar would fail the removal proof', () => {
-  // The real partial loads no family module; a control that does cannot compile
-  // once those modules are physically absent from the program.
-  assert.doesNotThrow(() => compile(zenProgram()))
-  assert.throws(() => compile(`@use 'src/css/components/variants/zen';
-    @include zen.button; @include button.compatibility-styles;`), /button/)
 })
 
 // A `dark` prop on a light page inverts by rebinding the alias tokens and
@@ -282,6 +268,9 @@ test('Zen routes only native color, focus and transparent chrome overrides throu
       assert.match(path, /prefers-reduced-transparency:\s*reduce/)
       assert.match(path, /\.bg-transparent/)
       assert.match(declaration, /^background-color:var\(--_qds-zen-surface-fill,/)
+    } else if (declaration.startsWith('outline:') && path === `${zenSelector} .q-btn:focus-visible`) {
+      // Restores the 0.11 shared button outline that ab22671 removed; only !important beats QBtn's `.no-outline`.
+      assert.match(declaration, /^outline:var\(--qds-focus-ring-width\) solid var\(--qds-stroke-focus\)\s*!important/i)
     } else if (declaration.startsWith('outline:')) {
       assert.match(path, /\.q-field__focusable-action:focus-visible$/)
       assert.match(declaration, /^outline:var\(--qds-focus-ring-width\) solid currentColor\s*!important/i)

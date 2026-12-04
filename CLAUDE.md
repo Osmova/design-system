@@ -32,6 +32,9 @@ selectors. Anything that is not generic, reusable visual language does not belon
 - `pnpm gallery:dev` — run the example gallery (`examples/gallery`, a Quasar SPA that consumes the package).
 - `pnpm gallery:build` — build the static gallery.
 - `pnpm gallery:test` — Playwright visual gate (the release gate; keep it green).
+- `pnpm catalog:storybook` / `pnpm catalog:storybook:build` — the Storybook component catalog (`examples/storybook`), one tree for design review. Demos stay
+  single-source in the gallery (stories render its sections); `Playground`/`States` stories render bare Quasar components with args via
+  `componentStories()`. Add demos to the gallery; add a `Components/<Family>/<Name>` story for every new skinned component (`tests/coverage.spec.ts` gates it).
 - `pnpm test:runtime` — mandatory Node SSR/controller, independent color, and browser-cascade checks.
 - `pnpm css:budget` — finite source and Sass-compressed/gzip-9 budgets, both main exports and separate optional extensions.
 - `pnpm verify:publish` — budget, build, typecheck, runtime checks, and pack dry-run; never skip runtime checks.
@@ -81,7 +84,8 @@ do not silently recolor it or extend library-palette guarantees to arbitrary aut
 ### CSS delivery
 
 `pnpm build` compiles `src/css/index(.layered).scss` and `scripts/css-partition.mjs` writes `dist/css/index.css`
-(shared + `win`) and `dist/css/variants/<name>.css`, each the full stylesheet in source order minus every other
+(shared + Osmova `default`, identical to `variants/default.css`) and `dist/css/variants/<name>.css` (`win` ships only as
+`variants/win.css`), each the full stylesheet in source order minus every other
 variant's rules (plus `layered/` twins). Separate additive files would reorder equal-specificity ties, so variant
 files are complete and replace `./css`. `./css`, `./css/layered` and `./css/variants/*` export those files;
 `./css/all` keeps the SCSS source. A new variant needs no extra wiring as long as every rule is scoped by

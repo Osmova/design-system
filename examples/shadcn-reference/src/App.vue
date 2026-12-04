@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
-import { PhPlus, PhHouse, PhFolder, PhGearSix } from '@phosphor-icons/vue'
+import { Folder, House, Plus, Settings } from '@lucide/vue'
 import { Button } from '@/registry/new-york-v4/ui/button'
 import { Input } from '@/registry/new-york-v4/ui/input'
 import { Checkbox } from '@/registry/new-york-v4/ui/checkbox'
@@ -13,9 +13,13 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/registry/new-york-v4/ui/table'
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from '@/registry/new-york-v4/ui/dropdown-menu'
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/registry/new-york-v4/ui/dialog'
+import { Separator } from '@/registry/new-york-v4/ui/separator'
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/registry/new-york-v4/ui/sheet'
+import { Skeleton } from '@/registry/new-york-v4/ui/skeleton'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/registry/new-york-v4/ui/tooltip'
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarSeparator } from '@/registry/new-york-v4/ui/sidebar'
 import { PALETTE_NAMES } from './palettes'
-import { state, reference, fixtureRevision, menuOpen, dialogOpen, selectOpen, settle, type Family } from './reference'
+import { state, reference, fixtureRevision, menuOpen, dialogOpen, selectOpen, tooltipOpen, sheetOpen, settle, type Family } from './reference'
 
 const visible = (family: Family) => state.family === 'all' || state.family === family
 const buttonVariants = ['default', 'secondary', 'outline', 'ghost', 'destructive', 'link'] as const
@@ -50,7 +54,7 @@ onMounted(settle)
     <header class="reference-toolbar" data-reference-chrome>
       <div>
         <h1 class="text-xl font-semibold">shadcn-vue reference</h1>
-        <p class="reference-caption">New York v4 · pinned source · local Inter / Phosphor</p>
+        <p class="reference-caption">New York v4 · pinned source · local Geist / Lucide</p>
       </div>
       <div class="reference-row">
         <label class="reference-field">
@@ -77,7 +81,7 @@ onMounted(settle)
           </div>
           <div class="reference-row">
             <Button v-for="size in buttonSizes" :key="size" :size="size" :data-case="`size-${size}`">Button</Button>
-            <Button variant="outline" size="icon" aria-label="Add item" data-case="icon"><PhPlus /></Button>
+            <Button variant="outline" size="icon" aria-label="Add item" data-case="icon"><Plus /></Button>
             <Button disabled data-case="disabled">Disabled</Button>
             <Button aria-invalid="true" data-case="invalid">Invalid</Button>
           </div>
@@ -189,20 +193,50 @@ onMounted(settle)
       <section v-show="visible('sidebar')" class="reference-family reference-wide" data-family="sidebar" aria-labelledby="sidebar-heading">
         <h2 id="sidebar-heading">Sidebar</h2>
         <div class="reference-sidebar">
-          <SidebarProvider :default-open="true" :open="true" class="min-h-0" data-case="provider">
+          <SidebarProvider :default-open="true" :open="true" class="h-full min-h-0" data-case="provider">
             <Sidebar collapsible="none" data-case="default">
               <SidebarHeader><span class="px-2 py-1 text-sm font-semibold">Acme workspace</span></SidebarHeader>
               <SidebarSeparator />
               <SidebarContent><SidebarGroup><SidebarGroupLabel>Application</SidebarGroupLabel><SidebarGroupContent><SidebarMenu>
-                <SidebarMenuItem><SidebarMenuButton :is-active="true"><PhHouse /><span>Home</span></SidebarMenuButton></SidebarMenuItem>
-                <SidebarMenuItem><SidebarMenuButton><PhFolder /><span>Projects</span></SidebarMenuButton><SidebarMenuBadge>12</SidebarMenuBadge></SidebarMenuItem>
-                <SidebarMenuItem><SidebarMenuButton disabled><PhGearSix /><span>Settings</span></SidebarMenuButton></SidebarMenuItem>
+                <SidebarMenuItem><SidebarMenuButton :is-active="true"><House /><span>Home</span></SidebarMenuButton></SidebarMenuItem>
+                <SidebarMenuItem><SidebarMenuButton><Folder /><span>Projects</span></SidebarMenuButton><SidebarMenuBadge>12</SidebarMenuBadge></SidebarMenuItem>
+                <SidebarMenuItem><SidebarMenuButton disabled><Settings /><span>Settings</span></SidebarMenuButton></SidebarMenuItem>
               </SidebarMenu></SidebarGroupContent></SidebarGroup></SidebarContent>
               <SidebarFooter><span class="px-2 py-1 text-xs text-muted-foreground">Alex Morgan</span></SidebarFooter>
             </Sidebar>
             <div class="hidden min-w-0 flex-1 content-center p-6 sm:grid"><p class="text-sm text-muted-foreground">Workspace content</p></div>
           </SidebarProvider>
         </div>
+      </section>
+
+      <section v-show="visible('tooltip')" class="reference-family" data-family="tooltip" aria-labelledby="tooltip-heading">
+        <h2 id="tooltip-heading">Tooltip</h2>
+        <TooltipProvider>
+          <Tooltip v-model:open="tooltipOpen">
+            <TooltipTrigger as-child><Button variant="outline" data-case="trigger">Hover</Button></TooltipTrigger>
+            <TooltipContent data-family="tooltip" data-case="popup">Add to library</TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      </section>
+
+      <section v-show="visible('sheet')" class="reference-family" data-family="sheet" aria-labelledby="sheet-heading">
+        <h2 id="sheet-heading">Sheet</h2>
+        <Sheet v-model:open="sheetOpen">
+          <SheetTrigger as-child><Button variant="outline" data-case="trigger">Open sheet</Button></SheetTrigger>
+          <SheetContent side="bottom" data-family="sheet" data-case="popup">
+            <SheetHeader><SheetTitle>Edit profile</SheetTitle><SheetDescription>Make changes to your profile here.</SheetDescription></SheetHeader>
+          </SheetContent>
+        </Sheet>
+      </section>
+
+      <section v-show="visible('skeleton')" class="reference-family" data-family="skeleton" aria-labelledby="skeleton-heading">
+        <h2 id="skeleton-heading">Skeleton</h2>
+        <div class="reference-stack"><Skeleton class="h-4 w-[250px]" data-case="default" /><Skeleton class="size-12 rounded-full" data-case="circle" /></div>
+      </section>
+
+      <section v-show="visible('separator')" class="reference-family" data-family="separator" aria-labelledby="separator-heading">
+        <h2 id="separator-heading">Separator</h2>
+        <div class="text-sm">Radix primitives<Separator class="my-4" data-case="default" />An open-source UI component library.</div>
       </section>
     </main>
   </div>

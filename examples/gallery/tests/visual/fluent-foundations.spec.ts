@@ -58,7 +58,7 @@ test.describe('Fluent foundation contract', () => {
 
     await applyTheme(page, 'light', 'one')
     expect(await computed(page, `${panel} .q-btn.q-btn--unelevated:not(.q-btn--dense)`, 'min-height')).toBe('44px')
-    expect(await computed(page, `${defaultField} .q-field__control`, 'min-height'), 'One default field control meets the 44px touch height').toBe('44px')
+    expect(await computed(page, `${defaultField} .q-field__control`, 'min-height'), 'One default field control keeps its 48px field height').toBe('48px')
     expect(await computed(page, `${floatField} .q-field__control`, 'min-height')).toBe('48px')
     expect(await customProperty(page, '--qds-button-dense-min-height')).toBe('2.5rem')
     expect(await customProperty(page, '--qds-control-size-sm')).toBe('2.5rem')

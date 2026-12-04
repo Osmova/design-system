@@ -1,92 +1,11 @@
 // T189 replaced whole-bundle equality with immutable historical characterization
 // plus an enumerated list of reviewed changes. The frozen baseline hashes are
-// never regenerated; each entry below is applied to the baseline text so the
-// rest of it must still match verbatim, and an unlisted change still fails.
-
-// F01: the on-fill label no longer dilutes into the fill it sits on. Only Fluent
-// reads this emission; every other profile re-declares 100% right after it.
-const ON_FILL = ['--qds-text-on-fill-pressed-mix: 90%', '--qds-text-on-fill-pressed-mix: 100%']
-
-// F02: the field clear/password action carries Quasar's no-outline utility, so
-// its focus ring needs the same importance channel QBtn already uses. The
-// unlayered bundle keeps the declaration inline; the layered bundle routes it
-// into the earliest `qds-important` layer, which leaves the original rule
-// holding only its offset and adds one rule matched by ADDED_IMPORTANT_RULE.
-const FOCUS_RING = /(\.q-field__focusable-action:focus-visible\{)outline:var\(--qds-focus-ring-width\) solid var\(--qds-stroke-focus\);(outline-offset:)/g
-
-// S01: the shadcn switch follows the v4 Switch (input track, primary when on, scheme-aware thumb).
-const S = '.qds-variant-shadcn:is(.qds-ui,.qds-ui *) .q-toggle'
-const SWITCH_BEFORE = [
-  `${S} .q-toggle__track{border-color:var(--qds-control-stroke-strong);background:var(--qds-control-fill-hover)}`,
-  `${S} .q-toggle__thumb::after{background:var(--qds-bg-canvas);box-shadow:var(--qds-shadow-sm)}`,
-  `${S} .q-toggle__inner--indet{color:var(--qds-color-primary)}`,
-  `${S} .q-toggle__inner--indet .q-toggle__track{background:currentColor;border-color:currentColor}`,
-  `${S} .q-toggle__inner--indet .q-toggle__thumb::after{background:var(--qds-selection-on, var(--qds-text-on-primary))}`,
-  `${S} :is(.q-toggle__inner--truthy,.q-toggle__inner--indet) .q-toggle__track{border-color:var(--qds-control-stroke-strong)}`,
-].join('')
-const SWITCH_AFTER = [
-  `${S} .q-toggle__track{border-color:rgba(0,0,0,0);background:var(--qds-shadcn-input)}`,
-  `${S}:not(.disabled):hover .q-toggle__inner--falsy .q-toggle__track{border-color:rgba(0,0,0,0)}`,
-  `${S} .q-toggle__thumb::after{background:var(--qds-bg-canvas);box-shadow:none}`,
-  `${S} .q-toggle__inner--falsy .q-toggle__thumb::after{box-shadow:0 0 0 1px var(--qds-text-muted)}`,
-  `${S} .q-toggle__inner--indet{color:var(--qds-color-primary)}`,
-  `${S} :is(.q-toggle__inner--truthy,.q-toggle__inner--indet) .q-toggle__track{background:currentColor;border-color:rgba(0,0,0,0)}`,
-  `${S} :is(.q-toggle__inner--truthy,.q-toggle__inner--indet) .q-toggle__thumb::after{background:var(--qds-selection-on, var(--qds-text-on-primary))}`,
-].join('')
-const SWITCH_FOCUS = '.qds-variant-shadcn:is(.qds-ui,.qds-ui *) :is(.q-checkbox,.q-radio,.q-toggle):focus-visible :is(.q-checkbox__inner,.q-radio__inner,.q-toggle__inner){box-shadow:var(--qds-field-focus-halo);outline-width:var(--qds-border-width-control)}'
-const SWITCH_SCHEME = `@supports(color: light-dark(#000, #fff)){${S} .q-toggle__track{background:light-dark(var(--qds-shadcn-input), color-mix(in srgb, var(--qds-shadcn-input) 80%, transparent))}${S} .q-toggle__inner--falsy .q-toggle__thumb::after{background:light-dark(var(--qds-shadcn-background), var(--qds-shadcn-foreground));box-shadow:0 0 0 1px light-dark(var(--qds-text-muted), transparent)}}`
+// never regenerated; applyDeclaredFixes rewrites the flattened baseline rule list
+// so the rest of it must still match verbatim, and an unlisted change still fails.
 
 // The five primary-derived aliases re-resolve at every palette-bearing scope.
 const PRESSED_ANCHOR = '--qds-color-primary-pressed: color-mix(in srgb, var(--qds-color-primary) var(--qds-fill-pressed-mix), var(--qds-fill-state-base))'
 const PRIMARY_ALIASES = '--qds-banner-accent: var(--qds-color-primary);--qds-banner-accent-rgb: var(--qds-color-primary-rgb);--qds-notify-accent: var(--qds-color-primary);--qds-notify-accent-rgb: var(--qds-color-primary-rgb);--qds-pagination-active-border: rgba(var(--qds-color-primary-rgb), var(--qds-tonal-border-opacity))'
-
-export function applyDeclaredShadcnChanges(css) {
-  if (!css.includes(SWITCH_BEFORE) || !css.includes(SWITCH_FOCUS)) throw new Error('S01: shadcn switch baseline rules not found')
-  return css.replace(SWITCH_BEFORE, SWITCH_AFTER).replace(SWITCH_FOCUS, `${SWITCH_FOCUS}${SWITCH_SCHEME}`)
-}
-// F03: the dark-card chrome re-binds and the term bar step, characterized here.
-const CARD_CHROME = [
-  '--qds-surface-brand-soft: color-mix(in srgb, var(--qds-color-primary) 36%, var(--qds-text-strong));',
-  '--qds-toolbar-bg: var(--qds-bg-card);--qds-mica-alt: var(--qds-bg-card);--qds-segmented-track-bg: var(--qds-bg-surface-2);--qds-segmented-thumb-bg: var(--qds-control-fill-default);--qds-surface-focus-block: var(--qds-bg-surface-2);',
-]
-const TERM_BAR = /((?:\.qds-variant-term\)\) )?\.q-bar:not\(\.q-bar--dark\)\{background:)var\(--qds-surface-0\)(\})/g
-
-// F04: bare headings drop to element specificity, still ahead of Quasar by source order.
-const HEADING_FAMILY = ['body.qds-ui :where(h1,h2,h3,h4,h5,h6),', ':where(body.qds-ui) :is(h1,h2,h3,h4,h5,h6),']
-const HEADING_WEIGHT = /body\.qds-ui :where\((h[1-6])(:not\([^)]*\))\)/g
-const HEADING_STEP = /body\.qds-ui :where\((h[1-6])\)\{/g
-const headingChanges = (css) => css.replace(HEADING_FAMILY[0], HEADING_FAMILY[1]).replace(HEADING_WEIGHT, ':where(body.qds-ui) $1:where($2)').replace(HEADING_STEP, ':where(body.qds-ui) $1{')
-
-// F05: the win fidelity additions are win-scoped and never edit a frozen rule.
-export const ADDED_WIN_RULE = /^(?!.*qds-variant-(?!win\b)).*qds-variant-win\b/
-
-export const ADDED_IMPORTANT_RULE = /^@layer qds-important\|[^|]*\.q-field__focusable-action:focus-visible\{outline:[^}]*!important\}$/
-
-export function applyDeclaredFluentChanges(css, { layered = false } = {}) {
-  const mediaScrim = '--qds-media-scrim-strong: rgba(0, 0, 0, 0.86);'
-  const scrimFg = css.includes('--qds-media-scrim-fg') ? css : css.replace(mediaScrim, `${mediaScrim}--qds-media-scrim-fg: #ffffff;`)
-  const text = headingChanges(scrimFg.replaceAll(ON_FILL[0], ON_FILL[1]).replace(CARD_CHROME[0], CARD_CHROME.join('')))
-  return layered
-    ? text.replace(FOCUS_RING, '$1$2').replace(TERM_BAR, '$1var(--qds-bg-card)$2')
-    : text.replace(FOCUS_RING, '$1outline:var(--qds-focus-ring-width) solid var(--qds-stroke-focus) !important;$2').replace(TERM_BAR, '$1var(--qds-bg-card)$2')
-}
-
-// Inverse of the declared changes, for gates hashing the historical text.
-const PRIMARY_ALIAS_BLOCK = '--qds-banner-accent: var(--qds-color-primary);\n    --qds-banner-accent-rgb: var(--qds-color-primary-rgb);\n    --qds-notify-accent: var(--qds-color-primary);\n    --qds-notify-accent-rgb: var(--qds-color-primary-rgb);\n    --qds-pagination-active-border: rgba(var(--qds-color-primary-rgb), var(--qds-tonal-border-opacity));\n    '
-// The historical text carries exactly one alias re-emission per palette-bearing scope.
-const PRIMARY_ALIAS_RE_EMISSIONS = 5
-export function revertDeclaredFluentChanges(css) {
-  const stripped = css.split(PRIMARY_ALIAS_BLOCK)
-  if (stripped.length - 1 !== PRIMARY_ALIAS_RE_EMISSIONS) throw new Error(`A06: expected ${PRIMARY_ALIAS_RE_EMISSIONS} primary-derived alias re-emissions, found ${stripped.length - 1}`)
-  return stripped.join('')
-    .split('}').map(block => block.replace(ON_FILL[1], ON_FILL[0])).join('}')
-    .replace(CARD_CHROME.join(''), CARD_CHROME[0])
-    .replace(/^\s*--qds-media-scrim-fg:[^;]*;\n/m, '')
-    .replace(TERM_BAR, '$1var(--qds-surface-0)$2')
-    .replace(HEADING_FAMILY[1], HEADING_FAMILY[0])
-    .replace(/:where\(body\.qds-ui\) (h[1-6]):where\((:not\([^)]*\))\)/g, 'body.qds-ui :where($1$2)')
-    .replace(/:where\(body\.qds-ui\) (h[1-6])\{/g, 'body.qds-ui :where($1){')
-}
 
 // Rule-level declared fixes, applied to the flattened rule list as compiled.
 const SHADCN_DISABLED = '.qds-variant-shadcn:is(.qds-ui,.qds-ui *) .q-item.disabled{color:var(--qds-fg-disabled)}'
@@ -101,66 +20,6 @@ const SHADCN_HEADER_INPUT_FOCUS = '.qds-variant-shadcn:is(.qds-ui,.qds-ui *) .q-
 const CHIP_EDGE = ['border:var(--qds-border-width-control) solid;border-color:var(--qds-control-stroke-top) var(--qds-control-stroke-default) var(--qds-control-stroke-bottom);', 'border:var(--qds-border-width-control) solid color-mix(in srgb, var(--qds-control-stroke-top), var(--qds-control-stroke-bottom));']
 const ACCENT_EDGE = '{border-color:var(--qds-control-stroke-on-accent-top) var(--qds-control-stroke-on-accent-top) var(--qds-control-stroke-on-accent-bottom)}'
 const PILL_BUTTON_EDGE = '.qds-ui [class*=q-btn--round]{--qds-control-stroke-top: var(--qds-control-stroke-default);--qds-control-stroke-bottom: var(--qds-control-stroke-top);--qds-control-stroke-on-accent-bottom: var(--qds-control-stroke-on-accent-top)}'
-
-// Dense native labels keep the static QDS transform; Shadcn separates input and ring paint.
-const STATIC_DENSE_LABEL = '.qds-ui .q-field--dense:not(.qds-field--float,.qds-field--stacked-animated) .q-field__label{transform:none}'
-const SHADCN_SCOPE = '.qds-variant-shadcn:is(.qds-ui,.qds-ui *) '
-const SHADCN_FIELD = `${SHADCN_SCOPE}.q-field`
-const FIELD_CONTROL = ' .q-field__control'
-const FIELD_FOLDS = new Map()
-function foldField(prefix, classes, suffix = '') {
-  FIELD_FOLDS.set(classes.map(name => `${prefix}.${name}${suffix}`).join(','), `${prefix}:is(.${classes.join(',.')})${suffix}`)
-}
-foldField('.qds-ui ', ['q-field--standard', 'q-field--borderless'])
-foldField('.qds-ui ', ['q-field--auto-height', 'q-textarea'], FIELD_CONTROL)
-foldField('.qds-ui ', ['q-field--outlined', 'q-field--filled', 'q-field--standout'], FIELD_CONTROL)
-foldField('.qds-ui ', ['q-field--filled', 'q-field--standard'], `${FIELD_CONTROL}::before`)
-foldField('.qds-ui ', ['q-field--filled', 'q-field--standout'], FIELD_CONTROL)
-foldField('.qds-ui ', ['q-field--filled', 'q-field--standout'], `${FIELD_CONTROL}:hover`)
-for (const [classes, suffix] of [
-  [['native', 'prefix', 'suffix'], ''], [['prefix', 'suffix'], ''], [['native', 'input'], '::placeholder'],
-  [['before', 'prepend'], ''], [['after', 'append'], ''],
-]) foldField('.qds-ui .q-field ', classes.map(name => `q-field__${name}`), suffix)
-for (const suffix of ['', '.q-field--dense', ' .q-field__control-container', ' .q-field__label']) {
-  foldField('.qds-ui ', ['qds-field--float', 'qds-field--stacked-animated'], suffix)
-}
-foldField(SHADCN_SCOPE, ['q-field--filled', 'q-field--standout'], `.q-field--readonly${FIELD_CONTROL}:hover`)
-const ONE_FIELD = ':is(.q-field--outlined,.q-field--filled)'
-for (const suffix of ['', FIELD_CONTROL]) {
-  FIELD_FOLDS.set(`.qds-ui.qds-variant-one ${ONE_FIELD}${suffix},.qds-ui .qds-variant-one ${ONE_FIELD}${suffix}`, `:is(.qds-ui.qds-variant-one,.qds-ui .qds-variant-one) ${ONE_FIELD}${suffix}`)
-}
-const OUTLINED_BACKGROUND = `${SHADCN_FIELD}--outlined${FIELD_CONTROL}`
-const READONLY_BACKGROUND = `${SHADCN_FIELD}--readonly${FIELD_CONTROL}:hover{background:var(--qds-control-fill-default)}`
-
-export function normalizeDeclaredFieldTokens(rule) {
-  return rule.includes('qds-variant-shadcn') ? rule.replace(/--_qds-edge: light-dark\(#[\da-f]{6},#[\da-f]{6}\);/, '') : rule
-}
-
-export function applyDeclaredFieldFixes(rule) {
-  const head = rule.slice(0, rule.lastIndexOf('|') + 1)
-  const selector = rule.slice(head.length, rule.indexOf('{'))
-  const fold = FIELD_FOLDS.get(selector)
-  if (fold) return [`${head}${fold}${rule.slice(rule.indexOf('{'))}`]
-  if (rule === `${head}${OUTLINED_BACKGROUND}{background:var(--qds-control-fill-default)}`) return [`${head}${OUTLINED_BACKGROUND},${READONLY_BACKGROUND}`]
-  if (rule === `${head}${READONLY_BACKGROUND}`) return []
-  if (selector === '.qds-ui .q-field--labeled .q-field__label') return [rule, `${head}${STATIC_DENSE_LABEL}`]
-  if (rule.includes('.qds-ui .qds-field--start .q-field__label{')) return [rule.replace('.qds-field--start .q-field__label', '.qds-field--start.q-field--labeled .q-field__label')]
-  if (rule.endsWith(`${SHADCN_FIELD}{--qds-field-stroke: var(--qds-control-stroke-strong)}`)) {
-    return [rule, `${head}@supports(color: light-dark(black, white))|@media not (prefers-contrast: more)|${SHADCN_FIELD}--outlined:where(:not(.q-field--readonly,.q-field--disabled)){--qds-field-stroke: var(--_qds-edge)}`]
-  }
-  if (rule.includes(`${SHADCN_FIELD}--highlighted:not(`) && rule.endsWith(' .q-field__control::before{border-color:var(--qds-stroke-focus)}')) {
-    return [rule.replace('border-color:var(--qds-stroke-focus)', 'border-color:var(--qds-field-focus-stroke)')]
-  }
-  // Shadcn outline buttons share the outlined field rest edge.
-  const outline = '.qds-variant-shadcn:is(.qds-ui,.qds-ui *) .q-btn--outline'
-  if (rule === `${head}${outline}{border-color:var(--qds-control-stroke-strong);box-shadow:inset 0 0 0 100vmax var(--qds-button-outline-fill, var(--qds-control-fill-default))}`) {
-    return [rule, `${head}@supports(color: light-dark(black, white))|@media not (prefers-contrast: more)|${outline}:where(:not(.disabled)){border-color:var(--_qds-edge, var(--qds-control-stroke-strong))}`]
-  }
-  // Clipped tab panels keep inline room for card edges.
-  if (rule.endsWith('.qds-variant-shadcn:is(.qds-ui,.qds-ui *) .q-tab-panel{padding:var(--qds-space-md) 0}')) return [rule.replace('padding:var(--qds-space-md) 0}', 'padding:var(--qds-space-md) var(--qds-space-xs)}')]
-  if (rule.endsWith('>.q-panel>.q-tab-panel{padding:var(--qds-space-lg) 0 0}')) return [rule.replace('padding:var(--qds-space-lg) 0 0}', 'padding:var(--qds-space-lg) var(--qds-space-xs) var(--qds-space-xs)}')]
-  return [rule]
-}
 
 export function applyDeclaredFixes(rules) {
   const out = []

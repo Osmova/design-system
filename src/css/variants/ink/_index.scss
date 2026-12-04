@@ -1,0 +1,5 @@
+@use 'components';
+
+@mixin styles {
+  @include components.styles;
+}

@@ -10,12 +10,12 @@ const loadPaths = [fileURLToPath(root)]
 const compile = (source) => compileString(source, { loadPaths, style: 'compressed', silenceDeprecations: ['if-function'] }).css
 const families = ['button', 'field', 'menu', 'tabs', 'capability']
 const roles = ['primary', 'secondary', 'accent', 'positive', 'negative', 'warning', 'info']
-const grammar = () => compile(`@use 'src/css/components/variants/glass';
+const grammar = () => compile(`@use 'src/css/variants/glass/controls' as glass;
   ${families.map((family) => `@include glass.${family};`).join('')}`)
 
 test('the glass grammar compiles identically with or without the compatibility grammar loaded', () => {
   const standalone = grammar()
-  const withCompatibility = compile(`@use 'src/css/components/variants/glass';
+  const withCompatibility = compile(`@use 'src/css/variants/glass/controls' as glass;
     ${['button', 'field', 'menu', 'tabs'].map((family) => `@use 'src/css/components/${family}';`).join('')}
     ${families.map((family) => `@include glass.${family};`).join('')}`)
   assert.equal(standalone, withCompatibility)
@@ -83,24 +83,17 @@ test('no-filter, reduced transparency, forced colours and increased contrast all
 
 // ── Contrast is a hard gate, computed from the shipped token values ──────────
 function glassTokens(scheme) {
-  const prefix = scheme === 'dark' ? 'dark-' : 'light-'
-  const palette = scheme === 'dark' ? 'dark-' : ''
   const keys = [
-    ...[0, 1, 2, 3].map((step) => [`surface-${step}`, `${prefix}surface-${step}`]),
-    ['text', `${prefix}text`], ['text-strong', `${prefix}text-strong`], ['text-muted', `${prefix}text-muted`],
-    ['stroke-strong', `${prefix}stroke-strong`], ['hc-primary', `${prefix}hc-primary`],
-    ...['button-fill', 'field-fill', 'standout-fill', 'field-label', 'selection-fill', 'selection-label', 'segmented-thumb']
-      .map((name) => [name, `${prefix}${name}`]),
-    ...['thin', 'regular', 'thick'].flatMap((level) => ['opacity', 'brightness'].map((key) =>
-      [`${level}-${key}`, `${prefix}${level}-${key}`])),
-    ...roles.map((role) => [role, `${palette}${role}`]),
-    ['primary-dark', `${palette}primary-dark`],
-    ...['brand', 'accent', 'positive', 'warning', 'negative', 'info'].map((wash) => [`soft-${wash}`, `${palette}soft-${wash}`]),
+    ...[0, 1, 2, 3].map((step) => `surface-${step}`), 'text', 'text-strong', 'text-muted', 'stroke-strong', 'hc-primary',
+    'button-fill', 'field-fill', 'standout-fill', 'field-label', 'selection-fill', 'selection-label', 'segmented-thumb',
+    ...['thin', 'regular', 'thick'].flatMap((level) => ['opacity', 'brightness'].map((key) => `${level}-${key}`)),
+    ...roles, 'primary-dark',
   ]
   const css = compile(`@use 'sass:map';@use 'src/tokens/default' as t;
-    $glass: map.get(t.$variants, glass);
-    .probe{${keys.map(([name, key]) => `--${name}:#{map.get($glass, '${key}')};`).join('')}
-    ${roles.map((role) => `--on-${role}:#{map.get(map.get($glass, '${prefix}on-fill'), ${role})};`).join('')}}`)
+    $glass: map.get(t.$variants, glass, ${scheme});
+    .probe{${keys.map((key) => `--${key}:#{map.get($glass, '${key}')};`).join('')}
+    ${['brand', 'accent', 'positive', 'warning', 'negative', 'info'].map((wash) => `--soft-${wash}:#{map.get($glass, soft, ${wash})};`).join('')}
+    ${roles.map((role) => `--on-${role}:#{map.get($glass, on-fill, ${role})};`).join('')}}`)
   return Object.fromEntries([...css.matchAll(/--([\w-]+):\s*([^;}]+)/g)].map(([, name, value]) =>
     [name, /-(opacity|brightness)$/.test(name) ? parseFloat(value) : parseRgb(value.trim())]))
 }

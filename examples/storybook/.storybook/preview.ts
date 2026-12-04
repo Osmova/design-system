@@ -1,82 +1,68 @@
 import type { Preview } from '@storybook/vue3-vite'
 import { setup } from '@storybook/vue3-vite'
-import { h } from 'vue'
-import {
-  ClosePopup,
-  BottomSheet,
-  Dialog,
-  Loading,
-  LoadingBar,
-  Notify,
-  Quasar,
-} from 'quasar'
+import { h, type Component } from 'vue'
+import * as quasar from 'quasar'
 
-// T185 shared catalog: the controller comes from the COMPILED package entrypoint
-// (@osmova/quasar-design-system -> dist). The catalog preview helper resolves the
-// same dist file through a repository-relative import, and Vite resolves both
-// specifiers to the same realpath module, so the injection key identity holds.
+// The controller comes from the compiled package entrypoint (dist); the catalog
+// preview helper resolves the same file, so the injection key identity holds.
 import {
   configureDesignSystem,
   qdsIconSet,
+  qdsLucideIconSet,
   DESIGN_SYSTEM_VARIANTS,
+  INK_COLORS,
   SHADCN_BASE_COLORS,
+  type CanonicalDesignSystemVariantName,
   type DesignSystemController,
   type DesignSystemMode,
+  type InkColor,
+  type ShadcnBaseColor,
 } from '@osmova/quasar-design-system'
 import { ownPreviewController } from '../../../catalog/preview/index'
 
-// Adoption CSS ordering mirrors the documented consumer path: native Quasar CSS
-// first, then optional fonts, then the QDS tokens/component overrides AFTER
-// Quasar (unlayered overrides win via `.qds-ui` scope, they must load last).
-import 'quasar/src/css/index.sass'
+// Same consumer order as the gallery: native Quasar, QDS, QWindow extension, then demo helpers and fonts.
+import '../../gallery/src/adoption-default.scss'
+import '../../gallery/src/fonts/plus-jakarta-sans.css'
+import '../../gallery/src/gallery.css'
 import '@osmova/quasar-design-system/fonts/default.css'
 import '@osmova/quasar-design-system/fonts/open-sans.css'
 import '@osmova/quasar-design-system/fonts/selawik.css'
-import '@osmova/quasar-design-system/css/all'
+import '@osmova/quasar-design-system/fonts/zen.css'
+import '@osmova/quasar-design-system/fonts/ink.css'
+import '@osmova/quasar-design-system/fonts/shadcn.css'
+import '../stories/stories.css'
 
-interface PreviewController {
-  state: { initialized: boolean }
-  setMode(mode: DesignSystemMode): unknown
-  setVariant(variant: string): unknown
-  setShadcnBaseColor(color: string): unknown
-}
+// The gallery relies on the Quasar Vite auto-import; the catalog registers every native component instead.
+const components = Object.fromEntries(
+  Object.entries(quasar).filter(([name]) => /^Q[A-Z]/.test(name)),
+) as Record<string, Component>
 
-interface CatalogGlobals {
-  mode?: DesignSystemMode
-  variant?: string
-  shadcnBaseColor?: string
-}
-
-/**
- * One explicitly owned controller per preview document/app.
- *
- * `setup` runs on EVERY Vue app the renderer creates for this canvas document:
- * on forced remounts the previous app is unmounted first (our app.onUnmount
- * destroys that controller and drops its classes/attrs), then the fresh app
- * gets a fresh explicit controller. Non-remount arg updates reuse the same app,
- * so the same owned controller serves the whole document — never a second
- * authority, and never the module-global fallback.
- */
 setup((app) => {
-  app.use(Quasar, {
+  app.use(quasar.Quasar, {
     iconSet: qdsIconSet,
-    plugins: { BottomSheet, Dialog, Loading, LoadingBar, Notify },
-    directives: { ClosePopup },
+    components,
+    plugins: {
+      BottomSheet: quasar.BottomSheet,
+      Dialog: quasar.Dialog,
+      Loading: quasar.Loading,
+      LoadingBar: quasar.LoadingBar,
+      Notify: quasar.Notify,
+    },
+    directives: { ClosePopup: quasar.ClosePopup },
+    config: { loadingBar: { color: 'primary', size: '4px', skipHijack: true } },
   })
 
   const controller = configureDesignSystem(app, {
     persist: false,
     mode: 'light',
-    variant: 'win',
+    variant: 'default',
+    iconSets: { shadcn: qdsLucideIconSet },
   })
-
-  // Explicit dispose: a destroyed app removes the body attributes/classes it
-  // painted; the fresh app re-derives its own controller afterwards.
   ownPreviewController(app, controller)
 })
 
 const variants = Object.values(DESIGN_SYSTEM_VARIANTS)
-const paletteNames = SHADCN_BASE_COLORS.map((palette) => palette.name)
+  .filter(({ name, cssClass }) => cssClass === `qds-variant-${name}`)
 
 export const globalTypes = {
   mode: {
@@ -107,13 +93,39 @@ export const globalTypes = {
       title: 'Shadcn palette',
       icon: 'paintbrush',
       dynamicTitle: true,
-      items: paletteNames.map((name) => ({ value: name, title: name })),
+      items: SHADCN_BASE_COLORS.map(({ name }) => ({ value: name, title: name })),
+    },
+  },
+  inkColor: {
+    description: 'Ink colour (controller.setInkColor; ink variant only)',
+    toolbar: {
+      title: 'Ink colour',
+      icon: 'contrast',
+      dynamicTitle: true,
+      items: INK_COLORS.map(({ name }) => ({ value: name, title: name })),
     },
   },
 } as const
 
+interface CatalogGlobals {
+  mode?: DesignSystemMode
+  variant?: CanonicalDesignSystemVariantName
+  shadcnBaseColor?: ShadcnBaseColor
+  inkColor?: InkColor
+}
+
 const preview: Preview = {
   parameters: {
+    layout: 'padded',
+    options: {
+      storySort: {
+        order: [
+          'Introduction', 'Guides', 'Foundations',
+          'Components', ['Overview', 'Actions', 'Forms', 'Data display', 'Navigation', 'Overlays', 'Feedback', 'Media and layout', 'Plugins', ['Overview']],
+          'Patterns', 'Conformance',
+        ],
+      },
+    },
     controls: {
       matchers: {
         color: /(background|color)$/i,
@@ -121,59 +133,42 @@ const preview: Preview = {
       },
     },
     docs: {
-      // Per-canvas isolation (docs canvases render in their own iframe document).
-      // This is the addon-docs 10.x parameter read by the bundled Canvas blocks:
-      // `props.story?.inline ?? parameters.docs?.story?.inline ?? false`.
-      story: {
-        inline: false,
-      },
+      // Docs canvases render in their own iframe so each owns one controller.
+      story: { inline: false },
       iframeHeight: '480px',
-      source: {
-        type: 'code',
-      },
+      source: { type: 'code' },
     },
   },
   initialGlobals: {
     mode: 'light',
-    variant: 'win',
+    variant: 'default',
     shadcnBaseColor: 'neutral',
+    inkColor: 'charcoal',
   },
   decorators: [
     (story, context) => {
-      // Docs pages render canvases inside iframes; decorators still run for the
-      // docs chrome itself. Do not paint globals into the docs host document.
+      // Docs chrome runs decorators too; only canvases carry theme paint.
       if (context.viewMode === 'docs') {
         return story()
       }
 
       const holder = globalThis as unknown as Record<string, unknown>
-      const controller = holder.__qdsCatalogController as PreviewController | undefined
-      const phaseResolve = holder.__qdsCatalogPhase as (() => string) | undefined
-      const phase = phaseResolve?.() ?? 'unknown'
+      const controller = holder.__qdsCatalogController as DesignSystemController | undefined
+      const phase = (holder.__qdsCatalogPhase as (() => string) | undefined)?.() ?? 'unknown'
 
       if (!controller || !controller.state?.initialized || phase !== 'mounted') {
-        // Deterministic blocker surface instead of silently missing theme paint.
         return h(
           'div',
-          {
-            role: 'alert',
-            style:
-              'padding:1rem;border:1px solid #a4262c;color:#a4262c;font-family:ui-sans-serif,system-ui;',
-          },
+          { role: 'alert', style: 'padding:1rem;border:1px solid #a4262c;color:#a4262c;font-family:ui-sans-serif,system-ui;' },
           `Controller blocker: no live preview controller injected for this canvas document (phase: ${phase}). Host setup must call configureDesignSystem(app, { persist: false }) from the compiled package entrypoint.`,
         )
       }
 
       const globals = (context.globals ?? {}) as CatalogGlobals
-      if (globals.mode) {
-        controller.setMode(globals.mode)
-      }
-      if (globals.variant) {
-        controller.setVariant(globals.variant)
-      }
-      if (globals.variant === 'shadcn' && globals.shadcnBaseColor) {
-        controller.setShadcnBaseColor(globals.shadcnBaseColor)
-      }
+      if (globals.mode) controller.setMode(globals.mode)
+      if (globals.variant) controller.setVariant(globals.variant)
+      if (globals.shadcnBaseColor) controller.setShadcnBaseColor(globals.shadcnBaseColor)
+      if (globals.inkColor) controller.setInkColor(globals.inkColor)
 
       return story()
     },
@@ -181,4 +176,3 @@ const preview: Preview = {
 }
 
 export default preview
-export type { DesignSystemController }

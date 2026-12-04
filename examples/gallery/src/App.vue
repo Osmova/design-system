@@ -3,7 +3,6 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type Compon
 import { useQuasar } from 'quasar'
 import {
   PhBookOpenText,
-  PhBooks,
   PhCaretDown,
   PhDeviceMobile,
   PhMoonStars,
@@ -72,7 +71,6 @@ const variantIcons: Record<string, Component> = {
   default: PhCircle,
 }
 const linkIcons: Record<string, Component> = {
-  histoire: PhBooks,
   storybook: PhBookOpenText,
 }
 
@@ -202,7 +200,7 @@ watch(tab, revealActiveGalleryTab)
 
 <template>
   <q-layout view="hHh LpR fFf" class="gallery-layout" :class="{ 'gallery--embedded': embedded }">
-    <q-header v-if="!embedded" class="gallery-header">
+    <q-header v-if="!embedded" class="gallery-header qds-floating-off">
       <q-toolbar class="qds-glass-bar">
         <q-btn
           flat
@@ -377,7 +375,7 @@ watch(tab, revealActiveGalleryTab)
       bordered
       side="left"
       :width="236"
-      class="gallery-drawer"
+      class="gallery-drawer qds-floating-off"
     >
       <q-tabs
         v-model="tab"
@@ -401,7 +399,7 @@ watch(tab, revealActiveGalleryTab)
           <q-tab-panel name="tokens"><TokensSection /></q-tab-panel>
           <q-tab-panel name="typography"><TypographySection /></q-tab-panel>
           <q-tab-panel name="compare"><CompareSection /></q-tab-panel>
-          <q-tab-panel name="components"><ComponentsSection /></q-tab-panel>
+          <q-tab-panel name="components"><ComponentsSection :base-preview="config.basePreview" /></q-tab-panel>
           <q-tab-panel name="forms"><FormsSection /></q-tab-panel>
           <q-tab-panel name="apps"><AppsSection /></q-tab-panel>
           <q-tab-panel name="catalog"><CatalogSection /></q-tab-panel>

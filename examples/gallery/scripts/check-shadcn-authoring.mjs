@@ -14,15 +14,15 @@ const files = [
   'examples/gallery/src/components/ShadcnPalettePanels.vue',
   'examples/gallery/src/conformance/NativeConformance.vue', 'examples/gallery/src/conformance/NativeScheme.vue',
   'examples/gallery/src/conformance/NativeStates.vue', 'examples/gallery/src/conformance/NativeOracle.vue',
-  'stories/_shared/StoryShell.vue', 'stories/shadcn-native.story.vue',
-  'histoire.setup.ts', 'examples/gallery/vite.config.ts',
+  'examples/gallery/vite.config.ts',
   'examples/gallery/playwright.config.ts', 'examples/gallery/playwright.shadcn-reference.config.ts',
   'examples/gallery/src/conformance/bootstrap.ts', 'examples/gallery/src/conformance/main.ts', 'examples/gallery/src/conformance/main-layered.ts',
   'examples/gallery/tests/visual/helpers.ts', 'examples/gallery/tests/visual/shadcn-browser.ts',
   'examples/gallery/tests/visual/shadcn-coverage.ts', 'examples/gallery/tests/visual/shadcn-catalog.spec.ts',
   'examples/gallery/tests/visual/shadcn-contracts.spec.ts', 'examples/gallery/tests/visual/shadcn-overlays.spec.ts',
   'examples/gallery/tests/visual/shadcn-reference.spec.ts', 'examples/gallery/tests/visual/variants.spec.ts',
-  'examples/gallery/tests/visual/forms.spec.ts', 'examples/gallery/tests/visual/apps.spec.ts',
+  'examples/gallery/tests/visual/group-actions.spec.ts', 'examples/gallery/tests/visual/apps.spec.ts',
+  'examples/gallery/tests/visual/group-navigation.spec.ts', 'examples/gallery/tests/visual/group-data.spec.ts',
   'examples/gallery/tests/visual/control-composition.spec.ts', 'examples/gallery/tests/visual/overrides.spec.ts',
 ]
 let failures = 0

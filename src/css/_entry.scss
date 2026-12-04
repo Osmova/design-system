@@ -1,0 +1,100 @@
+@use 'layers';
+@use '../themes/fallbacks';
+@use '../themes/default';
+@use 'base';
+@use 'utilities';
+@use 'components/button';
+@use 'components/badge';
+@use 'components/chip';
+@use 'components/card';
+@use 'components/field';
+@use 'components/menu';
+@use 'components/list';
+@use 'components/toolbar';
+@use 'components/notification';
+@use 'components/tabs';
+@use 'components/rating';
+@use 'components/dialog';
+@use 'components/table';
+@use 'components/popup';
+@use 'components/pagination';
+@use 'components/drawer';
+@use 'components/footer';
+@use 'components/selection';
+@use 'components/plugins';
+@use 'components/breadcrumbs';
+@use 'components/button-group';
+@use 'components/avatar';
+@use 'components/banner';
+@use 'components/forms';
+@use 'components/form-field';
+@use 'components/loading-data';
+@use 'components/complex-media';
+@use 'components/compositions';
+@use 'variants/win' as win;
+@use 'variants/shadcn' as shadcn;
+@use 'variants/one' as one;
+@use 'variants/term' as term;
+@use 'variants/glass' as glass;
+@use 'variants/zen' as zen;
+@use 'variants/ink' as ink;
+@use 'variants/default' as osmova;
+@use 'variants/floating' as variant-floating;
+@use 'variants/panels' as variant-panels;
+@use 'variants/field-labels' as variant-field-labels;
+
+@mixin quasar-styles {
+  @include button.styles;
+  @include badge.styles;
+  @include chip.styles;
+  @include card.styles;
+  @include field.styles;
+  @include menu.styles;
+  @include list.styles;
+  @include toolbar.styles;
+  @include notification.styles;
+  @include tabs.styles;
+  @include rating.styles;
+  @include dialog.styles;
+  @include table.styles;
+  @include popup.styles;
+  @include pagination.styles;
+  @include drawer.styles;
+  @include footer.styles;
+  @include selection.styles;
+  @include plugins.styles;
+  @include breadcrumbs.styles;
+  @include button-group.styles;
+  @include avatar.styles;
+  @include banner.styles;
+  @include forms.styles;
+  @include form-field.styles;
+  @include loading-data.styles;
+  @include complex-media.styles;
+  @include compositions.styles;
+  @include win.styles;
+  @include shadcn.styles;
+  @include one.styles;
+  @include term.styles;
+  @include glass.styles;
+  @include zen.styles;
+  @include ink.styles;
+  @include osmova.styles;
+  @include variant-floating.styles;
+  @include variant-panels.styles;
+  @include variant-field-labels.styles;
+  @include card.modifiers;
+  @include tabs.modifiers;
+}
+
+@mixin styles($layered: false) {
+  @if $layered {
+    @layer qds.base { @include base.styles; }
+    @layer qds.utilities { @include utilities.styles; }
+    @layer qds.quasar { @include quasar-styles; }
+  } @else {
+    @include base.styles;
+    @include utilities.styles;
+    @include quasar-styles;
+  }
+}

@@ -175,7 +175,7 @@ def preserve_assets(previous, stage):
     # to the incoming and immediately previous artifact rather than a growing union.
     # Storybook is absent on purpose: it emits unhashed names inside its own assets/.
     for name, digest in read_manifest(previous).items():
-        if not name.startswith(("assets/", "histoire/assets/")):
+        if not name.startswith("assets/"):
             continue
         source = previous / name
         for parent in PurePosixPath(name).parents:

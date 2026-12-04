@@ -212,7 +212,9 @@ test('T180 filled secondary roles and landscape clock retain native bounds', asy
       expect((await paint(button)).textContrast, `${palette}/${mode}/${role} solid pairing`).toBeGreaterThanOrEqual(4.5)
     }
     const outline = page.locator('[data-oracle="button"]').getByRole('button', { name: 'Outline', exact: true })
-    expect((await paint(outline)).borderContrast).toBeGreaterThanOrEqual(3)
+    await page.emulateMedia({ contrast: 'more' })
+    expect((await paint(outline)).borderContrast, 'increased contrast restores the 3:1 edge').toBeGreaterThanOrEqual(3)
+    await page.emulateMedia({ contrast: 'no-preference' })
   }
   await info.attach('filled-secondary-normal-motion', { body: await page.locator('[data-oracle="button"]').screenshot({ animations: 'allow' }), contentType: 'image/png' })
   await page.goto('/#catalog')

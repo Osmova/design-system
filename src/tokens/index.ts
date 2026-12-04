@@ -87,6 +87,7 @@ export const QDS_TOKENS = [
   '--qds-color-primary-pressed',
   '--qds-color-secondary',
   '--qds-color-accent',
+  '--qds-color-tertiary',
   '--qds-color-positive',
   '--qds-color-negative',
   '--qds-color-warning',
@@ -98,6 +99,7 @@ export const QDS_TOKENS = [
   '--qds-color-primary-dark-rgb',
   '--qds-color-secondary-rgb',
   '--qds-color-accent-rgb',
+  '--qds-color-tertiary-rgb',
   '--qds-color-positive-rgb',
   '--qds-color-negative-rgb',
   '--qds-color-warning-rgb',
@@ -108,6 +110,13 @@ export const QDS_TOKENS = [
   '--qds-surface-1',
   '--qds-surface-2',
   '--qds-surface-3',
+  '--qds-surface-muted',
+  '--qds-sidebar-bg',
+  '--qds-sidebar-text',
+  '--qds-sidebar-border',
+  '--qds-floating-gap',
+  '--qds-floating-radius',
+  '--qds-floating-shadow',
   '--qds-surface-glass',
   '--qds-surface-brand-soft',
   '--qds-surface-accent-soft',
@@ -126,6 +135,7 @@ export const QDS_TOKENS = [
   '--qds-text-on-primary',
   '--qds-text-on-secondary',
   '--qds-text-on-accent',
+  '--qds-text-on-tertiary',
   '--qds-text-on-positive',
   '--qds-text-on-negative',
   '--qds-text-on-warning',
@@ -171,9 +181,17 @@ export const QDS_TOKENS = [
   '--qds-radius-xl',
   '--qds-radius-full',
   '--qds-radius-control',
+  '--qds-radius-field',
+  '--qds-radius-box',
+  '--qds-radius-selector',
+  '--qds-radius-item',
+  '--qds-radius-check',
+  '--qds-radius-frame',
 
   // ── Shadows ─────────────────────────────────────────────────────────
   '--qds-shadow-sm',
+  '--qds-shadow-xs',
+  '--qds-shadow-toast',
   '--qds-shadow-md',
   '--qds-shadow-lg',
   '--qds-shadow-2',
@@ -187,6 +205,7 @@ export const QDS_TOKENS = [
   '--qds-font-family',
   '--qds-font-family-display',
   '--qds-font-family-accent',
+  '--qds-font-family-mono',
   '--qds-font-weight-regular',
   '--qds-font-weight-medium',
   '--qds-font-weight-semibold',
@@ -198,19 +217,29 @@ export const QDS_TOKENS = [
   '--qds-motion-duration-fast',
   '--qds-motion-duration-base',
   '--qds-motion-duration-medium',
+  '--qds-motion-duration-moderate',
   '--qds-motion-duration-slow',
   '--qds-motion-ease-out',
   '--qds-motion-ease-in-out',
+  // Legacy composite (drawer/bottom-sheet curve); not an alias of the shadcn Sheet tokens below.
+  '--qds-motion-sheet',
+  // shadcn Sheet: open 500ms, close 300ms, ease-in-out.
+  '--qds-motion-duration-sheet-open',
+  '--qds-motion-duration-sheet-close',
+  '--qds-motion-ease-sheet',
 
   // ── Focus ring ──────────────────────────────────────────────────────
   '--qds-focus-ring-width',
   '--qds-focus-ring-offset',
   '--qds-focus-ring-opacity',
+  '--qds-focus-ring-spread',
+  '--qds-focus-ring-paint',
 
   // ── State opacities ─────────────────────────────────────────────────
   '--qds-state-hover-opacity',
   '--qds-state-focus-opacity',
   '--qds-state-press-opacity',
+  '--qds-state-drag-opacity',
   '--qds-disabled-opacity',
 
   // ── Tonal opacities ─────────────────────────────────────────────────
@@ -230,6 +259,12 @@ export const QDS_TOKENS = [
 
   // ── Control ─────────────────────────────────────────────────────────
   '--qds-control-size-sm',
+  '--qds-control-size-xs',
+  '--qds-control-size-xl',
+  '--qds-control-padding-inline',
+  '--qds-control-icon-padding-inline',
+  '--qds-control-gap',
+  '--qds-icon-stroke-width',
   '--qds-control-size-md',
   '--qds-control-size-lg',
   '--qds-control-font-size-sm',
@@ -248,6 +283,16 @@ export const QDS_TOKENS = [
   '--qds-button-size-lg',
   '--qds-field-size-sm',
   '--qds-field-size-md',
+  '--qds-field-size-labeled',
+  '--qds-field-size-dense-labeled',
+  '--qds-field-hint-size',
+  '--qds-field-error-size',
+  '--qds-field-bg',
+  '--qds-field-bg-disabled',
+  '--qds-field-bg-hover',
+  '--qds-field-border',
+  '--qds-field-border-strong',
+  '--qds-field-placeholder',
   '--qds-field-size-lg',
   '--qds-field-label-size-rest',
   '--qds-field-label-size-float',
@@ -309,6 +354,7 @@ export const QDS_TOKENS = [
   '--qds-button-round-size',
   '--qds-button-elevated-shadow',
   '--qds-button-elevated-shadow-hover',
+  '--qds-button-rest-shadow',
   '--qds-fab-size',
   '--qds-fab-mini-size',
 
@@ -345,6 +391,12 @@ export const QDS_TOKENS = [
   '--qds-chip-padding',
   '--qds-chip-dense-min-height',
   '--qds-chip-dense-padding',
+  '--qds-chip-touch-min-height',
+  '--qds-chip-fill-rest',
+
+  // ── Date (touch) ────────────────────────────────────────────────────
+  '--qds-date-touch-item-padding',
+  '--qds-date-touch-day-width',
 
   // ── Field ───────────────────────────────────────────────────────────
   '--qds-field-min-height',
@@ -371,6 +423,7 @@ export const QDS_TOKENS = [
   '--qds-interactive-border-strong',
   '--qds-interactive-text',
   '--qds-interactive-text-muted',
+  '--qds-interactive-icon',
 
   // ── Button (derived) ────────────────────────────────────────────────
   '--qds-button-icon-gap',
@@ -423,6 +476,8 @@ export const QDS_TOKENS = [
   '--qds-menu-border',
   '--qds-menu-item-min-height',
   '--qds-menu-item-min-height-value',
+  '--qds-menu-item-padding-block',
+  '--qds-menu-item-padding-inline',
   '--qds-menu-radius',
   '--qds-menu-shadow',
 
@@ -458,6 +513,8 @@ export const QDS_TOKENS = [
   // ── List (derived) ──────────────────────────────────────────────────
   '--qds-list-item-min-height',
   '--qds-list-item-min-height-value',
+  '--qds-item-padding',
+  '--qds-list-item-dense-min-height',
 
   // ── Expansion (derived) ─────────────────────────────────────────────
   '--qds-expansion-item-min-height',
@@ -486,6 +543,8 @@ export const QDS_TOKENS = [
   // ── Toolbar (derived) ───────────────────────────────────────────────
   '--qds-toolbar-bg',
   '--qds-toolbar-dense-min-height',
+  '--qds-toolbar-padding',
+  '--qds-toolbar-gap',
 
   // ── Tile (component) ────────────────────────────────────────────────
   '--qds-tile-min-width',
@@ -506,6 +565,14 @@ export const QDS_TOKENS = [
   '--qds-tab-active-bg',
   '--qds-tab-active-text',
   '--qds-tab-active-rail',
+  '--qds-indicator-thickness',
+  '--qds-indicator-radius',
+  '--qds-indicator-inset',
+  '--qds-tab-panel-padding',
+
+  // ── Tooltip (derived) ───────────────────────────────────────────────
+  '--qds-tooltip-bg',
+  '--qds-tooltip-fg',
 
   // ── Toggle (derived) ────────────────────────────────────────────────
   '--qds-toggle-track-width',
@@ -522,6 +589,7 @@ export const QDS_TOKENS = [
   '--qds-fg-primary',
   '--qds-fg-secondary',
   '--qds-fg-accent',
+  '--qds-fg-tertiary',
   '--qds-fg-positive',
   '--qds-fg-negative',
   '--qds-fg-warning',
@@ -561,6 +629,7 @@ export const QDS_TOKENS = [
   // ── Semantic segmented control ──────────────────────────────────────
   '--qds-segmented-track-bg',
   '--qds-segmented-thumb-bg',
+  '--qds-segmented-thumb-fg',
   '--qds-bar-dark-bg',
   '--qds-bar-dark-fg',
 
@@ -604,6 +673,8 @@ export const QDS_TOKENS = [
   '--qds-font-size-h6',
   '--qds-line-height-h6',
   '--qds-font-weight-h6',
+  '--qds-font-size-lg',
+  '--qds-line-height-lg',
   '--qds-font-size-subtitle1',
   '--qds-line-height-subtitle1',
   '--qds-font-weight-subtitle1',

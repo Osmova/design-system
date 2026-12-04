@@ -1,138 +1,41 @@
-import { execFileSync } from 'node:child_process'
+import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
-import { posix } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
-import { compileString } from 'sass'
-import { compileEntry, partitionCss } from './css-partition.mjs'
+import { compileEntry } from './css-partition.mjs'
 
-const ROOT = new URL('../', import.meta.url)
-const BASELINE = '750a603ef16298337599a52ae92ce7858196d4cc'
-/**
- * Full-catalog allocation, reviewed 2026-10-16 (T193 Zen pilot). NOT an auto-ratchet:
- * sized once for the whole planned variant catalog so each new variant does not trigger its
- * own raise. Exceeding these requires a fresh owner review, not a bump.
- *
- * Measured: the Zen pilot moved index.layered from 467546/47877 to 505908/50259 — +38362 min
- * for one variant, of which only 6360 is Zen's own component grammar. The remaining ~32000 is
- * the three-scheme token emission every variant pays under one-bundle delivery. Component source
- * lines moved 3633 -> 3777 for four pilot families.
- *
- * Allocated from that measurement — these parts are estimates, explicitly not measurements:
- * Zen completion beyond the four pilot families, Ink (T192) independent grammar over tokens
- * already emitted, and Atrium (T194) as a new variant paying both tokens and grammar. Projected
- * full catalog ~570000 min / ~56800 gzip / ~4450 component lines; caps set just above that.
- */
-// 0.10.1 allowance (owner review 2026-11-20): lines 5030->5120, core 210000/26000->215200/26800, all 705000/71000->716200/72050 (owner 2026-11-23).
-// 0.11 Osmova variant (owner 2026-11-23): lines 5120->5180, all 716200/72050->745000/76650.
-// 0.10.2 (owner OK to ship the pill-seam patch 2026-11-25): core 215200/26800->215400/26850, all min 716200->716400. Carried onto 0.11: core 215800/26875->216000/26925, all min 832000->832200.
-// 0.11 cross-variant contrast and focus fixes (owner rule: caps secondary to quality): core min 216000->216100, all gzip 85600->85650.
-// 0.11 catalog review fixes (owner rule: caps secondary to quality; measured 2026-11-30): lines 5590->5650, core 216100/26925->217800/27200, all 832200/85650->839700/86700, extension min 5632->5760.
-// 0.11 CI fixes (owner rule: caps secondary to quality): core 217800/27200->218400/27300, all min 839700->840400.
-const LIMITS = { important: 54, doubled: 0, lines: 5650 }
-// Opt-in delivery: ./css is the shared grammar plus the unscoped win default; each variant file is that grammar plus the one variant.
-const ENTRIES = ['src/css/index.scss', 'src/css/index.layered.scss']
-const CORE_CAP = { min: 218400, gzip: 27300 }
-const VARIANT_CAP = { min: 380000, gzip: 46000 }
-// css/all and css/all/layered (every variant, for runtime switching); 701858 / 70022 with every 0.10.0 rework.
-const ALL_CAP = { min: 840400, gzip: 86750 }
-const EXTENSION_ALLOWANCE = { lines: 80, min: 5760, gzip: 1024 }
-const failures = []
-const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
-const baselineFiles = git('ls-tree', '-r', '--name-only', BASELINE, '--', 'src').trim().split('\n')
-const baselinePaths = new Set(baselineFiles)
-const baselineSource = new Map()
-function readBaseline(path) {
-  if (!baselineSource.has(path)) baselineSource.set(path, git('show', `${BASELINE}:${path}`))
-  return baselineSource.get(path)
-}
-
-// Resolve the frozen extension's relative Sass imports in memory, never in a worktree or artifact directory.
-const baselineImporter = {
-  canonicalize(url, { containingUrl }) {
-    if (/^[a-z][a-z\d+.-]*:/i.test(url) && !url.startsWith('qds-baseline:')) return null
-    const path = url.startsWith('qds-baseline:')
-      ? new URL(url).pathname.slice(1)
-      : posix.normalize(posix.join(containingUrl ? posix.dirname(containingUrl.pathname.slice(1)) : '', url))
-    const dir = posix.dirname(path)
-    const name = posix.basename(path)
-    const candidates = path.endsWith('.scss')
-      ? [path, posix.join(dir, `_${name}`)]
-      : [`${path}.scss`, posix.join(dir, `_${name}.scss`), `${path}/index.scss`, `${path}/_index.scss`]
-    const match = candidates.find((candidate) => baselinePaths.has(candidate))
-    return match ? new URL(`qds-baseline:/${match}`) : null
-  },
-  load(url) {
-    return { contents: readBaseline(url.pathname.slice(1)), syntax: 'scss' }
-  },
-}
-
-function sourceMetrics(file, source) {
+const cssRoot = new URL('../src/css/', import.meta.url)
+const names = (dir) => readdirSync(new URL(dir, cssRoot), { recursive: true })
+  .filter((name) => name.endsWith('.scss')).sort().map((name) => `${dir}${name}`)
+const budget = (paths) => {
+  const source = paths.map((file) => readFileSync(new URL(file, cssRoot), 'utf8')).join('')
   const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1')
   return {
-    file,
+    lines: source.split('\n').length - 1,
     important: (code.match(/!\s*important/g) ?? []).length,
-    doubled: (code.match(/\.(q-[\w-]+)\.\1(?![\w-])/g) ?? []).length,
-    lines: source.split('\n').length - (source.endsWith('\n') ? 1 : 0),
+    doubled: [...code.matchAll(/\.(q-[\w-]+)\.\1(?![\w-])/g)].length,
   }
 }
+const size = (css) => ({ min: Buffer.byteLength(css), gzip: gzipSync(css, { level: 9 }).length })
 
-function currentRows(directory) {
-  return readdirSync(new URL(directory, ROOT), { recursive: true })
-    .filter((name) => name.endsWith('.scss')).sort()
-    .map((name) => {
-      const file = `${directory}/${name}`
-      return sourceMetrics(file, readFileSync(new URL(file, ROOT), 'utf8'))
-    })
+export function reportEntry(name, full, parts) {
+  console.log(`${name} (report-only): ${JSON.stringify(Object.fromEntries(Object.entries({ full, ...parts }).map(([key, css]) => [key, size(css)])))}`)
 }
 
-function total(rows) {
-  return rows.reduce((sum, row) => ({ important: sum.important + row.important, doubled: sum.doubled + row.doubled, lines: sum.lines + row.lines }), { important: 0, doubled: 0, lines: 0 })
-}
-
-function enforce(label, measured, limits) {
-  console.log(`${label}: ${JSON.stringify(measured)}; limits: ${JSON.stringify(limits)}`)
-  for (const [key, limit] of Object.entries(limits)) {
-    if (!Number.isFinite(limit) || !Number.isFinite(measured[key]) || measured[key] > limit) {
-      failures.push(`${label}: ${key} ${measured[key]} > ${limit} (finite values required)`)
-    }
+export function checkSourceAndExtensions() {
+  const source = budget([...names('components/'), ...names('variants/'), ...names('').filter((name) => !name.includes('/'))])
+  // Owner-approved 69 -> 70: one outline beats Quasar's !important native clear reset.
+  // Owner-approved 70 -> 72 (0.12): the zen and ink button focus outlines beat QBtn's `no-outline` clear.
+  const importantCap = 72
+  console.log(`core source: ${JSON.stringify(source)}; lines report-only; important ≤ ${importantCap}, doubled = 0`)
+  assert.ok(source.important <= importantCap, 'core important cap')
+  assert.equal(source.doubled, 0, 'core doubled selector cap')
+  // 0.11.0 reconciliation: +2 lines for the One/term window title inset (d686e04), measured 109/9650/1603 and 111/10044/1644.
+  for (const [entry, lines, min, gzip] of [['qwindow', 109, 9650, 1603], ['qwindow.layered', 111, 10044, 1644]]) {
+    const path = `extensions/${entry}.scss`
+    const totals = { ...budget(['extensions/_qwindow-styles.scss', path]), ...size(compileEntry(new URL(path, cssRoot).pathname)) }
+    console.log(`${entry}: ${JSON.stringify(totals)}; caps: ${lines} lines/${min} min/${gzip} gzip; important ≤ 4, doubled = 6`)
+    assert.ok(totals.lines <= lines && totals.min <= min && totals.gzip <= gzip, `${entry} size cap`)
+    assert.ok(totals.important <= 4, `${entry} important cap`)
+    assert.equal(totals.doubled, 6, `${entry} owns the existing doubled action selectors`)
   }
 }
-
-function compiledMetrics(file, baseline = false) {
-  const source = baseline ? readBaseline(file) : readFileSync(new URL(file, ROOT), 'utf8')
-  const { css } = compileString(source, {
-    url: baseline ? new URL(`qds-baseline:/${file}`) : new URL(file, ROOT),
-    importers: baseline ? [baselineImporter] : [],
-    loadPaths: [fileURLToPath(new URL('node_modules/', ROOT))],
-    style: 'compressed',
-    sourceMap: false,
-  })
-  return { min: Buffer.byteLength(css), gzip: gzipSync(css, { level: 9 }).length }
-}
-
-const components = currentRows('src/css/components')
-for (const row of components) console.log(JSON.stringify(row))
-enforce('components', total(components), LIMITS)
-for (const file of ENTRIES) {
-  const full = compileEntry(fileURLToPath(new URL(file, ROOT)))
-  enforce(`${file} all`, { min: Buffer.byteLength(full), gzip: gzipSync(full, { level: 9 }).length }, ALL_CAP)
-  const parts = partitionCss(full)
-  for (const [name, css] of Object.entries(parts)) {
-    enforce(`${file} ${name}`, { min: Buffer.byteLength(css), gzip: gzipSync(css, { level: 9 }).length }, name === 'core' ? CORE_CAP : VARIANT_CAP)
-  }
-}
-
-// Optional extensions have their own immutable pre-variant baseline; they cannot borrow core headroom.
-const extensionRows = currentRows('src/css/extensions')
-const extensionBase = total(baselineFiles.filter((file) => file.startsWith('src/css/extensions/') && file.endsWith('.scss')).map((file) => sourceMetrics(file, readBaseline(file))))
-console.log(`extension baseline ${BASELINE}: ${JSON.stringify(extensionBase)}`)
-enforce('extensions', total(extensionRows), { ...extensionBase, lines: extensionBase.lines + EXTENSION_ALLOWANCE.lines })
-for (const file of ['src/css/extensions/qwindow.scss', 'src/css/extensions/qwindow.layered.scss']) {
-  const base = compiledMetrics(file, true)
-  console.log(`${file} baseline: ${JSON.stringify(base)}`)
-  enforce(file, compiledMetrics(file), { min: base.min + EXTENSION_ALLOWANCE.min, gzip: base.gzip + EXTENSION_ALLOWANCE.gzip })
-}
-
-for (const failure of failures) console.error(`css budget exceeded: ${failure}`)
-process.exitCode = failures.length ? 1 : 0

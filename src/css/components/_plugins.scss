@@ -1,9 +1,5 @@
 @use '../materials';
 
-$one: ':is(.qds-ui.qds-variant-one, .qds-ui .qds-variant-one)';
-$term: ':is(.qds-ui.qds-variant-term, .qds-ui .qds-variant-term)';
-$shadcn: '.qds-variant-shadcn:is(.qds-ui,.qds-ui *)';
-
 @mixin styles {
   .qds-ui .q-dialog__inner > .q-bottom-sheet {
     width: min(32rem, calc(100vw - 2 * var(--qds-space-md)));
@@ -11,9 +7,19 @@ $shadcn: '.qds-variant-shadcn:is(.qds-ui,.qds-ui *)';
     margin-inline: auto;
     padding-block-end: var(--qds-space-sm);
     overflow: hidden auto;
-    border-radius: var(--qds-card-radius) var(--qds-card-radius) 0 0;
+    border-radius: var(--qds-radius-box) var(--qds-radius-box) 0 0;
     box-shadow: var(--qds-material-edge), var(--qds-shadow-lg);
     @include materials.material(thick);
+  }
+
+  .qds-ui .q-dialog__inner > .q-bottom-sheet::before {
+    content: '';
+    display: block;
+    width: 6.25rem;
+    height: var(--qds-space-sm);
+    margin: var(--qds-space-md) auto 0;
+    background: var(--qds-bg-surface-2);
+    border-radius: var(--qds-radius-full);
   }
 
   .qds-ui .q-dialog__inner > .q-bottom-sheet--grid { width: min(44rem, calc(100vw - 2 * var(--qds-space-md))); }
@@ -25,13 +31,13 @@ $shadcn: '.qds-variant-shadcn:is(.qds-ui,.qds-ui *)';
 
   .qds-ui .q-bottom-sheet .q-card__section { padding: var(--qds-space-md) var(--qds-space-lg); }
   .qds-ui .q-bottom-sheet .q-dialog__message { color: var(--qds-fg-muted); }
-  .qds-ui .q-bottom-sheet--list .q-bottom-sheet__item { min-height: var(--qds-list-item-min-height); margin-inline: var(--qds-space-sm); padding-inline: var(--qds-space-md); border-radius: var(--qds-radius-control); }
+  .qds-ui .q-bottom-sheet--list .q-bottom-sheet__item { min-height: var(--qds-list-item-min-height); margin-inline: var(--qds-space-sm); padding-inline: var(--qds-space-md); border-radius: var(--qds-radius-item); }
   .qds-ui .q-bottom-sheet--list .q-bottom-sheet__item > .q-item__section--avatar:empty { display: none; }
   .qds-ui .q-bottom-sheet--grid .q-bottom-sheet__item { margin: var(--qds-space-xs); padding: var(--qds-space-sm); border-radius: var(--qds-radius-control); }
   .qds-ui .q-bottom-sheet--grid .q-bottom-sheet__item:hover { background: var(--qds-state-hover); }
   .qds-ui .q-bottom-sheet--grid .q-bottom-sheet__item:focus-visible { outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus); outline-offset: calc(-1 * var(--qds-focus-ring-width)); }
 
-  .qds-ui .q-loading .q-loading__backdrop:not([class*='bg-']) { background: var(--qds-bg-overlay); opacity: 1; }
+  .qds-ui .q-loading .q-loading__backdrop:not([class*='bg-']) { background: color-mix(in srgb, var(--qds-bg-canvas) 80%, transparent); opacity: 1; }
   .qds-ui .q-loading .q-loading__box {
     gap: var(--qds-space-sm);
     min-width: 8rem;
@@ -39,32 +45,10 @@ $shadcn: '.qds-variant-shadcn:is(.qds-ui,.qds-ui *)';
     padding: var(--qds-space-lg);
     color: var(--qds-fg-default);
     background: var(--qds-bg-flyout);
-    border-radius: var(--qds-card-radius);
+    border: var(--qds-border-width-control) solid var(--qds-material-stroke);
+    border-radius: var(--qds-radius-box);
     box-shadow: var(--qds-shadow-lg);
   }
   .qds-ui .q-loading .q-loading__spinner { color: var(--qds-color-primary); }
   .qds-ui .q-loading .q-loading__message { margin: var(--qds-space-md) var(--qds-space-sm) 0; color: var(--qds-fg-muted); }
-
-  #{$one} .q-dialog__inner > .q-bottom-sheet { max-width: calc(100% - 2 * var(--qds-space-sm)); margin-block-end: var(--qds-space-sm); border-radius: var(--qds-card-radius); @include materials.solid(var(--qds-surface-transient)); }
-  #{$one} .q-bottom-sheet--list .q-bottom-sheet__item { min-height: 3.5rem; margin-inline: 0; padding-inline: var(--qds-space-lg); }
-  #{$term} :is(.q-dialog__inner > .q-bottom-sheet, .q-loading .q-loading__box) {
-    border: var(--qds-border-width-control) solid var(--qds-material-stroke);
-    box-shadow: none;
-    @include materials.solid(var(--qds-surface-0));
-  }
-
-  #{$shadcn} .q-dialog__inner > .q-bottom-sheet { color: var(--qds-fg-default); border: var(--qds-border-width-control) solid var(--qds-border); box-shadow: var(--qds-shadow-lg); @include materials.solid(var(--qds-bg-flyout)); }
-  #{$shadcn} .q-bottom-sheet__item { font-size: var(--qds-font-size-body); line-height: var(--qds-line-height-body); }
-  #{$shadcn} .q-bottom-sheet--list :is(.q-icon, img) { font-size: var(--qds-icon-size-lg); width: var(--qds-icon-size-lg); height: var(--qds-icon-size-lg); }
-  #{$shadcn} .q-bottom-sheet--grid .q-bottom-sheet__item { flex: 1 0 calc(25% - 2 * var(--qds-space-xs)); min-width: var(--qds-control-size-lg); }
-  #{$shadcn} .q-bottom-sheet--grid :is(.q-icon, img, .q-bottom-sheet__empty-icon) { font-size: var(--qds-control-size-md); width: var(--qds-control-size-md); height: var(--qds-control-size-md); }
-  #{$shadcn} .q-bottom-sheet__item:is(:hover, :focus-visible) { background: var(--qds-state-hover); }
-  #{$shadcn} .q-bottom-sheet__item:active { background: var(--qds-state-pressed); }
-  #{$shadcn} .q-bottom-sheet__item > .q-focus-helper { opacity: 0; }
-  #{$shadcn} .q-bottom-sheet__item:focus-visible { outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus); outline-offset: calc(-1 * var(--qds-focus-ring-width)); }
-  #{$shadcn} .q-loading .q-loading__box { border: var(--qds-border-width-control) solid var(--qds-border); @include materials.solid(var(--qds-bg-flyout)); }
-  #{$shadcn} .q-loading .q-loading__message { margin: 0; font-size: var(--qds-font-size-body); line-height: var(--qds-line-height-body); overflow-wrap: anywhere; }
-  @media (max-width: 599.98px) { #{$shadcn} .q-bottom-sheet--grid .q-bottom-sheet__item { flex-basis: calc(33.333% - 2 * var(--qds-space-xs)); } }
-  @media (prefers-reduced-motion: reduce) { #{$shadcn} .q-loading { transition: none; } #{$shadcn} .q-loading__spinner, #{$shadcn} .q-loading__spinner * { animation: none; } }
-  @media (forced-colors: active) { #{$shadcn} .q-dialog__inner > .q-bottom-sheet, #{$shadcn} .q-loading .q-loading__box { background: Canvas; color: CanvasText; border-color: CanvasText; box-shadow: none; } #{$shadcn} .q-bottom-sheet__item:focus-visible { outline-color: Highlight; } }
 }

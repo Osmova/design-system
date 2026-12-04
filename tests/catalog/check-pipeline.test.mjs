@@ -38,7 +38,7 @@ test('complete fails on actual planned rows, not a fixed case count', () => {
 const faults = [
   ['missing-fixture-row', (s) => jsonEdit(s, 'catalog/fixtures/actions-button.fixture.json', (f) => f.fixtures.controls.shift()), /fixture rows\/defaults drift: actions\/button/],
   ['stale-inventory', (s) => jsonEdit(s, 'catalog/native-inventory.json', (i) => i.counts.exports++), /native-inventory.json is stale/],
-  ['missing-adapter-export', (s) => { s.files['examples/storybook/stories/catalog-proof.stories.ts'] = s.files['examples/storybook/stories/catalog-proof.stories.ts'].replace('export const buttonProof', 'const buttonProof') }, /storybook static export missing: buttonProof/],
+  ['missing-adapter-export', (s) => { s.files['examples/storybook/stories/Conformance/CatalogProof.stories.ts'] = s.files['examples/storybook/stories/Conformance/CatalogProof.stories.ts'].replace('export const buttonProof', 'const buttonProof') }, /storybook static export missing: buttonProof/],
   ['unknown-case-export', (s) => manifestEdit(s, (m) => m.cases[0].nativeExports.push('QNotARealComponent')), /unknown quasar exports: QNotARealComponent/],
   ['missing-demo-file', (s) => { delete s.files['catalog/demos/QdsButtonDemo.vue'] }, /demo file missing: actions\/button/],
   ['drop-controlled-key', (s) => manifestEdit(s, (m) => m.cases[0].controls.shift()), /control rows mismatch: actions\/button/],
@@ -76,7 +76,7 @@ test('split-only loading loss and render-adapter loss are independently detected
   split.files['catalog/demos/QdsButtonDemo.vue'] = split.files['catalog/demos/QdsButtonDemo.vue'].replace(':loading="loading"', '')
   assert.ok(validate(split).includes('button branch loading binding missing: QBtnDropdown'))
   const adapter = clone()
-  adapter.files['examples/storybook/stories/catalog-proof.stories.ts'] = adapter.files['examples/storybook/stories/catalog-proof.stories.ts'].replace('loading: Boolean(args.loading)', 'loading: false /* args.loading */')
+  adapter.files['examples/storybook/stories/Conformance/CatalogProof.stories.ts'] = adapter.files['examples/storybook/stories/Conformance/CatalogProof.stories.ts'].replace('loading: Boolean(args.loading)', 'loading: false /* args.loading */')
   assert.ok(validate(adapter).includes('storybook render binding missing: actions/button/loading'))
 })
 

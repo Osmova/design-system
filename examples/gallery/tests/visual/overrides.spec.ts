@@ -137,7 +137,7 @@ test.describe('QDS override gate', () => {
     const panel = '.q-tab-panel'
     expect.soft(await customProperty(page, '--qds-font-family'), 'Term font token').toContain('ui-monospace')
     expect.soft(await computed(page, `${panel} .q-btn--unelevated:not(.q-btn--dense, .q-btn--no-uppercase)`, 'text-transform'), 'Term controls uppercase').toBe('uppercase')
-    expect.soft(await computed(page, `${panel} .q-btn--unelevated:not(.q-btn--dense)`, 'min-height'), 'Term controls remain compact').toBe('32px')
+    expect.soft(await computed(page, `${panel} .q-btn--unelevated:not(.q-btn--dense)`, 'min-height'), 'Term keeps its fine height and meets the base coarse minimum').toBe((await coarsePointer(page)) ? '48px' : '32px')
     expect.soft(await computed(page, `${panel} .q-card`, 'background-color'), 'Term card has visible contrast surface').not.toBe(await resolvedColor(page, '--qds-text-strong'))
   })
 
@@ -260,15 +260,17 @@ test.describe('QDS override gate', () => {
               `${mode}/${variant} neutral outline badge boundary reaches contrast guidance`,
             ).toBeGreaterThanOrEqual(3)
           } else {
-            // Fluent tint appearance: the neutral pill keeps a 1px default stroke so its shape reads on any surface.
+            const tintBorder = variant === 'one' || variant === 'term'
+              ? 'rgba(0, 0, 0, 0)'
+              : await resolvedColor(page, '--qds-stroke-default')
             expect.soft(
               await computed(page, `[data-test="qds-neutral-badge-${badge}"]`, 'border-top-width'),
-              `${mode}/${variant} neutral tint badge draws a 1px stroke`,
+              `${mode}/${variant} neutral tint badge keeps a 1px border`,
             ).toBe('1px')
             expect.soft(
               await computed(page, `[data-test="qds-neutral-badge-${badge}"]`, 'border-top-color'),
-              `${mode}/${variant} neutral tint badge stroke uses --qds-stroke-default`,
-            ).toBe(await resolvedColor(page, '--qds-stroke-default'))
+              `${mode}/${variant} neutral tint badge border color`,
+            ).toBe(tintBorder)
           }
         }
 
@@ -547,7 +549,7 @@ test.describe('QDS override gate', () => {
       expect.soft(await computed(page, focused, 'border-top-width', '::before'), `${mode}/one focus draws a 2px perimeter`).toBe('2px')
       const focusStroke = await resolvedColor(page, '--qds-stroke-focus')
       await expect.soft.poll(async () => computed(page, focused, 'border-top-color', '::before'), `${mode}/one focus perimeter is the brand stroke`).toBe(focusStroke)
-      expect.soft(await computed(page, focused, 'display', '::after'), `${mode}/one focus has no underline bar`).toBe('none')
+      expect.soft(await computed(page, focused, 'transform', '::after'), `${mode}/one focus has no underline bar`).toBe('matrix(0, 0, 0, 1, 0, 0)')
 
       await page.goto('/#components')
       await applyTheme(page, mode, 'one')
@@ -647,7 +649,7 @@ test.describe('QDS override gate', () => {
         for (const button of await page.locator(`${row} .q-btn`).all()) {
           expect.soft(await button.evaluate((el) => el.getBoundingClientRect().height), `${cell} dense button matches the dense field`).toBe(field)
         }
-        if (variant === 'term') expect.soft(field, `${cell} dense controls follow the pointer`).toBe((await coarsePointer(page)) ? 32 : 24)
+        if (variant === 'term') expect.soft(field, `${cell} dense controls inherit the base sm size`).toBe((await coarsePointer(page)) ? 40 : 32)
         const chip = '[data-test="qds-chip-grey"]'
         expect.soft(await renderedContrast(page, chip, '.q-card'), `${cell} grey chip text contrasts with its fill`).toBeGreaterThanOrEqual(4.5)
         expect.soft(await computed(page, chip, 'background-color'), `${cell} grey chip is the neutral layer`).toBe(await resolvedColor(page, '--qds-bg-layer'))

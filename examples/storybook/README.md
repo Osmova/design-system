@@ -1,37 +1,37 @@
-QDS storybook (private proof workspace)
-======================================
+QDS Storybook
+=============
 
-Development-only Storybook for the shared catalog proof. Not shipped with
-`@osmova/quasar-design-system` (workspace deps live here only).
+The component catalog. Development only, not shipped with
+`@osmova/quasar-design-system`.
 
-Rendered story set: `stories/catalog-proof.stories.ts` — the four proof cases
-from `catalog/manifest.json`, each statically exported (CSF), with docs from
-`tags: ['autodocs']`, the actual shared Vue demo source, argTypes mapped from the
-shared `catalog/control.json`, and QDS theme toolbar globals
-(mode / variant / shadcn palette).
+One tree, built for UI/UX design review (see `Guides/Design review` in the catalog).
 
-- Runtime: `pnpm catalog:storybook` (requires port 6006 available; parent-reserved).
-- Static build: `pnpm catalog:storybook:build` — outputs `storybook-static` (local only).
-- Typecheck: `pnpm --filter @osmova/qds-storybook typecheck`.
-- Production browser proof: build both hosts with `pnpm stories:build` and
-  `pnpm catalog:storybook:build`, then run `pnpm catalog:browser:test`.
-  The pinned Playwright 1.61.0 suite owns disposable Python static servers on
-  127.0.0.1:6196 (Histoire) and :6197 (Storybook), with one worker, no retries,
-  and no reuse of externally running servers. It needs Python 3 and the matching
-  Chromium installation (`pnpm -C examples/storybook exec playwright install chromium`).
-  CI reuses its existing Chromium installation. Reports/traces stay in ignored
-  workspace output. This bounded functional/geometry proof does not replace
-  independent visual review or the gallery release gate.
+**Rule: demos stay single-source in the gallery** (`examples/gallery/src/sections`, `examples/gallery/src/conformance`);
+stories render them with `section()`. **`Playground` and `States` stories render bare Quasar components with args**
+(`stories/component.ts`, `componentStories()`), never copies of gallery markup.
 
-Both dev/build scripts first rebuild the root package runtime. Build output is ignored.
-The toolbar is the sole theme authority; in-canvas theme selectors are hidden while
-the scaffold shows the actual reactive controller/body state. Theme options come from
-the public variant/palette registries. Quasar installs the package's Phosphor icon set.
+- `Introduction` and `Guides/Design review`.
+- `Foundations` — colour roles, spacing and radius, elevation and surfaces, motion (read from `QDS_TOKENS`), plus typography, icons, fonts, the variant overview and the gallery token reference.
+- `Components/<Family>/<Component>` — one entry per skinned Quasar component, in the families Actions, Forms, Data display, Navigation, Overlays, Feedback, Media and layout, and Plugins (Notify, Dialog, BottomSheet, Loading, LoadingBar).
+  - `Playground`: the component with Controls for its main visual props.
+  - `States`: a static matrix (prop variants, disabled, dense, error, a programmatic focus cell, a local-dark cell). Hover and pressed states need the pointer.
+  - `Components/<Family>/Overview`: the gallery section that demos the family. `Components/Overview` is the core components section.
+- `Patterns` — apps, forms, scenes, QWindow and Compare.
+- `Conformance` — native anatomy and local light/dark schemes, plus the four shared-catalog proof cases driven by `catalog/control.json`.
 
-The preview controller comes from the compiled package entrypoint
-(`@osmova/quasar-design-system` → `dist`), is configured once per canvas
-document (`app.use(Quasar, ...)` + `configureDesignSystem(app, { persist: false })`),
-explicitly disposed in `app.onUnmount`, and exposed as `window.__qdsCatalogController`
-for browser inspection; both controller/phase handles are removed on owner unmount
-without erasing newer owners. Docs canvases render in iframes (`docs.story.inline: false`)
-so every canvas owns exactly one controller/document lifecycle.
+Adding a Quasar component: create `stories/Components/<Family>/<Name>.stories.ts` with `componentStories()` and list it in
+`tests/coverage.spec.ts`; that test fails when a component the gallery renders or the authoritative list names has no entry.
+
+The toolbar switches variant, mode, shadcn palette and ink colour through the
+package runtime (`configureDesignSystem`, `persist: false`). Quasar uses the
+Phosphor `qdsIconSet`.
+
+- Dev server: `pnpm catalog:storybook` (port 6006).
+- Static build: `pnpm catalog:storybook:build` → `storybook-static`.
+- Typecheck: `pnpm catalog:storybook:typecheck`.
+- Browser checks: `pnpm catalog:browser:test` after a static build. It serves
+  `storybook-static` on 127.0.0.1:6197, runs the proof cases and the
+  coverage test (`tests/coverage.spec.ts`), and loads every story in each variant, light and dark, with no console or network errors.
+  Install Chromium once with `pnpm -C examples/storybook exec playwright install chromium`.
+
+Both dev and build scripts rebuild the root package first.

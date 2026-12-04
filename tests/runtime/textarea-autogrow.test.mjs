@@ -6,10 +6,17 @@ import { applyDeclaredFixes } from './declared-fluent-changes.mjs'
 // Quasar marks an autogrow QInput with `.q-textarea--autogrow` (QInput.sass `&--autogrow`); there is no
 // `.q-field--autogrow`. A rule aimed at the latter never matched, so the shadcn `resize: vertical` put a
 // resize grip on every autogrow textarea, in the rounded corner.
+// 0.12 moved the shadcn field block from components/_field.scss into the shadcn variant stream.
 test('autogrow textareas drop the resize grip through the class Quasar actually sets', () => {
-  const field = readFileSync(new URL('../../src/css/components/_field.scss', import.meta.url), 'utf8')
-  assert.doesNotMatch(field, /q-field--autogrow/)
-  assert.match(field, /\.q-textarea\.q-textarea--autogrow \.q-field__native \{ resize: none; \}/)
+  const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8')
+  const source = read('src/css/variants/shadcn/_actions-forms.scss')
+  assert.doesNotMatch(source, /q-field--autogrow/)
+  assert.match(source, /\.q-textarea\.q-textarea--autogrow \.q-field__native \{ resize: none; \}/)
+  for (const bundle of ['dist/css/variants/shadcn.css', 'dist/css/layered/variants/shadcn.css']) {
+    const css = read(bundle)
+    assert.doesNotMatch(css, /q-field--autogrow/, bundle)
+    assert.match(css, /\.q-textarea\.q-textarea--autogrow \.q-field__native\{resize:none\}/, bundle)
+  }
 })
 
 const shadcnTextarea = '.qds-variant-shadcn:is(.qds-ui,.qds-ui *) .q-textarea'

@@ -1,17 +1,20 @@
+@use '../../tokens/roles';
 @use '../materials';
-@use '../../themes/shadcn';
-@use '../../themes/default' as theme;
+@use '../selectors';
 
-$one: ':is(.qds-ui.qds-variant-one, .qds-ui .qds-variant-one)';
-$term: ':is(.qds-ui.qds-variant-term, .qds-ui .qds-variant-term)';
-
-$glass: '.qds-variant-glass:is(.qds-ui,.qds-ui *)';
-$shadcn: '.qds-variant-shadcn:is(.qds-ui, .qds-ui *)';
-$win: '.qds-variant-win:is(.qds-ui,.qds-ui *)';
 $framed: '.q-card--bordered, .qds-card--readable, .qds-card--contrast, .qds-card--opaque, .qds-card--solid';
-$local-dark: ':is(.q-card--dark, .q-table--dark, .q-tree--dark, .q-stepper--dark, .q-list--dark, .q-menu--dark, .q-uploader--dark, .q-date--dark, .q-time--dark)';
-$glass-local-dark: ':is(#{$local-dark}, .q-drawer--dark, .q-bar--dark, .q-select__dialog--dark)';
-$explicit-dark: '.qds-ui.qds-theme-light #{$local-dark}';
+$local-dark: selectors.$local-dark;
+$explicit-dark: selectors.$explicit-dark;
+
+@mixin modifiers {
+  .qds-ui .qds-card--borderless:is(.q-card, .qds-card):not(.qds-card--transient, .qds-material) {
+    background: var(--qds-bg-surface-1);
+    border: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .qds-ui .qds-card--borderless:is(.q-card.cursor-pointer, a.q-card, .q-card[tabindex='0']):hover:not(.qds-card--transient, .qds-material) { background: var(--qds-bg-card-hover); }
+}
 
 @mixin styles {
   // A `dark` prop on a light page re-points the semantic aliases at an inverted surface.
@@ -69,7 +72,7 @@ $explicit-dark: '.qds-ui.qds-theme-light #{$local-dark}';
     --qds-segmented-thumb-bg: var(--qds-control-fill-default);
     --qds-surface-focus-block: var(--qds-bg-surface-2);
 
-    @each $role in primary, secondary, accent, positive, negative, warning, info {
+    @each $role in roles.$names {
       --qds-fg-#{$role}: color-mix(in srgb, var(--qds-color-#{$role}) 50%, var(--qds-surface-0));
     }
     @each $role in accent, positive, negative, warning, info {
@@ -78,28 +81,8 @@ $explicit-dark: '.qds-ui.qds-theme-light #{$local-dark}';
 
     color: var(--qds-fg-default);
   }
-  .qds-ui.qds-theme-light.qds-variant-win #{$local-dark} {
-    --_qds-win-focus-outer: var(--qds-surface-0);
-    --_qds-win-layer-alt: var(--qds-bg-surface-2);
-    --_qds-win-surface-stroke: var(--qds-card-stroke);
-  }
-  .qds-ui.qds-theme-light.qds-variant-zen #{$local-dark},
-  .qds-ui.qds-theme-light .qds-variant-zen #{$local-dark} {
-    @include theme.qds-zen-scheme(dark);
-  }
-  @media (prefers-contrast: more), (forced-colors: active) {
-    .qds-ui.qds-theme-light.qds-variant-win [class*='--dark'] {
-      @each $token in control-stroke-default, control-stroke-secondary, control-stroke-top, stroke-default, stroke-subtle { --qds-#{$token}: var(--qds-stroke-strong); }
-    }
-    #{$win} :is(.q-card, .qds-card) :is(.q-card, .qds-card, .qds-tile):is([tabindex], a, .cursor-pointer) { border: var(--qds-border-width-control) solid var(--qds-stroke-strong); }
-  }
   #{$explicit-dark} .qds-text-muted { color: var(--qds-fg-muted); }
   #{$explicit-dark} .qds-text-strong { color: var(--qds-fg-strong); }
-
-  // One palette/material closure after native inversion, with no geometry copies.
-  @include shadcn.local-scopes(':is(.q-card--dark, .q-table--dark, .q-tree--dark, .q-stepper--dark, .q-list--dark, .q-menu--dark, .q-uploader--dark, .q-date--dark, .q-time--dark, .q-bar--dark, .q-drawer--dark, .q-tab-panels--dark, .q-timeline--dark, .q-editor--dark)', dark, $shadcn);
-  // QBar is the native family with an explicit observable light class.
-  @include shadcn.local-scopes('.q-bar--light', light, $shadcn);
 
   .qds-ui :is(.q-card, .qds-card, .qds-tile) {
     color: var(--qds-fg-default);
@@ -115,8 +98,15 @@ $explicit-dark: '.qds-ui.qds-theme-light #{$local-dark}';
   .qds-ui :is(.q-card.cursor-pointer, a.q-card, .q-card[tabindex='0']):hover { background: var(--qds-bg-card-hover); }
   .qds-ui .q-card > .q-card__section:is(.qds-card__header, .qds-card-header) { padding: var(--qds-space-md); border-block-end: var(--qds-border-width-control) solid var(--qds-stroke-divider); }
   .qds-ui .q-card > .q-card__section:is(.qds-card__header--accent, .qds-card-header--accent) { color: var(--qds-fg-strong); background: var(--qds-surface-brand-soft); }
+  .qds-ui :where(.q-card) > .q-card__section--vert { padding: var(--_qds-card-pad, var(--qds-space-lg)); }
+  .qds-ui :where(.q-card > .q-card__section--vert:not(.qds-card__header, .qds-card-header)) + .q-card__section--vert { padding-block-start: var(--_qds-card-stack, 0); }
+  .qds-ui :where(.q-card > .q-card__actions) { gap: var(--_qds-card-gap, var(--qds-space-sm)); }
+  .qds-ui :where(.q-card) > .q-card__actions { padding: var(--_qds-card-actions-pad, var(--qds-space-sm) var(--qds-space-lg) var(--qds-space-lg)); }
+  .qds-ui :where(.q-card__actions--horiz) > .q-btn-item + .q-btn-item { margin-inline-start: var(--_qds-card-btn-gap, 0); }
   .qds-ui :is(.q-card, .qds-card) :is(.q-card, .qds-card, .qds-tile) { background: var(--qds-bg-surface-1); box-shadow: none; }
   .qds-ui :is(.q-card, .qds-card) :is(.q-card, .qds-card, .qds-tile):where(:not(#{$framed})) { border: 0; }
+  .qds-ui :where(.q-card, .qds-card):is(.qds-card--readable, .qds-card--contrast) { background: var(--qds-card-bg-readable); }
+  .qds-ui :where(.q-card, .qds-card):is(.qds-card--opaque, .qds-card--solid) { background: var(--qds-card-bg-opaque); }
   .qds-ui .q-dialog__inner--maximized > .q-card { background: var(--qds-bg-card); }
 
   .qds-ui .qds-material {
@@ -128,76 +118,4 @@ $explicit-dark: '.qds-ui.qds-theme-light #{$local-dark}';
   @each $level in thin, thick {
     .qds-ui .qds-material.qds-material--#{$level} { @include materials.material($level); }
   }
-
-  #{$one} .q-card > .q-card__section:is(.qds-card__header, .qds-card-header) { border-block-end-color: transparent; }
-  #{$one} :is(.q-card, .qds-card) :is(.q-card, .qds-card, .qds-tile, .qds-settings-card, .q-carousel) { --qds-card-fill: var(--qds-surface-focus-block); --qds-control-fill-default: var(--qds-surface-0); }
-  #{$one} :is(.q-card, .qds-card) :is(.q-card, .qds-card, .qds-tile):where(:not(.qds-material, .qds-card--transient)) { background: var(--qds-card-fill); }
-  #{$term} :is(.q-card, .qds-card, .qds-tile):where(:not(.qds-material, .qds-card--transient)) { background: var(--qds-card-fill); }
-  #{$term} :is(.q-card, .qds-card) :is(.q-card, .qds-card, .qds-tile):where(:not(.qds-material, .qds-card--transient)) { background: var(--qds-bg-surface-1); }
-  #{$term} :is(.q-card, .qds-card) :is(.q-card, .qds-card, .qds-tile):where(:not(#{$framed})) { border: var(--qds-border-width-control) solid var(--qds-card-stroke); }
-
-  // Content stays opaque under the glass layer; a nested block is concentric with its card.
-  #{$glass} :is(.q-card, .qds-card, .qds-tile) { border-color: var(--qds-border-subtle); box-shadow: var(--qds-shadow-sm); }
-  #{$glass} .q-card > :is(.q-card__section--vert, .q-card__actions) { padding: var(--_qds-glass-pad); }
-  #{$glass} .q-card > .q-card__section:is(.qds-card__header, .qds-card-header) { border-block-end-color: transparent; }
-  #{$glass} .q-card > .q-card__actions { justify-content: flex-end; gap: var(--qds-space-sm); padding-block-start: 0; }
-  #{$glass} .q-card > .q-card__actions .q-btn + .q-btn { margin-inline-start: 0; }
-  #{$glass} :is(.q-card, .qds-card) .qds-settings-card { --qds-card-fill: var(--_qds-glass-nested); }
-  #{$glass} :is(.q-card, .qds-card) :is(.q-card, .qds-card, .qds-tile) { background: var(--_qds-glass-nested); border-radius: calc(var(--qds-card-radius) - var(--_qds-glass-pad)); box-shadow: none; }
-  #{$glass} .q-card.q-card--flat { box-shadow: none; }
-  #{$glass} .q-card.q-card--square { border-radius: 0; }
-  // Glass's own tokens resolved on the light root, so a dark block re-points them at its inverted surfaces.
-  .qds-ui.qds-theme-light.qds-variant-glass #{$glass-local-dark} {
-    $surface: theme.qds-variant-token(glass, dark-surface-0);
-    --qds-stroke-strong: color-mix(in srgb, var(--qds-surface-0) 48%, var(--qds-text-strong));
-    @include theme.qds-glass-paint(dark);
-    --qds-stroke-focus: var(--_qds-glass-highlight, #{theme.qds-variant-token(glass, dark-primary)});
-    --qds-stroke-error: #{theme.qds-variant-token(glass, dark-negative)};
-    --qds-segmented-track-bg: var(--qds-bg-surface-2);
-    @include theme.qds-glass-ink(dark, $local: true);
-    --_qds-glass-nested: var(--qds-bg-surface-2);
-    @include theme.qds-glass-dark-tracks($surface);
-    @include theme.qds-glass-optics(dark, $surface);
-    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { @include theme.qds-glass-solid-optics($surface); }
-    @media (prefers-reduced-transparency: reduce), (forced-colors: active), (prefers-contrast: more) { @include theme.qds-glass-solid-optics($surface); }
-  }
-  .qds-ui.qds-theme-light.qds-variant-glass #{$glass-local-dark} :is(.q-checkbox, .q-radio, .q-toggle, .q-slider) {
-    @each $role in primary, secondary, accent, positive, negative, warning, info {
-      --qds-color-#{$role}: #{theme.qds-variant-token(glass, 'dark-#{$role}')};
-      --qds-text-on-#{$role}: #{theme.qds-variant-token(glass, dark-surface-0)};
-    }
-  }
-  .qds-ui.qds-theme-light.qds-variant-glass :is(.q-menu--dark, .q-drawer--dark, .q-bar--dark, .q-select__dialog--dark, .q-dialog__inner--minimized > .q-card--dark) {
-    $surface: theme.qds-variant-token(glass, dark-surface-0);
-    --qds-fg-default: #{theme.qds-variant-token(glass, dark-text)};
-    --qds-fg-strong: #{theme.qds-variant-token(glass, dark-text-strong)};
-    --qds-bg-card: #{$surface};
-    --qds-stroke-strong: #{theme.qds-variant-token(glass, dark-stroke-strong)};
-    --qds-menu-bg: var(--qds-material-regular-bg);
-    @media (prefers-contrast: more) {
-      --_qds-glass-control-edge: var(--_qds-glass-ink-muted);
-      --qds-stroke-focus: var(--_qds-glass-highlight, #{theme.qds-variant-token(glass, dark-hc-primary)});
-    }
-  }
-  @media (prefers-contrast: more), (forced-colors: active) {
-    #{$glass} :is(.q-card, .qds-card, .qds-tile) { border: var(--qds-border-width-control) solid var(--_qds-glass-forced-edge, var(--_qds-glass-control-edge)); }
-  }
-  @media (prefers-contrast: more) {
-    .qds-ui.qds-theme-light.qds-variant-glass #{$glass-local-dark} { --_qds-glass-control-edge: var(--_qds-glass-ink-muted); --qds-stroke-strong: var(--_qds-glass-ink-muted); --_qds-glass-knob-contrast: var(--qds-bg-card); --_qds-glass-off-icon: var(--qds-fg-strong); }
-  }
-
-
-  #{$shadcn} :is(.q-card, .qds-card, .qds-tile) { color: var(--qds-shadcn-card-foreground); }
-  #{$shadcn} .q-card > .q-card__section--vert { padding: var(--qds-space-lg); }
-  #{$shadcn} .q-card > .q-card__section--vert:where(:not(.qds-card__header, .qds-card-header)) + .q-card__section--vert { padding-block-start: 0; }
-  #{$shadcn} .q-card > .q-card__section:is(.qds-card__header, .qds-card-header) { padding: var(--qds-space-lg); }
-  #{$shadcn} .q-card > .q-card__section:is(.qds-card__header--accent, .qds-card-header--accent) { color: var(--qds-fg-default); background: var(--qds-state-selected); }
-  #{$shadcn} .q-card > .q-card__actions { padding: var(--qds-space-sm) var(--qds-space-lg) var(--qds-space-lg); gap: var(--qds-space-sm); }
-  #{$shadcn} .q-card > .q-card__actions--vert { padding: var(--qds-space-lg); }
-  #{$shadcn} .q-card > .q-card__actions .q-btn + .q-btn { margin-inline-start: 0; }
-  #{$shadcn} :is(.q-card, .qds-card) :is(.q-card, .qds-card, .qds-tile) { background: var(--qds-card-fill); border: var(--qds-border-width-control) solid var(--qds-card-stroke); box-shadow: var(--qds-shadow-sm); }
-  #{$shadcn} :is(.q-card, .qds-card) :is(.q-card, .qds-card).qds-card--transient { background: var(--qds-surface-transient); box-shadow: var(--qds-shadow-md); }
-  #{$shadcn} .q-card.q-card--flat { box-shadow: none; }
-  #{$shadcn} .q-card.q-card--square { border-radius: 0; }
-  #{$shadcn} .q-card:focus-visible { outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus); outline-offset: var(--qds-focus-ring-offset); }
 }

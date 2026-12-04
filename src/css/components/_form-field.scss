@@ -1,4 +1,3 @@
-@use '../materials';
 
 // Groups of three or more unlabelled children wrap on narrow screens; pairs and labelled groups stay on one row.
 $wrap: '.qds-ui .qds-field-group:where(:has(> :nth-child(3)):not(:has(> .q-field--labeled)))';
@@ -7,7 +6,7 @@ $wrap: '.qds-ui .qds-field-group:where(:has(> :nth-child(3)):not(:has(> .q-field
   .qds-ui .qds-form-field {
     display: flex;
     flex-direction: column;
-    gap: var(--qds-field-help-gap);
+    gap: var(--qds-space-sm);
     min-width: 0;
   }
 
@@ -19,14 +18,14 @@ $wrap: '.qds-ui .qds-field-group:where(:has(> :nth-child(3)):not(:has(> .q-field
 
   .qds-ui .qds-form-field__label {
     font-size: var(--qds-field-label-size-rest);
-    font-weight: var(--qds-field-label-weight);
+    font-weight: var(--qds-font-weight-medium);
     line-height: var(--qds-line-height-body1);
     color: var(--qds-fg-default);
   }
 
   .qds-ui :is(.qds-form-field__description, .qds-form-field__help, .qds-form-field__error) {
     margin: 0;
-    font-size: var(--qds-font-size-caption);
+    font-size: var(--qds-field-hint-size);
     line-height: var(--qds-line-height-caption);
     color: var(--qds-field-description-color);
   }
@@ -60,7 +59,6 @@ $wrap: '.qds-ui .qds-field-group:where(:has(> :nth-child(3)):not(:has(> .q-field
   .qds-ui .qds-field-group > * { position: relative; margin: 0; }
   .qds-ui .qds-field-group > .q-field { flex: 1 1 0; min-width: 0; }
   .qds-ui .qds-field-group > .q-btn { align-self: stretch; min-height: 0; }
-  :is(.qds-ui.qds-variant-one, .qds-ui .qds-variant-one) .qds-field-group > .q-btn { --qds-button-radius: calc(var(--qds-radius-control) + 0.25rem); }
   .qds-ui .qds-field-group > * + * { margin-inline-start: calc(-1 * var(--qds-border-width-control)); }
   .qds-ui .qds-field-group > :hover { z-index: 1; }
   .qds-ui .qds-field-group > :is(.q-field--highlighted, :focus-visible) { z-index: 2; }
@@ -103,10 +101,10 @@ $wrap: '.qds-ui .qds-field-group:where(:has(> :nth-child(3)):not(:has(> .q-field
     font-size: var(--qds-font-size-caption);
     font-weight: var(--qds-font-weight-medium);
     line-height: 1;
-    color: var(--qds-fg-default);
-    border: var(--qds-border-width-control) solid;
-    border-radius: var(--qds-radius-sm);
-    @include materials.elevation-border(var(--qds-control-fill-default));
+    color: var(--qds-fg-muted);
+    background-color: var(--qds-surface-muted);
+    border: 0;
+    border-radius: var(--qds-radius-item);
   }
 
   .qds-ui .qds-field--stepper .q-field__native {
@@ -123,10 +121,13 @@ $wrap: '.qds-ui .qds-field-group:where(:has(> :nth-child(3)):not(:has(> .q-field
   .qds-ui .qds-field--dropzone {
     --qds-field-height: 6rem;
     --qds-field-icon: calc(2 * var(--qds-icon-size-md));
+    --_qds-field-edge: var(--qds-border-width-control);
   }
 
   .qds-ui .qds-field--dropzone .q-field__control { flex-direction: column; justify-content: center; }
-  .qds-ui .qds-field--dropzone .q-field__control::before { border: var(--qds-border-width-control) dashed var(--qds-stroke-default); }
+  // Framed zones take their widths from the field edge parameters; the other modes draw the tile edge here.
+  .qds-ui .qds-field--dropzone .q-field__control::before { border-style: dashed; border-color: var(--qds-stroke-default); }
+  .qds-ui .qds-field--dropzone:where(:not(.q-field--outlined, .q-field--filled, .q-field--standout)) .q-field__control::before { border-width: var(--qds-border-width-control); }
   .qds-ui .qds-field--dropzone .q-field__marginal {
     justify-content: center;
     height: auto;
@@ -152,7 +153,7 @@ $wrap: '.qds-ui .qds-field-group:where(:has(> :nth-child(3)):not(:has(> .q-field
   }
 
   .qds-ui .qds-pin > .q-field { flex: 0 1 var(--qds-field-height); min-width: 0; --qds-field-padding-inline: 0; }
-  .qds-ui .qds-pin > .q-field .q-field__control { padding-inline: 0; }
+  .qds-ui .qds-pin .q-field__control { padding-inline: 0; }
   .qds-ui .qds-pin .q-field__native { text-align: center; font-variant-numeric: tabular-nums; }
 
   // Win11 settings cards: a flat row card, or a QExpansionItem header with an attached content card.
@@ -255,16 +256,5 @@ $wrap: '.qds-ui .qds-field-group:where(:has(> :nth-child(3)):not(:has(> .q-field
       justify-self: start;
       margin: var(--qds-space-sm) 0 0;
     }
-  }
-
-  .qds-variant-shadcn:is(.qds-ui,.qds-ui *) {
-    .qds-form-field__header { flex-wrap: wrap; }
-    :is(.qds-form-field__description, .qds-form-field__help, .qds-form-field__error) { overflow-wrap: anywhere; }
-    .qds-field-group > :focus-within { z-index: 2; }
-    .qds-field-group > .q-btn { border-color: var(--qds-control-stroke-strong); }
-    :is(kbd:not(:has(kbd)), .qds-kbd) { background: var(--qds-bg-surface-2); border-color: var(--qds-card-stroke); box-shadow: none; }
-    .qds-settings-card__action { flex-wrap: wrap; }
-    .qds-settings-card:is(a, button, [role='button']):focus-visible { outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus); }
-    .qds-field--dropzone.q-field--disabled .q-field__control:has(.q-file__dnd) { background: var(--qds-control-fill-disabled); }
   }
 }

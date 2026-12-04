@@ -1,0 +1,31 @@
+// Zen: cool mist and slate, sage and sunset accents.
+$values: (
+  font-family: ('Figtree Variable', Figtree, 'Inter Variable', Inter, 'Segoe UI', system-ui, sans-serif),
+  radius-xs: 4px, radius-sm: 7px, radius-md: 12px, radius-control: 14px, radius-lg: 24px, radius-xl: 32px, field-padding: 1rem,
+  motion-fast: 160ms cubic-bezier(0.2, 0.7, 0.3, 1), motion-spring: 240ms cubic-bezier(0.34, 1.36, 0.64, 1), control-size-sm: 2rem,
+  control-size-md: 2.5rem, control-size-lg: 3rem, list-item-min-height: 2.75rem, menu-item-min-height: 2.5rem, tonal-bg-opacity: 0.14,
+  card-border-mix: 100%, card-backdrop-blur: 0, card-backdrop-saturate: 1, chrome-border-mix: 100%, chrome-border-soft-mix: 56%,
+  chrome-surface-mix: 100%, chrome-surface-strong-mix: 100%, separator-mix: 100%, handle-border-mix: 64%, handle-primary-mix: 10%,
+  light: (
+    primary: #3e5560, primary-light: #4c6470, primary-dark: #2f3e46, secondary: #4c6375, accent: #a54d3a, positive: #366958, negative: #9a3d58,
+    warning: #805c26, info: #385e83, sage: #4c796d, surface-0: #fbfdfd, surface-1: #f1f5f4, surface-2: #e8eef1, surface-3: #dce6ea, text: #2f3e46,
+    text-strong: #20333e, text-muted: #51636e, border: #d7e1e5, border-subtle: #e3eaed, stroke-strong: #697e89, fg-disabled: #70818a,
+    scrim: rgba(32, 51, 62, 0.4), shadow-sm: '0 1px 2px #2947561a,0 2px 5px -1px #2947561a',
+    shadow-md: '0 2px 4px #2947560f,0 16px 36px -12px #29475642', shadow-lg: '0 2px 6px #2947560f,0 28px 56px -18px #29475652',
+    lift-2: '0 2px 4px #29475614,0 4px 12px -2px #2947561f', lift-3: '0 1px 2px #2947560f,0 8px 22px -8px #2947562e', edge: 'inset 0 1px 0 #ffffffb2',
+    inset: 'inset 0 1px 4px #29475612', press: 'inset 0 2px 5px #29475633,inset 0 1px 1px #2947561a', card-acrylic-tint: #3e5560,
+    on-fill: (primary: #fbfdfd, secondary: #fbfdfd, accent: #fbfdfd, positive: #fbfdfd, negative: #fbfdfd, warning: #fbfdfd, info: #fbfdfd),
+    soft: (brand: #e1ede8, accent: #f7e1d9, positive: #dbece5, warning: #f3e9d6, negative: #f5e3ea, info: #e1eef9, focus-block: #e9f0f3, transient: #f8fbfc),
+  ),
+  dark: (
+    primary: #b0cbd8, primary-light: #c7dce5, primary-dark: #a5c0cf, secondary: #a8bbc9, accent: #f2b8a0, positive: #99c9b7, negative: #efadbd,
+    warning: #e4c481, info: #a7c7e7, sage: #92c4b5, surface-0: #24333e, surface-1: #17232d, surface-2: #111d26, surface-3: #324450, text: #e4edf1,
+    text-strong: #f6fafc, text-muted: #afc0cb, border: #3b4d59, border-subtle: #303f4a, stroke-strong: #94aab7, fg-disabled: #758997,
+    scrim: rgba(7, 16, 24, 0.62), shadow-sm: '0 1px 2px #00000066,0 1px 1px #00000033', shadow-md: '0 2px 4px #0000004c,0 18px 40px -12px #0000009e',
+    shadow-lg: '0 2px 6px #0000004c,0 30px 60px -18px #000000b8', lift-2: '0 2px 4px #0000005c,0 6px 14px -4px #0000006b',
+    lift-3: '0 1px 2px #0000004c,0 10px 24px -8px #00000080', edge: 'inset 0 1px 0 #ffffff0f', inset: 'inset 0 1px 5px #07101855',
+    press: 'inset 0 2px 6px #0000008c,inset 0 1px 1px #0000004c', card-acrylic-tint: #b0cbd8,
+    on-fill: (primary: #111d26, secondary: #111d26, accent: #111d26, positive: #111d26, negative: #111d26, warning: #111d26, info: #111d26),
+    soft: (brand: #2b4445, accent: #503b3c, positive: #29423f, warning: #453c2d, negative: #48313f, info: #2b4156, focus-block: #303f4a, transient: #24333e),
+  ),
+) !default;

@@ -6,7 +6,7 @@ other moods.
 
 It is purely visual: no business logic, no extra components to learn.
 
-[Live gallery](https://qds.osmova.com/) · [Component catalog](https://qds.osmova.com/histoire/) ·
+[Live gallery](https://qds.osmova.com/) · [Component catalog](https://qds.osmova.com/storybook/) ·
 [Guide](https://github.com/Osmova/quasar-design-system/blob/master/docs/guide.md)
 
 ## Install
@@ -43,7 +43,7 @@ For deeper integration, use the Sass variables in your app's `quasar.variables.s
 | Variant | Feel |
 | --- | --- |
 | `win` | Windows 11: neutral greys, one blue for the main action, acrylic menus. The default. |
-| `default` | Osmova: electric blue actions on white or midnight, soft card edges, pill filters. Optional fonts in `fonts/default.css`. |
+| `default` | Osmova: electric blue primary role, `secondary` for ink actions, flat cards, ink filter pills. Optional fonts in `fonts/default.css` (Instrument Sans display fallback, Inter Light body; licensed Basis Grotesque is first in the display stack but not bundled). |
 | `glass` | Inspired by Apple: translucent bars and controls over opaque content, capsule buttons. |
 | `one` | Inspired by Samsung One UI: rounded blocks, pill controls, true-black dark mode. |
 | `zen` | Soft reading surface: cool mist and slate, sage and sunset accents, generous radii, soft depth. |
@@ -63,6 +63,9 @@ Switching variants at runtime is covered in the [guide](https://github.com/Osmov
 
 - **Buttons are neutral by default.** Add `color="primary"` for the main action. `.qds-tonal` gives a soft tinted
   button or badge, `.qds-solid` a solid chip.
+- **Card and tab treatments.** `.qds-card--borderless` gives a content `QCard` a tinted surface without a border or
+  shadow. `.qds-tabs--ink` gives `QTabs` a solid ink pill, `.qds-tabs--line` an underline without an active fill. They
+  work across variants.
 - **Field labels sit above the input.** Add `qds-field--float` to a field for Quasar's floating label.
 - **Accessibility is built in.** Visible focus, reduced motion and transparency, forced colours and increased
   contrast are all respected.

@@ -7,19 +7,6 @@ const roles = ['primary', 'secondary', 'accent', 'positive', 'negative', 'warnin
 const rgb = (hex: string) => hex.match(/../g)!.map(value => parseInt(value, 16))
 const cell = (table: string[][], key: string, slots: string[], slot: string) => rgb(table.find(row => row[0] === key)![slots.indexOf(slot) + 1])
 
-function strokeContrast(a: string, b: string) {
-  const luminance = (color: string) => {
-    const channels = color.match(/^rgb\((\d+), (\d+), (\d+)\)$/)?.slice(1)
-    if (!channels) throw new Error(`Expected an opaque sRGB color, got ${color}`)
-    return channels.reduce((sum, value, index) => {
-      const n = Number(value) / 255
-      return sum + [0.2126, 0.7152, 0.0722][index] * (n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4)
-    }, 0)
-  }
-  const values = [luminance(a), luminance(b)]
-  return (Math.max(...values) + 0.05) / (Math.min(...values) + 0.05)
-}
-
 async function keyboardFocus(page: Page, selector: string) {
   await page.keyboard.press('Tab')
   await page.locator(selector).first().focus()
@@ -40,20 +27,44 @@ for (const entry of ['/conformance.html', '/conformance-layered.html']) {
       const outline = (element: Element) => {
         const { colorScheme, backgroundColor, boxShadow } = getComputedStyle(element)
         const { borderTopColor, borderTopWidth, borderTopStyle } = getComputedStyle(element, '::before')
-        return { colorScheme, fill: backgroundColor, halo: boxShadow, stroke: borderTopColor, width: borderTopWidth, style: borderTopStyle }
+        // The upstream input colour as resolved at this control, so local schemes compare against their own edge.
+        const probe = document.createElement('span')
+        probe.style.color = 'var(--qds-control-stroke-strong)'
+        element.append(probe)
+        const edge = getComputedStyle(probe).color
+        probe.remove()
+        // The stroke's contrast against the fill it is drawn on, composited down the ancestor chain.
+        const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true })!
+        const rgba = (color: string) => {
+          ctx.clearRect(0, 0, 1, 1)
+          ctx.fillStyle = color
+          ctx.fillRect(0, 0, 1, 1)
+          const data = ctx.getImageData(0, 0, 1, 1).data
+          return [data[0], data[1], data[2], data[3] / 255]
+        }
+        const over = (front: number[], back: number[]) => [0, 1, 2].map(i => front[i] * front[3] + back[i] * (1 - front[3])).concat(1)
+        const luminance = (color: number[]) => color.slice(0, 3).reduce((sum, channel, index) => {
+          const n = channel / 255
+          return sum + [0.2126, 0.7152, 0.0722][index] * (n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4)
+        }, 0)
+        const chain: Element[] = []
+        for (let node: Element | null = element; node; node = node.parentElement) chain.unshift(node)
+        const surface = chain.reduce((back, node) => over(rgba(getComputedStyle(node).backgroundColor), back), [255, 255, 255, 1])
+        const [a, b] = [luminance(over(rgba(borderTopColor), surface)), luminance(surface)]
+        const strokeContrast = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+        return { colorScheme, fill: backgroundColor, halo: boxShadow, stroke: borderTopColor, width: borderTopWidth, style: borderTopStyle, edge, strokeContrast }
       }
       const stroke = async (name: string) => (await control(name).evaluate(outline)).stroke
       const label = (name: string) => field(name).locator('.q-field__label').evaluate(element => getComputedStyle(element).transform)
 
       const evidence: Record<string, unknown> = {}
+      // 0.12 (43a6ec0/0d878cc): the rest edge is the exact upstream input colour; 3:1 is restored under increased contrast.
+      // Every caller samples default media, where the focus stroke alone must still reach 3:1 against its fill.
       const compare = (rest: Awaited<ReturnType<typeof outline>>, focus: Awaited<ReturnType<typeof outline>>, name: string) => {
-        const restContrast = strokeContrast(rest.stroke, rest.fill)
-        const focusContrast = strokeContrast(focus.stroke, focus.fill)
-        const strokeSeparation = strokeContrast(rest.stroke, focus.stroke)
-        expect(restContrast, `${name}: rest edge against its fill`).toBeGreaterThanOrEqual(3)
-        expect(restContrast, `${name}: focus has the stronger edge`).toBeLessThan(focusContrast)
-        expect(strokeSeparation, `${name}: contrast between rest and focus strokes`).toBeGreaterThanOrEqual(1.5)
-        return { restContrast, focusContrast, strokeSeparation }
+        expect(rest.stroke, `${name}: rest edge is the upstream input colour`).toBe(rest.edge)
+        expect(focus.stroke, `${name}: focus edge differs from the rest edge`).not.toBe(rest.stroke)
+        expect(focus.strokeContrast, `${name}: focus stroke against its fill`).toBeGreaterThanOrEqual(3)
+        return { restEdge: rest.edge, focusContrast: focus.strokeContrast }
       }
       const capture = async (state: string) => {
         if (entry !== '/conformance.html' || testInfo.project.name !== 'desktop' || !process.env.QDS_FIELD_CROPS) return
@@ -101,12 +112,9 @@ for (const entry of ['/conformance.html', '/conformance-layered.html']) {
           const sample = await control(name).evaluate(outline)
           const { borderContrast } = await paint(control(name))
           expect(sample.width).toBe('1px')
-          expect(borderContrast).toBeGreaterThanOrEqual(3)
-          if (name === 'text' && media === 'increased') {
-            const strong = await resolvedColor(page, '--qds-control-stroke-strong')
-            expect(sample.stroke).toBe(strong)
-            expect(borderContrast).toBeGreaterThanOrEqual(strokeContrast(strong, sample.fill))
-          }
+          if (media === 'default' && name !== 'error') expect(sample.stroke, `${name}: upstream rest edge`).toBe(sample.edge)
+          else expect(borderContrast, `${media} ${name} edge`).toBeGreaterThanOrEqual(3)
+          if (name === 'text' && media === 'increased') expect(sample.stroke).toBe(await resolvedColor(page, '--qds-control-stroke-strong'))
           states[name] = { ...sample, borderContrast }
         }
         for (const name of ['text', 'error']) {
@@ -198,27 +206,7 @@ for (const entry of ['/conformance.html', '/conformance-layered.html']) {
       await testInfo.attach('field-paint', { body: JSON.stringify(evidence), contentType: 'application/json' })
     })
 
-    test(`outlined field unsupported light-dark fallback ${entry} ${mode}`, async ({ page }, testInfo) => {
-      let rewritten = false
-      await page.route('**/*.css', async route => {
-        const response = await route.fetch()
-        const css = await response.text()
-        if (css.includes('--_qds-edge:') && css.includes('light-dark(')) rewritten = true
-        await route.fulfill({ response, body: css.replaceAll('light-dark(', 'unsupported-light-dark(') })
-      })
-      await page.goto(entry)
-      await applyShadcn(page, mode, 'neutral')
-      await page.evaluate(() => { document.body.style.setProperty('--qds-stroke-focus', 'var(--qds-color-info)') })
-      await settle(page)
-      expect(rewritten).toBe(true)
-      const result = await page.locator('.qds-probe-text .q-field__control').evaluate(element => {
-        const { borderTopColor, color } = getComputedStyle(element, '::before')
-        return { stroke: borderTopColor, currentColor: color }
-      })
-      expect(result.stroke).toBe(await resolvedColor(page, '--qds-control-stroke-strong'))
-      expect(result.stroke).not.toBe(result.currentColor)
-      await testInfo.attach('unsupported-light-dark', { body: JSON.stringify(result), contentType: 'application/json' })
-    })
+    // The 0.11 light-dark() fallback test is gone: 0.12 draws the rest edge from --qds-control-stroke-strong, without light-dark().
   }
 
   for (const palette of SHADCN_PALETTES) for (const mode of ['light', 'dark'] as const) {
@@ -233,7 +221,7 @@ for (const entry of ['/conformance.html', '/conformance-layered.html']) {
       await settle(page)
       const key = `${palette}-${mode}`
       expect(await page.evaluate(() => [...document.styleSheets].some(sheet => sheet.href?.includes('gallery'))), 'no gallery helper stylesheet').toBe(false)
-      expect(await page.locator('[data-conformance]').evaluate(element => getComputedStyle(element).fontFamily)).toContain('Inter')
+      expect(await page.locator('[data-conformance]').evaluate(element => getComputedStyle(element).fontFamily)).toContain('Geist')
       expect((await paint(page.locator(native('default-button')))).background).toEqual(cell(expectations, key, expectationSlots, 'color-primary'))
 
       for (const role of roles) {
@@ -267,9 +255,8 @@ for (const entry of ['/conformance.html', '/conformance-layered.html']) {
       // they are not silently used to lower the semantic contrast requirement.
       await keyboardFocus(page, native('default-button'))
       const focused = await paint(page.locator(native('default-button')))
-      expect(focused.outlineStyle).not.toBe('none')
-      expect(focused.outlineWidth).toBeGreaterThanOrEqual(2)
-      expect(focused.focusContrast, 'meaningful focus boundary').toBeGreaterThanOrEqual(3)
+      expect(focused.outerBand, 'upstream 3px ring').toBe(true)
+      expect(focused.focusOutsideContrast, 'meaningful focus boundary').toBeGreaterThanOrEqual(3)
       await keyboardFocus(page, '[data-native="anatomy"] input')
       const field = page.locator('[data-native="anatomy"] .q-field').first()
       await expect(field).toHaveClass(/q-field--focused/)
