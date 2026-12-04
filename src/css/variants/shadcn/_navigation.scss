@@ -33,6 +33,8 @@
   #{$shadcn} :is(.q-header, .q-footer) { border-color: var(--qds-stroke-divider); box-shadow: none; }
   #{$shadcn} .q-toolbar { gap: var(--qds-space-sm); padding-inline: var(--qds-space-md); }
   #{$shadcn} .q-toolbar__title { padding-inline: 0; font-family: inherit; font-size: var(--qds-font-size-body); font-weight: var(--qds-font-weight-body-strong); }
+  // Outranks Quasar's flush card-child reset so a bar inside a card keeps its frame.
+  #{$shadcn} .q-bar { border: var(--qds-border-width-control) solid var(--qds-stroke-subtle); border-radius: var(--qds-radius-control); box-shadow: var(--qds-shadow-xs); font-size: var(--qds-font-size-body); }
   #{$shadcn} .q-bar > .q-icon { font-size: var(--qds-control-icon-size-md); }
 }
 
