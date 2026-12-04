@@ -24,7 +24,10 @@ for (const id of stories) {
     const failures: string[] = []
     page.on('pageerror', (error) => failures.push(`pageerror: ${error.message}`))
     page.on('console', (message) => { if (message.type() === 'error') failures.push(`console: ${message.text()}`) })
-    page.on('requestfailed', (request) => failures.push(`request: ${request.url()} ${request.failure()?.errorText}`))
+    page.on('requestfailed', (request) => {
+      // The next page.goto cancels loads still in flight, such as a late font.
+      if (request.failure()?.errorText !== 'net::ERR_ABORTED') failures.push(`request: ${request.url()} ${request.failure()?.errorText}`)
+    })
     page.on('response', (response) => { if (response.status() >= 400) failures.push(`HTTP ${response.status()}: ${response.url()}`) })
     for (const variant of variants) {
       for (const mode of ['light', 'dark'] as const) {
