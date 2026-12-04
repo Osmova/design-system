@@ -940,9 +940,10 @@ async function verifyGroupPerimeters(page, scheme, enhanced) {
   }
 }
 
+const only = (scheme) => !process.env.QDS_ZEN_SCHEME || process.env.QDS_ZEN_SCHEME === scheme
 const browser = await chromium.launch()
 try {
-  for (const scheme of ['light', 'dark']) {
+  for (const scheme of ['light', 'dark'].filter(only)) {
     const bodyClass = `qds-ui qds-variant-zen qds-theme-${scheme}`
     const page = await mount(browser, bodyClass)
     try {
@@ -1117,7 +1118,7 @@ try {
   }
 
   // Reading presentation: decorative depth and motion gone, boundaries intact.
-  for (const [scheme, bodyClass] of [['light', 'qds-ui qds-variant-zen qds-reading'], ['dark', 'qds-ui qds-variant-zen qds-theme-dark qds-reading']]) {
+  for (const [scheme, bodyClass] of [['light', 'qds-ui qds-variant-zen qds-reading'], ['dark', 'qds-ui qds-variant-zen qds-theme-dark qds-reading']].filter(([scheme]) => only(scheme))) {
     const page = await mount(browser, bodyClass)
     try {
       const paint = await observe(page)
@@ -1145,5 +1146,4 @@ try {
   }
 } finally { await browser.close() }
 
-console.log(JSON.stringify({ observations: results.length, minimum: Math.min(...results.map((r) => r.contrast)), results }, null, 2))
 console.log(`Zen browser proof PASS: ${results.length} computed contrast observations across light/dark, plus reading-mode depth, motion, boundary and opacity checks.`)
