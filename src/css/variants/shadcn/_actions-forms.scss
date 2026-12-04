@@ -112,7 +112,7 @@
 @mixin rating {
   .qds-variant-shadcn:is(.qds-ui,.qds-ui *) .q-rating {
     color: var(--qds-fg-primary);
-    .q-rating__icon { color: var(--qds-control-stroke-strong); }
+    .q-rating__icon { color: var(--qds-stroke-strong); }
     :is(.q-rating__icon--active, .q-rating__icon--exselected) { color: currentColor; opacity: 1; }
     .q-rating__icon--hovered { transform: none; }
     &.q-rating--no-dimming .q-rating__icon { color: currentColor; }
@@ -157,7 +157,8 @@
     .q-slider .q-slider__thumb-shape { transform: none; }
     .q-slider .q-slider__thumb-shape path { fill: var(--qds-bg-canvas); stroke: currentColor; stroke-width: var(--qds-border-width-control); }
     .q-slider .q-slider__marker-labels { color: var(--qds-fg-muted); font-size: var(--qds-font-size-caption); }
-    .q-slider .q-slider__markers { color: var(--qds-control-stroke-strong); }
+    // Translucent so the dense 2px ticks do not cover the selection fill.
+    .q-slider .q-slider__markers { color: color-mix(in srgb, var(--qds-stroke-strong) 30%, transparent); }
     .q-slider .q-slider__inner { background: var(--qds-control-stroke-strong); }
     .q-slider .q-slider__thumb.q-slider--focus { box-shadow: var(--qds-field-focus-halo); }
     // Upstream draws the same ring on hover (hover:ring-4); focus also carries the 3:1 outline, so hover stays distinct.
