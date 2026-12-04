@@ -102,12 +102,14 @@ const navMenu = ref<HTMLElement | null>(null)
 const navHeight = ref(0)
 let navObserver: ResizeObserver | undefined
 
-// A container QLayout needs an explicit height, so it follows the rail's content.
+// A container QLayout needs an explicit height, so it follows the rail's content and the drawer's floating frame.
 onMounted(() => {
+  const content = navMenu.value?.closest<HTMLElement>('.q-drawer__content')
   navObserver = new ResizeObserver(() => {
-    navHeight.value = (navHead.value?.offsetHeight ?? 0) + (navMenu.value?.offsetHeight ?? 0)
+    const frame = content ? (content.parentElement?.offsetHeight ?? 0) - content.clientHeight : 0
+    navHeight.value = (navHead.value?.offsetHeight ?? 0) + (navMenu.value?.offsetHeight ?? 0) + frame
   })
-  for (const element of [navHead.value, navMenu.value]) if (element) navObserver.observe(element)
+  for (const element of [navHead.value, navMenu.value, content]) if (element) navObserver.observe(element)
 })
 onBeforeUnmount(() => navObserver?.disconnect())
 

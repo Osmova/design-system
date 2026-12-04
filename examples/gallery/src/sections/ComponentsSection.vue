@@ -560,7 +560,7 @@ function notify(type: 'positive' | 'negative' | 'warning' | 'info') {
           data-test="qds-table-no-chrome"
         />
       </div>
-      <q-pagination v-model="page" class="q-mt-md" data-test="qds-pagination" :max="7" direction-links boundary-links color="primary" />
+      <q-pagination v-model="page" class="q-mt-md qds-demo-wrap-pagination" data-test="qds-pagination" :max="7" direction-links boundary-links color="primary" />
       <div class="q-mt-md" role="group" aria-label="Input mode pagination">
         <q-pagination
           v-model="inputPage"
@@ -916,6 +916,15 @@ function notify(type: 'positive' | 'negative' | 'warning' | 'info') {
 
 .qds-demo-scroll-tabs {
   max-width: 18rem;
+}
+
+/* Eleven touch-size controls cannot share a phone row; wrap them instead of overlapping. */
+.qds-demo-wrap-pagination :deep(.q-pagination__content) {
+  flex-wrap: wrap;
+}
+
+.qds-demo-wrap-pagination :deep(.q-pagination__middle) {
+  display: contents;
 }
 
 .qds-demo-table-top {

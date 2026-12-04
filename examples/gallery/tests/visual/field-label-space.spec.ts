@@ -93,7 +93,9 @@ for (const variant of CANONICAL_VARIANTS) {
       const label = field.querySelector('.q-field__label')!
       const box = label.getBoundingClientRect()
       const control = field.querySelector('.q-field__control')!.getBoundingClientRect()
+      const own = field.getBoundingClientRect()
       return {
+        beside: box.right <= control.left + 0.5 && box.left >= own.left - 0.5,
         offset: Math.abs((box.top + box.bottom) / 2 - (control.top + control.bottom) / 2),
         size: getComputedStyle(label).fontSize,
         height: control.height,
@@ -101,6 +103,7 @@ for (const variant of CANONICAL_VARIANTS) {
     }))
     const [plain] = await metrics('qds-field-start-form')
     const [placeholder, select] = await metrics('qds-field-start-composed')
+    for (const item of [plain, placeholder, select]) expect(item.beside, 'start label sits whole beside the control').toBe(true)
     expect(Math.abs(placeholder.offset - plain.offset), 'placeholder field label sits like a plain start label').toBeLessThanOrEqual(1)
     expect(placeholder.size, 'placeholder field label keeps the start size').toBe(plain.size)
     expect(Math.abs(select.offset - plain.offset), 'select label sits like a plain start label').toBeLessThanOrEqual(1)

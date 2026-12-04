@@ -65,19 +65,23 @@
 @mixin field {
   .qds-variant-shadcn:is(.qds-ui,.qds-ui *) {
     // Labels sit outside the control, as in the upstream Field composition.
-    .q-field--labeled { --qds-field-band: calc(var(--qds-line-height-body1) + var(--qds-field-label-gap)); --qds-field-height: var(--qds-field-size-md); padding-top: var(--qds-field-band); }
-    .q-field--labeled.q-field--dense { --qds-field-band: calc(var(--qds-line-height-caption) + var(--qds-field-label-gap)); --qds-field-height: var(--qds-field-size-sm); }
+    .q-field--labeled { --qds-field-band: calc(var(--qds-line-height-body1) + var(--qds-field-label-gap)); padding-top: var(--qds-field-band); }
+    .q-field--labeled.q-field--dense { --qds-field-band: calc(var(--qds-line-height-caption) + var(--qds-field-label-gap)); }
     .q-field--labeled .q-field__control-container { position: static; }
     .q-field--labeled:not(.q-textarea) :is(.q-field__native, .q-field__prefix, .q-field__suffix) { padding-block: 0; }
     .q-field--labeled .q-field__label { top: calc(-1 * var(--qds-field-band)); transform: none; font-size: var(--qds-field-label-size-rest); line-height: inherit; color: var(--qds-fg-default); }
     .q-field--labeled.q-field--dense .q-field__label { font-size: var(--qds-field-label-size-float); }
+    // From 45rem start labels sit beside the control; the static container makes the control their box.
+    @media (min-width: 45rem) {
+      .qds-field--start { padding-top: 0; }
+      .qds-field--start .q-field__label { top: 50%; inset-inline-start: calc(-1 * (var(--qds-field-label-column) + var(--qds-space-md))); transform: translateY(-50%); }
+    }
     .q-field { --qds-field-stroke: var(--qds-control-stroke-strong); }
     .q-field:where(:not(.q-field--borderless, .qds-field--ghost)) .q-field__control::before { border-width: var(--qds-border-width-control); border-color: var(--qds-field-stroke); border-style: solid; }
-    .q-field:where(:not(.q-field--borderless, .qds-field--ghost)) .q-field__control { border-radius: var(--qds-field-radius); }
     .q-field .q-field__control::after { display: none; }
     .q-field--borderless .q-field__control::before { border: 0; }
     .q-field--standard:not(.q-field--rounded) { --qds-field-radius: var(--qds-radius-control); }
-    .q-field--standard .q-field__control { border-radius: var(--qds-field-radius); padding-inline: var(--qds-field-padding-inline); }
+    .q-field--standard .q-field__control { padding-inline: var(--qds-field-padding-inline); }
     .q-field--outlined .q-field__control { background: var(--_qds-shadcn-input-fill); }
     .q-field--readonly .q-field__control:hover { background: var(--_qds-shadcn-input-fill); }
     .q-field--highlighted:not(.q-field--disabled) .q-field__control { box-shadow: var(--qds-field-focus-halo); }
@@ -108,7 +112,7 @@
 @mixin rating {
   .qds-variant-shadcn:is(.qds-ui,.qds-ui *) .q-rating {
     color: var(--qds-fg-primary);
-    .q-rating__icon { color: var(--qds-control-stroke-strong); }
+    .q-rating__icon { color: var(--qds-stroke-strong); }
     :is(.q-rating__icon--active, .q-rating__icon--exselected) { color: currentColor; opacity: 1; }
     .q-rating__icon--hovered { transform: none; }
     &.q-rating--no-dimming .q-rating__icon { color: currentColor; }
@@ -153,7 +157,8 @@
     .q-slider .q-slider__thumb-shape { transform: none; }
     .q-slider .q-slider__thumb-shape path { fill: var(--qds-bg-canvas); stroke: currentColor; stroke-width: var(--qds-border-width-control); }
     .q-slider .q-slider__marker-labels { color: var(--qds-fg-muted); font-size: var(--qds-font-size-caption); }
-    .q-slider .q-slider__markers { color: var(--qds-control-stroke-strong); }
+    // Translucent so the dense 2px ticks do not cover the selection fill.
+    .q-slider .q-slider__markers { color: color-mix(in srgb, var(--qds-stroke-strong) 30%, transparent); }
     .q-slider .q-slider__inner { background: var(--qds-control-stroke-strong); }
     .q-slider .q-slider__thumb.q-slider--focus { box-shadow: var(--qds-field-focus-halo); }
     // Upstream draws the same ring on hover (hover:ring-4); focus also carries the 3:1 outline, so hover stays distinct.

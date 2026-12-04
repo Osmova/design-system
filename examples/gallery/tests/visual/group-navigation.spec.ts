@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { LEGACY_VARIANTS as CANONICAL_VARIANTS, applyTheme, coarsePointer, customProperty, resolvedColor, type Variant } from './helpers'
+import { CANONICAL_VARIANTS as ALL_VARIANTS, LEGACY_VARIANTS as CANONICAL_VARIANTS, applyTheme, coarsePointer, customProperty, resolvedColor, type Variant } from './helpers'
 import { MODES, byHook, parseColor, distance, isTransparent, contrast, settle, openApps, box, style, focusedText, expandNav } from './apps-helpers'
 
 test.describe('apps', () => {
@@ -207,7 +207,7 @@ test.describe('apps', () => {
     await expect(tooltip).toHaveCSS('opacity', '1')
   })
 
-  for (const variant of CANONICAL_VARIANTS) {
+  for (const variant of ALL_VARIANTS) {
     test(`navigation demo shows every destination without an inner scroll (${variant})`, async ({ page }) => {
       await openApps(page, 'light', variant)
       await expandNav(page)
