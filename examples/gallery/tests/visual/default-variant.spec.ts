@@ -86,12 +86,12 @@ test('Osmova fields use one border for rest, focus and validation', async ({ pag
 
 test('Osmova outlined fields rest white with the site grey edge in light and on a distinct fill in dark', async ({ page }) => {
   const control = '[data-test="qds-forms-state-rest"] .q-field__control'
-  for (const [mode, disabled] of [['light', '#9ca3af'], ['dark', '#5b6475']] as const) {
+  for (const [mode, disabled] of [['light', '#9ca3af'], ['dark', '#6b6b73']] as const) {
     await page.goto(`/#forms?variant=default&mode=${mode}`)
     await expect(page.locator('body')).toHaveAttribute('data-qds-resolved', mode)
     await waitForThemePaint(page)
     const fill = await computed(page, control, 'background-color')
-    expect(fill).toBe(mode === 'light' ? 'rgb(255, 255, 255)' : 'rgb(34, 39, 51)')
+    expect(fill).toBe(mode === 'light' ? 'rgb(255, 255, 255)' : 'rgb(41, 41, 46)')
     expect(await paintedContrast(page.locator(`${control} input`), 'placeholder')).toBeGreaterThanOrEqual(4.5)
     const edge = await computed(page, control, 'border-color', '::before')
     if (mode === 'light') expect(edge).toBe('rgb(232, 232, 236)')
@@ -419,5 +419,5 @@ test('Osmova local-dark cards repaint when the variant sits below the theme root
     const style = getComputedStyle(host.firstElementChild as Element)
     return { bg: style.getPropertyValue('--qds-bg-card').trim(), scheme: style.colorScheme }
   })
-  expect(card).toEqual({ bg: '#151821', scheme: 'dark' })
+  expect(card).toEqual({ bg: '#242428', scheme: 'dark' })
 })

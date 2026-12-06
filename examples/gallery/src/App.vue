@@ -16,6 +16,17 @@ import {
   PhLeaf,
   PhDrop,
   PhCircle,
+  PhAppWindow,
+  PhBooks,
+  PhColumns,
+  PhCube,
+  PhImageSquare,
+  PhPlug,
+  PhShapes,
+  PhSwatches,
+  PhTextAa,
+  PhTextbox,
+  PhTextT,
 } from '@phosphor-icons/vue'
 import {
   useDesignSystem,
@@ -74,37 +85,37 @@ const linkIcons: Record<string, Component> = {
   storybook: PhBookOpenText,
 }
 
-const navGroups: { label: string, tabs: { name: GalleryTab, label: string }[] }[] = [
+const navGroups: { label: string, tabs: { name: GalleryTab, label: string, icon: Component }[] }[] = [
   {
     label: 'Foundations',
     tabs: [
-      { name: 'tokens', label: 'Tokens' },
-      { name: 'typography', label: 'Typography' },
-      { name: 'icons', label: 'Icons' },
-      { name: 'fonts', label: 'Fonts' },
+      { name: 'tokens', label: 'Tokens', icon: PhPalette },
+      { name: 'typography', label: 'Typography', icon: PhTextAa },
+      { name: 'icons', label: 'Icons', icon: PhShapes },
+      { name: 'fonts', label: 'Fonts', icon: PhTextT },
     ],
   },
   {
     label: 'Components',
     tabs: [
-      { name: 'components', label: 'Components' },
-      { name: 'forms', label: 'Forms' },
-      { name: 'catalog', label: 'Catalog' },
-      { name: 'plugins', label: 'Plugins' },
-      { name: 'window', label: 'Window' },
+      { name: 'components', label: 'Components', icon: PhCube },
+      { name: 'forms', label: 'Forms', icon: PhTextbox },
+      { name: 'catalog', label: 'Catalog', icon: PhBooks },
+      { name: 'plugins', label: 'Plugins', icon: PhPlug },
+      { name: 'window', label: 'Window', icon: PhAppWindow },
     ],
   },
   {
     label: 'Systems',
     tabs: [
-      { name: 'variants', label: 'Variants' },
-      { name: 'scenes', label: 'Scenes' },
-      { name: 'compare', label: 'Compare' },
+      { name: 'variants', label: 'Variants', icon: PhSwatches },
+      { name: 'scenes', label: 'Scenes', icon: PhImageSquare },
+      { name: 'compare', label: 'Compare', icon: PhColumns },
     ],
   },
   {
     label: 'Patterns',
-    tabs: [{ name: 'apps', label: 'Apps' }],
+    tabs: [{ name: 'apps', label: 'Apps', icon: PhSquaresFour }],
   },
 ]
 
@@ -375,7 +386,7 @@ watch(tab, revealActiveGalleryTab)
       bordered
       side="left"
       :width="236"
-      class="gallery-drawer qds-floating-off"
+      class="gallery-drawer"
     >
       <q-tabs
         v-model="tab"
@@ -388,7 +399,9 @@ watch(tab, revealActiveGalleryTab)
       >
         <template v-for="group in navGroups" :key="group.label">
           <div class="gallery-nav__header">{{ group.label }}</div>
-          <q-tab v-for="page in group.tabs" :key="page.name" :name="page.name" :label="page.label" />
+          <q-tab v-for="page in group.tabs" :key="page.name" :name="page.name">
+            <span class="gallery-nav__item"><component :is="page.icon" class="gallery-nav__icon" aria-hidden="true" weight="duotone" /><span class="gallery-nav__label">{{ page.label }}</span></span>
+          </q-tab>
         </template>
       </q-tabs>
     </q-drawer>
@@ -656,6 +669,24 @@ watch(tab, revealActiveGalleryTab)
 
 .gallery-nav :deep(.q-tab__content) {
   min-width: 0;
+}
+
+.gallery-nav__item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+.gallery-nav__icon {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  opacity: 0.72;
+}
+
+.gallery-nav :deep(.q-tab--active) .gallery-nav__icon {
+  opacity: 1;
 }
 
 .gallery-nav.gallery-nav.gallery-nav :deep(.q-tab--active) {

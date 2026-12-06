@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.12.1] — 2026-12-06
+
+### Changed
+
+- **Osmova comes first.** `DESIGN_SYSTEM_VARIANTS` now starts with `default`, so `Object.values(DESIGN_SYSTEM_VARIANTS)[0]` is Osmova. Pick `.win` or `.default` explicitly if you relied on the first entry.
+- **Osmova uses its three brand colours as Quasar roles.** `secondary` is green (`#03dc97`, `#44dfa3` dark) instead of `#111` ink; `accent` stays gold. Green and gold fills carry the dark ink, and `--qds-fg-secondary` is a 4.5:1 green (`#006644` light). Uncoloured avatars follow `secondary`.
+- **Osmova dark is a lighter neutral anthracite.** Surfaces move from blue-black (`#0b0d12`/`#151821`) to `#1c1c1f`/`#242428`/`#2b2b30`/`#3a3a40`, with neutral text, borders and field fills.
+
+### Gallery
+
+- The navigation drawer follows the variant's floating default (Osmova, shadcn, Glass) and its items carry duotone icons; the header is unchanged.
+
 ## [0.12.0] — 2026-12-04
 
 ### Breaking

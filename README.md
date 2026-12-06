@@ -42,8 +42,8 @@ For deeper integration, use the Sass variables in your app's `quasar.variables.s
 
 | Variant | Feel |
 | --- | --- |
-| `win` | Windows 11: neutral greys, one blue for the main action, acrylic menus. The default. |
-| `default` | Osmova: electric blue primary role, `secondary` for ink actions, flat cards, ink filter pills. Optional fonts in `fonts/default.css` (Instrument Sans display fallback, Inter Light body; licensed Basis Grotesque is first in the display stack but not bundled). |
+| `default` | Osmova, the default: electric blue primary, green `secondary`, gold `accent`, flat cards, ink filter pills. Optional fonts in `fonts/default.css` (Instrument Sans display fallback, Inter Light body; licensed Basis Grotesque is first in the display stack but not bundled). |
+| `win` | Windows 11: neutral greys, one blue for the main action, acrylic menus. |
 | `glass` | Inspired by Apple: translucent bars and controls over opaque content, capsule buttons. |
 | `one` | Inspired by Samsung One UI: rounded blocks, pill controls, true-black dark mode. |
 | `zen` | Soft reading surface: cool mist and slate, sage and sunset accents, generous radii, soft depth. |

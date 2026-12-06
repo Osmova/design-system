@@ -16,7 +16,7 @@ $dark: '.qds-variant-default:is(.qds-theme-dark, .qds-theme-dark *, body.qds-ui.
     $d: map.set($d, '--qds-color-#{$role}', '#{$value}');
     $d: map.set($d, '--qds-color-#{$role}-rgb', '#{color.channel($value, 'red')}, #{color.channel($value, 'green')}, #{color.channel($value, 'blue')}');
   }
-  @each $token in surface-0, surface-1, surface-2, surface-3, text, text-strong, text-muted, border, stroke-strong, shadow-sm, fg-brand, fg-accent, fg-tertiary, fg-positive, fg-negative, fg-warning, fg-disabled {
+  @each $token in surface-0, surface-1, surface-2, surface-3, text, text-strong, text-muted, border, stroke-strong, shadow-sm, fg-brand, fg-secondary, fg-accent, fg-tertiary, fg-positive, fg-negative, fg-warning, fg-disabled {
     $d: map.set($d, '--qds-#{$token}', '#{map.get($values, $token)}');
   }
   @each $level in md, lg {
@@ -30,13 +30,13 @@ $dark: '.qds-variant-default:is(.qds-theme-dark, .qds-theme-dark *, body.qds-ui.
   $d: map.set($d, '--_qds-osmova-field-fill-standout', '#{if(sass($name == light): var(--qds-surface-2); else: var(--_qds-osmova-field-fill))}');
   $d: map.set($d, '--_qds-osmova-tag-primary', '#{if(sass($name == light): var(--qds-color-primary); else: var(--qds-fg-brand))}');
   // Gold, green and amber selection marks use the 3:1 foreground in light.
-  @each $role in accent, positive, warning {
+  @each $role in secondary, accent, positive, warning {
     $d: map.set($d, '--_qds-osmova-graphic-#{$role}', 'var(--qds-#{if(sass($name == light): fg; else: color)}-#{$role})');
   }
   @each $role in primary, secondary, accent, tertiary, positive, negative, warning, info, solid {
     $on-fill: map.get($values, on-fill);
     // Gold and green fills carry the dark site ink in light.
-    @if $name == light and list.index((accent, tertiary, positive, warning), $role) {
+    @if $name == light and list.index((secondary, accent, tertiary, positive, warning), $role) {
       $on-fill: map.get($values, text-strong);
     }
     $d: map.set($d, '--qds-text-on-#{$role}', '#{$on-fill}');
@@ -58,7 +58,6 @@ $dark: '.qds-variant-default:is(.qds-theme-dark, .qds-theme-dark *, body.qds-ui.
   $d: map.set($d, '--qds-fg-muted', 'var(--qds-text-muted)');
   $d: map.set($d, '--qds-fg-primary', 'var(--qds-fg-brand)');
   $d: map.set($d, '--qds-fg-info', 'var(--qds-fg-brand)');
-  $d: map.set($d, '--qds-fg-secondary', 'var(--qds-text-strong)');
   $d: map.set($d, '--qds-fg-on-brand', 'var(--qds-text-on-primary)');
   $d: map.set($d, '--qds-bg-canvas', 'var(--qds-surface-0)');
   $d: map.set($d, '--qds-bg-surface-1', 'var(--qds-surface-1)');

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { applyTheme, CANONICAL_VARIANTS, waitForThemePaint } from './helpers'
 
-const labels = ['Win', 'Ink', 'One', 'Term', 'Shadcn', 'Zen', 'Osmova', 'Glass']
+const labels = ['Osmova', 'Win', 'Ink', 'One', 'Term', 'Shadcn', 'Zen', 'Glass']
 
 async function expectThemeMenuClosed(page: Page) {
   // Count the DOM node, including hidden leave-transition content, before reopening.
@@ -105,7 +105,7 @@ test('wordmark renders in the loaded Plus Jakarta Sans face with weight contrast
   for (const url of fontRequests) expect(new URL(url).origin).toBe(new URL(page.url()).origin)
 })
 
-test('shell chrome keeps identical geometry and type across every variant and mode', async ({ page }) => {
+test('shell chrome keeps identical geometry and type across every variant and mode', async ({ page, isMobile }) => {
   await page.goto('/')
   await waitForThemePaint(page)
   const measure = async () => page.evaluate(() => {
@@ -124,13 +124,21 @@ test('shell chrome keeps identical geometry and type across every variant and mo
       navTrack: { radius: getComputedStyle(track).borderRadius, background: getComputedStyle(track).backgroundColor },
     }
   })
-  let baseline: Awaited<ReturnType<typeof measure>> | null = null
+  // Osmova, shadcn and glass float the drawer with their own gap, so each compares its nav across modes only.
+  const baselines = new Map<string, Awaited<ReturnType<typeof measure>>>()
+  let header: Awaited<ReturnType<typeof measure>> | null = null
   for (const mode of ['light', 'dark'] as const) {
     for (const variant of CANONICAL_VARIANTS) {
       await applyTheme(page, mode, variant)
+      const floats = ['default', 'shadcn', 'glass'].includes(variant)
       const geometry = await measure()
-      if (!baseline) baseline = geometry
+      if (floats && !isMobile) expect(geometry.nav.x, `${mode}/${variant} floats the drawer`).toBeGreaterThan(0)
+      const key = floats ? variant : 'flat'
+      const baseline = baselines.get(key)
+      if (!baseline) baselines.set(key, geometry)
       else expect(geometry, `${mode}/${variant} must not restyle the gallery shell`).toEqual(baseline)
+      header ??= geometry
+      expect({ ...geometry, nav: null, navTab: null }, `${mode}/${variant} keeps the header chrome`).toEqual({ ...header, nav: null, navTab: null })
     }
   }
 })

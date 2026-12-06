@@ -115,7 +115,7 @@ test.describe('QDS variant distinctiveness lab', () => {
 
       if (isMobile) await page.getByRole('button', { name: 'Pages', exact: true }).click()
       await expect(page.locator('.gallery-nav')).toBeInViewport()
-      await expectMaterialText(page, '.gallery-nav__header, .gallery-nav .q-tab__label')
+      await expectMaterialText(page, '.gallery-nav__header, .gallery-nav__label')
     })
 
     test(`glass drops translucency under forced colors in ${mode}`, async ({ page }) => {

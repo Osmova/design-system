@@ -15,6 +15,12 @@ type VariantSample = {
 
 const variants: VariantSample[] = [
   {
+    name: 'default',
+    label: 'Osmova',
+    intent: 'Electric blue actions, neutral navigation and pill filters on white and anthracite surfaces.',
+    sample: 'Workspace',
+  },
+  {
     name: 'win',
     label: 'Fluent',
     intent: 'Solid mica surfaces, low-border content, and selective transient material over cool geometry.',
@@ -49,12 +55,6 @@ const variants: VariantSample[] = [
     label: 'Shadcn',
     intent: 'Opaque neutral New York surfaces, crisp outlines, and restrained role fills.',
     sample: 'Native surface 05',
-  },
-  {
-    name: 'default',
-    label: 'Osmova',
-    intent: 'Electric blue actions, neutral navigation and pill filters on white and midnight surfaces.',
-    sample: 'Workspace',
   },
   {
     name: 'glass',

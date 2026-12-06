@@ -62,7 +62,7 @@ test('compiled package entrypoints expose every canonical variant and five exact
   assert.equal(runtimeExport, createDesignSystemController)
   assert.equal(themesExport, SHADCN_BASE_COLORS)
   assert.deepEqual(SHADCN_BASE_COLORS.map(({ name }) => name), ['neutral', 'gray', 'zinc', 'stone', 'slate'])
-  assert.deepEqual(Object.keys(DESIGN_SYSTEM_VARIANTS), ['win', 'ink', 'one', 'term', 'shadcn', 'zen', 'default', 'glass'])
+  assert.deepEqual(Object.keys(DESIGN_SYSTEM_VARIANTS), ['default', 'win', 'ink', 'one', 'term', 'shadcn', 'zen', 'glass'])
   assert.equal(DESIGN_SYSTEM_VARIANTS.shadcn.cssClass, 'qds-variant-shadcn')
   assert.equal(isBuiltInDesignSystemVariantName('shadcn'), true)
   assert.equal(DESIGN_SYSTEM_VARIANTS.zen.cssClass, 'qds-variant-zen')

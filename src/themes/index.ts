@@ -62,6 +62,12 @@ export function isShadcnAccentColor(value: unknown): value is ShadcnAccentColor 
 }
 
 export const DESIGN_SYSTEM_VARIANTS = {
+  default: {
+    name: 'default',
+    label: 'Osmova',
+    description: 'Osmova’s electric blue, soft hairlines and crisp typography on white and anthracite surfaces.',
+    cssClass: 'qds-variant-default',
+  },
   win: {
     name: 'win',
     label: 'Win',
@@ -97,12 +103,6 @@ export const DESIGN_SYSTEM_VARIANTS = {
     label: 'Zen',
     description: 'Misty surfaces, slate type and sage accents with gentle depth and a quiet reading mode.',
     cssClass: 'qds-variant-zen',
-  },
-  default: {
-    name: 'default',
-    label: 'Osmova',
-    description: 'Osmova’s electric blue, soft hairlines and crisp typography on white and midnight surfaces.',
-    cssClass: 'qds-variant-default',
   },
   glass: {
     name: 'glass',
