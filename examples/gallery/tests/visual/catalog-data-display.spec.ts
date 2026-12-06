@@ -250,7 +250,7 @@ test.describe('QDS catalog data display gate', () => {
     await expect(expandedHeader).toHaveAttribute('aria-expanded', 'true')
     await expect(expandedExpansion.locator('.q-expansion-item__content')).toBeVisible()
     await expect(expandedExpansion.locator('.q-expansion-item__toggle-icon')).toHaveClass(/q-expansion-item__toggle-icon--rotated/)
-    expect.soft(await computed(page, '[data-test="qds-expansion-expanded"] > .q-expansion-item__container > .q-item', 'background-color'), 'expanded header background').not.toBe('rgba(0, 0, 0, 0)')
+    await expect.poll(() => computed(page, '[data-test="qds-expansion-expanded"] > .q-expansion-item__container > .q-item', 'background-color'), { message: 'expanded header background' }).not.toBe('rgba(0, 0, 0, 0)')
 
     const collapsedExpansion = page.locator('[data-test="qds-expansion-collapsed"]')
     await expect(collapsedExpansion).toHaveClass(/q-expansion-item--collapsed/)
