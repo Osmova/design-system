@@ -81,3 +81,22 @@
   border-color: color-mix(in srgb, var(--ods-color-primary) 24%, var(--ods-border) 76%);
   box-shadow: none;
 }
+
+.gallery-preview {
+  position: fixed;
+  inset-block-end: 0.75rem;
+  inset-inline-start: 0.75rem;
+  z-index: 7000;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--ods-border);
+  border-radius: 999px;
+  background: var(--ods-surface-0);
+  box-shadow: var(--ods-shadow-md);
+  color: var(--ods-text-strong);
+  font-size: 0.8125rem;
+  text-decoration: none;
+}
+
+.gallery-preview:hover {
+  text-decoration: underline;
+}

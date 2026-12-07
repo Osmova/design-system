@@ -81,6 +81,7 @@ const variantIcons: Record<string, Component> = {
   glass: PhDrop,
   default: PhCircle,
 }
+const isPreview = import.meta.env.VITE_ODS_PREVIEW === '1'
 const linkIcons: Record<string, Component> = {
   storybook: PhBookOpenText,
 }
@@ -211,6 +212,9 @@ watch(tab, revealActiveGalleryTab)
 
 <template>
   <q-layout view="hHh LpR fFf" class="gallery-layout" :class="{ 'gallery--embedded': embedded }">
+    <a v-if="isPreview" class="gallery-preview" href="/" data-test="ods-preview-banner">
+      Alpha preview — v1.0.0-alpha · stable site
+    </a>
     <q-header v-if="!embedded" class="gallery-header ods-floating-off">
       <q-toolbar class="ods-glass-bar">
         <q-btn
