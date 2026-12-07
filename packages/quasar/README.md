@@ -1,4 +1,10 @@
-# Osmova Design System
+# Osmova Design System — Quasar
+
+> **1.0.0-alpha.** APIs and class names can still change before 1.0.0. 1.0 renames the public `qds` prefix to `ods`
+> in classes, custom properties, data attributes, cascade layers, Sass and TypeScript names, and moves the stored
+> preference to `osmova.ds.theme`; the [CHANGELOG](./CHANGELOG.md) lists the renames and
+> [`scripts/rename-map.json`](https://github.com/Osmova/design-system/blob/develop/scripts/rename-map.json) holds the
+> complete map. The 0.x line stays available.
 
 A calm, modern look for Quasar 2 apps. It restyles Quasar's own components with design tokens, so you keep
 writing plain Quasar markup. The default look follows Microsoft Fluent 2 (Windows 11), and seven variants offer
