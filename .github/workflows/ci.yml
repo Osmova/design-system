@@ -5,7 +5,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [master, production]
+    branches: [master, develop, production]
   workflow_dispatch:
 
 concurrency:
@@ -26,13 +26,14 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test:runtime:ssr && pnpm test:runtime:colorjs && pnpm test:runtime:fill-contrast
       - run: pnpm pack:dry
+      - run: pnpm rename:check
       - name: Verify bounded shared catalog contracts
         run: pnpm catalog:test && pnpm catalog:check
       - run: pnpm gallery:build
       - name: Verify emitted consumer CSS adoption order
         run: node apps/gallery/scripts/test-consumer-css-order.mjs
-      - name: Test bounded site assembly and deploy receiver
-        run: python3 -m unittest discover -s .github/scripts -p 'test_site_deploy.py' -v
+      - name: Test bounded site assembly and deploy receivers
+        run: python3 -m unittest discover -s .github/scripts -p 'test_*deploy.py' -v
 
   runtime-browser:
     runs-on: ubuntu-latest
