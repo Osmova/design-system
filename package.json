@@ -36,9 +36,13 @@
     "css:budget": "pnpm -C packages/quasar css:budget",
     "verify:publish": "pnpm -C packages/quasar verify:publish",
     "rename:check": "node scripts/rename-prefix.mjs --check",
-    "rename:parity": "node scripts/check-rename-parity.mjs"
+    "rename:parity": "node scripts/check-rename-parity.mjs",
+    "changeset": "changeset"
   },
   "engines": {
     "node": ">=20.19 <27"
+  },
+  "devDependencies": {
+    "@changesets/cli": "3.0.3"
   }
 }
