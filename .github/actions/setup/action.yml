@@ -17,5 +17,5 @@ runs:
     - run: pnpm install --frozen-lockfile --ignore-scripts
       shell: bash
     - if: inputs.browser == 'true'
-      run: pnpm -C examples/gallery exec playwright install --with-deps chromium
+      run: pnpm -C apps/gallery exec playwright install --with-deps chromium
       shell: bash

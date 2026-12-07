@@ -1,0 +1,40 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Guides/Design review" />
+
+# Design review
+
+This Storybook is the review surface for the QDS UI. One tree, one rule: **demos stay single-source in the
+gallery; `Playground` and `States` stories render bare Quasar components with args.**
+
+## Switch the theme
+
+The toolbar drives the package runtime (`configureDesignSystem`, nothing persisted):
+
+- **QDS variant**: `default` (Osmova), `win`, `ink`, `one`, `term`, `shadcn`, `zen`, `glass`.
+- **QDS mode**: light, dark or system.
+- **Shadcn palette** applies to `shadcn` only; **Ink colour** to `ink` only.
+
+Review every change in at least Osmova, one other variant, and light plus dark.
+
+## Where to look
+
+- `Foundations`: tokens read from `QDS_TOKENS` (colour roles, space, radius, elevation, motion), type, icons, fonts, variants.
+- `Components/<Family>/<Component>`: one entry per skinned Quasar component.
+  - `Playground`: the bare component; the Controls panel edits its main visual props.
+  - `States`: a static matrix (variants of the props, disabled, dense, error, a programmatic focus cell, a local-dark cell). Hover and
+    pressed states need the pointer.
+  - `Components/<Family>/Overview` renders the gallery section that already demos the family.
+- `Patterns`: app patterns, forms, scenes, QWindow, apps and Compare (two variants side by side).
+- `Conformance`: native anatomy with no gallery wrapper, and the shared-catalog proof cases.
+
+## Where the values live
+
+Never read a value off the screen and copy it. Tokens are `--qds-*` custom properties defined in
+`src/themes/default.scss` from the Sass maps in `src/tokens/_default.scss`; component rules live in `src/css/components/_*.scss`
+and read tokens through `var(--qds-*)`. Change the token or the partial, then reload the story.
+
+## Adding a story
+
+Add the demo to the gallery (`apps/gallery/src/sections`) and render it with `section()`. For a new Quasar component, add
+`stories/Components/<Family>/<Name>.stories.ts` with `componentStories()`; the coverage test fails until it exists.

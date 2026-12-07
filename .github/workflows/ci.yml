@@ -30,7 +30,7 @@ jobs:
         run: pnpm catalog:test && pnpm catalog:check
       - run: pnpm gallery:build
       - name: Verify emitted consumer CSS adoption order
-        run: node examples/gallery/scripts/test-consumer-css-order.mjs
+        run: node apps/gallery/scripts/test-consumer-css-order.mjs
       - name: Test bounded site assembly and deploy receiver
         run: python3 -m unittest discover -s .github/scripts -p 'test_site_deploy.py' -v
 
@@ -45,11 +45,11 @@ jobs:
           - name: tokens
             run: pnpm test:runtime:tokens:browser
           - name: variant-bundles
-            run: node tests/runtime/variant-bundles-browser.mjs
+            run: node packages/quasar/tests/runtime/variant-bundles-browser.mjs
           - name: zen-light
-            run: QDS_ZEN_SCHEME=light node tests/runtime/zen-browser.mjs
+            run: QDS_ZEN_SCHEME=light node packages/quasar/tests/runtime/zen-browser.mjs
           - name: zen-dark
-            run: QDS_ZEN_SCHEME=dark node tests/runtime/zen-browser.mjs
+            run: QDS_ZEN_SCHEME=dark node packages/quasar/tests/runtime/zen-browser.mjs
           - name: parity
             run: pnpm test:runtime:parity:browser
     name: runtime (${{ matrix.name }})
@@ -82,7 +82,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report-gallery-${{ matrix.shard }}
-          path: examples/gallery/playwright-report/
+          path: apps/gallery/playwright-report/
           if-no-files-found: ignore
 
   storybook:
@@ -123,8 +123,8 @@ jobs:
         with:
           name: screenshots-${{ matrix.run }}
           path: |
-            examples/gallery/playwright-report/
-            examples/gallery/test-results/
+            apps/gallery/playwright-report/
+            apps/gallery/test-results/
           if-no-files-found: ignore
 
   reference:
@@ -139,7 +139,7 @@ jobs:
 
       - name: Check shared pinned Playwright version
         run: |
-          GALLERY_VERSION="$(pnpm -C examples/gallery exec node -p "require('@playwright/test/package.json').version")"
+          GALLERY_VERSION="$(pnpm -C apps/gallery exec node -p "require('@playwright/test/package.json').version")"
           REFERENCE_VERSION="$(pnpm -C examples/shadcn-reference exec node -p "require('@playwright/test/package.json').version")"
           test "$GALLERY_VERSION" = 1.61.0
           test "$REFERENCE_VERSION" = "$GALLERY_VERSION"
@@ -160,8 +160,8 @@ jobs:
         with:
           name: reference
           path: |
-            examples/gallery/test-results-reference-metrics/
-            examples/gallery/test-results-reference-screens/
+            apps/gallery/test-results-reference-metrics/
+            apps/gallery/test-results-reference-screens/
             examples/shadcn-reference/playwright-report/
             examples/shadcn-reference/test-results/
             examples/shadcn-reference/dist/
@@ -185,8 +185,8 @@ jobs:
         run: >-
           python3 .github/scripts/assemble-site.py
           --sha "$RELEASE_SHA" --run-id "$SOURCE_RUN_ID" --repository "$SOURCE_REPOSITORY"
-          --gallery examples/gallery/dist
-          --storybook examples/storybook/storybook-static
+          --gallery apps/gallery/dist
+          --storybook apps/storybook/storybook-static
       - name: Upload verified production site
         uses: actions/upload-artifact@v4
         with:
