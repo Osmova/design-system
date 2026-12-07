@@ -400,7 +400,10 @@ watch(tab, revealActiveGalleryTab)
         <template v-for="group in navGroups" :key="group.label">
           <div class="gallery-nav__header">{{ group.label }}</div>
           <q-tab v-for="page in group.tabs" :key="page.name" :name="page.name">
-            <span class="gallery-nav__item"><component :is="page.icon" class="gallery-nav__icon" aria-hidden="true" weight="duotone" /><span class="gallery-nav__label">{{ page.label }}</span></span>
+            <span class="gallery-nav__item">
+              <component :is="page.icon" class="gallery-nav__icon" aria-hidden="true" weight="duotone" />
+              <span class="gallery-nav__label">{{ page.label }}</span>
+            </span>
           </q-tab>
         </template>
       </q-tabs>

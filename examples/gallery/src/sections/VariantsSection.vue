@@ -1,79 +1,24 @@
 <script setup lang="ts">
 import { reactive } from 'vue'
-import { useDesignSystem, type CanonicalDesignSystemVariantName } from '@osmova/quasar-design-system'
+import { DESIGN_SYSTEM_VARIANTS, useDesignSystem, type CanonicalDesignSystemVariantName } from '@osmova/quasar-design-system'
 import ShadcnPalettePanels from '../components/ShadcnPalettePanels.vue'
 
 type VariantName = CanonicalDesignSystemVariantName
 const ds = useDesignSystem()
 
-type VariantSample = {
-  name: VariantName
-  label: string
-  intent: string
-  sample: string
+const copy: Record<VariantName, { label: string, intent: string, sample: string }> = {
+  default: { label: 'Osmova', intent: 'Electric blue actions, neutral navigation and pill filters on white and anthracite surfaces.', sample: 'Workspace' },
+  win: { label: 'Fluent', intent: 'Solid mica surfaces, low-border content, and selective transient material over cool geometry.', sample: 'Settings surface 01' },
+  ink: { label: 'Ink', intent: 'One ink on paper, like an e-reader: navy, black or charcoal strokes, inverted selection and patterned roles.', sample: 'Editorial spread 07' },
+  one: { label: 'One', intent: 'One UI-inspired neutral blocks, pill controls, a calm blue accent, and touch-first rhythm.', sample: 'Touch panel 04' },
+  term: { label: 'Term', intent: 'Developer shell: monospace type, crisp hairlines, compact amber controls.', sample: 'qdsctl --inspect' },
+  zen: { label: 'Zen', intent: 'Misty surfaces, slate type, sage accents and soft shadows.', sample: 'Reading pane 01' },
+  shadcn: { label: 'Shadcn', intent: 'Opaque neutral New York surfaces, crisp outlines, and restrained role fills.', sample: 'Native surface 05' },
+  glass: { label: 'Glass', intent: 'Floating glass controls over content, capsule and concentric shapes, and tint only where it acts.', sample: 'Library pane 02' },
 }
 
-const variants: VariantSample[] = [
-  {
-    name: 'default',
-    label: 'Osmova',
-    intent: 'Electric blue actions, neutral navigation and pill filters on white and anthracite surfaces.',
-    sample: 'Workspace',
-  },
-  {
-    name: 'win',
-    label: 'Fluent',
-    intent: 'Solid mica surfaces, low-border content, and selective transient material over cool geometry.',
-    sample: 'Settings surface 01',
-  },
-  {
-    name: 'ink',
-    label: 'Ink',
-    intent: 'One ink on paper, like an e-reader: navy, black or charcoal strokes, inverted selection and patterned roles.',
-    sample: 'Editorial spread 07',
-  },
-  {
-    name: 'one',
-    label: 'One',
-    intent: 'One UI-inspired neutral blocks, pill controls, a calm blue accent, and touch-first rhythm.',
-    sample: 'Touch panel 04',
-  },
-  {
-    name: 'term',
-    label: 'Term',
-    intent: 'Developer shell: monospace type, crisp hairlines, compact amber controls.',
-    sample: 'qdsctl --inspect',
-  },
-  {
-    name: 'zen',
-    label: 'Zen',
-    intent: 'Misty surfaces, slate type, sage accents and soft shadows.',
-    sample: 'Reading pane 01',
-  },
-  {
-    name: 'shadcn',
-    label: 'Shadcn',
-    intent: 'Opaque neutral New York surfaces, crisp outlines, and restrained role fills.',
-    sample: 'Native surface 05',
-  },
-  {
-    name: 'glass',
-    label: 'Glass',
-    intent: 'Floating glass controls over content, capsule and concentric shapes, and tint only where it acts.',
-    sample: 'Library pane 02',
-  },
-]
-
-const pages = reactive<Record<VariantName, number>>({
-  win: 3,
-  ink: 3,
-  one: 3,
-  term: 3,
-  shadcn: 3,
-  zen: 3,
-  default: 3,
-  glass: 3,
-})
+const variants = Object.values(DESIGN_SYSTEM_VARIANTS).map(({ name }) => ({ name: name as VariantName, ...copy[name as VariantName] }))
+const pages = reactive(Object.fromEntries(variants.map(({ name }) => [name, 3])) as Record<VariantName, number>)
 </script>
 
 <template>

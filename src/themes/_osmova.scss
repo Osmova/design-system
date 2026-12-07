@@ -6,6 +6,8 @@
 
 $profile: map.get(tokens.$variants, default);
 $scope: ':is(.qds-variant-default, body.qds-ui.qds-variant-default)';
+// Gold and green roles: dark site ink on fills and the 3:1 foreground for marks in light.
+$bright-roles: secondary, accent, tertiary, positive, warning;
 $dark: '.qds-variant-default:is(.qds-theme-dark, .qds-theme-dark *, body.qds-ui.body--dark, body.qds-ui.body--dark *)';
 
 @function scheme($name) {
@@ -29,18 +31,14 @@ $dark: '.qds-variant-default:is(.qds-theme-dark, .qds-theme-dark *, body.qds-ui.
   $d: map.set($d, '--_qds-osmova-field-fill-filled', '#{if(sass($name == light): map.get($values, filled-fill); else: var(--_qds-osmova-field-fill))}');
   $d: map.set($d, '--_qds-osmova-field-fill-standout', '#{if(sass($name == light): var(--qds-surface-2); else: var(--_qds-osmova-field-fill))}');
   $d: map.set($d, '--_qds-osmova-tag-primary', '#{if(sass($name == light): var(--qds-color-primary); else: var(--qds-fg-brand))}');
-  // Gold, green and amber selection marks use the 3:1 foreground in light.
-  @each $role in secondary, accent, positive, warning {
+  @each $role in $bright-roles {
     $d: map.set($d, '--_qds-osmova-graphic-#{$role}', 'var(--qds-#{if(sass($name == light): fg; else: color)}-#{$role})');
   }
   @each $role in primary, secondary, accent, tertiary, positive, negative, warning, info, solid {
-    $on-fill: map.get($values, on-fill);
-    // Gold and green fills carry the dark site ink in light.
-    @if $name == light and list.index((secondary, accent, tertiary, positive, warning), $role) {
-      $on-fill: map.get($values, text-strong);
-    }
-    $d: map.set($d, '--qds-text-on-#{$role}', '#{$on-fill}');
+    $on-fill: if(sass($name == light and list.index($bright-roles, $role)): text-strong; else: on-fill);
+    $d: map.set($d, '--qds-text-on-#{$role}', '#{map.get($values, $on-fill)}');
   }
+  $d: map.set($d, '--qds-fill-state-base', 'var(--qds-#{if(sass($name == dark): surface-0; else: fg-strong)})');
   @return $d;
 }
 
@@ -129,7 +127,6 @@ $dark: '.qds-variant-default:is(.qds-theme-dark, .qds-theme-dark *, body.qds-ui.
   $d: map.set($d, '--qds-segmented-thumb-fg', 'var(--_qds-osmova-filter-text)');
   $d: map.set($d, '--qds-color-primary-hover', 'var(--qds-color-primary-dark)');
   $d: map.set($d, '--qds-color-primary-pressed', 'var(--qds-color-primary-dark)');
-  $d: map.set($d, '--qds-fill-state-base', '#{if(sass($scheme == dark): var(--qds-surface-0); else: var(--qds-fg-strong))}');
   $d: map.set($d, '--qds-banner-accent', 'var(--qds-color-primary)');
   $d: map.set($d, '--qds-banner-accent-rgb', 'var(--qds-color-primary-rgb)');
   $d: map.set($d, '--qds-notify-accent', 'var(--qds-color-primary)');
@@ -183,7 +180,6 @@ $dark: '.qds-variant-default:is(.qds-theme-dark, .qds-theme-dark *, body.qds-ui.
 
     #{$dark} {
       @include scheme(dark);
-      --qds-fill-state-base: var(--qds-surface-0);
     }
 
     @media (prefers-contrast: more), (forced-colors: active) {
