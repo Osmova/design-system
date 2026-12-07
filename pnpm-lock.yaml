@@ -81,6 +81,9 @@ importers:
       quasar:
         specifier: ^2.35.0
         version: 2.35.0
+      quasar-extras-svg-icons:
+        specifier: ^3.4.0
+        version: 3.4.0
       vue:
         specifier: ^3.5.43
         version: 3.5.43(typescript@5.9.3)
