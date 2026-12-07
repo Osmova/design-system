@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import postcss from 'postcss'
-import { QDS_TOKENS } from '../../dist/tokens/index.js'
+import { ODS_TOKENS } from '../../dist/tokens/index.js'
 import { VARIANT_SCOPES, compileEntry } from '../../scripts/css-partition.mjs'
 
 const root = new URL('../../', import.meta.url)
@@ -10,12 +10,12 @@ const fromCompiled = (...parts) => postcss.parse(readFileSync(new URL(`dist/css/
 const fromSource = (path) => postcss.parse(compileEntry(new URL(`src/${path}.scss`, root).pathname))
 const props = (css, qualifies = () => true) => {
   const names = new Set()
-  css.walkDecls(/^--qds-/, (decl) => { if (qualifies(decl)) names.add(decl.prop) })
+  css.walkDecls(/^--ods-/, (decl) => { if (qualifies(decl)) names.add(decl.prop) })
   return names
 }
 
 // Actual var() reads from qs-notes d31884a, vendor/quasar-core. This list is
-// independent of QDS output and doesn't require that checkout to run.
+// independent of ODS output and doesn't require that checkout to run.
 const vendor = [
   'border', 'border-subtle',
   ...['primary', 'primary-dark', 'primary-light', 'secondary', 'accent', 'positive', 'negative', 'warning', 'info']
@@ -31,11 +31,11 @@ const vendor = [
   'state-drag-opacity', 'state-focus-opacity', 'state-hover-opacity', 'state-press-opacity',
   'surface-0', 'surface-1', 'surface-2', 'surface-3', 'surface-glass', 'tab-active-bg',
   'text', 'text-muted', 'text-on-solid', 'text-strong', 'tonal-bg-opacity', 'tonal-border-opacity', 'tonal-hover-opacity',
-].map((name) => `--qds-${name}`)
+].map((name) => `--ods-${name}`)
 
 test('public fallback and native consumer tokens survive both CSS deliveries', () => {
-  const inventory = new Set(QDS_TOKENS)
-  assert.equal(inventory.size, QDS_TOKENS.length, 'duplicate public names')
+  const inventory = new Set(ODS_TOKENS)
+  assert.equal(inventory.size, ODS_TOKENS.length, 'duplicate public names')
   const fallback = props(fromSource('themes/fallbacks'))
   for (const name of fallback) assert.ok(inventory.has(name), `unregistered fallback ${name}`)
   for (const name of vendor) assert.ok(fallback.has(name), `vendor fallback ${name}`)
@@ -45,7 +45,7 @@ test('public fallback and native consumer tokens survive both CSS deliveries', (
     for (const scope of VARIANT_SCOPES) {
       const tokens = props(fromCompiled(...path, scope), (decl) => {
         for (let node = decl.parent; node; node = node.parent) {
-          if (node.name === 'layer' && node.params === 'qds.tokens') return true
+          if (node.name === 'layer' && node.params === 'ods.tokens') return true
         }
         return false
       })
@@ -61,8 +61,8 @@ test('optional window deliveries read registered tokens or their own local prope
     const css = fromSource(`css/extensions/${entry}`)
     const definitions = props(css)
     css.walkDecls((decl) => {
-      for (const [, name] of decl.value.matchAll(/var\((--qds-[\w-]+)/g)) {
-        assert.ok(definitions.has(name) || QDS_TOKENS.includes(name), `${entry}: unknown ${name}`)
+      for (const [, name] of decl.value.matchAll(/var\((--ods-[\w-]+)/g)) {
+        assert.ok(definitions.has(name) || ODS_TOKENS.includes(name), `${entry}: unknown ${name}`)
       }
     })
   }
@@ -70,12 +70,12 @@ test('optional window deliveries read registered tokens or their own local prope
 
 test('consumer hook tokens stay unset: only the :root fallback may assign them', () => {
   // Theme-seeded defaults: the variant token layers assign these on purpose (win seeds the touch sizes).
-  const themeSeeded = new Set(['--qds-button-rest-shadow', '--qds-segmented-thumb-fg', '--qds-chip-touch-min-height', '--qds-date-touch-item-padding', '--qds-date-touch-day-width'])
+  const themeSeeded = new Set(['--ods-button-rest-shadow', '--ods-segmented-thumb-fg', '--ods-chip-touch-min-height', '--ods-date-touch-item-padding', '--ods-date-touch-day-width'])
   const hooks = new Set()
-  fromSource('themes/fallbacks').walkDecls(/^--qds-/, (decl) => {
+  fromSource('themes/fallbacks').walkDecls(/^--ods-/, (decl) => {
     if (decl.value === 'initial' && decl.parent.selector === ':root' && !themeSeeded.has(decl.prop)) hooks.add(decl.prop)
   })
-  assert.ok(hooks.has('--qds-chip-fill-rest') && hooks.has('--qds-card-shadow-value'), [...hooks].join())
+  assert.ok(hooks.has('--ods-chip-fill-rest') && hooks.has('--ods-card-shadow-value'), [...hooks].join())
 
   const entries = [['index'], ['layered', 'index']]
   for (const path of [['variants'], ['layered', 'variants']]) for (const scope of VARIANT_SCOPES) entries.push([...path, scope])

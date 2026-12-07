@@ -13,7 +13,7 @@ const c = componentStories({
     ['radio', { modelValue: 'a', type: 'radio' }], ['toggle', { modelValue: ['a'], type: 'toggle' }],
     ['checkbox', { modelValue: ['a'], type: 'checkbox' }], ['inline', { modelValue: 'a', inline: true }],
     ['dense', { modelValue: 'a', dense: true }], ['disabled', { modelValue: 'a', disable: true }],
-    ['option card', { modelValue: 'a', class: 'qds-option-group--card' }],
+    ['option card', { modelValue: 'a', class: 'ods-option-group--card' }],
   ],
   cell: '16rem',
 })

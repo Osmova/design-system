@@ -23,7 +23,7 @@ test('a missing variant key fails compilation', () => {
 test('flat variants zero every shadow step, including the base xs control shadow', () => {
   for (const variant of ['term', 'ink']) for (const scheme of ['light', 'dark']) {
     const css = compile(`@use 'sass:map'; @use 'src/themes/variant-emitter' as emitter;
-      .probe { @each $step in xs, sm, md, lg { --#{$step}: #{map.get(emitter.scheme(${variant}, ${scheme}), '--qds-shadow-#{$step}')}; } }`)
+      .probe { @each $step in xs, sm, md, lg { --#{$step}: #{map.get(emitter.scheme(${variant}, ${scheme}), '--ods-shadow-#{$step}')}; } }`)
     assert.equal(css.match(/\.probe\{[^}]*\}/)?.[0], '.probe{--xs: none;--sm: none;--md: none;--lg: none}', `${variant} ${scheme}`)
   }
 })

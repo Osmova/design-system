@@ -11,7 +11,7 @@ const c = componentStories({
   states: [
     ['outlined', { outlined: true }], ['filled', { filled: true }], ['standout', { standout: true }], ['borderless', { borderless: true }],
     ['underlined (default)', {}], ['rounded', { outlined: true, rounded: true }], ['dense', { outlined: true, dense: true }],
-    ['error', { outlined: true, error: true, errorMessage: 'Check the value' }], ['dashed drop zone', { outlined: true, class: 'qds-file--drop' }],
+    ['error', { outlined: true, error: true, errorMessage: 'Check the value' }], ['dashed drop zone', { outlined: true, class: 'ods-file--drop' }],
     ['disabled', { outlined: true, disable: true }], ['readonly', { outlined: true, readonly: true }], ['loading', { outlined: true, loading: true }],
     ['prefix / suffix', { outlined: true, prefix: '$', suffix: 'EUR' }], ['clearable', { outlined: true, clearable: true }]],
   cell: '16rem',

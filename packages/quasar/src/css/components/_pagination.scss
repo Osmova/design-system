@@ -1,45 +1,45 @@
 @use '../importance';
 
 @mixin styles {
-  .qds-ui .q-pagination {
-    --qds-pagination-active-bg: var(--qds-state-selected);
-    --qds-pagination-active-border: transparent;
-    --qds-pagination-active-text: var(--qds-fg-strong);
+  .ods-ui .q-pagination {
+    --ods-pagination-active-bg: var(--ods-state-selected);
+    --ods-pagination-active-border: transparent;
+    --ods-pagination-active-text: var(--ods-fg-strong);
     max-width: 100%;
-    color: var(--qds-fg-default);
+    color: var(--ods-fg-default);
   }
 
   // Pages stay on one row at full size; size max-pages to the viewport.
-  .qds-ui :is(.q-pagination__content, .q-pagination__middle) {
-    --q-pagination-gutter-parent: calc(-1 * var(--qds-space-xs));
-    --q-pagination-gutter-child: var(--qds-space-xs);
+  .ods-ui :is(.q-pagination__content, .q-pagination__middle) {
+    --q-pagination-gutter-parent: calc(-1 * var(--ods-space-xs));
+    --q-pagination-gutter-child: var(--ods-space-xs);
     flex-wrap: nowrap;
     min-width: 0;
   }
 
-  .qds-ui .q-pagination .q-btn {
+  .ods-ui .q-pagination .q-btn {
     // No shrink: Chrome clamps intrinsic flex contributions below the basis and Quasar pins 2em inline.
-    flex: 0 0 var(--qds-control-size-sm);
-    height: var(--qds-control-size-sm);
+    flex: 0 0 var(--ods-control-size-sm);
+    height: var(--ods-control-size-sm);
   }
 
-  .qds-ui :where(.q-pagination) .q-btn { font-weight: var(--qds-font-weight-medium); }
+  .ods-ui :where(.q-pagination) .q-btn { font-weight: var(--ods-font-weight-medium); }
 
   // Flat buttons take the ghost treatment; explicit designs keep the button grammar.
-  .qds-ui .q-pagination .q-btn--flat {
-    @include importance.declarations { color: var(--qds-pagination-text, var(--qds-fg-default)) !important; background-color: var(--qds-pagination-bg, transparent) !important; }
+  .ods-ui .q-pagination .q-btn--flat {
+    @include importance.declarations { color: var(--ods-pagination-text, var(--ods-fg-default)) !important; background-color: var(--ods-pagination-bg, transparent) !important; }
   }
 
-  .qds-ui .q-pagination .q-btn:where(:not(.disabled):hover) { --qds-pagination-bg: var(--qds-state-hover); }
-  .qds-ui .q-pagination .q-btn:where(:not(.disabled):active) { --qds-pagination-bg: var(--qds-state-pressed); }
+  .ods-ui .q-pagination .q-btn:where(:not(.disabled):hover) { --ods-pagination-bg: var(--ods-state-hover); }
+  .ods-ui .q-pagination .q-btn:where(:not(.disabled):active) { --ods-pagination-bg: var(--ods-state-pressed); }
 
   // Quasar 2.25+ marks the active page button with `aria-current="page"` (was "true").
-  .qds-ui .q-pagination .q-btn[aria-current='page'] { border-color: var(--qds-pagination-active-border); }
+  .ods-ui .q-pagination .q-btn[aria-current='page'] { border-color: var(--ods-pagination-active-border); }
   // The default active page is a solid Quasar button; the fill re-takes it, designs keep their own grammar.
-  .qds-ui .q-pagination .q-btn[aria-current='page']:not(.q-btn--outline, .q-btn--push, .q-btn--unelevated) {
-    @include importance.declarations { color: var(--qds-pagination-active-text) !important; background-color: var(--qds-pagination-active-bg) !important; }
+  .ods-ui .q-pagination .q-btn[aria-current='page']:not(.q-btn--outline, .q-btn--push, .q-btn--unelevated) {
+    @include importance.declarations { color: var(--ods-pagination-active-text) !important; background-color: var(--ods-pagination-active-bg) !important; }
   }
 
   // Quasar's jump-to input is intrinsically shrunk to its placeholder; hold the authored width.
-  .qds-ui .q-pagination .q-field { flex: none; }
+  .ods-ui .q-pagination .q-field { flex: none; }
 }

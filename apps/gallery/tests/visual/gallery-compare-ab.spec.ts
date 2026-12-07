@@ -4,7 +4,7 @@ import { CANONICAL_VARIANTS, GALLERY_PAGES } from './helpers'
 // Each side is the gallery itself, embedded and themed from its own frame hash.
 const frame = (page: Page, key: 'a' | 'b') => page.frameLocator(`[data-test="qds-compare-frame-${key}"]`)
 // The frames navigate with location.replace(), so the live address is mirrored on the element.
-const frameSrc = (page: Page, key: 'a' | 'b') => page.getAttribute(`[data-test="qds-compare-frame-${key}"]`, 'data-qds-frame-url')
+const frameSrc = (page: Page, key: 'a' | 'b') => page.getAttribute(`[data-test="qds-compare-frame-${key}"]`, 'data-ods-frame-url')
 const openSide = (page: Page, key: 'a' | 'b', option: string) => async () => {
   await page.locator(`[data-test="qds-compare-variant-${key}"]`).click()
   await page.locator(`[data-test="qds-compare-variant-${key}-option-${option}"]`).click()
@@ -32,7 +32,7 @@ test.describe('compare A/B', () => {
 
     for (const key of ['a', 'b'] as const) {
       const body = frame(page, key).locator('body')
-      await expect(body).toHaveClass(new RegExp(`qds-variant-${key === 'a' ? 'zen' : 'glass'}`))
+      await expect(body).toHaveClass(new RegExp(`ods-variant-${key === 'a' ? 'zen' : 'glass'}`))
       // The embed flag hides the gallery header and page drawer inside the frame.
       await expect(frame(page, key).locator('.gallery-header')).toHaveCount(0)
       await expect(frame(page, key).locator('.gallery-nav')).toHaveCount(0)
@@ -46,31 +46,31 @@ test.describe('compare A/B', () => {
   test('sides are themed independently and the result stays in the URL', async ({ page }) => {
     await page.goto('/#compare')
     await openSide(page, 'a', 'ink')()
-    await expect(frame(page, 'a').locator('body')).toHaveClass(/qds-variant-ink/)
-    await expect(frame(page, 'a').locator('body')).toHaveAttribute('data-qds-ink', 'charcoal')
+    await expect(frame(page, 'a').locator('body')).toHaveClass(/ods-variant-ink/)
+    await expect(frame(page, 'a').locator('body')).toHaveAttribute('data-ods-ink', 'charcoal')
 
     await setScheme(page, 'b', 'Dark')
-    await expect(frame(page, 'b').locator('body')).toHaveClass(/qds-theme-dark/)
-    await expect(frame(page, 'b').locator('body')).toHaveAttribute('data-qds-mode', 'dark')
-    await expect(frame(page, 'a').locator('body')).toHaveClass(/qds-theme-light/)
+    await expect(frame(page, 'b').locator('body')).toHaveClass(/ods-theme-dark/)
+    await expect(frame(page, 'b').locator('body')).toHaveAttribute('data-ods-mode', 'dark')
+    await expect(frame(page, 'a').locator('body')).toHaveClass(/ods-theme-light/)
 
     await pickOption(page, 'qds-compare-ink-a', 'navy')()
-    await expect(frame(page, 'a').locator('body')).toHaveAttribute('data-qds-ink', 'navy')
+    await expect(frame(page, 'a').locator('body')).toHaveAttribute('data-ods-ink', 'navy')
 
     await openSide(page, 'b', 'shadcn')()
     await pickOption(page, 'qds-compare-palette-b', 'slate')()
-    await expect(frame(page, 'b').locator('body')).toHaveClass(/qds-variant-shadcn/)
-    await expect(frame(page, 'b').locator('body')).toHaveAttribute('data-qds-shadcn-base-color', 'slate')
+    await expect(frame(page, 'b').locator('body')).toHaveClass(/ods-variant-shadcn/)
+    await expect(frame(page, 'b').locator('body')).toHaveAttribute('data-ods-shadcn-base-color', 'slate')
 
     await expect(page).toHaveURL(/#compare\?a=ink&b=shadcn&page=components&am=light&bm=dark&ai=navy&bp=slate$/)
 
     // The same address reproduces the pair, per side, in a fresh document.
     await page.reload()
-    await expect(frame(page, 'a').locator('body')).toHaveClass(/qds-variant-ink/)
-    await expect(frame(page, 'a').locator('body')).toHaveAttribute('data-qds-ink', 'navy')
-    await expect(frame(page, 'b').locator('body')).toHaveClass(/qds-variant-shadcn/)
-    await expect(frame(page, 'b').locator('body')).toHaveAttribute('data-qds-shadcn-base-color', 'slate')
-    await expect(frame(page, 'b').locator('body')).toHaveClass(/qds-theme-dark/)
+    await expect(frame(page, 'a').locator('body')).toHaveClass(/ods-variant-ink/)
+    await expect(frame(page, 'a').locator('body')).toHaveAttribute('data-ods-ink', 'navy')
+    await expect(frame(page, 'b').locator('body')).toHaveClass(/ods-variant-shadcn/)
+    await expect(frame(page, 'b').locator('body')).toHaveAttribute('data-ods-shadcn-base-color', 'slate')
+    await expect(frame(page, 'b').locator('body')).toHaveClass(/ods-theme-dark/)
     await expect(page.locator('[data-test="qds-compare-variant-a"]')).toHaveValue('Ink')
     await expect(page.locator('[data-test="qds-compare-variant-b"]')).toHaveValue('Shadcn')
   })
@@ -108,12 +108,12 @@ test.describe('compare A/B', () => {
     await page.goto('/#compare?a=shadcn&ap=stone&b=ink&bi=black&page=forms&am=dark&bm=light&ref=fluent')
     expect(new URL(page.url()).hash).toBe('#compare?a=shadcn&ap=stone&b=ink&bi=black&page=forms&am=dark&bm=light&ref=fluent')
 
-    await expect(frame(page, 'a').locator('body')).toHaveClass(/qds-variant-shadcn/)
-    await expect(frame(page, 'a').locator('body')).toHaveClass(/qds-theme-dark/)
-    await expect(frame(page, 'a').locator('body')).toHaveAttribute('data-qds-shadcn-base-color', 'stone')
-    await expect(frame(page, 'b').locator('body')).toHaveClass(/qds-variant-ink/)
-    await expect(frame(page, 'b').locator('body')).toHaveClass(/qds-theme-light/)
-    await expect(frame(page, 'b').locator('body')).toHaveAttribute('data-qds-ink', 'black')
+    await expect(frame(page, 'a').locator('body')).toHaveClass(/ods-variant-shadcn/)
+    await expect(frame(page, 'a').locator('body')).toHaveClass(/ods-theme-dark/)
+    await expect(frame(page, 'a').locator('body')).toHaveAttribute('data-ods-shadcn-base-color', 'stone')
+    await expect(frame(page, 'b').locator('body')).toHaveClass(/ods-variant-ink/)
+    await expect(frame(page, 'b').locator('body')).toHaveClass(/ods-theme-light/)
+    await expect(frame(page, 'b').locator('body')).toHaveAttribute('data-ods-ink', 'black')
     await expect(frame(page, 'a').locator('[data-test="qds-forms-anatomy-field"]')).toBeVisible()
     await expect(page.locator('[data-test="qds-compare-variant-a"]')).toHaveValue('Shadcn')
     await expect(page.locator('[data-test="qds-compare-ink-b"]')).toHaveValue('Black')
@@ -138,14 +138,14 @@ test.describe('compare A/B', () => {
     await page.goto('/#compare')
     for (const variant of CANONICAL_VARIANTS) {
       await openSide(page, 'a', variant)()
-      await expect(frame(page, 'a').locator('body')).toHaveClass(new RegExp(`qds-variant-${variant}`))
+      await expect(frame(page, 'a').locator('body')).toHaveClass(new RegExp(`ods-variant-${variant}`))
       expect(await frameSrc(page, 'a')).toContain(`variant=${variant}`)
     }
   })
 
   test('an edited or restored address re-themes the live frames without stealing Back', async ({ page }) => {
     await page.goto('/#compare?a=win&b=glass&page=components')
-    await expect(frame(page, 'a').locator('body')).toHaveClass(/qds-variant-win/)
+    await expect(frame(page, 'a').locator('body')).toHaveClass(/ods-variant-win/)
     // Marker inside the frame document: a reload would erase it.
     await page.evaluate(() => {
       const frame = document.querySelector('[data-test="qds-compare-frame-a"]') as HTMLIFrameElement
@@ -153,9 +153,9 @@ test.describe('compare A/B', () => {
     })
 
     await page.evaluate(() => { window.location.hash = '#compare?a=one&b=term&page=forms&am=dark&bm=light' })
-    await expect(frame(page, 'a').locator('body')).toHaveClass(/qds-variant-one/)
-    await expect(frame(page, 'a').locator('body')).toHaveClass(/qds-theme-dark/)
-    await expect(frame(page, 'b').locator('body')).toHaveClass(/qds-variant-term/)
+    await expect(frame(page, 'a').locator('body')).toHaveClass(/ods-variant-one/)
+    await expect(frame(page, 'a').locator('body')).toHaveClass(/ods-theme-dark/)
+    await expect(frame(page, 'b').locator('body')).toHaveClass(/ods-variant-term/)
     await expect(frame(page, 'a').locator('[data-test="qds-forms-anatomy-field"]')).toBeVisible()
     expect(await page.evaluate(() => {
       const frame = document.querySelector('[data-test="qds-compare-frame-a"]') as HTMLIFrameElement
@@ -164,8 +164,8 @@ test.describe('compare A/B', () => {
 
     // The frames navigate by replacement, so Back still belongs to the gallery itself.
     await page.goBack()
-    await expect(frame(page, 'a').locator('body')).toHaveClass(/qds-variant-win/)
-    await expect(frame(page, 'b').locator('body')).toHaveClass(/qds-variant-glass/)
+    await expect(frame(page, 'a').locator('body')).toHaveClass(/ods-variant-win/)
+    await expect(frame(page, 'b').locator('body')).toHaveClass(/ods-variant-glass/)
     await expect(page).toHaveURL(/#compare\?a=win&b=glass&page=components/)
   })
 

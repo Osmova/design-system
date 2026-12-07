@@ -1,14 +1,14 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { CANONICAL_VARIANTS, applyTheme, computed, customProperty, expectGalleryPage, resolvedColor, waitForThemePaint } from './helpers'
 
-test.describe('QDS variant distinctiveness lab', () => {
+test.describe('ODS variant distinctiveness lab', () => {
   test('One vertical tabs use a rounded track that keeps labels inside', async ({ page }) => {
     await page.goto('/#components')
     const tabs = page.locator('[data-test="qds-tabs-vertical"]')
     for (const mode of ['light', 'dark'] as const) {
       await applyTheme(page, mode, 'one')
-      await expect(tabs.locator('.q-tabs__content')).toHaveCSS('border-radius', await customProperty(page, '--qds-radius-lg'))
-      await expect(tabs.locator('.q-tab--active')).toHaveCSS('border-radius', await customProperty(page, '--qds-radius-control'))
+      await expect(tabs.locator('.q-tabs__content')).toHaveCSS('border-radius', await customProperty(page, '--ods-radius-lg'))
+      await expect(tabs.locator('.q-tab--active')).toHaveCSS('border-radius', await customProperty(page, '--ods-radius-control'))
       for (const text of ['Home', 'Personalization']) {
         const inside = await tabs.getByText(text, { exact: true }).evaluate((label) => {
           const range = document.createRange()
@@ -37,13 +37,13 @@ test.describe('QDS variant distinctiveness lab', () => {
     const fluent = page.locator('[data-test="qds-variant-card-win"]')
     expect.soft(await computed(page, '[data-test="qds-variant-card-win"] .variant-card__nested', 'backdrop-filter'), 'Fluent content has no blur').toBe('none')
     expect.soft(await computed(page, '[data-test="qds-variant-card-win"] .variant-card__nested', 'box-shadow'), 'Fluent content has no resting small shadow').toBe('none')
-    expect.soft(await computed(page, '[data-test="qds-variant-card-win"] .q-card', 'border-radius'), 'Fluent compact card radius').toBe(await customProperty(page, '--qds-card-radius'))
-    expect.soft(await fluent.evaluate((el) => getComputedStyle(el).getPropertyValue('--qds-card-border-mix').trim()), 'Fluent uses low-border content').toBe('22%')
+    expect.soft(await computed(page, '[data-test="qds-variant-card-win"] .q-card', 'border-radius'), 'Fluent compact card radius').toBe(await customProperty(page, '--ods-card-radius'))
+    expect.soft(await fluent.evaluate((el) => getComputedStyle(el).getPropertyValue('--ods-card-border-mix').trim()), 'Fluent uses low-border content').toBe('22%')
 
     const ink = page.locator('[data-test="qds-variant-card-ink"]')
     const inkTitleFont = await computed(page, '[data-test="qds-variant-card-ink"] .variant-card__title', 'font-family')
     expect.soft(inkTitleFont, 'Ink display titles are handwritten').toMatch(/Caveat/)
-    expect.soft(await ink.evaluate((el) => getComputedStyle(el).getPropertyValue('--qds-surface-positive-soft').trim()), 'Ink role surfaces are the paper itself').toBe('#ebeae6')
+    expect.soft(await ink.evaluate((el) => getComputedStyle(el).getPropertyValue('--ods-surface-positive-soft').trim()), 'Ink role surfaces are the paper itself').toBe('#ebeae6')
     expect.soft(await ink.locator('.variant-role--positive').evaluate((el) => getComputedStyle(el).boxShadow), 'Ink role fixture is outlined in ink').not.toBe('none')
     expect.soft(await computed(page, '[data-test="qds-variant-card-ink"] .variant-card__nested', 'backdrop-filter'), 'Ink is flat, not blurred').toBe('none')
     expect.soft(await computed(page, '[data-test="qds-variant-card-ink"] .variant-card__nested', 'box-shadow'), 'Ink content is matte').toBe('none')
@@ -53,22 +53,22 @@ test.describe('QDS variant distinctiveness lab', () => {
     const oneRow = await one.locator('.q-list .q-item').first().evaluate((el) => getComputedStyle(el).minHeight)
     expect.soft(parseFloat(oneRow), 'One list rows are touch-forward').toBeGreaterThanOrEqual(44)
     expect.soft(parseFloat(oneRow), 'One rows exceed Fluent density').toBeGreaterThan(parseFloat(fluentRow))
-    expect.soft(await one.evaluate((el) => getComputedStyle(el).getPropertyValue('--qds-surface-focus-block').trim()), 'One focus-block token is available').toBe('#efefef')
+    expect.soft(await one.evaluate((el) => getComputedStyle(el).getPropertyValue('--ods-surface-focus-block').trim()), 'One focus-block token is available').toBe('#efefef')
 
     const term = page.locator('[data-test="qds-variant-card-term"]')
-    expect.soft(await term.evaluate((el) => getComputedStyle(el).getPropertyValue('--qds-font-family').trim()), 'Term body font token is monospace').toContain('ui-monospace')
-    expect.soft(await term.evaluate((el) => getComputedStyle(el).getPropertyValue('--qds-control-text-transform').trim()), 'Term controls request uppercase').toBe('uppercase')
+    expect.soft(await term.evaluate((el) => getComputedStyle(el).getPropertyValue('--ods-font-family').trim()), 'Term body font token is monospace').toContain('ui-monospace')
+    expect.soft(await term.evaluate((el) => getComputedStyle(el).getPropertyValue('--ods-control-text-transform').trim()), 'Term controls request uppercase').toBe('uppercase')
     expect.soft(await computed(page, '[data-test="qds-variant-card-term"] .q-btn', 'text-transform'), 'Term button renders uppercase').toBe('uppercase')
 
     const glass = page.locator('[data-test="qds-variant-card-glass"]')
-    expect.soft(await glass.evaluate((el) => getComputedStyle(el).getPropertyValue('--qds-font-family').trim()), 'Glass uses the native system stack').toContain('-apple-system')
+    expect.soft(await glass.evaluate((el) => getComputedStyle(el).getPropertyValue('--ods-font-family').trim()), 'Glass uses the native system stack').toContain('-apple-system')
     const glassRow = await glass.locator('.q-list .q-item').first().evaluate((el) => getComputedStyle(el).minHeight)
     expect.soft(parseFloat(glassRow), 'Glass grouped rows stay roomy').toBeGreaterThanOrEqual(44)
     expect.soft(await computed(page, '[data-test="qds-variant-card-glass"] .q-item.q-item--active', 'background-color'), 'Glass active row takes a neutral wash').toBe('rgba(120, 120, 128, 0.16)')
     expect.soft(await computed(page, '[data-test="qds-variant-card-glass"] .variant-card__nested', 'box-shadow'), 'Glass content nests without a second drop').toBe('none')
-    expect.soft(await glass.evaluate((el) => getComputedStyle(el).getPropertyValue('--_qds-glass-knob').trim()), 'Glass keeps a light switch knob').toBe('#ffffff')
+    expect.soft(await glass.evaluate((el) => getComputedStyle(el).getPropertyValue('--_ods-glass-knob').trim()), 'Glass keeps a light switch knob').toBe('#ffffff')
 
-    expect.soft(await resolvedColor(page, '--qds-color-primary'), 'Win primary follows the Windows 11 accent').toBe('rgb(0, 95, 184)')
+    expect.soft(await resolvedColor(page, '--ods-color-primary'), 'Win primary follows the Windows 11 accent').toBe('rgb(0, 95, 184)')
   })
 
   // Body-level grammar only shows once the whole page is glass.
@@ -76,7 +76,7 @@ test.describe('QDS variant distinctiveness lab', () => {
     await page.goto('/#variants')
     await applyTheme(page, 'dark', 'glass')
 
-    expect.soft(await customProperty(page, '--_qds-glass-knob'), 'the knob stays light against a dark track').toBe('#ffffff')
+    expect.soft(await customProperty(page, '--_ods-glass-knob'), 'the knob stays light against a dark track').toBe('#ffffff')
     expect.soft(await computed(page, '[data-test="qds-variant-card-glass"]', 'border-radius'), 'blocks use the large radius').toBe('26px')
     expect.soft(await computed(page, '[data-test="qds-variant-card-glass"] .variant-card__nested', 'border-radius'), 'a nested block is its card radius minus the padding').toBe('10px')
     expect.soft(await computed(page, '[data-test="qds-variant-card-glass"] .q-btn:not(.q-btn--dense)', 'border-radius'), 'prominent buttons are capsules').toBe('9999px')
@@ -89,7 +89,7 @@ test.describe('QDS variant distinctiveness lab', () => {
   test('glass dense buttons stay capsules', async ({ page }) => {
     await page.goto('/#components?variant=glass')
     await applyTheme(page, 'light', 'glass')
-    const radii = await page.locator('.q-btn--dense:not(.q-btn--round, .qds-field-group > *, .q-pagination *)').evaluateAll((buttons) =>
+    const radii = await page.locator('.q-btn--dense:not(.q-btn--round, .ods-field-group > *, .q-pagination *)').evaluateAll((buttons) =>
       buttons.filter((button) => (button as HTMLElement).offsetParent).map((button) => getComputedStyle(button).borderTopLeftRadius),
     )
     expect(radii.length).toBeGreaterThan(0)
@@ -123,9 +123,9 @@ test.describe('QDS variant distinctiveness lab', () => {
       await applyTheme(page, mode, 'glass')
       await page.emulateMedia({ forcedColors: 'active' })
 
-      expect.soft(await customProperty(page, '--qds-material-thin-filter'), 'the acrylic filter is dropped').toBe('none')
-      expect.soft(await customProperty(page, '--qds-control-fill-default'), 'control fills become opaque').not.toContain('color-mix')
-      expect.soft(await customProperty(page, '--_qds-glass-bar-line'), 'bars keep a permanent divider once glass is opaque').not.toBe('transparent')
+      expect.soft(await customProperty(page, '--ods-material-thin-filter'), 'the acrylic filter is dropped').toBe('none')
+      expect.soft(await customProperty(page, '--ods-control-fill-default'), 'control fills become opaque').not.toContain('color-mix')
+      expect.soft(await customProperty(page, '--_ods-glass-bar-line'), 'bars keep a permanent divider once glass is opaque').not.toBe('transparent')
     })
 
     test(`glass ${mode} paints every header and footer composition with reduced transparency`, async ({ page }) => {
@@ -146,7 +146,7 @@ test.describe('QDS variant distinctiveness lab', () => {
       await page.evaluate(() => {
         document.body.insertAdjacentHTML('beforeend', `
           <section style="min-height: 200vh">
-            <header class="q-header qds-floating-off" data-scroll-header><div class="q-toolbar">Title</div></header>
+            <header class="q-header ods-floating-off" data-scroll-header><div class="q-toolbar">Title</div></header>
           </section>`)
         window.scrollTo({ top: 0, behavior: 'instant' })
       })
@@ -154,7 +154,7 @@ test.describe('QDS variant distinctiveness lab', () => {
       await expect.poll(() => header.evaluate(el => {
         const root = document.scrollingElement!
         const edge = el.getAnimations({ subtree: true }).find(animation =>
-          animation instanceof CSSAnimation && animation.animationName === 'qds-variant-glass-edge')
+          animation instanceof CSSAnimation && animation.animationName === 'ods-variant-glass-edge')
         const timeline = edge?.timeline
         return {
           overflow: root.scrollHeight > root.clientHeight,
@@ -166,14 +166,14 @@ test.describe('QDS variant distinctiveness lab', () => {
       await expect.poll(() => computed(page, '[data-scroll-header]', 'opacity', '::before')).toBe('0')
 
       await setTransparency('reduce')
-      const surface = await resolvedColor(page, '--qds-surface-0')
+      const surface = await resolvedColor(page, '--ods-surface-0')
       const rows = {
         transparent: '<div class="q-toolbar bg-transparent"><div class="q-toolbar__title">Transparent toolbar</div></div>',
-        transparentCapsule: '<div class="q-toolbar qds-glass-bar bg-transparent"><div class="q-toolbar__title">Transparent capsule</div></div>',
+        transparentCapsule: '<div class="q-toolbar ods-glass-bar bg-transparent"><div class="q-toolbar__title">Transparent capsule</div></div>',
         plain: '<div class="q-toolbar"><div class="q-toolbar__title">Title</div></div>',
-        capsule: '<div class="q-toolbar qds-glass-bar"><div class="q-toolbar__title">Title</div></div>',
+        capsule: '<div class="q-toolbar ods-glass-bar"><div class="q-toolbar__title">Title</div></div>',
         tintedToolbar: '<div class="q-toolbar bg-positive"><div class="q-toolbar__title">Tinted toolbar</div></div>',
-        tintedCapsule: '<div class="q-toolbar qds-glass-bar bg-warning"><div class="q-toolbar__title">Tinted capsule</div></div>',
+        tintedCapsule: '<div class="q-toolbar ods-glass-bar bg-warning"><div class="q-toolbar__title">Tinted capsule</div></div>',
         tabs: '<div class="q-tabs q-tabs--horizontal">Tabs</div>',
         bar: '<div class="q-bar">Bar</div>',
         darkBar: '<div class="q-bar q-bar--dark bg-primary">Dark bar</div>',
@@ -219,7 +219,7 @@ test.describe('QDS variant distinctiveness lab', () => {
       }
       const singleRow = page.locator('[data-glass-composition]:not([data-glass-composition*="+"])')
       const paintedRows = [
-        ...await glassPaints(singleRow.locator('> .q-toolbar.qds-glass-bar:not(.bg-warning)'), '::before'),
+        ...await glassPaints(singleRow.locator('> .q-toolbar.ods-glass-bar:not(.bg-warning)'), '::before'),
         ...await glassPaints(singleRow.locator('> :is(.q-toolbar.bg-positive, .q-toolbar.bg-warning, .q-tabs:not(.bg-transparent), .q-bar:not(.bg-transparent))')),
       ]
       expect(paintedRows).toHaveLength(56)
@@ -228,7 +228,7 @@ test.describe('QDS variant distinctiveness lab', () => {
         expect.soft(paint.filter).toBe('none')
         expect.soft(paint.textContrast).toBeGreaterThanOrEqual(4.5)
       }
-      const plainRow = ':is(.q-toolbar:not(.qds-glass-bar, .bg-positive), .q-tabs.bg-transparent, .q-bar.bg-transparent)'
+      const plainRow = ':is(.q-toolbar:not(.ods-glass-bar, .bg-positive), .q-tabs.bg-transparent, .q-bar.bg-transparent)'
       for (const tinted of [false, true]) {
         const fill = '.bg-primary, .bg-positive, .bg-dark'
         const mixedBars = page.locator(`[data-glass-composition]:${tinted ? 'is' : 'not'}(${fill})`).filter({ has: page.locator(plainRow) })
@@ -247,10 +247,10 @@ test.describe('QDS variant distinctiveness lab', () => {
       await page.evaluate(() => document.body.insertAdjacentHTML('beforeend', `
         <section class="q-card--dark" data-local-toolbar>
           <div class="q-toolbar">Plain</div>
-          <div class="q-toolbar qds-glass-bar">Capsule</div>
+          <div class="q-toolbar ods-glass-bar">Capsule</div>
         </section>`))
       for (const row of await page.locator('[data-local-toolbar] .q-toolbar').all()) {
-        const pseudo = await row.evaluate(el => el.classList.contains('qds-glass-bar') ? '::before' : undefined)
+        const pseudo = await row.evaluate(el => el.classList.contains('ods-glass-bar') ? '::before' : undefined)
         const paint = await glassPaint(row, pseudo)
         expect.soft(paint.fill).toMatch(/^rgb\(/)
         expect.soft(paint.filter).toBe('none')
@@ -264,14 +264,14 @@ test.describe('QDS variant distinctiveness lab', () => {
       await applyTheme(page, mode, 'glass')
       await page.emulateMedia({ contrast: 'more' })
 
-      expect.soft(await customProperty(page, '--qds-material-regular-filter'), 'no blur behind controls').toBe('none')
-      expect.soft(await resolvedColor(page, '--qds-color-primary'), 'the accent moves to its increased-contrast value').toBe(mode === 'light' ? 'rgb(0, 64, 221)' : 'rgb(140, 195, 255)')
-      expect.soft(await resolvedColor(page, '--qds-control-stroke-default'), 'control edges take the muted text colour').toBe(await resolvedColor(page, '--qds-text-muted'))
+      expect.soft(await customProperty(page, '--ods-material-regular-filter'), 'no blur behind controls').toBe('none')
+      expect.soft(await resolvedColor(page, '--ods-color-primary'), 'the accent moves to its increased-contrast value').toBe(mode === 'light' ? 'rgb(0, 64, 221)' : 'rgb(140, 195, 255)')
+      expect.soft(await resolvedColor(page, '--ods-control-stroke-default'), 'control edges take the muted text colour').toBe(await resolvedColor(page, '--ods-text-muted'))
       const checkbox = page.getByRole('checkbox', { name: 'Checkbox selected', exact: true })
       await checkbox.click()
       await page.mouse.move(0, 0)
       await waitForThemePaint(page)
-      const indicator = await resolvedColor(page, '--qds-text-muted')
+      const indicator = await resolvedColor(page, '--ods-text-muted')
       await expect(checkbox.locator('.q-checkbox__bg')).toHaveCSS('border-top-color', indicator)
       await expect(page.locator('.q-slider__inner').first()).toHaveCSS('background-color', indicator)
       const toggle = page.getByRole('switch', { name: 'Enable tonal surfaces' })
@@ -280,7 +280,7 @@ test.describe('QDS variant distinctiveness lab', () => {
       await expect(toggle.locator('.q-toggle__track')).toHaveCSS('background-color', indicator)
       await waitForThemePaint(page)
       expect.soft(await computed(page, '.q-toggle__inner--falsy .q-toggle__thumb', 'background-color', '::after')).toBe(
-        await resolvedColor(page, mode === 'dark' ? '--qds-surface-0' : '--_qds-glass-knob'),
+        await resolvedColor(page, mode === 'dark' ? '--ods-surface-0' : '--_ods-glass-knob'),
       )
     })
   }
@@ -380,7 +380,7 @@ test.describe('QDS variant distinctiveness lab', () => {
             input.insertAdjacentElement(part === 'prefix' ? 'beforebegin' : 'afterend', text)
           }
         })
-        for (const surface of ['--qds-surface-0', '--qds-surface-1', '--qds-surface-2']) {
+        for (const surface of ['--ods-surface-0', '--ods-surface-1', '--ods-surface-2']) {
           await control.evaluate((el, surface) => el.closest<HTMLElement>('[data-test]')!.style.backgroundColor = `var(${surface})`, surface)
           const paint = await glassPaint(control)
           expect(Object.keys(paint.fieldText)).toEqual(['placeholder', 'prefix', 'suffix', 'label'])
@@ -391,10 +391,10 @@ test.describe('QDS variant distinctiveness lab', () => {
       }
 
       const readonly = await glassPaint(page.locator('[data-test="qds-forms-state-readonly"] .q-field__control'))
-      expect.soft(readonly.fill).toBe(await resolvedColor(page, '--qds-bg-surface-2'))
+      expect.soft(readonly.fill).toBe(await resolvedColor(page, '--ods-bg-surface-2'))
       expect.soft(readonly.borderStyle).toBe('dashed')
       const readonlyField = page.locator('[data-test="qds-forms-state-readonly"] .q-field--readonly')
-      const fieldLabel = await resolvedColor(page, '--_qds-glass-field-label')
+      const fieldLabel = await resolvedColor(page, '--_ods-glass-field-label')
       for (const style of ['filled', 'standout']) {
         await readonlyField.evaluate((el, style) => {
           el.classList.remove('q-field--outlined', 'q-field--filled', 'q-field--standout')
@@ -441,7 +441,7 @@ test.describe('QDS variant distinctiveness lab', () => {
           expect.soft(paint.borderWidth, `${name} ${JSON.stringify(media)} edge width`).toBe('1px')
           expect.soft(paint.edgeContrast, `${name} ${JSON.stringify(media)} edge contrast`).toBeGreaterThanOrEqual(3)
         }
-        for (const control of await page.locator('.qds-field-group :is(.q-field__control,.q-btn), .qds-option-group--card :is(.q-checkbox,.q-radio,.q-toggle):not(.disabled)').all()) {
+        for (const control of await page.locator('.ods-field-group :is(.q-field__control,.q-btn), .ods-option-group--card :is(.q-checkbox,.q-radio,.q-toggle):not(.disabled)').all()) {
           const paint = await glassPaint(control)
           expect.soft(paint.borderWidth, 'group member border').toBe('1px')
           expect.soft(paint.edgeContrast, 'group member boundary against its fill').toBeGreaterThanOrEqual(3)
@@ -451,13 +451,13 @@ test.describe('QDS variant distinctiveness lab', () => {
       await page.emulateMedia({ contrast: 'no-preference', forcedColors: 'none' })
       await page.goto('/#components?variant=glass')
       await applyTheme(page, mode, 'glass')
-      await page.locator('.qds-button-row .q-btn.disabled').first().evaluate(el => {
+      await page.locator('.ods-button-row .q-btn.disabled').first().evaluate(el => {
         const outline = el.cloneNode(true) as HTMLElement
         outline.classList.replace('q-btn--standard', 'q-btn--outline')
         outline.setAttribute('aria-label', 'Disabled outline')
         el.after(outline)
       })
-      const button = (label: string) => page.locator('.qds-button-row').first().getByRole('button', { name: label, exact: true })
+      const button = (label: string) => page.locator('.ods-button-row').first().getByRole('button', { name: label, exact: true })
       const [standard, outline, disabled] = await Promise.all(['Default', 'Outline', 'Disabled'].map(label => glassPaint(button(label))))
       expect.soft(standard.fill).not.toBe(outline.fill)
       expect.soft(standard.edgeContrast, 'the neutral capsule has a transparent edge').toBe(1)
@@ -468,7 +468,7 @@ test.describe('QDS variant distinctiveness lab', () => {
       expect.soft(disabled.edgeContrast, 'the disabled capsule only has a fill').toBe(1)
       expect.soft(disabled.shadow).toBe('none')
       expect.soft((await glassPaint(button('Disabled outline'))).fill).toBe('rgba(0, 0, 0, 0)')
-      expect.soft(await computed(page, '.q-toolbar.qds-card .q-btn--flat', 'backdrop-filter'), 'toolbars inside content stay plain').toBe('none')
+      expect.soft(await computed(page, '.q-toolbar.ods-card .q-btn--flat', 'backdrop-filter'), 'toolbars inside content stay plain').toBe('none')
       expect.soft(await computed(page, '.gallery-header .q-toolbar', 'backdrop-filter', '::before'), 'one glass capsule holds the toolbar').toContain('blur(12px)')
       expect.soft(await computed(page, '.gallery-header .gallery-switcher', 'backdrop-filter'), 'toolbar buttons share the capsule').toBe('none')
       expect.soft(await computed(page, '.gallery-header .gallery-switcher', 'border-radius'), 'the shell follows glass capsules').toBe('9999px')
@@ -476,7 +476,7 @@ test.describe('QDS variant distinctiveness lab', () => {
       const session = await page.context().newCDPSession(page)
       await session.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }] })
       await waitForThemePaint(page)
-      expect.soft(await customProperty(page, '--qds-material-regular-filter')).toBe('none')
+      expect.soft(await customProperty(page, '--ods-material-regular-filter')).toBe('none')
       expect.soft((await glassPaint(button('Default'))).edgeContrast, 'reduced transparency keeps soft edges').toBe(1)
       await session.send('Emulation.setEmulatedMedia', { features: [] })
       await session.detach()
@@ -605,7 +605,7 @@ test.describe('QDS variant distinctiveness lab', () => {
         await applyTheme(page, mode, 'glass')
         await page.locator('[data-selection-matrix]').evaluate((el: HTMLElement, localDark) => {
           el.classList.toggle('q-card--dark', localDark)
-          el.style.background = localDark ? 'var(--qds-bg-card)' : 'var(--qds-surface-2)'
+          el.style.background = localDark ? 'var(--ods-bg-card)' : 'var(--ods-surface-2)'
         }, scheme === 'local dark')
         for (const media of glassMedia) {
           await page.emulateMedia(media)
@@ -771,8 +771,8 @@ test.describe('QDS variant distinctiveness lab', () => {
             vertical: tabs.replace('q-tabs--horizontal', 'q-tabs--vertical'),
             header: bar('q-header', tabs),
             footer: bar('q-footer', tabs),
-            capsule: bar('q-header', bar('q-toolbar qds-glass-bar', tabs + segments)),
-            tintedCapsule: bar('q-header', bar('q-toolbar qds-glass-bar bg-warning', tabs + segments)),
+            capsule: bar('q-header', bar('q-toolbar ods-glass-bar', tabs + segments)),
+            tintedCapsule: bar('q-header', bar('q-toolbar ods-glass-bar bg-warning', tabs + segments)),
             colored: bar('q-header bg-warning', bar('q-toolbar', tabs + segments)),
             bar: bar('q-bar bg-primary', tabs),
             darkBar: bar('q-bar q-bar--dark', tabs),
@@ -894,7 +894,7 @@ test.describe('QDS variant distinctiveness lab', () => {
             ['option', `class="${rowClass}" role="option" aria-selected="true"`],
           ]) {
             el.insertAdjacentHTML('beforeend', [0, 1, 2].map(surface => `
-              <div style="background-color: var(--qds-surface-${surface})">
+              <div style="background-color: var(--ods-surface-${surface})">
                 <div ${attributes} data-selected-row="${kind}-${surface}">
                   <div class="q-item__section q-item__section--main">
                     <div class="q-item__label q-item__label--overline">Workspace</div>
@@ -936,9 +936,9 @@ test.describe('QDS variant distinctiveness lab', () => {
               <button class="q-btn q-btn-item q-btn--flat q-btn--rectangle" data-bar-item>Back</button>
               <div class="q-btn-group row no-wrap inline" data-bar-item><button class="q-btn q-btn-item q-btn--flat">A</button></div>
             </div></div>
-            <div class="q-toolbar qds-glass-bar row wrap" data-focus-bar></div>
+            <div class="q-toolbar ods-glass-bar row wrap" data-focus-bar></div>
             ${[0, 1, 2].map(surface => `
-              <div style="background-color: var(--qds-surface-${surface})">
+              <div style="background-color: var(--ods-surface-${surface})">
                 <div class="q-expansion-item q-item-type q-expansion-item--expanded q-expansion-item--standard"><div class="q-expansion-item__container">
                   <div class="q-item q-item-type row no-wrap q-item--clickable q-hoverable${dark}">
                     <div class="q-item__section column q-item__section--main"><div class="q-item__label">Details</div><div class="q-item__label q-item__label--caption" data-expanded-caption>Three items</div></div>
@@ -1033,7 +1033,7 @@ test.describe('QDS variant distinctiveness lab', () => {
       const tab = '[data-test="qds-tabs-horizontal"] .q-tab--active'
       const segment = '[data-test="qds-toggle-color"] > .q-btn[aria-pressed="true"]'
       const idleSegment = '[data-test="qds-toggle-color"] > .q-btn[aria-pressed="false"]:not(.disabled)'
-      const accent = await resolvedColor(page, '--_qds-glass-selection-label')
+      const accent = await resolvedColor(page, '--_ods-glass-selection-label')
       for (const selector of [tab, segment]) {
         expect.soft(await computed(page, selector, 'color')).toBe(accent)
         expect.soft(await computed(page, selector, 'box-shadow')).not.toContain('inset')
@@ -1085,7 +1085,7 @@ test.describe('QDS variant distinctiveness lab', () => {
     await page.goto('/#catalog?variant=glass')
     await applyTheme(page, 'light', 'glass')
 
-    expect.soft(await customProperty(page, '--qds-toggle-track-width'), 'the capsule survives the generic size ramp').toBe('3.9375rem')
+    expect.soft(await customProperty(page, '--ods-toggle-track-width'), 'the capsule survives the generic size ramp').toBe('3.9375rem')
     const toggle = page.locator('[data-test="qds-catalog-toggle"]')
     await expect(toggle).toBeVisible()
     const track = toggle.locator('.q-toggle__track')
@@ -1124,7 +1124,7 @@ for (const mode of ['light', 'dark'] as const) {
   test(`Zen ${mode} field inset follows the field padding token`, async ({ page }) => {
     await page.goto(`/#forms?variant=zen&mode=${mode}`)
     await applyTheme(page, mode, 'zen')
-    await expect(page.locator('.q-field:not(.qds-pin .q-field) .q-field__control').first()).toHaveCSS('padding-inline-start', '16px')
+    await expect(page.locator('.q-field:not(.ods-pin .q-field) .q-field__control').first()).toHaveCSS('padding-inline-start', '16px')
     const pins = page.locator('[data-test="qds-forms-pin"] .q-field__control')
     for (const control of await pins.all()) {
       await expect(control).toHaveCSS('padding-inline-start', '0px')

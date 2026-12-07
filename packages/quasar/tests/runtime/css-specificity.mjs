@@ -108,7 +108,7 @@ export function inspectSpecificity(rows, { hookPattern } = {}) {
   const byTarget = new Map()
   const cache = new Map()
   for (const row of rows) {
-    if (row.at.some((n) => n.name.endsWith('keyframes') || n.params === 'qds.tokens')) continue
+    if (row.at.some((n) => n.name.endsWith('keyframes') || n.params === 'ods.tokens')) continue
     const declarations = row.declarations.filter(([p]) => !/^--q-(primary|secondary|accent|positive|negative|warning|info)$/.test(p))
     if (!declarations.length) continue
     if (!cache.has(row.selector)) {

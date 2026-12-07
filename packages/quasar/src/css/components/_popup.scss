@@ -1,18 +1,18 @@
 @mixin styles {
   // The transparent outline turns visible under forced colours.
-  .qds-ui .q-tooltip {
+  .ods-ui .q-tooltip {
     max-width: min(20rem, calc(100vw - 2rem));
     padding: 0.375rem 0.75rem;
-    font-size: var(--qds-font-size-caption);
-    line-height: var(--qds-line-height-caption);
-    color: var(--qds-tooltip-fg);
-    background: var(--qds-tooltip-bg);
-    border-radius: var(--qds-radius-field);
-    outline: var(--qds-border-width-control) solid transparent;
+    font-size: var(--ods-font-size-caption);
+    line-height: var(--ods-line-height-caption);
+    color: var(--ods-tooltip-fg);
+    background: var(--ods-tooltip-bg);
+    border-radius: var(--ods-radius-field);
+    outline: var(--ods-border-width-control) solid transparent;
   }
 
   // Pickers opened from QPopupProxy take the menu surface instead of their own frame.
-  .qds-ui .q-menu > :is(.q-date, .q-time, .q-color-picker) {
+  .ods-ui .q-menu > :is(.q-date, .q-time, .q-color-picker) {
     background: transparent;
     border: 0;
     border-radius: inherit;

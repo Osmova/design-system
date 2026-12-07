@@ -8,7 +8,7 @@ export const DEFAULT_SCOPE = 'default'
 export function ownerOfSelector(selector) {
   const owners = new Set()
   walk(parse(selector, { context: 'selector' }), { visit: 'ClassSelector', enter({ name }) {
-    const owner = name === 'qds-reading' ? 'zen' : name.startsWith('qds-variant-') ? name.slice('qds-variant-'.length) : null
+    const owner = name === 'ods-reading' ? 'zen' : name.startsWith('ods-variant-') ? name.slice('ods-variant-'.length) : null
     if (owner === null) return
     if (!VARIANT_SCOPES.includes(owner)) throw new Error(`Unknown owner: ${selector}`)
     owners.add(owner)
@@ -36,7 +36,7 @@ function split(container, entries) {
     } else if (node.type === 'atrule' && node.nodes && !LEAF_AT_RULES.has(node.name)) {
       split(node, entries)
     } else {
-      const owner = node.type === 'atrule' && node.name === 'keyframes' ? VARIANT_SCOPES.find(name => node.params.startsWith(`qds-variant-${name}-`)) : undefined
+      const owner = node.type === 'atrule' && node.name === 'keyframes' ? VARIANT_SCOPES.find(name => node.params.startsWith(`ods-variant-${name}-`)) : undefined
       entries.push({ node, path: parents(node), owner: owner ?? 'core' })
     }
   }

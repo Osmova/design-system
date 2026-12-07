@@ -8,7 +8,7 @@ const index = JSON.parse(readFileSync(new URL('../storybook-static/index.json', 
 }
 const stories = Object.values(index.entries).filter((entry) => entry.type === 'story').map((entry) => entry.id)
 const variants = Object.values(DESIGN_SYSTEM_VARIANTS)
-  .filter(({ name, cssClass }) => cssClass === `qds-variant-${name}`)
+  .filter(({ name, cssClass }) => cssClass === `ods-variant-${name}`)
   .map(({ name }) => name)
 
 test('the catalog lists every story module', () => {
@@ -33,8 +33,8 @@ for (const id of stories) {
       for (const mode of ['light', 'dark'] as const) {
         await page.goto(`${origin}/iframe.html?id=${id}&viewMode=story&globals=variant:${variant};mode:${mode}`)
         const body = page.locator('body')
-        await expect(body).toHaveAttribute('data-qds-variant', variant)
-        await expect(body).toHaveAttribute('data-qds-resolved', mode)
+        await expect(body).toHaveAttribute('data-ods-variant', variant)
+        await expect(body).toHaveAttribute('data-ods-resolved', mode)
         await expect(page.locator('#storybook-root > *').first()).toBeVisible()
         await expect(page.getByText('Controller blocker')).toHaveCount(0)
         expect(failures, `${variant}/${mode}`).toEqual([])

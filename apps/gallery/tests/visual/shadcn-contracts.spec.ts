@@ -22,14 +22,14 @@ for (const entry of ['/conformance.html', '/conformance-layered.html']) {
       await applyShadcn(page, mode, 'neutral')
       await settle(page)
       const fixture = page.locator(native('outlined-fields'))
-      const field = (name: string) => fixture.locator(`.qds-probe-${name}`)
+      const field = (name: string) => fixture.locator(`.ods-probe-${name}`)
       const control = (name: string) => field(name).locator('.q-field__control')
       const outline = (element: Element) => {
         const { colorScheme, backgroundColor, boxShadow } = getComputedStyle(element)
         const { borderTopColor, borderTopWidth, borderTopStyle } = getComputedStyle(element, '::before')
         // The upstream input colour as resolved at this control, so local schemes compare against their own edge.
         const probe = document.createElement('span')
-        probe.style.color = 'var(--qds-control-stroke-strong)'
+        probe.style.color = 'var(--ods-control-stroke-strong)'
         element.append(probe)
         const edge = getComputedStyle(probe).color
         probe.remove()
@@ -67,7 +67,7 @@ for (const entry of ['/conformance.html', '/conformance-layered.html']) {
         return { restEdge: rest.edge, focusContrast: focus.strokeContrast }
       }
       const capture = async (state: string) => {
-        if (entry !== '/conformance.html' || testInfo.project.name !== 'desktop' || !process.env.QDS_FIELD_CROPS) return
+        if (entry !== '/conformance.html' || testInfo.project.name !== 'desktop' || !process.env.ODS_FIELD_CROPS) return
         await field('text').scrollIntoViewIfNeeded()
         const bounds = await field('text').boundingBox()
         if (!bounds) throw new Error('Field crop is not visible')
@@ -89,7 +89,7 @@ for (const entry of ['/conformance.html', '/conformance-layered.html']) {
         await settle(page)
         const focus = await control(name).evaluate(outline)
         expect(focus.colorScheme).toBe(mode)
-        expect(focus.stroke, `${name} focus stroke`).toBe(await resolvedColor(page, '--qds-field-focus-stroke'))
+        expect(focus.stroke, `${name} focus stroke`).toBe(await resolvedColor(page, '--ods-field-focus-stroke'))
         const contrasts = compare(rest, focus, name)
         if (name === 'text') await capture('focus')
         const focusLabel = await label(name)
@@ -100,9 +100,9 @@ for (const entry of ['/conformance.html', '/conformance-layered.html']) {
         if (name === 'date' || name === 'stacked') expect(await label(name)).toBe(await label('text'))
       }
 
-      expect(await stroke('error')).toBe(await resolvedColor(page, '--qds-stroke-error'))
+      expect(await stroke('error')).toBe(await resolvedColor(page, '--ods-stroke-error'))
       for (const name of ['readonly', 'disabled']) {
-        expect(await stroke(name)).toBe(await resolvedColor(page, '--qds-control-stroke-strong'))
+        expect(await stroke(name)).toBe(await resolvedColor(page, '--ods-control-stroke-strong'))
       }
       for (const media of ['default', 'increased', 'forced'] as const) {
         await page.emulateMedia({ contrast: media === 'increased' ? 'more' : 'no-preference', forcedColors: media === 'forced' ? 'active' : 'none', colorScheme: mode })
@@ -114,7 +114,7 @@ for (const entry of ['/conformance.html', '/conformance-layered.html']) {
           expect(sample.width).toBe('1px')
           if (media === 'default' && name !== 'error') expect(sample.stroke, `${name}: upstream rest edge`).toBe(sample.edge)
           else expect(borderContrast, `${media} ${name} edge`).toBeGreaterThanOrEqual(3)
-          if (name === 'text' && media === 'increased') expect(sample.stroke).toBe(await resolvedColor(page, '--qds-control-stroke-strong'))
+          if (name === 'text' && media === 'increased') expect(sample.stroke).toBe(await resolvedColor(page, '--ods-control-stroke-strong'))
           states[name] = { ...sample, borderContrast }
         }
         for (const name of ['text', 'error']) {
@@ -131,7 +131,7 @@ for (const entry of ['/conformance.html', '/conformance-layered.html']) {
       await settle(page)
       const input = field('text').locator('input')
       const rest = await stroke('text')
-      await page.evaluate(() => document.body.style.setProperty('--qds-stroke-strong', '#7bc1ff'))
+      await page.evaluate(() => document.body.style.setProperty('--ods-stroke-strong', '#7bc1ff'))
       await settle(page)
       expect(await stroke('text')).toBe(rest)
       await input.focus()
@@ -139,7 +139,7 @@ for (const entry of ['/conformance.html', '/conformance-layered.html']) {
       expect(await stroke('text')).toBe('rgb(123, 193, 255)')
       evidence.simulated = { rest, focus: await control('text').evaluate(outline) }
       await input.blur()
-      await page.evaluate(() => document.body.style.removeProperty('--qds-stroke-strong'))
+      await page.evaluate(() => document.body.style.removeProperty('--ods-stroke-strong'))
       const palettes: Record<string, unknown> = {}
       for (const palette of SHADCN_PALETTES) {
         await applyShadcn(page, mode, palette)
@@ -150,31 +150,31 @@ for (const entry of ['/conformance.html', '/conformance-layered.html']) {
         await input.focus()
         await settle(page)
         const paletteFocus = await control('text').evaluate(outline)
-        expect(paletteFocus.stroke).toBe(await resolvedColor(page, '--qds-field-focus-stroke'))
+        expect(paletteFocus.stroke).toBe(await resolvedColor(page, '--ods-field-focus-stroke'))
         await input.blur()
         await page.emulateMedia({ contrast: 'more' })
         await settle(page)
         const increased = await control('text').evaluate(outline)
-        expect(increased.stroke).toBe(await resolvedColor(page, '--qds-control-stroke-strong'))
+        expect(increased.stroke).toBe(await resolvedColor(page, '--ods-control-stroke-strong'))
         await expect(outlineButton, `${palette}: increased contrast restores the strong outline`).toHaveCSS('border-top-color', increased.stroke)
         palettes[palette] = { rest: paletteRest, focus: paletteFocus, ...compare(paletteRest, paletteFocus, palette), increased }
         await page.emulateMedia({ contrast: 'no-preference' })
       }
       evidence.palettes = palettes
       await applyShadcn(page, mode, 'zinc')
-      await page.locator('body').evaluate(body => { body.dataset.qdsShadcnAccent = 'blue' })
+      await page.locator('body').evaluate(body => { body.dataset.odsShadcnAccent = 'blue' })
       await settle(page)
       const accentRest = await control('text').evaluate(outline)
       await input.focus()
       await settle(page)
       const accentFocus = await control('text').evaluate(outline)
       expect(accentRest.colorScheme).toBe(mode)
-      expect(accentFocus.stroke).toBe(await resolvedColor(page, '--qds-stroke-focus'))
+      expect(accentFocus.stroke).toBe(await resolvedColor(page, '--ods-stroke-focus'))
       await input.blur()
       await page.emulateMedia({ contrast: 'more' })
       await settle(page)
       const accentIncreased = await control('text').evaluate(outline)
-      expect(accentIncreased.stroke).toBe(await resolvedColor(page, '--qds-control-stroke-strong'))
+      expect(accentIncreased.stroke).toBe(await resolvedColor(page, '--ods-control-stroke-strong'))
       evidence.accent = { accentRest, accentFocus, ...compare(accentRest, accentFocus, 'Zinc/blue'), accentIncreased }
       await page.emulateMedia({ contrast: 'no-preference' })
       await settle(page)
@@ -190,9 +190,9 @@ for (const entry of ['/conformance.html', '/conformance-layered.html']) {
       evidence[localName] = { localRest, localFocus, ...compare(localRest, localFocus, localName) }
       await applyTheme(page, 'light', 'win')
       await fixture.evaluate((root, scheme) => {
-        root.classList.add('qds-ui', 'qds-variant-shadcn', `qds-theme-${scheme}`)
-        root.setAttribute('data-qds-shadcn-base-color', 'zinc')
-        root.setAttribute('data-qds-shadcn-accent', 'blue')
+        root.classList.add('ods-ui', 'ods-variant-shadcn', `ods-theme-${scheme}`)
+        root.setAttribute('data-ods-shadcn-base-color', 'zinc')
+        root.setAttribute('data-ods-shadcn-accent', 'blue')
       }, mode)
       await settle(page)
       const customRest = await control('text').evaluate(outline)
@@ -206,7 +206,7 @@ for (const entry of ['/conformance.html', '/conformance-layered.html']) {
       await testInfo.attach('field-paint', { body: JSON.stringify(evidence), contentType: 'application/json' })
     })
 
-    // The 0.11 light-dark() fallback test is gone: 0.12 draws the rest edge from --qds-control-stroke-strong, without light-dark().
+    // The 0.11 light-dark() fallback test is gone: 0.12 draws the rest edge from --ods-control-stroke-strong, without light-dark().
   }
 
   for (const palette of SHADCN_PALETTES) for (const mode of ['light', 'dark'] as const) {
@@ -249,7 +249,7 @@ for (const entry of ['/conformance.html', '/conformance-layered.html']) {
       expect(await computed(page, native('weight'), 'font-weight')).toBe('700')
       expect(await computed(page, native('literal'), 'background-color')).toBe('rgb(229, 57, 53)')
       expect(await computed(page, native('literal'), 'color')).toBe('rgb(255, 255, 255)')
-      expect(await computed(page, native('author-inline'), 'color')).toBe(await resolvedColor(page, '--qds-text-on-primary'))
+      expect(await computed(page, native('author-inline'), 'color')).toBe(await resolvedColor(page, '--ods-text-on-primary'))
       expect(await computed(page, native('author-important'), 'color')).toBe('rgb(255, 0, 255)')
       // Direct literal and disabled fixtures are author intent/WCAG exemptions;
       // they are not silently used to lower the semantic contrast requirement.
@@ -305,31 +305,31 @@ for (const palette of SHADCN_PALETTES) for (const mode of ['light', 'dark'] as c
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('qds.shadcn.conformance')!))
     expect(stored).toEqual({ mode, variant: 'shadcn', shadcnBaseColor: palette, shadcnAccent: 'none', inkColor: 'charcoal' })
     await page.reload()
-    await expect(page.locator('body')).toHaveAttribute('data-qds-shadcn-base-color', palette)
+    await expect(page.locator('body')).toHaveAttribute('data-ods-shadcn-base-color', palette)
     expect(await computed(page, native('default-button'), 'background-color')).toBe(painted)
     for (const variant of CANONICAL_VARIANTS) {
       await applyTheme(page, mode, variant)
-      if (variant !== 'shadcn') await expect(page.locator('body')).not.toHaveAttribute('data-qds-shadcn-base-color')
+      if (variant !== 'shadcn') await expect(page.locator('body')).not.toHaveAttribute('data-ods-shadcn-base-color')
     }
     await applyShadcn(page, mode, palette)
     expect(await computed(page, native('default-button'), 'background-color')).toBe(painted)
-    await page.evaluate(() => (window as unknown as { __qdsGallery: { setMode: (value: string) => void } }).__qdsGallery.setMode('system'))
+    await page.evaluate(() => (window as unknown as { __odsGallery: { setMode: (value: string) => void } }).__odsGallery.setMode('system'))
     await page.emulateMedia({ colorScheme: 'dark' })
-    await expect(page.locator('body')).toHaveAttribute('data-qds-resolved', 'dark')
+    await expect(page.locator('body')).toHaveAttribute('data-ods-resolved', 'dark')
     await page.emulateMedia({ colorScheme: 'light' })
     const body = page.locator('body')
-    await expect(body).toHaveAttribute('data-qds-resolved', 'light')
-    await expect(body).toHaveClass(/qds-theme-light/)
+    await expect(body).toHaveAttribute('data-ods-resolved', 'light')
+    await expect(body).toHaveClass(/ods-theme-light/)
     await expect(body).not.toHaveClass(/body--dark/)
     const neutralLight = cell(expectations, 'neutral-light', expectationSlots, 'color-primary')
     const physicalBackground = async () => (await paint(page.locator(native('default-button')))).background
     // CSS-only adoption: genuine mounted native controls, no generated specimen.
-    await page.evaluate(() => { document.body.removeAttribute('data-qds-shadcn-base-color') })
+    await page.evaluate(() => { document.body.removeAttribute('data-ods-shadcn-base-color') })
     await expect.poll(physicalBackground, { message: 'omitted CSS palette reaches frozen Neutral/light paint' }).toEqual(neutralLight)
-    await page.evaluate(() => { document.body.setAttribute('data-qds-shadcn-base-color', 'invalid') })
+    await page.evaluate(() => { document.body.setAttribute('data-ods-shadcn-base-color', 'invalid') })
     await expect.poll(physicalBackground, { message: 'invalid CSS palette reaches frozen Neutral/light paint' }).toEqual(neutralLight)
-    await page.evaluate(() => (window as unknown as { __qdsGallery: { setShadcnBaseColor: (value: string) => void } }).__qdsGallery.setShadcnBaseColor('invalid'))
-    await expect(body).toHaveAttribute('data-qds-shadcn-base-color', 'neutral')
+    await page.evaluate(() => (window as unknown as { __odsGallery: { setShadcnBaseColor: (value: string) => void } }).__odsGallery.setShadcnBaseColor('invalid'))
+    await expect(body).toHaveAttribute('data-ods-shadcn-base-color', 'neutral')
     await expect.poll(physicalBackground, { message: 'invalid JS palette reaches frozen Neutral/light paint' }).toEqual(neutralLight)
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('qds.shadcn.conformance')!))).toEqual({ mode: 'system', variant: 'shadcn', shadcnBaseColor: 'neutral', shadcnAccent: 'none', inkColor: 'charcoal' })
   })
@@ -356,7 +356,7 @@ test('shadcn controlled native RTL/forced colors/reduced motion/transparency/con
     const duration = await computed(page, '[data-scheme="dark"] [data-native="skeleton"]', 'animation-duration', pseudo)
     expect(parseFloat(duration) * (duration.endsWith('ms') ? 1 : 1000), `native skeleton ${pseudo ?? 'root'} motion`).toBeLessThanOrEqual(0.01)
   }
-  expect(await computed(page, '.qds-window', 'backdrop-filter')).toBe('none')
+  expect(await computed(page, '.ods-window', 'backdrop-filter')).toBe('none')
   await assertNoPageOverflow(page)
 })
 
@@ -366,17 +366,17 @@ test('native QWindow normal focus / five palettes / author paint / state props',
   for (const variant of CANONICAL_VARIANTS.filter(variant => variant !== 'shadcn')) for (const mode of ['light', 'dark'] as const) {
     await applyTheme(page, mode, variant)
     await settle(page)
-    const window = page.locator('.qds-window')
-    await keyboardFocus(page, '.qds-window__action--close')
-    const focus = await paint(window.locator('.qds-window__action--close'))
+    const window = page.locator('.ods-window')
+    await keyboardFocus(page, '.ods-window__action--close')
+    const focus = await paint(window.locator('.ods-window__action--close'))
     expect(focus.outlineWidth, `${variant}/${mode} window focus`).toBeGreaterThanOrEqual(2)
     expect.soft(focus.focusContrast, `${variant}/${mode} library-controlled normal window focus`).toBeGreaterThanOrEqual(3)
   }
   const boundaries = []
   for (const palette of SHADCN_PALETTES) for (const mode of ['light', 'dark'] as const) {
     await applyShadcn(page, mode, palette)
-    await keyboardFocus(page, '.qds-window__action--close')
-    const boundary = await focusBoundaryContrast(page.locator('.qds-window__action--close'))
+    await keyboardFocus(page, '.ods-window__action--close')
+    const boundary = await focusBoundaryContrast(page.locator('.ods-window__action--close'))
     boundaries.push({ palette, mode, ...boundary })
     expect.soft(boundary.inside, `${palette}/${mode} focus band against destructive fill`).toBeGreaterThanOrEqual(3)
     expect.soft(boundary.outside, `${palette}/${mode} focus band against native titlebar`).toBeGreaterThanOrEqual(3)
@@ -388,9 +388,9 @@ test('native QWindow normal focus / five palettes / author paint / state props',
     await page.getByRole('button', { name: 'Toggle author titlebar paint', exact: true }).click()
     for (const variant of CANONICAL_VARIANTS) {
       await applyTheme(page, 'light', variant)
-      await keyboardFocus(page, '.qds-window__action--close')
-      expect(await computed(page, '.qds-window__titlebar', 'background-color')).toBe('rgb(37, 99, 235)')
-      expect((await paint(page.locator('.qds-window__action--close'))).outlineWidth).toBeGreaterThanOrEqual(2)
+      await keyboardFocus(page, '.ods-window__action--close')
+      expect(await computed(page, '.ods-window__titlebar', 'background-color')).toBe('rgb(37, 99, 235)')
+      expect((await paint(page.locator('.ods-window__action--close'))).outlineWidth).toBeGreaterThanOrEqual(2)
     }
     await page.getByRole('button', { name: 'Toggle author titlebar paint', exact: true }).click()
   })
@@ -399,10 +399,10 @@ test('native QWindow normal focus / five palettes / author paint / state props',
   // floating-window user-activation test, and is forbidden while embedded.
   for (const [label, modifier] of [['Window maximize', 'maximized'], ['Window minimize', 'minimized'], ['Window fullscreen requested prop', 'fullscreen'], ['Window headless', 'headless'], ['Window disable', 'disabled']] as const) {
     await page.getByRole('button', { name: label, exact: true }).click()
-    await expect(page.locator('.qds-window')).toHaveClass(new RegExp(`qds-window--${modifier}`))
-    if (modifier === 'fullscreen' || modifier === 'maximized') await page.locator('.qds-window').getByRole('button', { name: 'Restore window', exact: true }).click()
+    await expect(page.locator('.ods-window')).toHaveClass(new RegExp(`ods-window--${modifier}`))
+    if (modifier === 'fullscreen' || modifier === 'maximized') await page.locator('.ods-window').getByRole('button', { name: 'Restore window', exact: true }).click()
     else await page.getByRole('button', { name: label, exact: true }).click()
-    await expect(page.locator('.qds-window')).not.toHaveClass(new RegExp(`qds-window--${modifier}`))
+    await expect(page.locator('.ods-window')).not.toHaveClass(new RegExp(`ods-window--${modifier}`))
   }
 })
 
@@ -414,13 +414,13 @@ test('layered and unlayered native consumer paint equivalence with author overri
   await applyShadcn(other, 'dark', 'stone')
   await settle(page)
   await settle(other)
-  for (const selector of [native('default-button'), '[data-scheme="dark"] .q-card', '[data-scheme="dark"] .q-field__control', '.qds-window__titlebar']) {
+  for (const selector of [native('default-button'), '[data-scheme="dark"] .q-card', '[data-scheme="dark"] .q-field__control', '.ods-window__titlebar']) {
     expect(await paint(other.locator(selector).first())).toEqual(await paint(page.locator(selector).first()))
   }
   // Unlayered consumer variables after either bundle must still win. This is a
   // legitimate consumer token override, not a hand-authored component specimen.
   for (const consumer of [page, other]) {
-    await consumer.addStyleTag({ content: '.qds-ui { --qds-card-radius: 20px; }' })
+    await consumer.addStyleTag({ content: '.ods-ui { --ods-card-radius: 20px; }' })
     expect(await computed(consumer, '[data-scheme="dark"]', 'border-top-left-radius')).toBe('20px')
   }
   await other.close()

@@ -31,7 +31,7 @@ for (const prefix of ['', 'layered/']) {
 
 const head = {
   unlayered: (css) => `<link rel="stylesheet" href="/quasar.css"><link rel="stylesheet" href="${css}">`,
-  layered: (css) => `<style>@layer qds-important, quasar, qds; @import url(/quasar.css) layer(quasar);</style><link rel="stylesheet" href="${css}">`,
+  layered: (css) => `<style>@layer ods-important, quasar, ods; @import url(/quasar.css) layer(quasar);</style><link rel="stylesheet" href="${css}">`,
 }
 
 const SAMPLES = [
@@ -82,7 +82,7 @@ export async function mount(browser, entry, css, media = {}) {
         h(QCheckbox, { class: 'fx-check', modelValue: true, label: 'Checked' }),
         h(QChip, { class: 'fx-chip', label: 'Chip' }),
       ]),
-      h('div', { class: 'qds-field-group fx-group' }, [h(QInput, { modelValue: 'Grouped', outlined: true }), h(QBtn, { label: 'Go', unelevated: true })]),
+      h('div', { class: 'ods-field-group fx-group' }, [h(QInput, { modelValue: 'Grouped', outlined: true }), h(QBtn, { label: 'Go', unelevated: true })]),
       h(QEditor, { class: 'fx-editor', modelValue: 'Text' }),
       h(QColor, { class: 'fx-color', modelValue: '#3366cc' }),
     ] }).use(Quasar).mount('#app')
@@ -98,7 +98,7 @@ export const observe = (page, bodyClass, properties) => page.evaluate(([bodyClas
   for (const animation of document.getAnimations()) {
     try { animation.finish() } catch { animation.cancel() }
   }
-  const out = { sentinel: getComputedStyle(document.body).getPropertyValue('--_qds-variant').trim() }
+  const out = { sentinel: getComputedStyle(document.body).getPropertyValue('--_ods-variant').trim() }
   for (const [selector, pseudo] of samples) {
     const element = document.querySelector(selector)
     if (!element) { out[selector + (pseudo ?? '')] = null; continue }
@@ -124,7 +124,7 @@ export function differences(actual, expected) {
   return rows
 }
 
-export const SCHEMES = { light: 'qds-theme-light body--light', dark: 'qds-theme-dark body--dark' }
+export const SCHEMES = { light: 'ods-theme-light body--light', dark: 'ods-theme-dark body--dark' }
 export { chromium }
 
 async function verifyPartitions() {
@@ -139,7 +139,7 @@ async function verifyPartitions() {
         const expectedScope = name === 'core' ? DEFAULT_SCOPE : name
         const page = await mount(browser, entry, `/${prefix}${path}.css`)
         for (const [scheme, schemeClass] of Object.entries(SCHEMES)) {
-          const bodyClass = `qds-ui ${name === 'base' ? '' : `qds-variant-${expectedScope}`} ${schemeClass}`
+          const bodyClass = `ods-ui ${name === 'base' ? '' : `ods-variant-${expectedScope}`} ${schemeClass}`
           const [actual, expected] = [await observe(page, bodyClass), await observe(reference, bodyClass)]
           assert.deepEqual([actual.sentinel, expected.sentinel], name === 'base' ? ['', ''] : [expectedScope, expectedScope], `${entry} ${name}: stylesheets did not load`)
           const rows = differences(actual, expected)

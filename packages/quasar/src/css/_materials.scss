@@ -4,9 +4,9 @@
   backdrop-filter: $filter;
 }
 
-@mixin material($weight, $fill: var(--qds-material-#{$weight}-bg)) {
+@mixin material($weight, $fill: var(--ods-material-#{$weight}-bg)) {
   @if $fill { background: $fill; }
-  @include backdrop(var(--qds-material-#{$weight}-filter));
+  @include backdrop(var(--ods-material-#{$weight}-filter));
 }
 
 @mixin solid($fill: null) {

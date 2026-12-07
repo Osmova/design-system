@@ -10,7 +10,7 @@ const c = componentStories({
   base: { color: 'primary' },
   states: [
     ['default', { label: 'Default' }], ['outline', { label: 'Outline', outline: true }], ['rounded', { label: '12', rounded: true }],
-    ['transparent', { label: 'Transparent', transparent: true }], ['tonal', { label: 'Tonal', class: 'qds-tonal' }],
+    ['transparent', { label: 'Transparent', transparent: true }], ['tonal', { label: 'Tonal', class: 'ods-tonal' }],
     ['negative', { label: 'Negative', color: 'negative' }], ['positive', { label: 'Positive', color: 'positive' }], ['warning', { label: 'Warning', color: 'warning' }],
   ],
   cell: '10rem',

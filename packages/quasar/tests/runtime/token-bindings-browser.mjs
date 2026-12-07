@@ -37,10 +37,10 @@ try {
       const prefix = layered ? 'layered/' : ''
       const file = variant === 'base' ? 'index.css' : `variants/${variant}.css`
       const css = readFileSync(new URL(`dist/css/${prefix}${file}`, root), 'utf8')
-      const sheet = `${layered ? '@layer qds-important, quasar, qds;' : ''}${css}`
-      const cls = variant === 'base' ? 'qds-ui' : `qds-ui qds-variant-${variant}`
+      const sheet = `${layered ? '@layer ods-important, quasar, ods;' : ''}${css}`
+      const cls = variant === 'base' ? 'ods-ui' : `ods-ui ods-variant-${variant}`
       for (const mode of ['light', 'dark']) for (const custom of [false, true]) {
-        const theme = `qds-theme-${mode}`
+        const theme = `ods-theme-${mode}`
         const localDark = variant === 'default' && mode === 'light' ? '<section class="q-card--dark"><i></i></section>' : ''
         await page.setContent(`<style>${sheet}</style><body class="${custom ? '' : `${cls} ${theme} body--${mode}`}"><main class="${custom ? `${cls} ${theme}` : ''}"><i></i>${localDark}</main>${custom ? '' : '<aside><i></i></aside>'}</body>`)
         const wanted = expected[Number(coarse)]
@@ -54,7 +54,7 @@ try {
           return [...document.querySelectorAll('main i, aside i')].map(probe => {
             probe.style.display = 'block'
             const width = lengths.map(name => {
-              probe.style.width = `var(--qds-${name}, 3px)`
+              probe.style.width = `var(--ods-${name}, 3px)`
               return parseFloat(getComputedStyle(probe).width)
             })
             const style = getComputedStyle(probe)
@@ -63,21 +63,21 @@ try {
               probe.style.backgroundColor = value
               return style.backgroundColor
             }
-            const states = selection == null ? [] : ['hover', 'pressed', 'selected', 'disabled'].map(state => paint(`var(--qds-state-${state})`))
+            const states = selection == null ? [] : ['hover', 'pressed', 'selected', 'disabled'].map(state => paint(`var(--ods-state-${state})`))
             const disabled = mode === 'light' ? 'rgba(0, 0, 0, .04)' : 'rgba(255, 255, 255, .04)'
             const expectedStates = selection == null ? [] : (selection === 0 ? ['transparent', 'transparent', 'transparent', disabled] : [
               mode === 'light' ? 'rgba(0, 0, 0, .04)' : 'rgba(255, 255, 255, .06)',
               mode === 'light' ? 'rgba(0, 0, 0, .08)' : 'rgba(255, 255, 255, .10)',
-              `color-mix(in srgb, var(--qds-color-primary) ${selection}%, transparent)`,
+              `color-mix(in srgb, var(--ods-color-primary) ${selection}%, transparent)`,
               disabled,
             ]).map(paint)
-            return { width, native: values('--q-'), semantic: values('--qds-color-'), states, expectedStates, coarse: matchMedia('(pointer: coarse)').matches }
+            return { width, native: values('--q-'), semantic: values('--ods-color-'), states, expectedStates, coarse: matchMedia('(pointer: coarse)').matches }
           })
         }, { lengths: checkedLengths, roles, selection: selectionPercent[variant], mode })
         const context = `${prefix || 'unlayered/'}${variant}/${mode}/${coarse ? 'coarse' : 'fine'}/${custom ? 'custom' : 'body+portal'}`
         for (const [i, row] of actual.entries()) {
           assert.equal(row.coarse, coarse, `${context}: pointer emulation`)
-          for (const [j, name] of checkedLengths.entries()) if (row.width[j] !== want[j]) failures.push(`${context}/${i} --qds-${name}: ${row.width[j]}px != ${want[j]}px`)
+          for (const [j, name] of checkedLengths.entries()) if (row.width[j] !== want[j]) failures.push(`${context}/${i} --ods-${name}: ${row.width[j]}px != ${want[j]}px`)
           const native = variant === 'win' ? winNative : row.semantic
           if (row.native.some((value, j) => !value || value.toLowerCase() !== native[j].toLowerCase())) {
             failures.push(`${context}/${i} expected --q-* ${native.join(', ')}, got ${row.native.join(', ')}`)

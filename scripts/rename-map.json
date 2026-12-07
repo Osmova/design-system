@@ -98,7 +98,8 @@
       "qds-catalog-select-",
       "qds-dialog-",
       "qds-menu-",
-      "qds-next"
+      "qds-next",
+      "qds-playwright"
     ]
   }
 }

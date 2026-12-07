@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { QdsDrawer, QdsFooter, QdsHeader } from '@osmova/quasar-design-system/layout'
+import { OdsDrawer, OdsFooter, OdsHeader } from '@osmova/quasar-design-system/layout'
 import { ppCalendarBlank, ppFolder, ppGear, ppHouse, ppList, ppMagnifyingGlass } from 'quasar-extras-svg-icons/phosphor-icons-v2'
 
 type Shell = { key: 'docked' | 'floating' | 'inset' | 'rail', label: string, floating?: boolean, inset?: boolean, mini?: boolean }
@@ -25,19 +25,19 @@ const open = ref(true)
     <div v-for="shell in shells" :key="shell.key" class="shell-scene" :data-test="`qds-shell-${shell.key}`">
       <div class="shell-scene__label text-caption">{{ shell.label }}</div>
       <q-layout view="hHh Lpr fFf" container class="shell-scene__frame">
-        <QdsHeader :floating="shell.inset ? false : shell.floating">
+        <OdsHeader :floating="shell.inset ? false : shell.floating">
           <q-toolbar>
             <q-btn flat round dense :icon="ppList" aria-label="Toggle navigation" />
             <q-toolbar-title>Workspace</q-toolbar-title>
             <q-btn flat round dense :icon="ppMagnifyingGlass" aria-label="Search" />
           </q-toolbar>
-        </QdsHeader>
-        <QdsDrawer
+        </OdsHeader>
+        <OdsDrawer
           v-model="open"
           behavior="desktop"
           :floating="shell.inset ? undefined : shell.floating"
           :mini="shell.mini"
-          :class="{ 'qds-inset': shell.inset }"
+          :class="{ 'ods-inset': shell.inset }"
           :aria-label="`${shell.label} navigation`"
         >
           <q-list>
@@ -52,15 +52,15 @@ const open = ref(true)
               <q-item clickable dense><q-item-section>Beta</q-item-section></q-item>
             </q-expansion-item>
           </q-list>
-        </QdsDrawer>
+        </OdsDrawer>
         <q-page-container>
           <q-page class="q-pa-md">
             <p class="q-mb-none">Page content keeps its offsets: the gap sits inside the measured shell.</p>
           </q-page>
         </q-page-container>
-        <QdsFooter :floating="shell.inset ? false : shell.floating">
+        <OdsFooter :floating="shell.inset ? false : shell.floating">
           <q-toolbar class="text-caption">Synced just now</q-toolbar>
-        </QdsFooter>
+        </OdsFooter>
       </q-layout>
     </div>
   </section>
@@ -69,18 +69,18 @@ const open = ref(true)
 <style scoped>
 .shell-scenes {
   display: grid;
-  gap: var(--qds-space-md);
+  gap: var(--ods-space-md);
 }
 
 .shell-scene__label {
-  margin-block-end: var(--qds-space-xs);
-  color: var(--qds-fg-muted);
+  margin-block-end: var(--ods-space-xs);
+  color: var(--ods-fg-muted);
 }
 
 .shell-scene__frame {
   height: 22rem;
-  border: var(--qds-border-width-control) solid var(--qds-stroke-subtle);
-  border-radius: var(--qds-radius-box);
+  border: var(--ods-border-width-control) solid var(--ods-stroke-subtle);
+  border-radius: var(--ods-radius-box);
   overflow: hidden;
 }
 </style>

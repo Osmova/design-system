@@ -1,31 +1,31 @@
 @use '../anatomy/focus';
 
 @mixin styles {
-  .qds-ui .q-rating { gap: var(--qds-space-xs); color: var(--qds-color-primary); line-height: 1; vertical-align: middle; }
-  .qds-ui .q-rating .q-rating__icon-container + .q-rating__icon-container { margin-left: 0; }
+  .ods-ui .q-rating { gap: var(--ods-space-xs); color: var(--ods-color-primary); line-height: 1; vertical-align: middle; }
+  .ods-ui .q-rating .q-rating__icon-container + .q-rating__icon-container { margin-left: 0; }
 
-  .qds-ui .q-rating .q-rating__icon {
-    color: color-mix(in srgb, var(--qds-fg-muted) 40%, transparent);
+  .ods-ui .q-rating .q-rating__icon {
+    color: color-mix(in srgb, var(--ods-fg-muted) 40%, transparent);
     opacity: 1;
-    transition: color var(--qds-motion-fast), opacity var(--qds-motion-fast);
+    transition: color var(--ods-motion-fast), opacity var(--ods-motion-fast);
   }
 
-  .qds-ui .q-rating :is(.q-rating__icon--active, .q-rating__icon--exselected),
-  .qds-ui .q-rating.q-rating--no-dimming .q-rating__icon { color: currentColor; }
-  .qds-ui .q-rating:not(.disabled) .q-rating__icon--exselected { opacity: 0.72; }
-  .qds-ui .q-rating:not(.disabled, .q-rating--non-editable) .q-rating__icon--hovered { opacity: 1; transform: none; }
-  .qds-ui .q-rating.disabled .q-rating__icon { color: var(--qds-fg-disabled); opacity: 1; pointer-events: none; }
-  .qds-ui .q-rating:is(.q-rating--non-editable, .disabled) .q-rating__icon { cursor: default; }
+  .ods-ui .q-rating :is(.q-rating__icon--active, .q-rating__icon--exselected),
+  .ods-ui .q-rating.q-rating--no-dimming .q-rating__icon { color: currentColor; }
+  .ods-ui .q-rating:not(.disabled) .q-rating__icon--exselected { opacity: 0.72; }
+  .ods-ui .q-rating:not(.disabled, .q-rating--non-editable) .q-rating__icon--hovered { opacity: 1; transform: none; }
+  .ods-ui .q-rating.disabled .q-rating__icon { color: var(--ods-fg-disabled); opacity: 1; pointer-events: none; }
+  .ods-ui .q-rating:is(.q-rating--non-editable, .disabled) .q-rating__icon { cursor: default; }
 
   // Icons have no frame, so a hairline outline is the 3:1 edge.
-  .qds-ui .q-rating .q-rating__icon-container:where(:focus-visible) {
-    border-radius: var(--qds-radius-check);
-    outline: var(--qds-border-width-control) solid var(--qds-stroke-focus);
+  .ods-ui .q-rating .q-rating__icon-container:where(:focus-visible) {
+    border-radius: var(--ods-radius-check);
+    outline: var(--ods-border-width-control) solid var(--ods-stroke-focus);
     outline-offset: 0;
     @include focus.ring($edge: null);
   }
 
   @each $role in primary, positive, negative {
-    .qds-ui .q-rating .q-rating__icon.text-#{$role} { color: var(--qds-color-#{$role}); }
+    .ods-ui .q-rating .q-rating__icon.text-#{$role} { color: var(--ods-color-#{$role}); }
   }
 }

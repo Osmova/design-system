@@ -89,7 +89,7 @@ for (const variant of CANONICAL_VARIANTS) {
     await page.setViewportSize({ width: 1280, height: 900 })
     await page.goto('/#components')
     await applyTheme(page, 'light', variant)
-    const metrics = (hook: string) => page.locator(`[data-test="${hook}"] .qds-field--start`).evaluateAll((fields) => fields.map((field) => {
+    const metrics = (hook: string) => page.locator(`[data-test="${hook}"] .ods-field--start`).evaluateAll((fields) => fields.map((field) => {
       const label = field.querySelector('.q-field__label')!
       const box = label.getBoundingClientRect()
       const control = field.querySelector('.q-field__control')!.getBoundingClientRect()

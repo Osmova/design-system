@@ -81,7 +81,7 @@ for (const variant of VARIANTS) for (const mode of MODES) {
     test('apps copy names no variant and the tiles leave no orphan row', async ({ page }) => {
       await open(page, 'apps', mode, variant)
       await expect(page.locator(byHook('qds-apps-subpage'))).not.toContainText(/Fluent|underline/)
-      const rows = await page.locator(`${byHook('qds-apps-tiles')} .qds-tile`).evaluateAll((tiles) => {
+      const rows = await page.locator(`${byHook('qds-apps-tiles')} .ods-tile`).evaluateAll((tiles) => {
         const counts = new Map<number, number>()
         for (const tile of tiles) {
           const top = Math.round(tile.getBoundingClientRect().top)
@@ -112,7 +112,7 @@ for (const variant of VARIANTS) for (const mode of MODES) {
       })
       expect(gap, 'caption clears the floated label').toBeGreaterThanOrEqual(8)
       const children = await page.evaluate(() => {
-        const top = document.querySelector('[data-test="qds-table-official-modes"] .qds-demo-table-top')!
+        const top = document.querySelector('[data-test="qds-table-official-modes"] .ods-demo-table-top')!
         const left = top.getBoundingClientRect().left
         return [...top.children].map((child) => {
           const rect = child.getBoundingClientRect()
@@ -149,7 +149,7 @@ for (const variant of VARIANTS) for (const mode of MODES) {
       const room = await page.locator(`${byHook('qds-tab-panels')} .q-tab-panel`).first().evaluate((panel) => {
         const parent = panel.closest('.q-panel-parent')!
         const style = getComputedStyle(panel)
-        const ring = parseFloat(style.getPropertyValue('--qds-focus-ring-width')) + parseFloat(style.getPropertyValue('--qds-focus-ring-offset'))
+        const ring = parseFloat(style.getPropertyValue('--ods-focus-ring-width')) + parseFloat(style.getPropertyValue('--ods-focus-ring-offset'))
         const margin = parseFloat(getComputedStyle(parent).overflowClipMargin) || 0
         return { inline: Math.min(parseFloat(style.paddingLeft), parseFloat(style.paddingRight)) + margin, block: parseFloat(style.paddingTop) + margin, ring }
       })
@@ -170,7 +170,7 @@ for (const variant of VARIANTS) for (const mode of MODES) {
 }
 
 test('loading placeholder artwork is scheme neutral', async ({ request }) => {
-  const svg = await (await request.get('/qds-media-loading.svg')).text()
+  const svg = await (await request.get('/ods-media-loading.svg')).text()
   const fills = [...svg.matchAll(/(?:fill|stroke)="(#[0-9a-f]{3,6})"/gi)].map((match) => match[1].toLowerCase())
   expect(fills.length).toBeGreaterThan(0)
   expect(new Set(fills), 'only the mid grey, translucent on rects').toEqual(new Set(['#808080']))

@@ -2,6 +2,6 @@
 @use '../importance' with ($layered: true);
 @use 'qwindow-styles' as qwindow;
 
-@layer qds.quasar {
+@layer ods.quasar {
   @include qwindow.styles;
 }

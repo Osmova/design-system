@@ -1,4 +1,4 @@
-// Shared bootstrap for the browser proofs that inject the compiled QDS bundle inline:
+// Shared bootstrap for the browser proofs that inject the compiled ODS bundle inline:
 // Playwright from the gallery install, native Vue/Quasar, and src/css/index.scss.
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'

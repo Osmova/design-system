@@ -74,7 +74,7 @@ async function fixture(browser, layered, mode, width = 1280) {
       h('div', { class: 'bg-dark', style: 'padding:12px' }, h(QList, { id: 'dark-list', dark: true, bordered: true }, () => h(QItem, {}, () => 'Dark list item'))),
       h(QCard, { id: 'outer-card', style: 'padding:12px' }, () => [
         h(QCard, { id: 'nested-card', tabindex: 0, style: 'padding:12px' }, () => 'Nested interactive card'),
-        h('div', { id: 'nested-tile', class: 'qds-tile', role: 'button', tabindex: 0, style: 'padding:12px' }, 'Nested interactive tile'),
+        h('div', { id: 'nested-tile', class: 'ods-tile', role: 'button', tabindex: 0, style: 'padding:12px' }, 'Nested interactive tile'),
         h(QCard, { id: 'static-card' }, () => 'Non-interactive well'),
       ]),
       h(QBtn, { id: 'open-dark-dialog', label: 'Open local dark dialog', onClick: () => { dialogOpen.value = true } }),
@@ -134,9 +134,9 @@ async function cases(check) {
   } finally { await browser.close() }
 }
 
-if (process.env.QDS_WIN_CAPTURES) {
+if (process.env.ODS_WIN_CAPTURES) {
   test('capture native Win accessibility states', async () => {
-    const directory = process.env.QDS_WIN_CAPTURES
+    const directory = process.env.ODS_WIN_CAPTURES
     mkdirSync(directory, { recursive: true })
     const browser = await chromium.launch({ headless: true })
     const measurements = []

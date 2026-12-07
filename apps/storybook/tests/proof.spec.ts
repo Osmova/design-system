@@ -20,7 +20,7 @@ async function canvas(page: Page): Promise<Frame> {
   const marker = 'iframe.html'
   await expect.poll(() => page.frames().filter((frame) => frame.url().includes(marker)).length).toBe(1)
   const frame = page.frames().find((item) => item.url().includes(marker))!
-  await expect(frame.locator('.qds-catalog-proof')).toBeVisible()
+  await expect(frame.locator('.ods-catalog-proof')).toBeVisible()
   return frame
 }
 
@@ -46,17 +46,17 @@ async function theme(page: Page, axis: 'mode' | 'variant' | 'shadcn palette', va
 
 async function assertTheme(frame: Frame, mode: string, resolved: string, variant: string) {
   const body = frame.locator('body')
-  await expect(body).toHaveAttribute('data-qds-mode', mode)
-  await expect(body).toHaveAttribute('data-qds-resolved', resolved)
-  await expect(body).toHaveAttribute('data-qds-variant', variant)
-  await expect(body).toHaveClass(new RegExp(`qds-theme-${resolved}`))
-  await expect(body).toHaveClass(new RegExp(`qds-variant-${variant}`))
-  const readout = frame.locator('.qds-catalog-proof__readout')
+  await expect(body).toHaveAttribute('data-ods-mode', mode)
+  await expect(body).toHaveAttribute('data-ods-resolved', resolved)
+  await expect(body).toHaveAttribute('data-ods-variant', variant)
+  await expect(body).toHaveClass(new RegExp(`ods-theme-${resolved}`))
+  await expect(body).toHaveClass(new RegExp(`ods-variant-${variant}`))
+  const readout = frame.locator('.ods-catalog-proof__readout')
   await expect(readout).toContainText(`mode: ${mode} (${resolved})`)
   await expect(readout).toContainText(`variant: ${variant}`)
-  await expect(readout).toContainText(`data-qds-mode=${mode}`)
-  await expect(readout).toContainText(`data-qds-resolved=${resolved}`)
-  await expect(readout).toContainText(`data-qds-variant=${variant}`)
+  await expect(readout).toContainText(`data-ods-mode=${mode}`)
+  await expect(readout).toContainText(`data-ods-resolved=${resolved}`)
+  await expect(readout).toContainText(`data-ods-variant=${variant}`)
 }
 
 test(`storybook: shared button defaults, native SVG and plain/split loading`, async ({ page }) => {
@@ -116,11 +116,11 @@ test(`storybook: twelve tabs, disabled state and held native arrow`, async ({ pa
 
 test(`storybook: body menu portal, Escape/focus, reset and case-switch cleanup`, async ({ page }) => {
   const frame = await open(page, 3)
-  const anchor = frame.locator('.qds-catalog-demo-menu__anchor')
+  const anchor = frame.locator('.ods-catalog-demo-menu__anchor')
   await anchor.click()
   const menu = frame.locator('.q-menu')
   await expect(menu).toBeVisible()
-  expect(await menu.evaluate((element) => element.parentElement?.parentElement === document.body && !element.closest('.qds-catalog-proof'))).toBe(true)
+  expect(await menu.evaluate((element) => element.parentElement?.parentElement === document.body && !element.closest('.ods-catalog-proof'))).toBe(true)
   await page.keyboard.press('Escape')
   await expect(menu).toHaveCount(0)
   await expect(anchor).toBeFocused()
@@ -132,13 +132,13 @@ test(`storybook: body menu portal, Escape/focus, reset and case-switch cleanup`,
   await expect(menu).toBeVisible()
   await page.locator('#conformance-catalog-proof--button-proof').click()
   const next = await canvas(page)
-  await expect(next.locator('.qds-catalog-demo-button')).toBeVisible()
+  await expect(next.locator('.ods-catalog-demo-button')).toBeVisible()
   for (const item of page.frames()) await expect(item.locator('.q-menu')).toHaveCount(0)
 })
 
 test(`storybook: sole theme authority, live body readout and palette cleanup`, async ({ page }) => {
   const frame = await open(page, 0)
-  await expect(frame.locator('.qds-catalog-proof select')).toHaveCount(0)
+  await expect(frame.locator('.ods-catalog-proof select')).toHaveCount(0)
   await assertTheme(frame, 'light', 'light', 'default')
   await theme(page, 'mode', 'dark')
   await assertTheme(frame, 'dark', 'dark', 'default')
@@ -153,19 +153,19 @@ test(`storybook: sole theme authority, live body readout and palette cleanup`, a
   await theme(page, 'variant', 'shadcn')
   await theme(page, 'shadcn palette', 'slate')
   await assertTheme(frame, 'light', 'light', 'shadcn')
-  await expect(frame.locator('body')).toHaveAttribute('data-qds-shadcn-base-color', 'slate')
-  await expect(frame.locator('.qds-catalog-proof__readout')).toContainText('palette: slate')
+  await expect(frame.locator('body')).toHaveAttribute('data-ods-shadcn-base-color', 'slate')
+  await expect(frame.locator('.ods-catalog-proof__readout')).toContainText('palette: slate')
   await theme(page, 'variant', 'win')
-  await expect(frame.locator('body')).not.toHaveAttribute('data-qds-shadcn-base-color')
-  await expect(frame.locator('.qds-catalog-proof select')).toHaveCount(0)
+  await expect(frame.locator('body')).not.toHaveAttribute('data-ods-shadcn-base-color')
+  await expect(frame.locator('.ods-catalog-proof select')).toHaveCount(0)
 })
 
 test(`storybook: direct 393px tabs fit the document without hiding overflow`, async ({ page }) => {
   await page.setViewportSize({ width: 393, height: 850 })
   await page.goto(origin + '/iframe.html?id=conformance-catalog-proof--tabs-proof&viewMode=story&args=tabCount:12')
-  await expect(page.locator('.qds-catalog-demo-tabs')).toBeVisible()
+  await expect(page.locator('.ods-catalog-demo-tabs')).toBeVisible()
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(393)
-  const geometry = await page.locator('.qds-catalog-proof').evaluate((element) => {
+  const geometry = await page.locator('.ods-catalog-proof').evaluate((element) => {
     const rect = element.getBoundingClientRect()
     return { left: rect.left, right: rect.right, overflow: getComputedStyle(element).overflowX }
   })
@@ -182,7 +182,7 @@ test('Storybook Docs exposes four unique isolated cases and actual shared source
   const frames = page.frames().filter((frame) => frame.url().includes('viewMode=story'))
   const ids = new Set<string>()
   for (const frame of frames) {
-    const proof = frame.locator('.qds-catalog-proof')
+    const proof = frame.locator('.ods-catalog-proof')
     await expect(proof).toBeVisible()
     ids.add((await proof.getAttribute('data-case-id'))!)
     await expect(proof.locator('select')).toHaveCount(0)

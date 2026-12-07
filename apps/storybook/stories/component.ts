@@ -88,7 +88,7 @@ export function componentStories(def: ComponentDef): { Playground: StoryObj; Sta
         for (const key of modelKeys) watch(() => args[key], (value) => { m[key] = value })
         return { m, args, bound: computed(() => rest(args)), icons: ICONS, ...def.extra?.() }
       },
-      template: `<div class="qds-sb-playground">${templateFor(def, 'm', 'args', "'playground'", 'bound')}</div>`,
+      template: `<div class="ods-sb-playground">${templateFor(def, 'm', 'args', "'playground'", 'bound')}</div>`,
     }),
   }
 
@@ -96,8 +96,8 @@ export function componentStories(def: ComponentDef): { Playground: StoryObj; Sta
   if (!def.noFocus) cells.push(['focus (programmatic)', cells[0][1]])
   const cellTemplate = templateFor(def, 'cell.props', 'cell.props', 'cell.name', 'rest(cell.props)')
   const darkCell = def.noDark ? '' : `
-    <div class="qds-sb-cell" data-state="local dark"><span class="qds-sb-label">local dark</span>
-      <q-card dark flat class="qds-sb-dark">${templateFor(def, 'dark.props', 'dark.props', "'dark'", 'rest(dark.props)')}</q-card>
+    <div class="ods-sb-cell" data-state="local dark"><span class="ods-sb-label">local dark</span>
+      <q-card dark flat class="ods-sb-dark">${templateFor(def, 'dark.props', 'dark.props', "'dark'", 'rest(dark.props)')}</q-card>
     </div>`
 
   const States: StoryObj = {
@@ -111,13 +111,13 @@ export function componentStories(def: ComponentDef): { Playground: StoryObj; Sta
         }
       },
       template: `
-        <div class="qds-sb-matrix" style="--qds-sb-cell: ${def.cell ?? '14rem'}">
-          <div v-for="cell in cells" :key="cell.name" class="qds-sb-cell" :data-state="cell.name">
-            <span class="qds-sb-label">{{ cell.name }}</span>
+        <div class="ods-sb-matrix" style="--ods-sb-cell: ${def.cell ?? '14rem'}">
+          <div v-for="cell in cells" :key="cell.name" class="ods-sb-cell" :data-state="cell.name">
+            <span class="ods-sb-label">{{ cell.name }}</span>
             ${cellTemplate}
           </div>${darkCell}
         </div>
-        <p class="qds-sb-note">Hover and press states need the pointer: use any cell. Focus is applied programmatically.</p>`,
+        <p class="ods-sb-note">Hover and press states need the pointer: use any cell. Focus is applied programmatically.</p>`,
     }),
     play: def.noFocus ? undefined : async ({ canvasElement }) => {
       canvasElement
@@ -159,9 +159,9 @@ export function pluginStories(def: PluginDef): { Playground: StoryObj; States: S
           return { states: def.states, trigger: (props: Props) => def.run($q, { ...def.args, ...props }) }
         },
         template: `
-          <div class="qds-sb-matrix" style="--qds-sb-cell: 12rem">
-            <div v-for="[name, props] in states" :key="name" class="qds-sb-cell" :data-state="name">
-              <span class="qds-sb-label">{{ name }}</span>
+          <div class="ods-sb-matrix" style="--ods-sb-cell: 12rem">
+            <div v-for="[name, props] in states" :key="name" class="ods-sb-cell" :data-state="name">
+              <span class="ods-sb-label">{{ name }}</span>
               <q-btn outline color="primary" no-caps :label="name" @click="trigger(props)" />
             </div>
           </div>`,

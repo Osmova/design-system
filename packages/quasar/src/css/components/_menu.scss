@@ -2,36 +2,36 @@
 
 @mixin styles {
   // QMenu `fit` pins min-width to the anchor inline; the anchor gap is Quasar's `offset` prop.
-  .qds-ui .q-menu {
+  .ods-ui .q-menu {
     min-width: 8rem;
-    color: var(--qds-fg-default);
-    border: var(--qds-border-width-control) solid var(--qds-material-stroke);
-    border-radius: var(--qds-menu-radius);
-    box-shadow: var(--qds-material-edge), var(--qds-menu-shadow);
-    @include materials.material(regular, var(--qds-menu-bg));
+    color: var(--ods-fg-default);
+    border: var(--ods-border-width-control) solid var(--ods-material-stroke);
+    border-radius: var(--ods-menu-radius);
+    box-shadow: var(--ods-material-edge), var(--ods-menu-shadow);
+    @include materials.material(regular, var(--ods-menu-bg));
   }
 
   // Quasar's `transition-duration` prop still shortens these; longer values are capped.
-  .qds-ui .q-menu.q-transition--fade-enter-active {
-    --qds-menu-motion: min(var(--q-transition-duration, 300ms), var(--qds-motion-duration-base));
-    transition: opacity var(--qds-menu-motion) var(--qds-motion-ease-out), transform var(--qds-menu-motion) var(--qds-motion-ease-out);
+  .ods-ui .q-menu.q-transition--fade-enter-active {
+    --ods-menu-motion: min(var(--q-transition-duration, 300ms), var(--ods-motion-duration-base));
+    transition: opacity var(--ods-menu-motion) var(--ods-motion-ease-out), transform var(--ods-menu-motion) var(--ods-motion-ease-out);
   }
 
-  .qds-ui .q-menu.q-transition--fade-leave-active {
-    --qds-menu-motion: min(var(--q-transition-duration, 300ms), var(--qds-motion-duration-medium));
-    transition: opacity var(--qds-menu-motion) var(--qds-motion-ease-in-out), transform var(--qds-menu-motion) var(--qds-motion-ease-in-out);
+  .ods-ui .q-menu.q-transition--fade-leave-active {
+    --ods-menu-motion: min(var(--q-transition-duration, 300ms), var(--ods-motion-duration-medium));
+    transition: opacity var(--ods-menu-motion) var(--ods-motion-ease-in-out), transform var(--ods-menu-motion) var(--ods-motion-ease-in-out);
   }
 
-  .qds-ui .q-menu:is(.q-transition--fade-enter-from, .q-transition--fade-leave-to) { transform: scale3d(0.95, 0.95, 1); }
-  .qds-ui .q-menu .q-list { padding: var(--qds-space-xs); }
+  .ods-ui .q-menu:is(.q-transition--fade-enter-from, .q-transition--fade-leave-to) { transform: scale3d(0.95, 0.95, 1); }
+  .ods-ui .q-menu .q-list { padding: var(--ods-space-xs); }
 
-  .qds-ui .q-menu .q-item {
-    min-height: var(--qds-menu-item-min-height);
-    padding: var(--qds-menu-item-padding-block) var(--qds-menu-item-padding-inline);
-    border-radius: var(--qds-radius-item);
+  .ods-ui .q-menu .q-item {
+    min-height: var(--ods-menu-item-min-height);
+    padding: var(--ods-menu-item-padding-block) var(--ods-menu-item-padding-inline);
+    border-radius: var(--ods-radius-item);
   }
 
-  .qds-ui .q-menu .q-separator { margin-block: var(--qds-space-xs); margin-inline: calc(-1 * var(--qds-space-xs)); }
-  .qds-ui .q-menu { overflow: auto; overscroll-behavior: contain; }
-  .qds-ui .q-menu .q-item__section--main { min-width: 0; }
+  .ods-ui .q-menu .q-separator { margin-block: var(--ods-space-xs); margin-inline: calc(-1 * var(--ods-space-xs)); }
+  .ods-ui .q-menu { overflow: auto; overscroll-behavior: contain; }
+  .ods-ui .q-menu .q-item__section--main { min-width: 0; }
 }

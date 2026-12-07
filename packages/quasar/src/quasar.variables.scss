@@ -10,8 +10,8 @@
 
 // This only affects native CSS compiled with this file. Win can restore a
 // declaration's 0.11 value without competing with the native selector.
-@function qds-native($slot, $value) {
-  @return string.unquote('var(--_qds-native-#{$slot}, #{$value})');
+@function ods-native($slot, $value) {
+  @return string.unquote('var(--_ods-native-#{$slot}, #{$value})');
 }
 
 $primary: map.get(tokens.$palette, primary) !default;
@@ -24,12 +24,12 @@ $warning: map.get(tokens.$palette, warning) !default;
 
 $dark: map.get(tokens.$dark-surfaces, 0) !default;
 $dark-page: map.get(tokens.$dark-surfaces, 1) !default;
-$separator-color: qds-native(separator, map.get(tokens.$borders, subtle)) !default;
-$separator-dark-color: qds-native(separator-dark, map.get(tokens.$borders, dark-subtle)) !default;
+$separator-color: ods-native(separator, map.get(tokens.$borders, subtle)) !default;
+$separator-dark-color: ods-native(separator-dark, map.get(tokens.$borders, dark-subtle)) !default;
 
 // Keep the native 4px generic corner: QChip subtracts from this Sass number.
 $generic-border-radius: map.get(tokens.$radius, sm) !default;
-$button-border-radius: qds-native(button-radius, map.get(tokens.$radius, control)) !default;
+$button-border-radius: ods-native(button-radius, map.get(tokens.$radius, control)) !default;
 // Native-only consumers keep win's 4px field corner.
 $input-border-radius: map.get(tokens.$radius, sm) !default;
 $field-border-radius: map.get(tokens.$radius, sm) !default;
@@ -37,15 +37,15 @@ $button-padding: 8px 16px !default;
 $button-font-weight: map.get(map.get(tokens.$font, weight), medium) !default;
 $button-text-transform: none !default;
 
-$tooltip-color: qds-native(tooltip-color, map.get(tokens.$light-surfaces, 1)) !default;
-$tooltip-background: qds-native(tooltip-background, map.get(tokens.$light-text, default)) !default;
-$tooltip-border-radius: qds-native(tooltip-radius, map.get(tokens.$radius, field)) !default;
+$tooltip-color: ods-native(tooltip-color, map.get(tokens.$light-surfaces, 1)) !default;
+$tooltip-background: ods-native(tooltip-background, map.get(tokens.$light-text, default)) !default;
+$tooltip-border-radius: ods-native(tooltip-radius, map.get(tokens.$radius, field)) !default;
 
 $body-font-size: 14px !default;
 $body-line-height: 20px !default;
 $typography-font-family: map.get(tokens.$font, body) !default;
 
-@function qds-quasar-type($name) {
+@function ods-quasar-type($name) {
   $style: map.get(tokens.$typography, $name);
   @return (
     size: map.get($style, size),
@@ -55,24 +55,24 @@ $typography-font-family: map.get(tokens.$font, body) !default;
   );
 }
 
-$h1: qds-quasar-type(h1) !default;
-$h2: qds-quasar-type(h2) !default;
-$h3: qds-quasar-type(h3) !default;
-$h4: qds-quasar-type(h4) !default;
-$h5: qds-quasar-type(h5) !default;
-$h6: qds-quasar-type(h6) !default;
-$subtitle1: qds-quasar-type(subtitle1) !default;
-$subtitle2: qds-quasar-type(subtitle2) !default;
-$body1: qds-quasar-type(body1) !default;
-$body2: qds-quasar-type(body2) !default;
-$overline: qds-quasar-type(overline) !default;
-$caption: qds-quasar-type(caption) !default;
+$h1: ods-quasar-type(h1) !default;
+$h2: ods-quasar-type(h2) !default;
+$h3: ods-quasar-type(h3) !default;
+$h4: ods-quasar-type(h4) !default;
+$h5: ods-quasar-type(h5) !default;
+$h6: ods-quasar-type(h6) !default;
+$subtitle1: ods-quasar-type(subtitle1) !default;
+$subtitle2: ods-quasar-type(subtitle2) !default;
+$body1: ods-quasar-type(body1) !default;
+$body2: ods-quasar-type(body2) !default;
+$overline: ods-quasar-type(overline) !default;
+$caption: ods-quasar-type(caption) !default;
 
 // Quasar's 24 Material elevations keep the 0.11 band boundaries — 1–2, 3–5,
 // 6–10, 11–16, 17–23, 24 — so every variant owns one slot per band instead of
 // one per level. The band resolves onto the base xs/sm/md/lg ramp; win rebinds
 // the slot to its Fluent step, which is the same band it used in 0.11.
-@function qds-shadow-band($level) {
+@function ods-shadow-band($level) {
   @each $limit, $band in (2: 2, 5: 4, 10: 8, 16: 16, 23: 28) {
     @if $level <= $limit {
       @return $band;
@@ -81,46 +81,46 @@ $caption: qds-quasar-type(caption) !default;
   @return 64;
 }
 
-@function qds-shadow-band-level($band) {
+@function ods-shadow-band-level($band) {
   @if $band <= 2 { @return xs; }
   @if $band <= 4 { @return sm; }
   @if $band <= 16 { @return md; }
   @return lg;
 }
 
-@function qds-quasar-shadow($level, $scheme: light, $direction: 1) {
-  $band: qds-shadow-band($level);
+@function ods-quasar-shadow($level, $scheme: light, $direction: 1) {
+  $band: ods-shadow-band($level);
   $slot: if(sass($scheme == dark): 'dark-shadow-'; else: 'shadow-');
   @if $direction < 0 {
     $slot: '#{$slot}up-';
   }
-  @return qds-native(
+  @return ods-native(
     '#{$slot}#{$band}',
-    tokens.qds-base-shadow(qds-shadow-band-level($band), $direction)
+    tokens.ods-base-shadow(ods-shadow-band-level($band), $direction)
   );
 }
 
-$shadow-1: qds-quasar-shadow(1) !default; $shadow-up-1: qds-quasar-shadow(1, light, -1) !default; $dark-shadow-1: qds-quasar-shadow(1, dark) !default; $dark-shadow-up-1: qds-quasar-shadow(1, dark, -1) !default;
-$shadow-2: qds-quasar-shadow(2) !default; $shadow-up-2: qds-quasar-shadow(2, light, -1) !default; $dark-shadow-2: qds-quasar-shadow(2, dark) !default; $dark-shadow-up-2: qds-quasar-shadow(2, dark, -1) !default;
-$shadow-3: qds-quasar-shadow(3) !default; $shadow-up-3: qds-quasar-shadow(3, light, -1) !default; $dark-shadow-3: qds-quasar-shadow(3, dark) !default; $dark-shadow-up-3: qds-quasar-shadow(3, dark, -1) !default;
-$shadow-4: qds-quasar-shadow(4) !default; $shadow-up-4: qds-quasar-shadow(4, light, -1) !default; $dark-shadow-4: qds-quasar-shadow(4, dark) !default; $dark-shadow-up-4: qds-quasar-shadow(4, dark, -1) !default;
-$shadow-5: qds-quasar-shadow(5) !default; $shadow-up-5: qds-quasar-shadow(5, light, -1) !default; $dark-shadow-5: qds-quasar-shadow(5, dark) !default; $dark-shadow-up-5: qds-quasar-shadow(5, dark, -1) !default;
-$shadow-6: qds-quasar-shadow(6) !default; $shadow-up-6: qds-quasar-shadow(6, light, -1) !default; $dark-shadow-6: qds-quasar-shadow(6, dark) !default; $dark-shadow-up-6: qds-quasar-shadow(6, dark, -1) !default;
-$shadow-7: qds-quasar-shadow(7) !default; $shadow-up-7: qds-quasar-shadow(7, light, -1) !default; $dark-shadow-7: qds-quasar-shadow(7, dark) !default; $dark-shadow-up-7: qds-quasar-shadow(7, dark, -1) !default;
-$shadow-8: qds-quasar-shadow(8) !default; $shadow-up-8: qds-quasar-shadow(8, light, -1) !default; $dark-shadow-8: qds-quasar-shadow(8, dark) !default; $dark-shadow-up-8: qds-quasar-shadow(8, dark, -1) !default;
-$shadow-9: qds-quasar-shadow(9) !default; $shadow-up-9: qds-quasar-shadow(9, light, -1) !default; $dark-shadow-9: qds-quasar-shadow(9, dark) !default; $dark-shadow-up-9: qds-quasar-shadow(9, dark, -1) !default;
-$shadow-10: qds-quasar-shadow(10) !default; $shadow-up-10: qds-quasar-shadow(10, light, -1) !default; $dark-shadow-10: qds-quasar-shadow(10, dark) !default; $dark-shadow-up-10: qds-quasar-shadow(10, dark, -1) !default;
-$shadow-11: qds-quasar-shadow(11) !default; $shadow-up-11: qds-quasar-shadow(11, light, -1) !default; $dark-shadow-11: qds-quasar-shadow(11, dark) !default; $dark-shadow-up-11: qds-quasar-shadow(11, dark, -1) !default;
-$shadow-12: qds-quasar-shadow(12) !default; $shadow-up-12: qds-quasar-shadow(12, light, -1) !default; $dark-shadow-12: qds-quasar-shadow(12, dark) !default; $dark-shadow-up-12: qds-quasar-shadow(12, dark, -1) !default;
-$shadow-13: qds-quasar-shadow(13) !default; $shadow-up-13: qds-quasar-shadow(13, light, -1) !default; $dark-shadow-13: qds-quasar-shadow(13, dark) !default; $dark-shadow-up-13: qds-quasar-shadow(13, dark, -1) !default;
-$shadow-14: qds-quasar-shadow(14) !default; $shadow-up-14: qds-quasar-shadow(14, light, -1) !default; $dark-shadow-14: qds-quasar-shadow(14, dark) !default; $dark-shadow-up-14: qds-quasar-shadow(14, dark, -1) !default;
-$shadow-15: qds-quasar-shadow(15) !default; $shadow-up-15: qds-quasar-shadow(15, light, -1) !default; $dark-shadow-15: qds-quasar-shadow(15, dark) !default; $dark-shadow-up-15: qds-quasar-shadow(15, dark, -1) !default;
-$shadow-16: qds-quasar-shadow(16) !default; $shadow-up-16: qds-quasar-shadow(16, light, -1) !default; $dark-shadow-16: qds-quasar-shadow(16, dark) !default; $dark-shadow-up-16: qds-quasar-shadow(16, dark, -1) !default;
-$shadow-17: qds-quasar-shadow(17) !default; $shadow-up-17: qds-quasar-shadow(17, light, -1) !default; $dark-shadow-17: qds-quasar-shadow(17, dark) !default; $dark-shadow-up-17: qds-quasar-shadow(17, dark, -1) !default;
-$shadow-18: qds-quasar-shadow(18) !default; $shadow-up-18: qds-quasar-shadow(18, light, -1) !default; $dark-shadow-18: qds-quasar-shadow(18, dark) !default; $dark-shadow-up-18: qds-quasar-shadow(18, dark, -1) !default;
-$shadow-19: qds-quasar-shadow(19) !default; $shadow-up-19: qds-quasar-shadow(19, light, -1) !default; $dark-shadow-19: qds-quasar-shadow(19, dark) !default; $dark-shadow-up-19: qds-quasar-shadow(19, dark, -1) !default;
-$shadow-20: qds-quasar-shadow(20) !default; $shadow-up-20: qds-quasar-shadow(20, light, -1) !default; $dark-shadow-20: qds-quasar-shadow(20, dark) !default; $dark-shadow-up-20: qds-quasar-shadow(20, dark, -1) !default;
-$shadow-21: qds-quasar-shadow(21) !default; $shadow-up-21: qds-quasar-shadow(21, light, -1) !default; $dark-shadow-21: qds-quasar-shadow(21, dark) !default; $dark-shadow-up-21: qds-quasar-shadow(21, dark, -1) !default;
-$shadow-22: qds-quasar-shadow(22) !default; $shadow-up-22: qds-quasar-shadow(22, light, -1) !default; $dark-shadow-22: qds-quasar-shadow(22, dark) !default; $dark-shadow-up-22: qds-quasar-shadow(22, dark, -1) !default;
-$shadow-23: qds-quasar-shadow(23) !default; $shadow-up-23: qds-quasar-shadow(23, light, -1) !default; $dark-shadow-23: qds-quasar-shadow(23, dark) !default; $dark-shadow-up-23: qds-quasar-shadow(23, dark, -1) !default;
-$shadow-24: qds-quasar-shadow(24) !default; $shadow-up-24: qds-quasar-shadow(24, light, -1) !default; $dark-shadow-24: qds-quasar-shadow(24, dark) !default; $dark-shadow-up-24: qds-quasar-shadow(24, dark, -1) !default;
+$shadow-1: ods-quasar-shadow(1) !default; $shadow-up-1: ods-quasar-shadow(1, light, -1) !default; $dark-shadow-1: ods-quasar-shadow(1, dark) !default; $dark-shadow-up-1: ods-quasar-shadow(1, dark, -1) !default;
+$shadow-2: ods-quasar-shadow(2) !default; $shadow-up-2: ods-quasar-shadow(2, light, -1) !default; $dark-shadow-2: ods-quasar-shadow(2, dark) !default; $dark-shadow-up-2: ods-quasar-shadow(2, dark, -1) !default;
+$shadow-3: ods-quasar-shadow(3) !default; $shadow-up-3: ods-quasar-shadow(3, light, -1) !default; $dark-shadow-3: ods-quasar-shadow(3, dark) !default; $dark-shadow-up-3: ods-quasar-shadow(3, dark, -1) !default;
+$shadow-4: ods-quasar-shadow(4) !default; $shadow-up-4: ods-quasar-shadow(4, light, -1) !default; $dark-shadow-4: ods-quasar-shadow(4, dark) !default; $dark-shadow-up-4: ods-quasar-shadow(4, dark, -1) !default;
+$shadow-5: ods-quasar-shadow(5) !default; $shadow-up-5: ods-quasar-shadow(5, light, -1) !default; $dark-shadow-5: ods-quasar-shadow(5, dark) !default; $dark-shadow-up-5: ods-quasar-shadow(5, dark, -1) !default;
+$shadow-6: ods-quasar-shadow(6) !default; $shadow-up-6: ods-quasar-shadow(6, light, -1) !default; $dark-shadow-6: ods-quasar-shadow(6, dark) !default; $dark-shadow-up-6: ods-quasar-shadow(6, dark, -1) !default;
+$shadow-7: ods-quasar-shadow(7) !default; $shadow-up-7: ods-quasar-shadow(7, light, -1) !default; $dark-shadow-7: ods-quasar-shadow(7, dark) !default; $dark-shadow-up-7: ods-quasar-shadow(7, dark, -1) !default;
+$shadow-8: ods-quasar-shadow(8) !default; $shadow-up-8: ods-quasar-shadow(8, light, -1) !default; $dark-shadow-8: ods-quasar-shadow(8, dark) !default; $dark-shadow-up-8: ods-quasar-shadow(8, dark, -1) !default;
+$shadow-9: ods-quasar-shadow(9) !default; $shadow-up-9: ods-quasar-shadow(9, light, -1) !default; $dark-shadow-9: ods-quasar-shadow(9, dark) !default; $dark-shadow-up-9: ods-quasar-shadow(9, dark, -1) !default;
+$shadow-10: ods-quasar-shadow(10) !default; $shadow-up-10: ods-quasar-shadow(10, light, -1) !default; $dark-shadow-10: ods-quasar-shadow(10, dark) !default; $dark-shadow-up-10: ods-quasar-shadow(10, dark, -1) !default;
+$shadow-11: ods-quasar-shadow(11) !default; $shadow-up-11: ods-quasar-shadow(11, light, -1) !default; $dark-shadow-11: ods-quasar-shadow(11, dark) !default; $dark-shadow-up-11: ods-quasar-shadow(11, dark, -1) !default;
+$shadow-12: ods-quasar-shadow(12) !default; $shadow-up-12: ods-quasar-shadow(12, light, -1) !default; $dark-shadow-12: ods-quasar-shadow(12, dark) !default; $dark-shadow-up-12: ods-quasar-shadow(12, dark, -1) !default;
+$shadow-13: ods-quasar-shadow(13) !default; $shadow-up-13: ods-quasar-shadow(13, light, -1) !default; $dark-shadow-13: ods-quasar-shadow(13, dark) !default; $dark-shadow-up-13: ods-quasar-shadow(13, dark, -1) !default;
+$shadow-14: ods-quasar-shadow(14) !default; $shadow-up-14: ods-quasar-shadow(14, light, -1) !default; $dark-shadow-14: ods-quasar-shadow(14, dark) !default; $dark-shadow-up-14: ods-quasar-shadow(14, dark, -1) !default;
+$shadow-15: ods-quasar-shadow(15) !default; $shadow-up-15: ods-quasar-shadow(15, light, -1) !default; $dark-shadow-15: ods-quasar-shadow(15, dark) !default; $dark-shadow-up-15: ods-quasar-shadow(15, dark, -1) !default;
+$shadow-16: ods-quasar-shadow(16) !default; $shadow-up-16: ods-quasar-shadow(16, light, -1) !default; $dark-shadow-16: ods-quasar-shadow(16, dark) !default; $dark-shadow-up-16: ods-quasar-shadow(16, dark, -1) !default;
+$shadow-17: ods-quasar-shadow(17) !default; $shadow-up-17: ods-quasar-shadow(17, light, -1) !default; $dark-shadow-17: ods-quasar-shadow(17, dark) !default; $dark-shadow-up-17: ods-quasar-shadow(17, dark, -1) !default;
+$shadow-18: ods-quasar-shadow(18) !default; $shadow-up-18: ods-quasar-shadow(18, light, -1) !default; $dark-shadow-18: ods-quasar-shadow(18, dark) !default; $dark-shadow-up-18: ods-quasar-shadow(18, dark, -1) !default;
+$shadow-19: ods-quasar-shadow(19) !default; $shadow-up-19: ods-quasar-shadow(19, light, -1) !default; $dark-shadow-19: ods-quasar-shadow(19, dark) !default; $dark-shadow-up-19: ods-quasar-shadow(19, dark, -1) !default;
+$shadow-20: ods-quasar-shadow(20) !default; $shadow-up-20: ods-quasar-shadow(20, light, -1) !default; $dark-shadow-20: ods-quasar-shadow(20, dark) !default; $dark-shadow-up-20: ods-quasar-shadow(20, dark, -1) !default;
+$shadow-21: ods-quasar-shadow(21) !default; $shadow-up-21: ods-quasar-shadow(21, light, -1) !default; $dark-shadow-21: ods-quasar-shadow(21, dark) !default; $dark-shadow-up-21: ods-quasar-shadow(21, dark, -1) !default;
+$shadow-22: ods-quasar-shadow(22) !default; $shadow-up-22: ods-quasar-shadow(22, light, -1) !default; $dark-shadow-22: ods-quasar-shadow(22, dark) !default; $dark-shadow-up-22: ods-quasar-shadow(22, dark, -1) !default;
+$shadow-23: ods-quasar-shadow(23) !default; $shadow-up-23: ods-quasar-shadow(23, light, -1) !default; $dark-shadow-23: ods-quasar-shadow(23, dark) !default; $dark-shadow-up-23: ods-quasar-shadow(23, dark, -1) !default;
+$shadow-24: ods-quasar-shadow(24) !default; $shadow-up-24: ods-quasar-shadow(24, light, -1) !default; $dark-shadow-24: ods-quasar-shadow(24, dark) !default; $dark-shadow-up-24: ods-quasar-shadow(24, dark, -1) !default;

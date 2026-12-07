@@ -2,15 +2,15 @@
 @use '../selectors';
 @use '../../tokens/variants' as tokens;
 
-// A label inside the control keeps its own line. Quasar hides the placeholder under a resting label; QDS shows it,
+// A label inside the control keeps its own line. Quasar hides the placeholder under a resting label; ODS shows it,
 // so the label takes its floated place while the placeholder is shown, like the date-like natives in components/_field.scss.
 // Win and shadcn stack the label above the control, so their bundles are unchanged.
 $placeholder-shown: ':has(+ :is(.q-field__native, .q-field__input):placeholder-shown, + .q-field__native .q-field__input:placeholder-shown)';
 
 @mixin floated-label {
-  top: var(--qds-field-float-top);
+  top: var(--ods-field-float-top);
   transform: none;
-  font-size: var(--qds-field-label-size-float);
+  font-size: var(--ods-field-label-size-float);
 }
 
 @mixin styles {
@@ -18,25 +18,25 @@ $placeholder-shown: ':has(+ :is(.q-field__native, .q-field__input):placeholder-s
     @if not list.index((win, shadcn), $name) {
       $scope: selectors.variant($name);
       // From 45rem start labels sit beside the control (components/_field.scss) and keep each variant's start grammar.
-      #{$scope} .q-field--labeled:where(:not(.qds-field--start)) .q-field__label#{$placeholder-shown} { @include floated-label; }
+      #{$scope} .q-field--labeled:where(:not(.ods-field--start)) .q-field__label#{$placeholder-shown} { @include floated-label; }
       @media not all and (min-width: 45rem) {
-        #{$scope} .qds-field--start.q-field--labeled .q-field__label#{$placeholder-shown} { @include floated-label; }
+        #{$scope} .ods-field--start.q-field--labeled .q-field__label#{$placeholder-shown} { @include floated-label; }
       }
       // Select and file values, chips included, start on the value line below the label; more chips grow the field.
-      #{$scope} .q-field--labeled.q-field--auto-height:where(:not(.qds-field--dropzone)) .q-field__native {
+      #{$scope} .q-field--labeled.q-field--auto-height:where(:not(.ods-field--dropzone)) .q-field__native {
         align-items: flex-start;
-        padding-block: var(--qds-field-value-inset-block-start) 0;
+        padding-block: var(--ods-field-value-inset-block-start) 0;
       }
-      #{$scope} .q-field--labeled.q-field--auto-height.q-field--dense:where(:not(.qds-field--dropzone)) .q-field__native { padding-block-start: var(--qds-field-value-inset-block-start-dense); }
+      #{$scope} .q-field--labeled.q-field--auto-height.q-field--dense:where(:not(.ods-field--dropzone)) .q-field__native { padding-block-start: var(--ods-field-value-inset-block-start-dense); }
       // One value line fills the field exactly; chips are taller, so they keep the end inset instead of the bottom edge.
-      #{$scope} .q-field--labeled.q-field--auto-height:where(:not(.qds-field--dropzone)) .q-field__native:where(:has(.q-chip)) { padding-block-end: var(--qds-field-value-inset-block-end); }
-      #{$scope} .q-field--labeled.q-field--auto-height.q-field--dense:where(:not(.qds-field--dropzone)) .q-field__native:where(:has(.q-chip)) { padding-block-end: var(--qds-field-value-inset-block-end-dense); }
+      #{$scope} .q-field--labeled.q-field--auto-height:where(:not(.ods-field--dropzone)) .q-field__native:where(:has(.q-chip)) { padding-block-end: var(--ods-field-value-inset-block-end); }
+      #{$scope} .q-field--labeled.q-field--auto-height.q-field--dense:where(:not(.ods-field--dropzone)) .q-field__native:where(:has(.q-chip)) { padding-block-end: var(--ods-field-value-inset-block-end-dense); }
       // A dropzone stacks icon, label and prompt in one centred column.
-      #{$scope} .qds-field--dropzone.q-field--labeled .q-field__control-container { flex-direction: column; align-items: center; }
-      #{$scope} .qds-field--dropzone.q-field--labeled .q-field__label { position: static; max-width: 100%; transform: none; }
+      #{$scope} .ods-field--dropzone.q-field--labeled .q-field__control-container { flex-direction: column; align-items: center; }
+      #{$scope} .ods-field--dropzone.q-field--labeled .q-field__label { position: static; max-width: 100%; transform: none; }
       // Beside the control, a start select or file keeps the shared one-line value of components/_field.scss.
       @media (min-width: 45rem) {
-        #{$scope} .qds-field--start.q-field--labeled.q-field--auto-height .q-field__native { align-items: center; padding-block: 0; }
+        #{$scope} .ods-field--start.q-field--labeled.q-field--auto-height .q-field__native { align-items: center; padding-block: 0; }
       }
     }
   }

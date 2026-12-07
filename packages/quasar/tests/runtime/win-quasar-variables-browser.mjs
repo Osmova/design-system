@@ -1,6 +1,6 @@
 // Frozen-win oracle for the compile-time layer (architecture §2.4): Quasar's real Sass is built
 // with each side's own package `quasar-variables` (never the stock dist CSS), loaded under that
-// side's own QDS entries, and compared as win computed paint. The stock-Quasar proofs stay in
+// side's own ODS entries, and compared as win computed paint. The stock-Quasar proofs stay in
 // native-role-browser.mjs / native-behavior-browser.mjs; this is the only gate that catches a
 // `src/quasar.variables.scss` or token change moving win away from the pinned 0.11 look.
 //
@@ -10,8 +10,8 @@
 //   default         the above plus the Chromium comparison. Every Chromium run here is serialized
 //                   behind flock /tmp/qds-playwright.lock and refuses to start under 2 GiB free.
 //
-// Env: QDS_CANDIDATE_REF=<git ref> compares a committed tip instead of the working tree;
-//      QDS_WIN_VARS_REPORT=<path> moves the JSON drift report; QDS_PLAYWRIGHT_LOCK=<path>
+// Env: ODS_CANDIDATE_REF=<git ref> compares a committed tip instead of the working tree;
+//      ODS_WIN_VARS_REPORT=<path> moves the JSON drift report; ODS_PLAYWRIGHT_LOCK=<path>
 //      moves the lock. Win drift is a gate failure: fix under win scope, do not rebaseline.
 
 import assert from 'node:assert/strict'
@@ -23,20 +23,21 @@ import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { compile, compileString } from 'sass'
 import postcss from 'postcss'
+import { listFiles, renameText } from '../../../../scripts/rename-prefix.mjs'
 
 const BASELINE_REF = '8525f22'
-const LOCK = process.env.QDS_PLAYWRIGHT_LOCK ?? '/tmp/qds-playwright.lock'
-const LOCK_WAIT_SECONDS = Number(process.env.QDS_PLAYWRIGHT_LOCK_WAIT ?? 1800)
+const LOCK = process.env.ODS_PLAYWRIGHT_LOCK ?? '/tmp/qds-playwright.lock'
+const LOCK_WAIT_SECONDS = Number(process.env.ODS_PLAYWRIGHT_LOCK_WAIT ?? 1800)
 const MIN_MEMORY_KIB = 2 * 1024 * 1024
-const REPORT = process.env.QDS_WIN_VARS_REPORT ?? '/tmp/qds-win-quasar-variables-drift.json'
+const REPORT = process.env.ODS_WIN_VARS_REPORT ?? '/tmp/ods-win-quasar-variables-drift.json'
 
 // Declared changes: value-exact per scheme, so any other value or row still fails, and every
 // declared transition must appear in every scope pair of its scheme, so a stale entry fails too.
 // owner exception to the 0.11.0 freeze, 0.12: readable/contrast/opaque/solid cards paint their own fill in win.
 const CARD_GRADIENT = 'linear-gradient(135deg, rgba(255, 255, 255, 0.03), rgba(0, 0, 0, 0) 72%), none'
 const CARD_FILLS = [
-  [['#card-readable.qds-card', '#card-contrast.qds-card'], 'color(srgb 1 1 1)', 'color(srgb 0.160784 0.160784 0.160784)'],
-  [['#card-opaque.qds-card', '#card-solid-modifier.qds-card'], 'rgb(255, 255, 255)', 'rgb(41, 41, 41)'],
+  [['#card-readable.ods-card', '#card-contrast.ods-card'], 'color(srgb 1 1 1)', 'color(srgb 0.160784 0.160784 0.160784)'],
+  [['#card-opaque.ods-card', '#card-solid-modifier.ods-card'], 'rgb(255, 255, 255)', 'rgb(41, 41, 41)'],
 ]
 const DECLARED = new Map(CARD_FILLS.flatMap(([samples, light, dark]) => samples.flatMap((sample) => [
   [`light|${sample}|background-color`, ['rgba(255, 255, 255, 0.7)', light]],
@@ -76,19 +77,24 @@ const short = (value, limit = 90) => {
 // The candidate is the working tree so uncommitted F2 edits are guarded; the baseline is the
 // pinned 0.11 ref materialized from git, never from dist/.
 function materialize(ref) {
-  const dir = path.join(os.tmpdir(), `qds-win-quasar-variables-${ref}`)
+  const dir = path.join(os.tmpdir(), `ods-win-quasar-variables-${ref}`)
   const stamp = path.join(dir, '.stamp')
   const want = `${ref}\nquasar@${quasarVersion}`
   if (!existsSync(stamp) || readFileSync(stamp, 'utf8') !== want) {
     rmSync(dir, { recursive: true, force: true })
     mkdirSync(dir, { recursive: true })
     const tree = spawnSync('git', ['-C', repo, 'cat-file', '-e', `${ref}:packages/quasar/src`]).status === 0 ? 'packages/quasar/src' : 'src'
-    const archive = spawnSync('git', ['-C', repo, 'archive', '--prefix=src/', `${ref}:${tree}`], { maxBuffer: 256 * 1024 * 1024 })
+    const archive = spawnSync('git', ['-C', path.join(repo, '../..'), 'archive', '--prefix=src/', `${ref}:${tree}`], { maxBuffer: 256 * 1024 * 1024 })
     if (archive.status !== 0) {
       throw new Error(`git archive ${ref} src failed (${archive.stderr?.toString().trim() || archive.error}). In the main checkout run: git fetch origin release/0.11`)
     }
     const extract = spawnSync('tar', ['-x', '-C', dir], { input: archive.stdout })
     if (extract.status !== 0) throw new Error(`extracting the ${ref} baseline failed: ${extract.stderr?.toString().trim()}`)
+    // 0.x refs are compared through the qds → ods rename map.
+    for (const file of listFiles(dir, false)) {
+      const buf = readFileSync(path.join(dir, file))
+      if (!buf.subarray(0, 8000).includes(0)) writeFileSync(path.join(dir, file), renameText(buf.toString('utf8')))
+    }
     writeFileSync(stamp, want)
   }
   const src = path.join(dir, 'src')
@@ -98,8 +104,8 @@ function materialize(ref) {
 
 const sides = {
   baseline: { label: `baseline ${BASELINE_REF} (0.11)`, src: materialize(BASELINE_REF) },
-  candidate: process.env.QDS_CANDIDATE_REF
-    ? { label: `candidate ${process.env.QDS_CANDIDATE_REF}`, src: materialize(process.env.QDS_CANDIDATE_REF) }
+  candidate: process.env.ODS_CANDIDATE_REF
+    ? { label: `candidate ${process.env.ODS_CANDIDATE_REF}`, src: materialize(process.env.ODS_CANDIDATE_REF) }
     : { label: 'candidate working tree', src: path.join(repo, 'src') },
 }
 
@@ -145,7 +151,7 @@ function inputProbe(side) {
   const css = sass(() => compileString([
     `@import '${path.join(side.src, 'quasar.variables.scss')}';`,
     `@import '${path.join(quasarCss, 'variables.sass')}';`,
-    `qds-inputs {`,
+    `ods-inputs {`,
     // Maps (the type styles, button shadows) are not valid CSS values, so every input is
     // serialized through inspect() and compared as text.
     ...PROBE_VARS.map((name) => `  ${name}: #{inspect($${name})};`),
@@ -178,7 +184,7 @@ function buildSide(side) {
   assert.equal(built, normalize(expected), `${side.label}: Quasar's Sass did not take the package quasar-variables (--q-primary ${built} != probe ${expected})`)
   for (const [name, entry] of Object.entries(entries)) {
     assert.ok(entry.qds.length > 10_000, `${side.label}: ${name} entry compiled to ${entry.qds.length} bytes`)
-    assert.equal(name === 'layered', /@layer qds-important/.test(entry.qds), `${side.label}: ${name} entry layer statements are wrong`)
+    assert.equal(name === 'layered', /@layer ods-important/.test(entry.qds), `${side.label}: ${name} entry layer statements are wrong`)
   }
   return { native, entries, stock, built }
 }
@@ -230,7 +236,7 @@ function printInventories() {
   console.log(`sides: ${sides.baseline.label} (${sides.baseline.src}) vs ${sides.candidate.label} (${sides.candidate.src}) on quasar@${quasarVersion}`)
   console.log(`native CSS built from package quasar-variables: ${sides.baseline.built.native.length} -> ${sides.candidate.built.native.length} bytes; --q-primary ${sides.baseline.built.built} -> ${sides.candidate.built.built} (stock dist CSS says ${sides.baseline.built.stock})`)
   for (const adoption of Object.keys(sides.baseline.built.entries)) {
-    console.log(`${adoption}: native declarations changed ${nativeDiff.length}; QDS entry declarations changed ${entryDiff[adoption].length}; QWindow extension ${extensionDiff[adoption].length}`)
+    console.log(`${adoption}: native declarations changed ${nativeDiff.length}; ODS entry declarations changed ${entryDiff[adoption].length}; QWindow extension ${extensionDiff[adoption].length}`)
   }
   console.log(`variables probe: ${PROBE_VARS.length} inputs, ${changedInputs.length} changed`)
   for (const row of changedInputs.slice(0, 30)) console.log(`  $${row.name}: ${short(row.baseline)} -> ${short(row.candidate)}`)
@@ -282,17 +288,17 @@ const SAMPLES = [
   ['overlays', '.q-menu'], ['overlays', '.q-menu .q-item'], ['overlays', '.q-menu .q-item--active'],
   ['overlays', '.q-menu .q-item__section'], ['overlays', '.q-menu .q-separator'], ['overlays', '.q-tooltip'],
   ['overlays', '.q-dialog__inner'], ['overlays', '.q-card'], ['overlays', '.q-card__section'],
-  ['cards', '#card.qds-card'], ['cards', '#card .q-card__section'], ['cards', '#card-solid.qds-card'],
-  ['cards', '#card-readable.qds-card'], ['cards', '#card-contrast.qds-card'], ['cards', '#card-material.qds-card'],
-  ['cards', '#card-opaque.qds-card'], ['cards', '#card-solid-modifier.qds-card'],
-  ['cards', '#card-dark .q-card__section'], ['cards', '#card-bordered.qds-card'],
-  ['atlas hooks', '#app .qds-tonal'], ['atlas hooks', '#app .qds-active'], ['atlas hooks', '#app .qds-solid'],
-  ['atlas hooks', '#app .qds-field-group .q-field__control'], ['atlas hooks', '#app .qds-field-group .q-btn'],
-  ['atlas hooks', '#app .qds-form-field .q-field__control'], ['atlas hooks', '#app .qds-field--float .q-field__control'],
-  ['atlas hooks', '#app .qds-field--ghost .q-field__control'], ['atlas hooks', '#app .qds-field--warning .q-field__control'],
-  ['atlas hooks', '#app .qds-field--positive .q-field__control'], ['atlas hooks', '#app .qds-menu-row'],
-  ['atlas hooks', '#app .qds-tile'], ['atlas hooks', '#app .qds-settings-card'], ['atlas hooks', '#app .qds-material'],
-  ['atlas hooks', '#app .qds-display'], ['atlas hooks', '#app .qds-chip.qds-tile'],
+  ['cards', '#card.ods-card'], ['cards', '#card .q-card__section'], ['cards', '#card-solid.ods-card'],
+  ['cards', '#card-readable.ods-card'], ['cards', '#card-contrast.ods-card'], ['cards', '#card-material.ods-card'],
+  ['cards', '#card-opaque.ods-card'], ['cards', '#card-solid-modifier.ods-card'],
+  ['cards', '#card-dark .q-card__section'], ['cards', '#card-bordered.ods-card'],
+  ['atlas hooks', '#app .ods-tonal'], ['atlas hooks', '#app .ods-active'], ['atlas hooks', '#app .ods-solid'],
+  ['atlas hooks', '#app .ods-field-group .q-field__control'], ['atlas hooks', '#app .ods-field-group .q-btn'],
+  ['atlas hooks', '#app .ods-form-field .q-field__control'], ['atlas hooks', '#app .ods-field--float .q-field__control'],
+  ['atlas hooks', '#app .ods-field--ghost .q-field__control'], ['atlas hooks', '#app .ods-field--warning .q-field__control'],
+  ['atlas hooks', '#app .ods-field--positive .q-field__control'], ['atlas hooks', '#app .ods-menu-row'],
+  ['atlas hooks', '#app .ods-tile'], ['atlas hooks', '#app .ods-settings-card'], ['atlas hooks', '#app .ods-material'],
+  ['atlas hooks', '#app .ods-display'], ['atlas hooks', '#app .ods-chip.ods-tile'],
   ['fall-through', '#tree .q-tree__node'], ['fall-through', '#tree .q-tree__node-header'],
   ['fall-through', '#timeline .q-timeline'], ['fall-through', '#timeline .q-timeline__content'],
   ['fall-through', '#timeline .q-timeline__subtitle'], ['fall-through', '#stepper .q-stepper'],
@@ -339,8 +345,8 @@ const STATIC = `
   <p class="type text-h4">h4</p><p class="type text-h5">h5</p><p class="type text-h6">h6</p>
   <p class="type subtitle1">subtitle1</p><p class="type subtitle2">subtitle2</p>
   <p class="type body1">body1</p><p class="type body2">body2</p><p class="type caption">caption</p><p class="type overline">overline</p>
-  <span class="pv qds-display">display</span>
-  <div id="custom-root" class="qds-ui qds-variant-win"><div class="q-btn q-btn-item"><span class="q-btn__content">Custom root</span></div></div>
+  <span class="pv ods-display">display</span>
+  <div id="custom-root" class="ods-ui ods-variant-win"><div class="q-btn q-btn-item"><span class="q-btn__content">Custom root</span></div></div>
 </div>`
 
 const FIXTURE_CSS = `
@@ -350,14 +356,14 @@ body { margin: 16px; } #app { display: grid; gap: 16px; }
 #layout { height: 420px; } #custom-root { display: inline-block; }`
 
 async function acquireBrowser() {
-  if (process.env.QDS_WIN_VARS_LOCKED !== '1') {
+  if (process.env.ODS_WIN_VARS_LOCKED !== '1') {
     if (spawnSync('flock', ['-n', '/dev/null'], { encoding: 'utf8' }).status === 2 || !existsSync('/usr/bin/flock')) {
       throw new Error(`flock is required to serialize Chromium on ${LOCK}; refusing to launch an unlocked browser`)
     }
     const child = spawnSync('flock', ['-w', String(LOCK_WAIT_SECONDS), LOCK, process.execPath, fileURLToPath(import.meta.url), ...process.argv.slice(2)],
-      { stdio: 'inherit', env: { ...process.env, QDS_WIN_VARS_LOCKED: '1' } })
+      { stdio: 'inherit', env: { ...process.env, ODS_WIN_VARS_LOCKED: '1' } })
     if (child.status === null || child.status !== 0) {
-      throw new Error(`locked run exited ${child.status ?? `signal ${child.signal}`}; if ${LOCK} is held by another proof, wait for it or raise QDS_PLAYWRIGHT_LOCK_WAIT`)
+      throw new Error(`locked run exited ${child.status ?? `signal ${child.signal}`}; if ${LOCK} is held by another proof, wait for it or raise ODS_PLAYWRIGHT_LOCK_WAIT`)
     }
     process.exit(0)
   }
@@ -394,14 +400,14 @@ const head = (side, adoption, { extension = false, nativeOnly = false }) => {
   const ext = extension ? `<link rel="stylesheet" href="/${side}-${adoption}-ext.css">` : ''
   const window = extension && assets['/qwindow.css'] ? '<link rel="stylesheet" href="/qwindow.css">' : ''
   return adoption === 'layered'
-    ? `<style>@layer qds-important, quasar, qds; @import url(/${side}-native.css) layer(quasar);</style>${window}<link rel="stylesheet" href="${qds}">${ext}`
+    ? `<style>@layer ods-important, quasar, ods; @import url(/${side}-native.css) layer(quasar);</style>${window}<link rel="stylesheet" href="${qds}">${ext}`
     : `<link rel="stylesheet" href="/${side}-native.css">${window}<link rel="stylesheet" href="${qds}">${ext}`
 }
 
 async function mount(browser, side, adoption, { mode, pointer, extension = false, nativeOnly = false }) {
   const coarse = pointer === 'coarse'
   const page = await browser.newPage({ viewport: { width: coarse ? 393 : 1180, height: coarse ? 844 : 1100 }, hasTouch: coarse, isMobile: coarse, reducedMotion: 'reduce' })
-  const bodyClass = nativeOnly ? `body--${mode}` : `qds-ui qds-variant-win qds-theme-${mode} body--${mode}`
+  const bodyClass = nativeOnly ? `body--${mode}` : `ods-ui ods-variant-win ods-theme-${mode} body--${mode}`
   const files = { ...assets, '/': `<!doctype html><html><head>${head(side, adoption, { extension, nativeOnly })}<style>${FIXTURE_CSS}</style></head><body class="${bodyClass}">${STATIC}<div id="app"></div><script src="/vue.js"></script><script src="/quasar.js"></script></body></html>` }
   await page.route('http://qds.test/**', (route) => {
     const name = new URL(route.request().url()).pathname
@@ -437,28 +443,28 @@ async function mount(browser, side, adoption, { mode, pointer, extension = false
         h(QBtn, { id: 'btn-lg', label: 'LG', size: 'lg', ripple: false }),
         h(QBtn, { id: 'btn-disabled', label: 'Off', disable: true, ripple: false }),
         h(QBtn, { id: 'btn-loading', label: 'Busy', loading: true, ripple: false }),
-        h(QBtn, { class: 'qds-tonal', label: 'Tonal', color: 'primary', ripple: false }),
-        h(QBtn, { class: 'qds-active', label: 'Active hook', color: 'secondary', ripple: false }),
-        h(QBtn, { class: 'qds-solid', label: 'Solid hook', color: 'accent', unelevated: true, ripple: false }),
+        h(QBtn, { class: 'ods-tonal', label: 'Tonal', color: 'primary', ripple: false }),
+        h(QBtn, { class: 'ods-active', label: 'Active hook', color: 'secondary', ripple: false }),
+        h(QBtn, { class: 'ods-solid', label: 'Solid hook', color: 'accent', unelevated: true, ripple: false }),
       ]),
       h(QBtnGroup, { id: 'btn-group' }, () => [h(QBtn, { label: 'Left' }), h(QBtn, { label: 'Right' })]),
       h(QBtnToggle, { id: 'btn-toggle', modelValue: state.toggle, 'onUpdate:modelValue': (v) => { state.toggle = v }, options: [{ label: 'A', value: 'a' }, { label: 'B', value: 'b' }] }),
-      h('div', { id: 'field-outlined' }, [h(QInput, { class: 'qds-field-group-member', modelValue: state.value, 'onUpdate:modelValue': (v) => { state.value = v }, label: 'Project', outlined: true, clearable: true, counter: true, hint: 'Native hint' })]),
+      h('div', { id: 'field-outlined' }, [h(QInput, { class: 'ods-field-group-member', modelValue: state.value, 'onUpdate:modelValue': (v) => { state.value = v }, label: 'Project', outlined: true, clearable: true, counter: true, hint: 'Native hint' })]),
       h('div', { id: 'field-filled' }, [h(QInput, { modelValue: state.value, label: 'Filled', filled: true, hint: 'Filled hint' })]),
       h('div', { id: 'field-dense' }, [h(QInput, { modelValue: state.value, label: 'Dense', outlined: true, dense: true })]),
       h('div', { id: 'field-rounded' }, [h(QInput, { modelValue: state.value, label: 'Rounded', outlined: true, rounded: true })]),
       h('div', { id: 'field-error' }, [h(QInput, { modelValue: '', label: 'Broken', outlined: true, error: true, 'error-message': 'Native error' })]),
-      h(QInput, { class: 'qds-field--float', modelValue: state.value, label: 'Float hook', outlined: true }),
-      h(QInput, { class: 'qds-field--ghost', modelValue: state.value, label: 'Ghost hook', outlined: true }),
-      h(QInput, { class: 'qds-field--warning', modelValue: state.value, label: 'Warning hook', outlined: true }),
-      h(QInput, { class: 'qds-field--positive', modelValue: state.value, label: 'Positive hook', outlined: true }),
-      h('div', { class: 'qds-field-group' }, [h(QInput, { modelValue: 'Grouped', outlined: true }), h(QBtn, { label: 'Go', unelevated: true })]),
-      h('div', { class: 'qds-form-field' }, [h(QInput, { modelValue: 'Form field', outlined: true })]),
+      h(QInput, { class: 'ods-field--float', modelValue: state.value, label: 'Float hook', outlined: true }),
+      h(QInput, { class: 'ods-field--ghost', modelValue: state.value, label: 'Ghost hook', outlined: true }),
+      h(QInput, { class: 'ods-field--warning', modelValue: state.value, label: 'Warning hook', outlined: true }),
+      h(QInput, { class: 'ods-field--positive', modelValue: state.value, label: 'Positive hook', outlined: true }),
+      h('div', { class: 'ods-field-group' }, [h(QInput, { modelValue: 'Grouped', outlined: true }), h(QBtn, { label: 'Go', unelevated: true })]),
+      h('div', { class: 'ods-form-field' }, [h(QInput, { modelValue: 'Form field', outlined: true })]),
       h('div', { id: 'select' }, [h(QSelect, { modelValue: state.select, 'onUpdate:modelValue': (v) => { state.select = v }, options: ['One', 'Two'], multiple: true, useChips: true, outlined: true, label: 'Tags' })]),
       h('div', { id: 'input-number' }, [h(QInput, { modelValue: 3, type: 'number', outlined: true })]),
       h(QTabs, { id: 'tabs', modelValue: state.tab, 'onUpdate:modelValue': (v) => { state.tab = v } }, () => ['a', 'b', 'c'].map((name) => h(QTab, { name, label: `Tab ${name}` }))),
       h(QTabs, { id: 'tabs-scroll', modelValue: 'a', mobileArrows: true, style: 'width:180px' }, () => ['a', 'b', 'c', 'd', 'e', 'f'].map((name) => h(QTab, { name, label: `Long tab ${name}` }))),
-      h(QOptionGroup, { id: 'option-cards', class: 'qds-option-group--card', type: 'radio', modelValue: 'a', options: [{ label: 'Card A', value: 'a' }, { label: 'Card B', value: 'b' }] }),
+      h(QOptionGroup, { id: 'option-cards', class: 'ods-option-group--card', type: 'radio', modelValue: 'a', options: [{ label: 'Card A', value: 'a' }, { label: 'Card B', value: 'b' }] }),
       h('div', { class: 'row' }, [
         h(QColor, { id: 'color', modelValue: '#3366ff', style: 'width:220px' }),
         h(QColor, { id: 'color-tune', modelValue: '#3366ff', defaultView: 'tune', style: 'width:220px' }),
@@ -473,21 +479,21 @@ async function mount(browser, side, adoption, { mode, pointer, extension = false
         h('div', { id: 'slider' }, [h(QSlider, { modelValue: state.slider, 'onUpdate:modelValue': (v) => { state.slider = v }, style: 'width:160px' })]),
         h(QRating, { id: 'rating', modelValue: state.rating, max: 5 }),
       ]),
-      h(QCard, { id: 'card', class: 'qds-card' }, () => [h(QCardSection, {}, () => 'Card'), h(QCardActions, { class: 'qds-menu-row' }, () => h(QBtn, { label: 'Action', flat: true }))]),
-      h(QCard, { id: 'card-solid', class: 'qds-card qds-solid' }, () => h(QCardSection, {}, () => 'Solid card')),
-      h(QCard, { id: 'card-readable', class: 'qds-card qds-card--readable' }, () => h(QCardSection, {}, () => 'Readable card')),
-      h(QCard, { id: 'card-contrast', class: 'qds-card qds-card--contrast' }, () => h(QCardSection, {}, () => 'Contrast card')),
-      h(QCard, { id: 'card-opaque', class: 'qds-card qds-card--opaque' }, () => h(QCardSection, {}, () => 'Opaque card')),
-      h(QCard, { id: 'card-solid-modifier', class: 'qds-card qds-card--solid' }, () => h(QCardSection, {}, () => 'Solid modifier card')),
-      h(QCard, { id: 'card-material', class: 'qds-card qds-material' }, () => h(QCardSection, {}, () => 'Material card')),
-      h(QCard, { id: 'card-bordered', class: 'qds-card', bordered: true }, () => h(QCardSection, {}, () => 'Bordered card')),
+      h(QCard, { id: 'card', class: 'ods-card' }, () => [h(QCardSection, {}, () => 'Card'), h(QCardActions, { class: 'ods-menu-row' }, () => h(QBtn, { label: 'Action', flat: true }))]),
+      h(QCard, { id: 'card-solid', class: 'ods-card ods-solid' }, () => h(QCardSection, {}, () => 'Solid card')),
+      h(QCard, { id: 'card-readable', class: 'ods-card ods-card--readable' }, () => h(QCardSection, {}, () => 'Readable card')),
+      h(QCard, { id: 'card-contrast', class: 'ods-card ods-card--contrast' }, () => h(QCardSection, {}, () => 'Contrast card')),
+      h(QCard, { id: 'card-opaque', class: 'ods-card ods-card--opaque' }, () => h(QCardSection, {}, () => 'Opaque card')),
+      h(QCard, { id: 'card-solid-modifier', class: 'ods-card ods-card--solid' }, () => h(QCardSection, {}, () => 'Solid modifier card')),
+      h(QCard, { id: 'card-material', class: 'ods-card ods-material' }, () => h(QCardSection, {}, () => 'Material card')),
+      h(QCard, { id: 'card-bordered', class: 'ods-card', bordered: true }, () => h(QCardSection, {}, () => 'Bordered card')),
       h(QCard, { id: 'card-dark', dark: true }, () => h(QCardSection, {}, () => 'Local dark card')),
-      h('div', { class: 'qds-tile' }, [h(QCard, {}, () => h(QCardSection, {}, () => 'Tile row'))]),
-      h('div', { class: 'qds-settings-card' }, [h(QInput, { modelValue: 'Setting', outlined: true, dense: true })]),
-      h('div', { class: 'qds-material' }, 'Material hook'),
-      h('div', { class: 'qds-display' }, 'Display hook'),
+      h('div', { class: 'ods-tile' }, [h(QCard, {}, () => h(QCardSection, {}, () => 'Tile row'))]),
+      h('div', { class: 'ods-settings-card' }, [h(QInput, { modelValue: 'Setting', outlined: true, dense: true })]),
+      h('div', { class: 'ods-material' }, 'Material hook'),
+      h('div', { class: 'ods-display' }, 'Display hook'),
       h('div', { class: 'row' }, [
-        h(QChip, { id: 'chip', class: 'qds-chip qds-tile', label: 'Chip', clickable: true }),
+        h(QChip, { id: 'chip', class: 'ods-chip ods-tile', label: 'Chip', clickable: true }),
         h(QBadge, { id: 'badge', label: 'Badge', color: 'primary' }),
         h(QAvatar, { id: 'avatar', color: 'primary', textColor: 'white' }, () => 'AV'),
         h(QImg, { id: 'img', src: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', style: 'width:80px;height:48px' }, { default: () => h('div', { class: 'q-img__content absolute-bottom' }, 'Caption') }),
@@ -515,7 +521,7 @@ async function mount(browser, side, adoption, { mode, pointer, extension = false
         h(QSeparator, { id: 'separator' }),
         h(QBreadcrumbs, { id: 'breadcrumbs' }, () => [h(QBreadcrumbsEl, { label: 'Home' }), h(QBreadcrumbsEl, { label: 'Current' })]),
         h(QBtn, { id: 'menu-anchor', label: 'Menu', ripple: false }, () => h(QMenu, { modelValue: true, persistent: true, noParentEvent: true, transitionDuration: 0 }, () => h(QList, {}, () => [
-          h(QItem, { clickable: true, active: true, class: 'qds-menu-row' }, () => h(QItemSection, {}, () => 'Active item')),
+          h(QItem, { clickable: true, active: true, class: 'ods-menu-row' }, () => h(QItemSection, {}, () => 'Active item')),
           h(QItem, { clickable: true }, () => h(QItemSection, {}, () => 'Idle item')),
           h(QSeparator),
         ]))),
@@ -556,7 +562,7 @@ async function mount(browser, side, adoption, { mode, pointer, extension = false
 
 function observeIn(page) {
   return page.evaluate(([samples, props, names]) => {
-    const out = { sentinel: getComputedStyle(document.body).getPropertyValue('--_qds-variant').trim(), vars: {}, samples: {} }
+    const out = { sentinel: getComputedStyle(document.body).getPropertyValue('--_ods-variant').trim(), vars: {}, samples: {} }
     const read = (node, key) => {
       const style = getComputedStyle(node)
       const values = {}
@@ -615,8 +621,8 @@ function requireBootstrap(observations) {
       assert.notEqual(getComputedStyleValue(observation, '.shadow-24', 'box-shadow'), 'none', `${context}: native elevation CSS did not load`)
       continue
     }
-    assert.equal(observation.sentinel, 'win', `${context}: the win stylesheet did not bootstrap (--_qds-variant "${observation.sentinel}")`)
-    assert.notEqual(observation.samples['elevations .shadow-24']['box-shadow'], 'none', `${context}: native Quasar CSS did not load under the QDS entry`)
+    assert.equal(observation.sentinel, 'win', `${context}: the win stylesheet did not bootstrap (--_ods-variant "${observation.sentinel}")`)
+    assert.notEqual(observation.samples['elevations .shadow-24']['box-shadow'], 'none', `${context}: native Quasar CSS did not load under the ODS entry`)
     assert.notEqual(observation.samples['buttons #btn-default']['font-family'], undefined, `${context}: button probe has no styles`)
   }
 }
@@ -654,7 +660,7 @@ async function runBrowser() {
   const { chromium, available } = await acquireBrowser()
   console.log(`Chromium run: lock ${LOCK} held, MemAvailable ${(available / 1024 / 1024).toFixed(2)} GiB`)
   const browser = await chromium.launch({ headless: true })
-  if (process.env.QDS_WIN_VARS_SMOKE) {
+  if (process.env.ODS_WIN_VARS_SMOKE) {
     for (const [side, adoption, nativeOnly] of [['candidate', 'unlayered', false], ['baseline', 'unlayered', true]]) {
       const page = await mount(browser, side, adoption, { mode: 'light', pointer: 'fine', nativeOnly })
       const { samples } = await observeIn(page)
@@ -667,7 +673,7 @@ async function runBrowser() {
   const report = {
     quasar: quasarVersion,
     baseline: { ref: BASELINE_REF, dir: sides.baseline.src },
-    candidate: { ref: process.env.QDS_CANDIDATE_REF ?? 'working tree', dir: sides.candidate.src },
+    candidate: { ref: process.env.ODS_CANDIDATE_REF ?? 'working tree', dir: sides.candidate.src },
     changedVariables: changedInputs,
     declarations: {
       native: nativeDiff,
@@ -695,15 +701,15 @@ async function runBrowser() {
       compared++
       const rows = driftRows(cand, base)
       if (!rows.length) continue
-      // A row that also moved with no QDS CSS at all comes from the compile-time variables layer;
-      // a row that only moves inside the QDS adoption is a win-scope compensation gap.
+      // A row that also moved with no ODS CSS at all comes from the compile-time variables layer;
+      // a row that only moves inside the ODS adoption is a win-scope compensation gap.
       const nativeRows = driftRows(observations.get(nativeKey(candKey)), observations.get(nativeKey(baseKey)))
       const nativeKeys = new Set(nativeRows.map((row) => `${row.group}|${row.sample}|${row.property}`))
       for (const row of rows) {
         row.scope = scope
         row.layer = nativeKeys.has(`${row.group}|${row.sample}|${row.property}`)
           ? 'quasar-variables (native Sass layer moved too)'
-          : 'QDS entry (native layer held, win scope did not compensate)'
+          : 'ODS entry (native layer held, win scope did not compensate)'
         if (declared(row)) report.declared.push(row)
         else report.drift.push(row)
       }

@@ -1,89 +1,89 @@
 @use 'sass:map';
 @use '../../tokens/default' as tokens;
 @use '../anatomy/focus';
-$line: ':where(.qds-subpage-tabs)';
+$line: ':where(.ods-subpage-tabs)';
 $track-pad: 0.1875rem;
 
 @mixin styles {
-  .qds-ui .q-tabs { color: var(--qds-fg-default); }
+  .ods-ui .q-tabs { color: var(--ods-fg-default); }
 
-  .qds-ui .q-tabs__content {
+  .ods-ui .q-tabs__content {
     min-width: 0;
     padding: $track-pad;
-    background: var(--qds-segmented-track-bg);
-    border-radius: calc(var(--qds-tab-radius) + #{$track-pad});
+    background: var(--ods-segmented-track-bg);
+    border-radius: calc(var(--ods-tab-radius) + #{$track-pad});
   }
 
-  .qds-ui .q-tab {
-    min-height: calc(var(--qds-tab-min-height) - 2 * #{$track-pad});
-    padding-inline: var(--qds-space-sm);
-    color: var(--qds-fg-default);
-    border-radius: var(--qds-tab-radius);
+  .ods-ui .q-tab {
+    min-height: calc(var(--ods-tab-min-height) - 2 * #{$track-pad});
+    padding-inline: var(--ods-space-sm);
+    color: var(--ods-fg-default);
+    border-radius: var(--ods-tab-radius);
     opacity: 1;
-    transition: color var(--qds-motion-fast), background-color var(--qds-motion-fast), box-shadow var(--qds-motion-fast);
+    transition: color var(--ods-motion-fast), background-color var(--ods-motion-fast), box-shadow var(--ods-motion-fast);
   }
 
-  .qds-ui :where(.q-tabs--dense) .q-tab { min-height: calc(var(--qds-control-size-sm) - 2 * #{$track-pad}); }
+  .ods-ui :where(.q-tabs--dense) .q-tab { min-height: calc(var(--ods-control-size-sm) - 2 * #{$track-pad}); }
   @media (pointer: coarse) {
-    .qds-ui .q-tabs.q-tabs--dense .q-tab:not(.disabled) { min-height: max(var(--qds-tab-min-height), #{map.get(tokens.$touch, tab-min-height)}); }
+    .ods-ui .q-tabs.q-tabs--dense .q-tab:not(.disabled) { min-height: max(var(--ods-tab-min-height), #{map.get(tokens.$touch, tab-min-height)}); }
   }
-  .qds-ui .q-tab > .q-focus-helper { display: none; }
-  .qds-ui .q-tab:where(.q-tab--active) { color: var(--qds-segmented-thumb-fg, var(--qds-fg-strong)); background: var(--qds-segmented-thumb-bg); box-shadow: var(--qds-shadow-sm); }
-  .qds-ui .q-tab:focus-visible { @include focus.outline-ring($inset: true); }
-  .qds-ui .q-tab__label { font-size: var(--qds-font-size-body1); line-height: var(--qds-line-height-body1); font-weight: var(--qds-font-weight-medium); }
+  .ods-ui .q-tab > .q-focus-helper { display: none; }
+  .ods-ui .q-tab:where(.q-tab--active) { color: var(--ods-segmented-thumb-fg, var(--ods-fg-strong)); background: var(--ods-segmented-thumb-bg); box-shadow: var(--ods-shadow-sm); }
+  .ods-ui .q-tab:focus-visible { @include focus.outline-ring($inset: true); }
+  .ods-ui .q-tab__label { font-size: var(--ods-font-size-body1); line-height: var(--ods-line-height-body1); font-weight: var(--ods-font-weight-medium); }
   // Scroll arrows carry .q-tab__icon too; they keep Quasar's full-height geometry.
-  .qds-ui .q-tab__icon:where(:not(.q-tabs__arrow)) { width: var(--qds-control-icon-size-md); height: var(--qds-control-icon-size-md); font-size: var(--qds-control-icon-size-md); }
+  .ods-ui .q-tab__icon:where(:not(.q-tabs__arrow)) { width: var(--ods-control-icon-size-md); height: var(--ods-control-icon-size-md); font-size: var(--ods-control-icon-size-md); }
   // The active-tab bar: a pill on the tab edge (inline-start for vertical tabs). Variants that draw their own
-  // selection hide or restyle it; the role token (--qds-tab-active-rail) supplies the colour.
-  .qds-ui .q-tab__indicator { display: block; height: var(--qds-indicator-thickness); color: var(--qds-tab-active-rail); border-radius: var(--qds-indicator-radius); }
+  // selection hide or restyle it; the role token (--ods-tab-active-rail) supplies the colour.
+  .ods-ui .q-tab__indicator { display: block; height: var(--ods-indicator-thickness); color: var(--ods-tab-active-rail); border-radius: var(--ods-indicator-radius); }
   // Direct children only: a narrow indicator sits inside .q-tab__content and keeps the content width.
-  .qds-ui :where(.q-tab) > .q-tab__indicator:where(.absolute-bottom, .absolute-top) { inset-inline: max(var(--qds-indicator-inset), calc(50% - 0.5rem)); }
-  .qds-ui .q-tab__indicator:where(.absolute-left, .absolute-right) { width: var(--qds-indicator-thickness); height: auto; inset-block: max(var(--qds-indicator-inset), calc(50% - 0.5rem)); }
-  .qds-ui .q-tabs--vertical .q-tab__indicator.absolute-right { inset-inline: 0 auto; }
-  .qds-ui .q-tabs--vertical .q-tab__indicator.absolute-left { inset-inline: auto 0; }
-  .qds-ui .q-tab__content > .q-badge--floating { translate: none; }
-  .qds-ui .q-tabs__arrow { min-width: var(--qds-control-size-sm); color: var(--qds-fg-muted); font-size: var(--qds-control-icon-size-md); text-shadow: none; }
-  .qds-ui .q-tabs--vertical .q-tabs__arrow { height: var(--qds-control-size-sm); }
+  .ods-ui :where(.q-tab) > .q-tab__indicator:where(.absolute-bottom, .absolute-top) { inset-inline: max(var(--ods-indicator-inset), calc(50% - 0.5rem)); }
+  .ods-ui .q-tab__indicator:where(.absolute-left, .absolute-right) { width: var(--ods-indicator-thickness); height: auto; inset-block: max(var(--ods-indicator-inset), calc(50% - 0.5rem)); }
+  .ods-ui .q-tabs--vertical .q-tab__indicator.absolute-right { inset-inline: 0 auto; }
+  .ods-ui .q-tabs--vertical .q-tab__indicator.absolute-left { inset-inline: auto 0; }
+  .ods-ui .q-tab__content > .q-badge--floating { translate: none; }
+  .ods-ui .q-tabs__arrow { min-width: var(--ods-control-size-sm); color: var(--ods-fg-muted); font-size: var(--ods-control-icon-size-md); text-shadow: none; }
+  .ods-ui .q-tabs--vertical .q-tabs__arrow { height: var(--ods-control-size-sm); }
   // Outside arrows reserve exactly their hit area.
-  .qds-ui .q-tabs--scrollable.q-tabs__arrows--outside:where(:not(body.mobile .q-tabs--mobile-without-arrows)) {
-    &.q-tabs--horizontal { padding-inline: var(--qds-control-size-sm); }
-    &.q-tabs--vertical { padding-block: var(--qds-control-size-sm); }
+  .ods-ui .q-tabs--scrollable.q-tabs__arrows--outside:where(:not(body.mobile .q-tabs--mobile-without-arrows)) {
+    &.q-tabs--horizontal { padding-inline: var(--ods-control-size-sm); }
+    &.q-tabs--vertical { padding-block: var(--ods-control-size-sm); }
   }
-  .qds-ui .q-tabs__arrow:hover { color: var(--qds-fg-strong); }
+  .ods-ui .q-tabs__arrow:hover { color: var(--ods-fg-strong); }
 
   @include line($line, '.q-tab', '.q-tab__indicator', 2px);
 
-  .qds-ui .q-tab-panels { color: var(--qds-fg-default); background: transparent; }
-  .qds-ui .q-tabs + .q-tab-panels { margin-block-start: var(--qds-space-sm); }
-  .qds-ui .q-tab-panel { padding: var(--qds-tab-panel-padding); }
-  .qds-ui .q-tab-panels .q-panel--inactive { pointer-events: none; }
+  .ods-ui .q-tab-panels { color: var(--ods-fg-default); background: transparent; }
+  .ods-ui .q-tabs + .q-tab-panels { margin-block-start: var(--ods-space-sm); }
+  .ods-ui .q-tab-panel { padding: var(--ods-tab-panel-padding); }
+  .ods-ui .q-tab-panels .q-panel--inactive { pointer-events: none; }
   // Quasar clips panels for their slide; with flush panels the clip keeps room for focus rings and card edges
   // (width + offset + spread is at most 7px). A plain length: Chromium 149 computes math functions here to 0.
-  .qds-ui .q-tab-panels.q-panel-parent { overflow-clip-margin: 0.5rem; }
+  .ods-ui .q-tab-panels.q-panel-parent { overflow-clip-margin: 0.5rem; }
 }
 
 @mixin line($line, $tab, $indicator, $weight) {
-  .qds-ui #{$line} .q-tabs__content { padding: 0; background: none; border-radius: 0; }
-  .qds-ui #{$line} #{$tab} { min-height: var(--qds-tab-min-height); padding-inline: 0.75rem; color: var(--qds-fg-muted); background: none; box-shadow: none; }
-  .qds-ui #{$line} #{$tab}:where(:hover, .q-tab--active) { color: var(--qds-fg-strong); }
-  .qds-ui #{$line} #{$indicator} { display: block; height: $weight; color: var(--qds-tab-active-rail); border-radius: var(--qds-radius-full); }
-  .qds-ui #{$line} #{$indicator}:where(.absolute-bottom, .absolute-top) { inset-inline: calc(50% - 0.75rem); }
-  .qds-ui #{$line} #{$indicator}:where(.absolute-left, .absolute-right) { width: $weight; height: auto; inset-block: calc(50% - 0.75rem); }
+  .ods-ui #{$line} .q-tabs__content { padding: 0; background: none; border-radius: 0; }
+  .ods-ui #{$line} #{$tab} { min-height: var(--ods-tab-min-height); padding-inline: 0.75rem; color: var(--ods-fg-muted); background: none; box-shadow: none; }
+  .ods-ui #{$line} #{$tab}:where(:hover, .q-tab--active) { color: var(--ods-fg-strong); }
+  .ods-ui #{$line} #{$indicator} { display: block; height: $weight; color: var(--ods-tab-active-rail); border-radius: var(--ods-radius-full); }
+  .ods-ui #{$line} #{$indicator}:where(.absolute-bottom, .absolute-top) { inset-inline: calc(50% - 0.75rem); }
+  .ods-ui #{$line} #{$indicator}:where(.absolute-left, .absolute-right) { width: $weight; height: auto; inset-block: calc(50% - 0.75rem); }
 }
 
 @mixin modifiers {
-  $ink: '.q-tabs.qds-tabs--ink';
-  $rail: '.q-tabs.qds-tabs--line';
+  $ink: '.q-tabs.ods-tabs--ink';
+  $rail: '.q-tabs.ods-tabs--line';
   $tab: '.q-tabs__content .q-tab[role="tab"][aria-selected]';
 
-  .qds-ui #{$ink} #{$tab} { border-radius: var(--qds-radius-full); }
-  .qds-ui #{$ink} #{$tab}.q-tab--active { color: var(--qds-bg-canvas); background: var(--qds-fg-strong); box-shadow: none; }
-  .qds-ui #{$ink} #{$tab} > .q-tab__indicator { display: none; }
+  .ods-ui #{$ink} #{$tab} { border-radius: var(--ods-radius-full); }
+  .ods-ui #{$ink} #{$tab}.q-tab--active { color: var(--ods-bg-canvas); background: var(--ods-fg-strong); box-shadow: none; }
+  .ods-ui #{$ink} #{$tab} > .q-tab__indicator { display: none; }
   @media (forced-colors: active) {
-    .qds-ui #{$ink} #{$tab}.q-tab--active { outline: 2px solid Highlight; outline-offset: -2px; }
+    .ods-ui #{$ink} #{$tab}.q-tab--active { outline: 2px solid Highlight; outline-offset: -2px; }
   }
 
-  .qds-ui #{$rail}:not(.q-color-picker *, .qds-glass-bar) { background: none; box-shadow: none; }
+  .ods-ui #{$rail}:not(.q-color-picker *, .ods-glass-bar) { background: none; box-shadow: none; }
   @include line($rail, $tab, '#{$tab} > .q-tab__indicator', 2px);
-  .qds-ui :is(#{$ink}, #{$rail}) .q-tab > .q-tab__content { color: inherit; }
+  .ods-ui :is(#{$ink}, #{$rail}) .q-tab > .q-tab__content { color: inherit; }
 }

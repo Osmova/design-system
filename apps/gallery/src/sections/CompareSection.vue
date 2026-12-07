@@ -291,7 +291,7 @@ function writeUrl() {
           :src="initialSrc[key]"
           :title="`Side ${key.toUpperCase()}: ${caption(key)}`"
           :data-test="`qds-compare-frame-${key}`"
-          :data-qds-frame-url="frameUrls[key]"
+          :data-ods-frame-url="frameUrls[key]"
         />
       </section>
     </div>
@@ -304,20 +304,20 @@ function writeUrl() {
 .compare-ab {
   display: flex;
   flex-direction: column;
-  gap: var(--qds-space-md);
+  gap: var(--ods-space-md);
 }
 
 .compare-ab__intro {
   margin: 0;
   max-width: 60rem;
-  color: var(--qds-text-muted);
+  color: var(--ods-text-muted);
 }
 
 .compare-ab__bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--qds-space-sm);
+  gap: var(--ods-space-sm);
 }
 
 .compare-ab__field {
@@ -328,13 +328,13 @@ function writeUrl() {
 .compare-ab__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--qds-space-md);
+  gap: var(--ods-space-md);
 }
 
 .compare-ab__side {
   display: flex;
   flex-direction: column;
-  gap: var(--qds-space-sm);
+  gap: var(--ods-space-sm);
   min-width: 0;
 }
 
@@ -342,14 +342,14 @@ function writeUrl() {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--qds-space-xs) var(--qds-space-sm);
+  gap: var(--ods-space-xs) var(--ods-space-sm);
 }
 
 .compare-ab__tag {
   font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.04em;
-  color: var(--qds-text-muted);
+  color: var(--ods-text-muted);
 }
 
 .compare-ab__scheme {
@@ -360,13 +360,13 @@ function writeUrl() {
   width: 100%;
   height: clamp(420px, 68vh, 940px);
   min-width: 0;
-  border: 1px solid var(--qds-border-subtle);
-  border-radius: var(--qds-radius-md);
+  border: 1px solid var(--ods-border-subtle);
+  border-radius: var(--ods-radius-md);
 }
 
 .compare-ab__reference {
-  border-top: 1px solid var(--qds-border-subtle);
-  padding-top: var(--qds-space-md);
+  border-top: 1px solid var(--ods-border-subtle);
+  padding-top: var(--ods-space-md);
 }
 
 @media (max-width: 899px) {

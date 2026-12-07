@@ -103,9 +103,9 @@ test.describe('apps', () => {
     test(`menu rows lay out icon, title, caption and description (${mode})`, async ({ page }) => {
       await openApps(page, mode)
       await page.locator(`${byHook('qds-apps-split')} .q-btn-dropdown__arrow-container`).click()
-      const rows = page.locator(`${byHook('qds-apps-split-menu')} .qds-menu-row`)
+      const rows = page.locator(`${byHook('qds-apps-split-menu')} .ods-menu-row`)
       await expect(rows).toHaveCount(5)
-      const muted = await resolvedColor(page, '--qds-fg-muted')
+      const muted = await resolvedColor(page, '--ods-fg-muted')
 
       for (const row of (await rows.all()).slice(0, 4)) {
         const parts = await row.evaluate((element) => {
@@ -123,13 +123,13 @@ test.describe('apps', () => {
           }
           return {
             row: element.getBoundingClientRect().height,
-            icon: read('.qds-menu-row__icon'),
-            title: read('.qds-menu-row__title'),
-            caption: read('.qds-menu-row__caption'),
-            description: read('.qds-menu-row__description'),
+            icon: read('.ods-menu-row__icon'),
+            title: read('.ods-menu-row__title'),
+            caption: read('.ods-menu-row__caption'),
+            description: read('.ods-menu-row__description'),
           }
         })
-        const name = await row.locator('.qds-menu-row__title').innerText()
+        const name = await row.locator('.ods-menu-row__title').innerText()
         expect.soft(parts.icon.right, `${name}: icon leads the text`).toBeLessThanOrEqual(parts.title.left + 0.5)
         expect.soft(parts.caption.top, `${name}: caption follows the title`).toBeGreaterThanOrEqual(parts.title.bottom - 1)
         expect.soft(parts.description.top, `${name}: description follows the caption`).toBeGreaterThanOrEqual(parts.caption.bottom - 1)

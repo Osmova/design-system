@@ -21,8 +21,8 @@
 @function palette($values) {
   $d: ();
   @each $role in variants.$roles {
-    $d: map.set($d, '--qds-color-#{$role}', map.get($values, $role));
-    $d: map.set($d, '--qds-color-#{$role}-rgb', channels(map.get($values, $role)));
+    $d: map.set($d, '--ods-color-#{$role}', map.get($values, $role));
+    $d: map.set($d, '--ods-color-#{$role}-rgb', channels(map.get($values, $role)));
   }
   @return $d;
 }
@@ -33,32 +33,32 @@
   $d: palette($values);
   @each $slot in variants.$scheme-slots {
     @if not list.index(variants.$roles, $slot) and map.has-key($values, $slot) and not list.index((on-fill, soft, card-acrylic-tint), $slot) {
-      $d: map.set($d, '--qds-#{$slot}', map.get($values, $slot));
+      $d: map.set($d, '--ods-#{$slot}', map.get($values, $slot));
     }
   }
-  $d: map.set($d, '--qds-card-acrylic-tint-rgb', channels(token($variant, card-acrylic-tint, $scheme)));
-  $d: map.set($d, '--qds-surface-glass', 'var(--qds-surface-0)');
-  $d: map.merge($d, fallbacks.qds-on-fill(map.get($values, on-fill)));
+  $d: map.set($d, '--ods-card-acrylic-tint-rgb', channels(token($variant, card-acrylic-tint, $scheme)));
+  $d: map.set($d, '--ods-surface-glass', 'var(--ods-surface-0)');
+  $d: map.merge($d, fallbacks.ods-on-fill(map.get($values, on-fill)));
   @if $scheme == light {
     @each $slot in variants.$slots {
-      $d: map.set($d, '--qds-#{$slot}', token($variant, $slot));
+      $d: map.set($d, '--ods-#{$slot}', token($variant, $slot));
     }
   }
   $semantic: if(sass($scheme == dark): tokens.$dark-semantic; else: tokens.$light-semantic);
   $semantic: map.merge($semantic, map.get(tokens.$variant-states, $scheme));
-  $d: fallbacks.merge($d, fallbacks.qds-derived-tokens(), (
-    '--qds-inline-icon-dense-gap': map.get(tokens.$inline, variant-dense-icon-gap),
-    '--qds-row-radius': 'var(--qds-radius-md)',
-    '--qds-fill-hover-mix': map.get(tokens.$fill-state, variant-hover-mix),
-    '--qds-fill-pressed-mix': map.get(tokens.$fill-state, variant-pressed-mix),
-    '--qds-fill-state-base': 'var(--qds-fg-strong)',
-    '--qds-text-on-fill-pressed-mix': '100%',
-    '--qds-color-primary-hover': 'var(--qds-color-primary-dark)',
-    '--qds-color-primary-pressed': 'var(--qds-color-primary-dark)',
-  ), fallbacks.qds-semantic-tokens(map.set($semantic, state-selected, map.get(tokens.$variant-states, state-selected))),
-    fallbacks.qds-material-tokens($scheme));
+  $d: fallbacks.merge($d, fallbacks.ods-derived-tokens(), (
+    '--ods-inline-icon-dense-gap': map.get(tokens.$inline, variant-dense-icon-gap),
+    '--ods-row-radius': 'var(--ods-radius-md)',
+    '--ods-fill-hover-mix': map.get(tokens.$fill-state, variant-hover-mix),
+    '--ods-fill-pressed-mix': map.get(tokens.$fill-state, variant-pressed-mix),
+    '--ods-fill-state-base': 'var(--ods-fg-strong)',
+    '--ods-text-on-fill-pressed-mix': '100%',
+    '--ods-color-primary-hover': 'var(--ods-color-primary-dark)',
+    '--ods-color-primary-pressed': 'var(--ods-color-primary-dark)',
+  ), fallbacks.ods-semantic-tokens(map.set($semantic, state-selected, map.get(tokens.$variant-states, state-selected))),
+    fallbacks.ods-material-tokens($scheme));
   @if map.has-key($values, soft) {
-    $d: map.merge($d, fallbacks.qds-soft-surfaces(map.get($values, soft)));
+    $d: map.merge($d, fallbacks.ods-soft-surfaces(map.get($values, soft)));
   }
   @return $d;
 }
@@ -66,7 +66,7 @@
 @function rows($variant, $rows...) {
   $d: ();
   @each $row in $rows {
-    $d: map.set($d, '--qds-#{$row}-min-height-value', token($variant, '#{$row}-min-height'));
+    $d: map.set($d, '--ods-#{$row}-min-height-value', token($variant, '#{$row}-min-height'));
   }
   @return $d;
 }
@@ -75,7 +75,7 @@
 @mixin touch-rows($variant, $rows...) {
   @media (pointer: coarse) {
     @each $row in $rows {
-      --qds-#{$row}-min-height-value: max(#{token($variant, '#{$row}-min-height')}, #{map.get(tokens.$touch, row-min-height)});
+      --ods-#{$row}-min-height-value: max(#{token($variant, '#{$row}-min-height')}, #{map.get(tokens.$touch, row-min-height)});
     }
   }
 }

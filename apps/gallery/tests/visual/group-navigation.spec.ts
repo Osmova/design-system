@@ -87,7 +87,7 @@ test.describe('apps', () => {
       expect.soft(rail.content, 'active mini item draws an indicator').not.toBe('none')
       expect.soft(rail.width, 'indicator is a 3px rail').toBeCloseTo(3, 0)
       expect.soft(rail.height, 'indicator is 16px tall').toBeCloseTo(16, 0)
-      expect.soft(distance(rail.color, await resolvedColor(page, '--qds-tab-active-rail')), `indicator ${rail.color} uses the accent rail`).toBeLessThanOrEqual(2)
+      expect.soft(distance(rail.color, await resolvedColor(page, '--ods-tab-active-rail')), `indicator ${rail.color} uses the accent rail`).toBeLessThanOrEqual(2)
 
       const tooltip = page.getByRole('tooltip')
       await toggle.focus()
@@ -274,15 +274,15 @@ test.describe('apps', () => {
       await openApps(page, mode)
       const tablist = page.locator(byHook('qds-apps-subpage-tabs'))
       await expect(tablist).toHaveAttribute('role', 'tablist')
-      await expect(tablist).toHaveClass(/qds-subpage-tabs/)
+      await expect(tablist).toHaveClass(/ods-subpage-tabs/)
       expect.soft(await style(tablist.locator('.q-tabs__content'), 'justify-content'), 'tabs start at the inline start').toBe('flex-start')
       const divider = await style(tablist, 'box-shadow')
       expect.soft(divider, 'the strip draws an inset hairline divider').toMatch(/inset/)
-      expect.soft(distance(divider.match(/color\(srgb[^)]*\)|rgba?\([^)]*\)/)?.[0] ?? 'rgba(0, 0, 0, 0)', await resolvedColor(page, '--qds-stroke-divider')), 'the divider uses the divider stroke').toBeLessThanOrEqual(2)
+      expect.soft(distance(divider.match(/color\(srgb[^)]*\)|rgba?\([^)]*\)/)?.[0] ?? 'rgba(0, 0, 0, 0)', await resolvedColor(page, '--ods-stroke-divider')), 'the divider uses the divider stroke').toBeLessThanOrEqual(2)
       const panel = page.locator(`${byHook('qds-apps-subpage-panels')} .q-tab-panel`)
       const spaceLg = await page.locator('body').evaluate((body) => {
         const probe = document.createElement('span')
-        probe.style.cssText = 'display:block;position:absolute;width:var(--qds-space-lg)'
+        probe.style.cssText = 'display:block;position:absolute;width:var(--ods-space-lg)'
         body.append(probe)
         const width = probe.getBoundingClientRect().width
         probe.remove()
@@ -315,7 +315,7 @@ test.describe('apps', () => {
       expect.soft(active.height, 'underline stays thin').toBeLessThanOrEqual(4)
       expect.soft(Math.abs(active.bottom - tabBottom), 'underline sits on the tab baseline').toBeLessThanOrEqual(2)
       expect.soft(idle.opacity, 'inactive tabs hide the underline').toBe(0)
-      expect.soft(distance(active.color, await resolvedColor(page, '--qds-tab-active-rail')), `underline ${active.color} uses the accent rail`).toBeLessThanOrEqual(2)
+      expect.soft(distance(active.color, await resolvedColor(page, '--ods-tab-active-rail')), `underline ${active.color} uses the accent rail`).toBeLessThanOrEqual(2)
       expect.soft(Number(await style(tabs.nth(0), 'font-weight')), 'active label weight').toBeGreaterThanOrEqual(Number(await style(tabs.nth(1), 'font-weight')))
     })
   }
@@ -364,7 +364,7 @@ test.describe('apps', () => {
         await openApps(page, mode, variant)
         const room = await page.locator(byHook('qds-apps-subpage-panels')).evaluate((panels) => {
           const p = panels.getBoundingClientRect()
-          const c = panels.querySelector('.q-tab-panel > .qds-settings-group')!.getBoundingClientRect()
+          const c = panels.querySelector('.q-tab-panel > .ods-settings-group')!.getBoundingClientRect()
           return [c.left - p.left, p.right - c.right, p.bottom - c.bottom]
         })
         for (const side of room) expect.soft(side, `${mode}/${variant} card edge clears the panel clip`).toBeGreaterThanOrEqual(4)
@@ -448,7 +448,7 @@ test.describe('apps', () => {
       }
 
       const segmented = table.locator(`tbody ${byHook('qds-apps-table-traffic')}`).first()
-      await expect(segmented).toHaveClass(/qds-table-segmented/)
+      await expect(segmented).toHaveClass(/ods-table-segmented/)
       await expect(segmented).toHaveAccessibleName('Traffic for checkout-api')
       const cell = await box(segmented.locator('xpath=ancestor::td[1]'))
       const control = await box(segmented)
@@ -500,7 +500,7 @@ test.describe('apps', () => {
     test(`expansion headers fill subtly on hover and when expanded (${mode})`, async ({ page }, testInfo) => {
       await openApps(page, mode)
       const header = page.locator(`${byHook('qds-apps-expansion-item')} .q-expansion-item__container > .q-item`).first()
-      const hoverLayer = await resolvedColor(page, '--qds-state-hover')
+      const hoverLayer = await resolvedColor(page, '--ods-state-hover')
       const fill = () => style(header, 'background-color')
       const rest = await fill()
       expect.soft(isTransparent(rest), `rest header ${rest} is clear`).toBe(true)
@@ -579,25 +579,25 @@ test.describe('base navigation anatomy', () => {
   for (const mode of MODES) {
     test(`tabs, pagination, table and breadcrumbs follow the shared base (${mode})`, async ({ page }) => {
       await page.goto(`./#components?embed=1&preview=base&mode=${mode}`)
-      await expect(page.locator('body')).not.toHaveClass(/qds-variant-/)
+      await expect(page.locator('body')).not.toHaveClass(/ods-variant-/)
       await settle(page)
       const coarse = await coarsePointer(page)
 
       const tabs = page.locator('[data-test="qds-tabs-horizontal"]')
-      expect.soft(distance(await style(tabs.locator('.q-tabs__content'), 'background-color'), await resolvedColor(page, '--qds-segmented-track-bg')), 'tabs sit on the segmented track').toBeLessThanOrEqual(2)
+      expect.soft(distance(await style(tabs.locator('.q-tabs__content'), 'background-color'), await resolvedColor(page, '--ods-segmented-track-bg')), 'tabs sit on the segmented track').toBeLessThanOrEqual(2)
       const active = tabs.locator('.q-tab--active')
-      expect.soft(distance(await style(active, 'background-color'), await resolvedColor(page, '--qds-segmented-thumb-bg')), 'active tab is the raised thumb').toBeLessThanOrEqual(2)
+      expect.soft(distance(await style(active, 'background-color'), await resolvedColor(page, '--ods-segmented-thumb-bg')), 'active tab is the raised thumb').toBeLessThanOrEqual(2)
       expect.soft(await style(active, 'box-shadow'), 'active thumb casts a small shadow').not.toBe('none')
       expect.soft(await style(active.locator('.q-tab__indicator'), 'display'), 'the active tab carries the rounded bar').toBe('block')
       if (!coarse) expect.soft((await box(active)).height, 'trigger is the 36px list less its 3px padding').toBeCloseTo(30, 0)
 
       const pagination = page.locator('[data-test="qds-pagination"]')
       const current = pagination.locator('.q-btn[aria-current="page"]')
-      expect.soft(distance(await style(current, 'background-color'), await resolvedColor(page, '--qds-state-selected')), 'current page is an accent fill').toBeLessThanOrEqual(2)
+      expect.soft(distance(await style(current, 'background-color'), await resolvedColor(page, '--ods-state-selected')), 'current page is an accent fill').toBeLessThanOrEqual(2)
       expect.soft(Number(await style(current, 'font-weight')), 'current page is medium weight').toBe(500)
       if (!coarse) expect.soft((await box(current)).height, 'page items are the 32px sm control').toBeCloseTo(32, 0)
 
-      const muted = await resolvedColor(page, '--qds-fg-muted')
+      const muted = await resolvedColor(page, '--ods-fg-muted')
       const table = page.locator('[data-test="qds-table-regular"]')
       const head = table.locator('thead th').first()
       expect.soft(distance(await style(head, 'color'), muted), 'table headers are muted').toBeLessThanOrEqual(2)
@@ -608,8 +608,8 @@ test.describe('base navigation anatomy', () => {
       await settle(page)
       const crumbs = page.locator('.q-breadcrumbs').first()
       const last = crumbs.locator('.q-breadcrumbs--last > .q-breadcrumbs__el')
-      expect.soft(distance(await style(crumbs.locator('.q-breadcrumbs__separator').first(), 'color'), await resolvedColor(page, '--qds-fg-muted')), 'separators are muted').toBeLessThanOrEqual(2)
-      expect.soft(distance(await style(last, 'color'), await resolvedColor(page, '--qds-fg-default')), 'the current crumb is foreground').toBeLessThanOrEqual(2)
+      expect.soft(distance(await style(crumbs.locator('.q-breadcrumbs__separator').first(), 'color'), await resolvedColor(page, '--ods-fg-muted')), 'separators are muted').toBeLessThanOrEqual(2)
+      expect.soft(distance(await style(last, 'color'), await resolvedColor(page, '--ods-fg-default')), 'the current crumb is foreground').toBeLessThanOrEqual(2)
       expect.soft(Number(await style(last, 'font-weight')), 'the current crumb stays regular').toBe(400)
     })
 
@@ -617,13 +617,13 @@ test.describe('base navigation anatomy', () => {
       await page.goto(`./#components?embed=1&preview=base&mode=${mode}`)
       await settle(page)
       const drawer = page.locator('.q-drawer:has(> [data-test="qds-drawer"])')
-      expect.soft(distance(await style(drawer, 'background-color'), await resolvedColor(page, '--qds-sidebar-bg')), 'drawer uses the sidebar surface').toBeLessThanOrEqual(2)
+      expect.soft(distance(await style(drawer, 'background-color'), await resolvedColor(page, '--ods-sidebar-bg')), 'drawer uses the sidebar surface').toBeLessThanOrEqual(2)
       const item = drawer.locator('.q-item').first()
       expect.soft(Number.parseFloat(await style(item, 'border-top-left-radius')), 'rows keep the item radius').toBeGreaterThan(0)
       const active = drawer.locator('.q-item--active, [aria-current="page"]').first()
       await expect(active).toHaveCount(1)
       expect.soft(await style(active, 'content', '::before'), 'the selection carries the bar').not.toBe('none')
-      expect.soft(distance(await style(active, 'background-color'), await resolvedColor(page, '--qds-state-selected')), 'selection is an accent fill').toBeLessThanOrEqual(2)
+      expect.soft(distance(await style(active, 'background-color'), await resolvedColor(page, '--ods-state-selected')), 'selection is an accent fill').toBeLessThanOrEqual(2)
       expect.soft(Number(await style(active, 'font-weight')), 'selection is medium weight').toBe(500)
     })
   }
@@ -651,7 +651,7 @@ test.describe('active indicator bar', () => {
     test(`tabs and the active navigation item draw a rounded bar, shadcn keeps its own look (${mode})`, async ({ page }) => {
       await page.goto('./#components')
       await applyTheme(page, mode, 'default')
-      const thickness = Number.parseFloat(await customProperty(page, '--qds-indicator-thickness')) * 16
+      const thickness = Number.parseFloat(await customProperty(page, '--ods-indicator-thickness')) * 16
       const horizontal = await bar(page, '[data-test="qds-tabs-horizontal"] .q-tab--active .q-tab__indicator')
       expect.soft(horizontal.display, 'horizontal bar is drawn').toBe('block')
       expect.soft(radius(horizontal.radius), 'horizontal bar has pill ends').toBeGreaterThan(0)

@@ -7,8 +7,8 @@ import * as quasar from 'quasar'
 // preview helper resolves the same file, so the injection key identity holds.
 import {
   configureDesignSystem,
-  qdsIconSet,
-  qdsLucideIconSet,
+  odsIconSet,
+  odsLucideIconSet,
   DESIGN_SYSTEM_VARIANTS,
   INK_COLORS,
   SHADCN_BASE_COLORS,
@@ -20,7 +20,7 @@ import {
 } from '@osmova/quasar-design-system'
 import { ownPreviewController } from '../../../packages/quasar/catalog/preview/index'
 
-// Same consumer order as the gallery: native Quasar, QDS, QWindow extension, then demo helpers and fonts.
+// Same consumer order as the gallery: native Quasar, ODS, QWindow extension, then demo helpers and fonts.
 import '../../gallery/src/adoption-default.scss'
 import '../../gallery/src/fonts/plus-jakarta-sans.css'
 import '../../gallery/src/gallery.css'
@@ -39,7 +39,7 @@ const components = Object.fromEntries(
 
 setup((app) => {
   app.use(quasar.Quasar, {
-    iconSet: qdsIconSet,
+    iconSet: odsIconSet,
     components,
     plugins: {
       BottomSheet: quasar.BottomSheet,
@@ -56,19 +56,19 @@ setup((app) => {
     persist: false,
     mode: 'light',
     variant: 'default',
-    iconSets: { shadcn: qdsLucideIconSet },
+    iconSets: { shadcn: odsLucideIconSet },
   })
   ownPreviewController(app, controller)
 })
 
 const variants = Object.values(DESIGN_SYSTEM_VARIANTS)
-  .filter(({ name, cssClass }) => cssClass === `qds-variant-${name}`)
+  .filter(({ name, cssClass }) => cssClass === `ods-variant-${name}`)
 
 export const globalTypes = {
   mode: {
     description: 'Design-system color mode (controller.setMode)',
     toolbar: {
-      title: 'QDS mode',
+      title: 'ODS mode',
       icon: 'mirror',
       dynamicTitle: true,
       items: [
@@ -81,7 +81,7 @@ export const globalTypes = {
   variant: {
     description: 'Design-system variant (controller.setVariant)',
     toolbar: {
-      title: 'QDS variant',
+      title: 'ODS variant',
       icon: 'summarize',
       dynamicTitle: true,
       items: variants.map(({ name, label }) => ({ value: name, title: name === 'default' ? label : name })),
@@ -153,8 +153,8 @@ const preview: Preview = {
       }
 
       const holder = globalThis as unknown as Record<string, unknown>
-      const controller = holder.__qdsCatalogController as DesignSystemController | undefined
-      const phase = (holder.__qdsCatalogPhase as (() => string) | undefined)?.() ?? 'unknown'
+      const controller = holder.__odsCatalogController as DesignSystemController | undefined
+      const phase = (holder.__odsCatalogPhase as (() => string) | undefined)?.() ?? 'unknown'
 
       if (!controller || !controller.state?.initialized || phase !== 'mounted') {
         return h(

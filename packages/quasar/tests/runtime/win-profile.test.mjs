@@ -31,7 +31,7 @@ test('Win native filled states and accessible edges work in default and layered 
             assert.equal(pressed.active, true)
             assert.equal(await button.evaluate(el => getComputedStyle(el).borderBottomColor), await button.evaluate(el => {
               const probe = document.createElement('span')
-              probe.style.color = 'var(--qds-control-stroke-default)'
+              probe.style.color = 'var(--ods-control-stroke-default)'
               el.append(probe)
               const color = getComputedStyle(probe).color
               probe.remove()
@@ -53,7 +53,7 @@ test('Win native filled states and accessible edges work in default and layered 
               const resolve = name => {
                 const probe = document.createElement('span')
                 const property = name.startsWith('surface-') ? 'backgroundColor' : 'color'
-                probe.style[property] = `var(--qds-${name})`
+                probe.style[property] = `var(--ods-${name})`
                 root.append(probe)
                 const color = getComputedStyle(probe)[property]
                 probe.remove()
@@ -104,7 +104,7 @@ test('Win neutral, tonal, flat and outline actions keep pointer/keyboard held pa
           const { h, createApp } = Vue
           const { QBtn } = Quasar
           createApp({ render: () => [
-            ...roles.map(role => h(QBtn, { id: `tonal-${role}`, color: role, label: role, class: 'qds-tonal' })),
+            ...roles.map(role => h(QBtn, { id: `tonal-${role}`, color: role, label: role, class: 'ods-tonal' })),
             h(QBtn, { id: 'outline', outline: true, label: 'Outline' }),
             h(QBtn, { id: 'flat', flat: true, label: 'Flat' }),
           ] }).use(Quasar).mount(root)
@@ -142,7 +142,7 @@ test('Win field shapes preserve native readonly/disabled semantics and restore g
           const root = document.createElement('div')
           document.body.prepend(root)
           createApp({ render: () => ['outlined', 'filled', 'standout', 'borderless', 'ghost', 'readonly', 'disabled'].map(name => h(Quasar.QInput, {
-            class: `field-${name} ${name === 'ghost' ? 'qds-field--ghost' : ''}`, modelValue: 'Value', label: name,
+            class: `field-${name} ${name === 'ghost' ? 'ods-field--ghost' : ''}`, modelValue: 'Value', label: name,
             outlined: name === 'outlined' || name === 'readonly' || name === 'disabled', filled: name === 'filled', standout: name === 'standout', borderless: name === 'borderless', readonly: name === 'readonly', disable: name === 'disabled',
           })) }).use(Quasar).mount(root)
         })
@@ -158,7 +158,7 @@ test('Win field shapes preserve native readonly/disabled semantics and restore g
             assert.equal(edge.width, '1px', name)
             assert.notEqual(edge.content, 'none', name)
             assert.equal(edge.style, name === 'readonly' ? 'dashed' : 'solid', name)
-            for (const surface of ['--qds-surface-0', '--qds-surface-1', '--qds-surface-2', '--qds-surface-3']) {
+            for (const surface of ['--ods-surface-0', '--ods-surface-1', '--ods-surface-2', '--ods-surface-3']) {
               const bg = await colorToken(page, ` .field-${name}`, surface)
               assert.ok(edgeRatio(edge.color, bg) >= 3, `${layered}/${mode}/${JSON.stringify(media)}/${name}/${surface}: ${edge.color}`)
             }
@@ -189,8 +189,8 @@ async function nativeNavigation(page) {
         h(QTab, { id: 'tab-b', name: 'b', label: 'Details' }),
       ]),
       h(QCard, { id: 'nav-card', tabindex: 0 }, () => ['Interactive card', h(QCard, { id: 'nested-card' }, () => 'Nested well')]),
-      h('div', { id: 'hook-card', class: 'qds-card', tabindex: 0 }, 'Card hook'),
-      h('div', { id: 'hook-tile', class: 'qds-tile', tabindex: 0 }, 'Tile hook'),
+      h('div', { id: 'hook-card', class: 'ods-card', tabindex: 0 }, 'Card hook'),
+      h('div', { id: 'hook-tile', class: 'ods-tile', tabindex: 0 }, 'Tile hook'),
       h(QTable, { id: 'nav-table', rowKey: 'id', rows: [{ id: 1, label: 'First' }, { id: 2, label: 'Second' }], columns: [{ name: 'label', label: 'Label', field: 'label', sortable: true }], selection: 'multiple', selected: state.selected, 'onUpdate:selected': v => { state.selected = v }, pagination: { rowsPerPage: 0 } }),
     ] })
     app.use(Quasar).mount(root)
@@ -215,7 +215,7 @@ test('Win native navigation keeps keyboard/current/RTL cues and card hierarchy i
           assert.ok(ring.visible, selector)
           assert.equal(ring.width, '2px', `${selector} focus width`)
           assert.equal(ring.style, 'solid', `${selector} focus style`)
-          assert.equal(ring.color, await colorToken(page, selector, '--_qds-win-focus-outer'))
+          assert.equal(ring.color, await colorToken(page, selector, '--_ods-win-focus-outer'))
           const p = await paint(page, selector)
           assert.ok(edgeRatio(ring.color, new Color('srgb', p.fill)) >= 3, `${selector} focus contrast`)
           assert.ok(p.ratio >= 4.5, `${selector} text contrast`)
@@ -254,7 +254,7 @@ test('Win native navigation keeps keyboard/current/RTL cues and card hierarchy i
             await page.evaluate(() => { navigationFixture.state.indicatorColor = 'primary' }); await settle(page)
             const border = await page.locator('#tab-b .q-tab__indicator').evaluate(el => ({ color: getComputedStyle(el).borderTopColor, width: getComputedStyle(el).borderTopWidth }))
             assert.equal(border.width, '1px')
-            assert.equal(border.color, await colorToken(page, '#tab-b', '--qds-stroke-focus'))
+            assert.equal(border.color, await colorToken(page, '#tab-b', '--ods-stroke-focus'))
             assert.ok(edgeRatio(border.color, new Color('srgb', (await paint(page, '#tab-b')).fill)) >= 3)
           }
         }
@@ -322,7 +322,7 @@ test('Win native portals, rich selection and plugin lifecycles retain contrast a
             return { edge: s.borderTopColor, width: s.borderTopWidth, filter: s.backdropFilter }
           })
           assert.equal(dialog.width, '1px'); assert.equal(dialog.filter, 'none')
-          for (const token of ['--qds-surface-0', '--qds-surface-1', '--qds-surface-2', '--qds-surface-3']) {
+          for (const token of ['--ods-surface-0', '--ods-surface-1', '--ods-surface-2', '--ods-surface-3']) {
             assert.ok(edgeRatio(dialog.edge, await colorToken(page, '.q-dialog-plugin', token)) >= 3, `${mode}/${JSON.stringify(media)} dialog edge ${dialog.edge}`)
           }
           await page.keyboard.press('Escape'); await page.locator('.q-dialog').waitFor({ state: 'detached' })
@@ -370,16 +370,16 @@ test('Win optional native windows restore their edge in both extension deliverie
             const { createApp, h } = Vue
             const root = document.createElement('div')
             document.body.prepend(root)
-            createApp({ render: () => h(QWindow.QWindow, { modelValue: true, embedded: true, noResize: true, title: 'Native window', class: 'qds-window qds-window--embedded', titlebarClass: 'qds-window__titlebar' }, () => h('div', { class: 'qds-window__body' }, 'Content')) }).use(Quasar).mount(root)
+            createApp({ render: () => h(QWindow.QWindow, { modelValue: true, embedded: true, noResize: true, title: 'Native window', class: 'ods-window ods-window--embedded', titlebarClass: 'ods-window__titlebar' }, () => h('div', { class: 'ods-window__body' }, 'Content')) }).use(Quasar).mount(root)
           })
-          await page.locator('.qds-window').waitFor()
+          await page.locator('.ods-window').waitFor()
           for (const media of [{ contrast: 'more' }, { contrast: 'no-preference', forcedColors: 'active' }]) {
             await page.emulateMedia(media); await settle(page)
             for (const active of [false, true]) {
-              await page.locator('.qds-window').evaluate((el, active) => el.classList.toggle('qds-window--active', active), active)
-              const edge = await page.locator('.qds-window').evaluate(el => ({ color: getComputedStyle(el).borderTopColor, width: getComputedStyle(el).borderTopWidth }))
+              await page.locator('.ods-window').evaluate((el, active) => el.classList.toggle('ods-window--active', active), active)
+              const edge = await page.locator('.ods-window').evaluate(el => ({ color: getComputedStyle(el).borderTopColor, width: getComputedStyle(el).borderTopWidth }))
               assert.equal(edge.width, '1px')
-              for (const token of ['--qds-surface-0', '--qds-surface-1', '--qds-surface-2', '--qds-surface-3']) assert.ok(edgeRatio(edge.color, await colorToken(page, '.qds-window', token)) >= 3, `${layered}/${mode}/${active} window edge ${edge.color}`)
+              for (const token of ['--ods-surface-0', '--ods-surface-1', '--ods-surface-2', '--ods-surface-3']) assert.ok(edgeRatio(edge.color, await colorToken(page, '.ods-window', token)) >= 3, `${layered}/${mode}/${active} window edge ${edge.color}`)
             }
           }
         } finally { await page.close() }

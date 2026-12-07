@@ -38,7 +38,7 @@ const config: StorybookConfig = {
           ...baseEntries,
           // The shared catalog lives outside this workspace root on purpose
           // (one copy of demos/control data for both host adapters).
-          { find: '@qds-catalog', replacement: path.resolve(repoRoot, 'packages/quasar/catalog') },
+          { find: '@ods-catalog', replacement: path.resolve(repoRoot, 'packages/quasar/catalog') },
         ],
       },
       server: {

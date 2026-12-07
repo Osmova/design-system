@@ -23,7 +23,7 @@ const nodes = [{ label: 'Root', id: 'root', children: [{ label: 'Branch', id: 'b
 </script>
 
 <template>
-  <q-card :dark="dark" :class="dark ? undefined : ['qds-theme-light', `qds-variant-${variant}`]" :data-qds-shadcn-base-color="!dark && variant === 'shadcn' ? palette : undefined" :data-scheme="dark ? 'dark' : 'light'" style="display: grid; gap: 16px; min-width: 0; padding: 16px">
+  <q-card :dark="dark" :class="dark ? undefined : ['ods-theme-light', `ods-variant-${variant}`]" :data-ods-shadcn-base-color="!dark && variant === 'shadcn' ? palette : undefined" :data-scheme="dark ? 'dark' : 'light'" style="display: grid; gap: 16px; min-width: 0; padding: 16px">
     <q-card :dark="dark" bordered data-native="card">
       <q-card-section><h2>{{ dark ? 'Local dark' : 'Explicit light' }}</h2></q-card-section>
       <q-card-section>

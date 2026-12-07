@@ -82,7 +82,7 @@
     "test:runtime:colorjs": "node scripts/test-runtime-colorjs.mjs",
     "test:runtime:fill-contrast": "node scripts/test-runtime-fill-contrast.mjs",
     "test:runtime:native:browser": "node tests/runtime/native-behavior-browser.mjs && node tests/runtime/native-role-browser.mjs",
-    "test:runtime:tokens:browser": "node tests/runtime/token-bindings-browser.mjs && node tests/runtime/shadcn-motion-browser.mjs && QDS_WIN_VARS_LOCKED=1 node tests/runtime/win-quasar-variables-browser.mjs",
+    "test:runtime:tokens:browser": "node tests/runtime/token-bindings-browser.mjs && node tests/runtime/shadcn-motion-browser.mjs && ODS_WIN_VARS_LOCKED=1 node tests/runtime/win-quasar-variables-browser.mjs",
     "test:runtime:variants:browser": "node tests/runtime/variant-bundles-browser.mjs && node tests/runtime/zen-browser.mjs",
     "test:runtime:parity:browser": "node scripts/test-runtime-emitter-parity.mjs",
     "test:runtime": "pnpm test:runtime:ssr && pnpm test:runtime:colorjs && pnpm test:runtime:fill-contrast && pnpm test:runtime:native:browser && pnpm test:runtime:tokens:browser && pnpm test:runtime:variants:browser && pnpm test:runtime:parity:browser",

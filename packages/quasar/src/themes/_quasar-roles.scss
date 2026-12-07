@@ -1,10 +1,10 @@
 @use 'sass:map';
 @use '../tokens/roles';
 
-// Native Quasar utilities consume these independently of the QDS role paint.
-// Include at each boundary that rebinds the corresponding QDS role palette.
+// Native Quasar utilities consume these independently of the ODS role paint.
+// Include at each boundary that rebinds the corresponding ODS role palette.
 @mixin bridge($native-palette: null) {
   @each $role in roles.$names {
-    --q-#{$role}: #{if(sass($native-palette): map.get($native-palette, $role); else: var(--qds-color-#{$role}))};
+    --q-#{$role}: #{if(sass($native-palette): map.get($native-palette, $role); else: var(--ods-color-#{$role}))};
   }
 }

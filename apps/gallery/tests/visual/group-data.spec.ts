@@ -13,12 +13,12 @@ test.describe('apps', () => {
     for (const variant of CANONICAL_VARIANTS) {
       test(`dashboard tiles carry value, label, state and sparkline (${mode} / ${variant})`, async ({ page }) => {
         await openApps(page, mode, variant)
-        const tiles = page.locator(`${byHook('qds-apps-tiles')} .qds-tile`)
+        const tiles = page.locator(`${byHook('qds-apps-tiles')} .ods-tile`)
         await expect(tiles).toHaveCount(6)
         const roles = { alert: 'negative', warning: 'warning', positive: 'positive' } as const
         const sparkHeight = await page.locator('body').evaluate((body) => {
           const probe = document.createElement('span')
-          probe.style.cssText = 'display:block;position:absolute;height:var(--qds-tile-spark-height)'
+          probe.style.cssText = 'display:block;position:absolute;height:var(--ods-tile-spark-height)'
           body.append(probe)
           const height = probe.getBoundingClientRect().height
           probe.remove()
@@ -34,15 +34,15 @@ test.describe('apps', () => {
               const r = node.getBoundingClientRect()
               return { size: Number.parseFloat(s.fontSize), weight: Number(s.fontWeight), color: s.color, width: r.width, height: r.height, left: r.left, right: r.right }
             }
-            const spark = element.querySelector('.qds-tile__spark svg')!.getBoundingClientRect()
-            const text = element.querySelector('.qds-tile__spark .qds-sr-only') as HTMLElement
+            const spark = element.querySelector('.ods-tile__spark svg')!.getBoundingClientRect()
+            const text = element.querySelector('.ods-tile__spark .ods-sr-only') as HTMLElement
             const tile = element.getBoundingClientRect()
             const surface = getComputedStyle(element)
             return {
-              value: read('.qds-tile__value'),
-              label: read('.qds-tile__label'),
-              meta: read('.qds-tile__meta'),
-              icon: read('.qds-tile__icon'),
+              value: read('.ods-tile__value'),
+              label: read('.ods-tile__label'),
+              meta: read('.ods-tile__meta'),
+              icon: read('.ods-tile__icon'),
               spark: { width: spark.width, height: spark.height, left: spark.left, right: spark.right },
               srText: { width: text.getBoundingClientRect().width, height: text.getBoundingClientRect().height, text: text.textContent ?? '' },
               tile: { left: tile.left, right: tile.right },
@@ -50,7 +50,7 @@ test.describe('apps', () => {
               radius: Number.parseFloat(surface.borderTopLeftRadius),
             }
           })
-          const label = await tile.locator('.qds-tile__label').innerText()
+          const label = await tile.locator('.ods-tile__label').innerText()
           expect.soft(parts.value.size, `${label}: value leads the hierarchy`).toBeGreaterThan(parts.label.size)
           expect.soft(parts.value.weight, `${label}: value is emphasised`).toBeGreaterThanOrEqual(600)
           expect.soft(parts.meta.size, `${label}: meta is secondary`).toBeLessThanOrEqual(parts.label.size)
@@ -63,19 +63,19 @@ test.describe('apps', () => {
           expect.soft(parts.spark.left >= parts.tile.left - 0.5 && parts.spark.right <= parts.tile.right + 0.5, `${label}: sparkline stays inside the tile`).toBe(true)
           expect.soft(parts.srText.text, `${label}: sparkline has a text equivalent`).toMatch(/^Trend: /)
           expect.soft(parts.srText.width * parts.srText.height, `${label}: text equivalent is visually hidden`).toBeLessThanOrEqual(1)
-          await expect(tile.locator('.qds-tile__spark svg'), `${label}: sparkline is hidden from AT`).toHaveAttribute('aria-hidden', 'true')
+          await expect(tile.locator('.ods-tile__spark svg'), `${label}: sparkline is hidden from AT`).toHaveAttribute('aria-hidden', 'true')
         }
 
         expect.soft(await style(tiles.nth(3), 'outline-style'), 'a neutral tile draws no tone ring').toBe('none')
         for (const [index, tone] of [[0, 'alert'], [1, 'warning'], [2, 'positive']] as const) {
           const tile = tiles.nth(index)
-          await expect(tile).toHaveClass(new RegExp(`qds-tile--${tone}`))
-          const [fg, soft] = [await resolvedColor(page, `--qds-fg-${roles[tone]}`), await resolvedColor(page, `--qds-surface-${roles[tone]}-soft`)]
-          const icon = tile.locator('.qds-tile__icon')
-          expect.soft(distance(await style(icon, 'color'), fg), `${tone} icon uses --qds-fg-${roles[tone]}`).toBeLessThanOrEqual(2)
-          expect.soft(distance(await style(icon, 'background-color'), soft), `${tone} icon sits on --qds-surface-${roles[tone]}-soft`).toBeLessThanOrEqual(2)
-          expect.soft(distance(await style(tile.locator('.qds-tile__meta'), 'color'), fg), `${tone} meta text carries the role colour`).toBeLessThanOrEqual(2)
-          const role = await resolvedColor(page, `--qds-color-${roles[tone]}`)
+          await expect(tile).toHaveClass(new RegExp(`ods-tile--${tone}`))
+          const [fg, soft] = [await resolvedColor(page, `--ods-fg-${roles[tone]}`), await resolvedColor(page, `--ods-surface-${roles[tone]}-soft`)]
+          const icon = tile.locator('.ods-tile__icon')
+          expect.soft(distance(await style(icon, 'color'), fg), `${tone} icon uses --ods-fg-${roles[tone]}`).toBeLessThanOrEqual(2)
+          expect.soft(distance(await style(icon, 'background-color'), soft), `${tone} icon sits on --ods-surface-${roles[tone]}-soft`).toBeLessThanOrEqual(2)
+          expect.soft(distance(await style(tile.locator('.ods-tile__meta'), 'color'), fg), `${tone} meta text carries the role colour`).toBeLessThanOrEqual(2)
+          const role = await resolvedColor(page, `--ods-color-${roles[tone]}`)
           const ring = await tile.evaluate((element) => {
             const s = getComputedStyle(element)
             return { style: s.outlineStyle, width: Number.parseFloat(s.outlineWidth), offset: s.outlineOffset, color: s.outlineColor }
@@ -83,8 +83,8 @@ test.describe('apps', () => {
           expect.soft(ring.style, `${tone} tile draws a tone ring`).toBe('solid')
           expect.soft(ring.width, `${tone} ring is at least a hairline`).toBeGreaterThanOrEqual(1)
           expect.soft(ring.offset, `${tone} ring sits on the tile edge`).toBe('-1px')
-          expect.soft(distance(ring.color, role), `${tone} ring ${ring.color} uses --qds-color-${roles[tone]}`).toBeLessThanOrEqual(3)
-          await expect(tile.locator('.qds-tile__meta'), `${tone} meaning is spelled out in text`).toHaveText(/^(Critical|Warning|On track):/)
+          expect.soft(distance(ring.color, role), `${tone} ring ${ring.color} uses --ods-color-${roles[tone]}`).toBeLessThanOrEqual(3)
+          await expect(tile.locator('.ods-tile__meta'), `${tone} meaning is spelled out in text`).toHaveText(/^(Critical|Warning|On track):/)
         }
       })
     }
@@ -94,7 +94,7 @@ test.describe('apps', () => {
     await openApps(page)
     const grid = page.locator(byHook('qds-apps-tiles'))
     const columns = async () =>
-      grid.locator('.qds-tile').evaluateAll((tiles) => new Set(tiles.map((tile) => Math.round(tile.getBoundingClientRect().top))).size)
+      grid.locator('.ods-tile').evaluateAll((tiles) => new Set(tiles.map((tile) => Math.round(tile.getBoundingClientRect().top))).size)
     const initial = page.viewportSize()!
     if (initial.width >= 1024) expect.soft(6 / (await columns()), 'desktop fits at least three tiles per row').toBeGreaterThanOrEqual(3)
 
@@ -115,11 +115,11 @@ test.describe('apps', () => {
       expect.soft(overflow.grid, `${width}px grid does not scroll horizontally`).toBeLessThanOrEqual(0)
       expect.soft(overflow.page, `${width}px page does not scroll horizontally`).toBeLessThanOrEqual(0)
       for (const [index, tile] of overflow.tiles.entries()) expect.soft(tile, `${width}px tile ${index} does not overflow`).toBeLessThanOrEqual(0)
-      const rows = await grid.locator('.qds-tile').evaluateAll((tiles) => {
+      const rows = await grid.locator('.ods-tile').evaluateAll((tiles) => {
         const byRow = new Map<number, number[]>()
         for (const tile of tiles) {
           const top = Math.round(tile.getBoundingClientRect().top)
-          byRow.set(top, [...(byRow.get(top) ?? []), tile.querySelector('.qds-tile__value')!.getBoundingClientRect().top])
+          byRow.set(top, [...(byRow.get(top) ?? []), tile.querySelector('.ods-tile__value')!.getBoundingClientRect().top])
         }
         return [...byRow.values()]
       })
@@ -160,16 +160,16 @@ test.describe('apps', () => {
       const dot = await stepper.locator('.q-stepper__dot').first().boundingBox()
       expect.soft(dot?.width, 'step indicator is 32px').toBeCloseTo(32, 0)
       const pending = stepper.locator('.q-stepper__tab:not(.q-stepper__tab--active, .q-stepper__tab--done, .q-stepper__tab--error) .q-stepper__dot').first()
-      if (await pending.count()) expect.soft(distance(await style(pending, 'background-color'), await token('--qds-surface-muted')), 'pending indicator sits on the muted fill').toBeLessThanOrEqual(2)
+      if (await pending.count()) expect.soft(distance(await style(pending, 'background-color'), await token('--ods-surface-muted')), 'pending indicator sits on the muted fill').toBeLessThanOrEqual(2)
       const done = stepper.locator('.q-stepper__tab--done .q-stepper__dot').first()
-      if (await done.count()) expect.soft(distance(await style(done, 'background-color'), await token('--qds-color-primary')), 'done indicator uses primary').toBeLessThanOrEqual(2)
+      if (await done.count()) expect.soft(distance(await style(done, 'background-color'), await token('--ods-color-primary')), 'done indicator uses primary').toBeLessThanOrEqual(2)
       expect.soft(Number(await style(stepper.locator('.q-stepper__title').first(), 'font-weight')), 'step title is 500').toBe(500)
 
       const rail = await page.locator(`${byHook('qds-timeline')} .q-timeline__dot`).first().evaluate((node) => getComputedStyle(node, '::after').width)
       expect.soft(Number.parseFloat(rail), 'timeline rail is a hairline').toBeCloseTo(1, 0)
 
       const bubble = page.locator(`${byHook('qds-chat-received')} .q-message-text`).first()
-      expect.soft(distance(await style(bubble, 'background-color'), await token('--qds-surface-muted')), 'received bubble uses the muted fill').toBeLessThanOrEqual(2)
+      expect.soft(distance(await style(bubble, 'background-color'), await token('--ods-surface-muted')), 'received bubble uses the muted fill').toBeLessThanOrEqual(2)
       for (const corner of ['border-top-left-radius', 'border-bottom-left-radius', 'border-bottom-right-radius']) {
         expect.soft(Number.parseFloat(await style(bubble, corner)), `bubble ${corner} is the box radius (no tail)`).toBeCloseTo(12, 0)
       }
@@ -181,7 +181,7 @@ test.describe('apps', () => {
         expect.soft(Number.parseFloat(await style(selected, 'border-top-left-radius')), 'tree row radius is 6').toBeCloseTo(6, 0)
       }
 
-      expect.soft(distance(await style(page.locator(byHook('qds-catalog-skeleton')), 'background-color'), await token('--qds-surface-muted')), 'skeleton uses the muted fill').toBeLessThanOrEqual(2)
+      expect.soft(distance(await style(page.locator(byHook('qds-catalog-skeleton')), 'background-color'), await token('--ods-surface-muted')), 'skeleton uses the muted fill').toBeLessThanOrEqual(2)
 
       const banner = page.locator(byHook('qds-banner'))
       expect.soft(await style(banner, 'border-top-style'), 'banner has no edge').toBe('none')

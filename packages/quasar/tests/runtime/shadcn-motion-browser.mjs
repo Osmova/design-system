@@ -5,7 +5,7 @@ import { createRequire } from 'node:module'
 import { chromium, root } from './browser-fixture.mjs'
 
 const quasar = readFileSync(createRequire(import.meta.url).resolve('quasar/dist/quasar.prod.css'), 'utf8')
-const markup = `<body class="qds-ui qds-variant-shadcn qds-theme-light body--light">
+const markup = `<body class="ods-ui ods-variant-shadcn ods-theme-light body--light">
   <div id="enter" class="q-dialog__inner q-transition--scale-enter-active"><div class="q-card"></div></div>
   <div id="leave" class="q-dialog__inner q-transition--scale-leave-active"><div class="q-card"></div></div>
   <div class="q-expansion-item"><i id="chevron" class="q-expansion-item__toggle-icon"></i></div>
@@ -26,9 +26,9 @@ try {
   for (const layered of [false, true]) {
     const css = readFileSync(new URL(`dist/css/${layered ? 'layered/' : ''}variants/shadcn.css`, root), 'utf8')
     for (const reducedMotion of ['no-preference', 'reduce']) {
-      // Reduced motion runs without Quasar's CSS, which has its own near-zero reduced-motion rule, so only QDS rules are pinned (the shadcn rules give 0s; the base clamp gives 0.01ms).
+      // Reduced motion runs without Quasar's CSS, which has its own near-zero reduced-motion rule, so only ODS rules are pinned (the shadcn rules give 0s; the base clamp gives 0.01ms).
       const native = reducedMotion === 'reduce' ? '' : quasar
-      const sheet = layered ? `@layer qds-important, quasar, qds;@layer quasar{${native}}${css}` : `${native}${css}`
+      const sheet = layered ? `@layer ods-important, quasar, ods;@layer quasar{${native}}${css}` : `${native}${css}`
       const page = await browser.newPage({ reducedMotion })
       await page.setContent(`<style>${sheet}</style>${markup}`)
       const got = await read(page)

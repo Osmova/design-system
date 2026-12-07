@@ -1,5 +1,5 @@
 // Computed-paint proof for the Zen pilot: real Quasar controls, the real
-// compiled QDS bundle, and measured contrast. Nothing here is judged by eye and
+// compiled ODS bundle, and measured contrast. Nothing here is judged by eye and
 // nothing here claims anything about physical e-paper hardware.
 import assert from 'node:assert/strict'
 import { inlineBundleBrowser } from './inline-bundle-browser.mjs'
@@ -103,7 +103,7 @@ async function mount(browser, bodyClass) {
           color, [design]: design !== 'standard', label: design, icon: svg,
           'data-audit': `button-${design}-${color ?? 'neutral'}`,
         }))),
-        h(QBtn, { color: 'accent', class: 'qds-tonal', label: 'Tonal', 'data-audit': 'tonal-button' }),
+        h(QBtn, { color: 'accent', class: 'ods-tonal', label: 'Tonal', 'data-audit': 'tonal-button' }),
         ...[true, false].flatMap((active) => [
           ...[false, true].map((filled) => h(QItem, {
             active, clickable: true, activeClass: 'text-accent', class: filled ? `bg-${role}` : undefined,
@@ -115,7 +115,7 @@ async function mount(browser, bodyClass) {
           ...['neutral', 'outline', 'tonal', 'solid'].map((design) => h(QChip, {
             color: design === 'neutral' || design === 'outline' ? undefined : role,
             textColor: design === 'outline' ? 'accent' : undefined, outline: design === 'outline',
-            class: design === 'solid' ? 'qds-solid' : undefined, selected: active,
+            class: design === 'solid' ? 'ods-solid' : undefined, selected: active,
             clickable: true, removable: true, icon: svg, label: 'Chip',
             'data-audit': `chip-${design}-${active}`,
           })),
@@ -136,12 +136,12 @@ async function mount(browser, bodyClass) {
           h(QInput, {
             modelValue: 'Value', label: 'Input', prefix: 'Prefix', suffix: 'Suffix', hint: 'Hint',
             outlined: design === 'outlined' || design === 'error', error: design === 'error', errorMessage: 'Error',
-            clearable: true, class: design === 'ghost' ? 'qds-field--ghost' : undefined,
+            clearable: true, class: design === 'ghost' ? 'ods-field--ghost' : undefined,
             filled: design === 'filled', borderless: design === 'borderless' || design === 'readonly-borderless',
             readonly: design === 'readonly-borderless', standout: design === 'standout-role' ? `bg-${role} text-accent` : design === 'standout',
             'data-audit': `field-${design}`,
           })),
-        h('div', { class: 'qds-field-group' }, [
+        h('div', { class: 'ods-field-group' }, [
           h(QInput, { modelValue: 'Value', label: 'Joined', borderless: true, 'data-audit': 'field-joined' }),
           h(QSelect, { options: ['Unit'], modelValue: 'Unit', outlined: true, 'data-audit': 'field-joined-select' }),
         ]),
@@ -272,14 +272,14 @@ async function mount(browser, bodyClass) {
       h(QPagination, { id: 'pagination-input', modelValue: 2, max: 3, input: true }),
       h(QBtn, { id: 'outline-button', label: 'Outline', outline: true }),
       h(QBtn, { id: 'flat-button', label: 'Flat', flat: true }),
-      h(QBtn, { id: 'tonal-button', label: 'Tonal', class: 'qds-tonal', color: 'accent' }),
+      h(QBtn, { id: 'tonal-button', label: 'Tonal', class: 'ods-tonal', color: 'accent' }),
       h(QBtnGroup, { id: 'standard-group' }, () => h(QBtn, { label: 'Standard' })),
       h(QBtnGroup, { id: 'push-group', push: true }, () => h(QBtn, { label: 'Push', push: true })),
       h(QBtnGroup, { id: 'unelevated-group', unelevated: true }, () => h(QBtn, { label: 'Unelevated', unelevated: true })),
       h(QChip, { id: 'chip', clickable: true, label: 'Chip' }),
       h(QChip, { id: 'outline-chip', outline: true, clickable: true, label: 'Outline' }),
-      h(QChip, { id: 'solid-chip', class: 'qds-solid', color: 'accent', clickable: true, label: 'Solid' }),
-      h('div', { id: 'field-group', class: 'qds-field-group' }, [
+      h(QChip, { id: 'solid-chip', class: 'ods-solid', color: 'accent', clickable: true, label: 'Solid' }),
+      h('div', { id: 'field-group', class: 'ods-field-group' }, [
         h(QInput, { modelValue: 'Joined', label: 'Input', outlined: true }),
         h(QSelect, { modelValue: 'Joined', options: ['Joined'], outlined: true }),
         h(QBtn, { label: 'Go' }),
@@ -287,7 +287,7 @@ async function mount(browser, bodyClass) {
       ...['filled', 'standout', 'borderless', 'readonly'].map((design) =>
         h('div', { 'data-edge-field': design }, [h(QInput, { modelValue: 'Value', [design]: true })])),
       h('div', { 'data-edge-field': 'textarea' }, [h(QInput, { type: 'textarea', modelValue: 'Note', outlined: true })]),
-      h('div', { class: 'qds-option-group--card' }, h(QRadio, { id: 'option-card', class: 'qds-active', modelValue: true, val: true })),
+      h('div', { class: 'ods-option-group--card' }, h(QRadio, { id: 'option-card', class: 'ods-active', modelValue: true, val: true })),
       h(QCard, { id: 'card', bordered: true }, () => 'Card'),
       ...[
         ['date', QDate, { modelValue: '2026/11/24' }], ['time', QTime, { modelValue: '12:00' }],
@@ -303,7 +303,7 @@ async function mount(browser, bodyClass) {
           { icon: 'M12 0l12 24H0z', value: 'b', attrs: { 'aria-label': 'Triangle' } },
         ] }),
       ]),
-      h('div', { id: 'glass', class: 'qds-glass' }, 'Solid Zen surface'),
+      h('div', { id: 'glass', class: 'ods-glass' }, 'Solid Zen surface'),
     ] })
     app.use(Quasar)
     app.mount('#app')
@@ -620,7 +620,7 @@ async function verifyColorPickerTabs(page, scheme) {
     const selector = `#frame-color-picker ${part} .q-tabs__content`
     const track = await page.locator(selector).evaluate((el) => {
       const probe = document.createElement('span')
-      probe.style.background = 'var(--qds-segmented-track-bg)'
+      probe.style.background = 'var(--ods-segmented-track-bg)'
       el.append(probe)
       const expected = getComputedStyle(probe).backgroundColor
       probe.remove()
@@ -773,7 +773,7 @@ async function verifyRoleControls(page, scheme, edges = false, { scope = '[data-
         } else if (edges) {
           const mark = node.querySelector('.q-checkbox__bg, .q-radio__bg, .q-toggle__track') ?? anchor
           const paint = getComputedStyle(mark)
-          const side = node.matches('.q-field--borderless') && !node.matches('.qds-field--ghost') ? 'bottom' : 'top'
+          const side = node.matches('.q-field--borderless') && !node.matches('.ods-field--ghost') ? 'bottom' : 'top'
           const face = node.matches('.q-btn-toggle .q-btn[aria-pressed="true"]') ? mark : mark.parentElement
           // A selected mark is bounded by its own role fill as much as by its edge.
           const filled = mark.matches(':is(.q-checkbox__inner--truthy, .q-checkbox__inner--indet) .q-checkbox__bg, .q-toggle__inner--truthy .q-toggle__track')
@@ -940,11 +940,11 @@ async function verifyGroupPerimeters(page, scheme, enhanced) {
   }
 }
 
-const only = (scheme) => !process.env.QDS_ZEN_SCHEME || process.env.QDS_ZEN_SCHEME === scheme
+const only = (scheme) => !process.env.ODS_ZEN_SCHEME || process.env.ODS_ZEN_SCHEME === scheme
 const browser = await chromium.launch()
 try {
   for (const scheme of ['light', 'dark'].filter(only)) {
-    const bodyClass = `qds-ui qds-variant-zen qds-theme-${scheme}`
+    const bodyClass = `ods-ui ods-variant-zen ods-theme-${scheme}`
     const page = await mount(browser, bodyClass)
     try {
       const paint = await observe(page)
@@ -1118,7 +1118,7 @@ try {
   }
 
   // Reading presentation: decorative depth and motion gone, boundaries intact.
-  for (const [scheme, bodyClass] of [['light', 'qds-ui qds-variant-zen qds-reading'], ['dark', 'qds-ui qds-variant-zen qds-theme-dark qds-reading']].filter(([scheme]) => only(scheme))) {
+  for (const [scheme, bodyClass] of [['light', 'ods-ui ods-variant-zen ods-reading'], ['dark', 'ods-ui ods-variant-zen ods-theme-dark ods-reading']].filter(([scheme]) => only(scheme))) {
     const page = await mount(browser, bodyClass)
     try {
       const paint = await observe(page)

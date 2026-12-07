@@ -21,7 +21,7 @@ $slots: (
   radius-control, radius-lg, tonal-bg-opacity, card-border-mix, card-backdrop-blur, card-backdrop-saturate, chrome-border-mix,
   chrome-border-soft-mix, chrome-surface-mix, chrome-surface-strong-mix, separator-mix, handle-border-mix, handle-primary-mix,
 );
-// Parameters a variant's own scope reads: public rebindings or private --_qds-<variant>-* values.
+// Parameters a variant's own scope reads: public rebindings or private --_ods-<variant>-* values.
 $params: (
   font-family, font-family-display, font-weight-body, font-weight-display, overline, radius-xs, radius-sm, radius-md, radius-xl, space-md,
   motion-fast, motion-spring, motion-ease-out, spring, control-size-sm, control-size-md, control-size-lg, control-letter-spacing,

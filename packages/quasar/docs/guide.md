@@ -5,8 +5,8 @@ The details behind the [README](../README.md).
 ## How the styling is layered
 
 1. **Quasar Sass variables** (`quasar-variables`) change Quasar's own defaults where Quasar allows it.
-2. **Design tokens** (`--qds-*` custom properties) hold every colour, size, radius and motion value.
-3. **Component rules** cover what Quasar variables can't, scoped under the `.qds-ui` class that
+2. **Design tokens** (`--ods-*` custom properties) hold every colour, size, radius and motion value.
+3. **Component rules** cover what Quasar variables can't, scoped under the `.ods-ui` class that
    `configureDesignSystem()` adds to the body.
 
 ## CSS order and layers
@@ -19,7 +19,7 @@ importing anything:
 
 ```css
 /* quasar-layered.css */
-@layer qds-important, quasar, qds;
+@layer ods-important, quasar, ods;
 @import 'quasar/dist/quasar.css' layer(quasar);
 ```
 
@@ -31,7 +31,7 @@ import '@osmova/quasar-design-system/css/layered'
 
 Pick one path: don't mix the layered and unlayered bundles, and don't put unlayered Quasar CSS next to the layered
 bundle (a layer can't beat unlayered rules). Important declarations reverse layer order, which is why they live in
-the earliest `qds-important` layer.
+the earliest `ods-important` layer.
 
 ## Switching variants at runtime
 
@@ -51,17 +51,17 @@ import zenUrl from '@osmova/quasar-design-system/css/variants/zen?url'
 const urls = { win: winUrl, zen: zenUrl }
 
 async function switchVariant(name: keyof typeof urls) {
-  const previous = document.getElementById('qds-css')! // <link id="qds-css" rel="stylesheet" href="…">
+  const previous = document.getElementById('ods-css')! // <link id="ods-css" rel="stylesheet" href="…">
   const next = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: urls[name] })
   previous.after(next)
   await new Promise((resolve, reject) => { next.onload = resolve; next.onerror = reject })
   previous.remove()
-  next.id = 'qds-css'
+  next.id = 'ods-css'
   designSystem.setVariant(name)
 }
 ```
 
-The first `<link id="qds-css">` must come after Quasar's CSS. In development the runtime warns once if the active
+The first `<link id="ods-css">` must come after Quasar's CSS. In development the runtime warns once if the active
 variant's stylesheet is missing.
 
 Old variant names still work and map to the current ones: `fluent`, `air`, `studio` → `win`; `feather` → `ink`;
@@ -71,9 +71,9 @@ Old variant names still work and map to the current ones: `fluent`, `air`, `stud
 
 | Component | No `color` | With `color` | Opt-in |
 | --- | --- | --- | --- |
-| `QBtn` | neutral | solid role fill | `.qds-tonal` soft wash |
-| `QBadge` | neutral tint | solid role fill | `.qds-tonal` soft wash |
-| `QChip` | neutral tint | soft role tint | `.qds-solid` solid fill |
+| `QBtn` | neutral | solid role fill | `.ods-tonal` soft wash |
+| `QBadge` | neutral tint | solid role fill | `.ods-tonal` soft wash |
+| `QChip` | neutral tint | soft role tint | `.ods-solid` solid fill |
 
 Buttons follow a 24/32/40px scale (`size="sm"`, default, `size="lg"`); `dense` uses 24px.
 
@@ -81,9 +81,9 @@ Buttons follow a 24/32/40px scale (`size="sm"`, default, `size="lg"`); `dense` u
 
 Labels sit above a 32px control (24px dense). Other layouts, per field:
 
-- `qds-field--float`: Quasar's floating label inside a 48px control
-- `qds-field--stacked-animated`: the label moves to the top edge inside the control
-- `qds-form--label-start` with `qds-field--start`: labels in a side column on wide screens
+- `ods-field--float`: Quasar's floating label inside a 48px control
+- `ods-field--stacked-animated`: the label moves to the top edge inside the control
+- `ods-form--label-start` with `ods-field--start`: labels in a side column on wide screens
 
 ## Fonts
 
@@ -97,14 +97,14 @@ import '@osmova/quasar-design-system/fonts/selawik.css'
 To use Selawik for display text, set the token after the package CSS:
 
 ```css
-:root { --qds-font-family-display: 'Selawik', var(--qds-font-family); }
+:root { --ods-font-family-display: 'Selawik', var(--ods-font-family); }
 ```
 
 ## Materials
 
 In `win`, menus, popups and notifications use an acrylic material, dialogs a thicker one and tooltips a thin one.
-The page sits on a Mica backdrop. Cards stay solid; add `qds-material` (or `qds-material--thin` /
-`qds-material--thick`) to opt an element in.
+The page sits on a Mica backdrop. Cards stay solid; add `ods-material` (or `ods-material--thin` /
+`ods-material--thick`) to opt an element in.
 
 Materials become solid without `backdrop-filter` support, with reduced transparency, and in forced-colours mode.
 `ink` is always solid, `term` keeps acrylic on menus only, and `one` keeps it on menus, tooltips and popups.
@@ -127,22 +127,22 @@ const theme = configureDesignSystem(app, { variant: 'ink', inkColor: 'navy' })
 theme.setInkColor('black')
 ```
 
-Ink shows media in greyscale. Add `qds-media-color`, `qds-media-color-hover` or `qds-media-color-reveal` to keep
-colour. Handwriting is opt-in with `.qds-hand`; load its faces with `fonts/ink.css`.
+Ink shows media in greyscale. Add `ods-media-color`, `ods-media-color-hover` or `ods-media-color-reveal` to keep
+colour. Handwriting is opt-in with `.ods-hand`; load its faces with `fonts/ink.css`.
 
-**zen** has an opt-in `.qds-reading` class that removes decorative depth and motion.
+**zen** has an opt-in `.ods-reading` class that removes decorative depth and motion.
 
-**glass** keeps toolbars inside content plain; add `qds-glass-bar` to a `QToolbar` to float it.
+**glass** keeps toolbars inside content plain; add `ods-glass-bar` to a `QToolbar` to float it.
 
 ## Without the runtime
 
 You can apply a variant with classes alone:
 
 ```html
-<body class="qds-ui qds-variant-shadcn qds-theme-light" data-qds-shadcn-base-color="neutral">
+<body class="ods-ui ods-variant-shadcn ods-theme-light" data-ods-shadcn-base-color="neutral">
 ```
 
-Use `qds-theme-dark` for dark mode. Without the runtime, nothing syncs Quasar's dark mode, follows the system
+Use `ods-theme-dark` for dark mode. Without the runtime, nothing syncs Quasar's dark mode, follows the system
 preference, or saves the user's choice; that's up to your app.
 
 ## Scope and limitations
@@ -152,14 +152,14 @@ preference, or saves the user's choice; that's up to your app.
 - Put the variant, palette and mode on the **same element**.
 - Separate, non-overlapping themed roots work. A themed root **nested inside** another one is not supported; use
   separate render roots or an iframe instead.
-- To rebrand, override `--qds-color-*` on the body or the variant class, not only on `:root`.
+- To rebrand, override `--ods-color-*` on the body or the variant class, not only on `:root`.
 - The runtime works without a DOM for SSR; it applies system preference and saved choices once on the client.
 
 ## QWindow
 
 For layered setups use `css/extensions/qwindow/layered`, and import QWindow's own CSS into `layer(quasar)`.
 
-QWindow 3.0.0's own minimize action throws an error, so `QdsWindow` hides it and treats `minimized` as state your
+QWindow 3.0.0's own minimize action throws an error, so `OdsWindow` hides it and treats `minimized` as state your
 app controls (for example from a taskbar store).
 
 ## What isn't styled

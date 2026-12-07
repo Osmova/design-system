@@ -2,48 +2,48 @@
 @use '../importance';
 
 @mixin styles {
-  .qds-ui .q-dialog__backdrop { background: var(--qds-bg-overlay); }
+  .ods-ui .q-dialog__backdrop { background: var(--ods-bg-overlay); }
 
   // :where keeps Quasar's positioned-dialog corner flattening (0,2,1) in charge.
-  .qds-ui :where(.q-dialog__inner--minimized) > .q-card {
-    width: min(32rem, calc(100vw - 2 * var(--qds-space-md)));
-    border: var(--qds-border-width-control) solid var(--qds-material-stroke);
-    border-radius: var(--qds-radius-box);
-    box-shadow: var(--qds-material-edge), var(--qds-shadow-lg);
+  .ods-ui :where(.q-dialog__inner--minimized) > .q-card {
+    width: min(32rem, calc(100vw - 2 * var(--ods-space-md)));
+    border: var(--ods-border-width-control) solid var(--ods-material-stroke);
+    border-radius: var(--ods-radius-box);
+    box-shadow: var(--ods-material-edge), var(--ods-shadow-lg);
     @include materials.material(thick);
   }
 
   // The content animates, not the inner: fading the inner would make the card's backdrop blur snap in.
-  .qds-ui .q-dialog__inner:is(.q-transition--scale-enter-active, .q-transition--scale-leave-active) {
-    --qds-dialog-motion: min(var(--q-transition-duration, 300ms), var(--qds-motion-duration-slow));
-    transition: transform var(--qds-dialog-motion);
+  .ods-ui .q-dialog__inner:is(.q-transition--scale-enter-active, .q-transition--scale-leave-active) {
+    --ods-dialog-motion: min(var(--q-transition-duration, 300ms), var(--ods-motion-duration-slow));
+    transition: transform var(--ods-dialog-motion);
   }
 
-  .qds-ui .q-dialog__inner.q-transition--scale-leave-active { --qds-dialog-motion: min(var(--q-transition-duration, 300ms), var(--qds-motion-duration-medium)); }
-  .qds-ui .q-dialog__inner:is(.q-transition--scale-enter-from, .q-transition--scale-leave-to) { opacity: 1; transform: none; }
-  .qds-ui .q-dialog__inner:is(.q-transition--scale-enter-active, .q-transition--scale-leave-active) > * { transition: opacity var(--qds-dialog-motion) var(--qds-motion-ease-out), transform var(--qds-dialog-motion) var(--qds-motion-ease-out); }
-  .qds-ui .q-dialog__inner:is(.q-transition--scale-enter-from, .q-transition--scale-leave-to) > * { opacity: 0; transform: scale3d(0.95, 0.95, 1); }
+  .ods-ui .q-dialog__inner.q-transition--scale-leave-active { --ods-dialog-motion: min(var(--q-transition-duration, 300ms), var(--ods-motion-duration-medium)); }
+  .ods-ui .q-dialog__inner:is(.q-transition--scale-enter-from, .q-transition--scale-leave-to) { opacity: 1; transform: none; }
+  .ods-ui .q-dialog__inner:is(.q-transition--scale-enter-active, .q-transition--scale-leave-active) > * { transition: opacity var(--ods-dialog-motion) var(--ods-motion-ease-out), transform var(--ods-dialog-motion) var(--ods-motion-ease-out); }
+  .ods-ui .q-dialog__inner:is(.q-transition--scale-enter-from, .q-transition--scale-leave-to) > * { opacity: 0; transform: scale3d(0.95, 0.95, 1); }
 
-  .qds-ui .q-dialog__inner > .q-card > .q-card__section { padding: var(--qds-space-sm) var(--qds-space-lg); }
-  .qds-ui .q-dialog__inner > .q-card > .q-card__section:first-child { padding-block-start: var(--qds-space-lg); }
-  .qds-ui .q-dialog__inner > .q-card > .q-card__section:last-child { padding-block-end: var(--qds-space-lg); }
-  .qds-ui .q-dialog__inner > .q-card > .q-card__actions { gap: var(--qds-space-sm); padding: var(--qds-space-sm) var(--qds-space-lg) var(--qds-space-lg); }
-  .qds-ui .q-dialog__inner--minimized { padding: var(--qds-space-md); }
+  .ods-ui .q-dialog__inner > .q-card > .q-card__section { padding: var(--ods-space-sm) var(--ods-space-lg); }
+  .ods-ui .q-dialog__inner > .q-card > .q-card__section:first-child { padding-block-start: var(--ods-space-lg); }
+  .ods-ui .q-dialog__inner > .q-card > .q-card__section:last-child { padding-block-end: var(--ods-space-lg); }
+  .ods-ui .q-dialog__inner > .q-card > .q-card__actions { gap: var(--ods-space-sm); padding: var(--ods-space-sm) var(--ods-space-lg) var(--ods-space-lg); }
+  .ods-ui .q-dialog__inner--minimized { padding: var(--ods-space-md); }
 
   // Mobile select dialog: the width important caps Quasar's pinned 90vw for even gutters.
-  @media (max-width: 599.98px) { .qds-ui .q-select__dialog { @include importance.declarations { width: calc(100vw - 2 * var(--qds-space-lg)) !important; } } }
+  @media (max-width: 599.98px) { .ods-ui .q-select__dialog { @include importance.declarations { width: calc(100vw - 2 * var(--ods-space-lg)) !important; } } }
 
-  .qds-ui .q-dialog__title {
-    color: var(--qds-fg-strong);
+  .ods-ui .q-dialog__title {
+    color: var(--ods-fg-strong);
     font-size: 1.125rem;
-    font-weight: var(--qds-font-weight-h5);
-    line-height: var(--qds-line-height-h5);
+    font-weight: var(--ods-font-weight-h5);
+    line-height: var(--ods-line-height-h5);
     letter-spacing: normal;
   }
 
-  .qds-ui .q-dialog__message { color: var(--qds-fg-default); }
+  .ods-ui .q-dialog__message { color: var(--ods-fg-default); }
 
-  .qds-ui .q-dialog .q-card__actions .q-btn:is(.q-btn--flat, .q-btn--outline):not(:last-child, .text-negative, .text-warning, .text-positive, .disabled) { @include importance.declarations { color: var(--qds-fg-default) !important; } }
+  .ods-ui .q-dialog .q-card__actions .q-btn:is(.q-btn--flat, .q-btn--outline):not(:last-child, .text-negative, .text-warning, .text-positive, .disabled) { @include importance.declarations { color: var(--ods-fg-default) !important; } }
   // The Dialog plugin defaults its actions to Quasar's amber in dark mode.
-  .qds-ui .q-dialog-plugin .q-btn.text-amber { @include importance.declarations { color: var(--qds-fg-brand) !important; } }
+  .ods-ui .q-dialog-plugin .q-btn.text-amber { @include importance.declarations { color: var(--ods-fg-brand) !important; } }
 }

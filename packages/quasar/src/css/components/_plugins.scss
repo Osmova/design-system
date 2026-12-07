@@ -1,54 +1,54 @@
 @use '../materials';
 
 @mixin styles {
-  .qds-ui .q-dialog__inner > .q-bottom-sheet {
-    width: min(32rem, calc(100vw - 2 * var(--qds-space-md)));
-    max-height: calc(100vh - 2 * var(--qds-space-xl));
+  .ods-ui .q-dialog__inner > .q-bottom-sheet {
+    width: min(32rem, calc(100vw - 2 * var(--ods-space-md)));
+    max-height: calc(100vh - 2 * var(--ods-space-xl));
     margin-inline: auto;
-    padding-block-end: var(--qds-space-sm);
+    padding-block-end: var(--ods-space-sm);
     overflow: hidden auto;
-    border-radius: var(--qds-radius-box) var(--qds-radius-box) 0 0;
-    box-shadow: var(--qds-material-edge), var(--qds-shadow-lg);
+    border-radius: var(--ods-radius-box) var(--ods-radius-box) 0 0;
+    box-shadow: var(--ods-material-edge), var(--ods-shadow-lg);
     @include materials.material(thick);
   }
 
-  .qds-ui .q-dialog__inner > .q-bottom-sheet::before {
+  .ods-ui .q-dialog__inner > .q-bottom-sheet::before {
     content: '';
     display: block;
     width: 6.25rem;
-    height: var(--qds-space-sm);
-    margin: var(--qds-space-md) auto 0;
-    background: var(--qds-bg-surface-2);
-    border-radius: var(--qds-radius-full);
+    height: var(--ods-space-sm);
+    margin: var(--ods-space-md) auto 0;
+    background: var(--ods-bg-surface-2);
+    border-radius: var(--ods-radius-full);
   }
 
-  .qds-ui .q-dialog__inner > .q-bottom-sheet--grid { width: min(44rem, calc(100vw - 2 * var(--qds-space-md))); }
+  .ods-ui .q-dialog__inner > .q-bottom-sheet--grid { width: min(44rem, calc(100vw - 2 * var(--ods-space-md))); }
 
   @media (max-width: 599.98px) {
-    .qds-ui .q-dialog__inner--bottom:has(> .q-bottom-sheet) { padding-inline: 0; }
-    .qds-ui .q-dialog__inner > .q-bottom-sheet { width: 100%; padding-block-end: calc(var(--qds-space-sm) + env(safe-area-inset-bottom)); }
+    .ods-ui .q-dialog__inner--bottom:has(> .q-bottom-sheet) { padding-inline: 0; }
+    .ods-ui .q-dialog__inner > .q-bottom-sheet { width: 100%; padding-block-end: calc(var(--ods-space-sm) + env(safe-area-inset-bottom)); }
   }
 
-  .qds-ui .q-bottom-sheet .q-card__section { padding: var(--qds-space-md) var(--qds-space-lg); }
-  .qds-ui .q-bottom-sheet .q-dialog__message { color: var(--qds-fg-muted); }
-  .qds-ui .q-bottom-sheet--list .q-bottom-sheet__item { min-height: var(--qds-list-item-min-height); margin-inline: var(--qds-space-sm); padding-inline: var(--qds-space-md); border-radius: var(--qds-radius-item); }
-  .qds-ui .q-bottom-sheet--list .q-bottom-sheet__item > .q-item__section--avatar:empty { display: none; }
-  .qds-ui .q-bottom-sheet--grid .q-bottom-sheet__item { margin: var(--qds-space-xs); padding: var(--qds-space-sm); border-radius: var(--qds-radius-control); }
-  .qds-ui .q-bottom-sheet--grid .q-bottom-sheet__item:hover { background: var(--qds-state-hover); }
-  .qds-ui .q-bottom-sheet--grid .q-bottom-sheet__item:focus-visible { outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus); outline-offset: calc(-1 * var(--qds-focus-ring-width)); }
+  .ods-ui .q-bottom-sheet .q-card__section { padding: var(--ods-space-md) var(--ods-space-lg); }
+  .ods-ui .q-bottom-sheet .q-dialog__message { color: var(--ods-fg-muted); }
+  .ods-ui .q-bottom-sheet--list .q-bottom-sheet__item { min-height: var(--ods-list-item-min-height); margin-inline: var(--ods-space-sm); padding-inline: var(--ods-space-md); border-radius: var(--ods-radius-item); }
+  .ods-ui .q-bottom-sheet--list .q-bottom-sheet__item > .q-item__section--avatar:empty { display: none; }
+  .ods-ui .q-bottom-sheet--grid .q-bottom-sheet__item { margin: var(--ods-space-xs); padding: var(--ods-space-sm); border-radius: var(--ods-radius-control); }
+  .ods-ui .q-bottom-sheet--grid .q-bottom-sheet__item:hover { background: var(--ods-state-hover); }
+  .ods-ui .q-bottom-sheet--grid .q-bottom-sheet__item:focus-visible { outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus); outline-offset: calc(-1 * var(--ods-focus-ring-width)); }
 
-  .qds-ui .q-loading .q-loading__backdrop:not([class*='bg-']) { background: color-mix(in srgb, var(--qds-bg-canvas) 80%, transparent); opacity: 1; }
-  .qds-ui .q-loading .q-loading__box {
-    gap: var(--qds-space-sm);
+  .ods-ui .q-loading .q-loading__backdrop:not([class*='bg-']) { background: color-mix(in srgb, var(--ods-bg-canvas) 80%, transparent); opacity: 1; }
+  .ods-ui .q-loading .q-loading__box {
+    gap: var(--ods-space-sm);
     min-width: 8rem;
-    max-width: min(28rem, calc(100vw - 2 * var(--qds-space-lg)));
-    padding: var(--qds-space-lg);
-    color: var(--qds-fg-default);
-    background: var(--qds-bg-flyout);
-    border: var(--qds-border-width-control) solid var(--qds-material-stroke);
-    border-radius: var(--qds-radius-box);
-    box-shadow: var(--qds-shadow-lg);
+    max-width: min(28rem, calc(100vw - 2 * var(--ods-space-lg)));
+    padding: var(--ods-space-lg);
+    color: var(--ods-fg-default);
+    background: var(--ods-bg-flyout);
+    border: var(--ods-border-width-control) solid var(--ods-material-stroke);
+    border-radius: var(--ods-radius-box);
+    box-shadow: var(--ods-shadow-lg);
   }
-  .qds-ui .q-loading .q-loading__spinner { color: var(--qds-color-primary); }
-  .qds-ui .q-loading .q-loading__message { margin: var(--qds-space-md) var(--qds-space-sm) 0; color: var(--qds-fg-muted); }
+  .ods-ui .q-loading .q-loading__spinner { color: var(--ods-color-primary); }
+  .ods-ui .q-loading .q-loading__message { margin: var(--ods-space-md) var(--ods-space-sm) 0; color: var(--ods-fg-muted); }
 }

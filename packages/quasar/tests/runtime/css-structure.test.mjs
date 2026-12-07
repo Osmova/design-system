@@ -10,8 +10,8 @@ const root = new URL('../../', import.meta.url)
 const read = (path) => readFileSync(new URL(path, root), 'utf8')
 const entries = [['index', ''], ['index.layered', 'layered/']]
 const bridges = /^--q-(primary|secondary|accent|positive|negative|warning|info)$/
-const order = ['qds.base', 'qds.utilities', 'qds.quasar']
-const explicitModifier = /\.qds-(?:card--borderless|tabs--(?:ink|line))(?![\w-])/
+const order = ['ods.base', 'ods.utilities', 'ods.quasar']
+const explicitModifier = /\.ods-(?:card--borderless|tabs--(?:ink|line))(?![\w-])/
 const modifierOverrides = [
   'glass|.q-tab__content|false|color|color',
   'glass|.q-tab__indicator|false|display|display',
@@ -22,8 +22,8 @@ const modifierOverrides = [
   'zen|.q-tab__indicator|false|display|display',
   'zen|.q-tab__indicator|false|height|height',
 ]
-// Keyframes carry no selector scope: like the partition, a `qds-variant-<name>-*` name belongs to that variant, any other name is shared.
-const keyframesOwner = (at) => VARIANT_SCOPES.find((name) => at.some((node) => node.name.endsWith('keyframes') && node.params.startsWith(`qds-variant-${name}-`))) ?? null
+// Keyframes carry no selector scope: like the partition, a `ods-variant-<name>-*` name belongs to that variant, any other name is shared.
+const keyframesOwner = (at) => VARIANT_SCOPES.find((name) => at.some((node) => node.name.endsWith('keyframes') && node.params.startsWith(`ods-variant-${name}-`))) ?? null
 const owner = (selector, at) => at.some((node) => node.name.endsWith('keyframes')) ? keyframesOwner(at) : ownerOfSelector(selector)
 
 function rules(css) {
@@ -46,18 +46,18 @@ function checkOrder(rows, layered) {
     assert.ok(layers.length <= 1, `${selector}: nested layers are unsupported`)
     const layer = layers[0]
     for (const [prop, value, important] of declarations) {
-      if (prop === '--_qds-variant') {
-        assert.equal(layer, 'qds.tokens', selector)
+      if (prop === '--_ods-variant') {
+        assert.equal(layer, 'ods.tokens', selector)
         assert.equal(owner, value, selector)
         sentinels.add(value)
       }
       if (bridges.test(prop)) assert.equal(layer, undefined, `${selector}: ${prop} is a native bridge`)
-      if (layer === 'qds.tokens' || bridges.test(prop) || at.some((n) => n.name.endsWith('keyframes'))) continue
+      if (layer === 'ods.tokens' || bridges.test(prop) || at.some((n) => n.name.endsWith('keyframes'))) continue
       if (!layered) assert.equal(layer, undefined, selector)
-      else if (important) assert.equal(layer, 'qds-important', selector)
+      else if (important) assert.equal(layer, 'ods-important', selector)
       else {
         assert.ok(order.includes(layer), `${selector}: unexpected layer ${layer}`)
-        if (owner) assert.equal(layer, 'qds.quasar', selector)
+        if (owner) assert.equal(layer, 'ods.quasar', selector)
         const index = order.indexOf(layer)
         assert.ok(index >= lastNormalLayer, `${selector}: layer stream out of order`)
         lastNormalLayer = index
@@ -72,19 +72,19 @@ function checkOrder(rows, layered) {
 }
 
 test('selector ownership parses branches, quoted attributes and the Zen reading marker', () => {
-  assert.equal(ownerOfSelector('.qds-ui [title=".qds-variant-win"]'), null)
-  assert.equal(ownerOfSelector(':is(.qds-ui,.qds-ui *) .qds-reading h1'), 'zen')
-  assert.throws(() => ownerOfSelector(':is(.qds-variant-win,.qds-variant-glass) .q-btn'), /Ambiguous owner/)
-  assert.throws(() => ownerOfSelector('.qds-variant-unknown .q-btn'), /Unknown owner/)
-  const mixed = '.a,.qds-variant-win .b,.qds-reading .c,.d{color:inherit}'
-  assert.deepEqual(rules(partitionCss(mixed).win).map((row) => row.selector), ['.a', '.qds-variant-win .b', '.d'])
-  assert.deepEqual(rules(partitionCss(mixed).zen).map((row) => row.selector), ['.a', '.qds-reading .c', '.d'])
+  assert.equal(ownerOfSelector('.ods-ui [title=".ods-variant-win"]'), null)
+  assert.equal(ownerOfSelector(':is(.ods-ui,.ods-ui *) .ods-reading h1'), 'zen')
+  assert.throws(() => ownerOfSelector(':is(.ods-variant-win,.ods-variant-glass) .q-btn'), /Ambiguous owner/)
+  assert.throws(() => ownerOfSelector('.ods-variant-unknown .q-btn'), /Unknown owner/)
+  const mixed = '.a,.ods-variant-win .b,.ods-reading .c,.d{color:inherit}'
+  assert.deepEqual(rules(partitionCss(mixed).win).map((row) => row.selector), ['.a', '.ods-variant-win .b', '.d'])
+  assert.deepEqual(rules(partitionCss(mixed).zen).map((row) => row.selector), ['.a', '.ods-reading .c', '.d'])
 })
 
 test('selector ownership, layer/routing and ordered partitions match both compiled entries', () => {
   assert.deepEqual([...VARIANT_SCOPES].sort(), Object.keys(DESIGN_SYSTEM_VARIANTS).sort())
   const shared = ['_base.scss', '_utilities.scss', ...readdirSync(new URL('src/css/components/', root)).filter((f) => f.endsWith('.scss')).map((f) => `components/${f}`)]
-  for (const name of shared) assert.doesNotMatch(read(`src/css/${name}`), /\.qds-(?:variant-|reading\b)/, name)
+  for (const name of shared) assert.doesNotMatch(read(`src/css/${name}`), /\.ods-(?:variant-|reading\b)/, name)
   for (const [entry, prefix] of entries) {
     const full = rules(compileEntry(new URL(`src/css/${entry}.scss`, root).pathname))
     assert.deepEqual(checkOrder(full, Boolean(prefix)), [...VARIANT_SCOPES].sort(), entry)

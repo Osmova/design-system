@@ -14,6 +14,6 @@ export const catalogLinks: CatalogLink[] = [
     name: 'storybook',
     label: 'Storybook',
     description: 'Storybook component catalog',
-    href: env.VITE_QDS_STORYBOOK_URL || 'storybook/',
+    href: env.VITE_ODS_STORYBOOK_URL || 'storybook/',
   },
 ]

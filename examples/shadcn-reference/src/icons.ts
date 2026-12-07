@@ -1,5 +1,5 @@
 // Import alias only: upstream component files stay byte-exact. Lucide glyphs come
-// from lucide-static at the same version the QDS Lucide icon set is generated from.
+// from lucide-static at the same version the ODS Lucide icon set is generated from.
 import { defineComponent, h } from 'vue'
 import { Check as check, ChevronDown as chevronDown, ChevronRight as chevronRight, ChevronUp as chevronUp, Circle as circle, Folder as folder, House as house, PanelLeft as panelLeft, Plus as plus, Settings as settings, X as x } from 'lucide-static'
 

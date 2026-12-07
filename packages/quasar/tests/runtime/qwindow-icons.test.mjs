@@ -4,9 +4,9 @@ import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { Quasar } from 'quasar'
 import { ppCornersOut, ppX } from 'quasar-extras-svg-icons/phosphor-icons-v2'
-import { qdsIconSet } from '@osmova/quasar-design-system/icons/quasar-icon-set'
-import { qdsLucideIconSet } from '@osmova/quasar-design-system/icons/lucide-icon-set'
-import { QdsWindow } from '@osmova/quasar-design-system/qwindow'
+import { odsIconSet } from '@osmova/quasar-design-system/icons/quasar-icon-set'
+import { odsLucideIconSet } from '@osmova/quasar-design-system/icons/lucide-icon-set'
+import { OdsWindow } from '@osmova/quasar-design-system/qwindow'
 
 const actions = ['embedded', 'close']
 const userAgent = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
@@ -20,7 +20,7 @@ const customQds = {
 async function render({ iconSet, windowProps = {} } = {}) {
   const ssrContext = { req: { headers: { 'user-agent': userAgent } } }
   const app = createSSRApp({
-    render: () => h(QdsWindow, {
+    render: () => h(OdsWindow, {
       modelValue: true,
       title: 'Proof',
       actions,
@@ -28,7 +28,7 @@ async function render({ iconSet, windowProps = {} } = {}) {
     }),
   })
 
-  app.use(Quasar, { iconSet: { ...qdsIconSet, ...(iconSet ? { qds: iconSet } : {}) } }, ssrContext)
+  app.use(Quasar, { iconSet: { ...odsIconSet, ...(iconSet ? { qds: iconSet } : {}) } }, ssrContext)
   return renderToString(app, ssrContext)
 }
 
@@ -37,9 +37,9 @@ function pathData(icon) {
 }
 
 function buttons(html) {
-  return [...html.matchAll(/<button[^>]*class="[^"]*qds-window__action[^"]*"[^>]*>([\s\S]*?)<\/button>/g)]
+  return [...html.matchAll(/<button[^>]*class="[^"]*ods-window__action[^"]*"[^>]*>([\s\S]*?)<\/button>/g)]
     .map((match) => ({
-      key: match[0].match(/qds-window__action--([a-z]+)/)[1],
+      key: match[0].match(/ods-window__action--([a-z]+)/)[1],
       label: match[0].match(/aria-label="([^"]*)"/)[1],
       markup: match[1],
     }))
@@ -88,9 +88,9 @@ test('a non-string glyph never reaches the DOM and the Phosphor fallback stays',
 })
 
 test('the Lucide set drives the titlebar glyphs for both action render paths', async () => {
-  const html = await render({ iconSet: qdsLucideIconSet.qds })
+  const html = await render({ iconSet: odsLucideIconSet.qds })
 
-  assert.ok(buttonFor(html, 'embedded', 'Float').markup.includes(pathData(qdsLucideIconSet.qds.embedded.off)))
-  assert.ok(buttonFor(html, 'close').markup.includes(pathData(qdsLucideIconSet.qds.close)))
+  assert.ok(buttonFor(html, 'embedded', 'Float').markup.includes(pathData(odsLucideIconSet.qds.embedded.off)))
+  assert.ok(buttonFor(html, 'close').markup.includes(pathData(odsLucideIconSet.qds.close)))
   assert.ok(!html.includes(pathData(ppX)))
 })

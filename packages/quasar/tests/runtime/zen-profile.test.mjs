@@ -30,8 +30,8 @@ test('every Zen rule is scoped to the Zen profile and borrows no other profile s
   const css = compile(`@use 'src/css/variants/zen/components' as zen;
     @include zen.styles;`)
   for (const [path] of flattenRules(css)) {
-    assert.match(path, /\.qds-variant-zen/, `unscoped Zen rule: ${path}`)
-    assert.doesNotMatch(path, /qds-variant-(fluent|ink|one|term|shadcn|glass)/, `Zen borrowed another profile scope: ${path}`)
+    assert.match(path, /\.ods-variant-zen/, `unscoped Zen rule: ${path}`)
+    assert.doesNotMatch(path, /ods-variant-(fluent|ink|one|term|shadcn|glass)/, `Zen borrowed another profile scope: ${path}`)
   }
 })
 
@@ -53,20 +53,20 @@ test('Zen declares no inherited Fluent focus bar, rail, acrylic or Ink sketch tr
 
 // Reading presentation is an explicit class, removes decorative depth and
 // motion, and keeps every boundary. It claims nothing about e-paper hardware.
-test('the .qds-reading modifier removes depth and motion while every Zen boundary survives', () => {
+test('the .ods-reading modifier removes depth and motion while every Zen boundary survives', () => {
   const css = compile(`@use 'src/css/variants/zen/components' as zen;
     @include zen.styles;`)
-  const reading = flattenRules(css).filter(([path]) => path.includes('.qds-reading'))
+  const reading = flattenRules(css).filter(([path]) => path.includes('.ods-reading'))
   assert.ok(reading.length >= 3)
   for (const [path] of reading) {
-    assert.match(path, /\.qds-variant-zen\.qds-reading/, `reading rules stay scoped to Zen: ${path}`)
+    assert.match(path, /\.ods-variant-zen\.ods-reading/, `reading rules stay scoped to Zen: ${path}`)
   }
   const declarations = reading.map(([, body]) => body).join(';')
   for (const removed of ['box-shadow:none', 'transition:none', 'animation:none', 'backdrop-filter:none', 'background-image:none']) {
     assert.ok(declarations.includes(removed), `reading must set ${removed}`)
   }
   assert.doesNotMatch(declarations, /border(-[a-z]+)?:\s*(none|0)/, 'reading must not remove a Zen boundary')
-  assert.doesNotMatch(css, /@media\b[^{}]*\{[^{}]*\.qds-reading|pointer:|hover:|-webkit-min-device|monochrome|update:/)
+  assert.doesNotMatch(css, /@media\b[^{}]*\{[^{}]*\.ods-reading|pointer:|hover:|-webkit-min-device|monochrome|update:/)
 })
 
 // ── Contrast is a hard gate, computed from the shipped token values ──────────
@@ -152,32 +152,32 @@ const zenProgram = (extra = '') => `@use 'src/css/variants/zen/components' as ze
 
 test('a deliberately cross-profile-corrupted control fails the Zen scope check', () => {
   const corrupt = compile(zenProgram(`
-    :is(.qds-ui.qds-variant-fluent, .qds-ui .qds-variant-fluent) .q-btn { border-radius: 12px; }
-    .qds-ui .q-tab__indicator { background: red; }`))
+    :is(.ods-ui.ods-variant-fluent, .ods-ui .ods-variant-fluent) .q-btn { border-radius: 12px; }
+    .ods-ui .q-tab__indicator { background: red; }`))
   const paths = flattenRules(corrupt).map(([path]) => path)
-  assert.ok(paths.some((path) => !/\.qds-variant-zen/.test(path)), 'the corrupted control must contain an unscoped rule')
-  assert.ok(paths.some((path) => /qds-variant-fluent/.test(path)), 'the corrupted control must borrow another profile scope')
+  assert.ok(paths.some((path) => !/\.ods-variant-zen/.test(path)), 'the corrupted control must contain an unscoped rule')
+  assert.ok(paths.some((path) => /ods-variant-fluent/.test(path)), 'the corrupted control must borrow another profile scope')
   assert.throws(() => {
     for (const path of paths) {
-      assert.match(path, /\.qds-variant-zen/)
-      assert.doesNotMatch(path, /qds-variant-(fluent|ink|one|term|shadcn|glass)/)
+      assert.match(path, /\.ods-variant-zen/)
+      assert.doesNotMatch(path, /ods-variant-(fluent|ink|one|term|shadcn|glass)/)
     }
   }, 'the scope check must reject the corrupted control')
 })
 
 // A `dark` prop on a light page inverts by rebinding the alias tokens and
-// treats --qds-surface-N as the value it inverts from. A profile that paints
-// straight from --qds-surface-N therefore keeps its light face under a
+// treats --ods-surface-N as the value it inverts from. A profile that paints
+// straight from --ods-surface-N therefore keeps its light face under a
 // local-dark surface while the text flips, which measured 1.00:1 before this
 // gate existed.
-test('Zen paints every surface through a rebindable alias, never a raw --qds-surface-N', () => {
+test('Zen paints every surface through a rebindable alias, never a raw --ods-surface-N', () => {
   const bundle = compile("@use 'src/css/index.scss';")
   const offenders = []
   for (const [path, declarations] of flattenRules(bundle)) {
-    if (!/\.qds-variant-zen/.test(path)) continue
+    if (!/\.ods-variant-zen/.test(path)) continue
     for (const declaration of declarations.split(';')) {
-      if (!/^(background|background-color|--_qds-zen-face)\s*:/.test(declaration.trim())) continue
-      if (/var\(--qds-surface-[0-9]/.test(declaration)) offenders.push(`${path}{${declaration.trim()}}`)
+      if (!/^(background|background-color|--_ods-zen-face)\s*:/.test(declaration.trim())) continue
+      if (/var\(--ods-surface-[0-9]/.test(declaration)) offenders.push(`${path}{${declaration.trim()}}`)
     }
   }
   assert.deepEqual(offenders, [])
@@ -186,9 +186,9 @@ test('Zen paints every surface through a rebindable alias, never a raw --qds-sur
 test('with the compatibility grammar removed the Zen field still paints its own well in every state', () => {
   const css = compile(zenProgram())
   for (const expected of [
-    /\.q-field__control\{[^}]*background:var\(--qds-control-fill-default\)/,
-    /\.q-field__control:hover\{background:var\(--qds-control-fill-default\)\}/,
-    /\.q-field--focused \.q-field__control\{[^}]*background:var\(--qds-control-fill-default\)/,
+    /\.q-field__control\{[^}]*background:var\(--ods-control-fill-default\)/,
+    /\.q-field__control:hover\{background:var\(--ods-control-fill-default\)\}/,
+    /\.q-field--focused \.q-field__control\{[^}]*background:var\(--ods-control-fill-default\)/,
   ]) assert.match(css, expected)
 })
 
@@ -198,18 +198,18 @@ test('with the compatibility grammar removed the Zen field still paints its own 
 const tokenCss = compile("@use 'src/themes/default';")
 function zenScope(dark) {
   const blocks = [...tokenCss.matchAll(/([^{}]*)\{([^{}]*)\}/g)]
-    .filter(([, selector]) => dark ? /\.qds-theme-dark\.qds-variant-zen/.test(selector) : selector.trim() === '.qds-variant-zen')
+    .filter(([, selector]) => dark ? /\.ods-theme-dark\.ods-variant-zen/.test(selector) : selector.trim() === '.ods-variant-zen')
   return Object.fromEntries(blocks.flatMap(([, , body]) => [...body.matchAll(/(--[\w-]+):([^;]+)/g)].map((m) => [m[1], m[2].trim()])))
 }
 
 for (const dark of [false, true]) {
   test(`Zen ${dark ? 'dark' : 'light'} depth tokens: lifts are outset, wells and press are inset`, () => {
     const scope = zenScope(dark)
-    for (const lift of ['--qds-shadow-sm', '--_qds-zen-lift-2', '--_qds-zen-lift-3', '--qds-shadow-md', '--qds-shadow-lg']) {
+    for (const lift of ['--ods-shadow-sm', '--_ods-zen-lift-2', '--_ods-zen-lift-3', '--ods-shadow-md', '--ods-shadow-lg']) {
       assert.ok(scope[lift], `${lift} is emitted`)
       assert.doesNotMatch(scope[lift], /inset/, `${lift} lifts`)
     }
-    for (const recess of ['--_qds-zen-inset', '--_qds-zen-press', '--_qds-zen-edge']) {
+    for (const recess of ['--_ods-zen-inset', '--_ods-zen-press', '--_ods-zen-edge']) {
       assert.ok(scope[recess], `${recess} is emitted`)
       for (const layer of scope[recess].split(/,(?![^(]*\))/)) assert.match(layer, /inset/, `${recess} recesses: ${layer}`)
     }
@@ -222,14 +222,14 @@ test('Zen pressed states recede: an inset shadow and no upward travel', () => {
   assert.ok(pressed.length >= 4)
   for (const [path, body] of pressed) {
     assert.doesNotMatch(body, /translateY\(-/, `pressed must not lift: ${path}`)
-    assert.doesNotMatch(body, /--_qds-zen-lift|--qds-shadow-(md|lg)/, `pressed must not add elevation: ${path}`)
+    assert.doesNotMatch(body, /--_ods-zen-lift|--ods-shadow-(md|lg)/, `pressed must not add elevation: ${path}`)
   }
-  assert.match(css, /\.q-btn:not\(\.disabled\):active\{[^}]*--_qds-zen-depth: ?var\(--_qds-zen-press\)/)
+  assert.match(css, /\.q-btn:not\(\.disabled\):active\{[^}]*--_ods-zen-depth: ?var\(--_ods-zen-press\)/)
 })
 
 test('Zen focus pairs the glow with a real outline or boundary, never the glow alone', () => {
   const rules = flattenRules(compile(zenProgram()))
-  const glows = rules.filter(([, body]) => /0 0 0 0?\.25rem color-mix\(in srgb, ?var\(--qds-stroke-(focus|error)\)/.test(body))
+  const glows = rules.filter(([, body]) => /0 0 0 0?\.25rem color-mix\(in srgb, ?var\(--ods-stroke-(focus|error)\)/.test(body))
   assert.ok(glows.length >= 2)
   for (const [path, body] of glows) {
     // QBtn already carries the shared 2px outline through the importance channel.
@@ -238,7 +238,7 @@ test('Zen focus pairs the glow with a real outline or boundary, never the glow a
   }
 })
 
-const zenSelector = '.qds-variant-zen:is(.qds-ui,.qds-ui *)'
+const zenSelector = '.ods-variant-zen:is(.ods-ui,.ods-ui *)'
 // Notify and soft banners must stay out: the shared layer repaints them as neutral washes.
 const paintedSurface = ':is(:is(.bg-primary,.bg-secondary,.bg-accent,.bg-positive,.bg-negative,.bg-warning,.bg-info,.bg-dark),.q-bar--dark)'
   + ':not(.q-btn,.q-chip,.q-badge,.q-toggle__track,.q-slider__selection,.q-notification,.q-banner:where(.bg-positive,.bg-negative,.bg-warning,.bg-info))'
@@ -267,20 +267,20 @@ test('Zen routes only native color, focus and transparent chrome overrides throu
     if (declaration.startsWith('background-color:')) {
       assert.match(path, /prefers-reduced-transparency:\s*reduce/)
       assert.match(path, /\.bg-transparent/)
-      assert.match(declaration, /^background-color:var\(--_qds-zen-surface-fill,/)
+      assert.match(declaration, /^background-color:var\(--_ods-zen-surface-fill,/)
     } else if (declaration.startsWith('outline:') && path === `${zenSelector} .q-btn:focus-visible`) {
       // Restores the 0.11 shared button outline that ab22671 removed; only !important beats QBtn's `.no-outline`.
-      assert.match(declaration, /^outline:var\(--qds-focus-ring-width\) solid var\(--qds-stroke-focus\)\s*!important/i)
+      assert.match(declaration, /^outline:var\(--ods-focus-ring-width\) solid var\(--ods-stroke-focus\)\s*!important/i)
     } else if (declaration.startsWith('outline:')) {
       assert.match(path, /\.q-field__focusable-action:focus-visible$/)
-      assert.match(declaration, /^outline:var\(--qds-focus-ring-width\) solid currentColor\s*!important/i)
+      assert.match(declaration, /^outline:var\(--ods-focus-ring-width\) solid currentColor\s*!important/i)
     } else if (/prefers-reduced-transparency/.test(path)) {
       assert.match(path, /\.bg-transparent/)
-      assert.match(declaration, /^color:var\(--_qds-zen-surface-ink, ?var\(--qds-fg-default\)\)\s*!important/)
+      assert.match(declaration, /^color:var\(--_ods-zen-surface-ink, ?var\(--ods-fg-default\)\)\s*!important/)
     } else if (/^color:#fff\s*!important/i.test(declaration)) {
       assert.equal(path, `${zenSelector} .q-chip.bg-dark`)
     } else {
-      assert.match(declaration, /^color:var\(--_qds-zen-surface-ink,/)
+      assert.match(declaration, /^color:var\(--_ods-zen-surface-ink,/)
       for (const selector of selectorList(path)) {
         assert.ok(selector.startsWith(`${zenSelector} ${paintedSurface}`), `important ink outside a painted surface: ${selector}`)
         assert.ok(paintedTargets.includes(selector.slice(zenSelector.length + paintedSurface.length + 1)), `unexpected important ink target: ${selector}`)
@@ -288,7 +288,7 @@ test('Zen routes only native color, focus and transparent chrome overrides throu
     }
   }
   assert.equal(important(layered).length, rules.length)
-  for (const [path] of important(layered)) assert.match(path, /@layer qds-important/)
+  for (const [path] of important(layered)) assert.match(path, /@layer ods-important/)
 })
 
 // Inverted ink surfaces (tooltip, value bubble, dock stop) and the switch glyphs.

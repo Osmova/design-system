@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { qdsLucideIconSet } from '../../dist/icons/lucide-icon-set.js'
-import { qdsIconSet } from '../../dist/icons/quasar-icon-set.js'
+import { odsLucideIconSet } from '../../dist/icons/lucide-icon-set.js'
+import { odsIconSet } from '../../dist/icons/quasar-icon-set.js'
 
 const commandArity = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7, Z: 0 }
 const numberPattern = /[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/y
@@ -59,14 +59,14 @@ function assertValidPathData(data, label) {
 }
 
 test('generated Lucide set covers Quasar icon-set keys with stroke-preserving raw SVG paths', () => {
-  assert.equal(qdsLucideIconSet.name, 'qds-lucide')
-  assert.deepEqual(Object.keys(qdsLucideIconSet), [...Object.keys(qdsIconSet), 'qds'], 'Quasar top-level icon-set keys plus the QdsWindow group')
-  assert.deepEqual(Object.keys(qdsLucideIconSet.qds), ['close', 'minimize', 'fullscreen', 'pinned', 'embedded', 'maximize'])
-  const { embedded, maximize, ...flatQds } = qdsLucideIconSet.qds
-  const sets = [...Object.entries(qdsIconSet).filter(([group]) => group !== 'name')
+  assert.equal(odsLucideIconSet.name, 'ods-lucide')
+  assert.deepEqual(Object.keys(odsLucideIconSet), [...Object.keys(odsIconSet), 'qds'], 'Quasar top-level icon-set keys plus the OdsWindow group')
+  assert.deepEqual(Object.keys(odsLucideIconSet.qds), ['close', 'minimize', 'fullscreen', 'pinned', 'embedded', 'maximize'])
+  const { embedded, maximize, ...flatQds } = odsLucideIconSet.qds
+  const sets = [...Object.entries(odsIconSet).filter(([group]) => group !== 'name')
     .map(([group, sourceGroup]) => {
-      assert.deepEqual(Object.keys(qdsLucideIconSet[group]), Object.keys(sourceGroup), `${group} keys`)
-      return [group, qdsLucideIconSet[group]]
+      assert.deepEqual(Object.keys(odsLucideIconSet[group]), Object.keys(sourceGroup), `${group} keys`)
+      return [group, odsLucideIconSet[group]]
     }),
     ['qds', { ...flatQds, embeddedOn: embedded.on, embeddedOff: embedded.off, maximizeOn: maximize.on, maximizeOff: maximize.off }]]
   assert.equal(embedded.on, maximize.off)
@@ -81,8 +81,8 @@ test('generated Lucide set covers Quasar icon-set keys with stroke-preserving ra
         const [data, style, extraSegment] = segment.split('@@')
         assertValidPathData(data, `${group}.${key}`)
         assert.equal(extraSegment, undefined, `${group}.${key} path encoding`)
-        assert.match(style, /stroke-width:var\(--qds-icon-stroke-width,2\)/, `${group}.${key} uses the registered stroke token`)
-        assert.equal(style, 'fill:none;stroke:currentColor;stroke-width:var(--qds-icon-stroke-width,2);stroke-linecap:round;stroke-linejoin:round', `${group}.${key} stroke style`)
+        assert.match(style, /stroke-width:var\(--ods-icon-stroke-width,2\)/, `${group}.${key} uses the registered stroke token`)
+        assert.equal(style, 'fill:none;stroke:currentColor;stroke-width:var(--ods-icon-stroke-width,2);stroke-linecap:round;stroke-linejoin:round', `${group}.${key} stroke style`)
       }
     }
   }

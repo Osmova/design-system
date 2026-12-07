@@ -2,120 +2,120 @@
 @use '../materials';
 @use '../selectors';
 
-$framed: '.q-card--bordered, .qds-card--readable, .qds-card--contrast, .qds-card--opaque, .qds-card--solid';
+$framed: '.q-card--bordered, .ods-card--readable, .ods-card--contrast, .ods-card--opaque, .ods-card--solid';
 $local-dark: selectors.$local-dark;
 $explicit-dark: selectors.$explicit-dark;
 
 @mixin modifiers {
-  .qds-ui .qds-card--borderless:is(.q-card, .qds-card):not(.qds-card--transient, .qds-material) {
-    background: var(--qds-bg-surface-1);
+  .ods-ui .ods-card--borderless:is(.q-card, .ods-card):not(.ods-card--transient, .ods-material) {
+    background: var(--ods-bg-surface-1);
     border: 0;
     box-shadow: none;
     backdrop-filter: none;
   }
-  .qds-ui .qds-card--borderless:is(.q-card.cursor-pointer, a.q-card, .q-card[tabindex='0']):hover:not(.qds-card--transient, .qds-material) { background: var(--qds-bg-card-hover); }
+  .ods-ui .ods-card--borderless:is(.q-card.cursor-pointer, a.q-card, .q-card[tabindex='0']):hover:not(.ods-card--transient, .ods-material) { background: var(--ods-bg-card-hover); }
 }
 
 @mixin styles {
   // A `dark` prop on a light page re-points the semantic aliases at an inverted surface.
   #{$explicit-dark} {
-    --qds-fg-default: var(--qds-surface-0);
-    --qds-fg-strong: var(--qds-surface-0);
-    --qds-fg-muted: color-mix(in srgb, var(--qds-surface-0) 72%, var(--qds-text-muted));
-    --qds-fg-disabled: color-mix(in srgb, var(--qds-surface-0) 40%, var(--qds-text-strong));
-    --qds-fg-brand: var(--qds-fg-primary);
-    --qds-bg-canvas: var(--qds-text-strong);
-    --qds-bg-card: var(--qds-text-strong);
-    --qds-bg-flyout: var(--qds-text-strong);
-    --qds-menu-bg: var(--qds-text-strong);
-    --qds-material-thin-bg: var(--qds-text-strong);
-    --qds-material-regular-bg: var(--qds-text-strong);
-    --qds-material-thick-bg: var(--qds-text-strong);
-    --qds-material-thin-filter: none;
-    --qds-material-regular-filter: none;
-    --qds-material-thick-filter: none;
-    --qds-material-edge: inset 0 0 0 0 transparent;
-    --qds-material-stroke: var(--qds-stroke-subtle);
-    --qds-bg-card-hover: color-mix(in srgb, var(--qds-surface-0) 6%, var(--qds-text-strong));
-    --qds-bg-surface-1: color-mix(in srgb, var(--qds-surface-0) 6%, var(--qds-text-strong));
-    --qds-bg-surface-2: color-mix(in srgb, var(--qds-surface-0) 10%, var(--qds-text-strong));
-    --qds-bg-layer: color-mix(in srgb, var(--qds-surface-0) 16%, var(--qds-text-strong));
-    --qds-control-fill-default: var(--qds-text-strong);
-    --qds-control-fill-hover: color-mix(in srgb, var(--qds-surface-0) 6%, var(--qds-text-strong));
-    --qds-control-fill-pressed: color-mix(in srgb, var(--qds-surface-0) 10%, var(--qds-text-strong));
-    --qds-control-fill-disabled: color-mix(in srgb, var(--qds-surface-0) 10%, var(--qds-text-strong));
-    --qds-control-stroke-default: color-mix(in srgb, var(--qds-surface-0) 8%, transparent);
-    --qds-control-stroke-top: color-mix(in srgb, var(--qds-surface-0) 10%, transparent);
-    --qds-control-stroke-bottom: var(--qds-control-stroke-default);
-    --qds-control-stroke-secondary: color-mix(in srgb, var(--qds-surface-0) 14%, transparent);
-    --qds-control-stroke-strong: color-mix(in srgb, var(--qds-surface-0) 54%, transparent);
-    --qds-control-stroke-on-accent-top: color-mix(in srgb, var(--qds-surface-0) 14%, transparent);
-    --qds-control-stroke-on-accent-bottom: color-mix(in srgb, var(--qds-text-strong) 40%, transparent);
-    --qds-control-fill-input-active: color-mix(in srgb, var(--qds-surface-0) 4%, var(--qds-text-strong));
-    --qds-card-fill: var(--qds-text-strong);
-    --qds-card-stroke: var(--qds-stroke-subtle);
-    --qds-field-label-bg: var(--qds-text-strong);
-    --qds-stroke-default: color-mix(in srgb, var(--qds-surface-0) 36%, transparent);
-    --qds-stroke-subtle: color-mix(in srgb, var(--qds-surface-0) 16%, transparent);
-    --qds-stroke-divider: color-mix(in srgb, var(--qds-surface-0) 16%, transparent);
-    --qds-stroke-strong: color-mix(in srgb, var(--qds-surface-0) 64%, transparent);
-    --qds-stroke-focus: var(--qds-fg-primary);
-    --qds-tab-active-rail: var(--qds-fg-primary);
-    --qds-state-hover: color-mix(in srgb, var(--qds-surface-0) 8%, transparent);
-    --qds-state-pressed: color-mix(in srgb, var(--qds-surface-0) 12%, transparent);
-    --qds-state-selected: color-mix(in srgb, var(--qds-fg-primary) 24%, transparent);
-    --qds-surface-brand-soft: color-mix(in srgb, var(--qds-color-primary) 36%, var(--qds-text-strong));
+    --ods-fg-default: var(--ods-surface-0);
+    --ods-fg-strong: var(--ods-surface-0);
+    --ods-fg-muted: color-mix(in srgb, var(--ods-surface-0) 72%, var(--ods-text-muted));
+    --ods-fg-disabled: color-mix(in srgb, var(--ods-surface-0) 40%, var(--ods-text-strong));
+    --ods-fg-brand: var(--ods-fg-primary);
+    --ods-bg-canvas: var(--ods-text-strong);
+    --ods-bg-card: var(--ods-text-strong);
+    --ods-bg-flyout: var(--ods-text-strong);
+    --ods-menu-bg: var(--ods-text-strong);
+    --ods-material-thin-bg: var(--ods-text-strong);
+    --ods-material-regular-bg: var(--ods-text-strong);
+    --ods-material-thick-bg: var(--ods-text-strong);
+    --ods-material-thin-filter: none;
+    --ods-material-regular-filter: none;
+    --ods-material-thick-filter: none;
+    --ods-material-edge: inset 0 0 0 0 transparent;
+    --ods-material-stroke: var(--ods-stroke-subtle);
+    --ods-bg-card-hover: color-mix(in srgb, var(--ods-surface-0) 6%, var(--ods-text-strong));
+    --ods-bg-surface-1: color-mix(in srgb, var(--ods-surface-0) 6%, var(--ods-text-strong));
+    --ods-bg-surface-2: color-mix(in srgb, var(--ods-surface-0) 10%, var(--ods-text-strong));
+    --ods-bg-layer: color-mix(in srgb, var(--ods-surface-0) 16%, var(--ods-text-strong));
+    --ods-control-fill-default: var(--ods-text-strong);
+    --ods-control-fill-hover: color-mix(in srgb, var(--ods-surface-0) 6%, var(--ods-text-strong));
+    --ods-control-fill-pressed: color-mix(in srgb, var(--ods-surface-0) 10%, var(--ods-text-strong));
+    --ods-control-fill-disabled: color-mix(in srgb, var(--ods-surface-0) 10%, var(--ods-text-strong));
+    --ods-control-stroke-default: color-mix(in srgb, var(--ods-surface-0) 8%, transparent);
+    --ods-control-stroke-top: color-mix(in srgb, var(--ods-surface-0) 10%, transparent);
+    --ods-control-stroke-bottom: var(--ods-control-stroke-default);
+    --ods-control-stroke-secondary: color-mix(in srgb, var(--ods-surface-0) 14%, transparent);
+    --ods-control-stroke-strong: color-mix(in srgb, var(--ods-surface-0) 54%, transparent);
+    --ods-control-stroke-on-accent-top: color-mix(in srgb, var(--ods-surface-0) 14%, transparent);
+    --ods-control-stroke-on-accent-bottom: color-mix(in srgb, var(--ods-text-strong) 40%, transparent);
+    --ods-control-fill-input-active: color-mix(in srgb, var(--ods-surface-0) 4%, var(--ods-text-strong));
+    --ods-card-fill: var(--ods-text-strong);
+    --ods-card-stroke: var(--ods-stroke-subtle);
+    --ods-field-label-bg: var(--ods-text-strong);
+    --ods-stroke-default: color-mix(in srgb, var(--ods-surface-0) 36%, transparent);
+    --ods-stroke-subtle: color-mix(in srgb, var(--ods-surface-0) 16%, transparent);
+    --ods-stroke-divider: color-mix(in srgb, var(--ods-surface-0) 16%, transparent);
+    --ods-stroke-strong: color-mix(in srgb, var(--ods-surface-0) 64%, transparent);
+    --ods-stroke-focus: var(--ods-fg-primary);
+    --ods-tab-active-rail: var(--ods-fg-primary);
+    --ods-state-hover: color-mix(in srgb, var(--ods-surface-0) 8%, transparent);
+    --ods-state-pressed: color-mix(in srgb, var(--ods-surface-0) 12%, transparent);
+    --ods-state-selected: color-mix(in srgb, var(--ods-fg-primary) 24%, transparent);
+    --ods-surface-brand-soft: color-mix(in srgb, var(--ods-color-primary) 36%, var(--ods-text-strong));
     // Surfaces outside the alias set, so nested chrome flips with the card.
-    --qds-toolbar-bg: var(--qds-bg-card);
-    --qds-mica-alt: var(--qds-bg-card);
-    --qds-segmented-track-bg: var(--qds-bg-surface-2);
-    --qds-segmented-thumb-bg: var(--qds-control-fill-default);
-    --qds-surface-focus-block: var(--qds-bg-surface-2);
+    --ods-toolbar-bg: var(--ods-bg-card);
+    --ods-mica-alt: var(--ods-bg-card);
+    --ods-segmented-track-bg: var(--ods-bg-surface-2);
+    --ods-segmented-thumb-bg: var(--ods-control-fill-default);
+    --ods-surface-focus-block: var(--ods-bg-surface-2);
 
     @each $role in roles.$names {
-      --qds-fg-#{$role}: color-mix(in srgb, var(--qds-color-#{$role}) 50%, var(--qds-surface-0));
+      --ods-fg-#{$role}: color-mix(in srgb, var(--ods-color-#{$role}) 50%, var(--ods-surface-0));
     }
     @each $role in accent, positive, negative, warning, info {
-      --qds-surface-#{$role}-soft: color-mix(in srgb, var(--qds-color-#{$role}) 28%, var(--qds-text-strong));
+      --ods-surface-#{$role}-soft: color-mix(in srgb, var(--ods-color-#{$role}) 28%, var(--ods-text-strong));
     }
 
-    color: var(--qds-fg-default);
+    color: var(--ods-fg-default);
   }
-  #{$explicit-dark} .qds-text-muted { color: var(--qds-fg-muted); }
-  #{$explicit-dark} .qds-text-strong { color: var(--qds-fg-strong); }
+  #{$explicit-dark} .ods-text-muted { color: var(--ods-fg-muted); }
+  #{$explicit-dark} .ods-text-strong { color: var(--ods-fg-strong); }
 
-  .qds-ui :is(.q-card, .qds-card, .qds-tile) {
-    color: var(--qds-fg-default);
-    background: var(--qds-card-fill);
-    border: var(--qds-border-width-control) solid var(--qds-card-stroke);
-    border-radius: var(--qds-card-radius);
-    box-shadow: var(--qds-card-shadow);
+  .ods-ui :is(.q-card, .ods-card, .ods-tile) {
+    color: var(--ods-fg-default);
+    background: var(--ods-card-fill);
+    border: var(--ods-border-width-control) solid var(--ods-card-stroke);
+    border-radius: var(--ods-card-radius);
+    box-shadow: var(--ods-card-shadow);
   }
 
-  .qds-ui .q-card--bordered,
-  .qds-ui :is(.q-card, .qds-card):is(.qds-card--readable, .qds-card--contrast, .qds-card--opaque, .qds-card--solid) { border: var(--qds-border-width-control) solid var(--qds-stroke-default); }
-  .qds-ui :is(.q-card, .qds-card).qds-card--transient { background: var(--qds-surface-transient); box-shadow: var(--qds-shadow-md); }
-  .qds-ui :is(.q-card.cursor-pointer, a.q-card, .q-card[tabindex='0']):hover { background: var(--qds-bg-card-hover); }
-  .qds-ui .q-card > .q-card__section:is(.qds-card__header, .qds-card-header) { padding: var(--qds-space-md); border-block-end: var(--qds-border-width-control) solid var(--qds-stroke-divider); }
-  .qds-ui .q-card > .q-card__section:is(.qds-card__header--accent, .qds-card-header--accent) { color: var(--qds-fg-strong); background: var(--qds-surface-brand-soft); }
-  .qds-ui :where(.q-card) > .q-card__section--vert { padding: var(--_qds-card-pad, var(--qds-space-lg)); }
-  .qds-ui :where(.q-card > .q-card__section--vert:not(.qds-card__header, .qds-card-header)) + .q-card__section--vert { padding-block-start: var(--_qds-card-stack, 0); }
-  .qds-ui :where(.q-card > .q-card__actions) { gap: var(--_qds-card-gap, var(--qds-space-sm)); }
-  .qds-ui :where(.q-card) > .q-card__actions { padding: var(--_qds-card-actions-pad, var(--qds-space-sm) var(--qds-space-lg) var(--qds-space-lg)); }
-  .qds-ui :where(.q-card__actions--horiz) > .q-btn-item + .q-btn-item { margin-inline-start: var(--_qds-card-btn-gap, 0); }
-  .qds-ui :is(.q-card, .qds-card) :is(.q-card, .qds-card, .qds-tile) { background: var(--qds-bg-surface-1); box-shadow: none; }
-  .qds-ui :is(.q-card, .qds-card) :is(.q-card, .qds-card, .qds-tile):where(:not(#{$framed})) { border: 0; }
-  .qds-ui :where(.q-card, .qds-card):is(.qds-card--readable, .qds-card--contrast) { background: var(--qds-card-bg-readable); }
-  .qds-ui :where(.q-card, .qds-card):is(.qds-card--opaque, .qds-card--solid) { background: var(--qds-card-bg-opaque); }
-  .qds-ui .q-dialog__inner--maximized > .q-card { background: var(--qds-bg-card); }
+  .ods-ui .q-card--bordered,
+  .ods-ui :is(.q-card, .ods-card):is(.ods-card--readable, .ods-card--contrast, .ods-card--opaque, .ods-card--solid) { border: var(--ods-border-width-control) solid var(--ods-stroke-default); }
+  .ods-ui :is(.q-card, .ods-card).ods-card--transient { background: var(--ods-surface-transient); box-shadow: var(--ods-shadow-md); }
+  .ods-ui :is(.q-card.cursor-pointer, a.q-card, .q-card[tabindex='0']):hover { background: var(--ods-bg-card-hover); }
+  .ods-ui .q-card > .q-card__section:is(.ods-card__header, .ods-card-header) { padding: var(--ods-space-md); border-block-end: var(--ods-border-width-control) solid var(--ods-stroke-divider); }
+  .ods-ui .q-card > .q-card__section:is(.ods-card__header--accent, .ods-card-header--accent) { color: var(--ods-fg-strong); background: var(--ods-surface-brand-soft); }
+  .ods-ui :where(.q-card) > .q-card__section--vert { padding: var(--_ods-card-pad, var(--ods-space-lg)); }
+  .ods-ui :where(.q-card > .q-card__section--vert:not(.ods-card__header, .ods-card-header)) + .q-card__section--vert { padding-block-start: var(--_ods-card-stack, 0); }
+  .ods-ui :where(.q-card > .q-card__actions) { gap: var(--_ods-card-gap, var(--ods-space-sm)); }
+  .ods-ui :where(.q-card) > .q-card__actions { padding: var(--_ods-card-actions-pad, var(--ods-space-sm) var(--ods-space-lg) var(--ods-space-lg)); }
+  .ods-ui :where(.q-card__actions--horiz) > .q-btn-item + .q-btn-item { margin-inline-start: var(--_ods-card-btn-gap, 0); }
+  .ods-ui :is(.q-card, .ods-card) :is(.q-card, .ods-card, .ods-tile) { background: var(--ods-bg-surface-1); box-shadow: none; }
+  .ods-ui :is(.q-card, .ods-card) :is(.q-card, .ods-card, .ods-tile):where(:not(#{$framed})) { border: 0; }
+  .ods-ui :where(.q-card, .ods-card):is(.ods-card--readable, .ods-card--contrast) { background: var(--ods-card-bg-readable); }
+  .ods-ui :where(.q-card, .ods-card):is(.ods-card--opaque, .ods-card--solid) { background: var(--ods-card-bg-opaque); }
+  .ods-ui .q-dialog__inner--maximized > .q-card { background: var(--ods-bg-card); }
 
-  .qds-ui .qds-material {
-    border: var(--qds-border-width-control) solid var(--qds-material-stroke);
-    box-shadow: var(--qds-material-edge), var(--qds-card-shadow);
+  .ods-ui .ods-material {
+    border: var(--ods-border-width-control) solid var(--ods-material-stroke);
+    box-shadow: var(--ods-material-edge), var(--ods-card-shadow);
     @include materials.material(regular);
   }
 
   @each $level in thin, thick {
-    .qds-ui .qds-material.qds-material--#{$level} { @include materials.material($level); }
+    .ods-ui .ods-material.ods-material--#{$level} { @include materials.material($level); }
   }
 }

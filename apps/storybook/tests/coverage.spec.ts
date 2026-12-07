@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { test, expect } from '@playwright/test'
 
-// Completeness gate: every Quasar component QDS skins has a `Components/<Family>/<Name>` entry with a
+// Completeness gate: every Quasar component ODS skins has a `Components/<Family>/<Name>` entry with a
 // Playground and a States story. Needs a built storybook-static (the browser test config builds nothing).
 const index = JSON.parse(readFileSync(new URL('../storybook-static/index.json', import.meta.url), 'utf8')) as {
   entries: Record<string, { id: string; type: string; title: string; name: string }>

@@ -47,9 +47,9 @@ jobs:
           - name: variant-bundles
             run: node packages/quasar/tests/runtime/variant-bundles-browser.mjs
           - name: zen-light
-            run: QDS_ZEN_SCHEME=light node packages/quasar/tests/runtime/zen-browser.mjs
+            run: ODS_ZEN_SCHEME=light node packages/quasar/tests/runtime/zen-browser.mjs
           - name: zen-dark
-            run: QDS_ZEN_SCHEME=dark node packages/quasar/tests/runtime/zen-browser.mjs
+            run: ODS_ZEN_SCHEME=dark node packages/quasar/tests/runtime/zen-browser.mjs
           - name: parity
             run: pnpm test:runtime:parity:browser
     name: runtime (${{ matrix.name }})
@@ -152,7 +152,7 @@ jobs:
             bash -euc 'corepack enable; corepack prepare pnpm@10.28.1 --activate;
               pnpm -C examples/shadcn-reference test:reference;
               pnpm gallery:shadcn-reference:test --workers=2 --output=test-results-reference-metrics;
-              QDS_SCREENS=1 pnpm gallery:shadcn-reference:test --workers=2 --output=test-results-reference-screens'
+              ODS_SCREENS=1 pnpm gallery:shadcn-reference:test --workers=2 --output=test-results-reference-screens'
 
       - name: Upload reference evidence
         if: always()

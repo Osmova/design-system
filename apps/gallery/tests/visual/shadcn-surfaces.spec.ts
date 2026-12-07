@@ -8,7 +8,7 @@ const darker = (rendered: Awaited<ReturnType<typeof paint>>) =>
 async function bodyFontSize(locator: Locator) {
   return locator.evaluate(element => {
     const probe = document.createElement('span')
-    probe.style.fontSize = 'var(--qds-font-size-body)'
+    probe.style.fontSize = 'var(--ods-font-size-body)'
     element.append(probe)
     const size = getComputedStyle(probe).fontSize
     probe.remove()
@@ -33,13 +33,13 @@ for (const mode of ['light', 'dark'] as const) {
   test(`shadcn horizontal card header keeps its action inline on a ${mode} page`, async ({ page }) => {
     await page.goto('/#components')
     await applyShadcn(page, mode, 'neutral')
-    const header = page.locator(`${byHook('qds-card-header-action')} .qds-card__header`)
+    const header = page.locator(`${byHook('qds-card-header-action')} .ods-card__header`)
     const [text, action] = await Promise.all([header.locator('> .col').boundingBox(), header.locator('.q-btn--round').boundingBox()])
     const actionMiddle = action!.y + action!.height / 2
     expect(actionMiddle, `${mode} action shares the title row`).toBeGreaterThan(text!.y)
     expect(actionMiddle, `${mode} action shares the title row`).toBeLessThan(text!.y + text!.height)
     expect(action!.x, `${mode} action sits after the text column`).toBeGreaterThanOrEqual(text!.x + text!.width - 0.5)
-    expect(await header.locator('.qds-text-muted').evaluate(element => getComputedStyle(element).fontWeight), `${mode} description keeps the body weight`)
+    expect(await header.locator('.ods-text-muted').evaluate(element => getComputedStyle(element).fontWeight), `${mode} description keeps the body weight`)
       .toBe(await header.evaluate(element => getComputedStyle(element).fontWeight))
   })
 

@@ -1,4 +1,4 @@
-# Quasar Design System
+# Osmova Design System
 
 A calm, modern look for Quasar 2 apps. It restyles Quasar's own components with design tokens, so you keep
 writing plain Quasar markup. The default look follows Microsoft Fluent 2 (Windows 11), and seven variants offer
@@ -7,7 +7,7 @@ other moods.
 It is purely visual: no business logic, no extra components to learn.
 
 [Live gallery](https://qds.osmova.com/) · [Component catalog](https://qds.osmova.com/storybook/) ·
-[Guide](https://github.com/Osmova/quasar-design-system/blob/develop/packages/quasar/docs/guide.md)
+[Guide](https://github.com/Osmova/design-system/blob/develop/packages/quasar/docs/guide.md)
 
 ## Install
 
@@ -57,16 +57,16 @@ Each variant ships as its own stylesheet, so you only load the one you use. Impo
 import '@osmova/quasar-design-system/css/variants/zen'
 ```
 
-Switching variants at runtime is covered in the [guide](https://github.com/Osmova/quasar-design-system/blob/develop/packages/quasar/docs/guide.md#switching-variants-at-runtime).
+Switching variants at runtime is covered in the [guide](https://github.com/Osmova/design-system/blob/develop/packages/quasar/docs/guide.md#switching-variants-at-runtime).
 
 ## A few conventions
 
-- **Buttons are neutral by default.** Add `color="primary"` for the main action. `.qds-tonal` gives a soft tinted
-  button or badge, `.qds-solid` a solid chip.
-- **Card and tab treatments.** `.qds-card--borderless` gives a content `QCard` a tinted surface without a border or
-  shadow. `.qds-tabs--ink` gives `QTabs` a solid ink pill, `.qds-tabs--line` an underline without an active fill. They
+- **Buttons are neutral by default.** Add `color="primary"` for the main action. `.ods-tonal` gives a soft tinted
+  button or badge, `.ods-solid` a solid chip.
+- **Card and tab treatments.** `.ods-card--borderless` gives a content `QCard` a tinted surface without a border or
+  shadow. `.ods-tabs--ink` gives `QTabs` a solid ink pill, `.ods-tabs--line` an underline without an active fill. They
   work across variants.
-- **Field labels sit above the input.** Add `qds-field--float` to a field for Quasar's floating label.
+- **Field labels sit above the input.** Add `ods-field--float` to a field for Quasar's floating label.
 - **Accessibility is built in.** Visible focus, reduced motion and transparency, forced colours and increased
   contrast are all respected.
 
@@ -75,9 +75,9 @@ Switching variants at runtime is covered in the [guide](https://github.com/Osmov
 Icons use [Phosphor](https://phosphoricons.com/) instead of Material Icons:
 
 ```ts
-import { qdsIconSet } from '@osmova/quasar-design-system'
+import { odsIconSet } from '@osmova/quasar-design-system'
 
-app.use(Quasar, { iconSet: qdsIconSet })
+app.use(Quasar, { iconSet: odsIconSet })
 ```
 
 Fonts are optional, self-hosted, and need no CDN:
@@ -90,18 +90,18 @@ Without them you get a clean system font stack.
 
 ## Optional: windows
 
-`QdsWindow` styles [`@quasar/quasar-ui-qwindow`](https://github.com/quasarframework/quasar-ui-qwindow) to match.
+`OdsWindow` styles [`@quasar/quasar-ui-qwindow`](https://github.com/quasarframework/quasar-ui-qwindow) to match.
 Install that package, then:
 
 ```ts
 import '@quasar/quasar-ui-qwindow/index.css'
 import '@osmova/quasar-design-system/css/extensions/qwindow'
-import { QdsWindow } from '@osmova/quasar-design-system/qwindow'
+import { OdsWindow } from '@osmova/quasar-design-system/qwindow'
 ```
 
 ## Going further
 
-The [guide](https://github.com/Osmova/quasar-design-system/blob/develop/packages/quasar/docs/guide.md) covers CSS layers,
+The [guide](https://github.com/Osmova/design-system/blob/develop/packages/quasar/docs/guide.md) covers CSS layers,
 runtime variant switching, theming scope, rebranding, the shadcn and ink options, and known limitations.
 
 ## Development

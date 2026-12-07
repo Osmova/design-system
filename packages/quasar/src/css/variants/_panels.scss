@@ -3,7 +3,7 @@
 
 // Flush tab panels rely on the 0.5rem clip margin in components/_tabs.scss. Safari and iOS lack overflow-clip-margin,
 // so there the clipped panel takes that margin as padding on every side; subpage tabs keep their large top gap.
-// A plain length, not max() over --qds-tab-panel-padding: its unitless 0 fallback is invalid in math functions.
+// A plain length, not max() over --ods-tab-panel-padding: its unitless 0 fallback is invalid in math functions.
 // Win keeps its own md padding, so its bundle is unchanged.
 @mixin styles {
   @supports not (overflow-clip-margin: 1px) {
@@ -11,7 +11,7 @@
       @if $name != win {
         $panels: '#{selectors.variant($name)} .q-tab-panels.q-panel-parent';
         #{$panels} > .q-panel > .q-tab-panel { padding: 0.5rem; }
-        #{$panels}:is(.qds-subpage-tabs .q-tab-panels, .qds-subpage-tabs + .q-tab-panels) > .q-panel > .q-tab-panel { padding-block-start: var(--qds-space-lg); }
+        #{$panels}:is(.ods-subpage-tabs .q-tab-panels, .ods-subpage-tabs + .q-tab-panels) > .q-panel > .q-tab-panel { padding-block-start: var(--ods-space-lg); }
       }
     }
   }

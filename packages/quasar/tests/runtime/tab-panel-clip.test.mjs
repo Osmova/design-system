@@ -21,14 +21,14 @@ for (const layered of [false, true]) {
       assert.ok(margin >= 8, `clip margin ${margin}px covers a 7px focus ring`)
       if (variant === 'win') {
         assert.ok(!css.includes(fallback), 'win keeps its own padding, untouched by the fallback')
-        assert.match(css, /--qds-tab-panel-padding:var\(--qds-space-md\)/)
-        assert.ok(px(/--qds-space-md: ?([^;}]+)/.exec(css)[1]) >= margin, 'win padding covers the clip margin')
+        assert.match(css, /--ods-tab-panel-padding:var\(--ods-space-md\)/)
+        assert.ok(px(/--ods-space-md: ?([^;}]+)/.exec(css)[1]) >= margin, 'win padding covers the clip margin')
         return
       }
       const start = css.indexOf(fallback)
       assert.ok(start >= 0, 'fallback block present')
       const block = css.slice(start)
-      const scope = `.qds-variant-${variant}:is(.qds-ui,.qds-ui *) .q-tab-panels.q-panel-parent>.q-panel>.q-tab-panel{padding:`
+      const scope = `.ods-variant-${variant}:is(.ods-ui,.ods-ui *) .q-tab-panels.q-panel-parent>.q-panel>.q-tab-panel{padding:`
       const at = block.indexOf(scope)
       assert.ok(at >= 0, `fallback pads ${variant} tab panels`)
       assert.ok(px(/^[^;}]+/.exec(block.slice(at + scope.length))[0]) >= margin, 'inset covers the clip margin on every side')

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { VARIANT_SCOPES } from './css-partition.mjs'
 import { chromium, differences, mount, observe, SCHEMES } from '../tests/runtime/variant-bundles-browser.mjs'
 
-const properties = ['color', 'background-color', 'background-image', 'border-color', 'border-width', 'border-radius', 'outline', 'outline-offset', 'box-shadow', 'text-decoration-color', 'font', 'height', 'min-height', 'width', 'padding', 'margin', 'gap', 'opacity', 'visibility', 'display', 'transform', 'clip-path', 'backdrop-filter', 'content', '--q-primary', '--q-accent', '--qds-stroke-focus', '--qds-field-border']
+const properties = ['color', 'background-color', 'background-image', 'border-color', 'border-width', 'border-radius', 'outline', 'outline-offset', 'box-shadow', 'text-decoration-color', 'font', 'height', 'min-height', 'width', 'padding', 'margin', 'gap', 'opacity', 'visibility', 'display', 'transform', 'clip-path', 'backdrop-filter', 'content', '--q-primary', '--q-accent', '--ods-stroke-focus', '--ods-field-border']
 const browser = await chromium.launch()
 const failures = []
 let checked = 0
@@ -20,13 +20,13 @@ try {
         pages.push(await mount(browser, 'layered', format === 'full' ? '/full-layered.css' : `/layered/${file}.css`, media))
         for (const page of pages) await page.addStyleTag({ content: '*,*::before,*::after {transition:none!important;animation:none!important}' })
         for (const scheme of Object.keys(SCHEMES)) {
-          const classes = `qds-ui ${SCHEMES[scheme]} ${profile === 'base' ? '' : `qds-variant-${profile}`}`
+          const classes = `ods-ui ${SCHEMES[scheme]} ${profile === 'base' ? '' : `ods-variant-${profile}`}`
           const palettes = profile === 'shadcn' ? ['neutral', 'gray', 'zinc', 'stone', 'slate'] : ['neutral']
           for (const palette of palettes) {
             for (const page of pages) await page.evaluate((p) => {
-              document.body.dataset.qdsShadcnBaseColor = p
-              if (p === 'stone') document.body.dataset.qdsShadcnAccent = 'blue'
-              else delete document.body.dataset.qdsShadcnAccent
+              document.body.dataset.odsShadcnBaseColor = p
+              if (p === 'stone') document.body.dataset.odsShadcnAccent = 'blue'
+              else delete document.body.dataset.odsShadcnAccent
             }, palette)
             for (const [state, action] of [
               ['rest', async (p) => { await p.mouse.move(0, 0); await p.evaluate(() => document.activeElement.blur()) }],

@@ -22,7 +22,7 @@ const icons = {
   calendar: 'calendar', clock: 'clock', minimize: 'minimize', expand: 'expand', pin: 'pin',
 }
 
-// Quasar's standard icon-set keys map to the same glyph choices as qdsIconSet.
+// Quasar's standard icon-set keys map to the same glyph choices as odsIconSet.
 const groups = {
   type: { positive: 'circleCheck', negative: 'warning', info: 'info', warning: 'warning' },
   arrow: { up: 'arrowUp', right: 'arrowRight', down: 'arrowDown', left: 'arrowLeft', dropdown: 'chevronDown' },
@@ -57,7 +57,7 @@ const groups = {
   },
 }
 
-const stroke = 'fill:none;stroke:currentColor;stroke-width:var(--qds-icon-stroke-width,2);stroke-linecap:round;stroke-linejoin:round'
+const stroke = 'fill:none;stroke:currentColor;stroke-width:var(--ods-icon-stroke-width,2);stroke-linecap:round;stroke-linejoin:round'
 const STYLE = '__STYLE__'
 const formatNumber = (value) => String(Number(value))
 
@@ -106,14 +106,14 @@ const glyph = (group, key, icon) => {
   if (!glyphPaths.has(icon)) throw new Error(`Missing Lucide glyph mapping: ${group}.${key} -> ${icon}`)
   return glyphPaths.get(icon)
 }
-const iconSet = { name: 'qds-lucide' }
+const iconSet = { name: 'ods-lucide' }
 for (const [group, entries] of Object.entries(groups)) {
   iconSet[group] = Object.fromEntries(Object.entries(entries).map(([key, icon]) => [key, typeof icon === 'string'
     ? glyph(group, key, icon)
     : Object.fromEntries(Object.entries(icon).map(([side, name]) => [side, glyph(group, `${key}.${side}`, name)]))]))
 }
 const body = JSON.stringify(iconSet, null, 2).replace(/"([^"]*__STYLE__[^"]*)"/g, (_, value) => `\`${value.replaceAll(STYLE, '${s}')}\``)
-const source = `/** @license lucide-static v1.81.0 (ISC); Feather-derived icons include Feather MIT attribution in LUCIDE-NOTICE.md. */\n\nconst s = '${stroke}'\n\nconst qdsLucideIconSet = ${body} as const\n\nexport type QdsLucideIconSet = typeof qdsLucideIconSet\nexport { qdsLucideIconSet }\nexport default qdsLucideIconSet\n`
+const source = `/** @license lucide-static v1.81.0 (ISC); Feather-derived icons include Feather MIT attribution in LUCIDE-NOTICE.md. */\n\nconst s = '${stroke}'\n\nconst odsLucideIconSet = ${body} as const\n\nexport type OdsLucideIconSet = typeof odsLucideIconSet\nexport { odsLucideIconSet }\nexport default odsLucideIconSet\n`
 
 if (process.argv.includes('--check')) {
   const current = await readFile(output, 'utf8').catch(() => '')

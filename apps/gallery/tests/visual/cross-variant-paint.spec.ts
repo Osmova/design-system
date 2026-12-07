@@ -36,13 +36,13 @@ const RANGE = `
 </div>`
 
 const dateField = (id: string, type: string, dense: boolean, start = false) => `
-<label class="q-field row no-wrap items-start q-field--outlined q-input q-field--labeled${dense ? ' q-field--dense' : ''}${start ? ' qds-field--start' : ''}" style="width: ${start ? 28 : 16}rem; margin: 1rem">
+<label class="q-field row no-wrap items-start q-field--outlined q-input q-field--labeled${dense ? ' q-field--dense' : ''}${start ? ' ods-field--start' : ''}" style="width: ${start ? 28 : 16}rem; margin: 1rem">
   <div class="q-field__inner relative-position col self-stretch"><div class="q-field__control relative-position row no-wrap" tabindex="-1">
     <div class="q-field__control-container col relative-position row no-wrap q-anchor--skip">
       <div class="q-field__label no-pointer-events absolute ellipsis">${type} label</div>
       <input class="q-field__native q-placeholder" tabindex="0" data-cv="${id}" type="${type}" value="">
     </div></div></div></label>`
-const DATES = `<div data-cv-fixture style="position: absolute; top: 0; left: 0; background: var(--qds-bg-canvas)">
+const DATES = `<div data-cv-fixture style="position: absolute; top: 0; left: 0; background: var(--ods-bg-canvas)">
 ${dateField('date', 'date', false)}${dateField('date-dense', 'date', true)}${dateField('time-dense', 'time', true)}${dateField('start-date-dense', 'date', true, true)}${dateField('start-time', 'time', false, true)}</div>`
 
 // Resolves any computed colour through canvas, then composites the element's own and ancestor fills.

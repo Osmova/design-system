@@ -4,7 +4,7 @@ import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { createServer } from 'vite'
 import { chromium } from '../../../../node_modules/.pnpm/playwright@1.61.0/node_modules/playwright/index.mjs'
-const runtime = await import(process.env.QDS_RUNTIME_MODULE ?? '@osmova/quasar-design-system/runtime')
+const runtime = await import(process.env.ODS_RUNTIME_MODULE ?? '@osmova/quasar-design-system/runtime')
 const { configureDesignSystem, createDesignSystemController } = runtime
 
 const originalWindow = Object.getOwnPropertyDescriptor(globalThis, 'window')

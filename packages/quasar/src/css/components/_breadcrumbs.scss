@@ -1,35 +1,35 @@
 @use '../anatomy/focus';
 
 @mixin styles {
-  .qds-ui .q-breadcrumbs { color: var(--qds-fg-muted); font-size: var(--qds-font-size-body1); }
-  .qds-ui .q-breadcrumbs__el { color: var(--qds-fg-muted); font-weight: var(--qds-font-weight-regular); text-decoration: none; transition: color var(--qds-motion-fast); }
-  .qds-ui :where(.q-breadcrumbs--last) > .q-breadcrumbs__el,
-  .qds-ui a.q-breadcrumbs__el:where(:hover) { color: var(--qds-fg-default); }
-  .qds-ui a.q-breadcrumbs__el:focus-visible { border-radius: var(--qds-radius-sm); @include focus.outline-ring; }
+  .ods-ui .q-breadcrumbs { color: var(--ods-fg-muted); font-size: var(--ods-font-size-body1); }
+  .ods-ui .q-breadcrumbs__el { color: var(--ods-fg-muted); font-weight: var(--ods-font-weight-regular); text-decoration: none; transition: color var(--ods-motion-fast); }
+  .ods-ui :where(.q-breadcrumbs--last) > .q-breadcrumbs__el,
+  .ods-ui a.q-breadcrumbs__el:where(:hover) { color: var(--ods-fg-default); }
+  .ods-ui a.q-breadcrumbs__el:focus-visible { border-radius: var(--ods-radius-sm); @include focus.outline-ring; }
 
   // Inline flow so a wrapped line breaks before a separator, never after it.
-  .qds-ui .q-breadcrumbs > div {
+  .ods-ui .q-breadcrumbs > div {
     display: block;
     margin: 0;
-    line-height: var(--qds-line-height-body1);
+    line-height: var(--ods-line-height-body1);
   }
 
-  .qds-ui .q-breadcrumbs > div > :not(.q-breadcrumbs__separator) {
+  .ods-ui .q-breadcrumbs > div > :not(.q-breadcrumbs__separator) {
     display: inline-flex;
     margin: 0;
-    line-height: var(--qds-line-height-body1);
+    line-height: var(--ods-line-height-body1);
     vertical-align: middle;
     white-space: nowrap;
   }
 
-  .qds-ui .q-breadcrumbs .q-breadcrumbs__separator {
+  .ods-ui .q-breadcrumbs .q-breadcrumbs__separator {
     display: inline;
-    margin: 0 calc(1.5 * var(--qds-space-xs));
-    color: var(--qds-fg-muted);
-    font-size: var(--qds-control-icon-size-sm);
+    margin: 0 calc(1.5 * var(--ods-space-xs));
+    color: var(--ods-fg-muted);
+    font-size: var(--ods-control-icon-size-sm);
     white-space: nowrap;
   }
 
-  .qds-ui .q-breadcrumbs .q-breadcrumbs__separator::before { content: '\200B'; }
-  .qds-ui .q-breadcrumbs .q-breadcrumbs__separator::after { content: '\2060'; }
+  .ods-ui .q-breadcrumbs .q-breadcrumbs__separator::before { content: '\200B'; }
+  .ods-ui .q-breadcrumbs .q-breadcrumbs__separator::after { content: '\2060'; }
 }

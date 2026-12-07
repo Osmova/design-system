@@ -1,4 +1,4 @@
-QDS Storybook
+ODS Storybook
 =============
 
 The component catalog. Development only, not shipped with
@@ -11,7 +11,7 @@ stories render them with `section()`. **`Playground` and `States` stories render
 (`stories/component.ts`, `componentStories()`), never copies of gallery markup.
 
 - `Introduction` and `Guides/Design review`.
-- `Foundations` — colour roles, spacing and radius, elevation and surfaces, motion (read from `QDS_TOKENS`), plus typography, icons, fonts, the variant overview and the gallery token reference.
+- `Foundations` — colour roles, spacing and radius, elevation and surfaces, motion (read from `ODS_TOKENS`), plus typography, icons, fonts, the variant overview and the gallery token reference.
 - `Components/<Family>/<Component>` — one entry per skinned Quasar component, in the families Actions, Forms, Data display, Navigation, Overlays, Feedback, Media and layout, and Plugins (Notify, Dialog, BottomSheet, Loading, LoadingBar).
   - `Playground`: the component with Controls for its main visual props.
   - `States`: a static matrix (prop variants, disabled, dense, error, a programmatic focus cell, a local-dark cell). Hover and pressed states need the pointer.
@@ -24,7 +24,7 @@ Adding a Quasar component: create `stories/Components/<Family>/<Name>.stories.ts
 
 The toolbar switches variant, mode, shadcn palette and ink colour through the
 package runtime (`configureDesignSystem`, `persist: false`). Quasar uses the
-Phosphor `qdsIconSet`.
+Phosphor `odsIconSet`.
 
 - Dev server: `pnpm catalog:storybook` (port 6006).
 - Static build: `pnpm catalog:storybook:build` → `storybook-static`.

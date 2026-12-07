@@ -10,686 +10,686 @@
 @use 'variant-emitter' as emitter;
 @use '../css/selectors';
 
-@function qds-one-sizing() {
+@function ods-one-sizing() {
   $d: ();
-  $d: map.set($d, '--qds-space-md', '#{emitter.token(one, space-md)}');
-  $d: map.set($d, '--qds-motion-fast', '#{emitter.token(one, motion-fast)}');
-  $d: map.set($d, '--qds-control-size-sm', '#{emitter.token(one, control-size-sm)}');
-  $d: map.set($d, '--qds-control-size-md', '#{emitter.token(one, control-size-md)}');
-  $d: map.set($d, '--qds-control-size-lg', '#{emitter.token(one, control-size-lg)}');
-  $d: map.set($d, '--qds-button-padding-inline', '#{emitter.token(one, button-padding-inline)}');
-  $d: map.set($d, '--qds-button-dense-padding-inline', '#{emitter.token(one, button-dense-padding-inline)}');
-  $d: map.set($d, '--qds-field-label-size', '#{emitter.token(one, field-label-size)}');
-  $d: map.set($d, '--qds-field-label-size-rest', '#{emitter.token(one, field-label-size)}');
-  $d: map.set($d, '--qds-field-label-size-float', '#{emitter.token(one, field-label-size)}');
-  $d: map.set($d, '--qds-toolbar-dense-min-height', '#{emitter.token(one, toolbar-dense-min-height)}');
-  $d: map.set($d, '--qds-field-size-md', 'var(--qds-control-size-lg)');
-  $d: map.set($d, '--qds-field-size-labeled', 'var(--qds-field-size-md)');
-  $d: map.set($d, '--qds-field-size-dense-labeled', 'var(--qds-field-size-sm)');
-  $d: map.set($d, '--qds-tab-min-height', 'var(--qds-control-size-md)');
+  $d: map.set($d, '--ods-space-md', '#{emitter.token(one, space-md)}');
+  $d: map.set($d, '--ods-motion-fast', '#{emitter.token(one, motion-fast)}');
+  $d: map.set($d, '--ods-control-size-sm', '#{emitter.token(one, control-size-sm)}');
+  $d: map.set($d, '--ods-control-size-md', '#{emitter.token(one, control-size-md)}');
+  $d: map.set($d, '--ods-control-size-lg', '#{emitter.token(one, control-size-lg)}');
+  $d: map.set($d, '--ods-button-padding-inline', '#{emitter.token(one, button-padding-inline)}');
+  $d: map.set($d, '--ods-button-dense-padding-inline', '#{emitter.token(one, button-dense-padding-inline)}');
+  $d: map.set($d, '--ods-field-label-size', '#{emitter.token(one, field-label-size)}');
+  $d: map.set($d, '--ods-field-label-size-rest', '#{emitter.token(one, field-label-size)}');
+  $d: map.set($d, '--ods-field-label-size-float', '#{emitter.token(one, field-label-size)}');
+  $d: map.set($d, '--ods-toolbar-dense-min-height', '#{emitter.token(one, toolbar-dense-min-height)}');
+  $d: map.set($d, '--ods-field-size-md', 'var(--ods-control-size-lg)');
+  $d: map.set($d, '--ods-field-size-labeled', 'var(--ods-field-size-md)');
+  $d: map.set($d, '--ods-field-size-dense-labeled', 'var(--ods-field-size-sm)');
+  $d: map.set($d, '--ods-tab-min-height', 'var(--ods-control-size-md)');
   @return $d;
 }
 
 
-@function qds-one-rows($prefix: '') {
+@function ods-one-rows($prefix: '') {
   $d: ();
   @each $row in list-item, menu-item, expansion-item {
-    $d: map.set($d, '--qds-#{$row}-min-height-value', '#{emitter.token(one, '#{$prefix}#{$row}-min-height')}');
+    $d: map.set($d, '--ods-#{$row}-min-height-value', '#{emitter.token(one, '#{$prefix}#{$row}-min-height')}');
   }
   @return $d;
 }
 
-@mixin qds-one-rows($prefix: '') { @include fallbacks.emit(qds-one-rows($prefix)); }
+@mixin ods-one-rows($prefix: '') { @include fallbacks.emit(ods-one-rows($prefix)); }
 
-@function qds-one-control-layers() {
+@function ods-one-control-layers() {
   $d: ();
-  $d: map.set($d, '--qds-card-stroke', 'transparent');
-  $d: map.set($d, '--qds-control-fill-default', 'var(--qds-surface-focus-block)');
-  $d: map.set($d, '--qds-control-fill-hover', 'var(--qds-surface-2)');
-  $d: map.set($d, '--qds-control-fill-pressed', 'var(--qds-surface-3)');
+  $d: map.set($d, '--ods-card-stroke', 'transparent');
+  $d: map.set($d, '--ods-control-fill-default', 'var(--ods-surface-focus-block)');
+  $d: map.set($d, '--ods-control-fill-hover', 'var(--ods-surface-2)');
+  $d: map.set($d, '--ods-control-fill-pressed', 'var(--ods-surface-3)');
   @return $d;
 }
 
-@mixin qds-one-control-layers() { @include fallbacks.emit(qds-one-control-layers()); }
+@mixin ods-one-control-layers() { @include fallbacks.emit(ods-one-control-layers()); }
 
-@function qds-one-blocks($scheme) {
+@function ods-one-blocks($scheme) {
   $d: ();
-  $d: map.merge($d, fallbacks.qds-opaque-control-layers());
-  $d: map.set($d, '--qds-mica-alt', 'var(--qds-surface-1)');
-  $d: map.set($d, '--qds-backdrop', 'var(--qds-surface-1)');
-  $d: map.merge($d, qds-one-control-layers());
+  $d: map.merge($d, fallbacks.ods-opaque-control-layers());
+  $d: map.set($d, '--ods-mica-alt', 'var(--ods-surface-1)');
+  $d: map.set($d, '--ods-backdrop', 'var(--ods-surface-1)');
+  $d: map.merge($d, ods-one-control-layers());
   @each $token in control-stroke-default, control-stroke-secondary, control-stroke-top, control-stroke-bottom {
-    $d: map.set($d, '--qds-#{$token}', 'var(--qds-border-subtle)');
+    $d: map.set($d, '--ods-#{$token}', 'var(--ods-border-subtle)');
   }
-  $d: map.set($d, '--qds-field-border', '#{emitter.token(one, field-stroke, $scheme)}');
-  $d: map.set($d, '--qds-color-primary-pressed', 'color-mix(in srgb, var(--qds-color-primary-dark) 88%, var(--qds-fill-state-base))');
+  $d: map.set($d, '--ods-field-border', '#{emitter.token(one, field-stroke, $scheme)}');
+  $d: map.set($d, '--ods-color-primary-pressed', 'color-mix(in srgb, var(--ods-color-primary-dark) 88%, var(--ods-fill-state-base))');
   // Blocks keep the 0.11 large radius; the common base moved them to radius-box.
-  $d: map.set($d, '--qds-radius-box', 'var(--qds-radius-lg)');
-  $d: map.set($d, '--qds-card-radius', 'var(--qds-radius-box)');
-  $d: map.set($d, '--qds-button-radius', 'var(--qds-radius-full)');
-  $d: map.set($d, '--qds-segmented-track-bg', 'var(--qds-surface-2)');
-  $d: map.set($d, '--qds-stroke-error', 'var(--qds-fg-negative)');
+  $d: map.set($d, '--ods-radius-box', 'var(--ods-radius-lg)');
+  $d: map.set($d, '--ods-card-radius', 'var(--ods-radius-box)');
+  $d: map.set($d, '--ods-button-radius', 'var(--ods-radius-full)');
+  $d: map.set($d, '--ods-segmented-track-bg', 'var(--ods-surface-2)');
+  $d: map.set($d, '--ods-stroke-error', 'var(--ods-fg-negative)');
   @if $scheme == dark {
-    $d: map.set($d, '--qds-segmented-thumb-bg', 'color-mix(in srgb, var(--qds-surface-3) 88%, var(--qds-text))');
-    $d: map.set($d, '--qds-fill-state-base', 'var(--qds-surface-1)');
-    $d: map.set($d, '--qds-stroke-focus', 'var(--qds-fg-brand)');
+    $d: map.set($d, '--ods-segmented-thumb-bg', 'color-mix(in srgb, var(--ods-surface-3) 88%, var(--ods-text))');
+    $d: map.set($d, '--ods-fill-state-base', 'var(--ods-surface-1)');
+    $d: map.set($d, '--ods-stroke-focus', 'var(--ods-fg-brand)');
   } @else {
-    $d: map.set($d, '--qds-segmented-thumb-bg', 'var(--qds-surface-0)');
+    $d: map.set($d, '--ods-segmented-thumb-bg', 'var(--ods-surface-0)');
     @each $role in secondary, accent, positive, negative, warning, info {
-      $d: map.set($d, '--qds-fg-#{$role}', 'color-mix(in srgb, var(--qds-color-#{$role}) 80%, var(--qds-text-strong))');
+      $d: map.set($d, '--ods-fg-#{$role}', 'color-mix(in srgb, var(--ods-color-#{$role}) 80%, var(--ods-text-strong))');
     }
   }
   @return $d;
 }
 
 
-@function qds-term-sizing() {
+@function ods-term-sizing() {
   $d: ();
   @each $token in control-letter-spacing, control-text-transform, button-min-height, button-padding-inline, button-dense-padding-inline, button-round-size, field-label-size {
-    $d: map.set($d, '--qds-#{$token}', emitter.token(term, $token));
+    $d: map.set($d, '--ods-#{$token}', emitter.token(term, $token));
   }
-  $d: map.set($d, '--qds-radius-box', 'var(--qds-radius-lg)');
-  $d: map.set($d, '--qds-card-radius', 'var(--qds-radius-box)');
-  $d: map.set($d, '--qds-table-row-height-value', emitter.token(term, table-row-height));
-  $d: map.set($d, '--qds-table-header-height-value', emitter.token(term, table-header-height));
+  $d: map.set($d, '--ods-radius-box', 'var(--ods-radius-lg)');
+  $d: map.set($d, '--ods-card-radius', 'var(--ods-radius-box)');
+  $d: map.set($d, '--ods-table-row-height-value', emitter.token(term, table-row-height));
+  $d: map.set($d, '--ods-table-header-height-value', emitter.token(term, table-header-height));
   @return $d;
 }
 
-@mixin qds-term-touch {
+@mixin ods-term-touch {
   @media (pointer: coarse) {
-    --qds-button-min-height: max(#{emitter.token(term, button-min-height)}, var(--qds-control-size-md));
-    --qds-button-round-size: max(#{emitter.token(term, button-round-size)}, var(--qds-control-size-md));
+    --ods-button-min-height: max(#{emitter.token(term, button-min-height)}, var(--ods-control-size-md));
+    --ods-button-round-size: max(#{emitter.token(term, button-round-size)}, var(--ods-control-size-md));
   }
 }
 
 // Ink draws every affordance with a pen stroke and owns no blur depth: control
 // edges resolve to the 3:1 ink stroke, elevation is drawn by the grammar.
-@function qds-ink-paper($scheme) {
+@function ods-ink-paper($scheme) {
   $d: ();
   @each $step, $geometry in tokens.$shadow-steps {
-    $d: map.set($d, '--qds-shadow-#{$step}', 'none');
+    $d: map.set($d, '--ods-shadow-#{$step}', 'none');
   }
   @each $token in button-elevated-shadow-hover, elevation-card, elevation-flyout, elevation-dialog {
-    $d: map.set($d, '--qds-#{$token}', 'none');
+    $d: map.set($d, '--ods-#{$token}', 'none');
   }
   @each $token in control-stroke-default, control-stroke-secondary, control-stroke-strong, control-stroke-top, control-stroke-bottom, material-stroke, menu-border, stroke-subtle, stroke-divider, stroke-focus, card-stroke, card-border {
-    $d: map.set($d, '--qds-#{$token}', 'var(--qds-stroke-strong)');
+    $d: map.set($d, '--ods-#{$token}', 'var(--ods-stroke-strong)');
   }
-  $d: map.set($d, '--qds-bg-overlay', 'transparent');
+  $d: map.set($d, '--ods-bg-overlay', 'transparent');
   // E-ink has no tinted states: hover, press and selection are drawn by the component rules.
   @each $token in state-hover, state-pressed, state-selected, tab-hover-bg, tab-active-bg {
-    $d: map.set($d, '--qds-#{$token}', 'transparent');
+    $d: map.set($d, '--ods-#{$token}', 'transparent');
   }
   @each $token in separator-color, scrollbar-thumb, stepper-rail, timeline-rail, pagination-active-bg, pagination-active-border {
-    $d: map.set($d, '--qds-#{$token}', 'var(--qds-stroke-strong)');
+    $d: map.set($d, '--ods-#{$token}', 'var(--ods-stroke-strong)');
   }
-  $d: map.set($d, '--qds-pagination-active-text', 'var(--qds-surface-0)');
-  $d: map.set($d, '--qds-mica-alt', 'var(--qds-surface-1)');
-  $d: map.set($d, '--qds-backdrop', 'var(--qds-surface-1)');
-  $d: map.set($d, '--qds-toolbar-bg', 'var(--qds-surface-1)');
-  $d: map.set($d, '--qds-focus-ring-width', '2px');
-  $d: map.set($d, '--qds-focus-ring-offset', '2px');
+  $d: map.set($d, '--ods-pagination-active-text', 'var(--ods-surface-0)');
+  $d: map.set($d, '--ods-mica-alt', 'var(--ods-surface-1)');
+  $d: map.set($d, '--ods-backdrop', 'var(--ods-surface-1)');
+  $d: map.set($d, '--ods-toolbar-bg', 'var(--ods-surface-1)');
+  $d: map.set($d, '--ods-focus-ring-width', '2px');
+  $d: map.set($d, '--ods-focus-ring-offset', '2px');
   @if $scheme == light {
     // An explicit dark bar on a light page is the inverted ink bar.
-    $d: map.set($d, '--qds-bar-dark-bg', 'var(--qds-text-strong)');
-    $d: map.set($d, '--qds-bar-dark-fg', 'var(--qds-surface-0)');
+    $d: map.set($d, '--ods-bar-dark-bg', 'var(--ods-text-strong)');
+    $d: map.set($d, '--ods-bar-dark-fg', 'var(--ods-surface-0)');
   }
-  $d: map.set($d, '--qds-fg-on-brand', 'var(--qds-text-on-primary)');
+  $d: map.set($d, '--ods-fg-on-brand', 'var(--ods-text-on-primary)');
   @each $role in brand, primary, secondary, accent, positive, negative, warning, info {
-    $d: map.set($d, '--qds-fg-#{$role}', 'var(--qds-text-strong)');
+    $d: map.set($d, '--ods-fg-#{$role}', 'var(--ods-text-strong)');
   }
-  $d: map.merge($d, qds-ink-colour('charcoal', $scheme));
+  $d: map.merge($d, ods-ink-colour('charcoal', $scheme));
   @return $d;
 }
 
 
 // One ink and one paper per scheme; every derived alias on the same element follows them.
-@function qds-ink-colour($name, $scheme) {
+@function ods-ink-colour($name, $scheme) {
   $d: ();
   $c: map.get(variants.$inks, $name, $scheme);
   $ink: map.get($c, ink);
   $paper: map.get($c, paper);
   $ink-rgb: emitter.channels($ink);
-  $d: map.set($d, '--_qds-ink', '#{$ink}');
-  $d: map.set($d, '--_qds-paper', '#{$paper}');
+  $d: map.set($d, '--_ods-ink', '#{$ink}');
+  $d: map.set($d, '--_ods-paper', '#{$paper}');
   @each $color in primary, primary-light, primary-dark, secondary, accent, positive, warning, info {
-    $d: map.set($d, '--qds-color-#{$color}', '#{$ink}');
-    $d: map.set($d, '--qds-color-#{$color}-rgb', '#{$ink-rgb}');
+    $d: map.set($d, '--ods-color-#{$color}', '#{$ink}');
+    $d: map.set($d, '--ods-color-#{$color}-rgb', '#{$ink-rgb}');
   }
   @each $role in primary, secondary, accent, positive, negative, warning, info {
-    $d: map.set($d, '--qds-text-on-#{$role}', '#{$paper}');
+    $d: map.set($d, '--ods-text-on-#{$role}', '#{$paper}');
   }
   @each $step in 0, 1, 2, 3 {
-    $d: map.set($d, '--qds-surface-#{$step}', '#{$paper}');
+    $d: map.set($d, '--ods-surface-#{$step}', '#{$paper}');
   }
   @each $token in surface-brand-soft, surface-accent-soft, surface-positive-soft, surface-warning-soft, surface-negative-soft, surface-info-soft, surface-focus-block, surface-transient {
-    $d: map.set($d, '--qds-#{$token}', '#{$paper}');
+    $d: map.set($d, '--ods-#{$token}', '#{$paper}');
   }
   @each $token in text, text-strong, border, border-subtle, stroke-strong {
-    $d: map.set($d, '--qds-#{$token}', '#{$ink}');
+    $d: map.set($d, '--ods-#{$token}', '#{$ink}');
   }
-  $d: map.set($d, '--qds-text-muted', '#{map.get($c, muted)}');
-  $d: map.set($d, '--qds-fg-disabled', '#{map.get($c, disabled)}');
-  $d: map.set($d, '--qds-text-on-solid', '#{$paper}');
-  $d: map.set($d, '--qds-card-acrylic-tint-rgb', '#{$ink-rgb}');
+  $d: map.set($d, '--ods-text-muted', '#{map.get($c, muted)}');
+  $d: map.set($d, '--ods-fg-disabled', '#{map.get($c, disabled)}');
+  $d: map.set($d, '--ods-text-on-solid', '#{$paper}');
+  $d: map.set($d, '--ods-card-acrylic-tint-rgb', '#{$ink-rgb}');
   // The one red: negative roles, destructive actions and errors.
   $danger: map.get($c, danger);
-  $d: map.set($d, '--qds-color-negative', '#{$danger}');
-  $d: map.set($d, '--qds-color-negative-rgb', '#{emitter.channels($danger)}');
-  $d: map.set($d, '--qds-fg-negative', '#{$danger}');
-  $d: map.set($d, '--qds-stroke-error', '#{$danger}');
-  $d: map.set($d, '--_qds-danger-inverse', '#{map.get(variants.$inks, $name, if(sass($scheme == light): dark; else: light), danger)}');
+  $d: map.set($d, '--ods-color-negative', '#{$danger}');
+  $d: map.set($d, '--ods-color-negative-rgb', '#{emitter.channels($danger)}');
+  $d: map.set($d, '--ods-fg-negative', '#{$danger}');
+  $d: map.set($d, '--ods-stroke-error', '#{$danger}');
+  $d: map.set($d, '--_ods-danger-inverse', '#{map.get(variants.$inks, $name, if(sass($scheme == light): dark; else: light), danger)}');
   @return $d;
 }
 
-@mixin qds-ink-colour($name, $scheme) { @include fallbacks.emit(qds-ink-colour($name, $scheme)); }
+@mixin ods-ink-colour($name, $scheme) { @include fallbacks.emit(ods-ink-colour($name, $scheme)); }
 
 // Zen's boundary is essential and its depth decorative: control strokes resolve
 // to the 3:1 stroke-strong value so every affordance reads with shadows off.
-@function qds-zen-scheme($scheme) {
-  $d: fallbacks.merge(emitter.scheme(zen, $scheme), fallbacks.qds-material-tokens(solid));
-  $d: map.set($d, '--qds-stroke-strong', '#{emitter.token(zen, stroke-strong, $scheme)}');
+@function ods-zen-scheme($scheme) {
+  $d: fallbacks.merge(emitter.scheme(zen, $scheme), fallbacks.ods-material-tokens(solid));
+  $d: map.set($d, '--ods-stroke-strong', '#{emitter.token(zen, stroke-strong, $scheme)}');
   @each $token in control-stroke-default, control-stroke-secondary, control-stroke-strong, control-stroke-top, control-stroke-bottom, material-stroke, menu-border {
-    $d: map.set($d, '--qds-#{$token}', 'var(--qds-stroke-default)');
+    $d: map.set($d, '--ods-#{$token}', 'var(--ods-stroke-default)');
   }
-  $d: map.set($d, '--qds-control-fill-default', 'var(--qds-bg-surface-2)');
-  $d: map.set($d, '--qds-control-fill-hover', 'var(--qds-bg-layer)');
-  $d: map.set($d, '--qds-control-fill-pressed', 'var(--qds-bg-layer)');
-  $d: map.set($d, '--qds-control-fill-disabled', 'var(--qds-bg-surface-2)');
-  $d: map.set($d, '--qds-control-fill-input-active', 'var(--qds-bg-surface-2)');
-  $d: map.set($d, '--qds-card-stroke', 'var(--qds-stroke-subtle)');
-  $d: map.set($d, '--qds-bar-dark-bg', 'var(--qds-fg-strong)');
-  $d: map.set($d, '--qds-bar-dark-fg', 'var(--qds-bg-card)');
-  $d: map.set($d, '--qds-bg-overlay', '#{emitter.token(zen, scrim, $scheme)}');
-  $d: map.set($d, '--qds-fg-disabled', '#{emitter.token(zen, fg-disabled, $scheme)}');
-  $d: map.set($d, '--qds-fg-on-brand', 'var(--qds-text-on-primary)');
-  $d: map.set($d, '--qds-text-on-solid', '#{map.get(emitter.token(zen, on-fill, $scheme), primary)}');
-  $d: map.set($d, '--qds-fg-brand', 'color-mix(in srgb, #{emitter.token(zen, sage, $scheme)} 80%, var(--qds-text-strong))');
+  $d: map.set($d, '--ods-control-fill-default', 'var(--ods-bg-surface-2)');
+  $d: map.set($d, '--ods-control-fill-hover', 'var(--ods-bg-layer)');
+  $d: map.set($d, '--ods-control-fill-pressed', 'var(--ods-bg-layer)');
+  $d: map.set($d, '--ods-control-fill-disabled', 'var(--ods-bg-surface-2)');
+  $d: map.set($d, '--ods-control-fill-input-active', 'var(--ods-bg-surface-2)');
+  $d: map.set($d, '--ods-card-stroke', 'var(--ods-stroke-subtle)');
+  $d: map.set($d, '--ods-bar-dark-bg', 'var(--ods-fg-strong)');
+  $d: map.set($d, '--ods-bar-dark-fg', 'var(--ods-bg-card)');
+  $d: map.set($d, '--ods-bg-overlay', '#{emitter.token(zen, scrim, $scheme)}');
+  $d: map.set($d, '--ods-fg-disabled', '#{emitter.token(zen, fg-disabled, $scheme)}');
+  $d: map.set($d, '--ods-fg-on-brand', 'var(--ods-text-on-primary)');
+  $d: map.set($d, '--ods-text-on-solid', '#{map.get(emitter.token(zen, on-fill, $scheme), primary)}');
+  $d: map.set($d, '--ods-fg-brand', 'color-mix(in srgb, #{emitter.token(zen, sage, $scheme)} 80%, var(--ods-text-strong))');
   @each $role in secondary, accent, positive, negative, warning, info {
-    $d: map.set($d, '--qds-fg-#{$role}', 'color-mix(in srgb, var(--qds-color-#{$role}) 80%, var(--qds-text-strong))');
+    $d: map.set($d, '--ods-fg-#{$role}', 'color-mix(in srgb, var(--ods-color-#{$role}) 80%, var(--ods-text-strong))');
   }
-  $d: map.set($d, '--qds-stroke-error', 'var(--qds-fg-negative)');
-  $d: map.set($d, '--qds-stroke-focus', 'var(--qds-fg-brand)');
-  $d: map.set($d, '--qds-segmented-track-bg', 'var(--qds-surface-0)');
-  $d: map.set($d, '--qds-segmented-thumb-bg', 'var(--qds-surface-brand-soft)');
-  $d: map.set($d, '--qds-row-radius', 'var(--qds-radius-control)');
-  $d: map.set($d, '--qds-button-radius', 'var(--qds-radius-full)');
-  $d: map.set($d, '--qds-tab-radius', 'var(--qds-radius-full)');
-  $d: map.set($d, '--qds-menu-radius', 'var(--qds-radius-lg)');
-  $d: map.set($d, '--qds-notification-radius', 'var(--qds-radius-lg)');
-  $d: map.set($d, '--qds-toggle-track-width', '3rem');
-  $d: map.set($d, '--qds-toggle-track-height', '1.75rem');
-  $d: map.set($d, '--qds-toggle-thumb-inset', '0.1875rem');
-  $d: map.set($d, '--qds-slider-label-bg', 'var(--qds-text-strong)');
-  $d: map.set($d, '--qds-slider-label-text', 'var(--qds-surface-0)');
-  $d: map.set($d, '--qds-slider-label-border', 'var(--qds-text-strong)');
-  @each $step, $level in (2: --qds-shadow-sm, 4: --qds-shadow-sm, 8: --_qds-zen-lift-3, 16: --_qds-zen-lift-3, 28: --qds-shadow-md, 64: --qds-shadow-lg) {
-    $d: map.set($d, '--qds-shadow-#{$step}', 'var(#{$level})');
+  $d: map.set($d, '--ods-stroke-error', 'var(--ods-fg-negative)');
+  $d: map.set($d, '--ods-stroke-focus', 'var(--ods-fg-brand)');
+  $d: map.set($d, '--ods-segmented-track-bg', 'var(--ods-surface-0)');
+  $d: map.set($d, '--ods-segmented-thumb-bg', 'var(--ods-surface-brand-soft)');
+  $d: map.set($d, '--ods-row-radius', 'var(--ods-radius-control)');
+  $d: map.set($d, '--ods-button-radius', 'var(--ods-radius-full)');
+  $d: map.set($d, '--ods-tab-radius', 'var(--ods-radius-full)');
+  $d: map.set($d, '--ods-menu-radius', 'var(--ods-radius-lg)');
+  $d: map.set($d, '--ods-notification-radius', 'var(--ods-radius-lg)');
+  $d: map.set($d, '--ods-toggle-track-width', '3rem');
+  $d: map.set($d, '--ods-toggle-track-height', '1.75rem');
+  $d: map.set($d, '--ods-toggle-thumb-inset', '0.1875rem');
+  $d: map.set($d, '--ods-slider-label-bg', 'var(--ods-text-strong)');
+  $d: map.set($d, '--ods-slider-label-text', 'var(--ods-surface-0)');
+  $d: map.set($d, '--ods-slider-label-border', 'var(--ods-text-strong)');
+  @each $step, $level in (2: --ods-shadow-sm, 4: --ods-shadow-sm, 8: --_ods-zen-lift-3, 16: --_ods-zen-lift-3, 28: --ods-shadow-md, 64: --ods-shadow-lg) {
+    $d: map.set($d, '--ods-shadow-#{$step}', 'var(#{$level})');
   }
   @each $level in lift-2, lift-3, edge, inset, press {
-    $d: map.set($d, '--_qds-zen-#{$level}', '#{emitter.token(zen, $level, $scheme)}');
+    $d: map.set($d, '--_ods-zen-#{$level}', '#{emitter.token(zen, $level, $scheme)}');
   }
   @return $d;
 }
 
-@mixin qds-zen-contrast {
+@mixin ods-zen-contrast {
   @media (prefers-contrast: more), (forced-colors: active) {
-    --qds-border: var(--qds-stroke-strong);
-    --qds-border-subtle: var(--qds-stroke-strong);
-    --_qds-zen-outline-mix: 100%;
+    --ods-border: var(--ods-stroke-strong);
+    --ods-border-subtle: var(--ods-stroke-strong);
+    --_ods-zen-outline-mix: 100%;
   }
 }
 
-@mixin qds-zen-scheme($scheme) {
-  @include fallbacks.emit(qds-zen-scheme($scheme));
-  @include qds-zen-contrast;
+@mixin ods-zen-scheme($scheme) {
+  @include fallbacks.emit(ods-zen-scheme($scheme));
+  @include ods-zen-contrast;
 }
 
-@mixin qds-ink-scopes {
-  @layer qds.tokens {
-  .qds-variant-ink {
+@mixin ods-ink-scopes {
+  @layer ods.tokens {
+  .ods-variant-ink {
     $d: (
-      '--qds-font-family': emitter.token(ink, font-family),
-      '--qds-font-family-display': emitter.token(ink, font-family-display),
-      '--qds-motion-fast': emitter.token(ink, motion-fast),
-      '--qds-motion-duration-fast': 60ms,
-      '--qds-motion-duration-base': 80ms,
-      '--qds-motion-duration-medium': 80ms,
-      '--qds-motion-duration-slow': 100ms,
-      '--qds-motion-ease-out': linear,
-      '--qds-motion-ease-in-out': linear,
+      '--ods-font-family': emitter.token(ink, font-family),
+      '--ods-font-family-display': emitter.token(ink, font-family-display),
+      '--ods-motion-fast': emitter.token(ink, motion-fast),
+      '--ods-motion-duration-fast': 60ms,
+      '--ods-motion-duration-base': 80ms,
+      '--ods-motion-duration-medium': 80ms,
+      '--ods-motion-duration-slow': 100ms,
+      '--ods-motion-ease-out': linear,
+      '--ods-motion-ease-in-out': linear,
     );
     @each $step in xs, sm, md, xl {
-      $d: map.set($d, '--qds-radius-#{$step}', emitter.token(ink, radius-#{$step}));
+      $d: map.set($d, '--ods-radius-#{$step}', emitter.token(ink, radius-#{$step}));
     }
     @each $step in h1, h2, h3, h4 {
-      $d: map.set($d, '--qds-font-weight-#{$step}', 600);
+      $d: map.set($d, '--ods-font-weight-#{$step}', 600);
     }
-    @include fallbacks.emit(fallbacks.merge($d, emitter.scheme(ink), fallbacks.qds-material-tokens(solid), qds-ink-paper(light), emitter.rows(ink, list-item, menu-item)));
+    @include fallbacks.emit(fallbacks.merge($d, emitter.scheme(ink), fallbacks.ods-material-tokens(solid), ods-ink-paper(light), emitter.rows(ink, list-item, menu-item)));
     @include emitter.touch-rows(ink, list-item, menu-item);
   }
 
   // Selected inks are listed before the dark scopes, which outrank them only by order.
   @each $name in 'black', 'navy' {
-    .qds-variant-ink[data-qds-ink="#{$name}"] { @include qds-ink-colour($name, light); }
+    .ods-variant-ink[data-ods-ink="#{$name}"] { @include ods-ink-colour($name, light); }
   }
 
   #{selectors.dark(ink)} {
-    @include fallbacks.emit(fallbacks.merge(emitter.scheme(ink, dark), fallbacks.qds-material-tokens(solid), qds-ink-paper(dark)));
+    @include fallbacks.emit(fallbacks.merge(emitter.scheme(ink, dark), fallbacks.ods-material-tokens(solid), ods-ink-paper(dark)));
   }
 
   @each $name in 'black', 'navy' {
-    $ink: '.qds-variant-ink[data-qds-ink="#{$name}"]';
-    .qds-theme-dark#{$ink},
-    .qds-theme-dark #{$ink},
-    body.qds-ui.body--dark#{$ink},
-    body.qds-ui.body--dark #{$ink} { @include qds-ink-colour($name, dark); }
+    $ink: '.ods-variant-ink[data-ods-ink="#{$name}"]';
+    .ods-theme-dark#{$ink},
+    .ods-theme-dark #{$ink},
+    body.ods-ui.body--dark#{$ink},
+    body.ods-ui.body--dark #{$ink} { @include ods-ink-colour($name, dark); }
   }
   }
 }
 
-@mixin qds-zen-scopes {
-  @layer qds.tokens {
-  .qds-variant-zen {
+@mixin ods-zen-scopes {
+  @layer ods.tokens {
+  .ods-variant-zen {
     $d: (
-      '--qds-font-family': emitter.token(zen, font-family),
-      '--qds-font-family-display': 'var(--qds-font-family)',
-      '--qds-motion-fast': emitter.token(zen, motion-fast),
-      '--_qds-zen-spring': emitter.token(zen, motion-spring),
-      '--qds-field-padding-inline': emitter.token(zen, field-padding),
-      '--qds-font-weight-h5': 450,
-      '--qds-font-weight-h6': 500,
-      '--qds-letter-spacing-overline': '0.1em',
+      '--ods-font-family': emitter.token(zen, font-family),
+      '--ods-font-family-display': 'var(--ods-font-family)',
+      '--ods-motion-fast': emitter.token(zen, motion-fast),
+      '--_ods-zen-spring': emitter.token(zen, motion-spring),
+      '--ods-field-padding-inline': emitter.token(zen, field-padding),
+      '--ods-font-weight-h5': 450,
+      '--ods-font-weight-h6': 500,
+      '--ods-letter-spacing-overline': '0.1em',
     );
     @each $step in xs, sm, md, xl {
-      $d: map.set($d, '--qds-radius-#{$step}', emitter.token(zen, radius-#{$step}));
+      $d: map.set($d, '--ods-radius-#{$step}', emitter.token(zen, radius-#{$step}));
     }
     @each $size in sm, md, lg {
-      $d: map.set($d, '--qds-control-size-#{$size}', emitter.token(zen, control-size-#{$size}));
+      $d: map.set($d, '--ods-control-size-#{$size}', emitter.token(zen, control-size-#{$size}));
     }
     @each $step in h1, h2, h3, h4 {
-      $d: map.set($d, '--qds-font-weight-#{$step}', 'var(--qds-font-weight-semibold)');
+      $d: map.set($d, '--ods-font-weight-#{$step}', 'var(--ods-font-weight-semibold)');
     }
-    @include fallbacks.emit(fallbacks.merge($d, qds-zen-scheme(light), emitter.rows(zen, list-item, menu-item)));
+    @include fallbacks.emit(fallbacks.merge($d, ods-zen-scheme(light), emitter.rows(zen, list-item, menu-item)));
     @media (pointer: coarse) {
       @each $size in sm, md, lg {
-        --qds-control-size-#{$size}: max(#{emitter.token(zen, control-size-#{$size})}, #{map.get(tokens.$touch, control-size-#{$size})});
+        --ods-control-size-#{$size}: max(#{emitter.token(zen, control-size-#{$size})}, #{map.get(tokens.$touch, control-size-#{$size})});
       }
     }
-    @include qds-zen-contrast;
+    @include ods-zen-contrast;
     @include emitter.touch-rows(zen, list-item, menu-item);
   }
 
   #{selectors.dark(zen)} {
-    @include qds-zen-scheme(dark);
+    @include ods-zen-scheme(dark);
   }
   }
 }
 
-@function qds-glass-paint($scheme) {
+@function ods-glass-paint($scheme) {
   $d: ();
-  $d: map.set($d, '--qds-border-subtle', 'var(--_qds-glass-control-edge, #{emitter.token(glass, edge, $scheme)})');
+  $d: map.set($d, '--ods-border-subtle', 'var(--_ods-glass-control-edge, #{emitter.token(glass, edge, $scheme)})');
   @each $token in control-stroke-default, control-stroke-secondary, control-stroke-top, control-stroke-bottom, material-stroke, menu-border {
-    $d: map.set($d, '--qds-#{$token}', 'var(--qds-border-subtle)');
+    $d: map.set($d, '--ods-#{$token}', 'var(--ods-border-subtle)');
   }
   @each $token in button-fill, field-fill, standout-fill, field-label {
-    $d: map.set($d, '--_qds-glass-#{$token}', '#{emitter.token(glass, $token, $scheme)}');
+    $d: map.set($d, '--_ods-glass-#{$token}', '#{emitter.token(glass, $token, $scheme)}');
   }
-  $d: map.set($d, '--_qds-glass-selection-fill', 'var(--_qds-glass-highlight, #{emitter.token(glass, selection-fill, $scheme)})');
-  $d: map.set($d, '--_qds-glass-selection-label', 'var(--_qds-glass-highlight-text, #{emitter.token(glass, selection-label, $scheme)})');
-  $d: map.set($d, '--qds-control-stroke-strong', 'var(--qds-stroke-strong)');
-  $d: map.set($d, '--qds-segmented-thumb-bg', 'var(--_qds-glass-highlight, #{emitter.token(glass, segmented-thumb, $scheme)})');
+  $d: map.set($d, '--_ods-glass-selection-fill', 'var(--_ods-glass-highlight, #{emitter.token(glass, selection-fill, $scheme)})');
+  $d: map.set($d, '--_ods-glass-selection-label', 'var(--_ods-glass-highlight-text, #{emitter.token(glass, selection-label, $scheme)})');
+  $d: map.set($d, '--ods-control-stroke-strong', 'var(--ods-stroke-strong)');
+  $d: map.set($d, '--ods-segmented-thumb-bg', 'var(--_ods-glass-highlight, #{emitter.token(glass, segmented-thumb, $scheme)})');
   @return $d;
 }
 
-@mixin qds-glass-paint($scheme) { @include fallbacks.emit(qds-glass-paint($scheme)); }
+@mixin ods-glass-paint($scheme) { @include fallbacks.emit(ods-glass-paint($scheme)); }
 
 // Translucency is decoration only; every affordance must survive the opaque fallback.
-@function qds-glass-material($scheme) {
+@function ods-glass-material($scheme) {
   $d: ();
-  $d: map.set($d, '--qds-stroke-strong', '#{emitter.token(glass, stroke-strong, $scheme)}');
-  $d: map.merge($d, qds-glass-paint($scheme));
-  $d: map.set($d, '--qds-bg-overlay', '#{emitter.token(glass, scrim, $scheme)}');
-  $d: map.set($d, '--qds-fg-disabled', '#{emitter.token(glass, fg-disabled, $scheme)}');
-  $d: map.set($d, '--qds-fg-on-brand', 'var(--qds-text-on-primary)');
-  $d: map.set($d, '--qds-text-on-solid', '#{map.get(emitter.token(glass, on-fill, $scheme), primary)}');
-  $d: map.set($d, '--qds-fg-brand', 'var(--qds-color-primary)');
+  $d: map.set($d, '--ods-stroke-strong', '#{emitter.token(glass, stroke-strong, $scheme)}');
+  $d: map.merge($d, ods-glass-paint($scheme));
+  $d: map.set($d, '--ods-bg-overlay', '#{emitter.token(glass, scrim, $scheme)}');
+  $d: map.set($d, '--ods-fg-disabled', '#{emitter.token(glass, fg-disabled, $scheme)}');
+  $d: map.set($d, '--ods-fg-on-brand', 'var(--ods-text-on-primary)');
+  $d: map.set($d, '--ods-text-on-solid', '#{map.get(emitter.token(glass, on-fill, $scheme), primary)}');
+  $d: map.set($d, '--ods-fg-brand', 'var(--ods-color-primary)');
   // Content stays opaque under the glass layer; the shared material tokens carry an acrylic card fill.
-  $d: map.set($d, '--qds-card-fill', 'var(--qds-surface-0)');
-  $d: map.set($d, '--qds-radius-box', 'var(--qds-radius-lg)');
-  $d: map.set($d, '--qds-card-radius', 'var(--qds-radius-box)');
-  $d: map.set($d, '--qds-notification-radius', 'var(--qds-radius-lg)');
-  $d: map.set($d, '--qds-notification-shadow', 'var(--qds-material-edge), var(--qds-shadow-md)');
+  $d: map.set($d, '--ods-card-fill', 'var(--ods-surface-0)');
+  $d: map.set($d, '--ods-radius-box', 'var(--ods-radius-lg)');
+  $d: map.set($d, '--ods-card-radius', 'var(--ods-radius-box)');
+  $d: map.set($d, '--ods-notification-radius', 'var(--ods-radius-lg)');
+  $d: map.set($d, '--ods-notification-shadow', 'var(--ods-material-edge), var(--ods-shadow-md)');
   // Tooltips are glass too, so their ink is the surface ink rather than the inverted default.
-  $d: map.set($d, '--qds-tooltip-bg', 'var(--qds-material-regular-bg)');
-  $d: map.set($d, '--qds-tooltip-fg', 'var(--qds-fg-default)');
+  $d: map.set($d, '--ods-tooltip-bg', 'var(--ods-material-regular-bg)');
+  $d: map.set($d, '--ods-tooltip-fg', 'var(--ods-fg-default)');
   @each $role in secondary, accent, positive, negative, warning, info {
-    $d: map.set($d, '--qds-fg-#{$role}', 'color-mix(in srgb, var(--qds-color-#{$role}) 86%, var(--qds-text-strong))');
+    $d: map.set($d, '--ods-fg-#{$role}', 'color-mix(in srgb, var(--ods-color-#{$role}) 86%, var(--ods-text-strong))');
   }
-  $d: map.set($d, '--qds-stroke-error', 'var(--qds-fg-negative)');
-  $d: map.set($d, '--qds-stroke-focus', 'var(--_qds-glass-highlight, var(--qds-color-primary))');
-  $d: map.set($d, '--qds-segmented-track-bg', 'var(--qds-surface-2)');
-  $d: map.set($d, '--qds-row-radius', 'var(--qds-radius-control)');
-  $d: map.set($d, '--qds-button-radius', 'var(--qds-radius-full)');
-  $d: map.set($d, '--qds-menu-radius', '#{emitter.token(glass, menu-radius)}');
-  $d: map.set($d, '--qds-menu-shadow', 'var(--qds-shadow-lg)');
-  // Capsule geometry, after qds-variant-scheme, which re-emits these three; the knob is itself a capsule.
-  $d: map.set($d, '--qds-toggle-track-width', '3.9375rem');
-  $d: map.set($d, '--qds-toggle-track-height', '1.75rem');
-  $d: map.set($d, '--qds-toggle-thumb-inset', '0.125rem');
-  $d: map.merge($d, qds-glass-ink($scheme));
-  $d: map.merge($d, qds-glass-optics($scheme));
+  $d: map.set($d, '--ods-stroke-error', 'var(--ods-fg-negative)');
+  $d: map.set($d, '--ods-stroke-focus', 'var(--_ods-glass-highlight, var(--ods-color-primary))');
+  $d: map.set($d, '--ods-segmented-track-bg', 'var(--ods-surface-2)');
+  $d: map.set($d, '--ods-row-radius', 'var(--ods-radius-control)');
+  $d: map.set($d, '--ods-button-radius', 'var(--ods-radius-full)');
+  $d: map.set($d, '--ods-menu-radius', '#{emitter.token(glass, menu-radius)}');
+  $d: map.set($d, '--ods-menu-shadow', 'var(--ods-shadow-lg)');
+  // Capsule geometry, after ods-variant-scheme, which re-emits these three; the knob is itself a capsule.
+  $d: map.set($d, '--ods-toggle-track-width', '3.9375rem');
+  $d: map.set($d, '--ods-toggle-track-height', '1.75rem');
+  $d: map.set($d, '--ods-toggle-thumb-inset', '0.125rem');
+  $d: map.merge($d, ods-glass-ink($scheme));
+  $d: map.merge($d, ods-glass-optics($scheme));
   // The switch and slider knob stays light in both schemes, unlike an on-fill foreground.
-  $d: map.set($d, '--_qds-glass-knob-ink', '#{emitter.token(glass, text-strong, light)}');
+  $d: map.set($d, '--_ods-glass-knob-ink', '#{emitter.token(glass, text-strong, light)}');
   @if $scheme == light {
-    $d: map.set($d, '--_qds-glass-knob', '#{emitter.token(glass, surface-0, light)}');
-    $d: map.set($d, '--_qds-glass-nested', 'var(--qds-surface-1)');
-    $d: map.set($d, '--_qds-glass-on-track', 'currentColor');
+    $d: map.set($d, '--_ods-glass-knob', '#{emitter.token(glass, surface-0, light)}');
+    $d: map.set($d, '--_ods-glass-nested', 'var(--ods-surface-1)');
+    $d: map.set($d, '--_ods-glass-on-track', 'currentColor');
   } @else {
-    $d: map.set($d, '--_qds-glass-knob', '#{emitter.token(glass, text-strong, dark)}');
-    $d: map.set($d, '--_qds-glass-nested', 'var(--qds-surface-2)');
+    $d: map.set($d, '--_ods-glass-knob', '#{emitter.token(glass, text-strong, dark)}');
+    $d: map.set($d, '--_ods-glass-nested', 'var(--ods-surface-2)');
     // The page stays black, but a well inside a card is the elevated grey, never a black hole.
-    $d: map.set($d, '--qds-bg-surface-1', 'var(--qds-surface-2)');
-    $d: map.set($d, '--qds-chrome-surface', 'color-mix(in srgb, var(--qds-surface-0) var(--qds-chrome-surface-mix, 86%), transparent)');
+    $d: map.set($d, '--ods-bg-surface-1', 'var(--ods-surface-2)');
+    $d: map.set($d, '--ods-chrome-surface', 'color-mix(in srgb, var(--ods-surface-0) var(--ods-chrome-surface-mix, 86%), transparent)');
     // A light role on a dark track would wash out the light knob.
-    $d: map.merge($d, qds-glass-dark-tracks(var(--qds-surface-0)));
+    $d: map.merge($d, ods-glass-dark-tracks(var(--ods-surface-0)));
   }
-  $d: map.set($d, '--_qds-glass-bar-line', 'transparent');
-  $d: map.set($d, '--qds-toolbar-bg', 'transparent');
+  $d: map.set($d, '--_ods-glass-bar-line', 'transparent');
+  $d: map.set($d, '--ods-toolbar-bg', 'transparent');
   @each $state, $mix in (default: 10%, hover: 16%, pressed: 24%) {
-    $d: map.set($d, '--qds-control-fill-#{$state}', 'color-mix(in srgb, var(--qds-text-muted) #{$mix}, var(--qds-surface-0))');
+    $d: map.set($d, '--ods-control-fill-#{$state}', 'color-mix(in srgb, var(--ods-text-muted) #{$mix}, var(--ods-surface-0))');
   }
   @return $d;
 }
 
 
-@function qds-glass-dark-tracks($surface) {
+@function ods-glass-dark-tracks($surface) {
   $d: ();
-  $d: map.set($d, '--_qds-glass-on-track', 'color-mix(in srgb, currentColor 80%, #{$surface})');
-  $d: map.set($d, '--_qds-glass-bright-track', 'color-mix(in srgb, currentColor 65%, #{$surface})');
-  $d: map.set($d, '--_qds-glass-off-hover-ink', '#{$surface}');
+  $d: map.set($d, '--_ods-glass-on-track', 'color-mix(in srgb, currentColor 80%, #{$surface})');
+  $d: map.set($d, '--_ods-glass-bright-track', 'color-mix(in srgb, currentColor 65%, #{$surface})');
+  $d: map.set($d, '--_ods-glass-off-hover-ink', '#{$surface}');
   @return $d;
 }
 
-@mixin qds-glass-dark-tracks($surface) { @include fallbacks.emit(qds-glass-dark-tracks($surface)); }
+@mixin ods-glass-dark-tracks($surface) { @include fallbacks.emit(ods-glass-dark-tracks($surface)); }
 
-@function qds-glass-ink($scheme, $local: false) {
+@function ods-glass-ink($scheme, $local: false) {
   $d: ();
-  $muted: var(--qds-fg-muted);
+  $muted: var(--ods-fg-muted);
   @if $local { $muted: emitter.token(glass, text-muted, $scheme); }
-  $d: map.set($d, '--_qds-glass-ink-muted', 'color-mix(in srgb, #{$muted} 65%, var(--qds-fg-strong))');
+  $d: map.set($d, '--_ods-glass-ink-muted', 'color-mix(in srgb, #{$muted} 65%, var(--ods-fg-strong))');
   @each $role in primary, secondary, accent, positive, negative, warning, info {
-    $ink: var(--qds-color-#{$role});
+    $ink: var(--ods-color-#{$role});
     @if $local { $ink: emitter.token(glass, $role, $scheme); }
-    $d: map.set($d, '--_qds-glass-ink-#{$role}', 'color-mix(in srgb, #{$ink} 65%, var(--qds-fg-strong))');
+    $d: map.set($d, '--_ods-glass-ink-#{$role}', 'color-mix(in srgb, #{$ink} 65%, var(--ods-fg-strong))');
   }
   @return $d;
 }
 
-@mixin qds-glass-ink($scheme, $local: false) { @include fallbacks.emit(qds-glass-ink($scheme, $local)); }
+@mixin ods-glass-ink($scheme, $local: false) { @include fallbacks.emit(ods-glass-ink($scheme, $local)); }
 
-@function qds-glass-optics($scheme, $surface: var(--qds-surface-0)) {
+@function ods-glass-optics($scheme, $surface: var(--ods-surface-0)) {
   $d: ();
-  $d: map.set($d, '--qds-material-saturate', '1.7');
-  $d: map.set($d, '--qds-material-regular-blur', '24px');
-  $d: map.set($d, '--qds-material-thin-blur', '12px');
+  $d: map.set($d, '--ods-material-saturate', '1.7');
+  $d: map.set($d, '--ods-material-regular-blur', '24px');
+  $d: map.set($d, '--ods-material-thin-blur', '12px');
   @each $level in regular, thin, thick {
-    $d: map.set($d, '--qds-material-#{$level}-bg', 'color-mix(in srgb, #{$surface} #{emitter.token(glass, '#{$level}-opacity', $scheme)}, transparent)');
-    $d: map.set($d, '--qds-material-#{$level}-filter', 'blur(var(--qds-material-#{$level}-blur)) saturate(var(--qds-material-saturate)) brightness(#{emitter.token(glass, '#{$level}-brightness', $scheme)})');
+    $d: map.set($d, '--ods-material-#{$level}-bg', 'color-mix(in srgb, #{$surface} #{emitter.token(glass, '#{$level}-opacity', $scheme)}, transparent)');
+    $d: map.set($d, '--ods-material-#{$level}-filter', 'blur(var(--ods-material-#{$level}-blur)) saturate(var(--ods-material-saturate)) brightness(#{emitter.token(glass, '#{$level}-brightness', $scheme)})');
   }
   @if $scheme == light {
-    $d: map.set($d, '--_qds-glass-sheen', 'radial-gradient(ellipse at 18% 0%, #ffffff80, transparent 72%), linear-gradient(165deg, transparent 55%, #1013220a)');
-    $d: map.set($d, '--qds-material-edge', 'inset 0 1px 0 #fffffff2, inset 0 0 0 1px #ffffff59, inset 0 -1px 0 #161a2a26');
+    $d: map.set($d, '--_ods-glass-sheen', 'radial-gradient(ellipse at 18% 0%, #ffffff80, transparent 72%), linear-gradient(165deg, transparent 55%, #1013220a)');
+    $d: map.set($d, '--ods-material-edge', 'inset 0 1px 0 #fffffff2, inset 0 0 0 1px #ffffff59, inset 0 -1px 0 #161a2a26');
   } @else {
-    $d: map.set($d, '--_qds-glass-sheen', 'radial-gradient(ellipse at 18% 0%, #ffffff0d, transparent 72%), linear-gradient(165deg, transparent 55%, #00000022)');
-    $d: map.set($d, '--qds-material-edge', 'inset 0 1px 0 #ffffff52, inset 0 0 0 1px #ffffff24, inset 0 -1px 0 #00000066');
+    $d: map.set($d, '--_ods-glass-sheen', 'radial-gradient(ellipse at 18% 0%, #ffffff0d, transparent 72%), linear-gradient(165deg, transparent 55%, #00000022)');
+    $d: map.set($d, '--ods-material-edge', 'inset 0 1px 0 #ffffff52, inset 0 0 0 1px #ffffff24, inset 0 -1px 0 #00000066');
   }
   @return $d;
 }
 
-@mixin qds-glass-optics($scheme, $surface: var(--qds-surface-0)) { @include fallbacks.emit(qds-glass-optics($scheme, $surface)); }
+@mixin ods-glass-optics($scheme, $surface: var(--ods-surface-0)) { @include fallbacks.emit(ods-glass-optics($scheme, $surface)); }
 
-@function qds-glass-solid-optics($surface) {
+@function ods-glass-solid-optics($surface) {
   $d: ();
   @each $level in regular, thin, thick {
-    $d: map.set($d, '--qds-material-#{$level}-bg', '#{$surface}');
-    $d: map.set($d, '--qds-material-#{$level}-filter', 'none');
+    $d: map.set($d, '--ods-material-#{$level}-bg', '#{$surface}');
+    $d: map.set($d, '--ods-material-#{$level}-filter', 'none');
   }
-  $d: map.set($d, '--qds-material-edge', 'inset 0 0 0 0 transparent');
-  $d: map.set($d, '--_qds-glass-sheen', 'none');
-  $d: map.set($d, '--_qds-glass-plain-toolbar-fill', '#{$surface}');
+  $d: map.set($d, '--ods-material-edge', 'inset 0 0 0 0 transparent');
+  $d: map.set($d, '--_ods-glass-sheen', 'none');
+  $d: map.set($d, '--_ods-glass-plain-toolbar-fill', '#{$surface}');
   @return $d;
 }
 
-@mixin qds-glass-solid-optics($surface) { @include fallbacks.emit(qds-glass-solid-optics($surface)); }
+@mixin ods-glass-solid-optics($surface) { @include fallbacks.emit(ods-glass-solid-optics($surface)); }
 
-@function qds-glass-geometry() {
+@function ods-glass-geometry() {
   $d: ();
-  $d: map.set($d, '--qds-font-family', '#{emitter.token(glass, font-family)}');
-  $d: map.set($d, '--qds-font-family-display', '#{emitter.token(glass, font-family-display)}');
-  $d: map.set($d, '--qds-motion-fast', '#{emitter.token(glass, motion-fast)}');
-  $d: map.set($d, '--qds-motion-ease-out', '#{emitter.token(glass, motion-ease-out)}');
+  $d: map.set($d, '--ods-font-family', '#{emitter.token(glass, font-family)}');
+  $d: map.set($d, '--ods-font-family-display', '#{emitter.token(glass, font-family-display)}');
+  $d: map.set($d, '--ods-motion-fast', '#{emitter.token(glass, motion-fast)}');
+  $d: map.set($d, '--ods-motion-ease-out', '#{emitter.token(glass, motion-ease-out)}');
   @each $step in h1, h2, h3, h4, h5, h6 {
-    $d: map.set($d, '--qds-font-weight-#{$step}', 'var(--qds-font-weight-bold)');
+    $d: map.set($d, '--ods-font-weight-#{$step}', 'var(--ods-font-weight-bold)');
   }
   // Concentric: a nested shape's radius is its container's radius minus the padding between them.
-  $d: map.set($d, '--_qds-glass-pad', '#{emitter.token(glass, pad)}');
-  $d: map.set($d, '--_qds-glass-inset', '#{emitter.token(glass, inset)}');
-  $d: map.set($d, '--_qds-glass-sheet-pad', '#{emitter.token(glass, sheet-pad)}');
-  $d: map.set($d, '--_qds-glass-sheet-radius', 'calc(var(--qds-radius-control) + var(--_qds-glass-sheet-pad))');
-  $d: map.set($d, '--_qds-glass-spring', '#{emitter.token(glass, spring)}');
+  $d: map.set($d, '--_ods-glass-pad', '#{emitter.token(glass, pad)}');
+  $d: map.set($d, '--_ods-glass-inset', '#{emitter.token(glass, inset)}');
+  $d: map.set($d, '--_ods-glass-sheet-pad', '#{emitter.token(glass, sheet-pad)}');
+  $d: map.set($d, '--_ods-glass-sheet-radius', 'calc(var(--ods-radius-control) + var(--_ods-glass-sheet-pad))');
+  $d: map.set($d, '--_ods-glass-spring', '#{emitter.token(glass, spring)}');
   @return $d;
 }
 
 
-@function qds-glass-solid() {
+@function ods-glass-solid() {
   $d: ();
-  $d: map.merge($d, fallbacks.qds-material-tokens(solid));
-  $d: map.set($d, '--_qds-glass-sheen', 'none');
-  $d: map.set($d, '--_qds-glass-bar-line', 'var(--qds-border)');
-  $d: map.set($d, '--_qds-glass-scroll-edge', 'none');
-  $d: map.set($d, '--_qds-glass-plain-toolbar-fill', 'var(--qds-surface-0)');
+  $d: map.merge($d, fallbacks.ods-material-tokens(solid));
+  $d: map.set($d, '--_ods-glass-sheen', 'none');
+  $d: map.set($d, '--_ods-glass-bar-line', 'var(--ods-border)');
+  $d: map.set($d, '--_ods-glass-scroll-edge', 'none');
+  $d: map.set($d, '--_ods-glass-plain-toolbar-fill', 'var(--ods-surface-0)');
   @return $d;
 }
 
-@mixin qds-glass-solid() { @include fallbacks.emit(qds-glass-solid()); }
+@mixin ods-glass-solid() { @include fallbacks.emit(ods-glass-solid()); }
 
-@function qds-glass-contrast($scheme) {
+@function ods-glass-contrast($scheme) {
   $d: ();
-  $d: map.set($d, '--qds-color-primary', '#{emitter.token(glass, hc-primary, $scheme)}');
-  $d: map.set($d, '--qds-color-primary-rgb', '#{emitter.channels(emitter.token(glass, hc-primary, $scheme))}');
-  $d: map.set($d, '--qds-stroke-strong', 'var(--qds-text-muted)');
+  $d: map.set($d, '--ods-color-primary', '#{emitter.token(glass, hc-primary, $scheme)}');
+  $d: map.set($d, '--ods-color-primary-rgb', '#{emitter.channels(emitter.token(glass, hc-primary, $scheme))}');
+  $d: map.set($d, '--ods-stroke-strong', 'var(--ods-text-muted)');
   @if $scheme == dark {
-    $d: map.set($d, '--_qds-glass-knob-contrast', 'var(--qds-surface-0)');
-    $d: map.set($d, '--_qds-glass-off-icon', 'var(--qds-text-strong)');
-    $d: map.set($d, '--_qds-glass-on-track', 'color-mix(in srgb, currentColor 72%, var(--qds-surface-0))');
+    $d: map.set($d, '--_ods-glass-knob-contrast', 'var(--ods-surface-0)');
+    $d: map.set($d, '--_ods-glass-off-icon', 'var(--ods-text-strong)');
+    $d: map.set($d, '--_ods-glass-on-track', 'color-mix(in srgb, currentColor 72%, var(--ods-surface-0))');
   }
   @return $d;
 }
 
-@mixin qds-glass-contrast($scheme) { @include fallbacks.emit(qds-glass-contrast($scheme)); }
+@mixin ods-glass-contrast($scheme) { @include fallbacks.emit(ods-glass-contrast($scheme)); }
 
 $glass-dark: selectors.dark(glass);
 
-@mixin qds-glass-scopes {
-  @layer qds.tokens {
-  .qds-variant-glass {
-    @include fallbacks.emit(fallbacks.merge(qds-glass-geometry(), emitter.scheme(glass), qds-glass-material(light), emitter.rows(glass, list-item, menu-item)));
+@mixin ods-glass-scopes {
+  @layer ods.tokens {
+  .ods-variant-glass {
+    @include fallbacks.emit(fallbacks.merge(ods-glass-geometry(), emitter.scheme(glass), ods-glass-material(light), emitter.rows(glass, list-item, menu-item)));
     @include emitter.touch-rows(glass, list-item, menu-item);
   }
 
   #{$glass-dark} {
-    @include fallbacks.emit(fallbacks.merge(emitter.scheme(glass, dark), qds-glass-material(dark)));
+    @include fallbacks.emit(fallbacks.merge(emitter.scheme(glass, dark), ods-glass-material(dark)));
   }
 
   // One body per condition; each dark selector ties the dark scope and follows it.
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .qds-variant-glass, #{$glass-dark} { @include qds-glass-solid; }
+    .ods-variant-glass, #{$glass-dark} { @include ods-glass-solid; }
   }
 
   @media (prefers-reduced-transparency: reduce), (forced-colors: active), (prefers-contrast: more) {
-    .qds-variant-glass, #{$glass-dark} { @include qds-glass-solid; }
+    .ods-variant-glass, #{$glass-dark} { @include ods-glass-solid; }
   }
 
   @media (prefers-contrast: more) {
-    .qds-variant-glass { @include fallbacks.emit(map.set(qds-glass-contrast(light), '--_qds-glass-control-edge', 'var(--qds-text-muted)')); }
-    #{$glass-dark} { @include qds-glass-contrast(dark); }
+    .ods-variant-glass { @include fallbacks.emit(map.set(ods-glass-contrast(light), '--_ods-glass-control-edge', 'var(--ods-text-muted)')); }
+    #{$glass-dark} { @include ods-glass-contrast(dark); }
   }
 
   @media (forced-colors: active) {
-    .qds-variant-glass {
-      --_qds-glass-forced-button: ButtonText;
-      --_qds-glass-forced-edge: CanvasText;
-      --_qds-glass-highlight: Highlight;
-      --_qds-glass-canvas: Canvas;
-      --_qds-glass-highlight-text: HighlightText;
+    .ods-variant-glass {
+      --_ods-glass-forced-button: ButtonText;
+      --_ods-glass-forced-edge: CanvasText;
+      --_ods-glass-highlight: Highlight;
+      --_ods-glass-canvas: Canvas;
+      --_ods-glass-highlight-text: HighlightText;
     }
   }
   }
 }
 
-@function qds-term-crisp($scheme) {
+@function ods-term-crisp($scheme) {
   $d: ();
   @each $step, $geometry in tokens.$shadow-steps {
-    $d: map.set($d, '--qds-shadow-#{$step}', 'none');
+    $d: map.set($d, '--ods-shadow-#{$step}', 'none');
   }
   @each $token in button-elevated-shadow, button-elevated-shadow-hover, elevation-card, elevation-flyout, elevation-dialog {
-    $d: map.set($d, '--qds-#{$token}', 'none');
+    $d: map.set($d, '--ods-#{$token}', 'none');
   }
-  $d: map.set($d, '--qds-stroke-strong', '#{emitter.token(term, stroke-strong, $scheme)}');
+  $d: map.set($d, '--ods-stroke-strong', '#{emitter.token(term, stroke-strong, $scheme)}');
   @each $token in control-stroke-default, control-stroke-secondary, control-stroke-strong, control-stroke-top, control-stroke-bottom, material-stroke, menu-border {
-    $d: map.set($d, '--qds-#{$token}', 'var(--qds-border)');
+    $d: map.set($d, '--ods-#{$token}', 'var(--ods-border)');
   }
-  $d: map.merge($d, fallbacks.qds-acrylic($scheme, regular));
-  $d: map.set($d, '--qds-stroke-error', 'var(--qds-fg-negative)');
-  $d: map.set($d, '--qds-fill-pressed-mix', '#{emitter.token(term, fill-pressed-mix)}');
-  $d: map.set($d, '--qds-segmented-track-bg', 'var(--qds-surface-2)');
-  $d: map.set($d, '--qds-stroke-focus', 'var(--qds-fg-brand)');
-  $d: map.set($d, '--qds-tab-active-rail', 'var(--qds-fg-brand)');
-  $d: map.set($d, '--qds-field-shadow', 'inset 0 0 0 1px var(--qds-border)');
+  $d: map.merge($d, fallbacks.ods-acrylic($scheme, regular));
+  $d: map.set($d, '--ods-stroke-error', 'var(--ods-fg-negative)');
+  $d: map.set($d, '--ods-fill-pressed-mix', '#{emitter.token(term, fill-pressed-mix)}');
+  $d: map.set($d, '--ods-segmented-track-bg', 'var(--ods-surface-2)');
+  $d: map.set($d, '--ods-stroke-focus', 'var(--ods-fg-brand)');
+  $d: map.set($d, '--ods-tab-active-rail', 'var(--ods-fg-brand)');
+  $d: map.set($d, '--ods-field-shadow', 'inset 0 0 0 1px var(--ods-border)');
   @return $d;
 }
 
 
-$qds-one-scopes: '.qds-variant-one, #{selectors.dark(one)}';
-$qds-material-scopes: '#{$qds-one-scopes}, .qds-variant-term, #{selectors.dark(term)}';
+$ods-one-scopes: '.ods-variant-one, #{selectors.dark(one)}';
+$ods-material-scopes: '#{$ods-one-scopes}, .ods-variant-term, #{selectors.dark(term)}';
 
-@layer qds.tokens {
+@layer ods.tokens {
   // fallbacks.scss is also a standalone entry and emits the full base contract.
   :root {
     color-scheme: light;
-    @include fallbacks.emit(fallbacks.merge(fallbacks.qds-derived-tokens(), fallbacks.qds-semantic-tokens(tokens.$light-semantic), fallbacks.qds-role-fg(tokens.$light-role-fg)));
+    @include fallbacks.emit(fallbacks.merge(fallbacks.ods-derived-tokens(), fallbacks.ods-semantic-tokens(tokens.$light-semantic), fallbacks.ods-role-fg(tokens.$light-role-fg)));
   }
 
   @media (pointer: coarse) {
     :root {
-      --qds-control-size-sm: #{map.get(tokens.$touch, control-size-sm)};
-      --qds-control-size-md: #{map.get(tokens.$touch, control-size-md)};
-      --qds-control-size-lg: #{map.get(tokens.$touch, control-size-lg)};
-      --qds-list-item-min-height-value: #{map.get(tokens.$touch, row-min-height)};
-      --qds-menu-item-min-height-value: #{map.get(tokens.$touch, row-min-height)};
-      --qds-tab-min-height: #{map.get(tokens.$touch, tab-min-height)};
+      --ods-control-size-sm: #{map.get(tokens.$touch, control-size-sm)};
+      --ods-control-size-md: #{map.get(tokens.$touch, control-size-md)};
+      --ods-control-size-lg: #{map.get(tokens.$touch, control-size-lg)};
+      --ods-list-item-min-height-value: #{map.get(tokens.$touch, row-min-height)};
+      --ods-menu-item-min-height-value: #{map.get(tokens.$touch, row-min-height)};
+      --ods-tab-min-height: #{map.get(tokens.$touch, tab-min-height)};
     }
   }
 
-  .qds-theme-dark,
-  body.qds-ui.body--dark {
+  .ods-theme-dark,
+  body.ods-ui.body--dark {
     color-scheme: dark;
     $button: map.get(tokens.$components, button);
     $card: map.get(tokens.$components, card);
     $d: emitter.palette(tokens.$dark-palette);
     @each $step, $value in tokens.$dark-surfaces {
-      $d: map.set($d, '--qds-surface-#{$step}', $value);
+      $d: map.set($d, '--ods-surface-#{$step}', $value);
     }
     @each $key, $value in tokens.$dark-text {
-      $d: map.set($d, if(sass($key == default): '--qds-text'; else: '--qds-text-#{$key}'), $value);
+      $d: map.set($d, if(sass($key == default): '--ods-text'; else: '--ods-text-#{$key}'), $value);
     }
-    $d: fallbacks.merge($d, fallbacks.qds-on-fill(tokens.$dark-on-fill), (
-      '--qds-border': map.get(tokens.$borders, dark),
-      '--qds-border-subtle': map.get(tokens.$borders, dark-subtle),
-    ), fallbacks.qds-shadow-steps(dark));
+    $d: fallbacks.merge($d, fallbacks.ods-on-fill(tokens.$dark-on-fill), (
+      '--ods-border': map.get(tokens.$borders, dark),
+      '--ods-border-subtle': map.get(tokens.$borders, dark-subtle),
+    ), fallbacks.ods-shadow-steps(dark));
     @each $level in sm, md, lg {
-      $d: map.set($d, '--qds-shadow-#{$level}', map.get(tokens.$shadow, dark-#{$level}));
+      $d: map.set($d, '--ods-shadow-#{$level}', map.get(tokens.$shadow, dark-#{$level}));
     }
     @each $key in elevated-shadow, elevated-shadow-hover {
-      $d: map.set($d, '--qds-button-#{$key}', map.get($button, dark-#{$key}));
+      $d: map.set($d, '--ods-button-#{$key}', map.get($button, dark-#{$key}));
     }
-    $d: map.set($d, '--qds-card-acrylic-tint-rgb', map.get($card, dark-acrylic-tint-rgb));
-    @include fallbacks.emit(fallbacks.merge($d, fallbacks.qds-derived-tokens(), fallbacks.qds-semantic-tokens(tokens.$dark-semantic),
-      fallbacks.qds-role-fg(tokens.$dark-role-fg), fallbacks.qds-material-tokens(solid), ('--qds-material-stroke': 'var(--qds-border-subtle)')));
+    $d: map.set($d, '--ods-card-acrylic-tint-rgb', map.get($card, dark-acrylic-tint-rgb));
+    @include fallbacks.emit(fallbacks.merge($d, fallbacks.ods-derived-tokens(), fallbacks.ods-semantic-tokens(tokens.$dark-semantic),
+      fallbacks.ods-role-fg(tokens.$dark-role-fg), fallbacks.ods-material-tokens(solid), ('--ods-material-stroke': 'var(--ods-border-subtle)')));
   }
 
-  .qds-variant-one {
-    $fonts: ('--qds-font-family': emitter.token(one, font-family), '--qds-font-family-display': emitter.token(one, font-family-display));
-    @include fallbacks.emit(fallbacks.merge($fonts, emitter.scheme(one), qds-one-sizing(), qds-one-blocks(light)));
+  .ods-variant-one {
+    $fonts: ('--ods-font-family': emitter.token(one, font-family), '--ods-font-family-display': emitter.token(one, font-family-display));
+    @include fallbacks.emit(fallbacks.merge($fonts, emitter.scheme(one), ods-one-sizing(), ods-one-blocks(light)));
   }
 
   @media not (pointer: coarse) {
-    .qds-variant-one { @include qds-one-rows; }
+    .ods-variant-one { @include ods-one-rows; }
   }
 
   @media (pointer: coarse) {
-    .qds-variant-one { @include qds-one-rows('touch-'); }
+    .ods-variant-one { @include ods-one-rows('touch-'); }
   }
 
   #{selectors.dark(one)} {
-    @include fallbacks.emit(fallbacks.merge(emitter.scheme(one, dark), qds-one-sizing(), qds-one-blocks(dark)));
+    @include fallbacks.emit(fallbacks.merge(emitter.scheme(one, dark), ods-one-sizing(), ods-one-blocks(dark)));
   }
 
-  .qds-variant-term {
-    $d: ('--qds-font-family': emitter.token(term, font-family), '--qds-font-family-display': emitter.token(term, font-family-display));
-    $d: fallbacks.merge($d, emitter.scheme(term), qds-term-sizing(), fallbacks.qds-material-tokens(solid), qds-term-crisp(light),
-      ('--qds-fg-brand': 'color-mix(in srgb, var(--qds-color-primary) 40%, var(--qds-text-strong))'), emitter.rows(term, list-item, menu-item, expansion-item));
+  .ods-variant-term {
+    $d: ('--ods-font-family': emitter.token(term, font-family), '--ods-font-family-display': emitter.token(term, font-family-display));
+    $d: fallbacks.merge($d, emitter.scheme(term), ods-term-sizing(), fallbacks.ods-material-tokens(solid), ods-term-crisp(light),
+      ('--ods-fg-brand': 'color-mix(in srgb, var(--ods-color-primary) 40%, var(--ods-text-strong))'), emitter.rows(term, list-item, menu-item, expansion-item));
     @each $role in secondary, accent, positive, negative, warning, info {
-      $d: map.set($d, '--qds-fg-#{$role}', 'color-mix(in srgb, var(--qds-color-#{$role}) 40%, var(--qds-text-strong))');
+      $d: map.set($d, '--ods-fg-#{$role}', 'color-mix(in srgb, var(--ods-color-#{$role}) 40%, var(--ods-text-strong))');
     }
     @include fallbacks.emit($d);
-    @include qds-term-touch;
+    @include ods-term-touch;
     @include emitter.touch-rows(term, list-item, menu-item, expansion-item);
   }
 
   #{selectors.dark(term)} {
-    @include fallbacks.emit(fallbacks.merge(emitter.scheme(term, dark), qds-term-sizing(), fallbacks.qds-material-tokens(solid), qds-term-crisp(dark),
-      ('--qds-fg-brand': 'var(--qds-color-primary-light)')));
-    @include qds-term-touch;
+    @include fallbacks.emit(fallbacks.merge(emitter.scheme(term, dark), ods-term-sizing(), fallbacks.ods-material-tokens(solid), ods-term-crisp(dark),
+      ('--ods-fg-brand': 'var(--ods-color-primary-light)')));
+    @include ods-term-touch;
   }
 
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    #{$qds-material-scopes} { @include fallbacks.qds-material-tokens(solid); }
-    #{$qds-one-scopes} { @include qds-one-control-layers; }
+    #{$ods-material-scopes} { @include fallbacks.ods-material-tokens(solid); }
+    #{$ods-one-scopes} { @include ods-one-control-layers; }
   }
 
   @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-    #{$qds-material-scopes} { @include fallbacks.qds-material-tokens(solid); }
-    #{$qds-one-scopes} { @include qds-one-control-layers; }
+    #{$ods-material-scopes} { @include fallbacks.ods-material-tokens(solid); }
+    #{$ods-one-scopes} { @include ods-one-control-layers; }
   }
 }
 
-@include qds-zen-scopes;
-@include qds-glass-scopes;
+@include ods-zen-scopes;
+@include ods-glass-scopes;
 @include win.scopes;
-@include qds-ink-scopes;
+@include ods-ink-scopes;
 @include shadcn.scopes;
 @include osmova.scopes;
 
 // Runtime sentinel: the controller warns in development when the active variant's stylesheet is missing.
-@mixin qds-variant-sentinels {
-  @layer qds.tokens {
+@mixin ods-variant-sentinels {
+  @layer ods.tokens {
     @each $variant in variants.$order {
-      .qds-variant-#{$variant} { --_qds-variant: #{$variant}; }
+      .ods-variant-#{$variant} { --_ods-variant: #{$variant}; }
     }
   }
 }
 
-@include qds-variant-sentinels;
+@include ods-variant-sentinels;
 
 // Unlayered in both deliveries, like Quasar's native role variables. Dark and
 // palette rules on the same boundary automatically resolve these references.
-.qds-ui:where(:not([class*='qds-variant-'])),
-:where(.qds-ui) .qds-theme-dark:where(:not([class*='qds-variant-'], [class*='qds-variant-'] *)) {
+.ods-ui:where(:not([class*='ods-variant-'])),
+:where(.ods-ui) .ods-theme-dark:where(:not([class*='ods-variant-'], [class*='ods-variant-'] *)) {
   @include quasar-roles.bridge;
 }
 @each $variant in map.keys(variants.$variants) {
-  .qds-variant-#{$variant} { @include quasar-roles.bridge; }
+  .ods-variant-#{$variant} { @include quasar-roles.bridge; }
 }
 @include win.native-roles;

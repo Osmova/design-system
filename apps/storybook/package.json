@@ -1,9 +1,9 @@
 {
-  "name": "@osmova/qds-storybook",
+  "name": "@osmova/ods-storybook",
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Development-only Storybook proof workspace for the shared QDS catalog. Not part of the published package.",
+  "description": "Development-only Storybook proof workspace for the shared ODS catalog. Not part of the published package.",
   "scripts": {
     "storybook": "pnpm -C ../.. build && storybook dev -p 6006 --host 127.0.0.1",
     "build-storybook": "pnpm -C ../.. build && storybook build",

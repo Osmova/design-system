@@ -7,7 +7,7 @@
 @use 'quasar-roles';
 
 @mixin native-roles {
-  .qds-variant-win { @include quasar-roles.bridge(tokens.$palette); }
+  .ods-variant-win { @include quasar-roles.bridge(tokens.$palette); }
 }
 
 @function inherited-paint($scheme) {
@@ -18,66 +18,66 @@
   $palette: if(sass($dark): tokens.$dark-palette; else: tokens.$palette);
   $rgb: if(sass($dark): tokens.$dark-palette-rgb; else: tokens.$palette-rgb);
   @each $role in secondary, accent {
-    $d: map.set($d, '--qds-color-#{$role}', '#{map.get($palette, $role)}');
-    $d: map.set($d, '--qds-color-#{$role}-rgb', '#{map.get($rgb, $role)}');
+    $d: map.set($d, '--ods-color-#{$role}', '#{map.get($palette, $role)}');
+    $d: map.set($d, '--ods-color-#{$role}-rgb', '#{map.get($rgb, $role)}');
   }
   @each $key, $value in $surfaces {
-    $d: map.set($d, '--qds-surface-#{$key}', $value);
+    $d: map.set($d, '--ods-surface-#{$key}', $value);
   }
   @each $key, $value in $text {
-    $d: map.set($d, if(sass($key == default): '--qds-text'; else: '--qds-text-#{$key}'), $value);
+    $d: map.set($d, if(sass($key == default): '--ods-text'; else: '--ods-text-#{$key}'), $value);
   }
-  $d: map.set($d, '--qds-text-on-solid', '#{map.get(tokens.$dark-text, strong)}');
-  $d: map.set($d, '--qds-media-scrim-fg', '#{map.get(tokens.$dark-text, strong)}');
-  $d: map.merge($d, fallbacks.qds-on-fill(if(sass($dark): tokens.$dark-on-fill; else: tokens.$light-on-fill)));
-  $d: map.set($d, '--qds-border', '#{map.get(tokens.$borders, if(sass($dark): dark; else: light))}');
-  $d: map.set($d, '--qds-border-subtle', '#{map.get(tokens.$borders, if(sass($dark): dark-subtle; else: subtle))}');
+  $d: map.set($d, '--ods-text-on-solid', '#{map.get(tokens.$dark-text, strong)}');
+  $d: map.set($d, '--ods-media-scrim-fg', '#{map.get(tokens.$dark-text, strong)}');
+  $d: map.merge($d, fallbacks.ods-on-fill(if(sass($dark): tokens.$dark-on-fill; else: tokens.$light-on-fill)));
+  $d: map.set($d, '--ods-border', '#{map.get(tokens.$borders, if(sass($dark): dark; else: light))}');
+  $d: map.set($d, '--ods-border-subtle', '#{map.get(tokens.$borders, if(sass($dark): dark-subtle; else: subtle))}');
   @each $level, $step in (xs: 2, sm: 4, md: 16, lg: 64) {
-    $d: map.set($d, '--qds-shadow-#{$level}', '#{shadows.qds-shadow($step, $scheme)}');
+    $d: map.set($d, '--ods-shadow-#{$level}', '#{shadows.ods-shadow($step, $scheme)}');
   }
-  $d: map.merge($d, fallbacks.qds-shadow-steps($scheme, $fluent: true));
-  $d: map.merge($d, fallbacks.qds-elevation-tokens());
+  $d: map.merge($d, fallbacks.ods-shadow-steps($scheme, $fluent: true));
+  $d: map.merge($d, fallbacks.ods-elevation-tokens());
   @each $key, $value in tokens.$radius {
-    $d: map.set($d, '--qds-radius-#{$key}', $value);
+    $d: map.set($d, '--ods-radius-#{$key}', $value);
   }
-  $d: map.set($d, '--qds-radius-field', 'var(--qds-radius-control)');
-  $d: map.set($d, '--qds-radius-box', 'var(--qds-radius-lg)');
-  $d: map.set($d, '--qds-radius-item', 'var(--qds-row-radius)');
+  $d: map.set($d, '--ods-radius-field', 'var(--ods-radius-control)');
+  $d: map.set($d, '--ods-radius-box', 'var(--ods-radius-lg)');
+  $d: map.set($d, '--ods-radius-item', 'var(--ods-row-radius)');
   @each $key, $value in tokens.$motion {
-    $d: map.set($d, '--qds-motion-#{$key}', $value);
+    $d: map.set($d, '--ods-motion-#{$key}', $value);
   }
   @each $key in tonal-bg, tonal-hover {
-    $d: map.set($d, '--qds-#{$key}-opacity', map.get(tokens.$state-opacity, $key));
+    $d: map.set($d, '--ods-#{$key}-opacity', map.get(tokens.$state-opacity, $key));
   }
-  $d: map.set($d, '--qds-focus-ring-opacity', '#{map.get(tokens.$focus-ring, opacity)}');
-  $d: map.set($d, '--qds-inline-icon-gap', '#{map.get(tokens.$inline, icon-gap)}');
-  $d: map.set($d, '--qds-inline-icon-dense-gap', '#{map.get(tokens.$inline, dense-icon-gap)}');
+  $d: map.set($d, '--ods-focus-ring-opacity', '#{map.get(tokens.$focus-ring, opacity)}');
+  $d: map.set($d, '--ods-inline-icon-gap', '#{map.get(tokens.$inline, icon-gap)}');
+  $d: map.set($d, '--ods-inline-icon-dense-gap', '#{map.get(tokens.$inline, dense-icon-gap)}');
   @each $key in padding-inline, dense-padding-inline {
-    $d: map.set($d, '--qds-button-#{$key}', '#{map.get(tokens.$components, button, $key)}');
+    $d: map.set($d, '--ods-button-#{$key}', '#{map.get(tokens.$components, button, $key)}');
   }
   @each $component, $keys in (badge: (min-height, padding), chip: (padding), avatar: (initials-scale)) {
     @each $key in $keys {
-      $d: map.set($d, '--qds-#{$component}-#{$key}', '#{map.get(tokens.$components, $component, $key)}');
+      $d: map.set($d, '--ods-#{$component}-#{$key}', '#{map.get(tokens.$components, $component, $key)}');
     }
   }
-  $d: map.set($d, '--qds-button-elevated-shadow-hover', '#{map.get(tokens.$components, button, if(sass($dark): dark-elevated-shadow-hover; else: elevated-shadow-hover))}');
+  $d: map.set($d, '--ods-button-elevated-shadow-hover', '#{map.get(tokens.$components, button, if(sass($dark): dark-elevated-shadow-hover; else: elevated-shadow-hover))}');
   @each $key in tonal-opacity, fallback-tonal-opacity, readable-tonal-opacity, header-tonal-opacity {
-    $d: map.set($d, '--qds-card-#{$key}', '#{map.get(tokens.$components, card, if(sass($dark): 'dark-#{$key}'; else: $key))}');
+    $d: map.set($d, '--ods-card-#{$key}', '#{map.get(tokens.$components, card, if(sass($dark): 'dark-#{$key}'; else: $key))}');
   }
-  $d: map.merge($d, fallbacks.qds-derived-tokens(tokens.$fill-state, map.get(tokens.$components, field), $fluent: true));
-  $d: map.merge($d, fallbacks.qds-soft-surfaces(if(sass($dark): tokens.$dark-soft-surfaces; else: tokens.$light-soft-surfaces)));
-  $d: map.merge($d, fallbacks.qds-semantic-tokens(if(sass($dark): tokens.$dark-semantic; else: tokens.$light-semantic)));
-  $d: map.merge($d, fallbacks.qds-role-fg(if(sass($dark): tokens.$dark-role-fg; else: tokens.$light-role-fg)));
+  $d: map.merge($d, fallbacks.ods-derived-tokens(tokens.$fill-state, map.get(tokens.$components, field), $fluent: true));
+  $d: map.merge($d, fallbacks.ods-soft-surfaces(if(sass($dark): tokens.$dark-soft-surfaces; else: tokens.$light-soft-surfaces)));
+  $d: map.merge($d, fallbacks.ods-semantic-tokens(if(sass($dark): tokens.$dark-semantic; else: tokens.$light-semantic)));
+  $d: map.merge($d, fallbacks.ods-role-fg(if(sass($dark): tokens.$dark-role-fg; else: tokens.$light-role-fg)));
   @each $key, $value in tokens.$inherited {
-    $d: map.set($d, '--qds-#{$key}', '#{$value}');
+    $d: map.set($d, '--ods-#{$key}', '#{$value}');
   }
-  $d: map.merge($d, fallbacks.qds-material-tokens($scheme));
+  $d: map.merge($d, fallbacks.ods-material-tokens($scheme));
   // 0.11 resolved the light Mica tint at :root, before win rebinds primary.
   @if not $dark {
-    $d: map.set($d, '--qds-mica-alt', 'color-mix(in srgb, #{map.get(tokens.$palette, primary)} #{map.get(defaults.$materials, light, mica-tint)}, var(--qds-surface-1))');
+    $d: map.set($d, '--ods-mica-alt', 'color-mix(in srgb, #{map.get(tokens.$palette, primary)} #{map.get(defaults.$materials, light, mica-tint)}, var(--ods-surface-1))');
   }
-  $d: map.set($d, '--qds-stepper-rail', 'var(--qds-separator-color)');
-  $d: map.set($d, '--qds-timeline-rail', 'var(--qds-separator-color)');
+  $d: map.set($d, '--ods-stepper-rail', 'var(--ods-separator-color)');
+  $d: map.set($d, '--ods-timeline-rail', 'var(--ods-separator-color)');
   @return $d;
 }
 
@@ -85,74 +85,74 @@
 @function sizing($touch: false) {
   $d: ();
   @each $step in sm, md, lg {
-    $d: map.set($d, '--qds-control-size-#{$step}', '#{if(sass($touch): map.get(tokens.$touch, control-size-#{$step}); else: map.get(tokens.$control, size-#{$step}))}');
-    $d: map.set($d, '--qds-button-size-#{$step}', 'var(--qds-control-size-#{$step})');
-    $d: map.set($d, '--qds-field-size-#{$step}', 'var(--qds-control-size-#{$step})');
+    $d: map.set($d, '--ods-control-size-#{$step}', '#{if(sass($touch): map.get(tokens.$touch, control-size-#{$step}); else: map.get(tokens.$control, size-#{$step}))}');
+    $d: map.set($d, '--ods-button-size-#{$step}', 'var(--ods-control-size-#{$step})');
+    $d: map.set($d, '--ods-field-size-#{$step}', 'var(--ods-control-size-#{$step})');
   }
-  $d: map.set($d, '--qds-button-min-height', 'var(--qds-control-size-md)');
-  $d: map.set($d, '--qds-button-dense-min-height', 'var(--qds-control-size-sm)');
-  $d: map.set($d, '--qds-button-round-size', 'var(--qds-control-size-md)');
-  $d: map.set($d, '--qds-compact-action-size', 'var(--qds-control-size-md)');
-  $d: map.set($d, '--qds-field-size-labeled', 'var(--qds-control-size-md)');
-  $d: map.set($d, '--qds-field-size-dense-labeled', 'var(--qds-control-size-sm)');
+  $d: map.set($d, '--ods-button-min-height', 'var(--ods-control-size-md)');
+  $d: map.set($d, '--ods-button-dense-min-height', 'var(--ods-control-size-sm)');
+  $d: map.set($d, '--ods-button-round-size', 'var(--ods-control-size-md)');
+  $d: map.set($d, '--ods-compact-action-size', 'var(--ods-control-size-md)');
+  $d: map.set($d, '--ods-field-size-labeled', 'var(--ods-control-size-md)');
+  $d: map.set($d, '--ods-field-size-dense-labeled', 'var(--ods-control-size-sm)');
   @if $touch {
-    $d: map.set($d, '--qds-list-item-min-height-value', '#{map.get(tokens.$touch, row-min-height)}');
-    $d: map.set($d, '--qds-menu-item-min-height-value', '#{map.get(tokens.$touch, row-min-height)}');
-    $d: map.set($d, '--qds-tab-min-height', '#{map.get(tokens.$touch, tab-min-height)}');
-    $d: map.set($d, '--qds-list-item-min-height', 'var(--qds-list-item-min-height-value)');
-    $d: map.set($d, '--qds-menu-item-min-height', 'var(--qds-menu-item-min-height-value)');
+    $d: map.set($d, '--ods-list-item-min-height-value', '#{map.get(tokens.$touch, row-min-height)}');
+    $d: map.set($d, '--ods-menu-item-min-height-value', '#{map.get(tokens.$touch, row-min-height)}');
+    $d: map.set($d, '--ods-tab-min-height', '#{map.get(tokens.$touch, tab-min-height)}');
+    $d: map.set($d, '--ods-list-item-min-height', 'var(--ods-list-item-min-height-value)');
+    $d: map.set($d, '--ods-menu-item-min-height', 'var(--ods-menu-item-min-height-value)');
   }
   @return $d;
 }
 
 @mixin sizing($touch: false) { @include fallbacks.emit(sizing($touch)); }
 
-@function qds-win-values($values) {
+@function ods-win-values($values) {
   $d: ();
   @each $token in fg-disabled, state-hover, state-pressed, control-stroke-on-accent-bottom, bg-overlay, stroke-divider, material-stroke {
-    $d: map.set($d, '--qds-#{$token}', '#{map.get($values, $token)}');
+    $d: map.set($d, '--ods-#{$token}', '#{map.get($values, $token)}');
   }
   @each $token in accent-fill-disabled, text-on-accent-disabled, layer-alt, surface-stroke, focus-outer {
-    $d: map.set($d, '--_qds-win-#{$token}', '#{map.get($values, $token)}');
+    $d: map.set($d, '--_ods-win-#{$token}', '#{map.get($values, $token)}');
   }
   // Derived, so every dark scope re-emits it; WinUI keeps 16px glyphs when dense.
-  $d: map.set($d, '--qds-button-dense-icon-size', 'var(--qds-control-icon-size-md)');
+  $d: map.set($d, '--ods-button-dense-icon-size', 'var(--ods-control-icon-size-md)');
   // WinUI elevation: flyouts sit at 32, dialogs at 128.
   @each $token in menu-shadow, notification-shadow, elevation-flyout {
-    $d: map.set($d, '--qds-#{$token}', 'var(--qds-shadow-28)');
+    $d: map.set($d, '--ods-#{$token}', 'var(--ods-shadow-28)');
   }
-  $d: map.set($d, '--qds-backdrop', 'radial-gradient(ellipse 64rem 36rem at 0% 0%, rgba(var(--qds-color-primary-rgb), #{map.get($values, backdrop-brand)}), transparent 72%), radial-gradient(ellipse 56rem 36rem at 100% 100%, rgba(var(--qds-color-primary-rgb), #{map.get($values, backdrop-accent)}), transparent 72%), var(--qds-surface-1)');
+  $d: map.set($d, '--ods-backdrop', 'radial-gradient(ellipse 64rem 36rem at 0% 0%, rgba(var(--ods-color-primary-rgb), #{map.get($values, backdrop-brand)}), transparent 72%), radial-gradient(ellipse 56rem 36rem at 100% 100%, rgba(var(--ods-color-primary-rgb), #{map.get($values, backdrop-accent)}), transparent 72%), var(--ods-surface-1)');
   @return $d;
 }
 
 
-@function qds-win-palette($scheme) {
+@function ods-win-palette($scheme) {
   $d: ();
   $values: map.get(tokens.$win-palette, $scheme);
   @each $role in primary, primary-light, primary-dark, positive, negative, warning, info {
     $value: map.get($values, $role);
-    $d: map.set($d, '--qds-color-#{$role}', '#{$value}');
-    $d: map.set($d, '--qds-color-#{$role}-rgb', '#{color.channel($value, 'red', $space: rgb)}, #{color.channel($value, 'green', $space: rgb)}, #{color.channel($value, 'blue', $space: rgb)}');
+    $d: map.set($d, '--ods-color-#{$role}', '#{$value}');
+    $d: map.set($d, '--ods-color-#{$role}-rgb', '#{color.channel($value, 'red', $space: rgb)}, #{color.channel($value, 'green', $space: rgb)}, #{color.channel($value, 'blue', $space: rgb)}');
   }
   @each $role in primary, positive, negative, warning, info {
-    $d: map.set($d, '--qds-text-on-#{$role}', '#{map.get($values, on-fill)}');
+    $d: map.set($d, '--ods-text-on-#{$role}', '#{map.get($values, on-fill)}');
   }
-  $d: map.set($d, '--qds-fg-brand', '#{map.get($values, fg-brand)}');
-  $d: map.set($d, '--qds-fg-info', '#{map.get($values, fg-info)}');
+  $d: map.set($d, '--ods-fg-brand', '#{map.get($values, fg-brand)}');
+  $d: map.set($d, '--ods-fg-info', '#{map.get($values, fg-info)}');
   @each $role in positive, negative, warning {
-    $d: map.set($d, '--qds-surface-#{$role}-soft', '#{map.get($values, '#{$role}-soft')}');
+    $d: map.set($d, '--ods-surface-#{$role}-soft', '#{map.get($values, '#{$role}-soft')}');
   }
   // Status text leans toward the strong ink so it holds 4.5:1 on its pressed tonal wash; dark accent shares the fix.
   @each $role in if(sass($scheme == dark): (accent, positive, negative, warning); else: (positive, negative, warning)) {
-    $d: map.set($d, '--qds-fg-#{$role}', 'color-mix(in srgb, var(--qds-color-#{$role}) 70%, var(--qds-text-strong))');
+    $d: map.set($d, '--ods-fg-#{$role}', 'color-mix(in srgb, var(--ods-color-#{$role}) 70%, var(--ods-text-strong))');
   }
   // Light-only deltas over the derived aliases; dark win scopes inherit them.
   @if $scheme == light {
     @each $token in stepper-rail-active, table-sort-icon {
-      $d: map.set($d, '--qds-#{$token}', 'var(--qds-color-primary)');
+      $d: map.set($d, '--ods-#{$token}', 'var(--ods-color-primary)');
     }
-    $d: map.set($d, '--qds-scrollbar-thumb', 'var(--qds-handle-color)');
-    $d: map.set($d, '--qds-scrollbar-thumb-hover', 'color-mix(in srgb, var(--qds-handle-color) 72%, var(--qds-text-muted))');
+    $d: map.set($d, '--ods-scrollbar-thumb', 'var(--ods-handle-color)');
+    $d: map.set($d, '--ods-scrollbar-thumb-hover', 'color-mix(in srgb, var(--ods-handle-color) 72%, var(--ods-text-muted))');
   }
   @return $d;
 }
@@ -160,54 +160,54 @@
 
 // WinUI deltas leave the shared semantic maps unchanged.
 @mixin scopes {
-  $dark: '.qds-variant-win:is(.qds-theme-dark, .qds-theme-dark *), .qds-variant-win .qds-theme-dark, .qds-variant-win:is(body.qds-ui.body--dark, body.qds-ui.body--dark *)';
+  $dark: '.ods-variant-win:is(.ods-theme-dark, .ods-theme-dark *), .ods-variant-win .ods-theme-dark, .ods-variant-win:is(body.ods-ui.body--dark, body.ods-ui.body--dark *)';
   // Match the native dark scope's specificity for accessibility overrides.
-  $modes: ':is(.qds-variant-win, .qds-variant-win .qds-theme-dark, body.qds-ui.body--dark.qds-variant-win)';
-  @layer qds.tokens {
-  .qds-variant-win {
-    @include fallbacks.emit(fallbacks.merge(inherited-paint(light), sizing(), qds-win-palette(light), qds-win-values(tokens.$win-light), (
-      '--qds-font-family': map.get(tokens.$win-font, body),
-      '--qds-font-family-display': map.get(tokens.$win-font, display),
-      '--qds-focus-ring-offset': 1px,
-      '--qds-control-icon-opacity': 1,
-      '--qds-control-icon-opacity-active': 1,
+  $modes: ':is(.ods-variant-win, .ods-variant-win .ods-theme-dark, body.ods-ui.body--dark.ods-variant-win)';
+  @layer ods.tokens {
+  .ods-variant-win {
+    @include fallbacks.emit(fallbacks.merge(inherited-paint(light), sizing(), ods-win-palette(light), ods-win-values(tokens.$win-light), (
+      '--ods-font-family': map.get(tokens.$win-font, body),
+      '--ods-font-family-display': map.get(tokens.$win-font, display),
+      '--ods-focus-ring-offset': 1px,
+      '--ods-control-icon-opacity': 1,
+      '--ods-control-icon-opacity-active': 1,
       // Win paints its own rail on .q-item--active only; routed items keep the 0.11 look.
-      '--_qds-nav-rail': transparent,
+      '--_ods-nav-rail': transparent,
     )));
   }
 
   #{$dark} {
-    $d: fallbacks.merge(inherited-paint(dark), sizing(), qds-win-palette(dark), qds-win-values(tokens.$win-dark));
-    $d: map.set($d, '--qds-text-muted', map.get(tokens.$win-dark, text-muted));
+    $d: fallbacks.merge(inherited-paint(dark), sizing(), ods-win-palette(dark), ods-win-values(tokens.$win-dark));
+    $d: map.set($d, '--ods-text-muted', map.get(tokens.$win-dark, text-muted));
     // Rebound here so a win subtree inside a dark root does not keep the inherited value.
     @each $alias in fg-muted, interactive-text-muted, control-icon-color {
-      $d: map.set($d, '--qds-#{$alias}', 'var(--qds-text-muted)');
+      $d: map.set($d, '--ods-#{$alias}', 'var(--ods-text-muted)');
     }
     @include fallbacks.emit($d);
   }
 
   @media (pointer: coarse) {
-    .qds-variant-win, #{$dark} { @include sizing($touch: true); }
+    .ods-variant-win, #{$dark} { @include sizing($touch: true); }
   }
 
   // Opaque material fallbacks drop the accent edge and the Mica tint, as on :root.
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    #{$modes} { @include fallbacks.qds-material-tokens(solid); }
+    #{$modes} { @include fallbacks.ods-material-tokens(solid); }
   }
 
   @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-    #{$modes} { @include fallbacks.qds-material-tokens(solid); }
+    #{$modes} { @include fallbacks.ods-material-tokens(solid); }
   }
   @media (prefers-contrast: more), (forced-colors: active) {
     #{$modes} {
-      --_qds-win-surface-stroke: var(--qds-stroke-strong);
+      --_ods-win-surface-stroke: var(--ods-stroke-strong);
       @each $token in control-stroke-default, control-stroke-secondary, control-stroke-top, control-stroke-bottom, control-stroke-strong, control-stroke-on-accent-top, control-stroke-on-accent-bottom, card-stroke, material-stroke, stroke-default, stroke-subtle {
-        --qds-#{$token}: var(--qds-stroke-strong);
+        --ods-#{$token}: var(--ods-stroke-strong);
       }
     }
   }
   @media (forced-colors: active) {
-    #{$modes} { --qds-stroke-strong: CanvasText; --qds-stroke-focus: Highlight; --_qds-win-focus-system: Highlight; }
+    #{$modes} { --ods-stroke-strong: CanvasText; --ods-stroke-focus: Highlight; --_ods-win-focus-system: Highlight; }
   }
   }
 }

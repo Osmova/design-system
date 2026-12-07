@@ -8,68 +8,68 @@
   $subpage-tabs: selectors.$subpage-tabs;
 
   #{$one} .q-btn:where(:not(.q-btn--fab, .q-btn--fab-mini, .q-btn--round, .q-btn--dense)) {
-    padding-inline: max(var(--qds-button-padding-inline), var(--qds-space-md));
+    padding-inline: max(var(--ods-button-padding-inline), var(--ods-space-md));
   }
 
-  #{$one} .q-card > .q-card__section:is(.qds-card__header, .qds-card-header) { border-block-end-color: transparent; }
-  #{$one} :is(.q-card, .qds-card) :is(.q-card, .qds-card, .qds-tile, .qds-settings-card, .q-carousel) { --qds-card-fill: var(--qds-surface-focus-block); --qds-control-fill-default: var(--qds-surface-0); }
-  #{$one} :is(.q-card, .qds-card) :is(.q-card, .qds-card, .qds-tile):where(:not(.qds-material, .qds-card--transient)) { background: var(--qds-card-fill); }
+  #{$one} .q-card > .q-card__section:is(.ods-card__header, .ods-card-header) { border-block-end-color: transparent; }
+  #{$one} :is(.q-card, .ods-card) :is(.q-card, .ods-card, .ods-tile, .ods-settings-card, .q-carousel) { --ods-card-fill: var(--ods-surface-focus-block); --ods-control-fill-default: var(--ods-surface-0); }
+  #{$one} :is(.q-card, .ods-card) :is(.q-card, .ods-card, .ods-tile):where(:not(.ods-material, .ods-card--transient)) { background: var(--ods-card-fill); }
 
-  #{$one} .q-field { --qds-field-fill: var(--qds-control-fill-default); }
+  #{$one} .q-field { --ods-field-fill: var(--ods-control-fill-default); }
 
-  #{$one} :is(.q-field--outlined, .q-field--filled) { --qds-field-radius: calc(var(--qds-radius-control) + 0.25rem); }
+  #{$one} :is(.q-field--outlined, .q-field--filled) { --ods-field-radius: calc(var(--ods-radius-control) + 0.25rem); }
 
-  #{$one} :is(.q-field--outlined, .q-field--filled) .q-field__control { padding-inline: max(var(--qds-field-padding-inline), var(--qds-space-md)); }
+  #{$one} :is(.q-field--outlined, .q-field--filled) .q-field__control { padding-inline: max(var(--ods-field-padding-inline), var(--ods-space-md)); }
   // PIN cells fit their digit; the One field inset would clip it.
-  #{$one} .qds-pin > .q-field .q-field__control { padding-inline: 0; }
+  #{$one} .ods-pin > .q-field .q-field__control { padding-inline: 0; }
 
   // One fields draw the full perimeter instead of the focus bar.
-  #{$one-field} { --_qds-field-edge: var(--qds-border-width-control); --_qds-field-edge-active: var(--qds-field-focus-border-width); }
-  #{$one-field}.q-field--highlighted:not(.q-field--error, .qds-field--positive, .qds-field--warning) .q-field__control::before { border-color: var(--qds-stroke-focus); }
-  #{$one} :is(.qds-field--positive, .qds-field--warning) { --qds-field-tone: var(--qds-field-tone-fg); }
+  #{$one-field} { --_ods-field-edge: var(--ods-border-width-control); --_ods-field-edge-active: var(--ods-field-focus-border-width); }
+  #{$one-field}.q-field--highlighted:not(.q-field--error, .ods-field--positive, .ods-field--warning) .q-field__control::before { border-color: var(--ods-stroke-focus); }
+  #{$one} :is(.ods-field--positive, .ods-field--warning) { --ods-field-tone: var(--ods-field-tone-fg); }
 
-  #{$one} .q-menu { border-radius: var(--qds-card-radius); }
-  #{$one} .q-menu .q-list { padding: var(--qds-space-sm); }
+  #{$one} .q-menu { border-radius: var(--ods-card-radius); }
+  #{$one} .q-menu .q-list { padding: var(--ods-space-sm); }
 
-  #{$one} .q-list--bordered { background: var(--qds-surface-0); border-radius: var(--qds-card-radius); }
-  #{$one} .q-list--separator > .q-item + .q-item { margin-inline-start: var(--qds-space-md); padding-inline-start: 0; border-radius: 0; }
+  #{$one} .q-list--bordered { background: var(--ods-surface-0); border-radius: var(--ods-card-radius); }
+  #{$one} .q-list--separator > .q-item + .q-item { margin-inline-start: var(--ods-space-md); padding-inline-start: 0; border-radius: 0; }
   // One and term round their rows; virtual-scroll separator rows stay square in both.
   #{$one} .q-list--separator > .q-virtual-scroll__content > .q-item-type + .q-item-type,
   #{selectors.$term} .q-list--separator > .q-virtual-scroll__content > .q-item-type + .q-item-type { border-radius: 0; }
-  #{$one} .q-item { padding-inline: var(--qds-space-md); border-radius: var(--qds-radius-control); }
-  #{$one} .q-item:is(.q-item--active, [aria-selected='true']) { color: var(--qds-fg-brand); background-color: var(--qds-surface-brand-soft); }
-  #{$one} .q-expansion-item--expanded > .q-expansion-item__container > .q-item { background-color: var(--qds-surface-focus-block); }
+  #{$one} .q-item { padding-inline: var(--ods-space-md); border-radius: var(--ods-radius-control); }
+  #{$one} .q-item:is(.q-item--active, [aria-selected='true']) { color: var(--ods-fg-brand); background-color: var(--ods-surface-brand-soft); }
+  #{$one} .q-expansion-item--expanded > .q-expansion-item__container > .q-item { background-color: var(--ods-surface-focus-block); }
   #{$one} .q-item:is(.q-item--active, [aria-selected='true'], .q-router-link--exact-active)::before,
   #{$one} #{$nav-parent}::before { display: none; }
-  #{$one} .q-expansion-item { border-radius: var(--qds-card-radius); }
+  #{$one} .q-expansion-item { border-radius: var(--ods-card-radius); }
 
-  #{$one} .q-notification { --qds-notify-bg: var(--qds-notify-wash); --qds-notification-radius: var(--qds-radius-lg); @include materials.solid; }
+  #{$one} .q-notification { --ods-notify-bg: var(--ods-notify-wash); --ods-notification-radius: var(--ods-radius-lg); @include materials.solid; }
 
   #{$one} .q-tabs:where(:not(.q-color-picker *)) .q-tabs__content {
-    gap: var(--qds-space-xs);
-    padding: var(--qds-space-xs);
-    background: var(--qds-segmented-track-bg);
-    border-radius: var(--qds-radius-full);
+    gap: var(--ods-space-xs);
+    padding: var(--ods-space-xs);
+    background: var(--ods-segmented-track-bg);
+    border-radius: var(--ods-radius-full);
   }
 
-  #{$one} .q-tabs--vertical .q-tabs__content { border-radius: var(--qds-radius-lg); }
+  #{$one} .q-tabs--vertical .q-tabs__content { border-radius: var(--ods-radius-lg); }
   // Colour-picker tabs keep the picker's segmented shape inside its track (73e6c70).
-  #{$one} .q-tab:where(:not(.q-color-picker *)) { min-height: var(--qds-control-size-md); border-radius: var(--qds-radius-full); }
-  #{$one} .q-tabs--vertical .q-tab { border-radius: var(--qds-radius-control); }
+  #{$one} .q-tab:where(:not(.q-color-picker *)) { min-height: var(--ods-control-size-md); border-radius: var(--ods-radius-full); }
+  #{$one} .q-tabs--vertical .q-tab { border-radius: var(--ods-radius-control); }
   #{$one} .q-tab .q-tab__indicator { display: none; }
-  #{$one} .q-tab.q-tab--active { background: var(--qds-segmented-thumb-bg); box-shadow: var(--qds-shadow-2); }
+  #{$one} .q-tab.q-tab--active { background: var(--ods-segmented-thumb-bg); box-shadow: var(--ods-shadow-2); }
 
   #{$one} .q-dialog__inner > :is(.q-card, .q-bottom-sheet) {
-    --qds-surface-focus-block: color-mix(in srgb, var(--qds-surface-transient) 91%, var(--qds-text));
-    --qds-card-fill: var(--qds-surface-focus-block);
-    --qds-control-fill-default: var(--qds-surface-focus-block);
-    --qds-field-bg: var(--qds-control-fill-default);
-    --qds-control-fill-hover: color-mix(in srgb, var(--qds-surface-transient) 90%, var(--qds-text));
+    --ods-surface-focus-block: color-mix(in srgb, var(--ods-surface-transient) 91%, var(--ods-text));
+    --ods-card-fill: var(--ods-surface-focus-block);
+    --ods-control-fill-default: var(--ods-surface-focus-block);
+    --ods-field-bg: var(--ods-control-fill-default);
+    --ods-control-fill-hover: color-mix(in srgb, var(--ods-surface-transient) 90%, var(--ods-text));
   }
 
-  #{$one} .q-dialog__inner--standard > .q-card { border-color: transparent; border-radius: calc(var(--qds-card-radius) + 0.25rem); @include materials.solid(var(--qds-surface-transient)); }
+  #{$one} .q-dialog__inner--standard > .q-card { border-color: transparent; border-radius: calc(var(--ods-card-radius) + 0.25rem); @include materials.solid(var(--ods-surface-transient)); }
 
-  #{$one} .q-table__container:where(:not(.q-table--bordered, .qds-table--bordered)) { border-color: transparent; }
+  #{$one} .q-table__container:where(:not(.q-table--bordered, .ods-table--bordered)) { border-color: transparent; }
   #{$one} :is(.q-table__top, .q-table__bottom) { min-height: 3.5rem; }
 
   #{$one} .q-pagination .q-btn {
@@ -78,43 +78,43 @@
   }
 
   #{$one} .q-drawer .q-list {
-    margin: var(--qds-space-sm);
-    padding: var(--qds-space-xs);
-    background: var(--qds-surface-0);
-    border-radius: var(--qds-card-radius);
+    margin: var(--ods-space-sm);
+    padding: var(--ods-space-xs);
+    background: var(--ods-surface-0);
+    border-radius: var(--ods-card-radius);
   }
 
-  #{$one} .q-drawer--mini { background: var(--qds-card-fill); }
+  #{$one} .q-drawer--mini { background: var(--ods-card-fill); }
   #{$one} .q-drawer--mini .q-list { margin: 0; background: transparent; }
 
   #{$one} .q-footer {
-    border-start-start-radius: var(--qds-card-radius);
-    border-start-end-radius: var(--qds-card-radius);
-    box-shadow: var(--qds-shadow-8);
+    border-start-start-radius: var(--ods-card-radius);
+    border-start-end-radius: var(--ods-card-radius);
+    box-shadow: var(--ods-shadow-8);
   }
 
-  #{$one} .q-dialog__inner > .q-bottom-sheet { max-width: calc(100% - 2 * var(--qds-space-sm)); margin-block-end: var(--qds-space-sm); border-radius: var(--qds-card-radius); @include materials.solid(var(--qds-surface-transient)); }
-  #{$one} .q-bottom-sheet--list .q-bottom-sheet__item { min-height: 3.5rem; margin-inline: 0; padding-inline: var(--qds-space-lg); }
+  #{$one} .q-dialog__inner > .q-bottom-sheet { max-width: calc(100% - 2 * var(--ods-space-sm)); margin-block-end: var(--ods-space-sm); border-radius: var(--ods-card-radius); @include materials.solid(var(--ods-surface-transient)); }
+  #{$one} .q-bottom-sheet--list .q-bottom-sheet__item { min-height: 3.5rem; margin-inline: 0; padding-inline: var(--ods-space-lg); }
 
   #{$one} .q-btn-toggle { padding: 0.25rem; }
-  #{$one} .q-btn-toggle > .q-btn-item { min-height: var(--qds-button-min-height); }
+  #{$one} .q-btn-toggle > .q-btn-item { min-height: var(--ods-button-min-height); }
 
   #{$one} .q-date__content { width: 100%; min-width: 0; }
-  #{$one} .q-date__arrow { width: auto; --qds-button-dense-min-height: 1.75rem; }
-  #{$one} .q-date__calendar-days { --qds-button-dense-min-height: 2rem; }
+  #{$one} .q-date__arrow { width: auto; --ods-button-dense-min-height: 1.75rem; }
+  #{$one} .q-date__calendar-days { --ods-button-dense-min-height: 2rem; }
 
-  #{$one} .qds-field-group > .q-btn { --qds-button-radius: calc(var(--qds-radius-control) + 0.25rem); }
+  #{$one} .ods-field-group > .q-btn { --ods-button-radius: calc(var(--ods-radius-control) + 0.25rem); }
 
   #{$one} .q-tree__node-header { min-height: 2.75rem; }
   #{$one} .q-tree__node--selected::after { display: none; }
   @media (forced-colors: active) { #{$one} .q-tree__node--selected { outline: 1px solid Highlight; outline-offset: -1px; } }
 
-  #{$one} :is(.q-stepper, .q-carousel):where(:not(.q-stepper--bordered, .qds-media--framed)) { border-color: transparent; }
-  #{$one} .q-carousel { background: var(--qds-card-fill); }
-  #{$one} .q-uploader:where(:not(.q-uploader--bordered, .qds-uploader--bordered)) { border: var(--qds-border-width-control) solid var(--qds-separator-color); }
+  #{$one} :is(.q-stepper, .q-carousel):where(:not(.q-stepper--bordered, .ods-media--framed)) { border-color: transparent; }
+  #{$one} .q-carousel { background: var(--ods-card-fill); }
+  #{$one} .q-uploader:where(:not(.q-uploader--bordered, .ods-uploader--bordered)) { border: var(--ods-border-width-control) solid var(--ods-separator-color); }
   #{$one} .q-stepper__tab { min-height: 3.5rem; }
-  #{$one} .q-stepper { --_qds-stepper-error-halo: 0 0 0 0.25rem var(--qds-surface-negative-soft); }
-  #{$one} .q-scrollarea { --qds-scrollbar-size: 0.75rem; }
+  #{$one} .q-stepper { --_ods-stepper-error-halo: 0 0 0 0.25rem var(--ods-surface-negative-soft); }
+  #{$one} .q-scrollarea { --ods-scrollbar-size: 0.75rem; }
 
   #{$one} #{$subpage-tabs} { box-shadow: none; }
 }

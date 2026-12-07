@@ -3,7 +3,7 @@
 
 // Glass keeps its material: the drawer card and the bar capsule stay translucent over the shared geometry.
 @mixin styles($drawer, $on-top, $bars) {
-  #{$drawer} { border-color: transparent; @include glass.material(regular, var(--qds-floating-shadow)); }
+  #{$drawer} { border-color: transparent; @include glass.material(regular, var(--ods-floating-shadow)); }
   #{$on-top} { border-width: 0; }
   $toolbars: ();
   $before: ();

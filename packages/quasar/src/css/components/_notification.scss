@@ -2,42 +2,42 @@
 @use '../importance';
 
 @mixin styles {
-  .qds-ui .q-notification {
-    --qds-notify-accent: var(--qds-color-primary);
-    --qds-notify-on-accent: var(--qds-text-on-primary, var(--qds-text-on-solid));
-    --qds-notify-wash: var(--qds-surface-brand-soft);
-    --qds-notify-bg: var(--qds-material-regular-bg);
+  .ods-ui .q-notification {
+    --ods-notify-accent: var(--ods-color-primary);
+    --ods-notify-on-accent: var(--ods-text-on-primary, var(--ods-text-on-solid));
+    --ods-notify-wash: var(--ods-surface-brand-soft);
+    --ods-notify-bg: var(--ods-material-regular-bg);
 
     position: relative;
     overflow: hidden;
-    @include importance.declarations { color: var(--qds-fg-default) !important; background: var(--qds-notify-bg) !important; }
-    border: var(--qds-border-width-control) solid var(--qds-material-stroke);
-    border-radius: var(--qds-notification-radius);
-    box-shadow: var(--qds-notification-shadow);
+    @include importance.declarations { color: var(--ods-fg-default) !important; background: var(--ods-notify-bg) !important; }
+    border: var(--ods-border-width-control) solid var(--ods-material-stroke);
+    border-radius: var(--ods-notification-radius);
+    box-shadow: var(--ods-notification-shadow);
     @include materials.material(regular, null);
   }
 
   @each $role in positive, negative, warning, info {
-    .qds-ui .q-notification.bg-#{$role} {
-      --qds-notify-accent: var(--qds-color-#{$role});
-      --qds-notify-on-accent: var(--qds-text-on-#{$role}, var(--qds-text-on-solid));
-      --qds-notify-wash: var(--qds-surface-#{$role}-soft);
+    .ods-ui .q-notification.bg-#{$role} {
+      --ods-notify-accent: var(--ods-color-#{$role});
+      --ods-notify-on-accent: var(--ods-text-on-#{$role}, var(--ods-text-on-solid));
+      --ods-notify-wash: var(--ods-surface-#{$role}-soft);
     }
   }
 
-  .qds-ui :is(.q-notification__icon, .q-notification__spinner) { color: var(--qds-notify-accent); }
-  .qds-ui .q-notification__message { font-weight: var(--qds-font-weight-medium); }
-  .qds-ui .q-notification__caption { font-size: var(--qds-font-size-body1); color: var(--qds-fg-muted); opacity: 1; }
+  .ods-ui :is(.q-notification__icon, .q-notification__spinner) { color: var(--ods-notify-accent); }
+  .ods-ui .q-notification__message { font-weight: var(--ods-font-weight-medium); }
+  .ods-ui .q-notification__caption { font-size: var(--ods-font-size-body1); color: var(--ods-fg-muted); opacity: 1; }
   // White actions assume Quasar's solid toast; the repainted toast takes the default ink.
-  .qds-ui .q-notification .text-white > .q-btn__content { color: var(--qds-fg-default); }
-  .qds-ui .q-notification__progress { height: calc(2 * var(--qds-border-width-control)); background: var(--qds-notify-accent); opacity: 1; }
+  .ods-ui .q-notification .text-white > .q-btn__content { color: var(--ods-fg-default); }
+  .ods-ui .q-notification__progress { height: calc(2 * var(--ods-border-width-control)); background: var(--ods-notify-accent); opacity: 1; }
 
-  .qds-ui .q-notification__badge {
-    color: var(--qds-notify-on-accent);
-    background: var(--qds-notify-accent);
+  .ods-ui .q-notification__badge {
+    color: var(--ods-notify-on-accent);
+    background: var(--ods-notify-accent);
     box-shadow: none;
   }
   // Grouped counters sit outside the corner, so the badge must escape the clip.
-  .qds-ui .q-notification:has(.q-notification__badge) { overflow: visible; }
-  .qds-ui :is(.q-notification__badge--top-left, .q-notification__badge--top-right) { top: var(--qds-space-xs); }
+  .ods-ui .q-notification:has(.q-notification__badge) { overflow: visible; }
+  .ods-ui :is(.q-notification__badge--top-left, .q-notification__badge--top-right) { top: var(--ods-space-xs); }
 }

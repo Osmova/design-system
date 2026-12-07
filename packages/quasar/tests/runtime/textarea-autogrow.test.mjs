@@ -19,12 +19,12 @@ test('autogrow textareas drop the resize grip through the class Quasar actually 
   }
 })
 
-const shadcnTextarea = '.qds-variant-shadcn:is(.qds-ui,.qds-ui *) .q-textarea'
+const shadcnTextarea = '.ods-variant-shadcn:is(.ods-ui,.ods-ui *) .q-textarea'
 const oldResize = `${shadcnTextarea}.q-field--autogrow .q-field__native{resize:none}`
 const newResize = `${shadcnTextarea}.q-textarea--autogrow .q-field__native{resize:none}`
 
 test('the declared autogrow migration replaces the exact historical rule in place', () => {
-  for (const layer of ['', '@layer qds.quasar|']) {
+  for (const layer of ['', '@layer ods.quasar|']) {
     const manual = `${layer}${shadcnTextarea} .q-field__native{resize:vertical}`
     const next = `${layer}${shadcnTextarea} .q-field__native:focus{outline:none}`
     assert.deepEqual(applyDeclaredFixes([manual, `${layer}${oldResize}`, next]), [manual, `${layer}${newResize}`, next])
@@ -36,10 +36,10 @@ test('the declared autogrow migration leaves near matches immutable', () => {
     oldResize.replace('resize:none', 'resize:vertical'),
     oldResize.replace('resize:none', 'resize:none;color:red'),
     oldResize.replace('.q-field__native{', '.q-field__native:focus{'),
-    oldResize.replace('qds-variant-shadcn', 'qds-variant-glass'),
+    oldResize.replace('ods-variant-shadcn', 'ods-variant-glass'),
     `${shadcnTextarea},${oldResize}`,
-    `@layer qds.base|${oldResize}`,
-    `@layer qds.quasar|@media(print)|${oldResize}`,
+    `@layer ods.base|${oldResize}`,
+    `@layer ods.quasar|@media(print)|${oldResize}`,
   ]
   assert.deepEqual(applyDeclaredFixes(nearMatches), nearMatches)
 })

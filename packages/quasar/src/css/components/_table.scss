@@ -1,55 +1,55 @@
 @mixin styles {
   // QMarkupTable carries the same container/card classes, so one anatomy covers both.
-  .qds-ui .q-table__container {
-    --qds-table-bg: var(--qds-bg-card);
-    --qds-table-divider: var(--qds-stroke-subtle);
-    --qds-table-header-bg: transparent;
-    --qds-table-header-text: var(--qds-fg-muted);
-    --qds-table-row-hover-bg: color-mix(in srgb, var(--qds-surface-muted) 50%, transparent);
-    --qds-table-selected-bg: var(--qds-state-selected);
+  .ods-ui .q-table__container {
+    --ods-table-bg: var(--ods-bg-card);
+    --ods-table-divider: var(--ods-stroke-subtle);
+    --ods-table-header-bg: transparent;
+    --ods-table-header-text: var(--ods-fg-muted);
+    --ods-table-row-hover-bg: color-mix(in srgb, var(--ods-surface-muted) 50%, transparent);
+    --ods-table-selected-bg: var(--ods-state-selected);
 
-    color: var(--qds-fg-default);
-    background: var(--qds-table-bg);
-    border-radius: var(--qds-radius-box);
+    color: var(--ods-fg-default);
+    background: var(--ods-table-bg);
+    border-radius: var(--ods-radius-box);
   }
 
-  .qds-ui .q-table__card { box-shadow: none; }
-  .qds-ui :where(.q-table__card:not(.q-table--flat), .q-table--bordered, .qds-table--bordered) { border: var(--qds-border-width-control) solid var(--qds-stroke-subtle); }
-  .qds-ui :is(.q-table__card, .q-table--grid) { border-radius: var(--qds-radius-box); }
-  .qds-ui :is(.q-table--flat, .q-table--grid) { box-shadow: none; }
+  .ods-ui .q-table__card { box-shadow: none; }
+  .ods-ui :where(.q-table__card:not(.q-table--flat), .q-table--bordered, .ods-table--bordered) { border: var(--ods-border-width-control) solid var(--ods-stroke-subtle); }
+  .ods-ui :is(.q-table__card, .q-table--grid) { border-radius: var(--ods-radius-box); }
+  .ods-ui :is(.q-table--flat, .q-table--grid) { box-shadow: none; }
 
-  .qds-ui .q-table__container :is(.q-table__top, .q-table__bottom, thead, tr, th, td) { border-color: var(--qds-table-divider); }
-  .qds-ui :is(.q-table__top, .q-table__bottom) { color: var(--qds-fg-muted); }
-  .qds-ui .q-table { color: inherit; background: transparent; }
+  .ods-ui .q-table__container :is(.q-table__top, .q-table__bottom, thead, tr, th, td) { border-color: var(--ods-table-divider); }
+  .ods-ui :is(.q-table__top, .q-table__bottom) { color: var(--ods-fg-muted); }
+  .ods-ui .q-table { color: inherit; background: transparent; }
   // QTable's default grey-8 controls fall below 3:1 on dark cards.
-  .qds-ui .q-table__container .text-grey-8 > :is(.q-checkbox__bg, .q-btn__content) { --qds-selection-on: var(--qds-table-bg); color: var(--qds-fg-muted); }
-  .qds-ui .q-table thead tr { height: var(--qds-table-header-height); background: var(--qds-table-header-bg); }
+  .ods-ui .q-table__container .text-grey-8 > :is(.q-checkbox__bg, .q-btn__content) { --ods-selection-on: var(--ods-table-bg); color: var(--ods-fg-muted); }
+  .ods-ui .q-table thead tr { height: var(--ods-table-header-height); background: var(--ods-table-header-bg); }
   // Native-tie specificity: Quasar's dense, edge and expandable cell paddings keep winning.
-  .qds-ui :where(.q-table) :is(th, td) { padding: 0.5rem 0.75rem; }
-  .qds-ui .q-table tbody td { height: var(--qds-table-row-height); font-size: var(--qds-font-size-body1); }
-  .qds-ui :where(.q-table--dense) .q-table :is(thead tr, tbody tr, tbody td) { height: var(--qds-control-size-sm); }
+  .ods-ui :where(.q-table) :is(th, td) { padding: 0.5rem 0.75rem; }
+  .ods-ui .q-table tbody td { height: var(--ods-table-row-height); font-size: var(--ods-font-size-body1); }
+  .ods-ui :where(.q-table--dense) .q-table :is(thead tr, tbody tr, tbody td) { height: var(--ods-control-size-sm); }
 
-  .qds-ui .q-table th {
-    color: var(--qds-table-header-text);
-    font-size: var(--qds-font-size-body1);
-    font-weight: var(--qds-font-weight-medium);
+  .ods-ui .q-table th {
+    color: var(--ods-table-header-text);
+    font-size: var(--ods-font-size-body1);
+    font-weight: var(--ods-font-weight-medium);
     letter-spacing: normal;
   }
-  .qds-ui .q-table th:is(.sortable:hover, .sorted) { color: var(--qds-fg-strong); }
+  .ods-ui .q-table th:is(.sortable:hover, .sorted) { color: var(--ods-fg-strong); }
 
   // Rows carry hover and selection under the cell content instead of Quasar's overlay pseudo layers.
-  .qds-ui .q-table tbody td::before, .qds-ui .q-table tbody td::after { background: none; }
-  .qds-ui .q-table tbody tr.selected { background: var(--qds-table-selected-bg); }
+  .ods-ui .q-table tbody td::before, .ods-ui .q-table tbody td::after { background: none; }
+  .ods-ui .q-table tbody tr.selected { background: var(--ods-table-selected-bg); }
   @media (any-hover: hover) {
-    .qds-ui .q-table tbody > tr:not(.q-tr--no-hover):hover > td:not(.q-td--no-hover) { background: var(--qds-table-row-hover-bg); }
+    .ods-ui .q-table tbody > tr:not(.q-tr--no-hover):hover > td:not(.q-td--no-hover) { background: var(--ods-table-row-hover-bg); }
   }
 
-  .qds-ui .q-table__grid-content { gap: var(--qds-space-md); padding: var(--qds-space-md); }
+  .ods-ui .q-table__grid-content { gap: var(--ods-space-md); padding: var(--ods-space-md); }
 
-  .qds-ui .q-table__container.fullscreen { overflow: auto; background: var(--qds-bg-canvas); border-radius: 0; }
+  .ods-ui .q-table__container.fullscreen { overflow: auto; background: var(--ods-bg-canvas); border-radius: 0; }
 
   // A table composed directly in a card shares the card frame and keeps only row rhythm.
-  .qds-ui .q-card > .q-table__container { background: transparent; border: 0; box-shadow: none; }
-  .qds-ui .q-card > .q-card__section + .q-table__container { border-block-start: var(--qds-border-width-control) solid var(--qds-stroke-divider); }
-  .qds-ui .q-card > .q-table__container:not(:last-child) { border-block-end: var(--qds-border-width-control) solid var(--qds-stroke-divider); }
+  .ods-ui .q-card > .q-table__container { background: transparent; border: 0; box-shadow: none; }
+  .ods-ui .q-card > .q-card__section + .q-table__container { border-block-start: var(--ods-border-width-control) solid var(--ods-stroke-divider); }
+  .ods-ui .q-card > .q-table__container:not(:last-child) { border-block-end: var(--ods-border-width-control) solid var(--ods-stroke-divider); }
 }

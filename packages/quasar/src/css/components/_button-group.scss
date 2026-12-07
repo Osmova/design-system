@@ -1,49 +1,49 @@
 @use '../importance';
 
 @mixin styles {
-  .qds-ui .q-btn-group { border-radius: var(--qds-button-radius); box-shadow: none; }
+  .ods-ui .q-btn-group { border-radius: var(--ods-button-radius); box-shadow: none; }
 
-  .qds-ui .q-btn-group:where(:not(.q-btn-toggle)) > .q-btn-item + .q-btn-item {
-    margin-inline-start: calc(var(--qds-border-width-control) * -1);
-    border-inline-start-color: var(--qds-control-stroke-default);
+  .ods-ui .q-btn-group:where(:not(.q-btn-toggle)) > .q-btn-item + .q-btn-item {
+    margin-inline-start: calc(var(--ods-border-width-control) * -1);
+    border-inline-start-color: var(--ods-control-stroke-default);
   }
 
-  .qds-ui .q-btn-group > .q-btn-item:where(:hover, :focus-visible) { z-index: 1; }
-  .qds-ui .q-btn-dropdown--split > .q-btn-item:where([class*='bg-']:focus-visible) {
-    --_qds-clear-ring: currentColor;
-    --qds-focus-ring-offset: calc(-1 * (var(--qds-focus-ring-width) + var(--qds-border-width-control)));
-    outline-offset: var(--qds-focus-ring-offset);
+  .ods-ui .q-btn-group > .q-btn-item:where(:hover, :focus-visible) { z-index: 1; }
+  .ods-ui .q-btn-dropdown--split > .q-btn-item:where([class*='bg-']:focus-visible) {
+    --_ods-clear-ring: currentColor;
+    --ods-focus-ring-offset: calc(-1 * (var(--ods-focus-ring-width) + var(--ods-border-width-control)));
+    outline-offset: var(--ods-focus-ring-offset);
 
-    @media (forced-colors: active) { --_qds-clear-ring: Highlight; }
+    @media (forced-colors: active) { --_ods-clear-ring: Highlight; }
   }
-  .qds-ui .q-btn-dropdown--split > .q-btn-dropdown__arrow-container { padding-inline: var(--qds-space-sm); }
-  .qds-ui .q-btn-dropdown--split .q-btn-dropdown__arrow { margin-inline-start: 0; }
+  .ods-ui .q-btn-dropdown--split > .q-btn-dropdown__arrow-container { padding-inline: var(--ods-space-sm); }
+  .ods-ui .q-btn-dropdown--split .q-btn-dropdown__arrow { margin-inline-start: 0; }
 
   // Segmented control: a muted track and a raised thumb.
-  .qds-ui .q-btn-toggle {
+  .ods-ui .q-btn-toggle {
     gap: 0;
     padding: 0.1875rem;
-    background: var(--qds-segmented-track-bg);
-    border-radius: calc(var(--qds-button-radius) + 0.125rem);
+    background: var(--ods-segmented-track-bg);
+    border-radius: calc(var(--ods-button-radius) + 0.125rem);
   }
 
-  .qds-ui .q-btn-toggle > .q-btn.q-btn-item {
-    min-height: calc(var(--qds-button-min-height) - 0.375rem);
+  .ods-ui .q-btn-toggle > .q-btn.q-btn-item {
+    min-height: calc(var(--ods-button-min-height) - 0.375rem);
     margin: 0;
     @include importance.declarations { background-color: transparent !important; }
     border-color: transparent;
-    border-radius: var(--qds-button-radius);
+    border-radius: var(--ods-button-radius);
   }
 
-  .qds-ui .q-btn-toggle > .q-btn.q-btn-item:where(:not(.disabled)) { @include importance.declarations { color: var(--qds-fg-muted) !important; } }
+  .ods-ui .q-btn-toggle > .q-btn.q-btn-item:where(:not(.disabled)) { @include importance.declarations { color: var(--ods-fg-muted) !important; } }
 
   // A coloured toggle's disabled segment would otherwise keep the role's on-fill ink (!important via .bg-<role>).
-  .qds-ui .q-btn-toggle > .q-btn.q-btn-item.disabled { --qds-button-on-fill: var(--qds-fg-disabled); }
+  .ods-ui .q-btn-toggle > .q-btn.q-btn-item.disabled { --ods-button-on-fill: var(--ods-fg-disabled); }
 
-  .qds-ui .q-btn-toggle > .q-btn.q-btn-item:is([aria-pressed='true'], .q-btn--active, .qds-active) {
-    @include importance.declarations { color: var(--qds-segmented-thumb-fg, var(--qds-fg-strong)) !important; background-color: var(--qds-segmented-thumb-bg) !important; }
-    box-shadow: var(--qds-shadow-sm);
+  .ods-ui .q-btn-toggle > .q-btn.q-btn-item:is([aria-pressed='true'], .q-btn--active, .ods-active) {
+    @include importance.declarations { color: var(--ods-segmented-thumb-fg, var(--ods-fg-strong)) !important; background-color: var(--ods-segmented-thumb-bg) !important; }
+    box-shadow: var(--ods-shadow-sm);
   }
 
-  .qds-ui .q-fab .q-fab__actions { gap: var(--qds-space-xs); }
+  .ods-ui .q-fab .q-fab__actions { gap: var(--ods-space-xs); }
 }

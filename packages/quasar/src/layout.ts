@@ -3,7 +3,7 @@ import { QDrawer, QFooter, QHeader, useQuasar } from 'quasar'
 import { DESIGN_SYSTEM_THEME_KEY, type DesignSystemController } from './runtime/theme.js'
 
 /** `undefined` (default) follows the variant; `true`/`false` force floating on or off. */
-export type QdsFloating = boolean | undefined
+export type OdsFloating = boolean | undefined
 
 const FLOATING_WIDTH = 256
 const FLOATING_MOBILE_WIDTH = 288
@@ -12,8 +12,8 @@ const DRAWER_FLOATS_BY_DEFAULT = new Set(['shadcn', 'glass', 'default'])
 
 type DrawerMethod = (...args: unknown[]) => unknown
 
-function floatingClass(floating: QdsFloating) {
-  return floating === true ? 'qds-floating' : floating === false ? 'qds-floating-off' : undefined
+function floatingClass(floating: OdsFloating) {
+  return floating === true ? 'ods-floating' : floating === false ? 'ods-floating-off' : undefined
 }
 
 function defineFloatingSurface(name: string, Native: Component, drawer = false) {
@@ -52,6 +52,6 @@ function defineFloatingSurface(name: string, Native: Component, drawer = false) 
   })
 }
 
-export const QdsDrawer = defineFloatingSurface('QdsDrawer', QDrawer, true)
-export const QdsHeader = defineFloatingSurface('QdsHeader', QHeader)
-export const QdsFooter = defineFloatingSurface('QdsFooter', QFooter)
+export const OdsDrawer = defineFloatingSurface('OdsDrawer', QDrawer, true)
+export const OdsHeader = defineFloatingSurface('OdsHeader', QHeader)
+export const OdsFooter = defineFloatingSurface('OdsFooter', QFooter)

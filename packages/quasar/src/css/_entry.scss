@@ -89,9 +89,9 @@
 
 @mixin styles($layered: false) {
   @if $layered {
-    @layer qds.base { @include base.styles; }
-    @layer qds.utilities { @include utilities.styles; }
-    @layer qds.quasar { @include quasar-styles; }
+    @layer ods.base { @include base.styles; }
+    @layer ods.utilities { @include utilities.styles; }
+    @layer ods.quasar { @include quasar-styles; }
   } @else {
     @include base.styles;
     @include utilities.styles;

@@ -211,8 +211,8 @@ watch(tab, revealActiveGalleryTab)
 
 <template>
   <q-layout view="hHh LpR fFf" class="gallery-layout" :class="{ 'gallery--embedded': embedded }">
-    <q-header v-if="!embedded" class="gallery-header qds-floating-off">
-      <q-toolbar class="qds-glass-bar">
+    <q-header v-if="!embedded" class="gallery-header ods-floating-off">
+      <q-toolbar class="ods-glass-bar">
         <q-btn
           flat
           round
@@ -435,49 +435,49 @@ watch(tab, revealActiveGalleryTab)
 .gallery-nav {
   --gallery-chrome-font: 'Inter Variable', Inter, system-ui, sans-serif;
   --gallery-title-font: 'Plus Jakarta Sans', 'Inter Variable', Inter, system-ui, sans-serif;
-  --qds-button-min-height: 32px;
-  --qds-button-size-sm: 32px;
-  --qds-button-size-md: 32px;
-  --qds-button-size-lg: 32px;
-  --qds-button-padding-inline: 0px;
-  --qds-button-dense-padding-inline: 0px;
-  --qds-button-radius: 6px;
-  --qds-radius-control: 6px;
-  --qds-control-size-md: 32px;
-  --qds-control-letter-spacing: 0;
-  --qds-control-text-transform: none;
-  --qds-tab-min-height: 34px;
-  --qds-row-min-height: 34px;
+  --ods-button-min-height: 32px;
+  --ods-button-size-sm: 32px;
+  --ods-button-size-md: 32px;
+  --ods-button-size-lg: 32px;
+  --ods-button-padding-inline: 0px;
+  --ods-button-dense-padding-inline: 0px;
+  --ods-button-radius: 6px;
+  --ods-radius-control: 6px;
+  --ods-control-size-md: 32px;
+  --ods-control-letter-spacing: 0;
+  --ods-control-text-transform: none;
+  --ods-tab-min-height: 34px;
+  --ods-row-min-height: 34px;
 }
 
 /* Radius never changes size, so glass may show its capsules here. */
-.qds-variant-glass .gallery-header,
-.qds-variant-glass .gallery-nav {
-  --qds-button-radius: 9999px;
+.ods-variant-glass .gallery-header,
+.ods-variant-glass .gallery-nav {
+  --ods-button-radius: 9999px;
 }
 
-.qds-variant-glass .gallery-layout:not(.gallery--embedded) {
+.ods-variant-glass .gallery-layout:not(.gallery--embedded) {
   background: url('./glass-landscape.webp') center / cover no-repeat fixed;
 }
 
-.qds-variant-glass .gallery-page {
-  background: var(--qds-surface-1);
+.ods-variant-glass .gallery-page {
+  background: var(--ods-surface-1);
 }
 
-.qds-variant-glass .gallery-title__sub,
-.qds-variant-glass .gallery-nav__header {
-  color: var(--qds-fg-muted);
+.ods-variant-glass .gallery-title__sub,
+.ods-variant-glass .gallery-nav__header {
+  color: var(--ods-fg-muted);
   opacity: 1;
 }
 
 .gallery-page {
   min-height: 0;
-  padding: var(--qds-space-md);
+  padding: var(--ods-space-md);
 }
 
 /* A compare frame is content only: it keeps a tighter margin than the hosted page. */
 .gallery--embedded .gallery-page {
-  padding: var(--qds-space-sm);
+  padding: var(--ods-space-sm);
 }
 
 .gallery-header {
@@ -544,7 +544,7 @@ watch(tab, revealActiveGalleryTab)
   min-height: 32px;
   padding-inline: 0.625rem 0.5rem;
   border: 0;
-  border-radius: var(--qds-button-radius);
+  border-radius: var(--ods-button-radius);
   font-family: var(--gallery-chrome-font);
   font-size: 12px;
   font-weight: 500;
@@ -602,13 +602,13 @@ watch(tab, revealActiveGalleryTab)
 }
 
 @media (prefers-contrast: more), (forced-colors: active) {
-  .qds-variant-glass .gallery-header :deep(.q-btn) {
-    outline: 1px solid var(--_qds-glass-forced-button, var(--_qds-glass-control-edge));
+  .ods-variant-glass .gallery-header :deep(.q-btn) {
+    outline: 1px solid var(--_ods-glass-forced-button, var(--_ods-glass-control-edge));
     outline-offset: -1px;
   }
 
-  .qds-variant-glass .gallery-header :deep(.q-btn:focus-visible) {
-    outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus);
+  .ods-variant-glass .gallery-header :deep(.q-btn:focus-visible) {
+    outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus);
     outline-offset: -2px;
   }
 }
@@ -624,7 +624,7 @@ watch(tab, revealActiveGalleryTab)
 .gallery-nav {
   padding-block: 0.25rem 0.75rem;
   font-family: var(--gallery-chrome-font);
-  color: var(--qds-text);
+  color: var(--ods-text);
 }
 
 .gallery-nav.gallery-nav.gallery-nav {
@@ -660,7 +660,7 @@ watch(tab, revealActiveGalleryTab)
   font-family: var(--gallery-chrome-font);
   margin-inline: 0.5rem;
   padding: 0 0.625rem;
-  border-radius: var(--qds-button-radius);
+  border-radius: var(--ods-button-radius);
   font-size: 13px;
   font-weight: 450;
   letter-spacing: 0;
@@ -690,37 +690,37 @@ watch(tab, revealActiveGalleryTab)
 }
 
 .gallery-nav.gallery-nav.gallery-nav :deep(.q-tab--active) {
-  background: color-mix(in srgb, var(--qds-color-primary) 12%, transparent);
+  background: color-mix(in srgb, var(--ods-color-primary) 12%, transparent);
   /* A light-on-light primary (term amber) is unreadable as a label; the tint carries the accent. */
-  color: var(--qds-fg-strong);
+  color: var(--ods-fg-strong);
   font-weight: 560;
 }
 
-.qds-variant-default .gallery-nav.gallery-nav.gallery-nav :deep(.q-tab--active) {
-  background: var(--qds-state-selected);
+.ods-variant-default .gallery-nav.gallery-nav.gallery-nav :deep(.q-tab--active) {
+  background: var(--ods-state-selected);
 }
 
-.qds-variant-zen .gallery-nav.gallery-nav.gallery-nav :deep(.q-tab--active) {
-  background: var(--qds-surface-brand-soft);
-  color: var(--qds-fg-brand);
+.ods-variant-zen .gallery-nav.gallery-nav.gallery-nav :deep(.q-tab--active) {
+  background: var(--ods-surface-brand-soft);
+  color: var(--ods-fg-brand);
 }
 
-.qds-variant-default .gallery-nav :deep(.q-tab--active .q-tab__indicator) {
+.ods-variant-default .gallery-nav :deep(.q-tab--active .q-tab__indicator) {
   width: 3px;
   inset-block: calc(50% - 0.5rem);
-  color: var(--qds-tab-active-rail);
+  color: var(--ods-tab-active-rail);
 }
 
-.qds-variant-glass .gallery-nav.gallery-nav.gallery-nav :deep(.q-tab--active) {
-  background: var(--_qds-glass-selection-fill);
-  color: var(--_qds-glass-selection-label);
-  font-weight: var(--qds-font-weight-semibold);
+.ods-variant-glass .gallery-nav.gallery-nav.gallery-nav :deep(.q-tab--active) {
+  background: var(--_ods-glass-selection-fill);
+  color: var(--_ods-glass-selection-label);
+  font-weight: var(--ods-font-weight-semibold);
 }
 
 /* Ink has no tints: the current page inverts. */
-.qds-variant-ink .gallery-nav.gallery-nav.gallery-nav :deep(.q-tab--active) {
-  background: var(--qds-fg-strong);
-  color: var(--qds-bg-card);
+.ods-variant-ink .gallery-nav.gallery-nav.gallery-nav :deep(.q-tab--active) {
+  background: var(--ods-fg-strong);
+  color: var(--ods-bg-card);
 }
 
 .gallery-panels > :deep(.q-panel > .q-tab-panel) {

@@ -1,9 +1,9 @@
 /** @license lucide-static v1.81.0 (ISC); Feather-derived icons include Feather MIT attribution in LUCIDE-NOTICE.md. */
 
-const s = 'fill:none;stroke:currentColor;stroke-width:var(--qds-icon-stroke-width,2);stroke-linecap:round;stroke-linejoin:round'
+const s = 'fill:none;stroke:currentColor;stroke-width:var(--ods-icon-stroke-width,2);stroke-linecap:round;stroke-linejoin:round'
 
-const qdsLucideIconSet = {
-  "name": "qds-lucide",
+const odsLucideIconSet = {
+  "name": "ods-lucide",
   "type": {
     "positive": `M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0@@${s}&&m16 9-5.5 5.5L8 12@@${s}|0 0 24 24`,
     "negative": `m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3@@${s}&&M12 9v4@@${s}&&M12 17h.01@@${s}|0 0 24 24`,
@@ -145,6 +145,6 @@ const qdsLucideIconSet = {
   }
 } as const
 
-export type QdsLucideIconSet = typeof qdsLucideIconSet
-export { qdsLucideIconSet }
-export default qdsLucideIconSet
+export type OdsLucideIconSet = typeof odsLucideIconSet
+export { odsLucideIconSet }
+export default odsLucideIconSet

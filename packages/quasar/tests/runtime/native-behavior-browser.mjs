@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { qdsIconSet } from '../../dist/icons/quasar-icon-set.js'
+import { odsIconSet } from '../../dist/icons/quasar-icon-set.js'
 import { VARIANT_SCOPES } from '../../scripts/css-partition.mjs'
 import { chromium, root } from './browser-fixture.mjs'
 
@@ -11,17 +11,17 @@ const assets = {
   quasar: readFileSync(require.resolve('quasar/dist/quasar.umd.prod.js'), 'utf8'),
   css: readFileSync(require.resolve('quasar/dist/quasar.prod.css'), 'utf8'),
 }
-const iconData = JSON.parse(JSON.stringify(qdsIconSet))
-assert.deepEqual(iconData, qdsIconSet, 'compiled QDS icon set must be losslessly JSON serializable')
+const iconData = JSON.parse(JSON.stringify(odsIconSet))
+assert.deepEqual(iconData, odsIconSet, 'compiled ODS icon set must be losslessly JSON serializable')
 const fixture = `body { margin: 24px; } #app { width: 600px; display: grid; gap: 24px; }
   #tabs { width: 250px; } #vertical { width: 180px; height: 160px; }
   *, *::before, *::after { transition: none !important; animation: none !important; }`
 
 async function mount(browser, css, { layered, mode, profile }) {
   const page = await browser.newPage({ viewport: { width: 900, height: 1000 }, reducedMotion: 'reduce' })
-  const profileClass = profile === 'base' ? '' : `qds-variant-${profile}`
-  const native = layered ? `@layer qds-important, quasar, qds; @layer quasar {${assets.css}}` : assets.css
-  await page.setContent(`<style>${native}</style><style>${css}</style><style>${fixture}</style><body class="qds-ui qds-theme-${mode} ${profileClass}"><div id="app"></div></body>`)
+  const profileClass = profile === 'base' ? '' : `ods-variant-${profile}`
+  const native = layered ? `@layer ods-important, quasar, ods; @layer quasar {${assets.css}}` : assets.css
+  await page.setContent(`<style>${native}</style><style>${css}</style><style>${fixture}</style><body class="ods-ui ods-theme-${mode} ${profileClass}"><div id="app"></div></body>`)
   await page.addScriptTag({ content: assets.vue })
   await page.addScriptTag({ content: assets.quasar })
   await page.evaluate(({ icons, mode }) => {
@@ -38,7 +38,7 @@ async function mount(browser, css, { layered, mode, profile }) {
     app = createApp({ setup: () => () => [
       h('div', { style: 'display:flex;gap:24px' }, [
         h(QBtn, { id: 'button', label: 'Action', icon, loading: state.loading, disable: state.disabled }),
-        h(QBtnDropdown, { id: 'dropdown', label: 'Options', contentClass: 'qds-fixture-portal' }, () => h('div', 'Native dropdown')),
+        h(QBtnDropdown, { id: 'dropdown', label: 'Options', contentClass: 'ods-fixture-portal' }, () => h('div', 'Native dropdown')),
       ]),
       h(QInput, { id: 'native-input', class: 'field-fixture', modelValue: state.value, 'onUpdate:modelValue': (v) => { state.value = v },
         label: 'Independent label', outlined: true, clearable: true, counter: true, maxlength: 20, hint: 'Native help',
@@ -46,7 +46,7 @@ async function mount(browser, css, { layered, mode, profile }) {
       }, { prepend: () => h(QIcon, { name: icon }), append: () => h(QIcon, { name: icon }) }),
       tabs(), tabs(true),
       h(QBtn, { id: 'menu-anchor', label: 'Open menu', onClick: () => { state.menu = true } }, () => h(QMenu, {
-        id: 'portal-menu', class: 'qds-fixture-portal', noParentEvent: true, modelValue: state.menu, 'onUpdate:modelValue': (v) => { state.menu = v }, transitionDuration: 0,
+        id: 'portal-menu', class: 'ods-fixture-portal', noParentEvent: true, modelValue: state.menu, 'onUpdate:modelValue': (v) => { state.menu = v }, transitionDuration: 0,
       }, () => h(QList, {}, () => [
         h(QItem, { id: 'menu-item', clickable: true }, () => h(QItemSection, {}, () => 'Native item')),
         h(QSeparator, { id: 'menu-separator' }),
@@ -131,7 +131,7 @@ async function assertNativeIcons(page, state) {
     if (name === 'button' && state === 'loading') continue
     if (name === 'clear' && !actual.specific.clear) continue
     assert.ok(actual.specific[name], `${state}: native ${name} icon must exist`)
-    assert.deepEqual(actual.specific[name].paths, paths(data), `${state}: ${name} must use its compiled QDS SVG mapping`)
+    assert.deepEqual(actual.specific[name].paths, paths(data), `${state}: ${name} must use its compiled ODS SVG mapping`)
   }
   if (state === 'rest') assert.ok(actual.specific.clear, 'rest: actual clear-action SVG is required')
   if (state === 'error') assert.ok(actual.field.some((icon) => JSON.stringify(icon.paths) === JSON.stringify(paths(iconData.field.error))), 'error: actual native error SVG is required')

@@ -11,7 +11,7 @@ const c = componentStories({
   states: [
     ['standard', { label: 'Standard', color: 'primary', noCaps: true }],
     ['unelevated', { label: 'Unelevated', color: 'primary', unelevated: true, noCaps: true }],
-    ['tonal', { label: 'Tonal', color: 'primary', unelevated: true, noCaps: true, class: 'qds-tonal' }],
+    ['tonal', { label: 'Tonal', color: 'primary', unelevated: true, noCaps: true, class: 'ods-tonal' }],
     ['outline', { label: 'Outline', color: 'primary', outline: true, noCaps: true }],
     ['flat', { label: 'Flat', color: 'primary', flat: true, noCaps: true }],
     ['push', { label: 'Push', color: 'primary', push: true, noCaps: true }],
