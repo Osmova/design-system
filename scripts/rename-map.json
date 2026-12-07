@@ -73,6 +73,11 @@
       "replace": "Ods"
     },
     {
+      "kind": "regex-word-boundary",
+      "pattern": "(?<=\\\\b)qds-",
+      "replace": "ods-"
+    },
+    {
       "kind": "class-or-name",
       "pattern": "(?<![A-Za-z0-9_-])qds-",
       "replace": "ods-"
@@ -99,7 +104,9 @@
       "qds-dialog-",
       "qds-menu-",
       "qds-next",
-      "qds-playwright"
+      "qds-playwright",
+      "qds-bar-",
+      "qds-tabs-"
     ]
   }
 }

@@ -234,7 +234,7 @@ test.describe('ODS catalog lightweight primitives gate', () => {
   test('glass QBars share one edgeless material surface', async ({ page }) => {
     for (const mode of ['light', 'dark'] as const) {
       await applyTheme(page, mode, 'glass')
-      const bars = await page.locator('.q-bar[data-test^="ods-bar-"]').evaluateAll((elements) =>
+      const bars = await page.locator('.q-bar[data-test^="qds-bar-"]').evaluateAll((elements) =>
         elements.map((bar) => {
           const style = getComputedStyle(bar)
           return { hook: bar.getAttribute('data-test'), filter: style.backdropFilter, border: style.borderTopWidth, shadow: style.boxShadow }

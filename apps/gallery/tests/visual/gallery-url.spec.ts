@@ -58,7 +58,7 @@ for (const variant of CANONICAL_VARIANTS) {
 test('embedded base preview never attaches a variant, including on scheme changes', async ({ page }) => {
   await page.goto('/#components?embed=1&preview=base&mode=light')
   const body = page.locator('body')
-  await expect(body).toHaveClass(/\bqds-ui\b/)
+  await expect(body).toHaveClass(/\bods-ui\b/)
   await expect(body).toHaveAttribute('data-ods-resolved', 'light')
   await expect(page.locator('.ods-ui.ods-theme-light .q-btn').first()).toBeVisible()
   await expect(body).not.toHaveAttribute('data-ods-variant', /.+/)

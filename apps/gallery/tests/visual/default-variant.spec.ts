@@ -205,13 +205,13 @@ for (const mode of ['light', 'dark']) {
   test(`Osmova selected tabs and picker labels are readable in ${mode}`, async ({ page }) => {
     await page.goto(open('components'))
     for (const kind of ['horizontal', 'vertical', 'ink', 'line']) {
-      const active = `${byHook(`ods-tabs-${kind}`)} .q-tab--active`
+      const active = `${byHook(`qds-tabs-${kind}`)} .q-tab--active`
       for (const part of ['.q-tab__label', '.q-tab__icon']) {
         expect((await paint(page.locator(`${active} ${part}`))).textContrast, `${kind} ${part}`).toBeGreaterThanOrEqual(4.5)
       }
     }
     for (const kind of ['horizontal', 'ink', 'line']) {
-      const indicator = `${byHook(`ods-tabs-${kind}`)} .q-tab--active .q-tab__indicator`
+      const indicator = `${byHook(`qds-tabs-${kind}`)} .q-tab--active .q-tab__indicator`
       expect(await computed(page, indicator, 'display')).toBe(kind === 'ink' ? 'none' : 'block')
     }
     await page.goto(open('catalog'))
