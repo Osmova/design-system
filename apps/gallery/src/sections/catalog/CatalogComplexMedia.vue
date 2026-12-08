@@ -132,8 +132,8 @@ const inkMediaOptions = [
   { cls: 'ods-media-color-reveal', label: 'colour once when it appears' },
 ]
 const visualImage = mediaSvg('ODS Gallery', 'Static media surface', '#6366f1', '#06b6d4', '#f59e0b')
-const loadingImageSrc = '/ods-media-loading.svg'
-const errorImageSrc = '/ods-media-error.svg'
+const loadingImageSrc = `${import.meta.env.BASE_URL}ods-media-loading.svg`
+const errorImageSrc = `${import.meta.env.BASE_URL}ods-media-error.svg`
 const carouselSlides = [
   {
     name: 'ink',

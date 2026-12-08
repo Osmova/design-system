@@ -2,6 +2,10 @@
 import FloatingShellScenes from './FloatingShellScenes.vue'
 type SceneVariant = 'win' | 'ink' | 'one' | 'term'
 
+// Absolute, so the custom property cannot resolve against the stylesheet URL.
+const wallpaper = (variant: SceneVariant) =>
+  new URL(`${import.meta.env.BASE_URL}scenes/ods-wallpaper-${variant}.svg`, document.baseURI).href
+
 type Scene = {
   variant: SceneVariant
   label: string
@@ -15,28 +19,28 @@ const scenes: Scene[] = [
     variant: 'win',
     label: 'Win',
     tagline: 'Tonal workboard',
-    wallpaper: '/scenes/ods-wallpaper-win.svg',
+    wallpaper: wallpaper('win'),
     detail: 'Calm depth, solid reading surfaces, and restrained acrylic over cool geometry.',
   },
   {
     variant: 'ink',
     label: 'Ink',
     tagline: 'Paper and ink',
-    wallpaper: '/scenes/ods-wallpaper-ink.svg',
+    wallpaper: wallpaper('ink'),
     detail: 'One ink on flat paper: crisp strokes, inverted selection, patterns instead of tints.',
   },
   {
     variant: 'one',
     label: 'One',
     tagline: 'Neutral blocks, calm blue',
-    wallpaper: '/scenes/ods-wallpaper-one.svg',
+    wallpaper: wallpaper('one'),
     detail: 'Grey or true-black pages, rounded white and dark-grey blocks, pill controls, and a calm blue accent for touch-first panels.',
   },
   {
     variant: 'term',
     label: 'Term',
     tagline: 'Amber keys, hairline rules',
-    wallpaper: '/scenes/ods-wallpaper-term.svg',
+    wallpaper: wallpaper('term'),
     detail: 'Opaque cream or near-black panes, crisp hairline rules, and amber fills with dark ink for developer UI.',
   },
 ]
