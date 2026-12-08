@@ -51,7 +51,7 @@ const groups = {
   table: { arrowUp: 'arrowUp', warning: 'warning', firstPage: 'chevronsLeft', prevPage: 'chevronLeft', nextPage: 'chevronRight', lastPage: 'chevronsRight' },
   tree: { icon: 'chevronRight' },
   uploader: { done: 'check', clear: 'x', add: 'plus', upload: 'cloudUpload', removeQueue: 'trash', removeUploaded: 'squareCheck' },
-  qds: {
+  ods: {
     close: 'x', minimize: 'minus', fullscreen: 'expand', pinned: 'pin',
     embedded: { on: 'minimize', off: 'maximize' }, maximize: { on: 'maximize', off: 'minimize' },
   },

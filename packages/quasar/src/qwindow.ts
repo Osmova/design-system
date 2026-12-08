@@ -38,7 +38,7 @@ export interface OdsWindowDefaultSlotScope {
 /** A titlebar glyph, or one per state: `on` while the action is inactive, `off` while active. */
 export type OdsWindowIcon = string | { on?: string; off?: string }
 
-/** Shape of the optional `$q.iconSet.qds` group read by `OdsWindow`. */
+/** Shape of the optional `$q.iconSet.ods` group read by `OdsWindow`. */
 export type OdsWindowIconGroup = Record<string, OdsWindowIcon | undefined>
 
 const fallbackIcons: Record<string, OdsWindowIcon> = {
@@ -64,7 +64,7 @@ function pickIcon(icon: OdsWindowIcon | undefined, active: boolean): string | un
 }
 
 function customIconGroup($q: ReturnType<typeof useQuasar>): OdsWindowIconGroup | undefined {
-  const group = ($q?.iconSet as { qds?: unknown } | undefined)?.qds
+  const group = ($q?.iconSet as { ods?: unknown } | undefined)?.ods
   return group !== null && typeof group === 'object' ? group as OdsWindowIconGroup : undefined
 }
 

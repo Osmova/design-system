@@ -28,7 +28,7 @@ async function render({ iconSet, windowProps = {} } = {}) {
     }),
   })
 
-  app.use(Quasar, { iconSet: { ...odsIconSet, ...(iconSet ? { qds: iconSet } : {}) } }, ssrContext)
+  app.use(Quasar, { iconSet: { ...odsIconSet, ...(iconSet ? { ods: iconSet } : {}) } }, ssrContext)
   return renderToString(app, ssrContext)
 }
 
@@ -51,14 +51,14 @@ function buttonFor(html, key, label) {
   return found[0]
 }
 
-test('without a qds group, native and fallback actions use the Phosphor glyphs', async () => {
+test('without a ods group, native and fallback actions use the Phosphor glyphs', async () => {
   const html = await render()
 
   assert.ok(buttonFor(html, 'embedded', 'Float').markup.includes(pathData(ppCornersOut)))
   assert.ok(buttonFor(html, 'close').markup.includes(pathData(ppX)))
 })
 
-test('the qds group overrides the rendered native action and fallback close independently', async () => {
+test('the ods group overrides the rendered native action and fallback close independently', async () => {
   const html = await render({ iconSet: customQds })
 
   assert.ok(buttonFor(html, 'embedded', 'Float').markup.includes(pathData(customQds.embedded.off)))
@@ -88,9 +88,9 @@ test('a non-string glyph never reaches the DOM and the Phosphor fallback stays',
 })
 
 test('the Lucide set drives the titlebar glyphs for both action render paths', async () => {
-  const html = await render({ iconSet: odsLucideIconSet.qds })
+  const html = await render({ iconSet: odsLucideIconSet.ods })
 
-  assert.ok(buttonFor(html, 'embedded', 'Float').markup.includes(pathData(odsLucideIconSet.qds.embedded.off)))
-  assert.ok(buttonFor(html, 'close').markup.includes(pathData(odsLucideIconSet.qds.close)))
+  assert.ok(buttonFor(html, 'embedded', 'Float').markup.includes(pathData(odsLucideIconSet.ods.embedded.off)))
+  assert.ok(buttonFor(html, 'close').markup.includes(pathData(odsLucideIconSet.ods.close)))
   assert.ok(!html.includes(pathData(ppX)))
 })

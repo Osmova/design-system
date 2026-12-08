@@ -60,15 +60,15 @@ function assertValidPathData(data, label) {
 
 test('generated Lucide set covers Quasar icon-set keys with stroke-preserving raw SVG paths', () => {
   assert.equal(odsLucideIconSet.name, 'ods-lucide')
-  assert.deepEqual(Object.keys(odsLucideIconSet), [...Object.keys(odsIconSet), 'qds'], 'Quasar top-level icon-set keys plus the OdsWindow group')
-  assert.deepEqual(Object.keys(odsLucideIconSet.qds), ['close', 'minimize', 'fullscreen', 'pinned', 'embedded', 'maximize'])
-  const { embedded, maximize, ...flatQds } = odsLucideIconSet.qds
+  assert.deepEqual(Object.keys(odsLucideIconSet), [...Object.keys(odsIconSet), 'ods'], 'Quasar top-level icon-set keys plus the OdsWindow group')
+  assert.deepEqual(Object.keys(odsLucideIconSet.ods), ['close', 'minimize', 'fullscreen', 'pinned', 'embedded', 'maximize'])
+  const { embedded, maximize, ...flatOds } = odsLucideIconSet.ods
   const sets = [...Object.entries(odsIconSet).filter(([group]) => group !== 'name')
     .map(([group, sourceGroup]) => {
       assert.deepEqual(Object.keys(odsLucideIconSet[group]), Object.keys(sourceGroup), `${group} keys`)
       return [group, odsLucideIconSet[group]]
     }),
-    ['qds', { ...flatQds, embeddedOn: embedded.on, embeddedOff: embedded.off, maximizeOn: maximize.on, maximizeOff: maximize.off }]]
+    ['ods', { ...flatOds, embeddedOn: embedded.on, embeddedOff: embedded.off, maximizeOn: maximize.on, maximizeOff: maximize.off }]]
   assert.equal(embedded.on, maximize.off)
   assert.equal(embedded.off, maximize.on)
   for (const [group, glyphs] of sets) {

@@ -24,6 +24,7 @@ the rename map applied.
     `qdsIconSet` → `odsIconSet`, `qdsLucideIconSet` → `odsLucideIconSet`, `QdsWindow` → `OdsWindow` and its
     `Qds*` types → `Ods*`, and the `./layout` exports `QdsDrawer`, `QdsHeader`, `QdsFooter` → `OdsDrawer`,
     `OdsHeader`, `OdsFooter`;
+  - the `OdsWindow` titlebar icon group `$q.iconSet.qds` → `$q.iconSet.ods`, also in `odsLucideIconSet`;
   - stored preference key `bastvi.quasar-design-system.theme` → `osmova.ds.theme` (earlier preferences are not
     migrated; pass `storageKey` to keep the old one).
 

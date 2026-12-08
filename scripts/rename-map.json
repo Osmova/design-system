@@ -58,6 +58,26 @@
       "replace": "ods"
     },
     {
+      "kind": "icon-group",
+      "pattern": "(?<=[Ii]conSet\\??\\.|\\?\\.)qds(?![A-Za-z0-9_$-])",
+      "replace": "ods"
+    },
+    {
+      "kind": "icon-group",
+      "pattern": "(?<![A-Za-z0-9_$.-])qds(?=[\"']?\\??:\\s*(?:\\{|unknown\\b|iconSet\\b))",
+      "replace": "ods"
+    },
+    {
+      "kind": "icon-group",
+      "pattern": "(?<=['\"])qds(?=['\"])",
+      "replace": "ods"
+    },
+    {
+      "kind": "icon-group",
+      "pattern": "(?<![A-Za-z0-9_$.-])qds(?= group\\b)",
+      "replace": "ods"
+    },
+    {
       "kind": "constant",
       "pattern": "(?<![A-Za-z0-9])QDS_",
       "replace": "ODS_"
