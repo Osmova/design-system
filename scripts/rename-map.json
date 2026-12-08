@@ -58,6 +58,11 @@
       "replace": "ods"
     },
     {
+      "kind": "schema-id",
+      "find": "qds/catalog/schema",
+      "replace": "ods/catalog/schema"
+    },
+    {
       "kind": "icon-group",
       "pattern": "(?<=[Ii]conSet\\??\\.|\\?\\.)qds(?![A-Za-z0-9_$-])",
       "replace": "ods"

@@ -9,7 +9,7 @@ const index = JSON.parse(readFileSync(new URL('../storybook-static/index.json', 
 }
 const stories = Object.values(index.entries).filter((entry) => entry.type === 'story')
 
-// Authoritative list: the families of .claude/reviews/0.12/anatomy-spec.md plus every top-level component the
+// Authoritative list: the skinned component families plus every top-level component the
 // gallery renders (the scan below fails when the gallery starts using a component missing from both lists).
 const COMPONENTS = [
   'QBtn', 'QBtnGroup', 'QBtnDropdown', 'QBtnToggle', 'QFab',
