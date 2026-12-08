@@ -115,7 +115,7 @@
   "bugs": {
     "url": "https://github.com/Osmova/design-system/issues"
   },
-  "homepage": "https://github.com/Osmova/design-system/tree/master/packages/quasar#readme",
+  "homepage": "https://github.com/Osmova/design-system/tree/develop/packages/quasar#readme",
   "peerDependencies": {
     "@phosphor-icons/vue": "^2.0.0",
     "@quasar/quasar-ui-qwindow": "^3.0.0",
