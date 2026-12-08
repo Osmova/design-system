@@ -49,7 +49,7 @@ def smoke(site):
                 with urllib.request.urlopen(base + "/next/" + rel, timeout=30) as response:
                     response.read()
             names = "|".join(sorted({re.escape(Path(m).name) for m in media}))
-            rooted = re.compile(r"[\"'(`]/(?:[\w.-]+/)*(?:%s)" % names)
+            rooted = re.compile(r"[\"'(`]/(?!next/)(?:[\w.-]+/)*(?:%s)" % names)
             for path in Path(site).rglob("*"):
                 if path.suffix in (".js", ".css", ".html") and rooted.search(path.read_text("utf-8", "replace")):
                     raise RuntimeError(path.relative_to(site).as_posix() + " requests owned media from the site root")
