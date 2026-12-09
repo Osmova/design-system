@@ -197,7 +197,7 @@ test('local state container uses inner surface over card over canvas and can be 
 
 test('theme modules contain declarations only; scoped selectors never target components or element tags', () => {
   const root = new URL('../../', import.meta.url)
-  const source = readFileSync(new URL('src/themes/_shadcn.scss', root), 'utf8')
+  const source = readFileSync(new URL('../core/scss/themes/_shadcn.scss', root), 'utf8')
   assert.doesNotMatch(source, /\.q-(?:btn|card|field|menu|dialog)|!important/)
   const css = sass.compileString("@use 'src/themes/shadcn'; @include shadcn.scopes;", {
     loadPaths: [root.pathname], silenceDeprecations: ['if-function'],

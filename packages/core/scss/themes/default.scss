@@ -8,7 +8,7 @@
 @use 'win';
 @use 'quasar-roles';
 @use 'variant-emitter' as emitter;
-@use '../css/selectors';
+@use '../../../quasar/src/css/selectors';
 
 @function ods-one-sizing() {
   $d: ();

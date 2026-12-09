@@ -36,7 +36,7 @@ const vendor = [
 test('public fallback and native consumer tokens survive both CSS deliveries', () => {
   const inventory = new Set(ODS_TOKENS)
   assert.equal(inventory.size, ODS_TOKENS.length, 'duplicate public names')
-  const fallback = props(fromSource('themes/fallbacks'))
+  const fallback = props(fromSource('themes/_fallbacks'))
   for (const name of fallback) assert.ok(inventory.has(name), `unregistered fallback ${name}`)
   for (const name of vendor) assert.ok(fallback.has(name), `vendor fallback ${name}`)
 
@@ -72,7 +72,7 @@ test('consumer hook tokens stay unset: only the :root fallback may assign them',
   // Theme-seeded defaults: the variant token layers assign these on purpose (win seeds the touch sizes).
   const themeSeeded = new Set(['--ods-button-rest-shadow', '--ods-segmented-thumb-fg', '--ods-chip-touch-min-height', '--ods-date-touch-item-padding', '--ods-date-touch-day-width'])
   const hooks = new Set()
-  fromSource('themes/fallbacks').walkDecls(/^--ods-/, (decl) => {
+  fromSource('themes/_fallbacks').walkDecls(/^--ods-/, (decl) => {
     if (decl.value === 'initial' && decl.parent.selector === ':root' && !themeSeeded.has(decl.prop)) hooks.add(decl.prop)
   })
   assert.ok(hooks.has('--ods-chip-fill-rest') && hooks.has('--ods-card-shadow-value'), [...hooks].join())
