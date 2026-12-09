@@ -171,6 +171,18 @@ importers:
         specifier: 3.3.12
         version: 3.3.12(typescript@5.9.3)
 
+  packages/core:
+    devDependencies:
+      '@types/node':
+        specifier: ^24.19.1
+        version: 24.19.1
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+      vue:
+        specifier: ^3.5.43
+        version: 3.5.43(typescript@5.9.3)
+
   packages/quasar:
     dependencies:
       quasar-extras-svg-icons:

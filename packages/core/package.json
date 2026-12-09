@@ -1,0 +1,56 @@
+{
+  "name": "@osmova/design-system",
+  "version": "1.0.0-alpha.0",
+  "description": "Osmova Design System core: framework-neutral tokens and runtime theme controller.",
+  "type": "module",
+  "sideEffects": [
+    "*.css",
+    "*.scss",
+    "./dist/bootstrap.js"
+  ],
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./vue": {
+      "types": "./dist/vue/index.d.ts",
+      "import": "./dist/vue/index.js"
+    },
+    "./bootstrap.js": "./dist/bootstrap.js",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build:runtime": "tsc -p tsconfig.json && node scripts/build-bootstrap.mjs",
+    "test:runtime": "node --test tests/runtime/*.test.mjs && node tests/runtime/csp-browser.mjs"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Osmova/design-system.git",
+    "directory": "packages/core"
+  },
+  "author": "Bastien Viglianti",
+  "license": "MIT",
+  "peerDependencies": {
+    "vue": "^3.4"
+  },
+  "peerDependenciesMeta": {
+    "vue": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.1",
+    "typescript": "^5.9.3",
+    "vue": "^3.5.43"
+  },
+  "engines": {
+    "node": ">=20.19 <27"
+  }
+}
