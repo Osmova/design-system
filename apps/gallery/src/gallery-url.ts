@@ -8,7 +8,9 @@ import {
   type ShadcnBaseColor,
 } from '@osmova/quasar-design-system'
 
-const tabs = ['tokens', 'typography', 'compare', 'components', 'forms', 'apps', 'catalog', 'variants', 'scenes', 'plugins', 'window', 'icons', 'fonts'] as const
+const docTabs = ['overview', 'runtime', 'quasar', 'tailwind', 'daisyui', 'nuxt-ui'] as const
+const demoTabs = ['tokens', 'typography', 'compare', 'components', 'forms', 'apps', 'catalog', 'variants', 'scenes', 'plugins', 'window', 'icons', 'fonts'] as const
+const tabs = [...docTabs, ...demoTabs] as const
 export type GalleryTab = typeof tabs[number]
 export type GalleryScheme = 'light' | 'dark'
 export type CompareKey = 'a' | 'b'
@@ -58,7 +60,7 @@ export function parseGalleryHash(hash: string): GalleryConfig {
   const embed = params.get('embed') !== null && params.get('embed') !== '0'
   return {
     // An embedded compare page would embed compare frames inside itself.
-    tab: embed && tab === 'compare' ? 'components' : tab ?? 'tokens',
+    tab: embed && tab === 'compare' ? 'components' : tab ?? 'overview',
     variant: canonicalVariant(params.get('variant')),
     mode: MODES.find(mode => mode === params.get('mode')),
     ink: inkColor(params.get('ink')),
@@ -75,7 +77,7 @@ export function galleryHash(tab: GalleryTab, variant: DesignSystemVariantName, h
   params.delete('variant')
   if (variant !== 'default') params.set('variant', variant)
   const query = params.toString()
-  return tab === 'tokens' && !query ? '' : `#${tab}${query ? `?${query}` : ''}`
+  return tab === 'overview' && !query ? '' : `#${tab}${query ? `?${query}` : ''}`
 }
 
 export interface CompareSide {
@@ -107,9 +109,9 @@ export interface ResolvedCompareSelection {
 
 const COMPARE_KEYS = ['page', 'a', 'b', 'am', 'bm', 'ai', 'bi', 'ap', 'bp', 'ref'] as const
 
-// Every gallery page can be framed except compare itself.
-export const COMPARE_PAGES: { tab: GalleryTab, label: string }[] = tabs
-  .filter((tab): tab is Exclude<GalleryTab, 'compare'> => tab !== 'compare')
+// Every demo page can be framed except compare itself; documentation pages do not vary by variant.
+export const COMPARE_PAGES: { tab: GalleryTab, label: string }[] = demoTabs
+  .filter(tab => tab !== 'compare')
   .map(tab => ({ tab, label: tab[0]!.toUpperCase() + tab.slice(1) }))
 
 export function parseCompareSelection(hash: string): CompareSelection {
@@ -122,8 +124,8 @@ export function parseCompareSelection(hash: string): CompareSelection {
   })
   const frame = page(params.get('page'))
   return {
-    // Compare frames the gallery, so it is never offered as a frame page.
-    page: frame && frame !== 'compare' ? frame : null,
+    // Only demo pages other than compare itself are framed.
+    page: COMPARE_PAGES.some(item => item.tab === frame) ? frame! : null,
     reference: params.get('ref') === 'fluent',
     sides: { a: side('a'), b: side('b') },
   }

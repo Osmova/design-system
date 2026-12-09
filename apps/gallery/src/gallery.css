@@ -100,3 +100,75 @@
 .gallery-preview:hover {
   text-decoration: underline;
 }
+
+/* Documentation pages of the site shell. */
+.site-page {
+  display: grid;
+  gap: var(--ods-space-lg);
+  max-width: 60rem;
+}
+
+.site-page__lede {
+  max-width: 44rem;
+  margin: 0;
+  color: var(--ods-text-muted);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.site-page__section {
+  display: grid;
+  gap: var(--ods-space-md);
+}
+
+.site-page__section > p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.site-page__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--ods-space-md);
+}
+
+.site-page__card {
+  display: grid;
+  align-content: start;
+  gap: var(--ods-space-sm);
+  min-width: 0;
+}
+
+.site-page__card p {
+  margin: 0;
+  color: var(--ods-text-muted);
+  line-height: 1.5;
+}
+
+.site-page__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ods-space-sm);
+}
+
+.site-page__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ods-space-sm);
+}
+
+.site-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ods-space-sm);
+}
+
+.site-page__list {
+  display: grid;
+  gap: var(--ods-space-xs);
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  line-height: 1.6;
+}

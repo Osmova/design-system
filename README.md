@@ -7,7 +7,7 @@ Design tokens, framework skins and a runtime theme controller with light/dark/sy
 | Path | Content |
 |---|---|
 | [`packages/quasar`](packages/quasar/README.md) | `@osmova/quasar-design-system`, the Quasar 2 package |
-| `apps/gallery` | Quasar gallery and Playwright visual gate (private) |
+| `apps/gallery` | public site (core, adapters, Quasar examples) and Playwright visual gate (private) |
 | `apps/storybook` | Storybook catalog (private) |
 | `examples/shadcn-reference` | pinned upstream shadcn-vue reference (private) |
 | `scripts/rename-map.json` | 0.x → 1.0 rename map (`qds` → `ods`) |

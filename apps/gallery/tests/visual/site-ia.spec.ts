@@ -1,0 +1,39 @@
+import { expect, test } from '@playwright/test'
+import { gotoGalleryPage } from './helpers'
+
+const DOC_PAGES = [
+  ['overview', 'Overview', 'ods-site-overview'],
+  ['runtime', 'Runtime', 'ods-site-runtime'],
+  ['quasar', 'Quasar', 'ods-site-adapter-quasar'],
+  ['tailwind', 'Tailwind v4 Planned', 'ods-site-adapter-tailwind'],
+  ['daisyui', 'daisyUI Planned', 'ods-site-adapter-daisyui'],
+  ['nuxt-ui', 'Nuxt UI Planned', 'ods-site-adapter-nuxt-ui'],
+] as const
+
+test('the site opens on the Osmova Design System overview with core and adapter groups', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.gallery-title__mark')).toHaveText('Osmova')
+  await expect(page.locator('.gallery-title__sub')).toHaveText('Design System')
+  await expect(page.locator('[data-test="ods-site-overview"]')).toBeVisible()
+  await expect(page.locator('.gallery-nav__header')).toHaveText(['Core', 'Foundations', 'Adapters', 'Quasar components'])
+  expect(new URL(page.url()).hash).toBe('')
+})
+
+for (const [tab, label, hook] of DOC_PAGES) {
+  test(`${tab} page is reachable from the navigation`, async ({ page }) => {
+    await page.goto('/#tokens')
+    await gotoGalleryPage(page, label)
+    await expect(page.locator(`[data-test="${hook}"]`)).toBeVisible()
+    // The landing page keeps a bare address.
+    expect(new URL(page.url()).hash).toBe(tab === 'overview' ? '' : `#${tab}`)
+  })
+}
+
+test('planned adapters make no support claim', async ({ page }) => {
+  for (const tab of ['tailwind', 'daisyui', 'nuxt-ui']) {
+    await page.goto(`/#${tab}`)
+    const panel = page.locator(`[data-test="ods-site-adapter-${tab}"]`)
+    await expect(panel.locator('.q-badge')).toHaveText('Planned')
+    await expect(panel).not.toContainText(/%|\bsupported\b|\bcovered\b/i)
+  }
+})

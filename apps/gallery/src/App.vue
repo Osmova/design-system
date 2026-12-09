@@ -17,11 +17,15 @@ import {
   PhDrop,
   PhCircle,
   PhAppWindow,
+  PhBracketsCurly,
+  PhGearSix,
+  PhHouse,
   PhBooks,
   PhColumns,
   PhCube,
   PhImageSquare,
   PhPlug,
+  PhPuzzlePiece,
   PhShapes,
   PhSwatches,
   PhTextAa,
@@ -52,6 +56,11 @@ import PluginsSection from './sections/PluginsSection.vue'
 import ScenesSection from './sections/ScenesSection.vue'
 import VariantsSection from './sections/VariantsSection.vue'
 import WindowSection from './sections/WindowSection.vue'
+import OverviewSection from './sections/OverviewSection.vue'
+import RuntimeSection from './sections/RuntimeSection.vue'
+import QuasarAdapterSection from './sections/QuasarAdapterSection.vue'
+import PlannedAdapterSection from './sections/PlannedAdapterSection.vue'
+import { adapters } from './adapters'
 import { catalogLinks } from './catalog-links'
 import { galleryHash, parseGalleryHash, type GalleryTab } from './gallery-url'
 
@@ -86,37 +95,45 @@ const linkIcons: Record<string, Component> = {
   storybook: PhBookOpenText,
 }
 
-const navGroups: { label: string, tabs: { name: GalleryTab, label: string, icon: Component }[] }[] = [
+const plannedAdapters = adapters.filter(adapter => adapter.status === 'planned')
+
+const navGroups: { label: string, tabs: { name: GalleryTab, label: string, icon: Component, planned?: boolean }[] }[] = [
   {
-    label: 'Foundations',
+    label: 'Core',
     tabs: [
+      { name: 'overview', label: 'Overview', icon: PhHouse },
       { name: 'tokens', label: 'Tokens', icon: PhPalette },
-      { name: 'typography', label: 'Typography', icon: PhTextAa },
-      { name: 'icons', label: 'Icons', icon: PhShapes },
-      { name: 'fonts', label: 'Fonts', icon: PhTextT },
+      { name: 'variants', label: 'Variants', icon: PhSwatches },
+      { name: 'runtime', label: 'Runtime', icon: PhGearSix },
     ],
   },
   {
-    label: 'Components',
+    label: 'Foundations',
+    tabs: [
+      { name: 'typography', label: 'Typography', icon: PhTextAa },
+      { name: 'icons', label: 'Icons', icon: PhShapes },
+      { name: 'fonts', label: 'Fonts', icon: PhTextT },
+      { name: 'scenes', label: 'Scenes', icon: PhImageSquare },
+      { name: 'compare', label: 'Compare', icon: PhColumns },
+    ],
+  },
+  {
+    label: 'Adapters',
+    tabs: [
+      { name: 'quasar', label: 'Quasar', icon: PhPuzzlePiece },
+      ...plannedAdapters.map(adapter => ({ name: adapter.tab, label: adapter.name, icon: PhBracketsCurly, planned: true })),
+    ],
+  },
+  {
+    label: 'Quasar components',
     tabs: [
       { name: 'components', label: 'Components', icon: PhCube },
       { name: 'forms', label: 'Forms', icon: PhTextbox },
       { name: 'catalog', label: 'Catalog', icon: PhBooks },
       { name: 'plugins', label: 'Plugins', icon: PhPlug },
       { name: 'window', label: 'Window', icon: PhAppWindow },
+      { name: 'apps', label: 'Apps', icon: PhSquaresFour },
     ],
-  },
-  {
-    label: 'Systems',
-    tabs: [
-      { name: 'variants', label: 'Variants', icon: PhSwatches },
-      { name: 'scenes', label: 'Scenes', icon: PhImageSquare },
-      { name: 'compare', label: 'Compare', icon: PhColumns },
-    ],
-  },
-  {
-    label: 'Patterns',
-    tabs: [{ name: 'apps', label: 'Apps', icon: PhSquaresFour }],
   },
 ]
 
@@ -230,7 +247,7 @@ watch(tab, revealActiveGalleryTab)
         </q-btn>
 
         <q-toolbar-title class="gallery-title">
-          <span class="gallery-title__mark">Quasar</span>
+          <span class="gallery-title__mark">Osmova</span>
           <span class="gallery-title__sub">Design System</span>
         </q-toolbar-title>
 
@@ -404,7 +421,7 @@ watch(tab, revealActiveGalleryTab)
         <template v-for="group in navGroups" :key="group.label">
           <div class="gallery-nav__header">{{ group.label }}</div>
           <q-tab v-for="page in group.tabs" :key="page.name" :name="page.name">
-            <span class="gallery-nav__item"><component :is="page.icon" class="gallery-nav__icon" aria-hidden="true" weight="duotone" /><span class="gallery-nav__label">{{ page.label }}</span></span>
+            <span class="gallery-nav__item"><component :is="page.icon" class="gallery-nav__icon" aria-hidden="true" weight="duotone" /><span class="gallery-nav__label">{{ page.label }}</span><span v-if="page.planned" class="gallery-nav__status">{{ ' Planned' }}</span></span>
           </q-tab>
         </template>
       </q-tabs>
@@ -413,6 +430,10 @@ watch(tab, revealActiveGalleryTab)
     <q-page-container>
       <q-page class="gallery-page">
         <q-tab-panels v-model="tab" animated class="gallery-panels bg-transparent">
+          <q-tab-panel name="overview"><OverviewSection /></q-tab-panel>
+          <q-tab-panel name="runtime"><RuntimeSection /></q-tab-panel>
+          <q-tab-panel name="quasar"><QuasarAdapterSection /></q-tab-panel>
+          <q-tab-panel v-for="adapter in plannedAdapters" :key="adapter.tab" :name="adapter.tab"><PlannedAdapterSection :adapter="adapter" /></q-tab-panel>
           <q-tab-panel name="tokens"><TokensSection /></q-tab-panel>
           <q-tab-panel name="typography"><TypographySection /></q-tab-panel>
           <q-tab-panel name="compare"><CompareSection /></q-tab-panel>
@@ -687,6 +708,12 @@ watch(tab, revealActiveGalleryTab)
   width: 1.125rem;
   height: 1.125rem;
   opacity: 0.72;
+}
+
+.gallery-nav__status {
+  margin-inline-start: auto;
+  font-size: 11px;
+  opacity: 0.6;
 }
 
 .gallery-nav :deep(.q-tab--active) .gallery-nav__icon {

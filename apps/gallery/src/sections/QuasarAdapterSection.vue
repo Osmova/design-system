@@ -1,0 +1,115 @@
+<script setup lang="ts">
+import CodeBlock from '../components/CodeBlock.vue'
+import { catalogLinks } from '../catalog-links'
+
+const guide = 'https://github.com/Osmova/design-system/blob/develop/packages/quasar/docs/guide.md'
+
+const install = 'pnpm add @osmova/quasar-design-system'
+
+const order = `import 'quasar/src/css/index.sass'
+import '@osmova/quasar-design-system/css'`
+
+const variant = `// Instead of '@osmova/quasar-design-system/css'
+import '@osmova/quasar-design-system/css/variants/zen'`
+
+const layeredCss = `/* quasar-layered.css */
+@layer ods-important, quasar, ods;
+@import 'quasar/dist/quasar.css' layer(quasar);`
+
+const layeredTs = `import './quasar-layered.css'
+import '@osmova/quasar-design-system/css/layered'`
+
+const runtime = `import { configureDesignSystem, odsIconSet } from '@osmova/quasar-design-system'
+
+app.use(Quasar, { iconSet: odsIconSet })
+configureDesignSystem(app, { mode: 'system', variant: 'default', persist: true })`
+
+const sass = `// quasar.variables.scss
+@use '@osmova/quasar-design-system/quasar-variables' as *;`
+
+const pages = [
+  { tab: 'components', title: 'Components' },
+  { tab: 'forms', title: 'Forms' },
+  { tab: 'catalog', title: 'Catalog' },
+  { tab: 'plugins', title: 'Plugins' },
+  { tab: 'window', title: 'Window' },
+  { tab: 'apps', title: 'Apps' },
+]
+</script>
+
+<template>
+  <div class="site-page" data-test="ods-site-adapter-quasar">
+    <header class="site-page__section">
+      <div class="site-page__title">
+        <h1 class="text-h4 ods-display q-my-none">Quasar</h1>
+        <q-badge color="positive">Available</q-badge>
+      </div>
+      <p class="site-page__lede">
+        <code>@osmova/quasar-design-system</code> restyles Quasar 2’s own components with the design tokens, in every
+        variant. You keep writing plain Quasar markup; there are no extra components to learn.
+      </p>
+    </header>
+
+    <section class="site-page__section" aria-labelledby="quasar-install">
+      <h2 id="quasar-install" class="text-h6 ods-display q-my-none">Install</h2>
+      <CodeBlock :code="install" />
+    </section>
+
+    <section class="site-page__section" aria-labelledby="quasar-order">
+      <h2 id="quasar-order" class="text-h6 ods-display q-my-none">Import order</h2>
+      <p>
+        The default bundle is unlayered, like Quasar’s CSS, so it wins by coming <strong>after</strong> Quasar.
+        Always import it after Quasar’s CSS.
+      </p>
+      <CodeBlock :code="order" />
+      <p>Each variant also ships as a complete stylesheet. Load one variant stylesheet in place of the default bundle:</p>
+      <CodeBlock :code="variant" />
+    </section>
+
+    <section class="site-page__section" aria-labelledby="quasar-layered">
+      <h2 id="quasar-layered" class="text-h6 ods-display q-my-none">Layered alternative</h2>
+      <p>
+        If your app puts Quasar in a cascade layer, use the layered bundle instead and declare the layer order before
+        importing anything. Pick one path: never mix the layered and unlayered bundles.
+      </p>
+      <CodeBlock :code="layeredCss" />
+      <CodeBlock :code="layeredTs" />
+    </section>
+
+    <section class="site-page__section" aria-labelledby="quasar-runtime">
+      <h2 id="quasar-runtime" class="text-h6 ods-display q-my-none">Runtime</h2>
+      <p>
+        <code>configureDesignSystem</code> sets up light, dark and system mode, keeps Quasar’s dark mode in sync,
+        applies the variant and remembers the choice. See the <a href="#runtime">Runtime</a> page for the behaviour.
+      </p>
+      <CodeBlock :code="runtime" />
+      <p>For deeper integration, use the Sass variables in your app’s Quasar variables file:</p>
+      <CodeBlock :code="sass" />
+    </section>
+
+    <section class="site-page__section" aria-labelledby="quasar-gallery">
+      <h2 id="quasar-gallery" class="text-h6 ods-display q-my-none">Components and examples</h2>
+      <p>The pages below render real Quasar components with this adapter. Switch the variant and theme in the header to compare.</p>
+      <div class="site-page__actions">
+        <q-btn v-for="page in pages" :key="page.tab" outline no-caps type="a" :href="`#${page.tab}`" :label="page.title" />
+      </div>
+      <div class="site-page__actions">
+        <q-btn
+          v-for="link in catalogLinks"
+          :key="link.name"
+          flat
+          no-caps
+          type="a"
+          :href="link.href"
+          :label="`${link.label} catalog`"
+        />
+        <q-btn flat no-caps type="a" :href="guide" target="_blank" rel="noopener" label="Guide" />
+      </div>
+    </section>
+
+    <section class="site-page__section" aria-labelledby="quasar-support">
+      <h2 id="quasar-support" class="text-h6 ods-display q-my-none">Support</h2>
+      <p>A support matrix per variant and component will be published here, generated from the test evidence of each release.</p>
+    </section>
+  </div>
+</template>
