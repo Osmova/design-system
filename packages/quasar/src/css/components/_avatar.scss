@@ -1,0 +1,22 @@
+@use '../../tokens/roles';
+@use '../importance';
+
+@mixin styles {
+  .ods-ui :where(.q-avatar) { font-size: 2rem; }
+  .ods-ui :where(.q-avatar:not([class*='text-weight-'])) { font-weight: var(--ods-font-weight-medium); }
+  .ods-ui .q-avatar {
+    color: var(--ods-fg-default);
+    background: var(--ods-surface-muted);
+    border-radius: var(--ods-radius-full);
+  }
+
+  .ods-ui .q-avatar .q-avatar__content:not(:has(> .q-icon)) { font-size: var(--ods-avatar-initials-scale); }
+  .ods-ui .q-avatar--square { border-radius: var(--ods-radius-control); }
+
+  @each $role in roles.$names {
+    .ods-ui .q-avatar.bg-#{$role} { @include importance.declarations { color: var(--ods-text-on-#{$role}) !important; } }
+  }
+
+  .ods-ui .q-avatar--rounded { border-radius: var(--ods-radius-md); }
+  .ods-ui .q-avatar img { border-radius: inherit; }
+}

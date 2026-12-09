@@ -41,7 +41,7 @@ assert.throws(() => modernPalette(source, 'nonexistent'))
 assert.throws(() => buildPalettes(source, { ...gray, name: 'wrong' }, slate))
 
 // Ensure the pinned tree is self-contained and every upstream import has either
-// a vendored destination, a declared dependency, or the audited Phosphor alias.
+// a vendored destination, a declared dependency, or the audited Lucide alias.
 const files = new Set(manifest.files.map(file => resolve(root, file.local)))
 const packageJson = JSON.parse(await text('package.json'))
 const declared = new Set([...Object.keys(packageJson.dependencies), ...Object.keys(packageJson.devDependencies)])
@@ -67,7 +67,7 @@ for (const file of manifest.files.filter(file => /\.(vue|ts)$/.test(file.path) &
   }
 }
 const icons = await text('src/icons.ts')
-for (const name of iconNames) assert.match(icons, new RegExp(`as ${name}\\b`))
+for (const name of iconNames) assert.match(icons, new RegExp(`export const ${name}\\b`))
 const css = await text('src/style.css')
 const upstreamCss = await text('upstream/apps/v4/assets/css/main.css')
 for (const declaration of css.matchAll(/--radius-[\w-]+: [^;]+;/g)) assert.ok(upstreamCss.includes(declaration[0]), `Non-upstream geometry: ${declaration[0]}`)
@@ -75,7 +75,7 @@ assert.ok(css.includes('source(none)'))
 assert.ok(css.includes('@source "../upstream/apps/v4/registry/new-york-v4/ui"'))
 assert.ok(!css.includes('ods-'))
 const app = await text('src/App.vue')
-for (const family of ['button', 'input', 'selection', 'tabs', 'badge', 'card', 'table', 'menu', 'dialog', 'sidebar']) assert.ok(app.includes(`data-family="${family}"`), `Missing fixture: ${family}`)
+for (const family of ['button', 'input', 'selection', 'tabs', 'badge', 'card', 'table', 'menu', 'dialog', 'sidebar', 'tooltip', 'sheet', 'skeleton', 'separator']) assert.ok(app.includes(`data-family="${family}"`), `Missing fixture: ${family}`)
 assert.ok(!app.includes('<SidebarMenuSkeleton'))
 assert.ok(app.includes(':default-open="true" :open="true"'))
 
@@ -91,4 +91,4 @@ for (const file of [...manifest.files.filter(file => file.path.endsWith('.vue'))
     assert.deepEqual(result.errors, [], `${file.local}: invalid template`)
   }
 }
-console.log('PASS: five palettes × two modes, exact source values, complete slots, import closure, icon aliases, upstream radius scale, ten fixture families and Vue template syntax')
+console.log('PASS: five palettes × two modes, exact source values, complete slots, import closure, icon aliases, upstream radius scale, fourteen fixture families and Vue template syntax')

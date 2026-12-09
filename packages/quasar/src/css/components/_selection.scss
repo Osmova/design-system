@@ -1,9 +1,6 @@
+@use '../../tokens/roles';
 @use '../importance';
-
-$glass: '.ods-variant-glass:is(.ods-ui,.ods-ui *)';
-$shadcn: '.ods-variant-shadcn:is(.ods-ui,.ods-ui *)';
-$win: '.ods-variant-win:is(.ods-ui,.ods-ui *)';
-$shadcn-roles: ':is(.text-primary, .text-secondary, .text-accent, .text-positive, .text-negative, .text-warning, .text-info)';
+@use '../anatomy/focus';
 
 @mixin styles {
   .ods-ui .q-checkbox,
@@ -41,7 +38,7 @@ $shadcn-roles: ':is(.text-primary, .text-secondary, .text-accent, .text-positive
     min-width: var(--ods-selection-inner-size);
     height: var(--ods-selection-inner-size);
     font-size: var(--ods-selection-inner-size);
-    color: var(--ods-stroke-strong);
+    color: var(--ods-control-stroke-strong);
   }
 
   .ods-ui .q-checkbox .q-checkbox__inner::before,
@@ -60,12 +57,13 @@ $shadcn-roles: ':is(.text-primary, .text-secondary, .text-accent, .text-positive
     border: var(--ods-border-width-control) solid currentColor;
     transition:
       background-color var(--ods-motion-fast),
-      border-color var(--ods-motion-fast);
+      border-color var(--ods-motion-fast),
+      box-shadow var(--ods-motion-fast);
   }
 
   .ods-ui .q-checkbox .q-checkbox__bg {
     overflow: hidden;
-    border-radius: var(--ods-radius-sm);
+    border-radius: var(--ods-radius-check);
   }
 
   .ods-ui .q-radio .q-radio__bg {
@@ -92,6 +90,9 @@ $shadcn-roles: ':is(.text-primary, .text-secondary, .text-accent, .text-positive
     background: currentColor;
   }
 
+  // A checked radio keeps its neutral ring around the role dot.
+  .ods-ui .q-radio :where(.q-radio__inner--truthy) .q-radio__bg { border-color: var(--ods-control-stroke-strong); }
+
   .ods-ui .q-checkbox:not(.disabled):hover .q-checkbox__inner--truthy,
   .ods-ui .q-checkbox:not(.disabled):hover .q-checkbox__inner--indet,
   .ods-ui .q-radio:not(.disabled):hover .q-radio__inner--truthy {
@@ -99,22 +100,21 @@ $shadcn-roles: ':is(.text-primary, .text-secondary, .text-accent, .text-positive
   }
 
   .ods-ui .q-checkbox .q-checkbox__svg {
-    padding: 0.125rem;
+    padding: 0.0625rem;
     color: var(--ods-selection-on, var(--ods-text-on-primary));
   }
 
-  // Dot is 10px on the 16px ring; the falsy scale3d(0) from Quasar stays untouched.
+  // 8px dot on the 16px ring; the falsy scale3d(0) from Quasar stays untouched.
   .ods-ui .q-radio .q-radio__inner--truthy .q-radio__check {
-    transform: scale3d(1.43, 1.43, 1);
+    transform: scale3d(1.09, 1.09, 1);
   }
 
   // Selection marks fill with the role colour and draw marks in its on-fill colour.
-  @each $role in primary, secondary, accent, positive, negative, warning, info {
+  @each $role in roles.$names {
     .ods-ui .q-checkbox__inner--truthy.text-#{$role},
     .ods-ui .q-checkbox__inner--indet.text-#{$role},
     .ods-ui .q-radio__inner--truthy.text-#{$role},
     .ods-ui .q-toggle__inner--truthy.text-#{$role},
-    #{$shadcn} .q-toggle__inner--indet.text-#{$role},
     .ods-ui .q-slider__track.text-#{$role},
     .ods-ui .q-slider__selection.text-#{$role},
     .ods-ui .q-slider__thumb.text-#{$role} {
@@ -134,24 +134,13 @@ $shadcn-roles: ':is(.text-primary, .text-secondary, .text-accent, .text-positive
     color: var(--ods-fg-disabled);
   }
 
-  .ods-ui .q-checkbox:focus-visible .q-checkbox__inner,
-  .ods-ui .q-radio:focus-visible .q-radio__inner,
-  .ods-ui .q-toggle:focus-visible .q-toggle__inner {
-    outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus);
-    outline-offset: 0;
-  }
-
-  .ods-ui .q-checkbox:focus-visible .q-checkbox__inner {
-    border-radius: var(--ods-radius-sm);
-  }
-
   .ods-ui .q-toggle {
     --ods-toggle-thumb-size: calc(var(--ods-toggle-track-height) - 2 * var(--ods-toggle-thumb-inset));
   }
 
   .ods-ui .q-toggle--dense {
-    --ods-toggle-track-width: var(--ods-control-size-md);
-    --ods-toggle-track-height: calc(var(--ods-control-size-md) / 2);
+    --ods-toggle-track-width: calc(var(--ods-control-size-sm) - 0.25rem);
+    --ods-toggle-track-height: 1rem;
   }
 
   .ods-ui .q-toggle .q-toggle__inner {
@@ -162,19 +151,16 @@ $shadcn-roles: ':is(.text-primary, .text-secondary, .text-accent, .text-positive
     border-radius: var(--ods-radius-full);
   }
 
-  .ods-ui .q-toggle:focus-visible .q-toggle__inner {
-    outline-offset: var(--ods-focus-ring-offset);
-  }
-
   .ods-ui .q-toggle .q-toggle__track {
     height: 100%;
-    background: transparent;
-    border: var(--ods-border-width-control) solid var(--ods-stroke-strong);
+    background: var(--ods-field-border);
+    border: var(--ods-border-width-control) solid transparent;
     border-radius: var(--ods-radius-full);
     opacity: 1;
     transition:
       background-color var(--ods-motion-fast),
-      border-color var(--ods-motion-fast);
+      border-color var(--ods-motion-fast),
+      box-shadow var(--ods-motion-fast);
   }
 
   .ods-ui .q-toggle .q-toggle__thumb {
@@ -186,14 +172,14 @@ $shadcn-roles: ':is(.text-primary, .text-secondary, .text-accent, .text-positive
   }
 
   .ods-ui .q-toggle .q-toggle__thumb::after {
-    background: var(--ods-stroke-strong);
-    box-shadow: none;
+    background: var(--ods-surface-0);
+    box-shadow: var(--ods-shadow-sm);
     transition: background-color var(--ods-motion-fast);
   }
 
   .ods-ui .q-toggle .q-toggle__thumb .q-icon {
     font-size: calc(var(--ods-toggle-thumb-size) * 0.75);
-    color: var(--ods-bg-canvas);
+    color: var(--ods-fg-muted);
     opacity: 1;
   }
 
@@ -222,26 +208,17 @@ $shadcn-roles: ':is(.text-primary, .text-secondary, .text-accent, .text-positive
     color: currentColor;
   }
 
-  .ods-ui .q-toggle:not(.disabled):hover .q-toggle__inner--falsy .q-toggle__track {
-    border-color: var(--ods-fg-default);
-  }
-
   .ods-ui .q-toggle:not(.disabled):hover .q-toggle__inner--truthy {
     color: var(--ods-color-primary-hover);
   }
 
-  .ods-ui .q-toggle.disabled .q-toggle__track {
-    border-color: var(--ods-fg-disabled);
-  }
+  .ods-ui .q-checkbox:where(:focus-visible) .q-checkbox__bg,
+  .ods-ui .q-radio:where(:focus-visible) .q-radio__bg,
+  .ods-ui .q-toggle:where(:focus-visible) .q-toggle__track { @include focus.ring; }
 
-  .ods-ui .q-toggle.disabled .q-toggle__thumb::after,
-  .ods-ui .q-toggle.disabled .q-toggle__inner--truthy .q-toggle__track {
-    background: var(--ods-fg-disabled);
-  }
-
-  .ods-ui .q-toggle.disabled .q-toggle__inner--truthy .q-toggle__thumb::after {
-    background: var(--ods-bg-canvas);
-  }
+  .ods-ui .q-checkbox:where(:focus-visible) .q-checkbox__inner,
+  .ods-ui .q-radio:where(:focus-visible) .q-radio__inner,
+  .ods-ui .q-toggle:where(:focus-visible) .q-toggle__inner { @include focus.forced-ring; }
 
   .ods-ui .q-slider .q-slider__track,
   .ods-ui .q-slider .q-slider__thumb {
@@ -254,7 +231,7 @@ $shadcn-roles: ':is(.text-primary, .text-secondary, .text-accent, .text-positive
   }
 
   .ods-ui .q-slider .q-slider__inner {
-    background: var(--ods-stroke-strong);
+    background: var(--ods-surface-muted);
   }
 
   .ods-ui .q-slider .q-slider__selection {
@@ -265,29 +242,35 @@ $shadcn-roles: ':is(.text-primary, .text-secondary, .text-accent, .text-positive
     color: var(--ods-stroke-default);
   }
 
+  // White thumb with a role edge; Quasar's inner dot is hidden.
   .ods-ui .q-slider .q-slider__thumb {
-    background: var(--ods-bg-canvas);
-    border: var(--ods-border-width-control) solid var(--ods-stroke-default);
+    background: var(--ods-surface-0);
+    border: var(--ods-border-width-control) solid currentColor;
     border-radius: var(--ods-radius-full);
-    box-shadow: none;
+    box-shadow: var(--ods-shadow-sm);
+  }
+
+  .ods-ui .q-slider .q-slider__thumb-shape {
+    transform: scale(0);
   }
 
   .ods-ui .q-slider .q-slider__thumb-shape path {
     stroke-width: 0;
   }
 
-  .ods-ui .q-slider.q-slider--active .q-slider__thumb-shape {
-    transform: none;
-  }
-
   .ods-ui .q-slider .q-slider__focus-ring {
     display: none;
   }
 
-  .ods-ui .q-slider .q-slider__thumb.q-slider--focus {
+  // Keyboard focus on the thumb and on QRange's drag-only track: the outline carries 3:1, the soft ring is decoration.
+  // Hover paints nothing extra, so it never reads as focus.
+  .ods-ui .q-slider:where(:not(.disabled)) :is(.q-slider__thumb:where(.q-slider--focus), .q-slider__track-container:where(:focus-visible)) {
     outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus);
     outline-offset: var(--ods-focus-ring-offset);
+    box-shadow: 0 0 0 calc(var(--ods-focus-ring-spread) + 1px) var(--ods-focus-ring-paint);
   }
+
+  .ods-ui .q-slider :is(.q-slider__thumb:where(.q-slider--focus), .q-slider__track-container:where(:focus-visible)) { @include focus.forced-ring; }
 
   .ods-ui .q-slider .q-slider__pin {
     color: var(--ods-slider-label-bg);
@@ -295,118 +278,20 @@ $shadcn-roles: ':is(.text-primary, .text-secondary, .text-accent, .text-positive
 
   .ods-ui .q-slider .q-slider__text-container {
     min-height: 1.5rem;
-    padding: 0.125rem 0.5rem;
+    padding: 0.375rem 0.75rem;
     background: var(--ods-slider-label-bg);
     border: var(--ods-border-width-control) solid var(--ods-slider-label-border);
-    border-radius: var(--ods-radius-sm);
-    box-shadow: var(--ods-shadow-8);
+    border-radius: var(--ods-radius-field);
+    box-shadow: none;
   }
 
   .ods-ui .q-slider .q-slider__text {
     color: var(--ods-slider-label-text);
     font-size: var(--ods-font-size-caption);
-    font-weight: var(--ods-font-weight-semibold);
+    font-weight: var(--ods-font-weight-medium);
   }
 
-  // Term checked marks are amber keys ruled and marked in their on-fill ink.
-  .ods-ui.ods-variant-term .q-checkbox:not(.disabled) :is(.q-checkbox__inner--truthy, .q-checkbox__inner--indet) .q-checkbox__bg,
-  .ods-ui .ods-variant-term .q-checkbox:not(.disabled) :is(.q-checkbox__inner--truthy, .q-checkbox__inner--indet) .q-checkbox__bg,
-  .ods-ui.ods-variant-term .q-toggle:not(.disabled) .q-toggle__inner--truthy .q-toggle__track,
-  .ods-ui .ods-variant-term .q-toggle:not(.disabled) .q-toggle__inner--truthy .q-toggle__track {
-    border-color: var(--ods-selection-on, var(--ods-text-on-primary));
-  }
-
-  .ods-ui.ods-variant-term .q-radio:not(.disabled) .q-radio__inner--truthy .q-radio__bg,
-  .ods-ui .ods-variant-term .q-radio:not(.disabled) .q-radio__inner--truthy .q-radio__bg {
-    background: currentColor;
-    border-color: var(--ods-selection-on, var(--ods-text-on-primary));
-  }
-
-  .ods-ui.ods-variant-term .q-radio:not(.disabled) .q-radio__inner--truthy .q-radio__check,
-  .ods-ui .ods-variant-term .q-radio:not(.disabled) .q-radio__inner--truthy .q-radio__check {
-    fill: var(--ods-selection-on, var(--ods-text-on-primary));
-    transform: none;
-  }
-
-  .ods-ui.ods-variant-term .q-slider:not(.disabled) .q-slider__thumb,
-  .ods-ui .ods-variant-term .q-slider:not(.disabled) .q-slider__thumb { border-color: var(--ods-selection-on, var(--ods-text-on-primary)); }
-  .ods-ui.ods-variant-term .q-slider:not(.disabled) .q-slider__selection,
-  .ods-ui .ods-variant-term .q-slider:not(.disabled) .q-slider__selection { outline: var(--ods-border-width-control) solid var(--ods-selection-on, var(--ods-text-on-primary)); }
-
-  // WinUI: 20px box with a 12px glyph; 20px ring with a 12/14/10px rest/hover/pressed dot.
-  // Dense keeps its 16px mark, which follows the dense inner size.
-  #{$win} :is(.q-checkbox, .q-radio) { --ods-selection-mark-size: var(--ods-selection-inner-size); }
-  #{$win} .q-checkbox:not(.q-checkbox--dense) .q-checkbox__svg { padding: 0.1875rem; }
-  #{$win} .q-radio:not(.q-radio--dense) .q-radio__inner--truthy .q-radio__check { transform: scale3d(1.333, 1.333, 1); }
-  #{$win} .q-radio:not(.q-radio--dense, .disabled):hover .q-radio__inner--truthy .q-radio__check { transform: scale3d(1.556, 1.556, 1); }
-  #{$win} .q-radio:not(.q-radio--dense, .disabled):active .q-radio__inner--truthy .q-radio__check { transform: scale3d(1.111, 1.111, 1); }
-  // The 20px thumb's accent dot: 10.8px drawn, scaled to 12/14/10px.
-  #{$win} .q-slider .q-slider__thumb-shape { transform: scale(1.111); transition: transform var(--ods-motion-fast); }
-  #{$win} .q-slider:not(.disabled) .q-slider__thumb:hover .q-slider__thumb-shape { transform: scale(1.296); }
-  #{$win} .q-slider.q-slider--active .q-slider__thumb-shape { transform: scale(0.926); }
-  // ToggleSwitch knob: 12px at rest, 14px on hover, 17 x 14px pressed; dense keeps its knob.
-  #{$win} .q-toggle:not(.q-toggle--dense) { --ods-toggle-thumb-inset: var(--ods-space-xs); }
-  #{$win} .q-toggle:not(.q-toggle--dense) .q-toggle__thumb::after { transition: background-color var(--ods-motion-fast), transform var(--ods-motion-fast); }
-  #{$win} .q-toggle:not(.q-toggle--dense, .disabled):hover .q-toggle__thumb::after { transform: scale(1.167); }
-  #{$win} .q-toggle:not(.q-toggle--dense, .disabled):active .q-toggle__thumb::after { transform: scale(1.417, 1.167); }
-
-  // A filled capsule; the knob stays light in both schemes.
-  #{$glass} .q-toggle { --_ods-glass-knob-width: calc(var(--ods-toggle-thumb-size) * 1.5); }
-  #{$glass} .q-toggle--dense { --ods-toggle-track-width: 3.25rem; --ods-toggle-track-height: 1.5rem; }
-  #{$glass} .q-toggle .q-toggle__thumb { width: var(--_ods-glass-knob-width); }
-  #{$glass} .q-toggle .q-toggle__inner--truthy .q-toggle__thumb { inset-inline-start: calc(var(--ods-toggle-track-width) - var(--_ods-glass-knob-width) - var(--ods-toggle-thumb-inset)); }
-  #{$glass} .q-toggle .q-toggle__inner--indet .q-toggle__thumb { inset-inline-start: calc((var(--ods-toggle-track-width) - var(--_ods-glass-knob-width)) / 2); }
-  #{$glass} .q-toggle .q-toggle__track { background: var(--ods-stroke-strong); border-color: transparent; }
-  #{$glass} .q-toggle :is(.q-toggle__inner--truthy, .q-toggle__inner--indet) .q-toggle__track { background: var(--_ods-glass-on-track); border-color: transparent; }
-  #{$glass} .q-toggle.disabled .q-toggle__inner--falsy .q-toggle__track { background: var(--ods-bg-surface-2); }
-  #{$glass} .q-toggle:is(*, .disabled) :is(.q-toggle__thumb, .q-toggle__inner--truthy .q-toggle__thumb)::after { border-radius: var(--ods-radius-full); background: var(--_ods-glass-knob); box-shadow: var(--ods-shadow-sm); }
-  #{$glass} .q-toggle:not(.disabled):hover .q-toggle__inner--falsy .q-toggle__track { background: color-mix(in srgb, var(--ods-stroke-strong) 84%, var(--ods-text-strong)); }
-  #{$glass} :is(.q-checkbox, .q-radio) :is(.q-checkbox__inner--truthy, .q-checkbox__inner--indet, .q-radio__inner--truthy) :is(.q-checkbox__bg, .q-radio__bg) { border-color: transparent; }
-  #{$glass} .q-radio .q-radio__inner--truthy .q-radio__bg { background: currentColor; }
-  #{$glass} .q-radio .q-radio__inner--truthy .q-radio__check { fill: var(--ods-selection-on, var(--ods-text-on-primary)); }
-  // The knob is a light capsule drawn around Quasar's square thumb box, whose size is set inline.
-  #{$glass} .q-slider .q-slider__thumb { background: transparent; border-color: transparent; }
-  #{$glass} .q-slider .q-slider__thumb::before { content: ''; position: absolute; inset: -0.125rem -0.5rem; border-radius: var(--ods-radius-full); background: var(--_ods-glass-knob); box-shadow: 0 0 0 1px var(--ods-material-stroke), var(--ods-shadow-sm); }
-  #{$glass} .q-slider .q-slider__thumb--v::before { inset: -0.5rem -0.125rem; }
-  #{$glass} .q-slider .q-slider__thumb-shape { display: none; }
-  #{$glass} .q-slider .q-slider__thumb.q-slider--focus { outline: 0; }
-  #{$glass} .q-slider .q-slider__thumb.q-slider--focus::before { outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus); outline-offset: var(--ods-focus-ring-offset); }  #{$glass} .q-slider .q-slider__inner { background: var(--ods-stroke-strong); }
-  #{$glass} .q-slider .q-slider__selection { background: var(--_ods-glass-on-track); }
-
-
-
-  #{$shadcn} {
-    :is(.q-checkbox, .q-radio) :is(.q-checkbox__inner--falsy, .q-radio__inner--falsy) { color: var(--ods-control-stroke-strong); }
-    .q-checkbox .q-checkbox__bg { border-radius: var(--ods-radius-xs); }
-    :is(.q-checkbox__bg, .q-radio__bg) { border-color: var(--ods-control-stroke-strong); }
-    .q-radio .q-radio__inner--truthy .q-radio__check { transform: none; }
-    .q-toggle .q-toggle__track { border-color: transparent; background: var(--ods-shadcn-input); }
-    .q-toggle:not(.disabled):hover .q-toggle__inner--falsy .q-toggle__track { border-color: transparent; }
-    .q-toggle .q-toggle__thumb::after { background: var(--ods-bg-canvas); box-shadow: none; }
-    .q-toggle .q-toggle__inner--falsy .q-toggle__thumb::after { box-shadow: 0 0 0 1px var(--ods-text-muted); }
-    .q-toggle .q-toggle__inner--indet { color: var(--ods-color-primary); }
-    .q-toggle :is(.q-toggle__inner--truthy, .q-toggle__inner--indet) .q-toggle__track { background: currentColor; border-color: transparent; }
-    .q-toggle :is(.q-toggle__inner--truthy, .q-toggle__inner--indet) .q-toggle__thumb::after { background: var(--ods-selection-on, var(--ods-text-on-primary)); }
-    :is(.q-checkbox, .q-radio, .q-toggle):not(.disabled):active :is(.q-checkbox__inner--truthy, .q-checkbox__inner--indet, .q-radio__inner--truthy, .q-toggle__inner--truthy, .q-toggle__inner--indet):where(:not([class*='text-'])) { color: var(--ods-color-primary-pressed); }
-    .q-toggle:not(.disabled):hover .q-toggle__inner--indet:where(:not([class*='text-'])) { color: var(--ods-color-primary-hover); }
-    :is(.q-checkbox, .q-radio, .q-toggle):focus-visible :is(.q-checkbox__inner, .q-radio__inner, .q-toggle__inner) { box-shadow: var(--ods-field-focus-halo); outline-width: var(--ods-border-width-control); }
-    @supports (color: light-dark(#000, #fff)) {
-      .q-toggle .q-toggle__track { background: light-dark(var(--ods-shadcn-input), color-mix(in srgb, var(--ods-shadcn-input) 80%, transparent)); }
-      .q-toggle .q-toggle__inner--falsy .q-toggle__thumb::after { background: light-dark(var(--ods-shadcn-background), var(--ods-shadcn-foreground)); box-shadow: 0 0 0 1px light-dark(var(--ods-text-muted), transparent); }
-    }
-    .q-slider .q-slider__thumb { border-color: var(--ods-control-stroke-strong); background: var(--ods-bg-canvas); box-shadow: var(--ods-shadow-sm); }
-    .q-slider .q-slider__thumb-shape path { fill: var(--ods-bg-canvas); stroke: currentColor; stroke-width: var(--ods-border-width-control); }
-    .q-slider .q-slider__marker-labels { color: var(--ods-fg-muted); font-size: var(--ods-font-size-caption); }
-    .q-slider .q-slider__markers { color: var(--ods-control-stroke-strong); }
-    .q-slider .q-slider__inner { background: var(--ods-control-stroke-strong); }
-    .q-slider .q-slider__thumb.q-slider--focus { box-shadow: var(--ods-field-focus-halo); }
-    .q-slider .q-slider__track-container:focus-visible { outline: var(--ods-border-width-control) solid var(--ods-stroke-focus); outline-offset: var(--ods-focus-ring-offset); }
-    .q-radio .q-radio__inner--truthy#{$shadcn-roles} .q-radio__check { fill: var(--_ods-text); }
-    .q-checkbox:not(.disabled):hover :is(.q-checkbox__inner--truthy, .q-checkbox__inner--indet)#{$shadcn-roles},
-    .q-radio:not(.disabled):hover .q-radio__inner--truthy#{$shadcn-roles},
-    .q-toggle:not(.disabled):hover :is(.q-toggle__inner--truthy, .q-toggle__inner--indet)#{$shadcn-roles} { --ods-selection-fill: var(--_ods-text-hover); }
-    .q-checkbox:not(.disabled):active :is(.q-checkbox__inner--truthy, .q-checkbox__inner--indet)#{$shadcn-roles},
-    .q-radio:not(.disabled):active .q-radio__inner--truthy#{$shadcn-roles},
-    .q-toggle:not(.disabled):active :is(.q-toggle__inner--truthy, .q-toggle__inner--indet)#{$shadcn-roles} { --ods-selection-fill: var(--_ods-text-pressed); }
+  @media (prefers-contrast: more) {
+    .ods-ui .q-toggle .q-toggle__track { border-color: var(--ods-control-stroke-strong); }
   }
 }

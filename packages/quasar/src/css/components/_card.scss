@@ -1,14 +1,20 @@
+@use '../../tokens/roles';
 @use '../materials';
-@use '../../themes/shadcn';
+@use '../selectors';
 
-$one: ':is(.ods-ui.ods-variant-one, .ods-ui .ods-variant-one)';
-$term: ':is(.ods-ui.ods-variant-term, .ods-ui .ods-variant-term)';
-
-$glass: '.ods-variant-glass:is(.ods-ui,.ods-ui *)';
-$shadcn: '.ods-variant-shadcn:is(.ods-ui, .ods-ui *)';
 $framed: '.q-card--bordered, .ods-card--readable, .ods-card--contrast, .ods-card--opaque, .ods-card--solid';
-$local-dark: ':is(.q-card--dark, .q-table--dark, .q-tree--dark, .q-stepper--dark, .q-list--dark, .q-menu--dark, .q-uploader--dark, .q-date--dark, .q-time--dark)';
-$explicit-dark: '.ods-ui.ods-theme-light #{$local-dark}';
+$local-dark: selectors.$local-dark;
+$explicit-dark: selectors.$explicit-dark;
+
+@mixin modifiers {
+  .ods-ui .ods-card--borderless:is(.q-card, .ods-card):not(.ods-card--transient, .ods-material) {
+    background: var(--ods-bg-surface-1);
+    border: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .ods-ui .ods-card--borderless:is(.q-card.cursor-pointer, a.q-card, .q-card[tabindex='0']):hover:not(.ods-card--transient, .ods-material) { background: var(--ods-bg-card-hover); }
+}
 
 @mixin styles {
   // A `dark` prop on a light page re-points the semantic aliases at an inverted surface.
@@ -66,7 +72,7 @@ $explicit-dark: '.ods-ui.ods-theme-light #{$local-dark}';
     --ods-segmented-thumb-bg: var(--ods-control-fill-default);
     --ods-surface-focus-block: var(--ods-bg-surface-2);
 
-    @each $role in primary, secondary, accent, positive, negative, warning, info {
+    @each $role in roles.$names {
       --ods-fg-#{$role}: color-mix(in srgb, var(--ods-color-#{$role}) 50%, var(--ods-surface-0));
     }
     @each $role in accent, positive, negative, warning, info {
@@ -77,11 +83,6 @@ $explicit-dark: '.ods-ui.ods-theme-light #{$local-dark}';
   }
   #{$explicit-dark} .ods-text-muted { color: var(--ods-fg-muted); }
   #{$explicit-dark} .ods-text-strong { color: var(--ods-fg-strong); }
-
-  // One palette/material closure after native inversion, with no geometry copies.
-  @include shadcn.local-scopes(':is(.q-card--dark, .q-table--dark, .q-tree--dark, .q-stepper--dark, .q-list--dark, .q-menu--dark, .q-uploader--dark, .q-date--dark, .q-time--dark, .q-bar--dark, .q-drawer--dark, .q-tab-panels--dark, .q-timeline--dark, .q-editor--dark)', dark, $shadcn);
-  // QBar is the native family with an explicit observable light class.
-  @include shadcn.local-scopes('.q-bar--light', light, $shadcn);
 
   .ods-ui :is(.q-card, .ods-card, .ods-tile) {
     color: var(--ods-fg-default);
@@ -97,8 +98,15 @@ $explicit-dark: '.ods-ui.ods-theme-light #{$local-dark}';
   .ods-ui :is(.q-card.cursor-pointer, a.q-card, .q-card[tabindex='0']):hover { background: var(--ods-bg-card-hover); }
   .ods-ui .q-card > .q-card__section:is(.ods-card__header, .ods-card-header) { padding: var(--ods-space-md); border-block-end: var(--ods-border-width-control) solid var(--ods-stroke-divider); }
   .ods-ui .q-card > .q-card__section:is(.ods-card__header--accent, .ods-card-header--accent) { color: var(--ods-fg-strong); background: var(--ods-surface-brand-soft); }
+  .ods-ui :where(.q-card) > .q-card__section--vert { padding: var(--_ods-card-pad, var(--ods-space-lg)); }
+  .ods-ui :where(.q-card > .q-card__section--vert:not(.ods-card__header, .ods-card-header)) + .q-card__section--vert { padding-block-start: var(--_ods-card-stack, 0); }
+  .ods-ui :where(.q-card > .q-card__actions) { gap: var(--_ods-card-gap, var(--ods-space-sm)); }
+  .ods-ui :where(.q-card) > .q-card__actions { padding: var(--_ods-card-actions-pad, var(--ods-space-sm) var(--ods-space-lg) var(--ods-space-lg)); }
+  .ods-ui :where(.q-card__actions--horiz) > .q-btn-item + .q-btn-item { margin-inline-start: var(--_ods-card-btn-gap, 0); }
   .ods-ui :is(.q-card, .ods-card) :is(.q-card, .ods-card, .ods-tile) { background: var(--ods-bg-surface-1); box-shadow: none; }
   .ods-ui :is(.q-card, .ods-card) :is(.q-card, .ods-card, .ods-tile):where(:not(#{$framed})) { border: 0; }
+  .ods-ui :where(.q-card, .ods-card):is(.ods-card--readable, .ods-card--contrast) { background: var(--ods-card-bg-readable); }
+  .ods-ui :where(.q-card, .ods-card):is(.ods-card--opaque, .ods-card--solid) { background: var(--ods-card-bg-opaque); }
   .ods-ui .q-dialog__inner--maximized > .q-card { background: var(--ods-bg-card); }
 
   .ods-ui .ods-material {
@@ -110,49 +118,4 @@ $explicit-dark: '.ods-ui.ods-theme-light #{$local-dark}';
   @each $level in thin, thick {
     .ods-ui .ods-material.ods-material--#{$level} { @include materials.material($level); }
   }
-
-  #{$one} .q-card > .q-card__section:is(.ods-card__header, .ods-card-header) { border-block-end-color: transparent; }
-  #{$one} :is(.q-card, .ods-card) :is(.q-card, .ods-card, .ods-tile, .ods-settings-card, .q-carousel) { --ods-card-fill: var(--ods-surface-focus-block); --ods-control-fill-default: var(--ods-surface-0); }
-  #{$one} :is(.q-card, .ods-card) :is(.q-card, .ods-card, .ods-tile):where(:not(.ods-material, .ods-card--transient)) { background: var(--ods-card-fill); }
-  #{$term} :is(.q-card, .ods-card, .ods-tile):where(:not(.ods-material, .ods-card--transient)) { background: var(--ods-card-fill); }
-  #{$term} :is(.q-card, .ods-card) :is(.q-card, .ods-card, .ods-tile):where(:not(.ods-material, .ods-card--transient)) { background: var(--ods-bg-surface-1); }
-  #{$term} :is(.q-card, .ods-card) :is(.q-card, .ods-card, .ods-tile):where(:not(#{$framed})) { border: var(--ods-border-width-control) solid var(--ods-card-stroke); }
-
-  // Content stays opaque under the glass layer; a nested block is concentric with its card.
-  #{$glass} :is(.q-card, .ods-card, .ods-tile) { border-color: var(--ods-border-subtle); box-shadow: var(--ods-shadow-sm); }
-  #{$glass} .q-card > :is(.q-card__section--vert, .q-card__actions) { padding: var(--_ods-glass-pad); }
-  #{$glass} .q-card > .q-card__section:is(.ods-card__header, .ods-card-header) { border-block-end-color: transparent; }
-  #{$glass} .q-card > .q-card__actions { justify-content: flex-end; gap: var(--ods-space-sm); padding-block-start: 0; }
-  #{$glass} .q-card > .q-card__actions .q-btn + .q-btn { margin-inline-start: 0; }
-  #{$glass} :is(.q-card, .ods-card) .ods-settings-card { --ods-card-fill: var(--_ods-glass-nested); }
-  #{$glass} :is(.q-card, .ods-card) :is(.q-card, .ods-card, .ods-tile) { background: var(--_ods-glass-nested); border-radius: calc(var(--ods-card-radius) - var(--_ods-glass-pad)); box-shadow: none; }
-  #{$glass} .q-card.q-card--flat { box-shadow: none; }
-  #{$glass} .q-card.q-card--square { border-radius: 0; }
-  // Glass's own tokens resolved on the light root, so a dark block re-points them at its inverted surfaces.
-  .ods-ui.ods-theme-light.ods-variant-glass #{$local-dark} {
-    --ods-stroke-strong: color-mix(in srgb, var(--ods-surface-0) 48%, var(--ods-text-strong));
-    @each $token in control-stroke-default, control-stroke-secondary, control-stroke-top, control-stroke-bottom, control-stroke-strong {
-      --ods-#{$token}: var(--ods-stroke-strong);
-    }
-    --ods-segmented-track-bg: var(--ods-bg-surface-2);
-    --ods-segmented-thumb-bg: var(--ods-bg-layer);
-    --_ods-glass-nested: var(--ods-bg-surface-2);
-    --_ods-glass-on-track: color-mix(in srgb, currentColor 85%, var(--ods-surface-0));
-  }
-  @media (prefers-contrast: more) { .ods-ui.ods-theme-light.ods-variant-glass #{$local-dark} { --ods-material-stroke: var(--ods-stroke-strong); } }
-
-
-  #{$shadcn} :is(.q-card, .ods-card, .ods-tile) { color: var(--ods-shadcn-card-foreground); }
-  #{$shadcn} .q-card > .q-card__section--vert { padding: var(--ods-space-lg); }
-  #{$shadcn} .q-card > .q-card__section--vert:where(:not(.ods-card__header, .ods-card-header)) + .q-card__section--vert { padding-block-start: 0; }
-  #{$shadcn} .q-card > .q-card__section:is(.ods-card__header, .ods-card-header) { padding: var(--ods-space-lg); }
-  #{$shadcn} .q-card > .q-card__section:is(.ods-card__header--accent, .ods-card-header--accent) { color: var(--ods-fg-default); background: var(--ods-state-selected); }
-  #{$shadcn} .q-card > .q-card__actions { padding: var(--ods-space-sm) var(--ods-space-lg) var(--ods-space-lg); gap: var(--ods-space-sm); }
-  #{$shadcn} .q-card > .q-card__actions--vert { padding: var(--ods-space-lg); }
-  #{$shadcn} .q-card > .q-card__actions .q-btn + .q-btn { margin-inline-start: 0; }
-  #{$shadcn} :is(.q-card, .ods-card) :is(.q-card, .ods-card, .ods-tile) { background: var(--ods-card-fill); border: var(--ods-border-width-control) solid var(--ods-card-stroke); box-shadow: var(--ods-shadow-sm); }
-  #{$shadcn} :is(.q-card, .ods-card) :is(.q-card, .ods-card).ods-card--transient { background: var(--ods-surface-transient); box-shadow: var(--ods-shadow-md); }
-  #{$shadcn} .q-card.q-card--flat { box-shadow: none; }
-  #{$shadcn} .q-card.q-card--square { border-radius: 0; }
-  #{$shadcn} .q-card:focus-visible { outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus); outline-offset: var(--ods-focus-ring-offset); }
 }

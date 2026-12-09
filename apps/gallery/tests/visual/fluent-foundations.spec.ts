@@ -58,7 +58,7 @@ test.describe('Fluent foundation contract', () => {
 
     await applyTheme(page, 'light', 'one')
     expect(await computed(page, `${panel} .q-btn.q-btn--unelevated:not(.q-btn--dense)`, 'min-height')).toBe('44px')
-    expect(await computed(page, `${defaultField} .q-field__control`, 'min-height'), 'One default field control meets the 44px touch height').toBe('44px')
+    expect(await computed(page, `${defaultField} .q-field__control`, 'min-height'), 'One default field control keeps its 48px field height').toBe('48px')
     expect(await computed(page, `${floatField} .q-field__control`, 'min-height')).toBe('48px')
     expect(await customProperty(page, '--ods-button-dense-min-height')).toBe('2.5rem')
     expect(await customProperty(page, '--ods-control-size-sm')).toBe('2.5rem')
@@ -110,7 +110,7 @@ test.describe('Fluent foundation contract', () => {
         expect.soft(lighter * (luminance(pressed.fill) - luminance(hover.fill)), `${mode} ${role} press moves further toward the layer`).toBeGreaterThan(0)
         expect.soft(rest.ratio, `${mode} ${role} rest text contrast`).toBeGreaterThanOrEqual(4.5)
         expect.soft(hover.ratio, `${mode} ${role} hover text contrast`).toBeGreaterThanOrEqual(4.5)
-        expect.soft(pressed.ratio, `${mode} ${role} pressed secondary text contrast`).toBeGreaterThanOrEqual(3)
+        expect.soft(pressed.ratio, `${mode} ${role} pressed text contrast`).toBeGreaterThanOrEqual(4.5)
       }
     }
 

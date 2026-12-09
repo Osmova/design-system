@@ -87,6 +87,7 @@ export const ODS_TOKENS = [
   '--ods-color-primary-pressed',
   '--ods-color-secondary',
   '--ods-color-accent',
+  '--ods-color-tertiary',
   '--ods-color-positive',
   '--ods-color-negative',
   '--ods-color-warning',
@@ -98,6 +99,7 @@ export const ODS_TOKENS = [
   '--ods-color-primary-dark-rgb',
   '--ods-color-secondary-rgb',
   '--ods-color-accent-rgb',
+  '--ods-color-tertiary-rgb',
   '--ods-color-positive-rgb',
   '--ods-color-negative-rgb',
   '--ods-color-warning-rgb',
@@ -108,6 +110,13 @@ export const ODS_TOKENS = [
   '--ods-surface-1',
   '--ods-surface-2',
   '--ods-surface-3',
+  '--ods-surface-muted',
+  '--ods-sidebar-bg',
+  '--ods-sidebar-text',
+  '--ods-sidebar-border',
+  '--ods-floating-gap',
+  '--ods-floating-radius',
+  '--ods-floating-shadow',
   '--ods-surface-glass',
   '--ods-surface-brand-soft',
   '--ods-surface-accent-soft',
@@ -126,6 +135,7 @@ export const ODS_TOKENS = [
   '--ods-text-on-primary',
   '--ods-text-on-secondary',
   '--ods-text-on-accent',
+  '--ods-text-on-tertiary',
   '--ods-text-on-positive',
   '--ods-text-on-negative',
   '--ods-text-on-warning',
@@ -134,6 +144,7 @@ export const ODS_TOKENS = [
   // ── Media ───────────────────────────────────────────────────────────
   '--ods-media-scrim',
   '--ods-media-scrim-strong',
+  '--ods-media-scrim-fg',
 
   // ── Materials ───────────────────────────────────────────────────────
   '--ods-backdrop',
@@ -170,9 +181,17 @@ export const ODS_TOKENS = [
   '--ods-radius-xl',
   '--ods-radius-full',
   '--ods-radius-control',
+  '--ods-radius-field',
+  '--ods-radius-box',
+  '--ods-radius-selector',
+  '--ods-radius-item',
+  '--ods-radius-check',
+  '--ods-radius-frame',
 
   // ── Shadows ─────────────────────────────────────────────────────────
   '--ods-shadow-sm',
+  '--ods-shadow-xs',
+  '--ods-shadow-toast',
   '--ods-shadow-md',
   '--ods-shadow-lg',
   '--ods-shadow-2',
@@ -186,6 +205,7 @@ export const ODS_TOKENS = [
   '--ods-font-family',
   '--ods-font-family-display',
   '--ods-font-family-accent',
+  '--ods-font-family-mono',
   '--ods-font-weight-regular',
   '--ods-font-weight-medium',
   '--ods-font-weight-semibold',
@@ -197,19 +217,29 @@ export const ODS_TOKENS = [
   '--ods-motion-duration-fast',
   '--ods-motion-duration-base',
   '--ods-motion-duration-medium',
+  '--ods-motion-duration-moderate',
   '--ods-motion-duration-slow',
   '--ods-motion-ease-out',
   '--ods-motion-ease-in-out',
+  // Legacy composite (drawer/bottom-sheet curve); not an alias of the shadcn Sheet tokens below.
+  '--ods-motion-sheet',
+  // shadcn Sheet: open 500ms, close 300ms, ease-in-out.
+  '--ods-motion-duration-sheet-open',
+  '--ods-motion-duration-sheet-close',
+  '--ods-motion-ease-sheet',
 
   // ── Focus ring ──────────────────────────────────────────────────────
   '--ods-focus-ring-width',
   '--ods-focus-ring-offset',
   '--ods-focus-ring-opacity',
+  '--ods-focus-ring-spread',
+  '--ods-focus-ring-paint',
 
   // ── State opacities ─────────────────────────────────────────────────
   '--ods-state-hover-opacity',
   '--ods-state-focus-opacity',
   '--ods-state-press-opacity',
+  '--ods-state-drag-opacity',
   '--ods-disabled-opacity',
 
   // ── Tonal opacities ─────────────────────────────────────────────────
@@ -229,6 +259,12 @@ export const ODS_TOKENS = [
 
   // ── Control ─────────────────────────────────────────────────────────
   '--ods-control-size-sm',
+  '--ods-control-size-xs',
+  '--ods-control-size-xl',
+  '--ods-control-padding-inline',
+  '--ods-control-icon-padding-inline',
+  '--ods-control-gap',
+  '--ods-icon-stroke-width',
   '--ods-control-size-md',
   '--ods-control-size-lg',
   '--ods-control-font-size-sm',
@@ -247,6 +283,16 @@ export const ODS_TOKENS = [
   '--ods-button-size-lg',
   '--ods-field-size-sm',
   '--ods-field-size-md',
+  '--ods-field-size-labeled',
+  '--ods-field-size-dense-labeled',
+  '--ods-field-hint-size',
+  '--ods-field-error-size',
+  '--ods-field-bg',
+  '--ods-field-bg-disabled',
+  '--ods-field-bg-hover',
+  '--ods-field-border',
+  '--ods-field-border-strong',
+  '--ods-field-placeholder',
   '--ods-field-size-lg',
   '--ods-field-label-size-rest',
   '--ods-field-label-size-float',
@@ -308,6 +354,7 @@ export const ODS_TOKENS = [
   '--ods-button-round-size',
   '--ods-button-elevated-shadow',
   '--ods-button-elevated-shadow-hover',
+  '--ods-button-rest-shadow',
   '--ods-fab-size',
   '--ods-fab-mini-size',
 
@@ -344,6 +391,12 @@ export const ODS_TOKENS = [
   '--ods-chip-padding',
   '--ods-chip-dense-min-height',
   '--ods-chip-dense-padding',
+  '--ods-chip-touch-min-height',
+  '--ods-chip-fill-rest',
+
+  // ── Date (touch) ────────────────────────────────────────────────────
+  '--ods-date-touch-item-padding',
+  '--ods-date-touch-day-width',
 
   // ── Field ───────────────────────────────────────────────────────────
   '--ods-field-min-height',
@@ -370,6 +423,7 @@ export const ODS_TOKENS = [
   '--ods-interactive-border-strong',
   '--ods-interactive-text',
   '--ods-interactive-text-muted',
+  '--ods-interactive-icon',
 
   // ── Button (derived) ────────────────────────────────────────────────
   '--ods-button-icon-gap',
@@ -422,6 +476,8 @@ export const ODS_TOKENS = [
   '--ods-menu-border',
   '--ods-menu-item-min-height',
   '--ods-menu-item-min-height-value',
+  '--ods-menu-item-padding-block',
+  '--ods-menu-item-padding-inline',
   '--ods-menu-radius',
   '--ods-menu-shadow',
 
@@ -457,6 +513,8 @@ export const ODS_TOKENS = [
   // ── List (derived) ──────────────────────────────────────────────────
   '--ods-list-item-min-height',
   '--ods-list-item-min-height-value',
+  '--ods-item-padding',
+  '--ods-list-item-dense-min-height',
 
   // ── Expansion (derived) ─────────────────────────────────────────────
   '--ods-expansion-item-min-height',
@@ -485,6 +543,8 @@ export const ODS_TOKENS = [
   // ── Toolbar (derived) ───────────────────────────────────────────────
   '--ods-toolbar-bg',
   '--ods-toolbar-dense-min-height',
+  '--ods-toolbar-padding',
+  '--ods-toolbar-gap',
 
   // ── Tile (component) ────────────────────────────────────────────────
   '--ods-tile-min-width',
@@ -505,6 +565,14 @@ export const ODS_TOKENS = [
   '--ods-tab-active-bg',
   '--ods-tab-active-text',
   '--ods-tab-active-rail',
+  '--ods-indicator-thickness',
+  '--ods-indicator-radius',
+  '--ods-indicator-inset',
+  '--ods-tab-panel-padding',
+
+  // ── Tooltip (derived) ───────────────────────────────────────────────
+  '--ods-tooltip-bg',
+  '--ods-tooltip-fg',
 
   // ── Toggle (derived) ────────────────────────────────────────────────
   '--ods-toggle-track-width',
@@ -521,6 +589,7 @@ export const ODS_TOKENS = [
   '--ods-fg-primary',
   '--ods-fg-secondary',
   '--ods-fg-accent',
+  '--ods-fg-tertiary',
   '--ods-fg-positive',
   '--ods-fg-negative',
   '--ods-fg-warning',
@@ -560,6 +629,7 @@ export const ODS_TOKENS = [
   // ── Semantic segmented control ──────────────────────────────────────
   '--ods-segmented-track-bg',
   '--ods-segmented-thumb-bg',
+  '--ods-segmented-thumb-fg',
   '--ods-bar-dark-bg',
   '--ods-bar-dark-fg',
 
@@ -603,6 +673,8 @@ export const ODS_TOKENS = [
   '--ods-font-size-h6',
   '--ods-line-height-h6',
   '--ods-font-weight-h6',
+  '--ods-font-size-lg',
+  '--ods-line-height-lg',
   '--ods-font-size-subtitle1',
   '--ods-line-height-subtitle1',
   '--ods-font-weight-subtitle1',

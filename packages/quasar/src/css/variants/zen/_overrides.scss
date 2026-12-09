@@ -1,0 +1,11 @@
+@use '../../../themes/default' as theme;
+@use '../../selectors';
+
+@mixin card {
+  $local-dark: selectors.$local-dark;
+
+  .ods-ui.ods-theme-light.ods-variant-zen #{$local-dark},
+  .ods-ui.ods-theme-light .ods-variant-zen #{$local-dark} {
+    @include theme.ods-zen-scheme(dark);
+  }
+}

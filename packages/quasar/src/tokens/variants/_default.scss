@@ -1,0 +1,24 @@
+// Osmova: osmova.com palette (blue primary, green secondary/tertiary, gold accent, #111 neutral ink), Basis Grotesque display, 8px controls and 36/46/54px (2.25/2.875/3.375rem) fields.
+$values: (
+  font-family: ('Inter Variable', Inter, system-ui, sans-serif),
+  font-family-display: ('Basis Grotesque', 'Osmova Sans', system-ui, sans-serif),
+  font-weight-body: 300, font-weight-display: 400, radius-control: 8px, radius-lg: 16px, radius-xl: 24px, field-height-sm: 2.25rem, field-height: 2.875rem,
+  field-height-lg: 3.375rem, field-padding: 16px, field-edge-width: 0.125rem,
+  overline: (font-size: 0.75rem, line-height: 1.125rem, font-weight: 700, letter-spacing: 0.2em),
+  light: (
+    primary: #0064ff, primary-light: #2b7bff, primary-dark: #004ed6, secondary: #03dc97, accent: #ffca43, tertiary: #03dc97, positive: #03dc97, negative: #dc2626,
+    warning: #ffca43, surface-0: #ffffff, surface-1: #f7f7f8, surface-2: #f3f4f6, surface-3: #e5e7eb, text: #4b5563, text-strong: #111,
+    text-muted: #626b79, border: #e8e8ec, field-edge: #e8e8ec, field-fill: #ffffff, filled-fill: #d1d5db, field-muted: #525b68, filter-edge: #d1d5db, filter-fill: #1f2937, filter-text: #ffffff, filter-idle: #374151,
+    tag-muted: #6b7280, tag-warning: #8c6f24, stroke-strong: #687589, fg-brand: #0051cd, fg-accent: #876b24, fg-secondary: #006644, fg-tertiary: #017953, fg-positive: #017953,
+    fg-negative: #b41d3e, fg-warning: #7c611b, fg-disabled: #9ca3af, shadow-sm: '0 1px 2px rgba(15, 23, 42, 0.07)', on-fill: #ffffff,
+    overlay-shadow: '0 0.25rem 1.5rem rgb(0 0 0 / 0.06), 0 0.0625rem 0.1875rem rgb(0 0 0 / 0.04)',
+  ),
+  dark: (
+    primary: #78a8ff, primary-light: #a4c6ff, primary-dark: #95baff, secondary: #44dfa3, accent: #ffca43, tertiary: #44dfa3, positive: #44dfa3, negative: #ff8da0,
+    warning: #ffca43, surface-0: #1c1c1f, surface-1: #242428, surface-2: #2b2b30, surface-3: #3a3a40, text: #d4d4d8, text-strong: #f4f4f5,
+    text-muted: #a8a8b0, border: #36363c, field-edge: #42424a, field-fill: #29292e, field-muted: #a8a8b0, filter-edge: #55555e, filter-fill: #d4d4d8, filter-text: #1c1c1f, filter-idle: #d4d4d8,
+    tag-muted: #a8a8b0, tag-warning: #ffda79, stroke-strong: #8b8b95, fg-brand: #9bbdff, fg-accent: #ffda79, fg-secondary: #71edb8, fg-tertiary: #71edb8, fg-positive: #71edb8,
+    fg-negative: #ffa4b2, fg-warning: #ffda79, fg-disabled: #6b6b73, shadow-sm: '0 1px 2px rgba(0, 0, 0, 0.35)', on-fill: #1c1c1f,
+    overlay-shadow: '0 0.25rem 1.5rem rgb(0 0 0 / 0.32), 0 0.0625rem 0.1875rem rgb(0 0 0 / 0.2)',
+  ),
+) !default;

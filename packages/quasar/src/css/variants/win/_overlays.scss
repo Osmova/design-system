@@ -1,0 +1,54 @@
+@use '../../materials';
+@use '../../selectors';
+
+// Overlay paint from 0.11 that the shared anatomy no longer carries.
+@mixin compat {
+  $win: selectors.variant(win);
+
+  #{$win} .q-menu.q-transition--fade-leave-active { transition: opacity min(var(--q-transition-duration, 300ms), var(--ods-motion-duration-medium)) var(--ods-motion-ease-in-out); }
+  #{$win} .q-menu.q-transition--fade-enter-from { transform: scale3d(0.98, 0.98, 1); }
+  #{$win} .q-menu.q-transition--fade-leave-to { transform: none; }
+  #{$win} .q-menu .q-item + .q-item { margin-block-start: var(--ods-row-gap); }
+
+  #{$win} .q-tooltip {
+    padding: var(--ods-space-xs) 0.6875rem;
+    color: var(--ods-fg-default);
+    border: var(--ods-border-width-control) solid var(--ods-material-stroke);
+    outline: none;
+    box-shadow: var(--ods-material-edge), var(--ods-shadow-16);
+    @include materials.material(thin);
+  }
+
+  #{$win} .q-dialog__inner > .q-card > .q-card__actions { padding-block-start: var(--ods-space-md); }
+  #{$win} .q-dialog__title { font-size: var(--ods-font-size-h5); }
+
+  #{$win} .q-dialog__inner > .q-bottom-sheet::before { content: none; }
+  #{$win} .q-loading .q-loading__backdrop:not([class*='bg-']) { background: var(--ods-bg-overlay); }
+  #{$win} .q-loading .q-loading__box { border: 0; }
+
+  #{$win} .q-notification { padding-inline-start: calc(var(--ods-space-md) + 3px); border-color: transparent; }
+  #{$win} .q-notification::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; width: 3px; background: var(--ods-notify-accent); border-start-start-radius: inherit; border-end-start-radius: inherit; }
+  #{$win} .q-notification__message { font-weight: inherit; }
+  #{$win} .q-notification__caption { font-size: 0.9em; }
+  #{$win} .q-notification__progress { height: 3px; opacity: var(--ods-tonal-border-opacity); }
+}
+
+@mixin dialog {
+  $win: selectors.variant(win);
+  $win-dialog-fill: linear-gradient(var(--_ods-win-layer-alt), var(--_ods-win-layer-alt)), var(--ods-bg-surface-1);
+
+  @include compat;
+  #{$win} :where(.q-dialog__inner--minimized) > .q-card:not(.q-bottom-sheet) {
+    border-color: var(--_ods-win-surface-stroke);
+    @include materials.solid($win-dialog-fill);
+  }
+  #{$win} .q-dialog__inner > .q-card > .q-card__section:has(+ .q-card__actions:last-child) { padding-block-end: var(--ods-space-lg); }
+  #{$win} .q-dialog__inner:is(.q-transition--scale-enter-from, .q-transition--scale-leave-to) > * { transform: scale3d(1.05, 1.05, 1); }
+  #{$win} :where(.q-dialog__inner--minimized) > .q-card > .q-card__actions:last-child {
+    padding: var(--ods-space-lg);
+    background: var(--ods-bg-surface-1);
+    border-block-start: var(--ods-border-width-control) solid var(--ods-card-stroke);
+    border-end-start-radius: inherit;
+    border-end-end-radius: inherit;
+  }
+}

@@ -1,136 +1,68 @@
 @use 'sass:list';
 @use 'sass:map';
-@use '../materials';
+@use '../../tokens/roles';
 @use '../importance';
-@use '../../tokens/default' as tokens;
-@use 'variants/mechanics';
+@use '../anatomy/focus';
 
-@use 'variants/glass';
-
-$roles: (
-  primary: (hover: var(--ods-color-primary-hover), pressed: var(--ods-color-primary-pressed)),
-  secondary: (),
-  accent: (),
-  positive: (),
-  negative: (),
-  warning: (),
-  info: (),
-);
-
+$primary-states: (hover: var(--ods-color-primary-hover), pressed: var(--ods-color-primary-pressed));
 @function role-value($role, $key) {
   $defaults: (
     hover: color-mix(in srgb, var(--ods-color-#{$role}) var(--ods-fill-hover-mix), var(--ods-fill-state-base)),
     pressed: color-mix(in srgb, var(--ods-color-#{$role}) var(--ods-fill-pressed-mix), var(--ods-fill-state-base)),
     fg: var(--ods-fg-#{$role}),
   );
-  @return map.get(map.merge($defaults, map.get($roles, $role)), $key);
+  @return map.get(if(sass($role == primary): map.merge($defaults, $primary-states); else: $defaults), $key);
 }
-
 $soft-surfaces: (primary: surface-brand-soft, secondary: bg-layer, accent: surface-accent-soft, positive: surface-positive-soft, negative: surface-negative-soft, warning: surface-warning-soft, info: surface-info-soft);
-
 @function role-soft($role) {
   @return var(--ods-#{map.get($soft-surfaces, $role)});
 }
-
 // Quasar `size` sets an inline font-size; map it onto the sm/md/lg height ramp.
 $height: clamp(var(--ods-button-size-sm), calc(var(--ods-button-min-height) + (1em - 0.875rem) * 2), var(--ods-button-size-lg));
 $padding: clamp(var(--ods-button-dense-padding-inline), calc(var(--ods-button-padding-inline) + 1em - 0.875rem), calc(var(--ods-button-padding-inline) + 0.25rem));
 $not-fab: ':where(:not(.q-btn--fab, .q-btn--fab-mini))';
 $filled: ':is(.q-btn--standard, .q-btn--unelevated, .q-btn--push):where(:not(.q-btn-toggle > .q-btn))';
-$shadcn: '.ods-variant-shadcn:is(.ods-ui,.ods-ui *)';
-$win: '.ods-variant-win:is(.ods-ui,.ods-ui *)';
-$shadcn-default: '.q-btn#{$filled}:where(:not([class*="bg-"], .ods-tonal, .ods-button--link, .q-date .q-btn, .q-time .q-btn, .q-pagination .q-btn, .q-btn-toggle .q-btn, .q-editor .q-btn, .q-color-picker .q-btn))';
+$solid: ':where(.q-btn--standard, .q-btn--unelevated, .q-btn--push):where(:not(.q-btn-toggle > .q-btn))';
 $accent-fills: ();
-$role-texts: ();
-
-@each $role, $_ in $roles {
+@each $role in roles.$names {
   $accent-fills: list.append($accent-fills, '.bg-#{$role}', comma);
-  $role-texts: list.append($role-texts, '.text-#{$role}', comma);
 }
 
-// Legacy profiles still share Fluent grammar. Only the independent hook omits it.
-@mixin styles($grammar: compatibility) {
-
-  @if $grammar == compatibility { @include compatibility-styles; @include glass.button; @include glass.capability; }
-  @else if $grammar == independent { @include mechanics.button; @content; }
-  @else { @error 'Unknown button grammar: #{$grammar}'; }
-}
-
-@mixin compatibility-styles {
+@mixin styles {
   .ods-ui .q-btn {
+    --ods-button-disabled-opacity: var(--ods-disabled-opacity);
     border: var(--ods-border-width-control) solid transparent;
     border-radius: var(--ods-button-radius);
-    background: linear-gradient(var(--ods-button-state, transparent), var(--ods-button-state, transparent)) transparent;
-    font-weight: var(--ods-font-weight-semibold);
+    font-weight: var(--ods-font-weight-medium);
     letter-spacing: var(--ods-control-letter-spacing);
     transition:
+      color var(--ods-motion-fast),
       background-color var(--ods-motion-fast),
       border-color var(--ods-motion-fast),
-      color var(--ods-motion-fast);
+      box-shadow var(--ods-motion-fast);
   }
 
-  .ods-ui .q-btn:where(:not(.q-btn--no-uppercase)) {
-    text-transform: var(--ods-control-text-transform);
-  }
-
-  .ods-ui .q-btn#{$not-fab} {
-    min-height: $height;
-    padding: 0 $padding;
-  }
-
-  .ods-ui .q-btn--dense#{$not-fab} {
-    min-height: var(--ods-button-dense-min-height);
-    padding-inline: var(--ods-button-dense-padding-inline);
-  }
-
-  .ods-ui .q-btn--round {
-    border-radius: 50%;
-  }
-
-  .ods-ui .q-btn--round#{$not-fab} {
-    min-width: $height;
-    padding: 0;
-  }
-
-  .ods-ui .q-btn--round.q-btn--dense#{$not-fab} {
-    min-width: var(--ods-button-dense-min-height);
-  }
-
-  .ods-ui .q-btn--rounded {
-    border-radius: var(--ods-radius-full);
-  }
-
-  .ods-ui .q-btn--square {
-    border-radius: 0;
-  }
+  .ods-ui .q-btn:where(:not(.q-btn--no-uppercase)) { text-transform: var(--ods-control-text-transform); }
+  .ods-ui .q-btn#{$not-fab} { min-height: $height; padding: 0 $padding; }
+  .ods-ui .q-btn:where(.q-btn--dense)#{$not-fab} { min-height: var(--ods-button-dense-min-height); padding-inline: var(--ods-button-dense-padding-inline); }
+  .ods-ui .q-btn:where(.q-btn--round) { border-radius: var(--ods-radius-full); }
+  .ods-ui .q-btn:where(.q-btn--round)#{$not-fab} { min-width: $height; padding: 0; }
+  .ods-ui .q-btn:where(.q-btn--round.q-btn--dense)#{$not-fab} { min-width: var(--ods-button-dense-min-height); }
+  .ods-ui .q-btn:where(.q-btn--rounded) { border-radius: var(--ods-radius-full); }
+  .ods-ui .q-btn:where(.q-btn--square) { border-radius: 0; }
 
   .ods-ui .q-btn::before,
-  .ods-ui .q-btn .q-focus-helper {
-    display: none;
-  }
-
-  .ods-ui .q-btn:not(.disabled):hover {
-    --ods-button-state: var(--ods-state-hover);
-  }
-
-  .ods-ui .q-btn:not(.disabled):active {
-    --ods-button-state: var(--ods-state-pressed);
-  }
-
-  // QBtn carries Quasar's `no-outline` utility.
-  .ods-ui .q-btn:focus-visible {
-    @include importance.declarations { outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus) !important; }
-    outline-offset: var(--ods-focus-ring-offset);
-  }
+  .ods-ui .q-btn .q-focus-helper { display: none; }
 
   .ods-ui .q-btn .q-btn__content {
     align-items: center;
     gap: var(--ods-button-icon-gap);
+    min-width: 0;
     font-size: clamp(0.75rem, 1em, 1rem);
     line-height: var(--ods-control-content-line-height);
   }
 
-  .ods-ui .q-btn--dense .q-btn__content {
+  .ods-ui .q-btn:where(.q-btn--dense) .q-btn__content {
     gap: var(--ods-button-dense-icon-gap);
     font-size: var(--ods-button-dense-font-size);
   }
@@ -144,86 +76,66 @@ $role-texts: ();
     opacity: var(--ods-control-icon-opacity);
   }
 
-  .ods-ui .q-btn--dense .q-btn__content > .q-icon {
+  .ods-ui .q-btn:where(.q-btn--dense) .q-btn__content > .q-icon {
     width: var(--ods-button-dense-icon-size);
     min-width: var(--ods-button-dense-icon-size);
     height: var(--ods-button-dense-icon-size);
     font-size: var(--ods-button-dense-icon-size);
   }
 
-  .ods-ui .q-btn:is(:hover, :focus-visible, [aria-expanded='true']) .q-btn__content > .q-icon {
-    opacity: var(--ods-control-icon-opacity-active);
-  }
+  .ods-ui .q-btn__content > .q-spinner { flex-shrink: 0; }
 
-  .ods-ui .q-btn#{$filled} {
+  // Neutral solid and outline share the input frame; flat is a ghost.
+  .ods-ui .q-btn#{$solid} {
     --ods-button-fill: var(--ods-control-fill-default);
     color: var(--ods-fg-default);
-    background: var(--ods-button-fill);
-    @include materials.elevation-border;
+    background-color: var(--ods-button-fill);
   }
 
-  .ods-ui .q-btn#{$filled}:not(.disabled):hover {
-    --ods-button-fill: var(--ods-control-fill-hover);
+  .ods-ui .q-btn:where(#{$solid}, .q-btn--outline) {
+    border-color: var(--ods-control-stroke-default);
+    box-shadow: var(--ods-button-rest-shadow, var(--ods-shadow-xs));
   }
 
-  .ods-ui .q-btn#{$filled}:not(.disabled):active {
-    --ods-button-fill: var(--ods-control-fill-pressed);
-    color: var(--ods-fg-muted);
-  }
-
-  .ods-ui .q-btn--outline {
-    border-color: var(--ods-stroke-default);
-  }
-
-  .ods-ui .q-btn--outline::before {
-    border: 0;
-  }
-
-  .ods-ui .q-btn:is(.q-btn--fab, .q-btn--fab-mini) {
-    --ods-button-icon-size: var(--ods-control-icon-size-lg);
-    border-radius: var(--ods-radius-lg);
-    box-shadow: var(--ods-shadow-4);
-  }
-
-  .ods-ui .q-btn--fab {
-    min-width: var(--ods-fab-size);
-    min-height: var(--ods-fab-size);
-    padding: 0 var(--ods-space-md);
-  }
-
-  .ods-ui .q-btn--fab-mini {
-    min-width: var(--ods-fab-mini-size);
-    min-height: var(--ods-fab-mini-size);
-    padding: 0 var(--ods-space-sm);
-  }
+  .ods-ui .q-btn:where(.q-btn--outline) { background-color: var(--ods-control-fill-default); }
+  .ods-ui .q-btn:where(.q-btn--outline)::before { border: 0; }
+  .ods-ui .q-btn#{$solid}:where(:not(.disabled):hover) { --ods-button-fill: var(--ods-control-fill-hover); }
+  .ods-ui .q-btn#{$solid}:where(:not(.disabled):active) { --ods-button-fill: var(--ods-control-fill-pressed); }
+  .ods-ui .q-btn:where(.q-btn--outline:not(.disabled):hover) { background-color: var(--ods-control-fill-hover); }
+  .ods-ui .q-btn:where(.q-btn--flat:not(.disabled):hover) { background-color: var(--ods-state-hover); }
+  .ods-ui .q-btn:where(:is(.q-btn--outline, .q-btn--flat):not(.disabled):active) { background-color: var(--ods-state-pressed); }
 
   .ods-ui .q-btn.ods-active {
-    color: var(--ods-fg-brand);
+    color: var(--ods-fg-strong);
     background-color: var(--ods-state-selected);
   }
 
-  @each $role, $_ in $roles {
+  .ods-ui .q-btn:where(.ods-button--link) {
+    color: var(--ods-fg-primary);
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    text-underline-offset: var(--ods-space-xs);
+  }
+
+  .ods-ui .q-btn:where(.ods-button--link:hover) { text-decoration: underline; }
+
+  // States swap --ods-button-fill/-on-fill so only the base rule needs !important against Quasar's bg-*/text-*.
+  @each $role in roles.$names {
     .ods-ui .q-btn.text-#{$role} {
-      @include importance.declarations { color: role-value($role, fg) !important; }
+      @include importance.declarations { color: var(--_ods-context-role-text, #{role-value($role, fg)}) !important; }
     }
 
-    .ods-ui .q-btn--outline.text-#{$role} {
-      border-color: color-mix(in srgb, currentColor 60%, transparent);
-    }
+    .ods-ui .q-btn--outline.text-#{$role} { border-color: color-mix(in srgb, currentColor 50%, transparent); }
 
-    // States swap --ods-button-fill/-on-fill so only the base rule needs !important against Quasar's bg-*/text-*.
-    $solid-selector: '.ods-ui .q-btn.bg-#{$role}:not(.ods-tonal)';
-    @if $role == primary { $solid-selector: '#{$solid-selector}, #{$shadcn} #{$shadcn-default}'; }
-    #{$solid-selector} {
+    .ods-ui .q-btn.bg-#{$role}:not(.ods-tonal) {
       --ods-button-fill: var(--ods-color-#{$role});
       --ods-button-on-fill: var(--ods-text-on-#{$role});
       @include importance.declarations { color: var(--ods-button-on-fill) !important; background-color: var(--ods-button-fill) !important; }
       border-color: transparent;
     }
 
-    .ods-ui .q-btn.bg-#{$role}:not(.ods-tonal, .disabled):hover {
-      --ods-button-fill: #{role-value($role, hover)};
-    }
+    .ods-ui .q-btn.bg-#{$role}:not(.ods-tonal, .disabled):hover { --ods-button-fill: #{role-value($role, hover)}; }
 
     .ods-ui .q-btn.bg-#{$role}:not(.ods-tonal, .disabled):active {
       --ods-button-fill: #{role-value($role, pressed)};
@@ -236,40 +148,22 @@ $role-texts: ();
       border-color: transparent;
     }
 
-    .ods-ui .q-btn.bg-#{$role}.ods-tonal:not(.disabled):hover {
-      --ods-button-fill: color-mix(in srgb, #{role-soft($role)}, var(--ods-color-#{$role}) 10%);
-    }
-
-    .ods-ui .q-btn.bg-#{$role}.ods-tonal:not(.disabled):active {
-      --ods-button-fill: color-mix(in srgb, #{role-soft($role)}, var(--ods-color-#{$role}) 18%);
-    }
+    .ods-ui .q-btn.bg-#{$role}.ods-tonal:not(.disabled):hover { --ods-button-fill: color-mix(in srgb, #{role-soft($role)}, var(--ods-color-#{$role}) 10%); }
+    .ods-ui .q-btn.bg-#{$role}.ods-tonal:not(.disabled):active { --ods-button-fill: color-mix(in srgb, #{role-soft($role)}, var(--ods-color-#{$role}) 18%); }
   }
 
-  // WinUI CalendarView selections stay flat accent fills.
-  .ods-ui .q-btn:is(#{$accent-fills}):not(.ods-tonal):where(:not(:is(.q-date__calendar-item, .q-date__months-item, .q-date__years-item) > .q-btn)) {
-    @include materials.elevation-border($top: var(--ods-control-stroke-on-accent-top), $side: var(--ods-control-stroke-on-accent-top), $bottom: var(--ods-control-stroke-on-accent-bottom));
-  }
-
-  // Term role fills carry a rule in their on-fill ink so amber keys stay bounded on cream.
-  .ods-ui .ods-variant-term .q-btn:is(#{$accent-fills}):not(.ods-tonal, .disabled),
-  .ods-ui.ods-variant-term .q-btn:is(#{$accent-fills}):not(.ods-tonal, .disabled) { border-color: var(--ods-button-on-fill); }
-  .ods-ui .ods-variant-term .q-btn--outline:is(#{$role-texts}),
-  .ods-ui.ods-variant-term .q-btn--outline:is(#{$role-texts}) { border-color: currentColor; }
-
-  // Fluent disabled: neutral fill, stroke and foreground instead of Quasar's opacity dimming.
   .ods-ui .q-btn.q-btn-item.disabled {
-    @include importance.declarations { color: var(--ods-button-disabled-fg, var(--ods-fg-disabled)) !important; opacity: var(--ods-button-disabled-opacity, 1) !important; }
+    @include importance.declarations { opacity: var(--ods-button-disabled-opacity, 1) !important; }
   }
 
-  .ods-ui .q-btn.q-btn-item.disabled#{$filled} {
-    --ods-button-fill: var(--ods-button-disabled-fill, var(--ods-control-fill-disabled));
-    @include importance.declarations { background-color: var(--ods-button-fill) !important; }
-    border-color: var(--ods-button-disabled-stroke, var(--ods-stroke-subtle));
+  .ods-ui .q-btn:where(.q-btn--fab, .q-btn--fab-mini) {
+    --ods-button-icon-size: var(--ods-control-icon-size-lg);
+    border-radius: var(--ods-radius-full);
+    box-shadow: var(--ods-shadow-md);
   }
 
-  .ods-ui .q-btn.q-btn-item.disabled.q-btn--outline:where(:not(.q-btn-toggle > .q-btn)) {
-    border-color: var(--ods-stroke-subtle);
-  }
+  .ods-ui .q-btn--fab { min-width: var(--ods-fab-size); min-height: var(--ods-fab-size); padding: 0 var(--ods-space-md); }
+  .ods-ui .q-btn--fab-mini { min-width: var(--ods-fab-mini-size); min-height: var(--ods-fab-mini-size); padding: 0 var(--ods-space-sm); }
 
   .ods-ui .q-btn-dropdown .q-btn-dropdown__arrow {
     width: var(--ods-button-icon-size);
@@ -280,81 +174,15 @@ $role-texts: ();
     transition: transform var(--ods-motion-fast);
   }
 
-  .ods-ui .q-btn-dropdown:is([aria-expanded='true'], .q-btn-dropdown--showing) .q-btn-dropdown__arrow {
-    transform: rotate(180deg);
-  }
+  .ods-ui .q-btn-dropdown:where([aria-expanded='true'], .q-btn-dropdown--showing) .q-btn-dropdown__arrow { transform: rotate(180deg); }
+  .ods-ui .q-btn-dropdown--split .q-btn-dropdown__arrow-container { border-inline-start: var(--ods-border-width-control) solid color-mix(in srgb, currentColor 24%, transparent); }
 
-  .ods-ui .q-btn-dropdown--split .q-btn-dropdown__arrow-container {
-    border-inline-start: var(--ods-border-width-control) solid color-mix(in srgb, currentColor 24%, transparent);
-  }
-
-  .ods-ui .ods-variant-term .q-btn--flat,
-  .ods-ui.ods-variant-term .q-btn--flat {
-    color: color-mix(in srgb, var(--ods-color-primary) 40%, var(--ods-text-strong));
-  }
-
-  .ods-ui .ods-variant-one .q-btn:where(:not(.q-btn--fab, .q-btn--fab-mini, .q-btn--round, .q-btn--dense)),
-  .ods-ui.ods-variant-one .q-btn:where(:not(.q-btn--fab, .q-btn--fab-mini, .q-btn--round, .q-btn--dense)) {
-    padding-inline: max(var(--ods-button-padding-inline), var(--ods-space-md));
+  .ods-ui .q-btn:where(:focus-visible) {
+    @include focus.ring;
+    @include focus.forced-ring;
   }
 
   @media (forced-colors: active) {
-    .ods-ui .q-btn:is(.q-btn--standard, .q-btn--unelevated, .q-btn--push, .q-btn--outline) {
-      border-color: ButtonText;
-    }
+    .ods-ui .q-btn:where(.q-btn--standard, .q-btn--unelevated, .q-btn--push, .q-btn--outline) { border-color: ButtonText; }
   }
-
-  // WinUI Button/AccentButton labels are Regular; disabled accent fills keep the
-  // AccentFillColorDisabled + TextOnAccentFillColorDisabled pair, without an edge.
-  // Same (0,2,0) weight as the base rule so later partials' weights still win.
-  .ods-ui:where(.ods-variant-win, .ods-variant-win *) .q-btn { font-weight: var(--ods-font-weight-regular); }
-  #{$win} .q-btn#{$filled}:is(#{$accent-fills}):not(.ods-tonal) {
-    --ods-button-disabled-fill: var(--_ods-win-accent-fill-disabled);
-    --ods-button-disabled-fg: var(--_ods-win-text-on-accent-disabled);
-    --ods-button-disabled-stroke: transparent;
-  }
-  // The dropdown chevron stays a secondary hint glyph (WinUI TextFillColorSecondary-like).
-  #{$win} .q-btn-dropdown .q-btn-dropdown__arrow { opacity: #{map.get(tokens.$control, icon-opacity)}; }
-
-  #{$shadcn} .q-btn {
-    --ods-button-disabled-opacity: 0.5;
-    --ods-button-disabled-fg: var(--ods-button-on-fill, var(--ods-fg-default));
-  }
-  #{$shadcn} .q-btn:where(:not([class*='text-weight-'])) { font-weight: var(--ods-font-weight-medium); }
-  @each $weight, $fallback in (thin: 100, light: 300, regular: 400, medium: 500, bold: 700, bolder: 900) {
-    #{$shadcn} :is(.q-btn, .q-avatar, .q-badge, .q-chip).text-weight-#{$weight} { font-weight: var(--ods-font-weight-#{$weight}, #{$fallback}); }
-  }
-  #{$shadcn} .q-btn:where(:not(.text-uppercase, .text-lowercase, .text-capitalize)) { text-transform: none; }
-  @each $case in uppercase, lowercase, capitalize { #{$shadcn} .q-btn.text-#{$case} { text-transform: $case; } }
-  #{$shadcn} .q-btn.text-bold { font-weight: var(--ods-font-weight-bold); }
-  #{$shadcn} .q-btn .q-btn__content { font-size: inherit; }
-  #{$shadcn} #{$shadcn-default} {
-    --ods-button-disabled-fill: var(--ods-color-primary);
-    --ods-button-disabled-stroke: transparent;
-    border-color: transparent;
-  }
-  #{$shadcn} #{$shadcn-default}:not(.disabled):hover { --ods-button-fill: var(--ods-color-primary-hover); }
-  #{$shadcn} #{$shadcn-default}:not(.disabled):active { --ods-button-fill: var(--ods-color-primary-pressed); color: var(--ods-button-on-fill); }
-  #{$shadcn} .q-btn#{$filled} { box-shadow: var(--ods-button-elevated-shadow); }
-  #{$shadcn} .q-btn--push { box-shadow: inset 0 calc(-1 * var(--ods-border-width-control)) 0 currentColor; }
-  #{$shadcn} .q-btn--push:not(.disabled):active { transform: translateY(var(--ods-border-width-control)); }
-  #{$shadcn} .q-btn--outline { border-color: var(--ods-control-stroke-strong); box-shadow: inset 0 0 0 100vmax var(--ods-button-outline-fill, var(--ods-control-fill-default)); }
-  #{$shadcn} .q-btn--outline:not(.disabled):hover { --ods-button-outline-fill: var(--ods-control-fill-hover); }
-  #{$shadcn} .q-btn--outline:not(.disabled):active { --ods-button-outline-fill: var(--ods-control-fill-pressed); }
-  #{$shadcn} .q-btn:is(.q-btn--flat, .q-btn--outline):not(.disabled):is(:hover, :active) { --ods-button-state: transparent; }
-  #{$shadcn} .q-btn--flat:not(.disabled):hover { background-color: var(--ods-control-fill-hover); }
-  #{$shadcn} .q-btn--flat:not(.disabled):active { background-color: var(--ods-control-fill-pressed); }
-  #{$shadcn} .q-btn.ods-button--link { color: var(--ods-fg-primary); background: transparent; border-color: transparent; box-shadow: none; text-underline-offset: var(--ods-space-xs); }
-  #{$shadcn} .q-btn.ods-button--link:hover { text-decoration: underline; }
-  #{$shadcn} .q-btn .q-btn__progress-indicator { background: var(--ods-button-progress-fill, var(--ods-color-primary-pressed)); opacity: 1; }
-  #{$shadcn} .q-btn:is(#{$accent-fills}):not(.ods-tonal) {
-      --ods-button-disabled-fill: var(--_ods-fill);
-      --ods-button-disabled-stroke: transparent;
-      --ods-button-progress-fill: var(--_ods-pressed);
-      --ods-text-on-fill-pressed-mix: var(--_ods-pressed-mix);
-      border-color: transparent;
-  }
-  #{$shadcn} .q-btn:is(#{$accent-fills}):not(.ods-tonal, .disabled):hover { --ods-button-fill: var(--_ods-hover); }
-  #{$shadcn} .q-btn:is(#{$accent-fills}):not(.ods-tonal, .disabled):active { --ods-button-fill: var(--_ods-pressed); --ods-button-on-fill: var(--_ods-on); }
-  @media (forced-colors: active) { #{$shadcn} .q-btn { --ods-button-disabled-stroke: ButtonText; border-color: ButtonText; box-shadow: none; } }
 }

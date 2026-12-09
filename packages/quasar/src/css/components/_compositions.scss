@@ -1,6 +1,5 @@
-$one: ':is(.ods-ui.ods-variant-one, .ods-ui .ods-variant-one)';
-$shadcn: '.ods-variant-shadcn:is(.ods-ui, .ods-ui *)';
-$subpage-tabs: ':is(.ods-subpage-tabs.q-tabs, .ods-subpage-tabs .q-tabs)';
+@use '../selectors';
+$subpage-tabs: selectors.$subpage-tabs;
 $tile-roles: (alert: negative, warning: warning, positive: positive);
 
 @mixin styles {
@@ -27,14 +26,14 @@ $tile-roles: (alert: negative, warning: warning, positive: positive);
   // The divider is an inset hairline so the active indicator paints over it.
   .ods-ui #{$subpage-tabs} { box-shadow: inset 0 calc(-1 * var(--ods-border-width-control)) 0 var(--ods-stroke-divider); }
   .ods-ui #{$subpage-tabs} .q-tabs__content { justify-content: flex-start; }
-  .ods-ui :is(.ods-subpage-tabs .q-tab-panels, .ods-subpage-tabs + .q-tab-panels) > .q-panel > .q-tab-panel { padding: var(--ods-space-lg) 0 0; }
-  #{$one} #{$subpage-tabs} { box-shadow: none; }
+  .ods-ui :is(.ods-subpage-tabs .q-tab-panels, .ods-subpage-tabs + .q-tab-panels) > .q-panel > .q-tab-panel { padding: var(--ods-space-lg) var(--ods-space-xs) var(--ods-space-xs); }
 
   .ods-ui .q-btn-toggle.ods-table-segmented { vertical-align: middle; }
   .ods-ui .q-table td:has(.ods-table-segmented) { padding-block: 0; }
 
   .ods-ui .ods-table-segmented > .q-btn.q-btn-item {
-    min-block-size: calc(var(--ods-control-size-sm) - 0.25rem);
+    --_ods-segment-min-height: calc(var(--ods-control-size-sm) - 0.25rem);
+    min-block-size: var(--_ods-segment-min-height);
     padding-inline: var(--ods-space-sm);
     font-size: var(--ods-button-dense-font-size);
   }
@@ -142,20 +141,5 @@ $tile-roles: (alert: negative, warning: warning, positive: positive);
 
   @media (forced-colors: active) {
     .ods-ui .ods-table-segmented > .q-btn.q-btn-item:is([aria-pressed='true'], .q-btn--active, .ods-active) { outline: var(--ods-focus-ring-width) solid Highlight; outline-offset: calc(-1 * var(--ods-focus-ring-width)); }
-  }
-
-  #{$shadcn} #{$subpage-tabs} { box-shadow: none; }
-  #{$shadcn} .ods-menu-row .ods-menu-row__icon { min-inline-size: var(--ods-control-icon-size-md); }
-  #{$shadcn} .ods-tile-grid { gap: var(--ods-space-lg); }
-  #{$shadcn} .ods-tile { padding: var(--ods-space-lg); }
-  #{$shadcn} .ods-tile__icon { inline-size: var(--ods-control-icon-size-md); block-size: var(--ods-control-icon-size-md); color: var(--ods-fg-muted); background: transparent; border-radius: 0; font-size: var(--ods-control-icon-size-md); }
-  #{$shadcn} .ods-tile__label { color: var(--ods-fg-default); font-weight: var(--ods-font-weight-body-strong); }
-  #{$shadcn} .ods-tile__spark { color: var(--ods-fg-default); }
-  #{$shadcn} .ods-table-segmented { border-radius: var(--ods-radius-control); }
-  #{$shadcn} .ods-table-segmented > .q-btn.q-btn-item { font-size: var(--ods-font-size-body); border-radius: var(--ods-radius-sm); }
-  @each $modifier, $role in $tile-roles {
-    #{$shadcn} .ods-tile.ods-tile--#{$modifier} { outline: none; border-color: var(--ods-fg-#{$role}); }
-    #{$shadcn} .ods-tile--#{$modifier} > :is(.ods-tile__meta, .ods-tile__spark) { color: var(--ods-fg-#{$role}); }
-    #{$shadcn} .ods-tile--#{$modifier} > .ods-tile__icon { color: var(--ods-fg-#{$role}); background: transparent; }
   }
 }

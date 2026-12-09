@@ -13,9 +13,3 @@
   @if $fill { background: $fill; }
   @include backdrop(none);
 }
-
-// Win11 elevation edge as per-side colours; forced colours replace them with the system border.
-@mixin elevation-border($fill: null, $top: var(--ods-control-stroke-top), $bottom: var(--ods-control-stroke-bottom), $side: var(--ods-control-stroke-default)) {
-  @if $fill { background-color: $fill; }
-  border-color: $top $side $bottom;
-}

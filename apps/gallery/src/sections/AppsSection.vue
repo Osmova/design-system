@@ -102,12 +102,14 @@ const navMenu = ref<HTMLElement | null>(null)
 const navHeight = ref(0)
 let navObserver: ResizeObserver | undefined
 
-// A container QLayout needs an explicit height, so it follows the rail's content.
+// A container QLayout needs an explicit height, so it follows the rail's content and the drawer's floating frame.
 onMounted(() => {
+  const content = navMenu.value?.closest<HTMLElement>('.q-drawer__content')
   navObserver = new ResizeObserver(() => {
-    navHeight.value = (navHead.value?.offsetHeight ?? 0) + (navMenu.value?.offsetHeight ?? 0)
+    const frame = content ? (content.parentElement?.offsetHeight ?? 0) - content.clientHeight : 0
+    navHeight.value = (navHead.value?.offsetHeight ?? 0) + (navMenu.value?.offsetHeight ?? 0) + frame
   })
-  for (const element of [navHead.value, navMenu.value]) if (element) navObserver.observe(element)
+  for (const element of [navHead.value, navMenu.value, content]) if (element) navObserver.observe(element)
 })
 onBeforeUnmount(() => navObserver?.disconnect())
 
@@ -384,7 +386,7 @@ function backDialog() {
 
     <q-card class="q-pa-lg" data-test="qds-apps-subpage">
       <div class="text-h6 ods-display q-mb-xs">Settings subpage</div>
-      <div class="ods-text-muted q-mb-md">Four related subpages behind a 36px underline tab row. Arrow keys move between tabs.</div>
+      <div class="ods-text-muted q-mb-md">Four related subpages behind a compact tab row. Arrow keys move between tabs.</div>
       <q-tabs v-model="subpage" class="ods-subpage-tabs" align="left" no-caps outside-arrows mobile-arrows aria-label="Workspace settings" data-test="qds-apps-subpage-tabs">
         <q-tab
           v-for="page in subpages"
@@ -740,6 +742,12 @@ function backDialog() {
 
 .apps-screen > .ods-tile-grid {
   padding-inline: var(--ods-space-lg);
+}
+
+@media (min-width: 1100px) {
+  .apps-screen > .ods-tile-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .apps-activity {

@@ -83,7 +83,7 @@ async function nativePortals(page: Page, capture?: (selector: string, name: stri
     await expect(backdrop).toBeVisible()
     expect(await backdrop.boundingBox(), 'native proxy backdrop covers the viewport').toEqual({ x: 0, y: 0, ...page.viewportSize()! })
     await expect(backdrop).toHaveCSS('opacity', '1')
-    await expect(backdrop).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.5)')
+    await expect(backdrop).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.8)')
   }
   await capture?.(page.viewportSize()!.width < 450 ? native('popup-proxy-content') : proxySelector, 'popup-proxy')
   await proxy.getByRole('button', { name: 'Close popup', exact: true }).click()

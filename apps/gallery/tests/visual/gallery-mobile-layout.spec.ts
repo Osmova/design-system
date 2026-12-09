@@ -36,7 +36,12 @@ async function boundedContents(root: Locator) {
       expect(rect.right, `${box.label} text`).toBeLessThanOrEqual(box.right + 1)
     }
   }
-  const overlaps = await root.evaluate(element => [...element.querySelectorAll('.q-pagination')].flatMap(pagination => {
+  expect(await paginationOverlaps(root), 'native pagination controls must not overlap').toEqual([])
+  return measurements
+}
+
+async function paginationOverlaps(root: Locator) {
+  return root.evaluate(element => (element.matches('.q-pagination') ? [element] : [...element.querySelectorAll('.q-pagination')]).flatMap(pagination => {
     const buttons = [...pagination.querySelectorAll('button')]
     return buttons.flatMap((button, i) => buttons.slice(i + 1).flatMap(other => {
       const a = button.getBoundingClientRect(), b = other.getBoundingClientRect()
@@ -45,8 +50,6 @@ async function boundedContents(root: Locator) {
         ? [`${button.getAttribute('aria-label')} overlaps ${other.getAttribute('aria-label')}`] : []
     }))
   }))
-  expect(overlaps, 'native pagination controls must not overlap').toEqual([])
-  return measurements
 }
 
 for (const variant of CANONICAL_VARIANTS) for (const mode of ['light', 'dark'] as const) {
@@ -74,6 +77,19 @@ for (const variant of CANONICAL_VARIANTS) for (const mode of ['light', 'dark'] a
     if (variant === 'win' && mode === 'light') {
       await info.attach('variants-after', { body: await section.screenshot(), contentType: 'image/png' })
     }
+  })
+
+  test(`components pagination keeps every control apart ${variant}/${mode}`, async ({ page }) => {
+    await page.goto('/#components')
+    await applyTheme(page, mode, variant)
+    const pagination = page.locator('[data-test="qds-pagination"]')
+    await expect(pagination.locator('button')).toHaveCount(11)
+    expect(await paginationOverlaps(pagination), 'touch-size controls must not overlap').toEqual([])
+    const bounds = await pagination.evaluate(element => {
+      const host = element.getBoundingClientRect()
+      return [...element.querySelectorAll('button')].filter(b => b.getBoundingClientRect().left < host.left - 1 || b.getBoundingClientRect().right > host.right + 1).map(b => b.getAttribute('aria-label'))
+    })
+    expect(bounds, 'controls stay inside the pagination box').toEqual([])
   })
 
   test(`gallery font multiline geometry ${variant}/${mode}`, async ({ page }, info) => {

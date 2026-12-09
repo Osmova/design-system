@@ -1,21 +1,31 @@
-import { expect, test, type Locator } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { SHADCN_PALETTES, applyShadcn } from './helpers'
 import { paint, settle } from './shadcn-browser'
 import { assertRadiusGeometryContracts, usedCornerRadii } from './shadcn-reference-radius'
 assertRadiusGeometryContracts()
 const referenceUrl = process.env.ODS_SHADCN_REFERENCE_URL ?? 'http://127.0.0.1:4320/'
-const families = ['button', 'input', 'selection', 'tabs', 'badge', 'card', 'table', 'menu', 'dialog', 'sidebar']
+const families = ['button', 'input', 'selection', 'tabs', 'badge', 'card', 'table', 'menu', 'dialog', 'sidebar', 'tooltip', 'sheet', 'skeleton', 'separator']
+const overlays: Record<string, { open: (page: Page) => Promise<void>, native: string }> = {
+  menu: { open: page => page.locator('[data-oracle="menu"]').getByRole('button', { name: 'Open menu', exact: true }).click(), native: '[data-oracle-popup="menu"]' },
+  dialog: { open: page => page.locator('[data-oracle="dialog"]').getByRole('button', { name: 'Edit profile', exact: true }).click(), native: '[data-oracle-popup="dialog"]' },
+  tooltip: { open: page => page.locator('[data-oracle="tooltip"] .q-btn').hover(), native: '[data-oracle-popup="tooltip"]' },
+  sheet: { open: page => page.locator('[data-oracle="sheet"]').getByRole('button', { name: 'Open sheet', exact: true }).click(), native: '.q-bottom-sheet' },
+}
 const counterparts: Record<string, { native: string; upstream: string; heightBound?: number; radiusBound: number }> = {
-  button: { native: '[data-oracle="button"] [data-case="default"]', upstream: '[data-family="button"] [data-case="default"]', heightBound: 8, radiusBound: 2 },
-  input: { native: '[data-oracle="input"] .q-field__control', upstream: '[data-family="input"] [data-case="default"]', heightBound: 8, radiusBound: 2 },
-  selection: { native: '[data-oracle="selection"] .q-checkbox__bg', upstream: '[data-family="selection"] [data-case="checked"]', heightBound: 8, radiusBound: 4 },
-  tabs: { native: '[data-oracle="tabs"] .q-tab--active', upstream: '[data-family="tabs"] [role="tab"][data-state="active"]', heightBound: 12, radiusBound: 8 },
-  badge: { native: '[data-oracle="badge"] [data-case="default"]', upstream: '[data-family="badge"] [data-case="default"]', heightBound: 8, radiusBound: 6 },
-  card: { native: '[data-oracle="card"] .q-card', upstream: '[data-family="card"] [data-case="default"]', radiusBound: 2 },
-  table: { native: '[data-oracle="table"] thead th', upstream: '[data-family="table"] thead th', heightBound: 12, radiusBound: 0 },
-  menu: { native: '[data-oracle-popup="menu"]', upstream: '[data-family="menu"][data-case="popup"]', radiusBound: 2 },
-  dialog: { native: '[data-oracle-popup="dialog"]', upstream: '[data-family="dialog"][data-case="popup"]', radiusBound: 6 },
-  sidebar: { native: '[data-oracle="sidebar"] .q-list', upstream: '[data-family="sidebar"] [data-case="default"]', radiusBound: 8 },
+  button: { native: '[data-oracle="button"] [data-case="default"]', upstream: '[data-family="button"] [data-case="default"]', heightBound: 1, radiusBound: 1 },
+  input: { native: '[data-oracle="input"] .q-field__control', upstream: '[data-family="input"] [data-case="default"]', heightBound: 1, radiusBound: 1 },
+  selection: { native: '[data-oracle="selection"] .q-checkbox__bg', upstream: '[data-family="selection"] [data-case="checked"]', heightBound: 1, radiusBound: 1 },
+  tabs: { native: '[data-oracle="tabs"] .q-tab--active', upstream: '[data-family="tabs"] [role="tab"][data-state="active"]', heightBound: 3, radiusBound: 1 },
+  badge: { native: '[data-oracle="badge"] [data-case="default"]', upstream: '[data-family="badge"] [data-case="default"]', heightBound: 1, radiusBound: 1 },
+  card: { native: '[data-oracle="card"] .q-card', upstream: '[data-family="card"] [data-case="default"]', radiusBound: 1 },
+  table: { native: '[data-oracle="table"] thead th', upstream: '[data-family="table"] thead th', heightBound: 1, radiusBound: 0 },
+  menu: { native: '[data-oracle-popup="menu"]', upstream: '[data-family="menu"][data-case="popup"]', radiusBound: 1 },
+  dialog: { native: '[data-oracle-popup="dialog"]', upstream: '[data-family="dialog"][data-case="popup"]', radiusBound: 1 },
+  sidebar: { native: '[data-oracle="sidebar"] .q-drawer__content', upstream: '[data-family="sidebar"] [data-case="default"]', heightBound: 1, radiusBound: 0 },
+  tooltip: { native: '[data-oracle-popup="tooltip"]', upstream: '[data-family="tooltip"][data-case="popup"]', heightBound: 1, radiusBound: 1 },
+  sheet: { native: '.q-bottom-sheet', upstream: '[data-family="sheet"][data-case="popup"]', heightBound: 1, radiusBound: 0 },
+  skeleton: { native: '[data-oracle="skeleton"] [data-case="default"]', upstream: '[data-family="skeleton"] [data-case="default"]', heightBound: 0, radiusBound: 1 },
+  separator: { native: '[data-oracle="separator"] .q-separator', upstream: '[data-family="separator"] [data-case="default"]', heightBound: 0, radiusBound: 0 },
 }
 async function metrics(locator: Locator) {
   const sample = await locator.evaluate(element => {
@@ -43,25 +53,25 @@ for (const palette of SHADCN_PALETTES) for (const mode of ['light', 'dark'] as c
       const upstream = ref.locator('[data-family="button"] [data-case="default"]')
       const [n, u] = [await metrics(native), await metrics(upstream)]
       expect(n.text).toBe(u.text)
-      expect(n.font).toContain('Inter')
-      expect(u.font).toContain('Inter')
-      expect(Math.abs(n.height - u.height), 'coarse pointer/native sizing may differ within 8px').toBeLessThanOrEqual(8)
-      expect(Math.abs(n.radius - u.radius)).toBeLessThanOrEqual(2)
-      expect(Math.abs(n.radiusY - u.radiusY)).toBeLessThanOrEqual(2)
+      expect(n.font).toContain('Geist')
+      expect(u.font).toContain('Geist')
+      expect(Math.abs(n.height - u.height), 'coarse pointers keep the 44px target').toBeLessThanOrEqual(info.project.name === 'mobile' ? 8 : 1)
+      expect(Math.abs(n.radius - u.radius)).toBeLessThanOrEqual(1)
+      expect(Math.abs(n.radiusY - u.radiusY)).toBeLessThanOrEqual(1)
       expect(Math.abs(n.fontSize - u.fontSize)).toBeLessThanOrEqual(1)
-      expect(Math.abs(n.weight - u.weight)).toBeLessThanOrEqual(100)
+      expect(n.weight).toBe(u.weight)
       const [nativePaint, upstreamPaint] = [await paint(native), await paint(upstream)]
       expect(nativePaint.textContrast).toBeGreaterThanOrEqual(4.5)
       expect(upstreamPaint.textContrast).toBeGreaterThanOrEqual(4.5)
-      expect(Math.max(...nativePaint.background.map((channel, i) => Math.abs(channel - upstreamPaint.background[i])))).toBeLessThanOrEqual(12)
+      expect(Math.max(...nativePaint.background.map((channel, i) => Math.abs(channel - upstreamPaint.background[i])))).toBeLessThanOrEqual(3)
       await info.attach('independent-reference-metrics', { body: JSON.stringify({ palette, mode, viewport: page.viewportSize(), native: n, upstream: u, nativePaint, upstreamPaint }), contentType: 'application/json' })
       for (const family of families.filter(family => family !== 'button')) {
         await ref.goto(`${referenceUrl}?palette=${palette}&mode=${mode}&capture=1&family=${family}`)
         await expect(ref.locator('html')).toHaveAttribute('data-reference-ready', 'true')
         await page.goto(`/conformance.html?oracle=${family}`)
         await applyShadcn(page, mode, palette)
-        if (family === 'menu' || family === 'dialog') {
-          await page.locator(`[data-oracle="${family}"]`).getByRole('button', { name: family === 'menu' ? 'Open menu' : 'Edit profile', exact: true }).click()
+        if (overlays[family]) {
+          await overlays[family].open(page)
           await ref.evaluate(async overlay => { await (window as unknown as { __shadcnReference: { openOverlay: (value: string) => Promise<void> } }).__shadcnReference.openOverlay(overlay) }, family)
         }
         const mapping = counterparts[family]
@@ -72,19 +82,21 @@ for (const palette of SHADCN_PALETTES) for (const mode of ['light', 'dark'] as c
         await settle(page)
         const [nativeMetrics, upstreamMetrics] = [await metrics(nativePart), await metrics(upstreamPart)]
         await info.attach(`independent-${family}-metrics`, { body: JSON.stringify({ palette, mode, viewport: page.viewportSize(), native: nativeMetrics, upstream: upstreamMetrics, bounds: mapping }), contentType: 'application/json' })
-        expect(nativeMetrics.font, `${family} local font`).toContain('Inter')
-        expect(upstreamMetrics.font, `${family} oracle local font`).toContain('Inter')
+        expect(nativeMetrics.font, `${family} local font`).toContain('Geist')
+        expect(upstreamMetrics.font, `${family} oracle local font`).toContain('Geist')
         for (let corner = 0; corner < 4; corner++) for (const axis of ['x', 'y'] as const) {
           expect(Math.abs(nativeMetrics.usedCorners[corner][axis] - upstreamMetrics.usedCorners[corner][axis]), `${family} used corner ${corner}/${axis} geometry bound`).toBeLessThanOrEqual(mapping.radiusBound)
         }
-        if (mapping.heightBound !== undefined) expect(Math.abs(nativeMetrics.height - upstreamMetrics.height), `${family} native target-size bound`).toBeLessThanOrEqual(mapping.heightBound)
+        if (mapping.heightBound !== undefined) expect(Math.abs(nativeMetrics.height - upstreamMetrics.height), `${family} native target-size bound`).toBeLessThanOrEqual(mapping.heightBound + (info.project.name === 'mobile' ? 8 : 0))
+        const [nativeFill, upstreamFill] = [await paint(nativePart), await paint(upstreamPart)]
+        expect(Math.max(...nativeFill.background.map((channel, i) => Math.abs(channel - upstreamFill.background[i]))), `${family} composited fill`).toBeLessThanOrEqual(3)
       }
     } finally { await referenceContext.close() }
   })
 }
 
 for (const mode of ['light', 'dark'] as const) {
-  test(`@screens independent reference pairs all ten families ${mode}`, async ({ page, browser }, info) => {
+  test(`@screens independent reference pairs all fourteen families ${mode}`, async ({ page, browser }, info) => {
     test.setTimeout(240_000)
     // Desktop common measure is 1280x800, not the oracle's legacy 1280x960.
     const viewport = info.project.name === 'mobile' ? { width: 390, height: 844 } : { width: 1280, height: 800 }
@@ -99,10 +111,10 @@ for (const mode of ['light', 'dark'] as const) {
         await applyShadcn(page, mode, 'neutral')
         let native = page.locator(`[data-oracle="${family}"]`)
         let upstream = ref.locator(`section[data-family="${family}"]`)
-        if (family === 'menu' || family === 'dialog') {
-          await native.getByRole('button', { name: family === 'menu' ? 'Open menu' : 'Edit profile', exact: true }).click()
+        if (overlays[family]) {
+          await overlays[family].open(page)
           await ref.evaluate(async overlay => { await (window as unknown as { __shadcnReference: { openOverlay: (value: string) => Promise<void> } }).__shadcnReference.openOverlay(overlay) }, family)
-          native = page.locator(`[data-oracle-popup="${family}"]`)
+          native = page.locator(overlays[family].native)
           upstream = ref.locator(`[data-family="${family}"][data-case="popup"]`)
         }
         await expect(native).toBeVisible()

@@ -14,9 +14,9 @@ const roles = ['primary', 'secondary', 'accent', 'positive', 'negative', 'warnin
 // Zen owns its grammar outright: the partial must compile and emit identical
 // rules with every compatibility module physically absent from the program.
 test('the Zen profile compiles and emits identically with no compatibility grammar loaded', () => {
-  const standalone = compile(`@use 'src/css/components/variants/zen';
+  const standalone = compile(`@use 'src/css/variants/zen/components' as zen;
     @include zen.styles;`)
-  const withCompatibility = compile(`@use 'src/css/components/variants/zen';
+  const withCompatibility = compile(`@use 'src/css/variants/zen/components' as zen;
     ${families.map((family) => `@use 'src/css/components/${family}';`).join('')}
     @include zen.styles;`)
   assert.equal(standalone, withCompatibility)
@@ -27,7 +27,7 @@ test('the Zen profile compiles and emits identically with no compatibility gramm
 })
 
 test('every Zen rule is scoped to the Zen profile and borrows no other profile scope', () => {
-  const css = compile(`@use 'src/css/components/variants/zen';
+  const css = compile(`@use 'src/css/variants/zen/components' as zen;
     @include zen.styles;`)
   for (const [path] of flattenRules(css)) {
     assert.match(path, /\.ods-variant-zen/, `unscoped Zen rule: ${path}`)
@@ -38,7 +38,7 @@ test('every Zen rule is scoped to the Zen profile and borrows no other profile s
 // Independence is behavioural, not just textual: no Fluent focus bar or rail,
 // no acrylic, no Ink drawn rule.
 test('Zen declares no inherited Fluent focus bar, rail, acrylic or Ink sketch treatment', () => {
-  const css = compile(`@use 'src/css/components/variants/zen';
+  const css = compile(`@use 'src/css/variants/zen/components' as zen;
     @include zen.styles;`)
   for (const pattern of [/backdrop-filter:\s*(?!none)/, /saturate\(/, /tab-active-rail/, /border-image/, /repeating-linear-gradient/]) {
     assert.doesNotMatch(css, pattern, `Zen must not inherit ${pattern}`)
@@ -54,7 +54,7 @@ test('Zen declares no inherited Fluent focus bar, rail, acrylic or Ink sketch tr
 // Reading presentation is an explicit class, removes decorative depth and
 // motion, and keeps every boundary. It claims nothing about e-paper hardware.
 test('the .ods-reading modifier removes depth and motion while every Zen boundary survives', () => {
-  const css = compile(`@use 'src/css/components/variants/zen';
+  const css = compile(`@use 'src/css/variants/zen/components' as zen;
     @include zen.styles;`)
   const reading = flattenRules(css).filter(([path]) => path.includes('.ods-reading'))
   assert.ok(reading.length >= 3)
@@ -66,31 +66,24 @@ test('the .ods-reading modifier removes depth and motion while every Zen boundar
     assert.ok(declarations.includes(removed), `reading must set ${removed}`)
   }
   assert.doesNotMatch(declarations, /border(-[a-z]+)?:\s*(none|0)/, 'reading must not remove a Zen boundary')
-  // No device, hardware or user-agent heuristic anywhere in the profile.
-  assert.doesNotMatch(css, /prefers-|pointer:|hover:|forced-colors|-webkit-min-device|monochrome|update:/)
+  assert.doesNotMatch(css, /@media\b[^{}]*\{[^{}]*\.ods-reading|pointer:|hover:|-webkit-min-device|monochrome|update:/)
 })
 
 // ── Contrast is a hard gate, computed from the shipped token values ──────────
 const schemes = ['light', 'dark']
 function zenTokens(scheme) {
-  const prefix = scheme === 'dark' ? 'dark-' : 'light-'
-  const palette = scheme === 'dark' ? 'dark-' : ''
   const keys = [
-    ...[0, 1, 2, 3].map((step) => [`surface-${step}`, `${prefix}surface-${step}`]),
-    ['text', `${prefix}text`], ['text-strong', `${prefix}text-strong`], ['text-muted', `${prefix}text-muted`],
-    ['stroke-strong', `${prefix}stroke-strong`], ['border', `${prefix}border`],
-    ...roles.map((role) => [role, `${palette}${role}`]),
-    ...['brand', 'accent', 'positive', 'warning', 'negative', 'info', 'focus-block', 'transient']
-      .map((wash) => [`soft-${wash}`, `${scheme === 'dark' ? 'dark-' : ''}soft-${wash}`]),
+    ...[0, 1, 2, 3].map((step) => `surface-${step}`), 'text', 'text-strong', 'text-muted', 'stroke-strong', 'border', 'sage', ...roles,
   ]
   const css = compile(`@use 'sass:map';@use 'src/tokens/default' as t;
-    $zen: map.get(t.$variants, zen);
-    .probe{${keys.map(([name, key]) => `--${name}:#{map.get($zen, '${key}')};`).join('')}
-    --on-fill:#{map.get(map.get($zen, '${prefix}on-fill'), primary)};}`)
+    $zen: map.get(t.$variants, zen, ${scheme});
+    .probe{${keys.map((key) => `--${key}:#{map.get($zen, '${key}')};`).join('')}
+    ${['brand', 'accent', 'positive', 'warning', 'negative', 'info', 'focus-block', 'transient'].map((wash) => `--soft-${wash}:#{map.get($zen, soft, ${wash})};`).join('')}
+    --on-fill:#{map.get($zen, on-fill, primary)};}`)
   return Object.fromEntries([...css.matchAll(/--([\w-]+):\s*([^;}]+)/g)].map((match) => [match[1], match[2].trim()]))
 }
 
-// ods-variant-scheme pins hover/pressed fills to these mixes over fg-strong,
+// The variant emitter pins hover/pressed fills to these mixes over fg-strong,
 // and keeps the on-fill text unmixed at pressed (text-on-fill-pressed-mix 100%).
 const FILL_STATES = { default: 1, hover: 0.88, pressed: 0.76 }
 const ROLE_FG_MIX = 0.8
@@ -110,7 +103,7 @@ for (const scheme of schemes) {
       check(`text/surface-${step}`, parseRgb(token.text), parseRgb(token[`surface-${step}`]))
       check(`text-strong/surface-${step}`, strong, parseRgb(token[`surface-${step}`]))
     }
-    for (const step of [0, 1, 2]) check(`text-muted/surface-${step}`, parseRgb(token['text-muted']), parseRgb(token[`surface-${step}`]))
+    for (const step of [0, 1, 2, 3]) check(`text-muted/surface-${step}`, parseRgb(token['text-muted']), parseRgb(token[`surface-${step}`]))
     for (const wash of ['brand', 'accent', 'positive', 'warning', 'negative', 'info', 'focus-block', 'transient']) {
       check(`text/soft-${wash}`, parseRgb(token.text), parseRgb(token[`soft-${wash}`]))
       check(`text-muted/soft-${wash}`, parseRgb(token['text-muted']), parseRgb(token[`soft-${wash}`]))
@@ -120,8 +113,8 @@ for (const scheme of schemes) {
       for (const [state, proportion] of Object.entries(FILL_STATES)) {
         check(`on-fill/${role}-${state}`, parseRgb(token['on-fill']), mix(fill, strong, proportion))
       }
-      const foreground = mix(fill, strong, ROLE_FG_MIX)
-      for (const step of [0, 1, 2]) check(`fg-${role}/surface-${step}`, foreground, parseRgb(token[`surface-${step}`]))
+      const foreground = mix(role === 'primary' ? parseRgb(token.sage) : fill, strong, ROLE_FG_MIX)
+      for (const step of [0, 1, 2, 3]) check(`fg-${role}/surface-${step}`, foreground, parseRgb(token[`surface-${step}`]))
       // `secondary` has no role wash in any profile, so there is no pair to check.
       const wash = role === 'primary' ? 'brand' : role
       if (token[`soft-${wash}`]) check(`fg-${role}/soft-${wash}`, foreground, parseRgb(token[`soft-${wash}`]))
@@ -130,9 +123,7 @@ for (const scheme of schemes) {
     assert.ok(checked >= 70, `${checked} pairings`)
   })
 
-  // Essential boundaries must be readable on their own: Zen controls resolve
-  // their stroke to stroke-strong, which has to clear the 3:1 non-text minimum.
-  test(`Zen ${scheme} essential control boundaries clear 3:1 on every surface and wash`, () => {
+  test(`Zen ${scheme} state and contrast-mode strokes clear 3:1 on every surface and wash`, () => {
     const token = zenTokens(scheme)
     const stroke = parseRgb(token['stroke-strong'])
     const failures = []
@@ -156,7 +147,7 @@ for (const scheme of schemes) {
 // ── Negative controls ───────────────────────────────────────────────────────
 // Selector-set equality proves nothing, so the independence checks above are
 // only trustworthy if a deliberately corrupted profile makes them fail.
-const zenProgram = (extra = '') => `@use 'src/css/components/variants/zen';
+const zenProgram = (extra = '') => `@use 'src/css/variants/zen/components' as zen;
   @include zen.styles; ${extra}`
 
 test('a deliberately cross-profile-corrupted control fails the Zen scope check', () => {
@@ -172,14 +163,6 @@ test('a deliberately cross-profile-corrupted control fails the Zen scope check',
       assert.doesNotMatch(path, /ods-variant-(fluent|ink|one|term|shadcn|glass)/)
     }
   }, 'the scope check must reject the corrupted control')
-})
-
-test('a Zen partial that depended on the compatibility grammar would fail the removal proof', () => {
-  // The real partial loads no family module; a control that does cannot compile
-  // once those modules are physically absent from the program.
-  assert.doesNotThrow(() => compile(zenProgram()))
-  assert.throws(() => compile(`@use 'src/css/components/variants/zen';
-    @include zen.button; @include button.compatibility-styles;`), /button/)
 })
 
 // A `dark` prop on a light page inverts by rebinding the alias tokens and
@@ -203,9 +186,9 @@ test('Zen paints every surface through a rebindable alias, never a raw --ods-sur
 test('with the compatibility grammar removed the Zen field still paints its own well in every state', () => {
   const css = compile(zenProgram())
   for (const expected of [
-    /\.q-field__control\{[^}]*background:var\(--ods-bg-surface-1\)/,
-    /\.q-field__control:hover\{background:var\(--ods-bg-surface-1\)\}/,
-    /\.q-field--focused \.q-field__control\{[^}]*background:var\(--ods-bg-surface-1\)/,
+    /\.q-field__control\{[^}]*background:var\(--ods-control-fill-default\)/,
+    /\.q-field__control:hover\{background:var\(--ods-control-fill-default\)\}/,
+    /\.q-field--focused \.q-field__control\{[^}]*background:var\(--ods-control-fill-default\)/,
   ]) assert.match(css, expected)
 })
 
@@ -255,10 +238,57 @@ test('Zen focus pairs the glow with a real outline or boundary, never the glow a
   }
 })
 
-test('Zen grammar is self-contained and declares no !important', () => {
+const zenSelector = '.ods-variant-zen:is(.ods-ui,.ods-ui *)'
+// Notify and soft banners must stay out: the shared layer repaints them as neutral washes.
+const paintedSurface = ':is(:is(.bg-primary,.bg-secondary,.bg-accent,.bg-positive,.bg-negative,.bg-warning,.bg-info,.bg-dark),.q-bar--dark)'
+  + ':not(.q-btn,.q-chip,.q-badge,.q-toggle__track,.q-slider__selection,.q-notification,.q-banner:where(.bg-positive,.bg-negative,.bg-warning,.bg-info))'
+const paintedTargets = ['', ' :is(.q-tab:not(.disabled),.q-tab__indicator,.q-tabs__arrow)', ' .q-chip--outline:not(.disabled)',
+  ' .q-btn:is(.q-btn--flat,.q-btn--outline):not(:is(.bg-primary,.bg-secondary,.bg-accent,.bg-positive,.bg-negative,.bg-warning,.bg-info,.bg-dark),.q-btn-toggle *,.disabled):not(.q-pagination [aria-current=page].q-btn--flat)']
+const selectorList = (path) => {
+  const selectors = ['']
+  let depth = 0
+  for (const character of path) {
+    if (character === ',' && depth === 0) { selectors.push(''); continue }
+    depth += character === '(' ? 1 : character === ')' ? -1 : 0
+    selectors[selectors.length - 1] += character
+  }
+  return selectors
+}
+
+test('Zen routes only native color, focus and transparent chrome overrides through the importance layer', () => {
   const css = compile(zenProgram())
-  assert.doesNotMatch(css, /!important/)
   assert.doesNotMatch(css, /@import|@layer/)
+  const layered = compile(`@use 'src/css/importance' with ($layered: true);${zenProgram()}`)
+  const important = (source) => flattenRules(source).flatMap(([path, body]) =>
+    body.split(';').filter((declaration) => declaration.includes('!important')).map((declaration) => [path, declaration]))
+  const rules = important(css)
+  assert.ok(rules.length > 0)
+  for (const [path, declaration] of rules) {
+    if (declaration.startsWith('background-color:')) {
+      assert.match(path, /prefers-reduced-transparency:\s*reduce/)
+      assert.match(path, /\.bg-transparent/)
+      assert.match(declaration, /^background-color:var\(--_ods-zen-surface-fill,/)
+    } else if (declaration.startsWith('outline:') && path === `${zenSelector} .q-btn:focus-visible`) {
+      // Restores the 0.11 shared button outline that ab22671 removed; only !important beats QBtn's `.no-outline`.
+      assert.match(declaration, /^outline:var\(--ods-focus-ring-width\) solid var\(--ods-stroke-focus\)\s*!important/i)
+    } else if (declaration.startsWith('outline:')) {
+      assert.match(path, /\.q-field__focusable-action:focus-visible$/)
+      assert.match(declaration, /^outline:var\(--ods-focus-ring-width\) solid currentColor\s*!important/i)
+    } else if (/prefers-reduced-transparency/.test(path)) {
+      assert.match(path, /\.bg-transparent/)
+      assert.match(declaration, /^color:var\(--_ods-zen-surface-ink, ?var\(--ods-fg-default\)\)\s*!important/)
+    } else if (/^color:#fff\s*!important/i.test(declaration)) {
+      assert.equal(path, `${zenSelector} .q-chip.bg-dark`)
+    } else {
+      assert.match(declaration, /^color:var\(--_ods-zen-surface-ink,/)
+      for (const selector of selectorList(path)) {
+        assert.ok(selector.startsWith(`${zenSelector} ${paintedSurface}`), `important ink outside a painted surface: ${selector}`)
+        assert.ok(paintedTargets.includes(selector.slice(zenSelector.length + paintedSurface.length + 1)), `unexpected important ink target: ${selector}`)
+      }
+    }
+  }
+  assert.equal(important(layered).length, rules.length)
+  for (const [path] of important(layered)) assert.match(path, /@layer ods-important/)
 })
 
 // Inverted ink surfaces (tooltip, value bubble, dock stop) and the switch glyphs.
@@ -272,7 +302,7 @@ for (const scheme of schemes) {
     check('raised text on ink pill', raised, strong, 4.5)
     check('switch on glyph', parseRgb(token['on-fill']), parseRgb(token.primary), 3)
     for (const step of [0, 1, 2, 3]) check(`switch off glyph/surface-${step}`, parseRgb(token['text-muted']), parseRgb(token[`surface-${step}`]), 3)
-    const focus = mix(parseRgb(token.primary), strong, ROLE_FG_MIX)
+    const focus = mix(parseRgb(token.sage), strong, ROLE_FG_MIX)
     for (const step of [0, 1, 2, 3]) check(`focus outline/surface-${step}`, focus, parseRgb(token[`surface-${step}`]), 3)
     assert.deepEqual(failures, [])
   })

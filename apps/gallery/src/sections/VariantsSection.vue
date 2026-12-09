@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { reactive } from 'vue'
-import { useDesignSystem } from '@osmova/quasar-design-system'
+import { useDesignSystem, type CanonicalDesignSystemVariantName } from '@osmova/quasar-design-system'
 import ShadcnPalettePanels from '../components/ShadcnPalettePanels.vue'
 
-type VariantName = 'win' | 'ink' | 'one' | 'term' | 'shadcn' | 'zen' | 'glass' | 'default'
+type VariantName = CanonicalDesignSystemVariantName
 const ds = useDesignSystem()
 
 type VariantSample = {
@@ -17,7 +17,7 @@ const variants: VariantSample[] = [
   {
     name: 'default',
     label: 'Osmova',
-    intent: 'Electric blue actions, soft hairlines, and crisp typography on white and midnight surfaces.',
+    intent: 'Electric blue actions, neutral navigation and pill filters on white and anthracite surfaces.',
     sample: 'Workspace',
   },
   {
@@ -47,7 +47,7 @@ const variants: VariantSample[] = [
   {
     name: 'zen',
     label: 'Zen',
-    intent: 'Soft tinted paper blocks, a quiet reading rhythm and an essential edge on every control.',
+    intent: 'Misty surfaces, slate type, sage accents and soft shadows.',
     sample: 'Reading pane 01',
   },
   {
@@ -65,13 +65,13 @@ const variants: VariantSample[] = [
 ]
 
 const pages = reactive<Record<VariantName, number>>({
-  default: 3,
   win: 3,
   ink: 3,
   one: 3,
   term: 3,
   shadcn: 3,
   zen: 3,
+  default: 3,
   glass: 3,
 })
 </script>

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { expectGalleryPage, resolvedColor } from './helpers'
+import { expectGalleryPage, resolvedColor, waitForThemePaint } from './helpers'
 
 async function forceTheme(page: Page, mode: 'light' | 'dark' = 'light', variant: 'win' | 'ink' | 'one' | 'term' = 'win') {
   await page.waitForFunction(() => Boolean((window as unknown as { __odsGallery?: unknown }).__odsGallery))
@@ -10,6 +10,7 @@ async function forceTheme(page: Page, mode: 'light' | 'dark' = 'light', variant:
   }, { mode, variant })
   await expect(page.locator('body')).toHaveClass(new RegExp(`ods-variant-${variant}`))
   await expect(page.locator('body')).toHaveClass(new RegExp(mode === 'dark' ? 'ods-theme-dark' : 'ods-theme-light'))
+  await waitForThemePaint(page)
 }
 
 async function resolvedBackground(page: Page, value: string) {
@@ -36,6 +37,37 @@ async function resolvedLength(page: Page, value: string) {
 }
 
 test.describe('ODS optional QWindow extension', () => {
+  test('One and term window titles align with the body and close icons meet 3:1', async ({ page }) => {
+    await page.goto('/#window')
+    const shell = page.locator('.ods-window').filter({ hasText: 'ODS window shell' })
+    for (const variant of ['one', 'term'] as const) {
+      for (const mode of ['light', 'dark'] as const) {
+        await forceTheme(page, mode, variant)
+        const { contrast, inset } = await shell.evaluate((el) => {
+          const title = el.querySelector('.ods-window__title')!
+          const body = el.querySelector('.ods-window__body')!
+          const bar = el.querySelector('.ods-window__titlebar')!
+          const icon = el.querySelector('.ods-window__action--close svg')!
+          const ctx = document.createElement('canvas').getContext('2d')!
+          const luminance = (color: string) => {
+            ctx.fillStyle = color
+            ctx.fillRect(0, 0, 1, 1)
+            return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3).reduce((sum, channel, i) => {
+              const s = channel / 255
+              return sum + [0.2126, 0.7152, 0.0722][i] * (s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4)
+            }, 0)
+          }
+          const fg = luminance(getComputedStyle(icon).color)
+          const bg = luminance(getComputedStyle(bar).backgroundColor)
+          const bodyLeft = body.getBoundingClientRect().left + parseFloat(getComputedStyle(body).paddingLeft)
+          return { inset: Math.abs(title.getBoundingClientRect().left - bodyLeft), contrast: (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05) }
+        })
+        expect.soft(contrast, `${variant}/${mode}: close contrast`).toBeGreaterThanOrEqual(3)
+        expect.soft(inset, `${variant}/${mode}: title and body align`).toBeLessThanOrEqual(0.5)
+      }
+    }
+  })
+
   test('mounts centered, token-sized QWindow chrome with a neutral close action at rest', async ({ page }) => {
     await page.goto('/#window')
     await forceTheme(page)
@@ -234,6 +266,25 @@ test.describe('ODS optional QWindow extension', () => {
       expect.soft(focusStyles.color, `${variant} close action retains destructive foreground on focus`).toBe(negative)
       expect.soft(focusStyles.background, `${variant} close action retains negative soft surface on focus`).toBe(negativeSoftBackground)
       expect.soft(focusStyles.outlineStyle, `${variant} close action keeps a visible focus outline`).toBe('solid')
+    }
+  })
+
+  test('Win contrast edges and native keyboard close survive the optional wrapper', async ({ page }) => {
+    for (const mode of ['light', 'dark'] as const) {
+      await page.goto('/#window')
+      await forceTheme(page, mode)
+      const shell = page.locator('.ods-window')
+      for (const media of [{ contrast: 'more' }, { contrast: 'no-preference', forcedColors: 'active' }] as const) {
+        await page.emulateMedia(media)
+        const edge = await shell.evaluate(el => ({ width: getComputedStyle(el).borderTopWidth, color: getComputedStyle(el).borderTopColor }))
+        expect(edge.width).toBe('1px')
+        expect(edge.color).toBe(await resolvedColor(page, '--ods-stroke-strong'))
+      }
+      await page.emulateMedia({ contrast: 'no-preference', forcedColors: 'none' })
+      const close = shell.locator('.ods-window__action--close')
+      await close.focus()
+      await page.keyboard.press('Enter')
+      await expect(shell).toBeHidden()
     }
   })
 })

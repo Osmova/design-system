@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { applyTheme, computed, customProperty, expectGalleryPage, resolvedColor } from './helpers'
+import { CANONICAL_VARIANTS, applyTheme, computed, customProperty, expectGalleryPage, resolvedColor } from './helpers'
 
 function durationMs(value: string): number {
   return Math.max(
@@ -199,7 +199,15 @@ test.describe('ODS catalog lightweight primitives gate', () => {
       document.body.style.direction = 'rtl'
     })
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
-    expect(await computed(page, '[data-test="qds-bar-standard"]', 'padding-right')).toBe('8px')
+    const spaceXs = await page.locator('[data-test="qds-bar-standard"]').evaluate((bar) => {
+      const probe = document.createElement('span')
+      probe.style.paddingRight = 'var(--ods-space-xs)'
+      bar.append(probe)
+      const value = getComputedStyle(probe).paddingRight
+      probe.remove()
+      return value
+    })
+    expect(await computed(page, '[data-test="qds-bar-standard"]', 'padding-right'), 'RTL inline-start padding is the compact Menubar inset').toBe(spaceXs)
     const rtlGeometry = await page.locator('[data-test="qds-bar-separator-row"]').evaluate((row) => {
       const item = (selector: string) => (row.querySelector(selector) as HTMLElement).getBoundingClientRect()
       const first = item('[data-test="qds-bar-dense"]')
@@ -223,6 +231,26 @@ test.describe('ODS catalog lightweight primitives gate', () => {
     ).toBeLessThanOrEqual(1)
   })
 
+  test('glass QBars share one edgeless material surface', async ({ page }) => {
+    for (const mode of ['light', 'dark'] as const) {
+      await applyTheme(page, mode, 'glass')
+      const bars = await page.locator('.q-bar[data-test^="qds-bar-"]').evaluateAll((elements) =>
+        elements.map((bar) => {
+          const style = getComputedStyle(bar)
+          return { hook: bar.getAttribute('data-test'), filter: style.backdropFilter, border: style.borderTopWidth, shadow: style.boxShadow }
+        }),
+      )
+      expect(bars.length).toBe(4)
+      for (const bar of bars) {
+        expect.soft(bar.border, `${mode} ${bar.hook} has no resting border`).toBe('0px')
+        expect.soft(bar.shadow, `${mode} ${bar.hook} has no resting edge or lift`).toBe('none')
+        expect.soft(bar.filter, `${mode} ${bar.hook} is material`).toContain('blur')
+      }
+      const light = bars.filter((bar) => bar.hook !== 'qds-bar-dark')
+      expect.soft(new Set(light.map((bar) => bar.filter)).size, `${mode} bars share one material`).toBe(1)
+    }
+  })
+
   test('honors explicit QBar dark semantics inside light ODS variants', async ({ page }) => {
     await applyTheme(page, 'light', 'win')
 
@@ -241,7 +269,7 @@ test.describe('ODS catalog lightweight primitives gate', () => {
       await applyTheme(page, 'light', variant)
       const expectedStandardSurface = variant === 'ink'
         ? await resolvedColor(page, '--ods-surface-0')
-        : await resolvedColor(page, '--ods-surface-1')
+        : await resolvedColor(page, '--ods-bg-canvas')
 
       expect(await computed(page, '[data-test="qds-bar-standard"]', 'background-color')).toBe(expectedStandardSurface)
       expect(await computed(page, '[data-test="qds-bar-dark"]', 'background-color')).toBe(await resolvedColor(page, '--ods-bar-dark-bg'))
@@ -254,4 +282,52 @@ test.describe('ODS catalog lightweight primitives gate', () => {
     )
     expect(await computed(page, '[data-test="qds-bar-dark"]', 'color')).toBe(await resolvedColor(page, '--ods-fg-default'))
   })
+})
+
+// Painted coverage of each half of a star glyph, from its computed geometry (a variant may restyle the path's `d`).
+async function starHalves(page: Page, hook: string, index: number) {
+  return page.locator(`[data-test="${hook}"] .q-rating__icon`).nth(index).evaluate((icon) => {
+    const svg = icon.querySelector('svg')!
+    const box = svg.viewBox.baseVal
+    const point = svg.createSVGPoint()
+    const halves = [0, 0]
+    for (const path of svg.querySelectorAll('path')) {
+      const style = getComputedStyle(path)
+      const fills = style.fill !== 'none' && Number(style.fillOpacity) > 0
+      const strokes = style.stroke !== 'none' && parseFloat(style.strokeWidth) > 0
+      for (let y = 0; y < 64; y++) {
+        for (let x = 0; x < 64; x++) {
+          point.x = box.x + (x + 0.5) * box.width / 64
+          point.y = box.y + (y + 0.5) * box.height / 64
+          if ((fills && path.isPointInFill(point)) || (strokes && path.isPointInStroke(point))) halves[Number(x >= 32)]++
+        }
+      }
+    }
+    return halves
+  })
+}
+
+for (const variant of CANONICAL_VARIANTS) {
+  test(`${variant}: the half rating paints half a star, not a full one`, async ({ page }) => {
+    await page.goto('/#catalog')
+    await applyTheme(page, 'light', variant)
+    const [left, right] = await starHalves(page, 'qds-rating-half', 2)
+    const [fullLeft, fullRight] = await starHalves(page, 'qds-rating-active', 2)
+    expect(right, 'the right half of the half star stays an outline').toBeLessThan(left * 0.6)
+    expect(Math.abs(fullLeft - fullRight), 'a selected star stays symmetric').toBeLessThan(fullLeft * 0.1)
+  })
+}
+
+test('Osmova restyles the outline star and leaves the half-star glyph alone', async ({ page }) => {
+  await page.goto('/#catalog')
+  await applyTheme(page, 'light', 'default')
+  const geometry = (hook: string, index: number) => page.locator(`[data-test="${hook}"] .q-rating__icon`).nth(index)
+    .evaluate((icon) => getComputedStyle(icon.querySelector('svg > path')!).getPropertyValue('d'))
+  const numbers = (value: string) => value.match(/-?[\d.]+/g)?.map(Number) ?? []
+  // The restyle path in variants/default/_components.scss.
+  expect(numbers(await geometry('qds-rating-active', 4)), 'an inactive star takes the ODS star path').toEqual(
+    [128, 30, 155, 92, 224, 98, 173, 145, 189, 215, 128, 179, 67, 215, 83, 145, 32, 98, 101, 92],
+  )
+  // An unstyled path computes its own d attribute.
+  expect(numbers(await geometry('qds-rating-half', 2)).slice(0, 2), 'the half star keeps its own glyph').toEqual([239.18, 97.26])
 })

@@ -1,6 +1,6 @@
+@use '../../tokens/roles';
 @use 'button';
 @use '../importance';
-
 
 @mixin styles {
   .ods-ui .q-badge {
@@ -11,11 +11,11 @@
     min-height: var(--ods-badge-min-height);
     padding: var(--ods-badge-padding);
     color: var(--ods-fg-default);
-    background-color: var(--ods-bg-layer);
-    border: var(--ods-border-width-control) solid var(--ods-stroke-default);
+    background-color: var(--ods-surface-muted);
+    border: var(--ods-border-width-control) solid transparent;
     border-radius: var(--ods-badge-radius);
     font-size: var(--ods-font-size-caption);
-    font-weight: var(--ods-font-weight-semibold);
+    font-weight: var(--ods-font-weight-medium);
     letter-spacing: var(--ods-control-letter-spacing);
     line-height: var(--ods-line-height-caption);
     vertical-align: middle;
@@ -28,18 +28,13 @@
     min-width: var(--ods-badge-min-height);
     padding-inline: var(--ods-space-xs);
     translate: 0 -50%;
+    font-variant-numeric: tabular-nums;
   }
 
   .ods-ui .q-btn-group > .q-btn-item .q-badge--floating { inset-inline: calc(100% - var(--ods-space-sm)) auto; }
   .ods-ui .q-btn-group > .q-btn-item:has(.q-badge--floating) { z-index: 1; }
-
-  .ods-ui .q-badge--multi-line {
-    word-break: normal;
-  }
-
-  .ods-ui .q-badge--dense {
-    gap: var(--ods-badge-dense-icon-gap);
-  }
+  .ods-ui .q-badge--multi-line { padding-block: var(--ods-space-xs); word-break: normal; border-radius: min(var(--ods-badge-radius), var(--ods-radius-md)); }
+  .ods-ui .q-badge--dense { gap: var(--ods-badge-dense-icon-gap); }
 
   .ods-ui .q-badge--outline {
     background-color: transparent;
@@ -63,7 +58,7 @@
     border-color: currentColor;
   }
 
-  @each $role, $_ in button.$roles {
+  @each $role in roles.$names {
     .ods-ui .q-badge.bg-#{$role}:not(.ods-tonal) {
       color: var(--ods-badge-on-fill, var(--ods-text-on-#{$role}));
       @include importance.declarations { background-color: var(--ods-badge-fill, var(--ods-color-#{$role})) !important; }
@@ -76,21 +71,10 @@
       border-color: transparent;
     }
 
-    .ods-ui .q-badge.text-#{$role}, #{button.$shadcn} .q-badge.bg-#{$role} {
+    .ods-ui .q-badge.text-#{$role} {
       @include importance.declarations { color: var(--ods-badge-on-fill, #{button.role-value($role, fg)}) !important; }
     }
 
-    .ods-ui .q-badge--outline.text-#{$role} {
-      border-color: currentColor;
-    }
+    .ods-ui .q-badge--outline.text-#{$role} { border-color: currentColor; }
   }
-  #{button.$shadcn} .q-badge:where(:not([class*='text-weight-'])) { font-weight: var(--ods-font-weight-medium); }
-  #{button.$shadcn} .q-badge:where(:not([class*='bg-'], [class*='text-'], .q-badge--outline, .q-badge--transparent)) { color: var(--ods-text-on-primary); background-color: var(--ods-badge-fill, var(--ods-color-primary)); border-color: transparent; }
-  #{button.$shadcn} .q-badge:where(:not([class*='bg-'], [class*='text-'], .q-badge--outline, .q-badge--transparent)):is(a, [tabindex]):hover { --ods-badge-fill: var(--ods-color-primary-hover); }
-  #{button.$shadcn} .q-badge:where(:not([class*='bg-'], [class*='text-'], .q-badge--outline, .q-badge--transparent)):is(a, [tabindex]):active { --ods-badge-fill: var(--ods-color-primary-pressed); }
-  #{button.$shadcn} .q-badge:is(a, [tabindex]):focus-visible { outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus); }
-  #{button.$shadcn} .q-badge:is(#{button.$accent-fills}):not(.ods-tonal) { --ods-badge-on-fill: var(--_ods-on); }
-  #{button.$shadcn} .q-badge:is(#{button.$accent-fills}).ods-tonal { --ods-badge-on-fill: var(--_ods-fg); }
-  #{button.$shadcn} .q-badge:is(#{button.$accent-fills}):not(.ods-tonal):is(a, [tabindex]):hover { --ods-badge-fill: var(--_ods-hover); }
-  #{button.$shadcn} .q-badge:is(#{button.$accent-fills}):not(.ods-tonal):is(a, [tabindex]):active { --ods-badge-fill: var(--_ods-pressed); }
 }

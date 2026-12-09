@@ -1,0 +1,102 @@
+@use '../../materials';
+@use '../../selectors';
+
+// Win at the shared `.ods-ui` weight, so its frozen rules keep their precedence.
+$tie: '.ods-variant-win:where(.ods-ui,.ods-ui *)';
+
+@mixin card {
+  $win: selectors.variant(win);
+  $local-dark: selectors.$local-dark;
+
+  #{$win} .q-card { --_ods-card-pad: var(--ods-space-md); --_ods-card-stack: var(--ods-space-md); --_ods-card-gap: normal; --_ods-card-actions-pad: var(--ods-space-sm); --_ods-card-btn-gap: var(--ods-space-sm); }
+
+  .ods-ui.ods-theme-light.ods-variant-win #{$local-dark} {
+    --_ods-win-focus-outer: var(--ods-surface-0);
+    --_ods-win-layer-alt: var(--ods-bg-surface-2);
+    --_ods-win-surface-stroke: var(--ods-card-stroke);
+  }
+  @media (prefers-contrast: more), (forced-colors: active) {
+    .ods-ui.ods-theme-light.ods-variant-win [class*='--dark'] {
+      @each $token in control-stroke-default, control-stroke-secondary, control-stroke-top, stroke-default, stroke-subtle { --ods-#{$token}: var(--ods-stroke-strong); }
+    }
+    #{$win} :is(.q-card, .ods-card) :is(.q-card, .ods-card, .ods-tile):is([tabindex], a, .cursor-pointer) { border: var(--ods-border-width-control) solid var(--ods-stroke-strong); }
+  }
+}
+
+@mixin avatar {
+  #{$tie} :where(.q-avatar) { font-size: 3rem; }
+  #{$tie} .q-avatar { background: var(--ods-bg-layer); font-weight: var(--ods-font-weight-semibold); }
+}
+
+@mixin banner {
+  $win: selectors.variant(win);
+
+  #{$tie} .q-banner { border: var(--ods-border-width-control) solid var(--ods-stroke-subtle); border-radius: var(--ods-radius-md); }
+  #{$win} .q-banner__avatar > .q-icon { font-size: 2.5rem; }
+  #{$win} .q-banner--dense .q-banner__avatar > .q-icon { font-size: 1.75rem; }
+  @each $role in positive, negative, warning, info {
+    #{$tie} .q-banner:is(.bg-#{$role}, .text-#{$role}) {
+      border-color: color-mix(in srgb, var(--ods-color-#{$role}) 32%, transparent);
+      border-inline-start: 0.1875rem solid var(--ods-color-#{$role});
+    }
+    #{$tie} .q-banner:is(.bg-#{$role}, .text-#{$role}) .q-banner__avatar { color: var(--ods-color-#{$role}); }
+  }
+}
+
+@mixin loading-data {
+  $win: selectors.variant(win);
+
+  #{$tie} .q-linear-progress { font-size: 2px; }
+  #{$tie} .q-linear-progress__track { background: var(--ods-stroke-subtle); }
+  #{$tie} .q-inner-loading { @include materials.backdrop(blur(0.25rem)); }
+  #{$tie} .q-skeleton { background: var(--ods-bg-layer); }
+  #{$tie} .q-tree { --ods-tree-indent: 1.5rem; }
+  #{$tie} .q-tree__node-header { border-radius: var(--ods-radius-control); }
+  #{$tie} .q-tree__node--selected { background: var(--ods-surface-brand-soft); }
+  #{$tie} .q-tree__node--selected::after {
+    position: absolute;
+    inset-block: max(0.5rem, calc(50% - 0.625rem));
+    inset-inline-start: 0;
+    width: 3px;
+    content: '';
+    background: var(--ods-tab-active-rail);
+    border-radius: var(--ods-radius-full);
+  }
+  #{$tie} .q-tree__node--selected .q-tree__node-header-content { font-weight: inherit; }
+
+  @media (prefers-contrast: more), (forced-colors: active) {
+    #{$win} .q-linear-progress { min-height: 4px; border: var(--ods-border-width-control) solid var(--ods-stroke-strong); }
+    #{$win} .q-linear-progress__track { background: var(--ods-bg-canvas); }
+    #{$win} .q-circular-progress__track { stroke: var(--ods-stroke-strong); stroke-dasharray: 2 2; }
+  }
+  @media (forced-colors: active) {
+    #{$win} .q-linear-progress__model { color: Highlight; forced-color-adjust: none; }
+  }
+  // WinUI ProgressRing draws in the accent fill, not the darker accent text.
+  #{$win} .q-spinner.text-primary { --ods-fg-primary: var(--ods-color-primary); }
+
+  @media (forced-colors: active) { #{$win} .q-tree__node--selected::after { background: Highlight; forced-color-adjust: none; } }
+
+}
+
+@mixin complex-media {
+  #{$tie} .q-stepper {
+    --ods-stepper-rail-done: var(--ods-color-positive);
+    --ods-stepper-dot-size: 1.5rem;
+    --_ods-stepper-dot-bg: var(--ods-bg-card);
+    --_ods-stepper-dot-edge: var(--ods-stepper-rail);
+    --_ods-stepper-done-on: var(--ods-text-on-positive, var(--ods-text-on-solid));
+    --_ods-stepper-error-halo: 0 0 0 0.25rem var(--ods-surface-negative-soft);
+  }
+  #{$tie} .q-stepper__title { font-weight: var(--ods-font-weight-semibold); }
+  #{$tie} :is(.q-timeline__heading-title, .q-timeline__title) { font-weight: var(--ods-font-weight-semibold); }
+  #{$tie} .q-timeline__dot::after { width: 2px; }
+  #{$tie} .q-message-name { font-weight: inherit; }
+  #{$tie} .q-message-received .q-message-text { --ods-chat-bubble-bg: var(--ods-bg-surface-1); border-color: var(--ods-stroke-subtle); }
+  #{$tie} .q-message .q-message-text { border-radius: var(--ods-radius-lg); }
+  #{$tie} .q-message-text--received:last-child { border-end-start-radius: var(--ods-radius-sm); }
+  #{$tie} .q-message-text--sent:last-child { border-end-end-radius: var(--ods-radius-sm); }
+  #{$tie} .q-editor:focus-within { box-shadow: inset 0 -2px 0 var(--ods-stroke-focus); }
+  #{$tie} .q-editor__toolbar .q-btn.q-btn--active { color: var(--ods-color-primary); }
+  #{$tie} .q-uploader__file { background: var(--ods-bg-surface-1); border: 0; }
+}

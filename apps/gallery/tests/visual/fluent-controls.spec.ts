@@ -38,6 +38,30 @@ async function expectFieldGeometry(page: Page, hook: string) {
   return { fixture, field, control, native, controlBounds }
 }
 
+async function expectInsideFieldGeometry(page: Page, hook: string) {
+  const fixture = page.locator(`[data-test="${hook}"]`)
+  const field = fixture.locator(':scope > .q-field')
+  const control = field.locator('.q-field__control')
+  const label = field.locator('.q-field__label')
+  const native = field.locator('.q-field__native')
+  const controlBounds = await bounds(control)
+
+  await expect(label).toBeVisible()
+  await expect(native).toBeVisible()
+  expectContained(await bounds(native), controlBounds, `${hook} value stays in its control`)
+  expectContained(await bounds(label), controlBounds, `${hook} label sits inside its control`)
+
+  const labeledSize = await field.evaluate((element) => {
+    const probe = document.createElement('div')
+    probe.style.height = 'var(--ods-field-size-labeled)'
+    element.append(probe)
+    const height = probe.getBoundingClientRect().height
+    probe.remove()
+    return height
+  })
+  return { fixture, field, control, label, native, controlBounds, labeledSize }
+}
+
 async function expectMarginalSvgCentered(page: Page, hook: string, tolerancePx = 0.5) {
   const fixture = page.locator(`[data-test="${hook}"]`)
   const control = fixture.locator(':scope > .q-field .q-field__control')
@@ -345,13 +369,16 @@ test.describe('Fluent control geometry and Phosphor icon contract', () => {
 
   test('retains control geometry in Ink, One, and Term smoke states', async ({ page }) => {
     await page.goto('/#components')
-    const md = await coarsePointer(page) ? 40 : 32
+    const fieldMd = await coarsePointer(page) ? 48 : 40
     for (const variant of ['ink', 'one', 'term'] as const) {
       await applyTheme(page, 'dark', variant)
-      const input = await expectFieldGeometry(page, 'qds-control-input')
-      const multiple = await expectFieldGeometry(page, 'qds-control-select-multiple')
-      await expect(multiple.field.locator('.q-chip').first()).toBeVisible()
-      expect.soft(input.controlBounds.height, `${variant} standard input keeps its control height`).toBeCloseTo(variant === 'one' ? 44 : md, 0)
+      const input = await expectInsideFieldGeometry(page, 'qds-control-input')
+      const multiple = await expectInsideFieldGeometry(page, 'qds-control-select-multiple')
+      const chip = multiple.field.locator('.q-chip').first()
+      await expect(chip).toBeVisible()
+      expect.soft((await bounds(chip)).top - (await bounds(multiple.label)).bottom, `${variant} floated label clears the chips`).toBeGreaterThanOrEqual(0)
+      expect.soft(input.labeledSize, `${variant} labeled field size is at least the md control`).toBeGreaterThanOrEqual(fieldMd)
+      expect.soft(input.controlBounds.height, `${variant} standard input keeps the labeled field height`).toBeCloseTo(input.labeledSize, 0)
     }
   })
 })

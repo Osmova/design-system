@@ -1,18 +1,17 @@
-$term: ':is(.ods-ui.ods-variant-term, .ods-ui .ods-variant-term)';
-
-$glass: '.ods-variant-glass:is(.ods-ui,.ods-ui *)';
-$shadcn: '.ods-variant-shadcn:is(.ods-ui, .ods-ui *)';
-
 @mixin styles {
   .ods-ui :is(.q-header, .q-footer, .q-toolbar) { color: var(--ods-fg-default); background: var(--ods-toolbar-bg); }
   .ods-ui .q-header { border-bottom: var(--ods-border-width-control) solid var(--ods-stroke-subtle); }
+  body.body--dark :is(.q-header, .q-footer):where(.ods-ui *) { border-color: var(--ods-stroke-subtle); }
   .ods-ui :is(.q-header, .q-footer) .q-layout__shadow::after { box-shadow: none; }
-  .ods-ui :is(.q-header, .q-footer) .q-toolbar { background: transparent; }
-  .ods-ui .q-toolbar { min-height: 3rem; padding-inline: var(--ods-space-sm); }
-  .ods-ui .q-toolbar.q-toolbar--dense { min-height: var(--ods-toolbar-dense-min-height); }
+  // Toolbars take the ink of the chrome they sit on, including author paint.
+  .ods-ui :is(.q-header, .q-footer) .q-toolbar { color: inherit; background: transparent; }
+  .ods-ui .q-toolbar { min-height: 3rem; padding: var(--ods-toolbar-padding); }
+  :where(.ods-ui .q-toolbar) { gap: var(--ods-toolbar-gap); }
+  .ods-ui .q-toolbar:where(.q-toolbar--dense) { min-height: var(--ods-toolbar-dense-min-height); }
 
   .ods-ui .q-toolbar__title {
-    padding-inline: var(--ods-space-sm);
+    padding-inline: var(--ods-space-xs);
+    font-family: var(--ods-font-family-display);
     font-size: var(--ods-font-size-subtitle);
     font-weight: var(--ods-font-weight-semibold);
     letter-spacing: 0;
@@ -30,53 +29,16 @@ $shadcn: '.ods-variant-shadcn:is(.ods-ui, .ods-ui *)';
   }
 
   .ods-ui .q-bar {
-    height: 2.25rem;
-    padding-inline: var(--ods-space-sm);
+    height: calc(var(--ods-control-size-md) - 0.25rem);
+    padding-inline: var(--ods-space-xs);
     color: var(--ods-fg-default);
-    background: var(--ods-bg-surface-1);
+    background: var(--ods-bg-canvas);
+    border: var(--ods-border-width-control) solid var(--ods-stroke-subtle);
     border-radius: var(--ods-radius-control);
+    box-shadow: var(--ods-shadow-xs);
   }
 
-  .ods-ui .q-bar.q-bar--dense { height: 1.75rem; font-size: var(--ods-font-size-body2); }
-  .ods-ui .q-bar.q-bar--dark { color: var(--ods-bar-dark-fg); background: var(--ods-bar-dark-bg); }
+  .ods-ui .q-bar:where(.q-bar--dark) { color: var(--ods-bar-dark-fg); background: var(--ods-bar-dark-bg); }
+  .ods-ui .q-bar:where(.q-bar--dense) { height: var(--ods-control-size-sm); }
   .ods-ui .q-separator { background: var(--ods-stroke-divider); }
-
-  #{$term} .q-bar:not(.q-bar--dark) { background: var(--ods-bg-card); }
-  #{$term} .q-bar:not(.q-bar--dark) { border: var(--ods-border-width-control) solid var(--ods-border-subtle); }
-
-  // Bars carry no fill or rule at rest; once content scrolls under them a uniform glass bar with a divider appears.
-  #{$glass} :is(.q-header, .q-footer) { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); border-color: var(--_ods-glass-bar-line); box-shadow: none; }
-  #{$glass} :is(.q-header, .q-footer)::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background: var(--ods-material-regular-bg);
-    backdrop-filter: var(--ods-material-regular-filter);
-    -webkit-backdrop-filter: var(--ods-material-regular-filter);
-    box-shadow: inset 0 -1px 0 var(--ods-border-subtle);
-  }
-  #{$glass} .q-header { padding-top: env(safe-area-inset-top); }
-  #{$glass} .q-footer { padding-bottom: env(safe-area-inset-bottom); border-top: var(--ods-border-width-control) solid var(--_ods-glass-bar-line); }
-  #{$glass} .q-footer::before { transform: scaleY(-1); }
-  // The edge appears only once content scrolls under the bar.
-  @supports (animation-timeline: scroll()) {
-    #{$glass} .q-header::before { animation: ods-variant-glass-edge linear both; animation-timeline: scroll(root); animation-range: 0 2rem; }
-    @keyframes ods-variant-glass-edge { from { opacity: 0; } }
-  }
-  #{$glass} .q-toolbar { gap: var(--ods-space-xs); padding-inline: var(--ods-space-md); }
-  #{$glass} .q-toolbar__title { padding-inline: 0; font-weight: var(--ods-font-weight-bold); letter-spacing: -0.01em; }
-  #{$glass} .q-bar:not(.q-bar--dark) { background: var(--ods-bg-surface-1); border-radius: var(--ods-radius-control); }
-  #{$glass} .q-separator { background: var(--ods-border-subtle); }
-
-
-
-  #{$shadcn} :is(.q-header, .q-footer) { border-color: var(--ods-stroke-divider); box-shadow: none; }
-  #{$shadcn} .q-toolbar { gap: var(--ods-space-sm); padding-inline: var(--ods-space-md); }
-  #{$shadcn} .q-toolbar__title { padding-inline: 0; font-size: var(--ods-font-size-body); font-weight: var(--ods-font-weight-body-strong); }
-  #{$shadcn} .q-bar { color: var(--ods-fg-default); background: var(--ods-bg-surface-2); border-radius: var(--ods-radius-control); font-size: var(--ods-font-size-body); }
-  #{$shadcn} .q-bar.q-bar--dark { color: var(--ods-fg-default); background: var(--ods-bg-surface-2); }
-  #{$shadcn} .q-bar > .q-icon { font-size: var(--ods-control-icon-size-md); }
-  #{$shadcn} .q-separator { background: var(--ods-stroke-divider); }
 }

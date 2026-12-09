@@ -1,0 +1,17 @@
+// Canonical variant anchor and its four dark-scope spellings.
+@function variant($name) {
+  @return '.ods-variant-#{$name}:is(.ods-ui,.ods-ui *)';
+}
+
+@function dark($name) {
+  @return '.ods-theme-dark.ods-variant-#{$name}, .ods-theme-dark .ods-variant-#{$name}, body.ods-ui.body--dark.ods-variant-#{$name}, body.ods-ui.body--dark .ods-variant-#{$name}';
+}
+
+$one: ':is(.ods-ui.ods-variant-one, .ods-ui .ods-variant-one)';
+$term: ':is(.ods-ui.ods-variant-term, .ods-ui .ods-variant-term)';
+$shadcn: variant(shadcn);
+$local-dark: ':is(.q-card--dark, .q-table--dark, .q-tree--dark, .q-stepper--dark, .q-list--dark, .q-menu--dark, .q-uploader--dark, .q-date--dark, .q-time--dark)';
+$explicit-dark: '.ods-ui.ods-theme-light #{$local-dark}';
+$one-field: '#{$one} :is(.q-field--outlined, .q-field--filled)';
+$nav-parent: ':is(.q-drawer, nav) .q-expansion-item:is(.q-expansion-item--collapsed, .q-drawer--mini *):has(.q-item--active) > .q-expansion-item__container > .q-item';
+$subpage-tabs: ':is(.ods-subpage-tabs.q-tabs, .ods-subpage-tabs .q-tabs)';

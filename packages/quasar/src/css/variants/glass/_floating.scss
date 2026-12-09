@@ -1,0 +1,28 @@
+@use 'sass:list';
+@use 'controls' as glass;
+
+// Glass keeps its material: the drawer card and the bar capsule stay translucent over the shared geometry.
+@mixin styles($drawer, $on-top, $bars) {
+  #{$drawer} { border-color: transparent; @include glass.material(regular, var(--ods-floating-shadow)); }
+  #{$on-top} { border-width: 0; }
+  $toolbars: ();
+  $before: ();
+  $capsules: ();
+  @each $bar in $bars {
+    $before: list.append($before, '#{$bar}::before', comma);
+    $toolbars: list.append($toolbars, '#{$bar} > .q-toolbar', comma);
+    $capsules: list.append($capsules, '#{$bar} > .q-toolbar::before', comma);
+  }
+  #{$before} { display: none; }
+  #{$toolbars} { position: relative; z-index: 0; background: transparent; border-color: transparent; box-shadow: none; }
+  #{$capsules} {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    @include glass.material(thin);
+    @include glass.contrast-frame;
+  }
+}

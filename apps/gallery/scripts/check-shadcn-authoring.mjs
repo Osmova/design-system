@@ -21,7 +21,8 @@ const files = [
   'apps/gallery/tests/visual/shadcn-coverage.ts', 'apps/gallery/tests/visual/shadcn-catalog.spec.ts',
   'apps/gallery/tests/visual/shadcn-contracts.spec.ts', 'apps/gallery/tests/visual/shadcn-overlays.spec.ts',
   'apps/gallery/tests/visual/shadcn-reference.spec.ts', 'apps/gallery/tests/visual/variants.spec.ts',
-  'apps/gallery/tests/visual/forms.spec.ts', 'apps/gallery/tests/visual/apps.spec.ts',
+  'apps/gallery/tests/visual/group-actions.spec.ts', 'apps/gallery/tests/visual/apps.spec.ts',
+  'apps/gallery/tests/visual/group-navigation.spec.ts', 'apps/gallery/tests/visual/group-data.spec.ts',
   'apps/gallery/tests/visual/control-composition.spec.ts', 'apps/gallery/tests/visual/overrides.spec.ts',
 ]
 let failures = 0

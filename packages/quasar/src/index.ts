@@ -39,3 +39,4 @@ export {
 export { ODS_TOKENS, type OdsToken, type OdsTokenMap } from './tokens/index.js'
 
 export { default as odsIconSet, type OdsIconSet } from './icons/quasar-icon-set.js'
+export { odsLucideIconSet, type OdsLucideIconSet } from './icons/lucide-icon-set.js'

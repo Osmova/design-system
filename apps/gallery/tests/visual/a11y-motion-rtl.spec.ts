@@ -199,7 +199,7 @@ test.describe('ODS accessibility, motion, and RTL evidence', () => {
     expect(toggleGeometry!.thumbFarFromPhysicalRight, 'truthy toggle thumb is not right-anchored in RTL').toBeGreaterThan(8)
   })
 
-  test('reduced-motion and logical RTL rails remain stable for Ink and One', async ({ page }) => {
+  test('reduced-motion and RTL selected fills remain stable for Ink and One', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/#catalog')
 
@@ -222,13 +222,33 @@ test.describe('ODS accessibility, motion, and RTL evidence', () => {
         document.body.style.direction = 'rtl'
       })
       await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
-      const rail = await page.locator('[data-test="qds-tree-primary"] .q-tree__node-header.q-tree__node--selected').first().evaluate((el) => {
-        const style = getComputedStyle(el, '::after')
-        return { inlineStart: style.insetInlineStart, physicalRight: style.right, endRadius: style.borderEndEndRadius }
-      })
-      expect(rail.inlineStart, `${variant} selected rail keeps logical inline-start in RTL`).toBe('0px')
-      expect(rail.physicalRight, `${variant} selected rail renders on the physical right edge in RTL`).toBe('0px')
-      expect(rail.endRadius, `${variant} selected rail stays a pill in RTL`).toBe('9999px')
+      const row = await page.locator('[data-test="qds-tree-primary"] .q-tree__node-header.q-tree__node--selected').first().evaluate((el, variant) => {
+        const resolve = (token: string) => {
+          const probe = document.createElement('span')
+          probe.style.backgroundColor = `var(${token})`
+          el.parentElement!.appendChild(probe)
+          const value = getComputedStyle(probe).backgroundColor
+          probe.remove()
+          return value
+        }
+        const style = getComputedStyle(el)
+        const after = getComputedStyle(el, '::after')
+        return {
+          background: style.backgroundColor,
+          color: style.color,
+          expectedBackground: resolve(variant === 'ink' ? '--ods-fg-strong' : '--ods-state-selected'),
+          paper: resolve('--ods-bg-card'),
+          afterContent: after.content,
+          afterDisplay: after.display,
+        }
+      }, variant)
+      expect(row.background, `${variant} selected row reads through its fill in RTL`).toBe(row.expectedBackground)
+      if (variant === 'ink') {
+        expect(row.color, 'ink selected row inverts to paper ink').toBe(row.paper)
+        expect(row.afterContent, 'ink selected row draws no rail').toBe('none')
+      } else {
+        expect(row.afterDisplay, 'one selected row hides the rail').toBe('none')
+      }
     }
   })
 })

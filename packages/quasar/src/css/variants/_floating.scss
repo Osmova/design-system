@@ -1,0 +1,46 @@
+@use 'sass:list';
+@use 'sass:map';
+@use '../selectors';
+@use '../../tokens/variants' as tokens;
+@use '../components/floating';
+@use 'glass/floating' as glass;
+
+// `.ods-floating` opts in under every variant, after its own grammar; these variants also float by default.
+$defaults: (shadcn: (drawer,), default: (drawer, header), glass: (drawer, header)) !default;
+$scope-params: (
+  default: (--ods-floating-radius: var(--ods-radius-xl), --ods-floating-shadow: var(--ods-shadow-sm)),
+  glass: (--ods-floating-gap: var(--_ods-glass-inset), --ods-floating-radius: var(--ods-radius-lg), --ods-floating-shadow: var(--ods-shadow-lg), --_ods-floating-bar-radius: var(--ods-radius-full)),
+) !default;
+$bar-params: (
+  default: (
+    --_ods-floating-bar-max: 67.5rem, --ods-toolbar-padding: 0.75rem var(--ods-space-lg), --ods-toolbar-gap: var(--ods-space-sm),
+    --ods-button-min-height: 2.75rem, --ods-button-dense-min-height: 2.75rem,
+  ),
+) !default;
+
+$off: ':not(.ods-floating-off, .ods-floating-off *, .ods-inset)';
+$conditions: ('.ods-floating', $off);
+
+@mixin styles {
+  @each $name in tokens.$order {
+    $scope: selectors.variant($name);
+    @if map.has-key($scope-params, $name) {
+      #{$scope} { @each $token, $value in map.get($scope-params, $name) { #{$token}: #{$value}; } }
+    }
+    @include floating.surfaces($scope, ('.ods-floating',), (drawer, header, footer));
+    @include floating.inset($scope);
+    @if map.has-key($defaults, $name) { @include floating.surfaces($scope, ($off,), map.get($defaults, $name)); }
+    @if map.has-key($bar-params, $name) {
+      #{floating.on($scope, $conditions, '.q-header{c} > .q-toolbar')}, #{floating.on($scope, ('.ods-floating',), '.q-footer{c} > .q-toolbar')} {
+        @each $token, $value in map.get($bar-params, $name) { #{$token}: #{$value}; }
+      }
+    }
+  }
+
+  $glass: selectors.variant(glass);
+  @include glass.styles(
+    $drawer: floating.on($glass, $conditions, '#{floating.$drawer} > .q-drawer__content{c}'),
+    $on-top: floating.on($glass, $conditions, '.q-drawer--on-top:not(.q-drawer--mini, .q-drawer--mobile):has(> .q-drawer__content{c})'),
+    $bars: list.join(floating.on($glass, $conditions, '.q-header{c}'), floating.on($glass, ('.ods-floating',), '.q-footer{c}'), comma),
+  );
+}

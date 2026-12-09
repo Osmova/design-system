@@ -39,6 +39,14 @@
       "types": "./dist/icons/quasar-icon-set.d.ts",
       "import": "./dist/icons/quasar-icon-set.js"
     },
+    "./icons/lucide-icon-set": {
+      "types": "./dist/icons/lucide-icon-set.d.ts",
+      "import": "./dist/icons/lucide-icon-set.js"
+    },
+    "./layout": {
+      "types": "./dist/layout.d.ts",
+      "import": "./dist/layout.js"
+    },
     "./qwindow": {
       "types": "./dist/qwindow.d.ts",
       "import": "./dist/qwindow.js"
@@ -55,29 +63,32 @@
     "./tokens/default": "./src/tokens/_default.scss",
     "./themes/default": "./src/themes/default.scss",
     "./themes/fallbacks": "./src/themes/fallbacks.scss",
+    "./fonts/shadcn.css": "./src/fonts/shadcn.css",
     "./fonts/inter.css": "./src/fonts/inter.css",
     "./fonts/open-sans.css": "./src/fonts/open-sans.css",
     "./fonts/selawik.css": "./src/fonts/selawik.css",
     "./fonts/*": "./src/fonts/*"
   },
   "scripts": {
-    "tokens": "node scripts/build-tokens.mjs",
-    "build": "node scripts/build-tokens.mjs && tsc -p tsconfig.build.json && node scripts/build-css.mjs",
+    "build": "tsc -p tsconfig.build.json && node scripts/build-css.mjs",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
     "catalog:generate": "node scripts/catalog-generate.mjs",
     "catalog:check": "node scripts/catalog-check.mjs",
+    "icons:lucide": "node scripts/gen-lucide-icon-set.mjs",
+    "icons:lucide:check": "node scripts/gen-lucide-icon-set.mjs --check",
     "catalog:check:complete": "node scripts/catalog-check.mjs --complete",
     "catalog:test": "node --test tests/catalog/*.test.mjs",
-    "test:runtime:ssr": "node --test tests/runtime/*.test.mjs",
+    "test:runtime:ssr": "pnpm icons:lucide:check && node --test tests/runtime/*.test.mjs",
     "test:runtime:colorjs": "node scripts/test-runtime-colorjs.mjs",
     "test:runtime:fill-contrast": "node scripts/test-runtime-fill-contrast.mjs",
-    "test:runtime:grammar:browser": "node tests/runtime/grammar-fixture-browser.mjs",
-    "test:runtime:variants:browser": "node tests/runtime/variant-bundles-browser.mjs",
-    "test:runtime": "pnpm test:runtime:ssr && pnpm test:runtime:colorjs && pnpm test:runtime:fill-contrast && pnpm test:runtime:grammar:browser && pnpm test:runtime:variants:browser",
-    "test:tokens:parity": "node tests/runtime/token-parity-browser.mjs",
+    "test:runtime:native:browser": "node tests/runtime/native-behavior-browser.mjs && node tests/runtime/native-role-browser.mjs",
+    "test:runtime:tokens:browser": "node tests/runtime/token-bindings-browser.mjs && node tests/runtime/shadcn-motion-browser.mjs && ODS_WIN_VARS_LOCKED=1 node tests/runtime/win-quasar-variables-browser.mjs",
+    "test:runtime:variants:browser": "node tests/runtime/variant-bundles-browser.mjs && node tests/runtime/zen-browser.mjs",
+    "test:runtime:parity:browser": "node scripts/test-runtime-emitter-parity.mjs",
+    "test:runtime": "pnpm test:runtime:ssr && pnpm test:runtime:colorjs && pnpm test:runtime:fill-contrast && pnpm test:runtime:native:browser && pnpm test:runtime:tokens:browser && pnpm test:runtime:variants:browser && pnpm test:runtime:parity:browser",
     "pack:dry": "npm pack --dry-run --json",
-    "css:budget": "node scripts/css-budget.mjs",
-    "verify:publish": "pnpm css:budget && pnpm build && pnpm typecheck && pnpm test:runtime && pnpm pack:dry",
+    "css:budget": "node scripts/build-css.mjs --budget",
+    "verify:publish": "pnpm build && pnpm typecheck && pnpm test:runtime && pnpm pack:dry",
     "prepare": "tsc -p tsconfig.build.json && node scripts/build-css.mjs",
     "prepublishOnly": "pnpm verify:publish"
   },
@@ -104,7 +115,7 @@
   "bugs": {
     "url": "https://github.com/Osmova/design-system/issues"
   },
-  "homepage": "https://github.com/Osmova/design-system/tree/master/packages/quasar#readme",
+  "homepage": "https://github.com/Osmova/design-system/tree/develop/packages/quasar#readme",
   "peerDependencies": {
     "@phosphor-icons/vue": "^2.0.0",
     "@quasar/quasar-ui-qwindow": "^3.0.0",
@@ -120,6 +131,8 @@
     }
   },
   "devDependencies": {
+    "@fontsource-variable/geist": "5.3.0",
+    "@fontsource-variable/geist-mono": "5.3.0",
     "@fontsource-variable/inter": "^5.3.0",
     "@fontsource-variable/open-sans": "^5.3.0",
     "@phosphor-icons/vue": "^2.2.1",
@@ -127,10 +140,11 @@
     "@types/node": "^24.19.1",
     "@vitejs/plugin-vue": "^6.0.9",
     "colorjs.io": "0.7.1",
+    "css-tree": "3.2.1",
+    "lucide-static": "1.81.0",
     "postcss": "^8.5.32",
     "quasar": "^2.35.0",
     "sass": "^1.105.1",
-    "style-dictionary": "5.8.0",
     "typescript": "^5.9.3",
     "vite": "^7.3.7",
     "vue": "^3.5.43",

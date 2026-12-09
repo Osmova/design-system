@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { CANONICAL_VARIANTS, gotoGalleryPage, type Variant } from './helpers'
 
-async function expectState(page: Page, tab: string, variant: Variant | 'default') {
+async function expectState(page: Page, tab: string, variant: Variant) {
   await expect(page.locator('body')).toHaveAttribute('data-ods-variant', variant)
   await expect(page.locator('body')).toHaveClass(new RegExp(`ods-variant-${variant}`))
   await expect(page.locator(`.gallery-tabs .q-tab--active`)).toHaveText(new RegExp(`^${tab}$`, 'i'))
@@ -55,9 +55,22 @@ for (const variant of CANONICAL_VARIANTS) {
   })
 }
 
+test('embedded base preview never attaches a variant, including on scheme changes', async ({ page }) => {
+  await page.goto('/#components?embed=1&preview=base&mode=light')
+  const body = page.locator('body')
+  await expect(body).toHaveClass(/\bods-ui\b/)
+  await expect(body).toHaveAttribute('data-ods-resolved', 'light')
+  await expect(page.locator('.ods-ui.ods-theme-light .q-btn').first()).toBeVisible()
+  await expect(body).not.toHaveAttribute('data-ods-variant', /.+/)
+  await navigateHash(page, '#components?embed=1&preview=base&mode=dark&variant=shadcn')
+  await expect(body).toHaveAttribute('data-ods-resolved', 'dark')
+  await expect(body).not.toHaveClass(/ods-variant-/)
+  await expect(body).not.toHaveAttribute('data-ods-variant', /.+/)
+})
+
 test('UI, page and controller changes replace URL while preserving outer URL, state and unknown params', async ({ page }) => {
   await page.goto('/?campaign=outer#compare?keep=a%26b&keep=two')
-  await expectState(page, 'compare', 'win')
+  await expectState(page, 'compare', 'default')
   const length = await page.evaluate(() => {
     history.replaceState({ owner: 'gallery-host' }, '', location.href)
     return history.length
@@ -72,6 +85,8 @@ test('UI, page and controller changes replace URL while preserving outer URL, st
   await setVariant(page, 'term')
   await expect(page).toHaveURL(/variant=term$/)
   await setVariant(page, 'win')
+  await expect(page).toHaveURL(/#tokens\?keep=a%26b&keep=two&variant=win$/)
+  await setVariant(page, 'default')
   await expect(page).toHaveURL(/#tokens\?keep=a%26b&keep=two$/)
   expect(new URL(page.url()).pathname).toBe('/')
   expect(new URL(page.url()).search).toBe('?campaign=outer')
@@ -115,7 +130,7 @@ test('same-page hash navigation and back/forward apply variant without feedback 
 for (const hash of ['', '#compare', '#/compare', '#compare?variant=invalid', '#compare?variant=air', '#compare?variant=%E0%A4%A', '#%3Cscript%3E?variant=%3Csvg%20onload%3Dalert(1)%3E', '#%']) {
   test(`safe initial fallback and unchanged legacy hash: ${hash || '(empty)'}`, async ({ page }) => {
     await page.goto(`/${hash}`)
-    await expectState(page, hash.includes('compare') ? 'compare' : 'tokens', 'win')
+    await expectState(page, hash.includes('compare') ? 'compare' : 'tokens', hash.endsWith('variant=air') ? 'win' : 'default')
     expect(new URL(page.url()).hash).toBe(hash)
   })
 }
@@ -133,7 +148,28 @@ test('in-session missing/invalid variants retain selection and unknown pages can
   await expectState(page, 'tokens', 'one')
   await expect(page).toHaveURL(/#tokens\?extra=ok&variant=one$/)
   await setVariant(page, 'win')
+  await expect(page).toHaveURL(/#tokens\?extra=ok&variant=win$/)
+  await setVariant(page, 'default')
   await expect(page).toHaveURL(/#tokens\?extra=ok$/)
+})
+
+test('embedded compare falls back to the components page', async ({ page }) => {
+  await page.goto('/#compare?embed=1')
+  // Compare frames would nest the compare page inside itself, so embed pins a content page.
+  await expect(page.locator('[data-test="qds-compare-ab"]')).toHaveCount(0)
+  await expect(page.locator('[data-test="qds-control-standard-button"]')).toBeVisible()
+  await expect(page.locator('.gallery-header')).toHaveCount(0)
+  await expect(page.locator('.gallery-nav')).toHaveCount(0)
+  // Embedded pages never write the address bar.
+  expect(new URL(page.url()).hash).toBe('#compare?embed=1')
+})
+
+test('mode from the address themes the non-embedded gallery before mount', async ({ page }) => {
+  await page.goto('/#components?mode=dark')
+  await expectState(page, 'components', 'default')
+  await expect(page.locator('body')).toHaveAttribute('data-ods-mode', 'dark')
+  await expect(page.locator('body')).toHaveClass(/ods-theme-dark/)
+  await expect(page.locator('[data-test="qds-control-standard-button"]')).toBeVisible()
 })
 
 test('unknown initial page keeps a valid variant and subsequent writes preserve a nested pathname', async ({ page }) => {

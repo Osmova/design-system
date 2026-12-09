@@ -1,0 +1,181 @@
+@use '../../../tokens/roles';
+@use '../../../themes/shadcn';
+@use '../../materials';
+@use '../../importance';
+@use '../../selectors';
+
+@mixin card {
+  $shadcn: selectors.variant(shadcn);
+
+  // One palette/material closure after native inversion, with no geometry copies.
+  @include shadcn.local-scopes(':is(.q-card--dark, .q-table--dark, .q-tree--dark, .q-stepper--dark, .q-list--dark, .q-menu--dark, .q-uploader--dark, .q-date--dark, .q-time--dark, .q-bar--dark, .q-drawer--dark, .q-tab-panels--dark, .q-timeline--dark, .q-editor--dark)', dark, $shadcn);
+  // QBar is the native family with an explicit observable light class.
+  @include shadcn.local-scopes('.q-bar--light', light, $shadcn);
+
+
+  #{$shadcn} :is(.q-card, .ods-card, .ods-tile) { color: var(--ods-shadcn-card-foreground); }
+  #{$shadcn} .q-card > .q-card__section--vert { padding: var(--ods-space-lg); }
+  #{$shadcn} .q-card > .q-card__section--vert:where(:not(.ods-card__header--accent, .ods-card-header--accent)) + .q-card__section--vert { padding-block-start: 0; }
+  #{$shadcn} .q-card > .q-card__section:is(.ods-card__header, .ods-card-header) { padding: var(--ods-space-lg); }
+  #{$shadcn} .q-card > .q-card__section--vert:is(.ods-card__header, .ods-card-header) { display: grid; gap: 0.375rem; }
+  #{$shadcn} :is(.ods-card__header, .ods-card-header):where(:not(.q-card__section--horiz)) > :first-child { margin: 0; font-size: 1rem; line-height: 1; font-weight: var(--ods-font-weight-semibold); }
+  #{$shadcn} :is(.ods-card__header, .ods-card-header):where(:not(.q-card__section--horiz)) > :not(:first-child) { margin: 0; color: var(--ods-fg-muted); font-size: var(--ods-font-size-body); line-height: var(--ods-line-height-body); }
+  #{$shadcn} .q-card > .q-card__section:is(.ods-card__header--accent, .ods-card-header--accent) { color: var(--ods-fg-default); background: var(--ods-state-selected); }
+  #{$shadcn} .q-card > .q-card__actions { padding: 0 var(--ods-space-lg) var(--ods-space-lg); gap: var(--ods-space-sm); }
+  #{$shadcn} .q-card > .q-card__actions--vert { padding: var(--ods-space-lg); }
+  #{$shadcn} .q-card > .q-card__actions .q-btn + .q-btn { margin-inline-start: 0; }
+  #{$shadcn} :is(.q-card, .ods-card) :is(.q-card, .ods-card, .ods-tile) { background: var(--ods-card-fill); border: var(--ods-border-width-control) solid var(--ods-card-stroke); box-shadow: var(--ods-shadow-sm); }
+  #{$shadcn} .q-card.q-card--flat { box-shadow: none; }
+  #{$shadcn} .q-card.q-card--square { border-radius: 0; }
+  #{$shadcn} .q-card:focus-visible { outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus); outline-offset: var(--ods-focus-ring-offset); }
+}
+
+@mixin avatar {
+  .ods-variant-shadcn:is(.ods-ui,.ods-ui *) {
+    .q-avatar:where(:not([class*='text-weight-'])) { font-weight: var(--ods-font-weight-medium); }
+  }
+}
+
+@mixin banner {
+  $banner-roles: (positive: positive, negative: negative, warning: warning, info: info);
+
+  .ods-variant-shadcn:is(.ods-ui,.ods-ui *) {
+    .q-banner { background: var(--ods-bg-card); border: var(--ods-border-width-control) solid var(--ods-card-stroke); border-radius: var(--ods-radius-md); }
+  }
+  .ods-variant-shadcn:is(.ods-ui,.ods-ui *) {
+    .q-banner .q-banner__avatar { color: var(--ods-fg-default); }
+  }
+  .ods-variant-shadcn:is(.ods-ui,.ods-ui *) {
+    @each $role, $soft in $banner-roles {
+      .q-banner:is(.bg-#{$role}, .text-#{$role}) { border-inline-start-width: var(--ods-border-width-control); }
+    }
+  }
+}
+
+@mixin loading-data {
+  $shadcn: ':is(.ods-ui.ods-variant-shadcn, .ods-ui .ods-variant-shadcn)';
+
+  // Role fills use the text-safe foreground so charcoal/grey roles keep 3:1 against the track.
+  @each $role in roles.$names {
+    #{$shadcn} .q-spinner.text-#{$role} { @include importance.declarations { color: var(--ods-fg-#{$role}) !important; } }
+  }
+
+  @keyframes ods-variant-shadcn-pulse { 50% { opacity: 0.5; } }
+  #{$shadcn} {
+    .q-linear-progress { color: var(--ods-fg-primary); }
+    .q-linear-progress__track { background: var(--ods-bg-surface-2); }
+    .q-linear-progress__stripe { background-color: transparent; }
+    .q-circular-progress { color: var(--ods-fg-primary); }
+    .q-inner-loading { @include materials.solid(var(--ods-bg-card)); }
+    .q-inner-loading > .q-spinner { color: var(--ods-fg-primary); }
+    .q-skeleton { background: color-mix(in srgb, var(--ods-shadcn-primary) 10%, transparent); }
+    .q-skeleton--anim-wave { animation: ods-variant-shadcn-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+    .q-skeleton--anim-wave::after { content: none; }
+    .q-tree__node--selected::after { display: none; }
+    .q-tree__node-header:active { background: var(--ods-state-pressed); }
+    .q-tree__node--disabled { color: var(--ods-fg-disabled); }
+    .q-tree__node-header.q-tree__node--disabled { background: transparent; }
+    .q-tree__children::before { background: var(--ods-stroke-divider); }
+    .q-tree__tickbox { color: var(--ods-fg-primary); }
+    .q-virtual-scroll__slice { color: var(--ods-fg-default); background: var(--ods-bg-canvas); }
+    .q-virtual-scroll__slice > :is(.q-item, tr) { border-color: var(--ods-stroke-divider); }
+    @each $role in roles.$names {
+      .q-ajax-bar.bg-#{$role} { background: var(--ods-color-#{$role}); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .q-skeleton::after, .q-spinner, .q-spinner * { animation-duration: 0s; }
+      .q-skeleton--anim { animation: none; }
+    }
+  }
+}
+
+@mixin complex-media {
+  $shadcn: selectors.variant(shadcn);
+  $role-fills: '.bg-primary, .bg-secondary, .bg-accent, .bg-positive, .bg-negative, .bg-warning, .bg-info';
+
+  // Quasar gives bubble content `text-*` utility classes, which the bubble foreground must beat.
+  #{$shadcn} .q-uploader__header:is(#{$role-fills}) { @include importance.declarations { color: var(--ods-rich-on-fill-fg, var(--ods-chat-bubble-fg)) !important; } }
+
+  #{$shadcn} {
+    :is(.q-stepper, .q-uploader, .q-editor) { color: var(--ods-fg-default); background: var(--ods-bg-card); border: var(--ods-border-width-control) solid var(--ods-stroke-default); box-shadow: var(--ods-card-shadow); }
+    :is(.q-stepper--flat, .q-editor--flat) { box-shadow: none; border-color: transparent; }
+    .q-stepper { --ods-stepper-rail-done: var(--ods-color-positive); --_ods-stepper-dot-bg: var(--ods-bg-card); --_ods-stepper-dot-edge: var(--ods-stepper-rail); --_ods-stepper-done-on: var(--ods-text-on-positive, var(--ods-text-on-solid)); }
+    .q-stepper__header { background: var(--ods-bg-card); }
+    .q-stepper__tab { padding: var(--ods-space-sm) var(--ods-space-lg); }
+    .q-stepper__tab--navigation:not(.q-stepper__tab--disabled):active { background: var(--ods-state-pressed); }
+    .q-stepper__tab .q-focus-helper { display: none; }
+    .q-stepper__label { text-shadow: none; }
+    .q-stepper__title { font-size: var(--ods-control-font-size-md); font-weight: var(--ods-font-weight-semibold); letter-spacing: var(--ods-control-letter-spacing); }
+    .q-stepper__caption { font-size: var(--ods-font-size-caption); line-height: var(--ods-line-height-caption); }
+    .q-stepper__dot { border-radius: var(--ods-radius-full); }
+    .q-stepper__tab--error .q-stepper__dot { box-shadow: none; }
+    .q-stepper__tab--error :is(.q-stepper__title, .q-stepper__caption) { color: var(--ods-fg-negative); }
+    .q-stepper__tab--disabled :is(.q-stepper__label, .q-stepper__title, .q-stepper__caption, .q-stepper__dot) { color: var(--ods-fg-disabled); }
+    .q-stepper__tab--disabled .q-stepper__dot { background: var(--ods-state-disabled); border-color: var(--ods-stroke-default); }
+    .q-stepper__step-inner--horizontal { padding: var(--ods-space-lg); }
+    .q-stepper__step-inner--vertical { padding-block: 0 var(--ods-space-lg); }
+    .q-stepper__nav { padding-block-start: var(--ods-space-lg); }
+    .q-stepper__header--contracted .q-stepper__tab { padding-block: var(--ods-space-lg); }
+    .q-timeline__content { color: var(--ods-fg-default); }
+    .q-timeline__dot { --ods-timeline-marker-fg: var(--ods-fg-primary); }
+    .q-timeline__dot::before { background: var(--ods-bg-card); }
+    .q-message .q-message-text { --ods-chat-bubble-bg: var(--ods-bg-surface-2); border-color: var(--ods-stroke-default); border-radius: var(--ods-radius-control); }
+    .q-message-sent .q-message-text { --ods-chat-bubble-bg: var(--ods-color-primary); --ods-chat-bubble-fg: var(--ods-text-on-primary); border-color: transparent; }
+    .q-message-label { color: var(--ods-fg-muted); font-size: var(--ods-font-size-caption); }
+    :is(.q-carousel, .q-parallax, .q-video, .q-img) { border-radius: var(--ods-card-radius); }
+    .q-carousel { background: var(--ods-bg-card); }
+    :is(.q-carousel, .q-editor).fullscreen { border-radius: 0; background: var(--ods-bg-canvas); }
+    .q-carousel__control { color: var(--ods-fg-default); }
+    .q-carousel .q-carousel__control .q-btn { box-shadow: var(--ods-shadow-sm); }
+    .q-carousel .q-carousel__control .q-btn:hover,
+    .q-editor__toolbar .q-btn:hover,
+    .q-uploader__header .q-btn:hover { background: var(--ods-state-hover); }
+    .q-carousel .q-carousel__control .q-btn:active,
+    .q-editor__toolbar .q-btn:active,
+    .q-uploader__header .q-btn:active { background: var(--ods-state-pressed); }
+    .q-carousel .q-carousel__navigation .q-btn { background: var(--ods-bg-flyout); }
+    .q-carousel .q-carousel__navigation-icon--active { color: var(--ods-fg-primary); }
+    .q-carousel .q-carousel__thumbnail { border-radius: var(--ods-radius-sm); opacity: 1; border-color: var(--ods-stroke-default); }
+    .q-carousel .q-carousel__thumbnail--active { border-color: var(--ods-stroke-focus); outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus); outline-offset: var(--ods-focus-ring-offset); }
+    :is(.q-carousel .q-btn, .q-carousel__thumbnail, .q-knob, .q-scrollarea):focus-visible { outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus); outline-offset: var(--ods-focus-ring-offset); }
+    .q-img__content > :is(.absolute-bottom, .absolute-top), .q-img__caption { color: var(--ods-fg-default); background: var(--ods-bg-card); }
+    .q-img__content > [role='alert'] { color: var(--ods-fg-negative); background: var(--ods-surface-negative-soft); }
+    .q-scrollarea__thumb:hover { background: var(--ods-scrollbar-thumb-hover); }
+    .q-splitter__separator::before { opacity: 1; }
+    .q-splitter--disabled .q-splitter__separator::before { background: var(--ods-fg-disabled); }
+    .q-pull-to-refresh__puller { color: var(--ods-fg-primary); border: var(--ods-border-width-control) solid var(--ods-stroke-default); box-shadow: var(--ods-shadow-sm); }
+    .q-knob .q-focus-helper { display: none; }
+    .q-infinite-scroll__loading .q-spinner { color: var(--ods-fg-primary); }
+    .q-editor__toolbar { background: var(--ods-bg-card); }
+    .q-editor__toolbar .q-btn { font-size: var(--ods-control-font-size-sm); }
+    .q-editor__toolbar .q-btn[aria-pressed='true'] { color: var(--ods-fg-primary); background: var(--ods-state-selected); }
+    .q-editor__toolbar .q-btn:focus-visible, .q-editor__link-input:focus-visible, .q-uploader__header .q-btn:focus-visible { outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus); outline-offset: calc(-1 * var(--ods-focus-ring-width)); }
+    .q-editor__content { color: var(--ods-fg-default); caret-color: var(--ods-fg-primary); }
+    :is(.q-editor__content, .q-editor__content *)::selection { color: var(--ods-text-on-primary); background: var(--ods-color-primary); }
+    .q-editor__content:empty::before, .q-editor__link-input::placeholder { color: var(--ods-fg-muted); opacity: 1; }
+    .q-editor__content a { color: var(--ods-fg-primary); text-decoration: underline; }
+    .q-editor__content :is(pre, code) { background: var(--ods-bg-surface-2); border-radius: var(--ods-radius-sm); }
+    .q-editor__content hr { background: var(--ods-stroke-divider); }
+    .q-editor:has(.q-editor__content[contenteditable='false']) { border-color: var(--ods-stroke-default); box-shadow: none; }
+    .q-editor__dropdown { color: var(--ods-fg-default); background: var(--ods-bg-flyout); }
+    .q-editor__dropdown .q-item:hover { background: var(--ods-state-hover); }
+    :is(.q-uploader__dnd, .q-uploader__overlay) { color: var(--ods-fg-primary); background: var(--ods-bg-card); }
+    .q-uploader__dnd { outline-color: var(--ods-stroke-focus); }
+    .q-uploader__header .q-btn { color: var(--ods-fg-default); background: transparent; }
+    .q-uploader__file { border: var(--ods-border-width-control) solid var(--ods-stroke-default); }
+    .q-uploader__file::before { display: none; }
+    .q-uploader__file--img .q-uploader__file-header { background: var(--ods-bg-card); }
+    .q-uploader__file--img .q-circular-progress { color: var(--ods-fg-primary); }
+    .q-uploader__file--failed .q-uploader__file-header { color: var(--ods-fg-negative); background: var(--ods-surface-negative-soft); }
+    .q-uploader__file--uploaded .q-uploader__file-header { color: var(--ods-fg-positive); }
+    .q-uploader--disable :is(.q-uploader__header, .q-uploader__list) { color: var(--ods-fg-disabled); background: var(--ods-state-disabled); }
+    .q-timeline__dot:is(.text-primary, .text-secondary, .text-accent, .text-positive, .text-negative, .text-warning, .text-info) { --ods-timeline-marker-fg: var(--_ods-text); }
+    .q-message .q-message-text:is(#{$role-fills}) { --ods-chat-bubble-fg: var(--_ods-on); --ods-chat-bubble-bg: var(--_ods-fill); border-color: transparent; }
+    .q-message .q-message-text:is(#{$role-fills}) .q-message-stamp { color: var(--ods-chat-bubble-fg); }
+    .q-stepper__dot:is(#{$role-fills}) { color: var(--_ods-on); border-color: var(--_ods-fill); }
+    .q-uploader__header:is(#{$role-fills}) { --ods-rich-on-fill-fg: var(--_ods-on); --ods-fg-muted: var(--_ods-on); --ods-fg-default: var(--_ods-on); --_ods-uploader-hover: var(--_ods-hover); --_ods-uploader-pressed: var(--_ods-pressed); }
+    .q-uploader__header:is(#{$role-fills}) .q-btn:is(:hover, :active) { color: var(--ods-rich-on-fill-fg); }
+    .q-uploader__header:is(#{$role-fills}) .q-btn:hover { background: var(--_ods-uploader-hover); }
+    .q-uploader__header:is(#{$role-fills}) .q-btn:active { background: var(--_ods-uploader-pressed); }
+  }
+}

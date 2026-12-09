@@ -1,0 +1,7 @@
+@use 'overrides';
+@use 'components';
+
+@mixin styles {
+  @include overrides.card;
+  @include components.styles;
+}

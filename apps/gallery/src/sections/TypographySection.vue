@@ -16,6 +16,9 @@ const weights = [
       <div v-for="level in scale" :key="level" :class="`text-${level}`">
         {{ level.toUpperCase() }} — Calm enterprise surfaces
       </div>
+      <div class="ods-text-muted q-mt-sm" data-test="qds-type-display-stack">
+        Osmova uses licensed Basis Grotesque when installed, otherwise Instrument Sans. Body copy uses Inter.
+      </div>
     </div>
 
     <div class="ods-card q-pa-lg">
@@ -46,6 +49,19 @@ const weights = [
       </div>
     </div>
 
+    <div class="ods-card q-pa-lg" data-test="qds-type-prose">
+      <div class="text-h6 ods-display q-mb-md">Prose specimen</div>
+      <div class="ods-demo-prose">
+        <h2 class="ods-demo-prose__title">Calm enterprise surfaces</h2>
+        <p class="ods-demo-prose__lead">
+          Toolbars, rows and fields stay dense: the compact scale is what makes a workboard readable at a glance.
+        </p>
+        <p class="ods-demo-prose__body">
+          Long-form copy needs more breathing room. This block uses a narrower measure and looser leading without changing controls or table rows.
+        </p>
+      </div>
+    </div>
+
     <div class="ods-card q-pa-lg">
       <div class="text-h6 ods-display q-mb-md">Accent family</div>
       <p class="accent-text">
@@ -56,6 +72,33 @@ const weights = [
 </template>
 
 <style scoped>
+.ods-demo-prose {
+  max-width: 68ch;
+}
+
+.ods-demo-prose__title {
+  margin: 0 0 var(--ods-space-sm);
+  color: var(--ods-fg-strong);
+  font-family: var(--ods-font-family-display);
+  font-size: clamp(var(--ods-font-size-h4), var(--ods-font-size-h5) + 2vw, var(--ods-font-size-h1));
+  font-weight: var(--ods-font-weight-h2);
+  line-height: 1.15;
+}
+
+.ods-demo-prose__lead {
+  margin: 0 0 var(--ods-space-md);
+  color: var(--ods-text-strong);
+  font-size: var(--ods-font-size-subtitle1);
+  line-height: calc(var(--ods-font-size-subtitle1) * 1.6);
+}
+
+.ods-demo-prose__body {
+  margin: 0;
+  color: var(--ods-text);
+  font-size: var(--ods-font-size-body1);
+  line-height: calc(var(--ods-font-size-body1) * 1.7);
+}
+
 .ods-demo-role-button {
   display: inline-block;
   padding: var(--ods-space-xs) var(--ods-space-sm);

@@ -1,100 +1,89 @@
-@use 'variants/mechanics';
+@use 'sass:map';
+@use '../../tokens/default' as tokens;
+@use '../anatomy/focus';
+$line: ':where(.ods-subpage-tabs)';
+$track-pad: 0.1875rem;
 
-@use 'variants/glass';
-
-$one: ':is(.ods-ui.ods-variant-one, .ods-ui .ods-variant-one)';
-$shadcn: '.ods-variant-shadcn:is(.ods-ui, .ods-ui *)';
-$win: '.ods-variant-win:is(.ods-ui, .ods-ui *)';
-$win-tab: '.q-tab:where(:not(.q-color-picker .q-tab, .disabled))';
-
-// Rails, segmented paint and density remain compatibility grammar, not mechanics.
-@mixin styles($grammar: compatibility) {
-
-  @if $grammar == compatibility { @include compatibility-styles; @include glass.tabs; }
-  @else if $grammar == independent { @include mechanics.tabs; @content; }
-  @else { @error 'Unknown tabs grammar: #{$grammar}'; }
-}
-
-@mixin compatibility-styles {
+@mixin styles {
   .ods-ui .q-tabs { color: var(--ods-fg-default); }
 
-  .ods-ui .q-tab {
-    min-height: var(--ods-tab-min-height);
-    padding-inline: 0.75rem;
-    color: var(--ods-fg-muted);
-    border-radius: var(--ods-radius-sm);
-    opacity: 1;
-    transition: color var(--ods-motion-fast);
-  }
-
-  .ods-ui .q-tabs--dense .q-tab { min-height: var(--ods-control-size-md); }
-  .ods-ui .q-tab > .q-focus-helper { display: none; }
-  .ods-ui .q-tab:is(:hover, .q-tab--active) { color: var(--ods-fg-strong); }
-  .ods-ui .q-tab.disabled { color: var(--ods-fg-disabled); }
-  .ods-ui .q-tab:focus-visible { outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus); outline-offset: calc(-1 * var(--ods-focus-ring-width)); }
-
-  .ods-ui .q-tab .q-tab__indicator {
-    height: 3px;
-    color: var(--ods-tab-active-rail);
-    border-radius: var(--ods-radius-full);
-    transition: opacity var(--ods-motion-fast);
-  }
-
-  .ods-ui .q-tabs--horizontal .q-tab > .q-tab__indicator { inset-inline: 0.75rem; }
-  .ods-ui .q-tab:not(.q-tab--active):not(.disabled):hover .q-tab__indicator { color: var(--ods-stroke-default); opacity: 1; }
-  .ods-ui .q-tabs--vertical .q-tab { justify-content: flex-start; }
-  .ods-ui .q-tabs--vertical .q-tab .q-tab__indicator { width: 3px; height: auto; inset-block: 0.5rem; }
-
-  // Fluent keeps the vertical indicator at the start; switch-indicator moves it to the end.
-  .ods-ui .q-tabs--vertical .q-tab__indicator.absolute-right { right: auto; inset-inline-start: 0; }
-  .ods-ui .q-tabs--vertical .q-tab__indicator.absolute-left { left: auto; inset-inline-end: 0; }
-
-  .ods-ui .q-tab__content > .q-badge--floating { translate: none; }
-  .ods-ui .q-tabs .q-tabs__arrow { color: var(--ods-fg-muted); text-shadow: none; }
-  .ods-ui .q-tabs .q-tabs__arrow:hover { color: var(--ods-fg-strong); }
-  .ods-ui .q-tab-panels { color: var(--ods-fg-default); background: transparent; }
-  .ods-ui .q-tab-panel { padding: var(--ods-space-md); }
-  .ods-ui .q-tab-panels .q-panel--inactive { pointer-events: none; }
-
-  // WinUI SelectorBar / NavigationView: primary labels, a 16 x 3px accent pill, no hover pill.
-  #{$win} #{$win-tab} { color: var(--ods-fg-default); }
-  #{$win} #{$win-tab}.q-tab--active { color: var(--ods-fg-strong); }
-  #{$win} #{$win-tab}:hover:not(.q-tab--active) { color: var(--ods-fg-muted); }
-  #{$win} .q-tabs--horizontal .q-tab > .q-tab__indicator { inset-inline: calc(50% - 0.5rem); }
-  #{$win} .q-tabs--vertical .q-tab .q-tab__indicator { inset-block: calc(50% - 0.5rem); }
-  #{$win} .q-tab:not(.q-tab--active):hover .q-tab__indicator { opacity: 0; }
-
-  #{$one} .q-tabs .q-tabs__content {
-    gap: var(--ods-space-xs);
-    padding: var(--ods-space-xs);
+  .ods-ui .q-tabs__content {
+    min-width: 0;
+    padding: $track-pad;
     background: var(--ods-segmented-track-bg);
-    border-radius: var(--ods-radius-full);
+    border-radius: calc(var(--ods-tab-radius) + #{$track-pad});
   }
 
-  #{$one} .q-tab { min-height: var(--ods-control-size-md); border-radius: var(--ods-radius-full); }
-  #{$one} .q-tab .q-tab__indicator { display: none; }
-  #{$one} .q-tab.q-tab--active { background: var(--ods-segmented-thumb-bg); box-shadow: var(--ods-shadow-2); }
+  .ods-ui .q-tab {
+    min-height: calc(var(--ods-tab-min-height) - 2 * #{$track-pad});
+    padding-inline: var(--ods-space-sm);
+    color: var(--ods-fg-default);
+    border-radius: var(--ods-tab-radius);
+    opacity: 1;
+    transition: color var(--ods-motion-fast), background-color var(--ods-motion-fast), box-shadow var(--ods-motion-fast);
+  }
 
-  // The native scroll container remains intact in either orientation.
-  #{$shadcn} .q-tabs .q-tabs__content { padding: calc(var(--ods-space-xs) * 0.75); background: var(--ods-segmented-track-bg); border-radius: var(--ods-radius-control); }
-  #{$shadcn} .q-tabs .q-tab { min-height: calc(var(--ods-tab-min-height) - var(--ods-space-xs) * 1.5); padding-inline: var(--ods-space-sm); border: var(--ods-border-width-control) solid transparent; border-radius: var(--ods-radius-sm); }
-  #{$shadcn} .q-tab:where(:not(.uppercase, .text-uppercase)) { text-transform: none; }
-  #{$shadcn} .q-tabs--dense .q-tab { min-height: calc(var(--ods-control-size-sm) - var(--ods-space-xs) * 1.5); }
-  #{$shadcn} .q-tabs .q-tab--full { min-height: var(--ods-control-size-lg); }
-  #{$shadcn} .q-tab:not(.disabled):hover { background: var(--ods-tab-hover-bg); }
-  #{$shadcn} .q-tabs .q-tab.q-tab--active { color: var(--ods-tab-active-text); background: var(--ods-tab-active-bg); box-shadow: var(--ods-shadow-sm); }
-  #{$shadcn} .q-tabs .q-tab:focus-visible { box-shadow: inset 0 0 0 var(--ods-focus-ring-width) color-mix(in srgb, var(--ods-stroke-focus) calc(var(--ods-focus-ring-opacity) * 100%), transparent), var(--ods-shadow-sm); }
-  #{$shadcn} .q-tab .q-tab__indicator { display: none; }
-  #{$shadcn} .q-tab .q-tab__content { min-width: 0; padding-block: var(--ods-space-xs); gap: var(--ods-inline-icon-dense-gap); }
-  #{$shadcn} .q-tab__content--inline .q-tab__icon + .q-tab__label { padding-inline-start: 0; }
-  #{$shadcn} .q-tab .q-tab__label { font-size: var(--ods-font-size-body); line-height: var(--ods-line-height-body); font-weight: var(--ods-font-weight-body-strong); }
-  #{$shadcn} .q-tab .q-tab__icon { width: var(--ods-control-icon-size-md); height: var(--ods-control-icon-size-md); font-size: var(--ods-control-icon-size-md); }
-  #{$shadcn} .q-tab__content > .q-badge--floating { inset-inline-end: calc(-1 * var(--ods-space-sm)); }
-  #{$shadcn} .q-tabs .q-tabs__arrow { background: var(--ods-segmented-track-bg); border-radius: var(--ods-radius-sm); font-size: var(--ods-control-icon-size-lg); }
-  #{$shadcn} .q-tabs .q-tabs__arrow:focus-visible { box-shadow: inset 0 0 0 var(--ods-focus-ring-width) color-mix(in srgb, var(--ods-stroke-focus) calc(var(--ods-focus-ring-opacity) * 100%), transparent); }
-  #{$shadcn} .q-tab-panel { padding: var(--ods-space-md) 0; }
+  .ods-ui :where(.q-tabs--dense) .q-tab { min-height: calc(var(--ods-control-size-sm) - 2 * #{$track-pad}); }
+  @media (pointer: coarse) {
+    .ods-ui .q-tabs.q-tabs--dense .q-tab:not(.disabled) { min-height: max(var(--ods-tab-min-height), #{map.get(tokens.$touch, tab-min-height)}); }
+  }
+  .ods-ui .q-tab > .q-focus-helper { display: none; }
+  .ods-ui .q-tab:where(.q-tab--active) { color: var(--ods-segmented-thumb-fg, var(--ods-fg-strong)); background: var(--ods-segmented-thumb-bg); box-shadow: var(--ods-shadow-sm); }
+  .ods-ui .q-tab:focus-visible { @include focus.outline-ring($inset: true); }
+  .ods-ui .q-tab__label { font-size: var(--ods-font-size-body1); line-height: var(--ods-line-height-body1); font-weight: var(--ods-font-weight-medium); }
+  // Scroll arrows carry .q-tab__icon too; they keep Quasar's full-height geometry.
+  .ods-ui .q-tab__icon:where(:not(.q-tabs__arrow)) { width: var(--ods-control-icon-size-md); height: var(--ods-control-icon-size-md); font-size: var(--ods-control-icon-size-md); }
+  // The active-tab bar: a pill on the tab edge (inline-start for vertical tabs). Variants that draw their own
+  // selection hide or restyle it; the role token (--ods-tab-active-rail) supplies the colour.
+  .ods-ui .q-tab__indicator { display: block; height: var(--ods-indicator-thickness); color: var(--ods-tab-active-rail); border-radius: var(--ods-indicator-radius); }
+  // Direct children only: a narrow indicator sits inside .q-tab__content and keeps the content width.
+  .ods-ui :where(.q-tab) > .q-tab__indicator:where(.absolute-bottom, .absolute-top) { inset-inline: max(var(--ods-indicator-inset), calc(50% - 0.5rem)); }
+  .ods-ui .q-tab__indicator:where(.absolute-left, .absolute-right) { width: var(--ods-indicator-thickness); height: auto; inset-block: max(var(--ods-indicator-inset), calc(50% - 0.5rem)); }
+  .ods-ui .q-tabs--vertical .q-tab__indicator.absolute-right { inset-inline: 0 auto; }
+  .ods-ui .q-tabs--vertical .q-tab__indicator.absolute-left { inset-inline: auto 0; }
+  .ods-ui .q-tab__content > .q-badge--floating { translate: none; }
+  .ods-ui .q-tabs__arrow { min-width: var(--ods-control-size-sm); color: var(--ods-fg-muted); font-size: var(--ods-control-icon-size-md); text-shadow: none; }
+  .ods-ui .q-tabs--vertical .q-tabs__arrow { height: var(--ods-control-size-sm); }
+  // Outside arrows reserve exactly their hit area.
+  .ods-ui .q-tabs--scrollable.q-tabs__arrows--outside:where(:not(body.mobile .q-tabs--mobile-without-arrows)) {
+    &.q-tabs--horizontal { padding-inline: var(--ods-control-size-sm); }
+    &.q-tabs--vertical { padding-block: var(--ods-control-size-sm); }
+  }
+  .ods-ui .q-tabs__arrow:hover { color: var(--ods-fg-strong); }
+
+  @include line($line, '.q-tab', '.q-tab__indicator', 2px);
+
+  .ods-ui .q-tab-panels { color: var(--ods-fg-default); background: transparent; }
+  .ods-ui .q-tabs + .q-tab-panels { margin-block-start: var(--ods-space-sm); }
+  .ods-ui .q-tab-panel { padding: var(--ods-tab-panel-padding); }
+  .ods-ui .q-tab-panels .q-panel--inactive { pointer-events: none; }
+  // Quasar clips panels for their slide; with flush panels the clip keeps room for focus rings and card edges
+  // (width + offset + spread is at most 7px). A plain length: Chromium 149 computes math functions here to 0.
+  .ods-ui .q-tab-panels.q-panel-parent { overflow-clip-margin: 0.5rem; }
+}
+
+@mixin line($line, $tab, $indicator, $weight) {
+  .ods-ui #{$line} .q-tabs__content { padding: 0; background: none; border-radius: 0; }
+  .ods-ui #{$line} #{$tab} { min-height: var(--ods-tab-min-height); padding-inline: 0.75rem; color: var(--ods-fg-muted); background: none; box-shadow: none; }
+  .ods-ui #{$line} #{$tab}:where(:hover, .q-tab--active) { color: var(--ods-fg-strong); }
+  .ods-ui #{$line} #{$indicator} { display: block; height: $weight; color: var(--ods-tab-active-rail); border-radius: var(--ods-radius-full); }
+  .ods-ui #{$line} #{$indicator}:where(.absolute-bottom, .absolute-top) { inset-inline: calc(50% - 0.75rem); }
+  .ods-ui #{$line} #{$indicator}:where(.absolute-left, .absolute-right) { width: $weight; height: auto; inset-block: calc(50% - 0.75rem); }
+}
+
+@mixin modifiers {
+  $ink: '.q-tabs.ods-tabs--ink';
+  $rail: '.q-tabs.ods-tabs--line';
+  $tab: '.q-tabs__content .q-tab[role="tab"][aria-selected]';
+
+  .ods-ui #{$ink} #{$tab} { border-radius: var(--ods-radius-full); }
+  .ods-ui #{$ink} #{$tab}.q-tab--active { color: var(--ods-bg-canvas); background: var(--ods-fg-strong); box-shadow: none; }
+  .ods-ui #{$ink} #{$tab} > .q-tab__indicator { display: none; }
   @media (forced-colors: active) {
-    #{$shadcn} .q-tab--active { outline: 2px solid Highlight; outline-offset: -2px; }
-    #{$shadcn} :is(.q-tab, .q-tabs__arrow):focus-visible::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; outline: var(--ods-focus-ring-width) solid Highlight; outline-offset: calc(-1 * var(--ods-focus-ring-width)); }
+    .ods-ui #{$ink} #{$tab}.q-tab--active { outline: 2px solid Highlight; outline-offset: -2px; }
   }
+
+  .ods-ui #{$rail}:not(.q-color-picker *, .ods-glass-bar) { background: none; box-shadow: none; }
+  @include line($rail, $tab, '#{$tab} > .q-tab__indicator', 2px);
+  .ods-ui :is(#{$ink}, #{$rail}) .q-tab > .q-tab__content { color: inherit; }
 }

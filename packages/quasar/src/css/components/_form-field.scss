@@ -1,4 +1,3 @@
-@use '../materials';
 
 // Groups of three or more unlabelled children wrap on narrow screens; pairs and labelled groups stay on one row.
 $wrap: '.ods-ui .ods-field-group:where(:has(> :nth-child(3)):not(:has(> .q-field--labeled)))';
@@ -7,7 +6,7 @@ $wrap: '.ods-ui .ods-field-group:where(:has(> :nth-child(3)):not(:has(> .q-field
   .ods-ui .ods-form-field {
     display: flex;
     flex-direction: column;
-    gap: var(--ods-field-help-gap);
+    gap: var(--ods-space-sm);
     min-width: 0;
   }
 
@@ -19,14 +18,14 @@ $wrap: '.ods-ui .ods-field-group:where(:has(> :nth-child(3)):not(:has(> .q-field
 
   .ods-ui .ods-form-field__label {
     font-size: var(--ods-field-label-size-rest);
-    font-weight: var(--ods-field-label-weight);
+    font-weight: var(--ods-font-weight-medium);
     line-height: var(--ods-line-height-body1);
     color: var(--ods-fg-default);
   }
 
   .ods-ui :is(.ods-form-field__description, .ods-form-field__help, .ods-form-field__error) {
     margin: 0;
-    font-size: var(--ods-font-size-caption);
+    font-size: var(--ods-field-hint-size);
     line-height: var(--ods-line-height-caption);
     color: var(--ods-field-description-color);
   }
@@ -60,7 +59,6 @@ $wrap: '.ods-ui .ods-field-group:where(:has(> :nth-child(3)):not(:has(> .q-field
   .ods-ui .ods-field-group > * { position: relative; margin: 0; }
   .ods-ui .ods-field-group > .q-field { flex: 1 1 0; min-width: 0; }
   .ods-ui .ods-field-group > .q-btn { align-self: stretch; min-height: 0; }
-  :is(.ods-ui.ods-variant-one, .ods-ui .ods-variant-one) .ods-field-group > .q-btn { --ods-button-radius: calc(var(--ods-radius-control) + 0.25rem); }
   .ods-ui .ods-field-group > * + * { margin-inline-start: calc(-1 * var(--ods-border-width-control)); }
   .ods-ui .ods-field-group > :hover { z-index: 1; }
   .ods-ui .ods-field-group > :is(.q-field--highlighted, :focus-visible) { z-index: 2; }
@@ -103,10 +101,10 @@ $wrap: '.ods-ui .ods-field-group:where(:has(> :nth-child(3)):not(:has(> .q-field
     font-size: var(--ods-font-size-caption);
     font-weight: var(--ods-font-weight-medium);
     line-height: 1;
-    color: var(--ods-fg-default);
-    border: var(--ods-border-width-control) solid;
-    border-radius: var(--ods-radius-sm);
-    @include materials.elevation-border(var(--ods-control-fill-default));
+    color: var(--ods-fg-muted);
+    background-color: var(--ods-surface-muted);
+    border: 0;
+    border-radius: var(--ods-radius-item);
   }
 
   .ods-ui .ods-field--stepper .q-field__native {
@@ -123,10 +121,13 @@ $wrap: '.ods-ui .ods-field-group:where(:has(> :nth-child(3)):not(:has(> .q-field
   .ods-ui .ods-field--dropzone {
     --ods-field-height: 6rem;
     --ods-field-icon: calc(2 * var(--ods-icon-size-md));
+    --_ods-field-edge: var(--ods-border-width-control);
   }
 
   .ods-ui .ods-field--dropzone .q-field__control { flex-direction: column; justify-content: center; }
-  .ods-ui .ods-field--dropzone .q-field__control::before { border: var(--ods-border-width-control) dashed var(--ods-stroke-default); }
+  // Framed zones take their widths from the field edge parameters; the other modes draw the tile edge here.
+  .ods-ui .ods-field--dropzone .q-field__control::before { border-style: dashed; border-color: var(--ods-stroke-default); }
+  .ods-ui .ods-field--dropzone:where(:not(.q-field--outlined, .q-field--filled, .q-field--standout)) .q-field__control::before { border-width: var(--ods-border-width-control); }
   .ods-ui .ods-field--dropzone .q-field__marginal {
     justify-content: center;
     height: auto;
@@ -147,11 +148,11 @@ $wrap: '.ods-ui .ods-field-group:where(:has(> :nth-child(3)):not(:has(> .q-field
 
   .ods-ui .ods-pin {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: var(--ods-space-sm);
   }
 
-  .ods-ui .ods-pin > .q-field { flex: none; width: var(--ods-field-height); }
+  .ods-ui .ods-pin > .q-field { flex: 0 1 var(--ods-field-height); min-width: 0; --ods-field-padding-inline: 0; }
   .ods-ui .ods-pin .q-field__control { padding-inline: 0; }
   .ods-ui .ods-pin .q-field__native { text-align: center; font-variant-numeric: tabular-nums; }
 
@@ -255,16 +256,5 @@ $wrap: '.ods-ui .ods-field-group:where(:has(> :nth-child(3)):not(:has(> .q-field
       justify-self: start;
       margin: var(--ods-space-sm) 0 0;
     }
-  }
-
-  .ods-variant-shadcn:is(.ods-ui,.ods-ui *) {
-    .ods-form-field__header { flex-wrap: wrap; }
-    :is(.ods-form-field__description, .ods-form-field__help, .ods-form-field__error) { overflow-wrap: anywhere; }
-    .ods-field-group > :focus-within { z-index: 2; }
-    .ods-field-group > .q-btn { border-color: var(--ods-control-stroke-strong); }
-    :is(kbd:not(:has(kbd)), .ods-kbd) { background: var(--ods-bg-surface-2); border-color: var(--ods-card-stroke); box-shadow: none; }
-    .ods-settings-card__action { flex-wrap: wrap; }
-    .ods-settings-card:is(a, button, [role='button']):focus-visible { outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus); }
-    .ods-field--dropzone.q-field--disabled .q-field__control:has(.q-file__dnd) { background: var(--ods-control-fill-disabled); }
   }
 }

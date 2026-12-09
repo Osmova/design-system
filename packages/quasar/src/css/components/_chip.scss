@@ -1,30 +1,29 @@
+@use 'sass:list';
+@use '../../tokens/roles';
 @use 'sass:map';
 @use 'button';
-@use '../materials';
 @use '../importance';
+@use '../anatomy/focus';
 
 // Palette grey takes the neutral layer, as role chips take their tonal fill.
 $tonal-fills: ();
-
-@each $role, $_ in button.$roles {
+@each $role in roles.$names {
   $tonal-fills: map.set($tonal-fills, $role, (fg: button.role-value($role, fg), bg: button.role-soft($role)));
 }
-
 $tonal-fills: map.set($tonal-fills, 'grey', (fg: var(--ods-fg-default), bg: var(--ods-bg-layer)));
-
-$glass: '.ods-variant-glass:is(.ods-ui,.ods-ui *)';
 
 @mixin styles {
   .ods-ui .q-chip {
+    --_ods-chip-rest-fill: var(--ods-chip-fill-rest, var(--ods-surface-muted));
     gap: var(--ods-chip-icon-gap);
     height: auto;
     min-height: var(--ods-chip-min-height);
     padding: var(--ods-chip-padding);
     color: var(--ods-fg-default);
-    background: var(--ods-control-fill-default);
-    border: var(--ods-border-width-control) solid;
-    @include materials.elevation-border;
+    background: var(--_ods-chip-rest-fill);
+    border: var(--ods-border-width-control) solid transparent;
     border-radius: var(--ods-chip-radius);
+    font-size: var(--ods-font-size-caption);
     font-weight: var(--ods-font-weight-medium);
     letter-spacing: var(--ods-control-letter-spacing);
     transition:
@@ -34,9 +33,7 @@ $glass: '.ods-variant-glass:is(.ods-ui,.ods-ui *)';
       color var(--ods-motion-fast);
   }
 
-  .ods-ui .q-chip--square {
-    border-radius: var(--ods-radius-sm);
-  }
+  .ods-ui .q-chip--square { border-radius: var(--ods-radius-sm); }
 
   .ods-ui .q-chip--dense,
   .ods-ui .q-field--dense .q-chip {
@@ -44,32 +41,10 @@ $glass: '.ods-variant-glass:is(.ods-ui,.ods-ui *)';
     padding: var(--ods-chip-dense-padding);
   }
 
-  .ods-ui .q-chip--clickable:where(:not(.q-chip--selected)):hover {
-    background-color: var(--ods-control-fill-hover);
-  }
-
-  .ods-ui .q-chip--clickable:where(:not(.q-chip--selected)):active {
-    background-color: var(--ods-control-fill-pressed);
-  }
-
-  .ods-ui .q-chip:where([class*='bg-']) {
-    border-color: transparent;
-  }
-
-  .ods-ui .q-chip.q-chip--clickable[tabindex]:focus {
-    box-shadow: none;
-  }
-
-  .ods-ui .q-chip.q-chip--clickable[tabindex]:is(.q-chip--selected, :hover) {
-    box-shadow: var(--ods-control-halo);
-  }
-
+  .ods-ui .q-chip:where(.q-chip--clickable:not(.q-chip--selected):hover) { background-color: color-mix(in srgb, var(--_ods-chip-rest-fill), var(--ods-fg-default) 6%); }
+  .ods-ui .q-chip:where(.q-chip--clickable:not(.q-chip--selected):active) { background-color: color-mix(in srgb, var(--_ods-chip-rest-fill), var(--ods-fg-default) 10%); }
+  .ods-ui .q-chip:where([class*='bg-']) { border-color: transparent; }
   .ods-ui .q-chip--selected:has(> .q-chip__content > svg:first-child) > .q-chip__icon--left { display: none; }
-
-  .ods-ui .q-chip:focus-visible {
-    outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus);
-    outline-offset: var(--ods-focus-ring-offset);
-  }
 
   .ods-ui .q-chip--selected {
     color: var(--ods-fg-brand);
@@ -78,8 +53,10 @@ $glass: '.ods-variant-glass:is(.ods-ui,.ods-ui *)';
 
   .ods-ui .q-chip--outline {
     background: transparent;
-    border-color: var(--ods-stroke-default);
+    border-color: var(--ods-control-stroke-default);
   }
+
+  .ods-ui .q-chip:where(.q-chip--outline.q-chip--clickable:not(.q-chip--selected):hover) { background-color: var(--ods-state-hover); }
 
   .ods-ui .q-chip .q-chip__content {
     align-items: center;
@@ -113,13 +90,13 @@ $glass: '.ods-variant-glass:is(.ods-ui,.ods-ui *)';
     font-size: var(--ods-chip-dense-icon-size);
   }
 
-  .ods-ui .q-chip .q-chip__icon--remove {
-    border-radius: var(--ods-radius-full);
-  }
+  .ods-ui .q-chip .q-chip__icon--remove { border-radius: var(--ods-radius-full); }
 
-  .ods-ui .q-chip .q-chip__icon--remove:focus-visible {
-    outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus);
-    opacity: 1;
+  @media (pointer: coarse) {
+    // A touch floor over the chip's own height; a variant can lower it (win keeps its 0.11 heights with 0px).
+    .ods-ui .q-chip.q-chip--clickable:not(.disabled) { min-height: max(var(--ods-chip-min-height), var(--ods-chip-touch-min-height, var(--ods-control-size-sm))); }
+    .ods-ui :is(.q-chip--dense, .q-field--dense .q-chip).q-chip--clickable:not(.disabled) { min-height: max(var(--ods-chip-dense-min-height), var(--ods-chip-touch-min-height, var(--ods-control-size-sm))); }
+    .ods-ui .q-chip .q-chip__icon.q-chip__icon--remove { min-width: var(--ods-control-size-xs); height: var(--ods-control-size-xs); }
   }
 
   @each $fill, $tone in $tonal-fills {
@@ -127,7 +104,7 @@ $glass: '.ods-variant-glass:is(.ods-ui,.ods-ui *)';
       @include importance.declarations { color: map.get($tone, fg) !important; background-color: map.get($tone, bg) !important; }
     }
 
-    @if map.has-key(button.$roles, $fill) {
+    @if list.index(roles.$names, $fill) {
       .ods-ui .q-chip.bg-#{$fill}.ods-solid {
         @include importance.declarations { color: var(--ods-chip-on-fill, var(--ods-text-on-#{$fill})) !important; background-color: var(--ods-chip-fill, var(--ods-color-#{$fill})) !important; }
       }
@@ -136,27 +113,17 @@ $glass: '.ods-variant-glass:is(.ods-ui,.ods-ui *)';
         @include importance.declarations { color: var(--ods-chip-on-fill, #{button.role-value($fill, fg)}) !important; }
       }
 
-      .ods-ui .q-chip--outline.text-#{$fill} {
-        border-color: currentColor;
-      }
+      .ods-ui .q-chip--outline.text-#{$fill} { border-color: currentColor; }
     }
   }
+
+  .ods-ui .q-chip:where(:focus-visible) {
+    @include focus.ring;
+    @include focus.forced-ring;
+  }
+  .ods-ui .q-chip .q-chip__icon--remove:where(:focus-visible) { @include focus.ring($edge: currentColor); }
 
   @media (forced-colors: active) {
-    .ods-ui .q-chip {
-      border-color: ButtonText;
-    }
+    .ods-ui .q-chip { border-color: ButtonText; }
   }
-
-  #{button.$shadcn} .q-chip { border-color: var(--ods-card-stroke); box-shadow: none; }
-  #{button.$shadcn} .q-chip--clickable:where(:not([class*='bg-'])), #{button.$shadcn} .q-chip--clickable.ods-solid:is(.bg-secondary, .bg-accent):not(.disabled) { border-color: var(--ods-control-stroke-strong); }
-  #{button.$shadcn} .q-chip .q-chip__icon--remove:hover { background: var(--ods-state-hover); opacity: 1; }
-  #{button.$shadcn} .q-chip.q-chip--clickable[tabindex]:is(.q-chip--selected, :hover) { box-shadow: none; }
-  #{button.$shadcn} .q-chip:is(#{button.$accent-fills}).ods-solid { --ods-chip-on-fill: var(--_ods-on); border-color: transparent; }
-  #{button.$shadcn} .q-chip:is(#{button.$accent-fills}).ods-solid.q-chip--clickable:not(.disabled):hover { --ods-chip-fill: var(--_ods-hover); }
-  #{button.$shadcn} .q-chip:is(#{button.$accent-fills}).ods-solid.q-chip--clickable:not(.disabled):active { --ods-chip-fill: var(--_ods-pressed); }
-  @media (forced-colors: active) { #{button.$shadcn} .q-chip { border-color: ButtonText; } }
-
-  // A label identifies the chip, so its edge is a hairline rather than a 3:1 ring.
-  #{$glass} .q-chip:where(:not([class*='bg-'], .q-chip--outline)) { border-color: var(--ods-material-stroke); }
 }

@@ -1,0 +1,56 @@
+@use '../importance';
+
+$banner-roles: (positive: positive, negative: negative, warning: warning, info: info);
+
+@mixin styles {
+  .ods-ui .q-banner {
+    align-items: flex-start;
+    min-height: 0;
+    padding-block: 0.75rem;
+    font-size: var(--ods-font-size-body2);
+    line-height: var(--ods-line-height-body2);
+    color: var(--ods-fg-default);
+    background: var(--ods-bg-surface-2);
+    border-radius: var(--ods-radius-box);
+  }
+
+  .ods-ui .q-banner--dense { padding-block: var(--ods-space-sm); }
+
+  // Avatar and inline actions take one text line so they centre on the first line of copy.
+  .ods-ui .q-banner .q-banner__avatar {
+    align-self: flex-start;
+    align-content: center;
+    height: 1lh;
+    color: var(--ods-fg-muted);
+  }
+
+  .ods-ui .q-banner__avatar > .q-icon { font-size: var(--ods-control-icon-size-md); }
+
+  .ods-ui .q-banner .q-banner__avatar:has(> .q-avatar, > img) { height: auto; }
+  .ods-ui .q-banner .q-banner__actions { flex-wrap: wrap; justify-content: flex-end; gap: var(--ods-space-xs); }
+  .ods-ui .q-banner .q-banner__actions.col-auto { align-content: center; height: 1lh; }
+
+  // Flat actions bleed into the end padding so their labels align with the copy edge.
+  .ods-ui .q-banner .q-banner__actions.col-all {
+    flex: none;
+    width: calc(100% + var(--ods-space-sm));
+    margin-inline-end: calc(-1 * var(--ods-space-sm));
+    padding-block-start: var(--ods-space-sm);
+  }
+
+  .ods-ui .q-banner .q-banner__actions > .q-btn-item { margin: 0; }
+
+  // Narrow rows bleed into both paddings and tighten labels so the actions stay on one end-aligned line.
+  @media (max-width: 599.98px) {
+    .ods-ui .q-banner .q-banner__actions.col-all { width: calc(100% + 2 * var(--ods-space-sm)); margin-inline-start: calc(-1 * var(--ods-space-sm)); }
+    .ods-ui .q-banner .q-banner__actions.col-all > .q-btn-item:not(.q-btn--round) { padding-inline: var(--ods-space-sm); }
+  }
+
+  @each $role, $soft in $banner-roles {
+    .ods-ui .q-banner:is(.bg-#{$role}, .text-#{$role}) {
+      @include importance.declarations { color: var(--ods-fg-default) !important; background: var(--ods-surface-#{$soft}-soft) !important; }
+    }
+
+    .ods-ui .q-banner:is(.bg-#{$role}, .text-#{$role}) .q-banner__avatar { color: var(--ods-fg-#{$role}); }
+  }
+}

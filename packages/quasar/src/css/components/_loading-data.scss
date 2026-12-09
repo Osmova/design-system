@@ -1,26 +1,18 @@
-@use '../materials';
+@use '../../tokens/roles';
 @use '../importance';
-
-$one: ':is(.ods-ui.ods-variant-one, .ods-ui .ods-variant-one)';
-$term: ':is(.ods-ui.ods-variant-term, .ods-ui .ods-variant-term)';
-$shadcn: ':is(.ods-ui.ods-variant-shadcn, .ods-ui .ods-variant-shadcn)';
-$win: '.ods-variant-win:is(.ods-ui,.ods-ui *)';
 
 @mixin styles {
   .ods-ui :is(.q-ajax-bar, .q-loading-bar) { background: var(--ods-color-primary); box-shadow: none; }
 
   // Quasar sizes the bar in em, so the size prop still wins inline.
-  .ods-ui .q-linear-progress { font-size: 2px; color: var(--ods-color-primary); border-radius: var(--ods-radius-full); }
-  .ods-ui .q-linear-progress__track { background: var(--ods-stroke-subtle); opacity: 1; }
+  .ods-ui .q-linear-progress { font-size: 0.5rem; color: var(--ods-color-primary); border-radius: var(--ods-radius-full); }
+  .ods-ui .q-linear-progress__track { background: color-mix(in srgb, currentColor 20%, transparent); opacity: 1; }
   .ods-ui .q-linear-progress__model { border-radius: inherit; }
 
   // Role fills use the text-safe foreground so charcoal/grey roles keep 3:1 against the track.
-  @each $role in primary, secondary, accent, positive, negative, warning, info {
-    .ods-ui :is(.q-linear-progress, .q-circular-progress__circle).text-#{$role},
-    #{$shadcn} .q-spinner.text-#{$role} { @include importance.declarations { color: var(--ods-fg-#{$role}) !important; } }
+  @each $role in roles.$names {
+    .ods-ui :is(.q-linear-progress, .q-circular-progress__circle).text-#{$role} { @include importance.declarations { color: var(--ods-fg-#{$role}) !important; } }
   }
-  // WinUI ProgressRing draws in the accent fill, not the darker accent text.
-  #{$win} .q-spinner.text-primary { --ods-fg-primary: var(--ods-color-primary); }
 
   .ods-ui .q-circular-progress { color: var(--ods-color-primary); }
   .ods-ui .q-circular-progress__text { color: var(--ods-fg-default); }
@@ -28,10 +20,9 @@ $win: '.ods-variant-win:is(.ods-ui,.ods-ui *)';
   .ods-ui .q-inner-loading {
     color: var(--ods-fg-default);
     background: color-mix(in srgb, var(--ods-bg-canvas) 80%, transparent);
-    @include materials.backdrop(blur(0.25rem));
   }
 
-  .ods-ui .q-skeleton { background: var(--ods-bg-layer); }
+  .ods-ui .q-skeleton { background: var(--ods-surface-muted); }
   .ods-ui .q-skeleton:not(.q-skeleton--square, .q-skeleton--type-circle, .q-skeleton--type-QAvatar, .q-skeleton--type-QChip, .q-skeleton--type-QCheckbox, .q-skeleton--type-QRadio, .q-skeleton--type-QToggle) { border-radius: var(--ods-radius-control); }
   .ods-ui .q-skeleton--bordered { border: var(--ods-border-width-control) solid var(--ods-stroke-subtle); }
 
@@ -40,7 +31,7 @@ $win: '.ods-variant-win:is(.ods-ui,.ods-ui *)';
     --ods-tree-arrow-size: var(--ods-control-icon-size-md);
     --ods-tree-arrow-gap: var(--ods-space-xs);
     --ods-tree-lead: calc(var(--ods-tree-pad) + var(--ods-tree-arrow-size) + var(--ods-tree-arrow-gap));
-    --ods-tree-indent: 1.5rem;
+    --ods-tree-indent: 1rem;
     color: var(--ods-fg-default);
   }
   .ods-ui.ods-theme-light .q-tree--dark { padding: var(--ods-space-xs); background: var(--ods-bg-card); border-radius: var(--ods-radius-md); }
@@ -51,23 +42,14 @@ $win: '.ods-variant-win:is(.ods-ui,.ods-ui *)';
     margin-block-start: var(--ods-row-gap);
     padding-block: var(--ods-space-xs);
     padding-inline: var(--ods-tree-pad) var(--ods-space-sm);
-    border-radius: var(--ods-radius-control);
+    border-radius: var(--ods-radius-item);
   }
   .ods-ui .q-tree__node--child > .q-tree__node-header { padding-inline-start: var(--ods-tree-lead); }
   .ods-ui .q-tree__node-header:hover { background: var(--ods-state-hover); }
   .ods-ui .q-tree__node-header:focus-visible { outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus); outline-offset: calc(-1 * var(--ods-focus-ring-width)); }
   .ods-ui .q-tree__node-header .q-focus-helper { display: none; }
-  .ods-ui .q-tree__node--selected { background: var(--ods-surface-brand-soft); }
-  .ods-ui .q-tree__node--selected::after {
-    position: absolute;
-    inset-block: max(0.5rem, calc(50% - 0.625rem));
-    inset-inline-start: 0;
-    width: 3px;
-    content: '';
-    background: var(--ods-tab-active-rail);
-    border-radius: var(--ods-radius-full);
-  }
-  .ods-ui .q-tree__node--selected .q-tree__node-header-content { color: var(--ods-fg-strong); }
+  .ods-ui .q-tree__node--selected { background: var(--ods-state-selected); }
+  .ods-ui .q-tree__node--selected .q-tree__node-header-content { color: var(--ods-fg-strong); font-weight: var(--ods-font-weight-medium); }
   .ods-ui .q-tree__node--disabled { cursor: not-allowed; }
   .ods-ui :is(.q-tree__arrow, .q-tree__icon, .q-tree__spinner) { color: var(--ods-fg-muted); }
   .ods-ui :is(.q-tree__arrow, .q-tree__spinner) { font-size: var(--ods-tree-arrow-size); margin-inline: 0 var(--ods-tree-arrow-gap); }
@@ -89,40 +71,7 @@ $win: '.ods-variant-win:is(.ods-ui,.ods-ui *)';
   .ods-ui .q-tree__node-collapsible > .q-tree__node-body::after,
   .ods-ui .q-tree--no-connectors .q-tree__children::before { display: none; }
   .ods-ui :is(.q-virtual-scroll__padding, .q-virtual-scroll__slice) { border-color: var(--ods-stroke-subtle); }
-
-  #{$one} .q-tree__node-header { min-height: 2.75rem; }
-  #{$term} .q-linear-progress { border-radius: 0; }
-  #{$term} .q-inner-loading { @include materials.solid(var(--ods-surface-0)); }
-
-  #{$shadcn} {
-    :is(.q-ajax-bar, .q-loading-bar) { background: var(--ods-color-primary); }
-    .q-linear-progress { color: var(--ods-fg-primary); border-radius: var(--ods-radius-full); }
-    .q-linear-progress__track { background: var(--ods-bg-surface-2); opacity: 1; }
-    .q-linear-progress__stripe { background-color: transparent; }
-    .q-circular-progress { color: var(--ods-fg-primary); }
-    .q-circular-progress__text { color: var(--ods-fg-default); }
-    .q-inner-loading { @include materials.solid(var(--ods-bg-card)); color: var(--ods-fg-default); }
-    .q-inner-loading > .q-spinner { color: var(--ods-fg-primary); }
-    .q-skeleton { background: var(--ods-bg-surface-2); }
-    .q-skeleton--anim-wave::after { background: linear-gradient(90deg, transparent, var(--ods-bg-layer), transparent); }
-    .q-tree { --ods-tree-pad: var(--ods-space-sm); color: var(--ods-fg-default); }
-    .q-tree__node--selected { background: var(--ods-state-selected); }
-    .q-tree__node--selected::after { display: none; }
-    .q-tree__node-header:active { background: var(--ods-state-pressed); }
-    .q-tree__node--disabled { color: var(--ods-fg-disabled); }
-    .q-tree__node-header.q-tree__node--disabled { background: transparent; }
-    :is(.q-tree__arrow, .q-tree__icon, .q-tree__spinner) { color: var(--ods-fg-muted); }
-    .q-tree__children::before { background: var(--ods-stroke-divider); }
-    .q-tree__tickbox { color: var(--ods-fg-primary); }
-    .q-virtual-scroll__slice { color: var(--ods-fg-default); background: var(--ods-bg-canvas); }
-    .q-virtual-scroll__slice > :is(.q-item, tr) { border-color: var(--ods-stroke-divider); }
-    @each $role in primary, secondary, accent, positive, negative, warning, info {
-      .q-ajax-bar.bg-#{$role} { background: var(--ods-color-#{$role}); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .q-spinner-mat > .path { stroke-dasharray: var(--ods-spinner-static-arc); stroke-dashoffset: var(--ods-spinner-static-offset); }
-      .q-skeleton::after, .q-spinner, .q-spinner * { animation-duration: 0s; }
-      .q-skeleton--anim { animation: none; }
-    }
+  @media (prefers-reduced-motion: reduce) {
+    .ods-ui .q-spinner-mat > .path { stroke-dasharray: var(--ods-spinner-static-arc); stroke-dashoffset: var(--ods-spinner-static-offset); }
   }
 }

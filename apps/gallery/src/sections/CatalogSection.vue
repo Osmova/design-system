@@ -39,6 +39,10 @@ import CatalogLoadingData from './catalog/CatalogLoadingData.vue'
   align-items: start;
 }
 
+.catalog-heading > .q-badge {
+  justify-self: start;
+}
+
 .catalog-grid--two {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -75,7 +79,6 @@ import CatalogLoadingData from './catalog/CatalogLoadingData.vue'
   font-weight: 650;
 }
 
-.catalog-banner,
 .catalog-panel,
 .catalog-bar,
 .catalog-scroll-box,
@@ -90,6 +93,10 @@ import CatalogLoadingData from './catalog/CatalogLoadingData.vue'
 
 .catalog-bar {
   color: var(--ods-text);
+}
+
+.ods-variant-glass .catalog-bar {
+  border: 0;
 }
 
 .catalog-fab-stage {

@@ -1,11 +1,6 @@
 @use '../materials';
 @use '../importance';
 
-$one: ':is(.ods-ui.ods-variant-one, .ods-ui .ods-variant-one)';
-$term: ':is(.ods-ui.ods-variant-term, .ods-ui .ods-variant-term)';
-$shadcn: '.ods-variant-shadcn:is(.ods-ui,.ods-ui *)';
-$glass: '.ods-variant-glass:is(.ods-ui,.ods-ui *)';
-
 @mixin styles {
   .ods-ui .q-notification {
     --ods-notify-accent: var(--ods-color-primary);
@@ -15,9 +10,8 @@ $glass: '.ods-variant-glass:is(.ods-ui,.ods-ui *)';
 
     position: relative;
     overflow: hidden;
-    padding-inline-start: calc(var(--ods-space-md) + 3px);
     @include importance.declarations { color: var(--ods-fg-default) !important; background: var(--ods-notify-bg) !important; }
-    border: var(--ods-border-width-control) solid transparent;
+    border: var(--ods-border-width-control) solid var(--ods-material-stroke);
     border-radius: var(--ods-notification-radius);
     box-shadow: var(--ods-notification-shadow);
     @include materials.material(regular, null);
@@ -31,10 +25,12 @@ $glass: '.ods-variant-glass:is(.ods-ui,.ods-ui *)';
     }
   }
 
-  .ods-ui .q-notification::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; width: 3px; background: var(--ods-notify-accent); border-start-start-radius: inherit; border-end-start-radius: inherit; }
   .ods-ui :is(.q-notification__icon, .q-notification__spinner) { color: var(--ods-notify-accent); }
-  .ods-ui .q-notification__caption { color: var(--ods-fg-muted); opacity: 1; }
-  .ods-ui .q-notification__progress { background: var(--ods-notify-accent); opacity: var(--ods-tonal-border-opacity); }
+  .ods-ui .q-notification__message { font-weight: var(--ods-font-weight-medium); }
+  .ods-ui .q-notification__caption { font-size: var(--ods-font-size-body1); color: var(--ods-fg-muted); opacity: 1; }
+  // White actions assume Quasar's solid toast; the repainted toast takes the default ink.
+  .ods-ui .q-notification .text-white > .q-btn__content { color: var(--ods-fg-default); }
+  .ods-ui .q-notification__progress { height: calc(2 * var(--ods-border-width-control)); background: var(--ods-notify-accent); opacity: 1; }
 
   .ods-ui .q-notification__badge {
     color: var(--ods-notify-on-accent);
@@ -44,31 +40,4 @@ $glass: '.ods-variant-glass:is(.ods-ui,.ods-ui *)';
   // Grouped counters sit outside the corner, so the badge must escape the clip.
   .ods-ui .q-notification:has(.q-notification__badge) { overflow: visible; }
   .ods-ui :is(.q-notification__badge--top-left, .q-notification__badge--top-right) { top: var(--ods-space-xs); }
-
-  #{$one} .q-notification { --ods-notify-bg: var(--ods-notify-wash); --ods-notification-radius: var(--ods-radius-lg); @include materials.solid; }
-  #{$term} .q-notification {
-    --ods-notify-bg: var(--ods-surface-0);
-    --ods-notification-shadow: none;
-    --ods-notification-radius: var(--ods-radius-sm);
-    border-color: color-mix(in srgb, var(--ods-notify-accent) 32%, var(--ods-border));
-    @include materials.solid;
-  }
-
-  // Glass banners float as rounded glass; the role reads from the icon, not an edge stripe.
-  #{$glass} .q-notification { padding-inline-start: var(--ods-space-md); border-color: var(--ods-material-stroke); box-shadow: var(--ods-material-edge), var(--ods-shadow-md); }
-  #{$glass} .q-notification::before { content: none; }
-
-  #{$shadcn} .q-notification { --ods-notify-bg: var(--ods-bg-flyout); --ods-notify-icon: var(--ods-fg-primary); padding-inline: var(--ods-space-md); border-color: var(--ods-border); font-size: var(--ods-font-size-body); line-height: var(--ods-line-height-body); transition-duration: var(--ods-motion-duration-base); @include materials.solid; }
-  #{$shadcn} .q-notification:is(.bg-primary, .bg-secondary, .bg-accent, .bg-positive, .bg-negative, .bg-warning, .bg-info) { --ods-notify-accent: var(--_ods-fill); --ods-notify-on-accent: var(--_ods-on); --ods-notify-icon: var(--_ods-fg); }
-  #{$shadcn} .q-notification::before { content: none; }
-  #{$shadcn} :is(.q-notification__icon, .q-notification__spinner) { color: var(--ods-notify-icon); font-size: var(--ods-icon-size-lg); }
-  #{$shadcn} .q-notification__avatar { font-size: var(--ods-control-size-sm); }
-  #{$shadcn} .q-notification__message { overflow-wrap: anywhere; font-weight: var(--ods-font-weight-medium); }
-  #{$shadcn} .q-notification__caption { font-size: var(--ods-font-size-caption); line-height: var(--ods-line-height-caption); font-weight: var(--ods-font-weight-regular); }
-  #{$shadcn} .q-notification__actions { color: var(--ods-fg-default); gap: var(--ods-space-xs); }
-  #{$shadcn} .q-notification__progress { opacity: 1; inset-inline: 0; bottom: 0; height: var(--ods-border-width-control); }
-  #{$shadcn} .q-notification__badge { border-radius: var(--ods-radius-full); font-weight: var(--ods-font-weight-medium); }
-  #{$shadcn} .q-notification:has(.q-btn--dense) { min-height: var(--ods-control-size-lg); }
-  @media (prefers-reduced-motion: reduce) { #{$shadcn} .q-notification { transition: none; } #{$shadcn} .q-notification__badge { animation: none; } #{$shadcn} .q-notification__progress { display: none; } }
-  @media (forced-colors: active) { #{$shadcn} .q-notification { --ods-notify-bg: Canvas; --ods-fg-default: CanvasText; border-color: CanvasText; box-shadow: none; } #{$shadcn} :is(.q-notification__icon, .q-notification__spinner) { color: CanvasText; } #{$shadcn} .q-notification__badge { background: Highlight; color: HighlightText; } #{$shadcn} .q-notification__progress { background: Highlight; } }
 }

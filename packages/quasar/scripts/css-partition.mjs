@@ -1,45 +1,43 @@
 import { compile } from 'sass'
 import postcss from 'postcss'
+import { parse, walk } from 'css-tree'
 
-export const VARIANT_SCOPES = ['ink', 'one', 'term', 'shadcn', 'zen', 'glass', 'default']
-// Rules scoped to the default variant ship only in the core bundle, which is the win default.
-export const DEFAULT_SCOPE = 'win'
-const OWNED_BY = { reading: 'zen' }
-
-const scopeRe = new RegExp(`\\.ods-variant-(${[DEFAULT_SCOPE, ...VARIANT_SCOPES].join('|')})\\b|\\.ods-(reading)\\b`, 'g')
-
-function ownersOf(selector) {
-  const owners = new Set()
-  for (const match of selector.matchAll(scopeRe)) owners.add(match[1] ?? OWNED_BY[match[2]])
-  return owners
-}
+export const VARIANT_SCOPES = ['win', 'ink', 'one', 'term', 'shadcn', 'zen', 'default', 'glass']
+export const DEFAULT_SCOPE = 'default'
 
 export function ownerOfSelector(selector) {
-  const own = ownersOf(selector)
-  return own.size === 1 ? [...own][0] : null
+  const owners = new Set()
+  walk(parse(selector, { context: 'selector' }), { visit: 'ClassSelector', enter({ name }) {
+    const owner = name === 'ods-reading' ? 'zen' : name.startsWith('ods-variant-') ? name.slice('ods-variant-'.length) : null
+    if (owner === null) return
+    if (!VARIANT_SCOPES.includes(owner)) throw new Error(`Unknown owner: ${selector}`)
+    owners.add(owner)
+  } })
+  if (owners.size > 1) throw new Error(`Ambiguous owner: ${selector}`)
+  return [...owners][0] ?? null
 }
 
 const LEAF_AT_RULES = new Set(['keyframes', 'font-face', 'property'])
 
-let seq = 0
-
 function split(container, entries) {
   for (const node of [...container.nodes]) {
     if (node.type === 'rule') {
-      const groups = new Map()
+      const groups = []
       for (const selector of node.selectors) {
         const owner = ownerOfSelector(selector) ?? 'core'
-        if (!groups.has(owner)) groups.set(owner, [])
-        groups.get(owner).push(selector)
+        const last = groups.at(-1)
+        if (last?.[0] === owner) last[1].push(selector)
+        else groups.push([owner, [selector]])
       }
       for (const [owner, selectors] of groups) {
-        const part = groups.size === 1 ? node : node.clone({ selectors })
-        entries.push({ node: part, path: parents(node), owner, idx: seq++ })
+        const part = groups.length === 1 ? node : node.clone({ selectors })
+        entries.push({ node: part, path: parents(node), owner })
       }
     } else if (node.type === 'atrule' && node.nodes && !LEAF_AT_RULES.has(node.name)) {
       split(node, entries)
     } else {
-      entries.push({ node, path: parents(node), owner: 'core', idx: seq++ })
+      const owner = node.type === 'atrule' && node.name === 'keyframes' ? VARIANT_SCOPES.find(name => node.params.startsWith(`ods-variant-${name}-`)) : undefined
+      entries.push({ node, path: parents(node), owner: owner ?? 'core' })
     }
   }
 }
@@ -70,7 +68,7 @@ function emit(entries) {
 }
 
 // Each variant file is the complete stylesheet in its original rule order minus every other variant's rules,
-// so equal-specificity ties resolve exactly as in the single bundle. `core` is the win default alone.
+// so equal-specificity ties resolve exactly as in the single bundle. `core` equals the `default` (Osmova) file.
 export function partitionCss(css) {
   const root = postcss.parse(css)
   const entries = []

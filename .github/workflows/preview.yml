@@ -21,22 +21,12 @@ jobs:
         with:
           fetch-depth: 0 # Immutable optional-extension CSS baseline.
 
-      - uses: pnpm/action-setup@v4
+      - uses: ./.github/actions/setup
         with:
-          version: 10
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-
-      - run: pnpm install --frozen-lockfile --ignore-scripts
-
-      - name: Install browser for mandatory runtime and gallery checks
-        run: pnpm -C apps/gallery exec playwright install --with-deps chromium
+          browser: 'true'
 
       - name: Package build, types, runtime, CSS budgets, and pack dry-run
-        run: pnpm verify:publish
+        run: pnpm verify:publish && pnpm css:budget
 
       - name: Verify bounded shared catalog contracts
         run: pnpm catalog:test && pnpm catalog:check

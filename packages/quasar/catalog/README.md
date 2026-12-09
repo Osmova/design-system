@@ -1,6 +1,6 @@
 # ODS shared catalog — bounded proof (development only)
 
-This directory is **development-only tooling** for the shared Storybook catalog proof.
+This directory is **development-only tooling** for the Storybook catalog proof.
 It is **not part of the published package**: `package.json#files` and `#exports` deliberately do not
 reference `catalog/`, and `npm pack` never ships it.
 
@@ -11,8 +11,8 @@ reference `catalog/`, and `npm pack` never ships it.
   from the native export inventory.
 - `schema.json` — manifest schema reference; `validation.mjs` checks the bounded contract,
   compiler-derived bindings, adapter render structures and deterministic generated data.
-- `control.json` — single source of control rows (key/kind/default/options/subelement). Both preview
-  host builds its controls from it; demos intentionally carry **no prop defaults**.
+- `control.json` — single source of control rows (key/kind/default/options/subelement). Storybook builds
+  its controls from it; demos intentionally carry **no prop defaults**.
 - `demos/` — shared Vue demo components (plain Quasar + `--ods-*` tokens; no Storybook APIs).
 - `preview/` — shared preview helper: `useCatalogPreviewController()` reads the **injected**
   controller directly (module-global fallback is never used in the proof path), and
@@ -40,20 +40,17 @@ Unknown native names (including new spinner names) fail classification explicitl
   adapter parity, package boundary). Also `--complete`, negative controls, host-dep hygiene.
   Negative controls mutate cloned sources and real temporary fixtures and assert specific
   diagnostics; there is no checker test hook or forced-failure path.
-- `pnpm catalog:storybook` / `pnpm catalog:storybook:build` rebuild the compiled runtime before starting the host.
+- `pnpm catalog:storybook` / `pnpm catalog:storybook:build` rebuild the compiled runtime first.
 - `pnpm catalog:storybook:typecheck` includes Storybook configs and its CSF adapter.
-- `pnpm catalog:browser:test` exercises the already-built Storybook with a
-  config-owned static server (6197). See the private workspace README for
-  prerequisites. The proof includes actual controls/readout, portals, native icons,
+- `pnpm catalog:browser:test` exercises the built Storybook with a config-owned
+  static server (6197); see `apps/storybook/README.md`. The proof includes actual controls/readout, portals, native icons,
   held tab arrows, 393px document geometry and isolated Docs/source checks.
 
 ## Boundaries (must hold)
 
-- `src/**`, gallery, and existing stories are untouched by this proof.
-- The preview controllers use the **compiled package entrypoint** (`dist`), one explicit
+- The preview controller uses the **compiled package entrypoint** (`dist`), one explicit
   controller per preview document/app, `persist: false`, `app.onUnmount`-driven dispose; `catalog/preview`
   rejects the `fallbackController` module-global shortcut.
 - Storybook deps live only in the private `apps/storybook` workspace (`storybook`,
-  `@storybook/vue3-vite`, `@storybook/addon-docs`, `@storybook/addon-a11y` pinned exactly at 10.6.7).
-- Storybook owns theme changes through toolbar globals only (in-canvas theme selectors hidden) and
-  shows the live actual body state. No claim of complete catalog or browser acceptance is made.
+  `@storybook/vue3-vite`, `@storybook/addon-docs` pinned exactly at 10.6.1).
+- Storybook owns theme changes through toolbar globals only; the scaffold shows live body state.

@@ -1,39 +1,28 @@
-$term: ':is(.ods-ui.ods-variant-term, .ods-ui .ods-variant-term)';
+@use '../anatomy/focus';
 
 @mixin styles {
-  .ods-ui .q-rating { gap: 0.125rem; color: var(--ods-color-accent); line-height: 1; vertical-align: middle; }
+  .ods-ui .q-rating { gap: var(--ods-space-xs); color: var(--ods-color-primary); line-height: 1; vertical-align: middle; }
   .ods-ui .q-rating .q-rating__icon-container + .q-rating__icon-container { margin-left: 0; }
 
-  // Unfilled stars take the accessible neutral stroke, as in Fluent Rating.
   .ods-ui .q-rating .q-rating__icon {
-    color: var(--ods-stroke-strong);
+    color: color-mix(in srgb, var(--ods-fg-muted) 40%, transparent);
     opacity: 1;
-    transition: color var(--ods-motion-fast), opacity var(--ods-motion-fast), transform var(--ods-motion-fast);
+    transition: color var(--ods-motion-fast), opacity var(--ods-motion-fast);
   }
 
   .ods-ui .q-rating :is(.q-rating__icon--active, .q-rating__icon--exselected),
   .ods-ui .q-rating.q-rating--no-dimming .q-rating__icon { color: currentColor; }
   .ods-ui .q-rating:not(.disabled) .q-rating__icon--exselected { opacity: 0.72; }
-  .ods-ui .q-rating:not(.disabled, .q-rating--non-editable) .q-rating__icon--hovered { opacity: 1; transform: translateY(-1px); }
+  .ods-ui .q-rating:not(.disabled, .q-rating--non-editable) .q-rating__icon--hovered { opacity: 1; transform: none; }
   .ods-ui .q-rating.disabled .q-rating__icon { color: var(--ods-fg-disabled); opacity: 1; pointer-events: none; }
   .ods-ui .q-rating:is(.q-rating--non-editable, .disabled) .q-rating__icon { cursor: default; }
 
-  .ods-ui .q-rating .q-rating__icon-container:focus-visible {
-    border-radius: var(--ods-radius-sm);
-    outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus);
-    outline-offset: var(--ods-focus-ring-offset);
-  }
-
-  // Term amber stars deepen until filled marks hold 3:1 on cream.
-  #{$term} .q-rating { color: color-mix(in srgb, var(--ods-color-accent) 62%, var(--ods-text-strong)); }
-
-  .ods-variant-shadcn:is(.ods-ui,.ods-ui *) .q-rating {
-    color: var(--ods-fg-primary);
-    .q-rating__icon { color: var(--ods-control-stroke-strong); }
-    :is(.q-rating__icon--active, .q-rating__icon--exselected) { color: currentColor; opacity: 1; }
-    .q-rating__icon--hovered { transform: none; }
-    &.q-rating--no-dimming .q-rating__icon { color: currentColor; }
-    &.disabled .q-rating__icon { color: var(--ods-fg-disabled); }
+  // Icons have no frame, so a hairline outline is the 3:1 edge.
+  .ods-ui .q-rating .q-rating__icon-container:where(:focus-visible) {
+    border-radius: var(--ods-radius-check);
+    outline: var(--ods-border-width-control) solid var(--ods-stroke-focus);
+    outline-offset: 0;
+    @include focus.ring($edge: null);
   }
 
   @each $role in primary, positive, negative {

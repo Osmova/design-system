@@ -19,7 +19,7 @@
   },
   "hosts": {
     "storybook": {
-      "adapter": "../../apps/storybook/stories/catalog-proof.stories.ts",
+      "adapter": "../../apps/storybook/stories/Conformance/CatalogProof.stories.ts",
       "setup": "../../apps/storybook/.storybook/preview.ts",
       "kind": "static CSF exports rendered by @storybook/vue3-vite"
     }

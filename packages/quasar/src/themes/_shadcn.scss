@@ -2,9 +2,9 @@
 @use 'sass:color';
 @use 'sass:list';
 @use 'sass:selector';
+@use 'quasar-roles';
 @use 'sass:string';
-@use '../tokens/shadcn' as tokens;
-@use '../tokens/default' as defaults;
+@use '../tokens/variants/shadcn' as tokens;
 
 // Declaration-only reusable emitter. Include at an unlayered component boundary
 // AFTER native local-dark inversion. Palette belongs to the same scope as mode.
@@ -13,7 +13,7 @@
 @mixin scheme($palette: neutral, $scheme: light, $bridge: true, $state-container: null) {
   @include aliases;
   @include palette($palette, $scheme, $state-container);
-  @if $bridge { @include bridge; }
+  @if $bridge { @include quasar-roles.bridge; }
 }
 
 // Palette-dependent declarations only. Scopes use this after Neutral aliases
@@ -39,6 +39,12 @@
   // its opaque color. Pinned border/input remain decorative, not control proof.
   $values: map.set($values, '--ods-stroke-strong', tokens.readable(map.get($source, ring), $backgrounds, $scheme, 3, 0.5));
   $values: map.set($values, '--ods-card-acrylic-tint-rgb', tokens.rgb-channels($card));
+  $values: map.set($values, '--_ods-shadcn-input-fill', if(sass($scheme == light): transparent; else: 'color-mix(in srgb, var(--ods-shadcn-input) 30%, transparent)'));
+  $values: map.set($values, '--ods-control-fill-default', if(sass($scheme == light): 'var(--ods-shadcn-background)'; else: 'var(--_ods-shadcn-input-fill)'));
+  $values: map.set($values, '--ods-tab-active-bg', if(sass($scheme == light): 'var(--ods-shadcn-background)'; else: 'var(--_ods-shadcn-input-fill)'));
+  $values: map.set($values, '--_ods-shadcn-radius-overlay', 0.625rem);
+  $values: map.set($values, '--_ods-shadcn-tab-fg', if(sass($scheme == light): 'var(--ods-shadcn-foreground)'; else: 'var(--ods-shadcn-muted-foreground)'));
+  $values: map.set($values, '--_ods-shadcn-tab-active-border', if(sass($scheme == light): transparent; else: 'var(--ods-shadcn-input)'));
   @each $role, $fill in $fills {
     $values: map.set($values, '--ods-color-#{$role}', $fill);
     $values: map.set($values, '--ods-color-#{$role}-rgb', tokens.rgb-channels($fill));
@@ -51,9 +57,16 @@
     @if $role == primary { $fg: map.get($source, primary); }
     @if $role == secondary or $role == accent { $fg: map.get($source, '#{$role}-foreground'); }
     @if $role == negative { $fg: map.get($source, destructive); }
-    @if map.has-key(tokens.$status, $scheme, $role) { $fg: map.get(tokens.$status, $scheme, $role, fg); }
+    @if $role == positive { $fg: if(sass($scheme == light): #166534; else: #4ade80); }
+    @if $role == warning { $fg: if(sass($scheme == light): #92400e; else: #fbbf24); }
+    @if $role == info { $fg: if(sass($scheme == light): #1d4ed8; else: #93c5fd); }
     $values: map.set($values, '--ods-fg-#{$role}', tokens.readable($fg, $backgrounds, $scheme));
   }
+  // No third brand colour: tertiary follows the accent this scope rebinds.
+  @each $token in color, text-on, fg {
+    $values: map.set($values, '--ods-#{$token}-tertiary', 'var(--ods-#{$token}-accent)');
+  }
+  $values: map.set($values, '--ods-color-tertiary-rgb', 'var(--ods-color-accent-rgb)');
   @return $values;
 }
 
@@ -98,10 +111,91 @@
 // Final declarations only: no Fluent fallback assignments followed by overrides.
 // This map is also the dependency graph used to rebind local scheme boundaries.
 @function alias-values() {
-  $values: map.merge(map.merge(tokens.$geometry, (font-family: map.get(defaults.$font, body))), tokens.$aliases);
+  $values: map.merge(tokens.$geometry, (
+    font-family: ('Geist', 'Geist Variable', ui-sans-serif, system-ui, sans-serif), font-family-display: 'var(--ods-font-family)', font-family-accent: 'var(--ods-font-family)',
+    font-family-mono: ('Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace),
+    font-size-body: 0.875rem, line-height-body: 1.25rem, font-size-body-strong: 0.875rem, line-height-body-strong: 1.25rem,
+    font-weight-body-strong: 500, font-size-body1: 0.875rem, line-height-body1: 1.25rem, font-size-body2: 0.875rem, line-height-body2: 1.25rem,
+    font-size-caption: 0.75rem, line-height-caption: 1rem,
+    elevation-1: 'var(--ods-shadow-sm)', elevation-2: 'var(--ods-shadow-md)', elevation-3: 'var(--ods-shadow-lg)',
+    elevation-card: 'var(--ods-shadow-sm)', elevation-flyout: 'var(--ods-shadow-md)', elevation-dialog: 'var(--ods-shadow-lg)',
+    interactive-bg: 'var(--ods-surface-0)', interactive-bg-hover: 'var(--ods-surface-1)', interactive-bg-active: 'var(--ods-surface-2)',
+    interactive-border: 'var(--ods-border-subtle)', interactive-border-strong: 'var(--ods-border)',
+    interactive-text: 'var(--ods-text)', interactive-text-muted: 'var(--ods-text-muted)',
+    field-label-gap: 0.5rem, field-label-column: 8rem, field-transition: 'var(--ods-motion-fast)',
+    field-label-weight: 'var(--ods-font-weight-medium)', field-shadow: none, field-help-gap: 'var(--ods-space-xs)',
+    field-min-height: 'var(--ods-control-size-md)', field-dense-min-height: 'var(--ods-control-size-sm)',
+    field-size-labeled: 'var(--ods-control-size-md)', field-size-dense-labeled: 'var(--ods-control-size-sm)',
+    field-hint-size: 0.875rem, field-error-size: 'var(--ods-field-hint-size)',
+    field-focus-stroke: 'var(--ods-stroke-focus)',
+    focus-ring-paint: 'color-mix(in srgb, var(--ods-stroke-focus) 50%, transparent)',
+    field-focus-halo: '0 0 0 3px color-mix(in srgb, var(--ods-stroke-focus) 50%, transparent)',
+    field-description-color: 'var(--ods-text-muted)', control-halo: none, control-icon-color: 'var(--ods-text-muted)',
+    progress-stripe: 'rgba(255, 255, 255, 0.24)', button-min-height: 'var(--ods-control-size-md)',
+    button-dense-min-height: 'var(--ods-control-size-sm)', button-round-size: 'var(--ods-control-size-md)',
+    compact-action-size: 'var(--ods-control-size-md)', compact-action-icon-size: 'var(--ods-control-icon-size-md)',
+    button-icon-gap: 'var(--ods-inline-icon-gap)', button-dense-icon-gap: 'var(--ods-inline-icon-dense-gap)', button-radius: 'var(--ods-radius-control)',
+    chip-icon-gap: 'var(--ods-inline-icon-gap)', chip-dense-icon-gap: 'var(--ods-inline-icon-dense-gap)', chip-radius: 'var(--ods-radius-full)',
+    badge-icon-gap: 0.25rem, badge-dense-icon-gap: 0.25rem, badge-radius: 'var(--ods-radius-full)',
+    surface-0: 'var(--ods-shadcn-background)', surface-1: 'var(--ods-shadcn-card)', surface-2: 'var(--ods-shadcn-muted)',
+    surface-3: 'var(--ods-shadcn-accent)', surface-glass: 'var(--ods-shadcn-card)', surface-muted: 'var(--ods-surface-2)',
+    text: 'var(--ods-shadcn-foreground)', text-strong: 'var(--ods-shadcn-foreground)',
+    fg-default: 'var(--ods-text)', fg-strong: 'var(--ods-text-strong)', fg-muted: 'var(--ods-text-muted)', fg-disabled: 'var(--ods-text-muted)',
+    fg-brand: 'var(--ods-fg-primary)', fg-on-brand: 'var(--ods-text-on-primary)', text-on-solid: 'var(--ods-text-on-primary)',
+    border: 'var(--ods-shadcn-border)', border-subtle: 'var(--ods-shadcn-border)',
+    fill-hover-mix: 90%, fill-pressed-mix: 80%, fill-state-base: 'var(--ods-bg-card)', text-on-fill-pressed-mix: 100%,
+    surface-focus-block: 'var(--ods-shadcn-accent)', surface-transient: 'var(--ods-shadcn-popover)',
+    tooltip-bg: 'var(--ods-shadcn-foreground)', tooltip-fg: 'var(--ods-shadcn-background)',
+    bg-canvas: 'var(--ods-shadcn-background)', bg-surface-1: 'var(--ods-shadcn-card)', bg-surface-2: 'var(--ods-shadcn-muted)',
+    bg-layer: 'var(--ods-shadcn-accent)', bg-flyout: 'var(--ods-shadcn-popover)', bg-card: 'var(--ods-shadcn-card)',
+    bg-card-hover: 'var(--ods-shadcn-accent)', bg-overlay: 'rgba(0, 0, 0, 0.8)',
+    stroke-default: 'var(--ods-border)', stroke-subtle: 'var(--ods-border-subtle)', stroke-divider: 'var(--ods-border)',
+    stroke-focus: 'var(--ods-stroke-strong)', stroke-error: 'var(--ods-fg-negative)',
+    control-stroke-strong: 'color-mix(in srgb, var(--ods-stroke-strong) var(--_ods-shadcn-edge-floor, 0%), var(--ods-shadcn-input))',
+    control-fill-hover: 'var(--ods-shadcn-accent)',
+    control-fill-pressed: 'var(--ods-shadcn-muted)', control-fill-disabled: 'var(--ods-shadcn-muted)', control-fill-input-active: 'var(--ods-shadcn-background)',
+    control-stroke-on-accent-top: transparent, control-stroke-on-accent-bottom: transparent,
+    card-fill: 'var(--ods-shadcn-card)', card-stroke: 'var(--ods-border)', card-radius: 0.875rem, row-radius: 0.375rem,
+    state-hover: 'var(--ods-shadcn-accent)', state-pressed: 'var(--ods-shadcn-muted)', state-selected: 'var(--ods-shadcn-accent)',
+    state-disabled: 'var(--ods-shadcn-muted)', state-focus-indicator: 'var(--ods-stroke-focus)',
+    material-stroke: 'var(--ods-border)', material-saturate: 1, material-edge: 'inset 0 0 0 0 transparent',
+    mica-alt: 'var(--ods-shadcn-background)', backdrop: 'var(--ods-shadcn-background)',
+    card-border: 'var(--ods-border)', card-border-strong: 'var(--ods-border)', card-header-border: 'var(--ods-border)',
+    chrome-border: 'var(--ods-border)', chrome-border-soft: 'var(--ods-border)',
+    chrome-surface: 'var(--ods-shadcn-sidebar)', chrome-surface-strong: 'var(--ods-shadcn-sidebar)',
+    sidebar-bg: 'var(--ods-shadcn-sidebar)', sidebar-text: 'var(--ods-shadcn-sidebar-foreground)', sidebar-border: 'var(--ods-shadcn-sidebar-border)',
+    floating-radius: 'var(--_ods-shadcn-radius-overlay)', floating-shadow: 'var(--ods-shadow-sm)',
+    chrome-shadow: 'var(--ods-chrome-shadow-value, none)', media-frame-shadow: 'var(--ods-media-frame-shadow-value, var(--ods-card-shadow))',
+    toolbar-bg: 'var(--ods-shadcn-background)', separator-color: 'var(--ods-border)', handle-color: 'var(--ods-text-muted)',
+    menu-bg: 'var(--ods-shadcn-popover)', menu-border: 'var(--ods-border)', menu-radius: 0.5rem, menu-shadow: 'var(--ods-shadow-md)',
+    menu-item-min-height: 'var(--ods-menu-item-min-height-value, 2rem)', notification-radius: 'var(--_ods-shadcn-radius-overlay)', notification-shadow: 'var(--ods-shadow-md)',
+    list-item-min-height: 'var(--ods-list-item-min-height-value, 2.25rem)', expansion-item-min-height: 'var(--ods-expansion-item-min-height-value, 2.75rem)',
+    table-header-height: 'var(--ods-table-header-height-value, 2.5rem)', table-row-height: 'var(--ods-table-row-height-value, 2.5rem)',
+    field-label-bg: 'var(--ods-bg-canvas)', slider-label-bg: 'var(--ods-surface-0)', slider-label-text: 'var(--ods-text-strong)', slider-label-border: 'var(--ods-border-subtle)',
+    tab-radius: 'var(--ods-radius-control)', tab-hover-bg: 'var(--ods-shadcn-accent)',
+    tab-active-text: 'var(--ods-text)', tab-active-rail: transparent,
+    segmented-track-bg: 'var(--ods-shadcn-muted)', segmented-thumb-bg: 'var(--ods-shadcn-background)',
+    bar-dark-bg: 'var(--ods-bg-surface-2)', bar-dark-fg: 'var(--ods-fg-default)',
+    toggle-track-width: 2rem, toggle-track-height: 1.15rem, toggle-thumb-inset: 0.075rem,
+    shadow-xs: '0 1px 2px 0 rgba(0, 0, 0, 0.05)', shadow-sm: '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1)',
+    shadow-md: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1)',
+    shadow-lg: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1)',
+    button-elevated-shadow: none, button-elevated-shadow-hover: none, card-shadow: 'var(--ods-shadow-sm)',
+    banner-accent: 'var(--ods-color-primary)', banner-accent-rgb: 'var(--ods-color-primary-rgb)', banner-text: 'var(--ods-text)',
+    notify-accent: 'var(--ods-color-primary)', notify-accent-rgb: 'var(--ods-color-primary-rgb)', notify-bg: 'var(--ods-surface-transient)', notify-text: 'var(--ods-text)',
+    pagination-active-bg: 'var(--ods-surface-brand-soft)', pagination-active-border: 'rgba(var(--ods-color-primary-rgb), var(--ods-tonal-border-opacity))',
+    pagination-active-text: 'var(--ods-text-strong)', scrollbar-size: 0.625rem, scrollbar-thumb: 'var(--ods-handle-color)',
+    scrollbar-thumb-hover: 'color-mix(in srgb, var(--ods-handle-color) 72%, var(--ods-text-muted))',
+    selection-inner-size: 'var(--ods-icon-size-lg)', selection-mark-size: 'var(--ods-icon-size-md)',
+    selection-mark-offset: 'calc((var(--ods-selection-inner-size) - var(--ods-selection-mark-size)) / 2)',
+    stepper-rail: 'var(--ods-separator-color)', stepper-rail-active: 'var(--ods-color-primary)',
+    table-header-bg: transparent, table-header-text: 'var(--ods-text-muted)', table-row-hover-bg: 'var(--ods-surface-brand-soft)',
+    table-selected-bg: 'var(--ods-surface-focus-block)', table-sort-icon: 'var(--ods-color-primary)',
+    timeline-rail: 'var(--ods-separator-color)', chat-bubble-bg: 'var(--ods-surface-1)', chat-bubble-fg: 'var(--ods-text)',
+  ));
   @each $role in tokens.$roles {
     $values: map.set($values, 'text-on-#{$role}-pressed-mix', 100%);
-    $soft: if($role == primary, brand, $role);
+    $soft: if(sass($role == primary): brand; else: $role);
     $values: map.set($values, 'surface-#{$soft}-soft', 'color-mix(in srgb, var(--ods-color-#{$role}) 10%, var(--ods-bg-card))');
   }
   @each $step in light, dark {
@@ -183,9 +277,11 @@
 // Supply an isolated $scope when composing independently themed nested roots.
 @mixin local-scopes($boundaries, $scheme: dark,
   $scope: ':is(.ods-ui.ods-variant-shadcn, .ods-ui .ods-variant-shadcn)', $state-container: null) {
+  @at-root (without: layer) {
+    #{selector.nest($scope, $boundaries)} { @include quasar-roles.bridge; }
+  }
   #{selector.nest($scope, $boundaries)} {
     @include boundary-aliases;
-    @include bridge;
     @include palette(neutral, $scheme, $state-container);
   }
   @each $palette in tokens.$base-colors {
@@ -202,10 +298,6 @@
   }
 }
 
-@mixin bridge {
-  @each $role in tokens.$roles { --q-#{$role}: var(--ods-color-#{$role}); }
-}
-
 // Variables-only scope rules, emitted after the existing theme. Unknown/missing
 // palette attributes inherit the same-scope Neutral default, never a parent hue.
 @mixin scopes {
@@ -213,14 +305,25 @@
   // without selector doubling, so a stale Quasar class cannot keep old aliases.
   $scope: ':is(body.ods-ui.ods-variant-shadcn, .ods-variant-shadcn)';
   @layer ods.tokens {
-    #{$scope} { @include scheme; }
+    #{$scope} {
+      @include scheme($bridge: false);
+      @media (prefers-contrast: more), (forced-colors: active) { --_ods-shadcn-edge-floor: 100%; }
+      @media (pointer: coarse) {
+        --ods-control-size-sm: 2.5rem;
+        --ods-control-size-md: 2.75rem;
+        --ods-control-size-lg: 3rem;
+        --ods-list-item-min-height-value: 2.75rem;
+        --ods-menu-item-min-height-value: 2.75rem;
+        --ods-tab-min-height: 2.75rem;
+      }
+    }
     @each $palette in tokens.$base-colors {
       @if $palette != neutral {
         #{$scope}[data-ods-shadcn-base-color='#{$palette}'] { @include palette($palette, light, null, true); }
       }
     }
     @each $palette in tokens.$base-colors {
-      $attr: if($palette == neutral, '', '[data-ods-shadcn-base-color="#{$palette}"]');
+      $attr: if(sass($palette == neutral): ''; else: '[data-ods-shadcn-base-color="#{$palette}"]');
       #{$scope}#{$attr}:where(.ods-theme-dark, [data-ods-resolved='dark'], body.ods-ui.body--dark):not([data-ods-resolved='light']):not(.ods-theme-light),
       :where(.ods-theme-dark, body.ods-ui.body--dark) #{$scope}#{$attr}:not([data-ods-resolved='light']):not(.ods-theme-light):not(:where(.ods-theme-light *)) {
         // The common scope already rebinds every native alias on this same
@@ -242,5 +345,5 @@
     }
   }
   // Quasar owns unlayered root variables; this scoped bridge must be unlayered.
-  .ods-variant-shadcn { @include bridge; }
+  .ods-variant-shadcn { @include quasar-roles.bridge; }
 }

@@ -64,7 +64,7 @@ and `palette($palette: neutral, $scheme: light, $state-container: null)` accept
 the optional Sass-known local inner surface. `palette()` is dynamic values only;
 use the complete `scheme()` after native local-dark inversion.
 
-`src/tokens/_shadcn.scss`:
+`src/tokens/variants/_shadcn.scss`:
 
 - `role-state-fills($profile, $scheme, $container: null)` returns
   `ROLE: (hover: COLOR, pressed: COLOR)` for all seven roles.

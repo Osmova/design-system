@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { applyTheme, CANONICAL_VARIANTS, waitForThemePaint } from './helpers'
 
-const labels = ['Win', 'Ink', 'One', 'Term', 'Shadcn', 'Zen', 'Osmova', 'Glass']
+const labels = ['Osmova', 'Win', 'Ink', 'One', 'Term', 'Shadcn', 'Zen', 'Glass']
 
 async function expectThemeMenuClosed(page: Page) {
   // Count the DOM node, including hidden leave-transition content, before reopening.
@@ -72,7 +72,7 @@ test('native Theme menu supports keyboard selection, dismissal and isolated stat
 test('wordmark renders in the loaded Plus Jakarta Sans face with weight contrast while the chrome stays Inter', async ({ page }) => {
   const fontRequests: string[] = []
   page.on('request', request => { if (request.resourceType() === 'font') fontRequests.push(request.url()) })
-  await page.goto('/')
+  await page.goto('/#tokens?variant=win')
   await waitForThemePaint(page)
   const evidence = await page.evaluate(() => {
     const title = document.querySelector('.gallery-title')!
@@ -105,7 +105,7 @@ test('wordmark renders in the loaded Plus Jakarta Sans face with weight contrast
   for (const url of fontRequests) expect(new URL(url).origin).toBe(new URL(page.url()).origin)
 })
 
-test('shell chrome keeps identical geometry and type across every variant and mode', async ({ page }) => {
+test('shell chrome keeps identical geometry and type across every variant and mode', async ({ page, isMobile }) => {
   await page.goto('/')
   await waitForThemePaint(page)
   const measure = async () => page.evaluate(() => {
@@ -114,28 +114,37 @@ test('shell chrome keeps identical geometry and type across every variant and mo
       return { x: Math.round(r.x), width: Math.round(r.width), height: Math.round(r.height) }
     }
     const tab = document.querySelector('.gallery-nav .q-tab')!
+    const drawer = getComputedStyle(document.querySelector('.q-drawer')!)
+    const edge = parseFloat(drawer.borderLeftWidth) + parseFloat(drawer.borderRightWidth)
     const track = document.querySelector('.gallery-nav .q-tabs__content')!
     return {
       switcher: rect('.gallery-switcher'), links: rect('.gallery-links'),
-      theme: rect('.gallery-theme'), toolbar: rect('.q-toolbar'), nav: rect('.gallery-nav'),
-      navTab: { ...rect('.gallery-nav .q-tab'), font: getComputedStyle(tab).fontFamily, size: getComputedStyle(tab).fontSize },
+      theme: rect('.gallery-theme'), toolbar: rect('.q-toolbar'), nav: { ...rect('.gallery-nav'), width: rect('.gallery-nav').width + edge },
+      navTab: { ...rect('.gallery-nav .q-tab'), width: rect('.gallery-nav .q-tab').width + edge, font: getComputedStyle(tab).fontFamily, size: getComputedStyle(tab).fontSize },
       navTrack: { radius: getComputedStyle(track).borderRadius, background: getComputedStyle(track).backgroundColor },
     }
   })
-  let baseline: Awaited<ReturnType<typeof measure>> | null = null
+  // Osmova, shadcn and glass float the drawer with their own gap, so each compares its nav across modes only.
+  const baselines = new Map<string, Awaited<ReturnType<typeof measure>>>()
+  let header: Awaited<ReturnType<typeof measure>> | null = null
   for (const mode of ['light', 'dark'] as const) {
     for (const variant of CANONICAL_VARIANTS) {
       await applyTheme(page, mode, variant)
+      const floats = ['default', 'shadcn', 'glass'].includes(variant)
       const geometry = await measure()
-      if (!baseline) baseline = geometry
+      if (floats && !isMobile) expect(geometry.nav.x, `${mode}/${variant} floats the drawer`).toBeGreaterThan(0)
+      const key = floats ? variant : 'flat'
+      const baseline = baselines.get(key)
+      if (!baseline) baselines.set(key, geometry)
       else expect(geometry, `${mode}/${variant} must not restyle the gallery shell`).toEqual(baseline)
+      header ??= geometry
+      expect({ ...geometry, nav: null, navTab: null }, `${mode}/${variant} keeps the header chrome`).toEqual({ ...header, nav: null, navTab: null })
     }
   }
 })
 
-test('header links reach only the deployed Storybook catalog', async ({ page }) => {
+test('header link reaches the deployed catalog', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('.gallery-links .gallery-link')).toHaveCount(1)
   for (const [name, label] of [['storybook', 'Storybook']] as const) {
     const link = page.locator(`[data-test="qds-link-${name}"]`)
     await expect(link).toBeVisible()

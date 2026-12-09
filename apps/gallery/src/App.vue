@@ -16,6 +16,17 @@ import {
   PhLeaf,
   PhDrop,
   PhCircle,
+  PhAppWindow,
+  PhBooks,
+  PhColumns,
+  PhCube,
+  PhImageSquare,
+  PhPlug,
+  PhShapes,
+  PhSwatches,
+  PhTextAa,
+  PhTextbox,
+  PhTextT,
 } from '@phosphor-icons/vue'
 import {
   useDesignSystem,
@@ -47,7 +58,10 @@ import { galleryHash, parseGalleryHash, type GalleryTab } from './gallery-url'
 const $q = useQuasar()
 const ds = useDesignSystem()
 
-const tab = ref<GalleryTab>(parseGalleryHash(typeof window === 'undefined' ? '' : window.location.hash).tab)
+const config = parseGalleryHash(typeof window === 'undefined' ? '' : window.location.hash)
+const tab = ref<GalleryTab>(config.tab)
+// Compare frames are content-only: chrome and URL writes belong to the host page.
+const embedded = config.embed
 let applyingUrl = false
 
 const modes: DesignSystemMode[] = ['light', 'dark', 'system']
@@ -72,37 +86,37 @@ const linkIcons: Record<string, Component> = {
   storybook: PhBookOpenText,
 }
 
-const navGroups: { label: string, tabs: { name: GalleryTab, label: string }[] }[] = [
+const navGroups: { label: string, tabs: { name: GalleryTab, label: string, icon: Component }[] }[] = [
   {
     label: 'Foundations',
     tabs: [
-      { name: 'tokens', label: 'Tokens' },
-      { name: 'typography', label: 'Typography' },
-      { name: 'icons', label: 'Icons' },
-      { name: 'fonts', label: 'Fonts' },
+      { name: 'tokens', label: 'Tokens', icon: PhPalette },
+      { name: 'typography', label: 'Typography', icon: PhTextAa },
+      { name: 'icons', label: 'Icons', icon: PhShapes },
+      { name: 'fonts', label: 'Fonts', icon: PhTextT },
     ],
   },
   {
     label: 'Components',
     tabs: [
-      { name: 'components', label: 'Components' },
-      { name: 'forms', label: 'Forms' },
-      { name: 'catalog', label: 'Catalog' },
-      { name: 'plugins', label: 'Plugins' },
-      { name: 'window', label: 'Window' },
+      { name: 'components', label: 'Components', icon: PhCube },
+      { name: 'forms', label: 'Forms', icon: PhTextbox },
+      { name: 'catalog', label: 'Catalog', icon: PhBooks },
+      { name: 'plugins', label: 'Plugins', icon: PhPlug },
+      { name: 'window', label: 'Window', icon: PhAppWindow },
     ],
   },
   {
     label: 'Systems',
     tabs: [
-      { name: 'variants', label: 'Variants' },
-      { name: 'scenes', label: 'Scenes' },
-      { name: 'compare', label: 'Compare' },
+      { name: 'variants', label: 'Variants', icon: PhSwatches },
+      { name: 'scenes', label: 'Scenes', icon: PhImageSquare },
+      { name: 'compare', label: 'Compare', icon: PhColumns },
     ],
   },
   {
     label: 'Patterns',
-    tabs: [{ name: 'apps', label: 'Apps' }],
+    tabs: [{ name: 'apps', label: 'Apps', icon: PhSquaresFour }],
   },
 ]
 
@@ -141,7 +155,7 @@ function onInkColor(color: InkColor) {
 }
 
 function syncUrl() {
-  if (typeof window === 'undefined' || applyingUrl) return
+  if (typeof window === 'undefined' || applyingUrl || embedded) return
   const nextHash = galleryHash(tab.value, ds.variant.value, window.location.hash)
   if (window.location.hash !== nextHash) {
     window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}${nextHash}`)
@@ -155,6 +169,9 @@ function onHashChange() {
     tab.value = next.tab
     // Page-only/invalid in-session links retain the ongoing selection.
     if (next.variant) ds.setVariant(next.variant)
+    if (next.mode) ds.setMode(next.mode)
+    if (next.ink) ds.setInkColor(next.ink)
+    if (next.palette) ds.setShadcnBaseColor(next.palette)
   } finally {
     applyingUrl = false
   }
@@ -194,12 +211,12 @@ watch(tab, revealActiveGalleryTab)
 </script>
 
 <template>
-  <q-layout view="hHh LpR fFf">
+  <q-layout view="hHh LpR fFf" class="gallery-layout" :class="{ 'gallery--embedded': embedded }">
     <a v-if="isPreview" class="gallery-preview" href="/" data-test="ods-preview-banner">
       Alpha preview — v1.0.0-alpha · stable site
     </a>
-    <q-header class="gallery-header">
-      <q-toolbar>
+    <q-header v-if="!embedded" class="gallery-header ods-floating-off">
+      <q-toolbar class="ods-glass-bar">
         <q-btn
           flat
           round
@@ -366,6 +383,7 @@ watch(tab, revealActiveGalleryTab)
     </q-header>
 
     <q-drawer
+      v-if="!embedded"
       id="gallery-nav"
       v-model="drawerOpen"
       show-if-above
@@ -379,13 +397,15 @@ watch(tab, revealActiveGalleryTab)
         vertical
         no-caps
         align="left"
-        indicator-color="transparent"
+        :indicator-color="activeVariant.name === 'default' ? undefined : 'transparent'"
         class="gallery-tabs gallery-nav"
         @click="closeOverlayDrawer"
       >
         <template v-for="group in navGroups" :key="group.label">
           <div class="gallery-nav__header">{{ group.label }}</div>
-          <q-tab v-for="page in group.tabs" :key="page.name" :name="page.name" :label="page.label" />
+          <q-tab v-for="page in group.tabs" :key="page.name" :name="page.name">
+            <span class="gallery-nav__item"><component :is="page.icon" class="gallery-nav__icon" aria-hidden="true" weight="duotone" /><span class="gallery-nav__label">{{ page.label }}</span></span>
+          </q-tab>
         </template>
       </q-tabs>
     </q-drawer>
@@ -396,7 +416,7 @@ watch(tab, revealActiveGalleryTab)
           <q-tab-panel name="tokens"><TokensSection /></q-tab-panel>
           <q-tab-panel name="typography"><TypographySection /></q-tab-panel>
           <q-tab-panel name="compare"><CompareSection /></q-tab-panel>
-          <q-tab-panel name="components"><ComponentsSection /></q-tab-panel>
+          <q-tab-panel name="components"><ComponentsSection :base-preview="config.basePreview" /></q-tab-panel>
           <q-tab-panel name="forms"><FormsSection /></q-tab-panel>
           <q-tab-panel name="apps"><AppsSection /></q-tab-panel>
           <q-tab-panel name="catalog"><CatalogSection /></q-tab-panel>
@@ -440,9 +460,28 @@ watch(tab, revealActiveGalleryTab)
   --ods-button-radius: 9999px;
 }
 
+.ods-variant-glass .gallery-layout:not(.gallery--embedded) {
+  background: url('./glass-landscape.webp') center / cover no-repeat fixed;
+}
+
+.ods-variant-glass .gallery-page {
+  background: var(--ods-surface-1);
+}
+
+.ods-variant-glass .gallery-title__sub,
+.ods-variant-glass .gallery-nav__header {
+  color: var(--ods-fg-muted);
+  opacity: 1;
+}
+
 .gallery-page {
   min-height: 0;
   padding: var(--ods-space-md);
+}
+
+/* A compare frame is content only: it keeps a tighter margin than the hosted page. */
+.gallery--embedded .gallery-page {
+  padding: var(--ods-space-sm);
 }
 
 .gallery-header {
@@ -566,6 +605,18 @@ watch(tab, revealActiveGalleryTab)
   border: 0;
 }
 
+@media (prefers-contrast: more), (forced-colors: active) {
+  .ods-variant-glass .gallery-header :deep(.q-btn) {
+    outline: 1px solid var(--_ods-glass-forced-button, var(--_ods-glass-control-edge));
+    outline-offset: -1px;
+  }
+
+  .ods-variant-glass .gallery-header :deep(.q-btn:focus-visible) {
+    outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus);
+    outline-offset: -2px;
+  }
+}
+
 .gallery-palette-slot {
   padding: 0.5rem;
 }
@@ -624,11 +675,50 @@ watch(tab, revealActiveGalleryTab)
   min-width: 0;
 }
 
+.gallery-nav__item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+.gallery-nav__icon {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  opacity: 0.72;
+}
+
+.gallery-nav :deep(.q-tab--active) .gallery-nav__icon {
+  opacity: 1;
+}
+
 .gallery-nav.gallery-nav.gallery-nav :deep(.q-tab--active) {
   background: color-mix(in srgb, var(--ods-color-primary) 12%, transparent);
   /* A light-on-light primary (term amber) is unreadable as a label; the tint carries the accent. */
   color: var(--ods-fg-strong);
   font-weight: 560;
+}
+
+.ods-variant-default .gallery-nav.gallery-nav.gallery-nav :deep(.q-tab--active) {
+  background: var(--ods-state-selected);
+}
+
+.ods-variant-zen .gallery-nav.gallery-nav.gallery-nav :deep(.q-tab--active) {
+  background: var(--ods-surface-brand-soft);
+  color: var(--ods-fg-brand);
+}
+
+.ods-variant-default .gallery-nav :deep(.q-tab--active .q-tab__indicator) {
+  width: 3px;
+  inset-block: calc(50% - 0.5rem);
+  color: var(--ods-tab-active-rail);
+}
+
+.ods-variant-glass .gallery-nav.gallery-nav.gallery-nav :deep(.q-tab--active) {
+  background: var(--_ods-glass-selection-fill);
+  color: var(--_ods-glass-selection-label);
+  font-weight: var(--ods-font-weight-semibold);
 }
 
 /* Ink has no tints: the current page inverts. */
@@ -637,7 +727,7 @@ watch(tab, revealActiveGalleryTab)
   color: var(--ods-bg-card);
 }
 
-.gallery-panels :deep(.q-tab-panel) {
+.gallery-panels > :deep(.q-panel > .q-tab-panel) {
   padding: 0;
 }
 

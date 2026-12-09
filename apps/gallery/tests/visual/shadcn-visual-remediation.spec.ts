@@ -212,7 +212,9 @@ test('T180 filled secondary roles and landscape clock retain native bounds', asy
       expect((await paint(button)).textContrast, `${palette}/${mode}/${role} solid pairing`).toBeGreaterThanOrEqual(4.5)
     }
     const outline = page.locator('[data-oracle="button"]').getByRole('button', { name: 'Outline', exact: true })
-    expect((await paint(outline)).borderContrast).toBeGreaterThanOrEqual(3)
+    await page.emulateMedia({ contrast: 'more' })
+    expect((await paint(outline)).borderContrast, 'increased contrast restores the 3:1 edge').toBeGreaterThanOrEqual(3)
+    await page.emulateMedia({ contrast: 'no-preference' })
   }
   await info.attach('filled-secondary-normal-motion', { body: await page.locator('[data-oracle="button"]').screenshot({ animations: 'allow' }), contentType: 'image/png' })
   await page.goto('/#catalog')
@@ -572,4 +574,26 @@ test('T178 authored parallax caption has a complete contrast-safe scrim', async 
   await info.attach('parallax-caption-native-image-fallback', { body: await parallax.screenshot({ animations: 'allow' }), contentType: 'image/png' })
   await image.evaluate((element, original) => { (element as HTMLImageElement).src = original! }, src)
   await info.attach('parallax-caption-paint-and-coverage', { body: JSON.stringify(evidence), contentType: 'application/json' })
+})
+
+test('shadcn empty rating stars stay 3:1 and slider markers keep the selection solid', async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.goto('/#catalog')
+  const star = page.locator('[data-test="qds-rating-active"] .q-rating__icon:not(.q-rating__icon--active)').first()
+  const slider = page.locator('[data-test="qds-catalog-slider"]')
+  for (const palette of SHADCN_PALETTES) for (const mode of ['light', 'dark'] as const) {
+    await applyShadcn(page, mode, palette)
+    expect.soft((await paint(star)).textContrast, `${palette} ${mode} empty star`).toBeGreaterThanOrEqual(3)
+    const tick = await slider.evaluate(element => {
+      const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
+      const rgba = (color: string) => { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = color; ctx.fillRect(0, 0, 1, 1); const d = ctx.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255] }
+      const over = (front: number[], back: number[]) => [0, 1, 2].map(i => front[i] * front[3] + back[i] * (1 - front[3])).concat(1)
+      const luminance = (c: number[]) => c.slice(0, 3).reduce((sum, v, i) => { const n = v / 255; return sum + (n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4) * [0.2126, 0.7152, 0.0722][i] }, 0)
+      const fill = over(rgba(getComputedStyle(element.querySelector('.q-slider__selection')!).backgroundColor), [255, 255, 255, 1])
+      const mark = over(rgba(getComputedStyle(element.querySelector('.q-slider__markers')!).color), fill)
+      const [a, b] = [luminance(mark), luminance(fill)]
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+    })
+    expect.soft(tick, `${palette} ${mode} marker ticks over the selection`).toBeLessThan(1.5)
+  }
 })

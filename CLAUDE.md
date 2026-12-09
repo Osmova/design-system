@@ -12,8 +12,8 @@ Quasar component overrides, and a runtime light/dark/system + variant controller
 The fifth variant, `shadcn`, provides opaque New York-inspired native Quasar styling with
 Neutral/Gray/Zinc/Stone/Slate palettes. It requires Quasar >=2.35; the existing ^2.0.0 peer range
 remains for existing variants. No mandatory Tailwind/Reka dependency is introduced. The sixth,
-`zen`, is the soft reading surface: linen paper with sage controls, generous radii, gentle diffuse depth,
-and an essential edge on every control, with an opt-in `.ods-reading` presentation. The seventh,
+`zen`, is the soft reading surface: cool mist and slate, sage and sunset accents, generous radii, and soft diffuse depth.
+Increased contrast restores strong control edges, and `.ods-reading` removes decorative depth and motion. The seventh,
 `glass`, is inspired by Apple's design language: controls and bars float on a translucent functional
 layer above opaque content, prominent controls are capsules, nested shapes are concentric (private
 `--_ods-glass-*` geometry tokens), and tint is reserved for role fills and selection. Translucency is
@@ -29,7 +29,7 @@ selectors. Anything that is not generic, reusable visual language does not belon
 
 pnpm workspace: `packages/quasar` (the published `@osmova/quasar-design-system`), `apps/gallery` (release gate),
 `apps/storybook` (catalog), `examples/shadcn-reference`. Root scripts proxy to them; package paths below
-(`src/`, `tokens/`, `scripts/`, `tests/`) are relative to `packages/quasar`. Changesets run in `alpha` pre mode.
+(`src/`, `scripts/`, `tests/`, `catalog/`, `docs/`) are relative to `packages/quasar`. Changesets run in `alpha` pre mode.
 `scripts/rename-map.json` is the 0.x → 1.0 `qds` → `ods` map (`pnpm rename:check` must report 0).
 
 ## Commands
@@ -39,9 +39,10 @@ pnpm workspace: `packages/quasar` (the published `@osmova/quasar-design-system`)
 - `pnpm gallery:dev` — run the example gallery (`apps/gallery`, a Quasar SPA that consumes the package).
 - `pnpm gallery:build` — build the static gallery.
 - `pnpm gallery:test` — Playwright visual gate (the release gate; keep it green).
+- `pnpm catalog:storybook` / `pnpm catalog:storybook:build` — the Storybook component catalog (`apps/storybook`), one tree for design review. Demos stay
+  single-source in the gallery (stories render its sections); `Playground`/`States` stories render bare Quasar components with args via
+  `componentStories()`. Add demos to the gallery; add a `Components/<Family>/<Name>` story for every new skinned component (`tests/coverage.spec.ts` gates it).
 - `pnpm test:runtime` — mandatory Node SSR/controller, independent color, and browser-cascade checks.
-- `pnpm tokens` — regenerate `src/tokens/generated/` from `tokens/`; `pnpm build` runs it and `pnpm test:runtime` fails on stale output (`tests/runtime/tokens.test.mjs`).
-- `pnpm test:tokens:parity [ref]` — every `--ods-*` value per variant, palette, scheme and media condition must resolve as on `ref` (default `HEAD`; the ref needs the `packages/quasar` layout).
 - `pnpm css:budget` — finite source and Sass-compressed/gzip-9 budgets, both main exports and separate optional extensions.
 - `pnpm verify:publish` — budget, build, typecheck, runtime checks, and pack dry-run; never skip runtime checks.
 - `pnpm shadcn-reference:check` / `pnpm shadcn-reference:build` — isolated pinned upstream reference.
@@ -61,10 +62,9 @@ Validate visual work via `typecheck` + visual review in the gallery.
    `quasar.variables.scss` via `@use '@osmova/quasar-design-system/quasar-variables' as *`. Always
    override a Quasar variable here *before* reaching for a direct component selector.
 2. **Design tokens as CSS custom properties** — `--ods-*` vars defined in `src/themes/default.scss`,
-   sourced from DTCG JSON in `tokens/**/*.tokens.json` (primitives, light/dark semantics, one file per
-   variant). `pnpm tokens` (Style Dictionary) generates the Sass maps in `src/tokens/generated/`; `src/tokens/_default.scss`
-   and `_shadcn.scss` forward them and add only derived values (rgb channels, shadows, aliases). The JSON is the single
-   source of truth for design values — edit it, never the generated files, and never hardcode a second copy.
+   sourced from Sass maps in `src/tokens/_default.scss` (`$palette`, `$palette-rgb`, surfaces, text,
+   borders, `$space`, `$radius`, `$font`, motion, state opacities, focus ring). This is the single
+   source of truth for design values — never hardcode a second copy of a brand value.
 3. **Direct component selectors** — `src/css/components/_*.scss`, only for behavior/polish Quasar
    variables can't express. These must be scoped under `.ods-ui` and consume `var(--ods-*)` tokens.
 
@@ -91,7 +91,8 @@ do not silently recolor it or extend library-palette guarantees to arbitrary aut
 ### CSS delivery
 
 `pnpm build` compiles `src/css/index(.layered).scss` and `scripts/css-partition.mjs` writes `dist/css/index.css`
-(shared + `win`) and `dist/css/variants/<name>.css`, each the full stylesheet in source order minus every other
+(shared + Osmova `default`, identical to `variants/default.css`) and `dist/css/variants/<name>.css` (`win` ships only as
+`variants/win.css`), each the full stylesheet in source order minus every other
 variant's rules (plus `layered/` twins). Separate additive files would reorder equal-specificity ties, so variant
 files are complete and replace `./css`. `./css`, `./css/layered` and `./css/variants/*` export those files;
 `./css/all` keeps the SCSS source. A new variant needs no extra wiring as long as every rule is scoped by

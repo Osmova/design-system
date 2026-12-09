@@ -12,15 +12,13 @@
     "resolveJsonModule": true,
     "baseUrl": ".",
     "paths": {
-      "@ods-catalog/*": ["../../packages/quasar/catalog/*"],
-      "@gallery/*": ["../gallery/src/*"]
+      "@ods-catalog/*": ["../../packages/quasar/catalog/*"]
     }
   },
   "include": [
     ".storybook/**/*.ts",
     "stories/**/*.ts",
-    "demos/**/*.vue",
-    "playwright.*.ts",
+    "playwright.proof.config.ts",
     "tests/**/*.ts",
     "../../packages/quasar/catalog/manifest.json",
     "../../packages/quasar/catalog/control.json"

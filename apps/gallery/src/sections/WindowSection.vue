@@ -68,10 +68,9 @@ const maximized = ref(false)
 
 .catalog-window__stage {
   padding: var(--ods-space-md);
+  border: 1px solid var(--ods-chrome-border-soft);
   border-radius: var(--ods-radius-xl);
-  background:
-    radial-gradient(circle at top right, rgba(var(--ods-color-primary-rgb), 0.13), transparent 24rem),
-    var(--ods-surface-1);
+  background: var(--ods-surface-1);
 }
 
 .catalog-window__content {

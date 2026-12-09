@@ -19,7 +19,7 @@ const overflowItems = ['Workspace', 'Design library', 'Component catalog', 'Navi
       <q-breadcrumbs-el v-for="item in breadcrumbItems" :key="item" :label="item" />
     </q-breadcrumbs>
 
-    <q-banner rounded class="catalog-banner">
+    <q-banner rounded class="catalog-banner q--avoid-card-border">
       This section keeps examples lightweight: local state only, no uploads, no business-specific data.
     </q-banner>
 

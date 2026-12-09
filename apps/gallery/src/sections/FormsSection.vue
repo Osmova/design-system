@@ -36,9 +36,9 @@ const variants = [
   { name: 'borderless', props: { borderless: true }, class: '' },
 ] as const
 const sizes = [
-  { name: 'dense', dense: true, class: '', label: 'Dense (24)' },
-  { name: 'default', dense: false, class: '', label: 'Default (32)' },
-  { name: 'lg', dense: false, class: 'ods-field--lg', label: 'Large (40)' },
+  { name: 'dense', dense: true, class: '', label: 'Dense' },
+  { name: 'default', dense: false, class: '', label: 'Default' },
+  { name: 'lg', dense: false, class: 'ods-field--lg', label: 'Large' },
 ] as const
 
 const workspace = ref('Northwind Ops')
@@ -87,6 +87,24 @@ const channelOptions = [
   { label: 'Push', value: 'push' },
   { label: 'SMS', value: 'sms', disable: true },
 ]
+
+const faqEntries = [
+  {
+    question: 'Do variants change component behaviour?',
+    caption: 'No',
+    answer: 'Variants are mood shifts expressed as CSS classes over the same token system, so markup and behaviour stay identical.',
+  },
+  {
+    question: 'Can a page adopt one variant without the runtime controller?',
+    caption: 'Yes',
+    answer: 'Keep the variant, mode and palette attributes on one element and import the matching variant stylesheet; persistence and system syncing become the app job.',
+  },
+  {
+    question: 'Where do the design values live?',
+    caption: 'src/tokens',
+    answer: 'One Sass map emits the public --ods-* custom properties; component rules read them through var() instead of keeping a second copy of a value.',
+  },
+] as const
 
 const timezone = ref('UTC+01:00 Paris')
 const timezoneOptions = ['UTC', 'UTC+01:00 Paris', 'UTC-05:00 New York']
@@ -193,6 +211,7 @@ function onPinBackspace(index: number) {
             <label class="ods-form-field__label" for="forms-handle">Handle</label>
             <span class="ods-form-field__hint">Optional</span>
           </div>
+          <p class="ods-form-field__description">Appears in mentions and profile links.</p>
           <q-input
             v-model="handle"
             for="forms-handle"
@@ -208,7 +227,8 @@ function onPinBackspace(index: number) {
           <p id="forms-handle-error" class="ods-form-field__error" role="alert">Handle is already taken.</p>
         </div>
 
-        <div data-test="qds-forms-label-hint">
+        <div class="ods-form-field" data-test="qds-forms-label-hint">
+          <p class="ods-form-field__description">Shown next to your avatar.</p>
           <q-input v-model="displayName" name="forms-display-name" outlined label-slot>
             <template #label>Display name <span class="ods-field__hint">Optional</span></template>
           </q-input>
@@ -240,7 +260,7 @@ function onPinBackspace(index: number) {
 
     <q-card class="q-pa-lg" data-test="qds-forms-variants">
       <div class="text-h6 ods-display q-mb-xs">Variants &amp; sizes</div>
-      <div class="ods-text-muted q-mb-md">Fluent heights 24 / 32 / 40: <code>dense</code>, default, <code>.ods-field--lg</code>.</div>
+      <div class="ods-text-muted q-mb-md">Heights: <code>dense</code>, default, <code>.ods-field--lg</code>.</div>
       <div class="forms-matrix">
         <template v-for="variant in variants" :key="variant.name">
           <div class="forms-matrix__label ods-text-muted"><code>{{ variant.class || variant.name }}</code></div>
@@ -310,11 +330,11 @@ function onPinBackspace(index: number) {
       <div class="ods-field-group q-mb-lg" role="group" aria-label="Invite member" data-test="qds-forms-field-group">
         <q-input v-model="memberQuery" name="forms-member" outlined placeholder="name@example.com" aria-label="Member email" />
         <q-select v-model="memberRole" name="forms-member-role" :options="roleOptions" outlined aria-label="Role" />
-        <q-btn unelevated color="primary" no-caps label="Invite" />
+        <q-btn unelevated color="secondary" no-caps label="Invite" data-test="qds-forms-field-group-action" />
       </div>
       <div class="ods-field-group q-mb-sm" role="group" aria-label="Join waitlist" data-test="qds-forms-field-group-pair">
         <q-input v-model="waitlistEmail" name="forms-waitlist" outlined placeholder="you@example.com" aria-label="Waitlist email" />
-        <q-btn unelevated color="primary" no-caps label="Join" />
+        <q-btn unelevated color="secondary" no-caps label="Join" data-test="qds-forms-field-group-pair-action" />
       </div>
       <div class="ods-field-group q-mb-lg" role="group" aria-label="Filter members" data-test="qds-forms-field-group-button-first">
         <q-btn outline no-caps label="Filter" />
@@ -408,7 +428,7 @@ function onPinBackspace(index: number) {
           </q-file>
         </div>
 
-        <div data-test="qds-forms-pin-block">
+        <div class="forms-grid__full" data-test="qds-forms-pin-block">
           <div id="forms-pin-label" class="ods-form-field__label q-mb-xs">Verification code</div>
           <div class="ods-pin" role="group" aria-labelledby="forms-pin-label" data-test="qds-forms-pin">
             <q-input
@@ -454,7 +474,7 @@ function onPinBackspace(index: number) {
           :aria-pressed="category === pill.value"
           @update:selected="category = pill.value"
         >
-          <component :is="pill.icon" :size="16" weight="duotone" :class="pill.color" />
+          <component :is="pill.icon" :size="16" :weight="ds.variant.value === 'default' ? 'light' : 'duotone'" :class="ds.variant.value === 'default' ? undefined : pill.color" />
           {{ pill.label }}
         </q-chip>
       </div>
@@ -544,10 +564,36 @@ function onPinBackspace(index: number) {
         </div>
       </div>
     </q-card>
+
+    <q-card class="q-pa-lg" data-test="qds-forms-faq">
+      <div id="forms-faq-heading" class="text-h6 ods-display q-mb-xs">Divider-only FAQ</div>
+      <div class="ods-text-muted q-mb-md">Roomy block padding on the spacing scale with separators as the only cue.</div>
+      <q-list separator role="group" aria-labelledby="forms-faq-heading" class="ods-demo-faq" data-test="qds-faq-list">
+        <q-expansion-item
+          v-for="(entry, index) in faqEntries"
+          :key="entry.question"
+          :label="entry.question"
+          :caption="entry.caption"
+          :default-opened="index === 0"
+          header-class="ods-demo-faq__header"
+          :data-test="`qds-faq-entry-${index + 1}`"
+        >
+          <div class="ods-demo-faq__body ods-text-muted">{{ entry.answer }}</div>
+        </q-expansion-item>
+      </q-list>
+    </q-card>
   </div>
 </template>
 
 <style scoped>
+.ods-demo-faq :deep(.ods-demo-faq__header) {
+  padding-block: var(--ods-space-md);
+}
+
+.ods-demo-faq__body {
+  padding: 0 var(--ods-space-lg) var(--ods-space-md);
+}
+
 .forms-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
@@ -555,11 +601,15 @@ function onPinBackspace(index: number) {
   align-items: start;
 }
 
+.forms-grid__full {
+  grid-column: 1 / -1;
+}
+
 .forms-matrix {
   display: grid;
   grid-template-columns: minmax(6rem, auto) repeat(3, minmax(0, 1fr));
   gap: var(--ods-space-md);
-  align-items: end;
+  align-items: start;
 }
 
 .forms-matrix__label {

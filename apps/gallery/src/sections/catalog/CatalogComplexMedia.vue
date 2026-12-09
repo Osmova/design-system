@@ -108,9 +108,9 @@ function mediaSvg(title: string, subtitle: string, from: string, via: string, to
       <path d="M0 414 C180 318 290 494 470 386 S735 260 960 350 V540 H0 Z" fill="white" fill-opacity=".16"/>
       <circle cx="744" cy="132" r="156" fill="url(#orb)"/>
       <circle cx="202" cy="392" r="194" fill="url(#orb)"/>
-      <rect x="64" y="66" width="420" height="162" rx="32" fill="black" fill-opacity=".18"/>
-      <text x="96" y="132" font-family="Inter, Arial, sans-serif" font-size="54" font-weight="750" fill="white">${title}</text>
-      <text x="98" y="184" font-family="Inter, Arial, sans-serif" font-size="28" fill="white" fill-opacity=".86">${subtitle}</text>
+      <rect x="250" y="189" width="460" height="162" rx="32" fill="black" fill-opacity=".18"/>
+      <text x="480" y="258" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="54" font-weight="750" fill="white">${title}</text>
+      <text x="480" y="310" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="28" fill="white" fill-opacity=".86">${subtitle}</text>
     </svg>
   `)
 }
@@ -132,8 +132,8 @@ const inkMediaOptions = [
   { cls: 'ods-media-color-reveal', label: 'colour once when it appears' },
 ]
 const visualImage = mediaSvg('ODS Gallery', 'Static media surface', '#6366f1', '#06b6d4', '#f59e0b')
-const loadingImageSrc = '/ods-media-loading.svg'
-const errorImageSrc = '/ods-media-error.svg'
+const loadingImageSrc = `${import.meta.env.BASE_URL}ods-media-loading.svg`
+const errorImageSrc = `${import.meta.env.BASE_URL}ods-media-error.svg`
 const carouselSlides = [
   {
     name: 'ink',
@@ -256,7 +256,7 @@ onBeforeUnmount(() => {
             Comfortable entries retain readable rails and content.
           </q-timeline-entry>
         </q-timeline>
-        <q-timeline color="primary" layout="dense" class="q-mt-md" data-test="qds-timeline-dense">
+        <q-timeline color="primary" layout="dense" class="q-mt-md catalog-timeline-dense" data-test="qds-timeline-dense">
           <q-timeline-entry title="Dense proof" subtitle="Compact alignment" side="right" :icon="ppSliders">
             Dense timeline content remains locally deterministic.
           </q-timeline-entry>
@@ -267,6 +267,7 @@ onBeforeUnmount(() => {
         <div class="catalog-label">QStepper horizontal</div>
         <q-stepper
           v-model="horizontalStep"
+          :contracted="$q.screen.lt.sm"
           flat
           bordered
           header-nav
@@ -368,7 +369,7 @@ onBeforeUnmount(() => {
           <div class="absolute-bottom catalog-media-caption">Standalone image surface</div>
         </q-img>
         <div class="catalog-label q-mt-md">QImg state proof</div>
-        <div class="catalog-grid catalog-grid--two">
+        <div class="catalog-grid catalog-grid--two q-mb-md">
           <div class="catalog-img-proof">
             <q-img :src="loadingImageSrc" alt="Loading media preview" loading="eager" :ratio="16 / 9" class="catalog-image" data-test="qds-img-loading">
               <template #loading><div class="column flex-center q-gutter-xs" data-test="qds-img-loading-state"><q-spinner color="primary" size="1.5rem" /><span>Loading preview</span></div></template>
@@ -433,7 +434,7 @@ onBeforeUnmount(() => {
           <q-carousel-slide name="first" class="catalog-vertical-slide">Vertical first panel</q-carousel-slide>
           <q-carousel-slide name="second" class="catalog-vertical-slide">Vertical second panel</q-carousel-slide>
           <template #control>
-            <q-carousel-control position="left" :offset="[8, 8]"><div class="catalog-carousel-controls"><q-btn dense round outline aria-label="Show first vertical panel" :aria-current="verticalCarouselSlide === 'first' ? 'true' : undefined" @click="verticalCarouselSlide = 'first'"><q-icon :name="ppArrowUp" /></q-btn><q-btn dense round outline aria-label="Show second vertical panel" :aria-current="verticalCarouselSlide === 'second' ? 'true' : undefined" @click="verticalCarouselSlide = 'second'"><q-icon :name="ppArrowDown" /></q-btn></div></q-carousel-control>
+            <q-carousel-control position="left" :offset="[8, 8]"><div class="catalog-carousel-controls catalog-carousel-controls--stacked"><q-btn dense round outline aria-label="Show first vertical panel" :aria-current="verticalCarouselSlide === 'first' ? 'true' : undefined" @click="verticalCarouselSlide = 'first'"><q-icon :name="ppArrowUp" /></q-btn><q-btn dense round outline aria-label="Show second vertical panel" :aria-current="verticalCarouselSlide === 'second' ? 'true' : undefined" @click="verticalCarouselSlide = 'second'"><q-icon :name="ppArrowDown" /></q-btn></div></q-carousel-control>
           </template>
         </q-carousel>
       </div>
@@ -441,7 +442,7 @@ onBeforeUnmount(() => {
       <div class="catalog-demo">
         <div class="catalog-label">QParallax</div>
         <q-parallax :src="visualImage" :height="220">
-          <div class="catalog-parallax-caption text-white text-h5 ods-display" data-test="qds-parallax-caption">Parallax surface</div>
+          <div class="catalog-parallax-caption text-h5 ods-display" data-test="qds-parallax-caption">Parallax surface</div>
         </q-parallax>
       </div>
 
@@ -507,8 +508,9 @@ onBeforeUnmount(() => {
           size="96px"
           :thickness="0.18"
           color="primary"
-          track-color="grey-3"
+          :track-color="$q.dark.isActive ? 'dark-separator' : 'separator'"
           data-test="qds-knob"
+          aria-label="Progress knob"
         />
       </div>
 
@@ -534,7 +536,7 @@ onBeforeUnmount(() => {
         <!-- Root class hook: Quasar 2.25+ routes $attrs to QEditor's content node and teleports
              the .q-editor root (which keeps `class`, the frame, and the `fullscreen` modifier)
              when full-screen, so root-geometry proofs anchor here while data-test lands on content. -->
-        <q-editor v-model="editor" min-height="8rem" :toolbar="editorToolbar" class="ods-editor-proof" data-test="qds-editor" />
+        <q-editor v-model="editor" min-height="8rem" :toolbar="editorToolbar" class="ods-editor-proof" data-test="qds-editor" aria-label="Rich text editor" />
         <div class="catalog-label q-mt-md">QEditor read-only</div>
         <q-editor v-model="readonlyEditor" readonly min-height="5rem" :toolbar="[]" class="ods-editor-proof-readonly" data-test="qds-editor-readonly" />
       </div>
@@ -637,9 +639,17 @@ onBeforeUnmount(() => {
   border-bottom: var(--ods-border-width-control) solid var(--ods-separator-color);
 }
 
+.catalog-carousel-controls--stacked {
+  flex-direction: column;
+}
+
+.catalog-timeline-dense {
+  padding-inline-start: var(--ods-space-sm);
+}
+
 .catalog-vertical-slide {
   padding: var(--ods-space-md);
-  padding-left: 5rem;
+  padding-inline-start: 5rem;
 }
 
 .catalog-img-proof {

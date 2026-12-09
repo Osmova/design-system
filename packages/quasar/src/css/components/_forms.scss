@@ -1,47 +1,35 @@
 @use '../importance';
-$one: ':is(.ods-ui.ods-variant-one, .ods-ui .ods-variant-one)';
-$shadcn: '.ods-variant-shadcn:is(.ods-ui,.ods-ui *)';
-$shadcn-roles: ':is(.bg-primary, .bg-secondary, .bg-accent, .bg-positive, .bg-negative, .bg-warning, .bg-info)';
 
 @mixin styles {
   .ods-ui .q-option-group {
     display: flex;
     flex-direction: column;
-    gap: var(--ods-space-xs);
+    gap: var(--ods-space-sm);
     color: var(--ods-fg-default);
   }
 
-  .ods-ui .q-option-group--inline { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--ods-space-xs) var(--ods-space-md); }
+  .ods-ui .q-option-group--inline { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--ods-space-sm) var(--ods-space-md); }
   .ods-ui .q-option-group--inline > div { display: inline-flex; }
 
-  .ods-ui .q-option-group :is(.q-checkbox, .q-radio, .q-toggle) {
-    min-height: var(--ods-control-size-md);
-    padding-inline: 0 var(--ods-space-sm);
-    border-radius: var(--ods-radius-control);
-    transition: background-color var(--ods-motion-fast);
-  }
-
-  .ods-ui .q-option-group :is(.q-checkbox, .q-radio, .q-toggle):is(:hover, :focus-within) { background: var(--ods-state-hover); }
-
+  // Choice cards: the whole option is the hit area; selection is a soft role fill and edge.
   .ods-ui .ods-option-group--card { gap: var(--ods-space-sm); }
 
   .ods-ui .ods-option-group--card :is(.q-checkbox, .q-radio, .q-toggle) {
     display: flex;
     min-height: var(--ods-control-size-lg);
-    padding-block: var(--ods-space-xs);
+    padding-block: var(--ods-space-sm);
     padding-inline: var(--ods-space-sm) var(--ods-space-md);
-    background: var(--ods-control-fill-default);
-    border: var(--ods-border-width-control) solid var(--ods-control-stroke-secondary);
-    border-radius: var(--ods-radius-control);
+    background: var(--ods-field-bg);
+    border: var(--ods-border-width-control) solid var(--ods-stroke-default);
+    border-radius: var(--ods-radius-field);
     transition: background-color var(--ods-motion-fast), border-color var(--ods-motion-fast);
   }
 
-  .ods-ui .ods-option-group--card :is(.q-checkbox, .q-radio, .q-toggle):hover { background: var(--ods-control-fill-hover); }
-
   .ods-ui .ods-option-group--card :is(.q-checkbox, .q-radio, .q-toggle):has(> .q-checkbox__inner--truthy, > .q-radio__inner--truthy, > .q-toggle__inner--truthy) {
-    background: var(--ods-surface-brand-soft);
+    background: color-mix(in srgb, var(--ods-color-primary) 5%, var(--ods-field-bg));
     border-color: var(--ods-stroke-focus);
   }
+
   .ods-ui .q-file .q-field__native { align-items: center; gap: var(--ods-space-xs); }
 
   .ods-ui .q-file .q-file__dnd {
@@ -52,12 +40,12 @@ $shadcn-roles: ':is(.bg-primary, .bg-secondary, .bg-accent, .bg-positive, .bg-ne
     outline-offset: calc(-1 * var(--ods-space-xs));
   }
 
-  // Standalone pickers: neutral flyout surface, brand reserved for selection.
+  // Standalone pickers: neutral surface, brand reserved for selection.
   .ods-ui :is(.q-date, .q-time, .q-color-picker) {
     color: var(--ods-fg-default);
     background: var(--ods-bg-flyout);
-    border-radius: var(--ods-radius-lg);
-    box-shadow: var(--ods-elevation-card);
+    border-radius: var(--ods-radius-box);
+    box-shadow: var(--ods-shadow-sm);
     overflow: hidden;
   }
 
@@ -77,36 +65,41 @@ $shadcn-roles: ':is(.bg-primary, .bg-secondary, .bg-accent, .bg-positive, .bg-ne
   .ods-ui :is(.q-date__header-link, .q-time__link) {
     color: var(--ods-fg-muted);
     opacity: 1;
-    border-radius: var(--ods-radius-sm);
+    border-radius: var(--ods-radius-item);
     transition: color var(--ods-motion-fast), background-color var(--ods-motion-fast);
   }
 
   .ods-ui :is(.q-date__header-link, .q-time__link):is(:hover, :focus-visible) { background: var(--ods-state-hover); }
   .ods-ui :is(.q-date__header-link, .q-time__link):focus-visible { outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus); outline-offset: 0; }
   .ods-ui :is(.q-date__header-link--active, .q-time__link--active) { color: var(--ods-fg-strong); }
-  .ods-ui :is(.q-date__header-title-label, .q-time__header-label) { font-weight: var(--ods-font-weight-semibold); }
-  .ods-ui :is(.q-date__view, .q-date__months, .q-date__years) { padding: var(--ods-space-sm); }
-  .ods-ui :is(.q-date__months, .q-date__years-content) { gap: var(--ods-space-xs); }
-  .ods-ui .q-date__calendar-weekdays > div { color: var(--ods-fg-muted); font-weight: var(--ods-font-weight-semibold); opacity: 1; }
+  .ods-ui :is(.q-date__header-title-label, .q-time__header-label) { font-weight: var(--ods-font-weight-medium); }
+  .ods-ui :is(.q-date__view, .q-date__months, .q-date__years) { padding: 0.75rem; }
+  .ods-ui :is(.q-date__months, .q-date__years-content) { row-gap: var(--ods-space-xs); }
+  .ods-ui .q-date__years-item { min-width: 0; }
+  .ods-ui .q-date__years-item > .q-btn { padding-inline: var(--ods-space-xs); }
+  .ods-ui .q-date__calendar-weekdays > div { color: var(--ods-fg-muted); font-weight: var(--ods-font-weight-regular); opacity: 1; }
 
   .ods-ui :is(.q-date__calendar-item, .q-date__months-item, .q-date__years-item) > :is(.q-btn, div) {
     color: var(--ods-fg-default);
     font-weight: var(--ods-font-weight-regular);
-    border-radius: var(--ods-radius-full);
+    border-radius: var(--ods-radius-field);
     box-shadow: none;
   }
 
-  .ods-ui .q-date__calendar-item--out { opacity: 0.4; }
-  .ods-ui .q-date .q-date__today { color: var(--ods-fg-brand); box-shadow: inset 0 0 0 var(--ods-border-width-control) var(--ods-stroke-focus); }
-  .ods-ui :is(.q-date__range, .q-date__range-from, .q-date__range-to, .q-date__edit-range)::before { background: var(--ods-surface-brand-soft); opacity: 1; }
-  .ods-ui :is(.q-date__range, .q-date__edit-range) > .q-btn,
-  #{$shadcn} :is(.q-date__header, .q-time__header, .q-time__clock-position--active)#{$shadcn-roles} { @include importance.declarations { color: var(--ods-picker-on-fill, var(--ods-fg-default)) !important; } }
-  .ods-ui .q-date__range-from::before { border-start-start-radius: var(--ods-radius-full); border-end-start-radius: var(--ods-radius-full); }
-  .ods-ui .q-date__range-to::before { border-start-end-radius: var(--ods-radius-full); border-end-end-radius: var(--ods-radius-full); }
+  // Touch: day buttons fill their cell; a variant can keep the native cell padding and day width (win keeps 0.11).
+  @media (pointer: coarse) {
+    .ods-ui .q-date__calendar-item { padding: var(--ods-date-touch-item-padding, 0); }
+    .ods-ui .q-date__calendar-item > .q-btn { width: var(--ods-date-touch-day-width, 100%); height: 100%; min-height: var(--ods-button-dense-min-height); padding: 0; }
+  }
+
+  .ods-ui .q-date__calendar-item--out { opacity: var(--ods-disabled-opacity); }
+  .ods-ui .q-date .q-date__today { color: var(--ods-fg-strong); box-shadow: none; }
+  .ods-ui .q-date :where(.q-date__today) { background-color: var(--ods-state-hover); }
+  .ods-ui :is(.q-date__range, .q-date__range-from, .q-date__range-to, .q-date__edit-range)::before { background: var(--ods-state-hover); opacity: 1; }
+  .ods-ui :is(.q-date__range, .q-date__edit-range) > .q-btn { @include importance.declarations { color: var(--ods-picker-on-fill, var(--ods-fg-default)) !important; } }
+  .ods-ui .q-date__range-from::before { border-start-start-radius: var(--ods-radius-field); border-end-start-radius: var(--ods-radius-field); }
+  .ods-ui .q-date__range-to::before { border-start-end-radius: var(--ods-radius-field); border-end-end-radius: var(--ods-radius-field); }
   .ods-ui .q-date__event { background: var(--ods-color-primary); box-shadow: 0 0 0 1px var(--ods-bg-flyout); }
-  #{$one} .q-date__content { width: 100%; min-width: 0; }
-  #{$one} .q-date__arrow { width: auto; --ods-button-dense-min-height: 1.75rem; }
-  #{$one} .q-date__calendar-days { --ods-button-dense-min-height: 2rem; }
   .ods-ui :is(.q-date__actions, .q-time__actions) { gap: var(--ods-space-sm); padding: var(--ods-space-sm) var(--ods-space-md) var(--ods-space-md); }
 
   .ods-ui :is(.q-date__navigation .q-btn, .q-date__calendar-item button, .q-date__months-item .q-btn, .q-date__years-item .q-btn):focus-visible {
@@ -116,14 +109,14 @@ $shadcn-roles: ':is(.bg-primary, .bg-secondary, .bg-accent, .bg-positive, .bg-ne
 
   .ods-ui .q-time__header-ampm {
     gap: 0.125rem;
-    padding: 0.125rem;
+    padding: 0.1875rem;
     background: var(--ods-segmented-track-bg);
-    border-radius: var(--ods-radius-control);
+    border-radius: calc(var(--ods-radius-field) + 0.125rem);
   }
 
   .ods-ui .q-time__header-ampm .q-time__link { min-width: 2.25rem; padding: 0.125rem var(--ods-space-xs); text-align: center; }
-  .ods-ui .q-time__header-ampm .q-time__link--active { background: var(--ods-segmented-thumb-bg); box-shadow: var(--ods-shadow-2), inset 0 0 0 var(--ods-border-width-control) var(--ods-stroke-subtle); }
-  .ods-ui .q-time__container-child { background: var(--ods-bg-surface-2); }
+  .ods-ui .q-time__header-ampm .q-time__link--active { color: var(--ods-segmented-thumb-fg, var(--ods-fg-strong)); background: var(--ods-segmented-thumb-bg); box-shadow: var(--ods-shadow-sm); }
+  .ods-ui .q-time__container-child { background: var(--ods-surface-muted); }
 
   .ods-ui .q-time__clock-position {
     color: var(--ods-fg-default);
@@ -135,6 +128,9 @@ $shadcn-roles: ':is(.bg-primary, .bg-secondary, .bg-accent, .bg-positive, .bg-ne
   .ods-ui .q-time__clock-position--active { color: var(--ods-text-on-primary); background: var(--ods-color-primary); }
   .ods-ui :is(.q-time__clock-position--disable, .q-date.disabled .q-date__calendar-item) { opacity: var(--ods-disabled-opacity); cursor: not-allowed; }
   .ods-ui .q-time__now-button { box-shadow: none; }
+
+  .ods-ui .q-color-picker__header input { font: inherit; color: var(--ods-fg-default); background: var(--ods-bg-flyout); border: var(--ods-border-width-control) solid var(--ods-control-stroke-strong); border-radius: var(--ods-radius-field); }
+  .ods-ui .q-color-picker__header input:focus-visible { outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus); }
 
   .ods-ui :is(.q-color-picker__header-tabs, .q-color-picker__footer) {
     height: auto;
@@ -150,7 +146,7 @@ $shadcn-roles: ':is(.bg-primary, .bg-secondary, .bg-accent, .bg-positive, .bg-ne
     gap: 0.125rem;
     padding: 0.125rem;
     background: var(--ods-segmented-track-bg);
-    border-radius: var(--ods-radius-control);
+    border-radius: var(--ods-radius-field);
   }
 
   // Quasar pins the header/footer tab heights.
@@ -160,14 +156,14 @@ $shadcn-roles: ':is(.bg-primary, .bg-secondary, .bg-accent, .bg-positive, .bg-ne
     font-size: var(--ods-font-size-caption);
     font-weight: var(--ods-font-weight-semibold);
     background: transparent;
-    border-radius: var(--ods-radius-sm);
+    border-radius: var(--ods-radius-item);
     opacity: 1;
     transition: background-color var(--ods-motion-fast), color var(--ods-motion-fast), box-shadow var(--ods-motion-fast);
   }
 
-  .ods-ui .q-color-picker .q-tab:hover { color: var(--ods-fg-strong); }
+  .ods-ui .q-color-picker .q-tab:not(.q-tab--active):hover { color: var(--ods-fg-strong); }
   .ods-ui .q-color-picker .q-tab .q-icon { font-size: var(--ods-control-icon-size-md); }
-  .ods-ui .q-color-picker .q-tab--active { color: var(--ods-fg-strong); background: var(--ods-segmented-thumb-bg); box-shadow: var(--ods-shadow-2), inset 0 0 0 var(--ods-border-width-control) var(--ods-stroke-subtle); }
+  .ods-ui .q-color-picker .q-tab--active { color: var(--ods-segmented-thumb-fg, var(--ods-fg-strong)); background: var(--ods-segmented-thumb-bg); box-shadow: var(--ods-shadow-sm); }
   .ods-ui .q-color-picker .q-tab__indicator,
   .ods-ui .q-color-picker .q-tab::before { display: none; }
   .ods-ui .q-color-picker__header-banner { border-block-end: var(--ods-border-width-control) solid var(--ods-stroke-divider); }
@@ -181,8 +177,10 @@ $shadcn-roles: ':is(.bg-primary, .bg-secondary, .bg-accent, .bg-positive, .bg-ne
 
   .ods-ui :is(.q-color-picker__sliders, .q-color-picker__tune-tab, .q-color-picker__palette-rows) { padding: var(--ods-space-sm) var(--ods-space-md); }
 
-  // Hides Quasar's pinned raster checker and draws a token checker under the alpha ramp.
-  .ods-ui .q-color-picker__alpha .q-slider__track { @include importance.declarations { background-color: transparent !important; background-size: 0 0 !important; } }
+  // Only the inline raster needs the important; the opaque ::before carries the token checker.
+  .ods-ui .q-color-picker__alpha .q-slider__track {
+    @include importance.declarations { background-size: 0 0 !important; }
+  }
 
   .ods-ui .q-color-picker__alpha .q-slider__track::before {
     background:
@@ -190,7 +188,7 @@ $shadcn-roles: ':is(.bg-primary, .bg-secondary, .bg-accent, .bg-positive, .bg-ne
       conic-gradient(var(--ods-bg-layer) 25%, var(--ods-bg-flyout) 0 50%, var(--ods-bg-layer) 0 75%, var(--ods-bg-flyout) 0) 0 0 / 0.5rem 0.5rem;
   }
 
-  .ods-ui .q-color-picker__spectrum { width: auto; margin: var(--ods-space-sm) var(--ods-space-sm) 0; overflow: hidden; border-radius: var(--ods-radius-control); }
+  .ods-ui .q-color-picker__spectrum { width: auto; margin: var(--ods-space-sm) var(--ods-space-sm) 0; overflow: hidden; border-radius: var(--ods-radius-field); }
   .ods-ui .q-color-picker__sliders { display: flex; flex-direction: column; gap: var(--ods-space-xs); }
 
   .ods-ui .q-color-picker__tune-tab > .row {
@@ -198,8 +196,8 @@ $shadcn-roles: ':is(.bg-primary, .bg-secondary, .bg-accent, .bg-positive, .bg-ne
     min-height: var(--ods-control-size-md);
     padding-inline: var(--ods-space-sm);
     color: var(--ods-fg-muted);
-    background: var(--ods-bg-surface-1);
-    border-radius: var(--ods-radius-control);
+    background: var(--ods-surface-muted);
+    border-radius: var(--ods-radius-field);
   }
 
   .ods-ui .q-color-picker__tune-tab > .row + .row { margin-block-start: var(--ods-space-xs); }
@@ -210,10 +208,13 @@ $shadcn-roles: ':is(.bg-primary, .bg-secondary, .bg-accent, .bg-positive, .bg-ne
     color: var(--ods-fg-default);
     background: var(--ods-control-fill-default);
     border: var(--ods-border-width-control) solid var(--ods-stroke-default);
-    border-radius: var(--ods-radius-sm);
+    border-radius: var(--ods-radius-field);
   }
 
   .ods-ui .q-color-picker__tune-tab input:focus-visible { outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus); outline-offset: -1px; }
+  @media (prefers-contrast: more), (forced-colors: active) {
+    .ods-ui :is(.q-color-picker__header, .q-color-picker__tune-tab) input { border-color: var(--ods-control-stroke-strong); }
+  }
   .ods-ui .q-color-picker__palette-rows { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 1px; }
 
   // Quasar pins swatch width at 10%; the grid owns the size.
@@ -221,14 +222,14 @@ $shadcn-roles: ':is(.bg-primary, .bg-secondary, .bg-accent, .bg-positive, .bg-ne
     @include importance.declarations { width: auto !important; }
     padding: 0;
     aspect-ratio: 1;
-    border-radius: var(--ods-radius-xs);
+    border-radius: var(--ods-radius-item);
     box-shadow: inset 0 0 0 var(--ods-border-width-control) var(--ods-stroke-subtle);
     transition: transform var(--ods-motion-fast);
   }
 
   .ods-ui .q-color-picker__cube:is(:hover, :focus-visible) { z-index: 1; transform: scale(1.12); box-shadow: 0 0 0 2px var(--ods-bg-flyout), 0 0 0 4px var(--ods-stroke-focus); }
   .ods-ui .q-color-picker__spectrum-circle { box-shadow: 0 0 0 2px var(--ods-bg-flyout), 0 0 0 3px var(--ods-fg-strong); }
-  .ods-ui .q-popup-edit { min-width: min(20rem, calc(100vw - 2rem)); padding: var(--ods-space-md); }
+  .ods-ui .q-popup-edit { min-width: min(18rem, calc(100vw - 2rem)); padding: var(--ods-space-md); }
 
   .ods-ui .q-popup-edit__buttons {
     display: flex;
@@ -238,41 +239,4 @@ $shadcn-roles: ':is(.bg-primary, .bg-secondary, .bg-accent, .bg-positive, .bg-ne
   }
 
   .ods-ui .q-popup-edit__buttons .q-btn + .q-btn { margin-inline-start: 0; }
-
-  #{$shadcn} {
-    .q-option-group :is(.q-checkbox, .q-radio, .q-toggle).disabled:is(:hover, :focus-within) { background: transparent; }
-    .ods-option-group--card :is(.q-checkbox, .q-radio, .q-toggle) { background: var(--ods-bg-card); border-color: var(--ods-card-stroke); }
-    .ods-option-group--card :is(.q-checkbox, .q-radio, .q-toggle):has(> .q-checkbox__inner--truthy, > .q-radio__inner--truthy, > .q-toggle__inner--truthy) { border-color: var(--ods-stroke-focus); }
-    .ods-option-group--card :is(.q-checkbox, .q-radio, .q-toggle):focus-visible { outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus); }
-    .q-file .q-field__native { min-width: 0; overflow-wrap: anywhere; }
-    .q-file .q-field__native > div { min-width: 0; }
-    .q-file .q-file__dnd { color: var(--ods-fg-default); background: var(--ods-state-selected); }
-    :is(.q-date, .q-time, .q-color-picker) { box-shadow: var(--ods-shadow-sm); border-radius: var(--ods-radius-control); }
-    :is(.q-date__header, .q-time__header) { color: var(--ods-fg-default); background: var(--ods-bg-flyout); }
-    :is(.q-date__header-subtitle, .q-date__header-title-label, .q-time__header-label) { font-size: var(--ods-font-size-body1); line-height: var(--ods-line-height-body1); letter-spacing: normal; }
-    .q-date__header-title-label { font-weight: var(--ods-font-weight-medium); }
-    :is(.q-date__calendar-item, .q-date__months-item, .q-date__years-item) > :is(.q-btn, div) { border-radius: var(--ods-radius-sm); }
-    .q-date__calendar-item--out { opacity: 1; color: var(--ods-fg-muted); }
-    .q-date__calendar-item--out > :is(.q-btn, div) { color: var(--ods-fg-muted); }
-    .q-date__calendar-item > .q-btn.disabled { --ods-button-disabled-opacity: 0.5; }
-    .q-date .q-date__today { color: var(--ods-fg-default); background-color: var(--ods-state-selected); box-shadow: inset 0 0 0 var(--ods-border-width-control) var(--ods-control-stroke-strong); }
-    :is(.q-date__range, .q-date__range-from, .q-date__range-to, .q-date__edit-range)::before { background: var(--ods-state-selected); border-radius: 0; }
-    .q-date__edit-range::after { border-color: var(--ods-stroke-focus); }
-    .q-time__header-ampm .q-time__link--active { box-shadow: var(--ods-shadow-sm); }
-    .q-time__clock-pointer { color: var(--ods-color-primary); }
-    .q-time__clock-position--active:hover { color: var(--ods-text-on-primary); background: var(--ods-color-primary-hover); }
-    .q-time__now-button { color: var(--ods-text-on-primary); background: var(--ods-color-primary); }
-    .q-color-picker .q-tab--active { box-shadow: var(--ods-shadow-sm); }
-    .q-color-picker__header-content { background: var(--ods-bg-flyout); color: var(--ods-fg-default); }
-    .q-color-picker__header input { font: inherit; color: var(--ods-fg-default); background: var(--ods-control-fill-default); border: var(--ods-border-width-control) solid var(--ods-control-stroke-strong); border-radius: var(--ods-radius-sm); }
-    .q-color-picker__header input:focus-visible { outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus); }
-    .q-color-picker__tune-tab input { border-color: var(--ods-control-stroke-strong); }
-    .q-color-picker__error-icon { color: var(--ods-fg-negative); }
-    .q-color-picker__sliders .q-slider__thumb { color: var(--ods-control-stroke-strong); }
-    .q-color-picker__spectrum:focus-visible::after { box-shadow: inset 0 0 0 var(--ods-border-width-control) var(--ods-bg-canvas), inset 0 0 0 var(--ods-focus-ring-width) var(--ods-stroke-focus); }
-    :is(.q-date__header, .q-time__header, .q-time__clock-position--active)#{$shadcn-roles} { --ods-picker-on-fill: var(--_ods-on); }
-    :is(.q-date__header, .q-time__header)#{$shadcn-roles} :is(.q-date__header-link, .q-time__link) { color: var(--ods-picker-on-fill); }
-    :is(.q-date__header, .q-time__header)#{$shadcn-roles} :is(.q-date__header-link, .q-time__link):hover { background: var(--_ods-hover); }
-    :is(.q-date__header, .q-time__header)#{$shadcn-roles} :is(.q-date__header-link, .q-time__link):active { background: var(--_ods-pressed); }
-  }
 }

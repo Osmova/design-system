@@ -1,10 +1,10 @@
 @use 'importance';
+
 @mixin ods-type-step($step) {
   font-size: var(--ods-font-size-#{$step});
   line-height: var(--ods-line-height-#{$step});
   letter-spacing: var(--ods-letter-spacing-#{$step}, normal);
 }
-
 // Quasar weight utilities keep priority over the type scale.
 $weight-utilities: '.text-weight-thin, .text-weight-light, .text-weight-regular, .text-weight-medium, .text-weight-bold, .text-weight-bolder, .text-bold';
 
@@ -32,8 +32,7 @@ $weight-utilities: '.text-weight-thin, .text-weight-light, .text-weight-regular,
   // lose to any app class such as `.card__title`. `body.ods-ui :where(h3)`
   // was (0,1,1) and silently overrode every class-styled heading.
   :where(body.ods-ui) :is(h1, h2, h3, h4, h5, h6),
-  body.ods-ui :where(.text-h1, .text-h2, .text-h3, .text-h4, .text-h5, .text-h6),
-  .ods-display {
+  body.ods-ui :where(.text-h1, .text-h2, .text-h3, .text-h4, .text-h5, .text-h6) {
     font-family: var(--ods-font-family-display);
   }
 
@@ -84,17 +83,12 @@ $weight-utilities: '.text-weight-thin, .text-weight-light, .text-weight-regular,
     outline-offset: calc(-1 * var(--ods-focus-ring-width));
   }
 
-  .ods-variant-shadcn:is(.ods-ui,.ods-ui *) {
-    :where(h1, h2, h3, h4, h5, h6, .ods-display) { font-family: var(--ods-font-family); }
-    :where(a[href]:not([class*='q-'])) { color: var(--ods-fg-primary); text-decoration-color: currentColor; text-underline-offset: var(--ods-space-xs); }
-    :where(a[href], [role='button'][tabindex], [role='link'][tabindex]):not([class*='q-']):focus-visible { outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus); outline-offset: var(--ods-focus-ring-offset); box-shadow: var(--ods-field-focus-halo); }
-  }
-
-  // WinUI focus visual: a 2px high-contrast outer ring; the 1px offset gap reads as the inner ring.
-  @media not (forced-colors: active) {
-    .ods-variant-win:is(.ods-ui,.ods-ui *) :is(:focus-visible:where(:not(.q-btn-group > .q-btn-item[class*='bg-'])), :is(.q-checkbox, .q-radio, .q-toggle):focus-visible :is(.q-checkbox__inner, .q-radio__inner, .q-toggle__inner)) {
-      @include importance.declarations { outline-color: var(--_ods-win-focus-outer) !important; }
-    }
+  // Tie Quasar's important clear reset in the unlayered adoption; ODS loads later.
+  // Variants that draw their own ring (win, zen, shadcn) out-specify this one.
+  .ods-ui :where(.q-field__focusable-action:focus-visible, .q-btn-dropdown--split > .q-btn[class*='bg-']:focus-visible) {
+    @include importance.declarations { outline: var(--ods-focus-ring-width) solid var(--_ods-clear-ring, var(--ods-stroke-focus)) !important; }
+    outline-offset: 1px;
+    @media (forced-colors: active) { --ods-stroke-focus: Highlight; }
   }
 
   // Ripple is a Material 2 tell; CSS states replace it.
@@ -114,6 +108,5 @@ $weight-utilities: '.text-weight-thin, .text-weight-light, .text-weight-regular,
     .ods-ui [class*="q-"]:focus-visible {
       outline-color: Highlight;
     }
-    .ods-variant-shadcn:is(.ods-ui,.ods-ui *) :is(.ods-focus-ring, a[href], [role='button'][tabindex], [role='link'][tabindex]):focus-visible { outline-color: Highlight; box-shadow: none; }
   }
 }

@@ -1,4 +1,4 @@
-export type CanonicalDesignSystemVariantName = 'win' | 'ink' | 'one' | 'term' | 'shadcn' | 'zen' | 'glass' | 'default'
+export type CanonicalDesignSystemVariantName = 'win' | 'ink' | 'one' | 'term' | 'shadcn' | 'zen' | 'default' | 'glass'
 export type LegacyDesignSystemVariantName = 'fluent' | 'studio' | 'air' | 'feather' | 'mobile' | 'terminal'
 export type BuiltInDesignSystemVariantName = CanonicalDesignSystemVariantName | LegacyDesignSystemVariantName
 
@@ -62,10 +62,16 @@ export function isShadcnAccentColor(value: unknown): value is ShadcnAccentColor 
 }
 
 export const DESIGN_SYSTEM_VARIANTS = {
+  default: {
+    name: 'default',
+    label: 'Osmova',
+    description: 'Osmova’s electric blue, soft hairlines and crisp typography on white and anthracite surfaces.',
+    cssClass: 'ods-variant-default',
+  },
   win: {
     name: 'win',
     label: 'Win',
-    description: 'Default Windows 11 baseline: WinUI surfaces, solid mica layers and restrained tonal color.',
+    description: 'Windows 11 baseline: WinUI surfaces, solid mica layers and restrained tonal color.',
     cssClass: 'ods-variant-win',
   },
   ink: {
@@ -95,19 +101,13 @@ export const DESIGN_SYSTEM_VARIANTS = {
   zen: {
     name: 'zen',
     label: 'Zen',
-    description: 'Soft tinted paper blocks with a quiet reading rhythm, gentle depth and an essential boundary on every control.',
+    description: 'Misty surfaces, slate type and sage accents with gentle depth and a quiet reading mode.',
     cssClass: 'ods-variant-zen',
-  },
-  default: {
-    name: 'default',
-    label: 'Osmova',
-    description: 'Electric blue, soft hairlines, and crisp typography on white and midnight surfaces.',
-    cssClass: 'ods-variant-default',
   },
   glass: {
     name: 'glass',
     label: 'Glass',
-    description: 'Apple-inspired floating glass controls and bars, capsule and concentric shapes, and tint only for primary actions.',
+    description: 'Apple-inspired floating glass controls and bars, capsule and concentric shapes, and tint only for role fills and selection.',
     cssClass: 'ods-variant-glass',
   },
 } as Record<CanonicalDesignSystemVariantName, DesignSystemVariant> & {
@@ -169,7 +169,7 @@ for (const [name, variant] of Object.entries(LEGACY_VARIANT_ALIASES)) {
 export const DEFAULT_THEME: QuasarDesignTheme = {
   name: DEFAULT_THEME_NAME,
   label: 'Default',
-  description: 'Windows 11 focused Quasar 2 design language with Osmova, Ink, One, Term, Shadcn, Zen, and Glass variants.',
+  description: 'Windows 11 focused Quasar 2 design language with Ink, One, Term, Shadcn, Zen, Osmova, and Glass variants.',
   variants: DESIGN_SYSTEM_VARIANTS,
 }
 
@@ -179,7 +179,7 @@ export const DESIGN_SYSTEM_THEMES = {
 
 export function isBuiltInDesignSystemVariantName(value: unknown): value is BuiltInDesignSystemVariantName {
   return value === 'win' || value === 'fluent' || value === 'ink' || value === 'one' || value === 'term' || value === 'shadcn'
-    || value === 'zen' || value === 'glass' || value === 'default'
+    || value === 'zen' || value === 'default' || value === 'glass'
     || value === 'studio' || value === 'air' || value === 'feather'
     || value === 'mobile' || value === 'terminal'
 }

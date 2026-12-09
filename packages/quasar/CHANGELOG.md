@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [1.0.0-alpha.0] — Unreleased
 
-First pre-release of the Osmova Design System 1.0 line. Rendering is unchanged: the built CSS equals 0.10.0 with
+First pre-release of the Osmova Design System 1.0 line. Rendering is unchanged: the built CSS equals 0.12.1 with
 the rename map applied.
 
 ### Changed
@@ -16,14 +16,192 @@ the rename map applied.
 - **`qds` prefix renamed to `ods` (breaking)** — every public name, driven by `scripts/rename-map.json`:
   - custom properties `--qds-*` → `--ods-*` (private `--_qds-*` → `--_ods-*`);
   - classes `.qds-*` → `.ods-*`, including `ods-ui`, `ods-variant-*`, `ods-theme-*`, `ods-tonal`, `ods-solid`,
-    `ods-media-color*` and the `ods-window` blocks;
+    `ods-floating`, `ods-media-color*` and the `ods-window` blocks;
   - attributes `data-qds-*` → `data-ods-*` (`dataset.qds*` → `dataset.ods*`);
   - cascade layers `qds.*` and `qds-important` → `ods.*` and `ods-important`
     (declare `@layer ods-important, quasar, ods;`);
   - Sass names (`$qds-*`, `qds-*` mixins) and TypeScript exports: `QDS_TOKENS` → `ODS_TOKENS`,
-    `qdsIconSet` → `odsIconSet`, `QdsWindow` → `OdsWindow` and its `Qds*` types → `Ods*`;
+    `qdsIconSet` → `odsIconSet`, `qdsLucideIconSet` → `odsLucideIconSet`, `QdsWindow` → `OdsWindow` and its
+    `Qds*` types → `Ods*`, and the `./layout` exports `QdsDrawer`, `QdsHeader`, `QdsFooter` → `OdsDrawer`,
+    `OdsHeader`, `OdsFooter`;
+  - the `OdsWindow` titlebar icon group `$q.iconSet.qds` → `$q.iconSet.ods`, also in `odsLucideIconSet`;
   - stored preference key `bastvi.quasar-design-system.theme` → `osmova.ds.theme` (earlier preferences are not
     migrated; pass `storageKey` to keep the old one).
+
+## [0.12.1] — 2026-12-06
+
+### Changed
+
+- **Osmova comes first.** `DESIGN_SYSTEM_VARIANTS` now starts with `default`, so `Object.values(DESIGN_SYSTEM_VARIANTS)[0]` is Osmova. Pick `.win` or `.default` explicitly if you relied on the first entry.
+- **Osmova uses its three brand colours as Quasar roles.** `secondary` is green (`#03dc97`, `#44dfa3` dark) instead of `#111` ink; `accent` stays gold. Green and gold fills carry the dark ink, and `--qds-fg-secondary` is a 4.5:1 green (`#006644` light). Uncoloured avatars follow `secondary`.
+- **Osmova dark is a lighter neutral anthracite.** Surfaces move from blue-black (`#0b0d12`/`#151821`) to `#1c1c1f`/`#242428`/`#2b2b30`/`#3a3a40`, with neutral text, borders and field fills.
+
+### Gallery
+
+- The navigation drawer follows the variant's floating default (Osmova, shadcn, Glass) and its items carry duotone icons; the header is unchanged.
+
+## [0.12.0] — 2026-12-04
+
+### Breaking
+
+- **Osmova is the default.** Without a `variant` option, the runtime now applies `default` (Osmova), and `./css` and `./css/layered` ship the base plus Osmova. `css/variants/default.css` (and its layered twin) is an identical alias. To keep Win, pass `variant: 'win'` and import `@osmova/quasar-design-system/css/variants/win` (`css/layered/variants/win` for layered setups), or `css/all` if you switch variants. Variants saved in `localStorage` are kept, including the old `fluent`, `studio` and `air` names, which still mean Win.
+
+### Added
+
+- **Public tokens for the shadcn anatomy.**
+  - `--qds-chip-fill-rest`: an unset consumer hook for the chip rest fill. Set it on `:root` or an ancestor; the variant default applies while it is unset.
+  - `--qds-motion-duration-moderate`: a 200ms step between `base` (150ms) and `slow` (250ms).
+  - `--qds-motion-duration-sheet-open` (500ms), `--qds-motion-duration-sheet-close` (300ms) and `--qds-motion-ease-sheet` (`cubic-bezier(0.4, 0, 0.2, 1)`) for the shadcn Sheet. The older `--qds-motion-sheet` is unchanged: it is the drawer and bottom-sheet curve, not an alias of these.
+  - `--qds-font-size-lg` and `--qds-line-height-lg`: the 18/28 `text-lg` step. No weight token comes with it.
+- **A rounded indicator bar on the active tab and the active navigation item.** The shared base draws a pill bar on the active tab (bottom edge, inline-start edge for vertical tabs) and on the active `q-item` of a list or drawer (inline-start edge, collapsed parents included; menus keep the fill alone). New tokens: `--qds-indicator-thickness` (`0.1875rem`), `--qds-indicator-radius` (`--qds-radius-full`) and `--qds-indicator-inset` (`0.5rem`, the minimum edge clearance); the colour is `--qds-tab-active-rail`. Variants that draw their own selection (Win, Zen, Ink, One, Glass, shadcn) keep it; shadcn paints no bar.
+- **Touch-size tokens that keep Win at its 0.11.0 size under coarse pointers.** `--qds-chip-touch-min-height` (default: `--qds-control-size-sm`), `--qds-date-touch-item-padding` (default `0`) and `--qds-date-touch-day-width` (default `100%`). Other variants leave them at their defaults.
+- **`--qds-color-tertiary`, an optional third brand colour.** With `--qds-color-tertiary-rgb`, `--qds-text-on-tertiary` and `--qds-fg-tertiary`. Osmova sets it to the site green (`#03dc97`; foreground `#017953`, dark `#44dfa3`/`#71edb8`, dark site ink on the fill in light). Every other variant points it at its own accent, so nothing changes there. It has no Quasar brand colour.
+- **Root fallbacks for the touch-size tokens.** `--qds-chip-touch-min-height`, `--qds-date-touch-item-padding` and `--qds-date-touch-day-width` are declared `initial` in `themes/fallbacks`, like the other theme-seeded hooks, so each read keeps its own default. No paint change.
+
+### Changed
+
+- **Osmova palette follows osmova.com.** The accent is the site gold `#ffca43` instead of violet `#6646ff`, with `#111` ink on it (12.4:1); `--qds-fg-accent` is a darker gold, `#876b24` (5.05:1 on white, 4.72:1 on `surface-1`). In dark the accent is `#ffca43` with `#ffda79` as its foreground (was `#b5a1ff`/`#c3b3ff`). Secondary and strong text are the site ink `#111` (were `#1f2937`), negative is the site error red `#dc2626` (was `#ce274b`; its text and edge foreground stays `#b41d3e`), `surface-1` is `#f7f7f8` (was `#f9fafb`) and borders are `#e8e8ec` (were `#e5e7eb`). Body text stays `#4b5563`, and muted text stays `#626b79`: the site grey `#6b7280` falls under 4.5:1 on `surface-2`. The base fallback palette keeps its 0.11 slate secondary and violet accent.
+- **Osmova field sizes.** Small, regular and large fields are now 36, 46 and 54px (`2.25rem`, `2.875rem`, `3.375rem`); 0.11.0 drew them at 40, 48 and 56px. Buttons keep their sizes, and coarse pointers do not enlarge Osmova fields (as in 0.11.0).
+- **Win readable and opaque cards.** `.qds-card--readable`, `--contrast`, `--opaque` and `--solid` cards now paint their own readable/opaque fill in win too, instead of the translucent card fill; this is a deliberate 0.12 exception to the 0.11.0 Win freeze.
+- **shadcn field and outline-button rest edge.** 0.11.0 calibrated it to 3:1 at rest; 0.12 uses the exact upstream input colour and restores the 3:1 edge only under `prefers-contrast: more` and forced colours.
+- **Option cards outside win.** 0.11.0 selected them by fill and an accent label only; 0.12 follows the upstream choice card, with the focus edge and a 5% primary tint. Win keeps the 0.11.0 card.
+- **Colour-picker inputs outside win and glass.** 0.11.0 made them fill-only on the control radius; 0.12 keeps them bordered on the field radius, like other fields. Win keeps the 0.11.0 inputs; glass stays fill-only.
+- **shadcn dialog and expansion motion.** The dialog now enters and leaves in 200ms (was 250ms in, 150ms out), and the expansion chevron rotates in 200ms with the standard ease (was 300ms).
+- **Flush tab panels.** 0.11.0 padded every `QTabPanel` by `md`; 0.12 panels are flush (`--qds-tab-panel-padding: 0`), and the panel clip has an `overflow-clip-margin` so focus rings and card edges are not cut. Browsers without `overflow-clip-margin` (Safari, iOS) pad the panel 0.5rem on every side in every variant except win; subpage tabs keep their `lg` top gap. Win keeps the 0.11.0 `md` padding; elsewhere, subpage tabs keep their `lg`/`xs` inset. Outside shadcn, set `--qds-tab-panel-padding` to pad panels again (Safari and iOS keep 0.5rem).
+- **shadcn tab panels.** 0.11.0 padded them `md` on the block axis and `xs` inline; 0.12 follows upstream `TabsContent` with no padding, so content sits flush under the tab list.
+- **One component catalog.** Storybook is a single tree for design review: `Foundations` read from the tokens, `Components/<Family>/<Component>` with a `Playground` (Controls on a bare Quasar component) and a `States` matrix for every skinned component and plugin, `Patterns` (apps, forms, scenes, QWindow, Compare) and `Conformance` (native anatomy and the shared-catalog proof cases), with toolbar switches for variant, mode, shadcn palette and ink colour. A coverage test fails when a skinned component has no entry. Histoire is removed; the old `/histoire/` address forwards to `/storybook/`.
+- **Documented choices.**
+  - `.qds-sidebar`, `.qds-sidebar__header`, `.qds-sidebar__footer` and `.qds-sidebar__title` are shadcn-only; other variants leave them unstyled.
+  - One keeps `--qds-shadow-xs`, so its fields and buttons keep a faint rest shadow; term and ink set it to `none`.
+  - Option cards and colour-picker inputs outside win keep the 0.12 grammar described above.
+  - One, term and Osmova each keep their own rebind of the positive and warning field tone to the readable tone foreground, rather than a shared loop.
+  - `--_qds-field-edge` and `--_qds-field-edge-active` stay private; they are not public slots.
+  - Glass floats the drawer and the header by default, docked drawers included: a 6px gap, the `lg` radius and the large shadow. Add `qds-floating-off` to keep one flush.
+  - shadcn selected choice cards use a 5% primary tint in dark as in light; upstream uses 10% in dark.
+  - In Safari and iOS, win subpage tab panels keep the 0.11.0 inset with a 4px side and bottom, so a focus ring can still clip there; win stays frozen.
+  - In Safari and iOS, the 0.5rem tab-panel inset is a plain padding that overrides a consumer `--qds-tab-panel-padding`, including a larger one.
+
+### Fixed
+
+- **QField clear button keyboard ring.** Every variant except win, zen and shadcn, which draw their own, now shows a 3px role-coloured ring on the focused clear action; the shared rule no longer excludes elements under a variant class. Osmova keeps the soft halo and check radius. Win keeps its 0.11.0 ring.
+- **Term pressed negative button.** The term pressed fill is mixed at 83% (was 82%), so the pressed negative label keeps 4.5:1 in light mode; other term pressed fills lighten by one percent.
+- **Osmova outlined dropzone.** It draws the dashed tile edge, as in other variants, instead of a solid 2px edge.
+- **In-field labels keep their own line** in every variant except win and shadcn, which stack the label above the control:
+  - a labelled field that shows its placeholder raises the label to its floated place instead of drawing it over the placeholder;
+  - labelled selects and files start their value, chips included, on the value line under the label; chips keep the end inset, and more chips grow the field;
+  - from 45rem, `.qds-field--start` labels keep their beside-the-control place and size with a placeholder shown, and a start select or file keeps its one-line height;
+  - a labelled dropzone stacks its icon, label and prompt in one centred column;
+  - glass labelled textareas keep the value inset under the label.
+- **Osmova light field modes read apart at rest.** Outlined is white with the site's 2px (`0.125rem`) `#e8e8ec` edge, as on osmova.com; filled rests on the site grey `#d1d5db` (1.47:1 against white, 1.38:1 against the card) and standout on `surface-2` with its 1px field edge. Field labels and placeholders use `#525b68` so they keep 4.5:1 on the filled grey. Dark is unchanged.
+- **Osmova half rating.** The Osmova star restyle no longer catches the Phosphor half-star glyph, which shares the outline's path prefix, so a half value draws half a star instead of a full one.
+- **`fonts/open-sans.css` now matches the font stacks.** The face is declared as `'Open Sans'`, the name the QDS stacks use, so the imported file takes effect where a stack reaches it (Inter unavailable) or when `--qds-font-family` names it. `'Open Sans Variable'` stays declared on the same files for stacks written against 0.11. `fonts/zen.css` keeps Fraunces Variable italic as an opt-in display face; no stack names it, so set `--qds-font-family-display` to use it.
+
+## [0.11.0] — 2026-11-30
+
+### Added
+
+- **Osmova variant.** A new selectable variant, `default` (label Osmova), with its own stylesheet at `css/variants/default` and `css/layered/variants/default`:
+  - electric blue actions on white and midnight surfaces;
+  - soft card edges, neutral navigation with a leading accent rail, and pill filters and segments;
+  - fields are 40, 48 and 56px for small, regular and large.
+
+  `fonts/default.css` is optional and adds Osmova Sans for headings and Inter for body text.
+- **`--qds-media-scrim-fg`.** Text colour for media captions and parallax content on the black media scrim. It stays light in every scheme.
+
+### Changed
+
+- **Zen is redrawn.** Cool mist and slate surfaces replace the linen paper, with restrained sage and sunset accents and 24 and 32px block radii.
+  - Control edges are soft at rest. Increased contrast and forced colours bring strong edges back on buttons, chips, list items and tabs.
+  - Selected rows, tabs and menu items read through a soft brand fill, brand label and semibold weight.
+  - Headings are upright in the UI face. The italic serif display voice is gone.
+  - Foreground, focus rings and selection cues resolve against the surface they sit on, including author-painted cards and toolbars, footer docks, colour pickers, readonly and joined fields, and action icons.
+  - `.qds-reading` still removes decorative depth and motion.
+- **Glass gets layered materials.**
+  - Bars, toolbars, button groups, segmented controls, FABs and menus share thin, regular and thick glass materials with a soft sheen and edge highlight.
+  - Header and footer toolbars paint one glass surface. Add `qds-glass-bar` to a `QToolbar` to float it as a capsule.
+  - `QBar` is glass instead of a flat grey fill.
+  - Dark blocks inside a light page, including drawers, bars and select dialogs, keep their own glass and ink.
+  - Without `backdrop-filter`, and under reduced transparency, forced colours and increased contrast, every material still resolves to an opaque surface.
+- **CSS size.** The all-variants bundle (`css/all`) is about 86 KB gzipped (layered about 87 KB), up from about 72 KB, mostly the Osmova variant and the Zen and Glass reworks. The default `css` bundle grows by about 0.3 KB gzipped, and the single-variant cap is unchanged.
+- **Documented choices.** The glass slider knob stays white on light cards; the rail and fill carry the state at 3:1 or more. Term keeps one amber accent, so `primary` and `accent` are the same colour.
+
+### Fixed
+
+- **Table controls.** `QTable` selection marks and pagination icons take the muted ink, with the check glyph in the table surface colour, and stay at 3:1 or more in every variant.
+- **Toasts.** Notify actions coloured white take the default ink on the repainted toast. Glass treats role toasts as surfaces, not fills.
+- **Header and footer toolbars** inherit the author's ink from the chrome, in the shared layer and in ink.
+- **QRange.** The drag-only track gets the same focus ring as the slider thumb.
+- **Glass contrast.**
+  - Labels, selection marks and focus rings follow the nearest painted role surface, in controls and bars.
+  - Cards, tables, steppers, banners, carousels, trees, ratings and knobs reset to a neutral ink inside role fills.
+  - Soft banners, transparent surfaces and focusable surfaces stay legible in role fills.
+  - The selected pagination page draws its increased-contrast edge in its own foreground.
+- **Osmova accessibility.**
+  - Focused readonly fields show the 2px focus stroke.
+  - Resting fields use a fill distinct from the page and card surfaces.
+  - Positive and warning selection graphics keep 3:1 in light.
+  - Disabled controls have their own foreground in light and dark.
+  - Dark surfaces repaint when the variant sits below the theme root.
+- **Shadcn outlined fields and outline buttons.** The resting stroke no longer matches the focus ring colour. Fields and outline buttons share a calibrated 3:1 edge per palette, light and dark, with a strong edge under increased contrast.
+- **Dense native date labels** now use the static QDS label in every variant instead of a floating transform.
+- **Media.** Image captions and parallax text stay light on the scrim in every variant, including before the image loads.
+- **Pickers.** Active colour-picker tabs and AM/PM segments are readable in Osmova and ink, light and dark, and keep a visible focus ring, also in forced colours.
+- **Forms.** PIN fields fit their digits in every variant. Picker inputs follow the field grammar. Selected option cards keep a 3:1 edge under increased contrast. Date month and year grids space their rows evenly.
+- **Navigation and data.** Tab scroll arrows use the control icon size and only reserve space when they sit outside the tabs. The editor toolbar wraps on narrow screens. Badges in button groups, dark bars, tree selection (with a forced-colours outline in One and glass), loading overlays, virtual rows, pagination and window titles are aligned and readable.
+- **Glass.** The bordered drawer no longer shows an unblurred strip. `QBar` is one edgeless material. Drop zones match the field rhythm with a dashed edge, and dense buttons stay capsules.
+- **Zen and ink polish.** The Zen rating mark, colour-picker header tabs and field padding are cleaned up. Ink adds a gap between stacked cards in an expansion list, and a steady gap under stepper captions.
+
+### Migration
+
+- `CanonicalDesignSystemVariantName` and `DESIGN_SYSTEM_VARIANTS` gain `default`. Exhaustive switches over the variant name need a new case; stored `default` values are accepted by the runtime.
+- Zen colours, radii and heading style change. Apps that pinned the old linen palette or relied on italic headings should override those tokens on the variant scope.
+
+## [0.10.2] — 2026-11-25
+
+### Fixed
+
+- **Win pill edges.** Chips and rounded/round buttons draw one stroke instead of per-side elevation colours, which met on the end-cap arcs in visible seams. Rectangular buttons keep the WinUI top/bottom edge; other variants are unchanged.
+
+## [0.10.1] — 2026-11-23
+
+### Changed
+
+- **Contrast contract.** It replaces the 0.10.0 rule that every control keeps a 3:1 boundary:
+  - text stays at 4.5:1 or more;
+  - focus rings stay at 3:1 or more;
+  - state indicators stay at 3:1 or more: the switch off-track, checkbox and radio boxes, slider rails and errors;
+  - decorative control edges are soft or absent;
+  - under `prefers-contrast: more` and forced colours, every control gets a 3:1 edge back.
+
+  Disabled controls are exempt, as WCAG 1.4.3 allows. Ink and term keep their strokes, because strokes are part of their identity.
+- **Glass Apple pass.**
+  - Neutral buttons and fields drop their resting edge and sit on a soft tinted fill.
+  - Outline buttons keep a 45% label-colour edge.
+  - Selected rows, tabs and segments read through fill, accent label and semibold weight.
+  - Switch tracks, slider rails, checkbox and radio boxes, and errors keep strong state contrast.
+  - Read-only filled and standout fields draw a dashed edge in the field-label colour.
+  - Captions and side text on selected rows and expanded headers stay at 4.5:1.
+  - Under increased contrast and forced colours, cards, fields, buttons, rows and tinted clickable chips get 3:1 or system-colour edges back. Bar items get a `ButtonText` border under forced colours.
+- **Win states and fidelity.**
+  - Held filled buttons, and keyboard-activated ones, paint the WinUI pressed fill and drop the darker bottom edge.
+  - Neutral outline buttons use the soft control edge.
+  - Keyboard focus on select options, clear actions and focusable cards uses the Win focus ring, which stays readable inside local-dark surfaces.
+  - Under increased contrast and forced colours, edges come back for every control: segmented controls, pagination, chips, progress, fields and nested cards. Forced colours paint checked boxes, the active tab and selected tree nodes with system colours.
+- **Per-variant accent aliases.** `--qds-banner-accent(-rgb)`, `--qds-notify-accent(-rgb)` and `--qds-pagination-active-border` now resolve against each variant and scheme scope, light and dark alike. Before, the themed body kept the light `:root` values.
+
+### Fixed
+
+- **Mobile select dialog:** below 600px it gets equal whole-pixel side margins.
+- **Pagination:**
+  - Page buttons stay square at full size and no longer shrink. Size `max-pages` to the viewport.
+  - The jump-to input keeps its authored width.
+  - The QDS active treatment applies only to the default active page. Outline, push and unelevated designs keep their own look.
+- **Disabled list rows:** they keep Quasar's dimming and stay at 4.5:1 or more in every variant and scheme.
+- **Colour picker:** the value field is opaque, and the alpha ramp draws only the token checker.
+
+### Added
+
+- Gallery: a Compare A/B page that shows any two variants side by side in embedded frames. The address keeps the page and, for each side, the variant, mode, ink colour and shadcn palette.
 
 ## [0.10.0] — 2026-11-19
 

@@ -1,0 +1,118 @@
+@use '../../../tokens/roles';
+@use 'sass:map';
+@use '../../components/button';
+@use '../../components/card';
+@use '../../selectors';
+@use '../../../themes/osmova';
+@use '../../../themes/quasar-roles';
+
+$scope: selectors.variant(default);
+$light-root: '.ods-variant-default:is(.ods-ui.ods-theme-light, .ods-ui.ods-theme-light *)';
+$field: '.q-field:not(.q-field--borderless, .ods-field--ghost)';
+$field-framed: ':is(.q-field--outlined, .q-field--filled, .q-field--standout)';
+$field-focus: ':is(.q-field--highlighted, :focus-within):where(:not(.q-field--readonly, .q-field--disabled))';
+// Focused readonly fields draw the focus stroke without the halo or the focus fill.
+$field-stroke-focus: ':is(.q-field--highlighted, :focus-within):where(:not(.q-field--disabled))';
+$filter: '.q-chip--clickable[aria-pressed]:where(:not(.ods-solid))';
+$segment: '.q-btn-toggle > .q-btn.q-btn-item';
+$selected: ':is([aria-pressed="true"], .q-btn--active, .ods-active)';
+$picker-thumb: ':is(.q-color-picker .q-tab--active, .q-time__header-ampm .q-time__link--active)';
+$edge: var(--_ods-osmova-control-edge, var(--_ods-osmova-filter-edge));
+
+@mixin styles {
+  #{$scope} { font-family: var(--ods-font-family); font-weight: var(--ods-font-weight-body); }
+  body#{$scope} { background: var(--ods-bg-canvas); }
+  #{$light-root} #{selectors.$local-dark} {
+    @at-root (without: layer) { @include quasar-roles.bridge; }
+    @include osmova.paint(dark);
+    color: var(--ods-fg-default);
+    color-scheme: dark;
+  }
+  #{$scope} :is(.q-toolbar__title, .q-table__title, .q-dialog__title) { font-family: var(--ods-font-family-display); }
+  // Headings on media keep the scrim ink.
+  #{$scope} :where(h1, h2, h3, h4, h5, h6, .text-h1, .text-h2, .text-h3, .text-h4, .text-h5, .text-h6):where(:not(.q-parallax__content *, .q-img__content *)) { color: var(--ods-fg-strong); }
+  #{$scope} .text-overline { color: var(--ods-fg-brand); }
+  #{$scope} .q-tab.q-tab--active:where(:not(.q-color-picker *, .ods-subpage-tabs *, .ods-tabs--line *)) { color: var(--ods-tab-active-text); background: var(--ods-tab-active-bg); border-radius: var(--ods-radius-full); box-shadow: none; }
+  #{$scope} .q-item:is(.q-item--active, [aria-selected="true"]) { background-color: var(--ods-state-selected); }
+  #{$scope} .q-tabs--horizontal .q-tab > .q-tab__indicator { inset-inline: calc(50% - 0.5rem); }
+  #{$scope} .q-tabs--vertical .q-tab .q-tab__indicator { inset-block: calc(50% - 0.5rem); }
+  #{$scope} .q-tab:not(.q-tab--active):hover .q-tab__indicator { opacity: 0; }
+
+  // Halo and radius for the shared native clear ring (src/css/_base.scss).
+  #{$scope} .q-field__focusable-action:focus-visible {
+    border-radius: var(--ods-radius-check);
+    box-shadow: 0 0 0 var(--ods-focus-ring-spread) var(--ods-focus-ring-paint);
+  }
+  #{$scope} #{$field} { --ods-fg-muted: var(--_ods-osmova-field-muted); --ods-field-radius: var(--ods-radius-control); --ods-field-shadow: none; --ods-field-fill: var(--_ods-osmova-field-fill); --ods-field-stroke: var(--_ods-osmova-field-stroke); --_ods-osmova-field-stroke: var(--_ods-osmova-validation, var(--_ods-osmova-control-edge, var(--_ods-osmova-field-edge))); }
+  #{$scope} #{$field}.q-field--filled { --ods-field-fill: var(--_ods-osmova-field-fill-filled); }
+  #{$scope} #{$field}.q-field--standout { --ods-field-fill: var(--_ods-osmova-field-fill-standout); }
+  #{$scope} #{$field}#{$field-stroke-focus} { --_ods-osmova-field-stroke: var(--_ods-osmova-validation, var(--ods-stroke-focus)); }
+  #{$scope} .q-field--error { --_ods-osmova-validation: var(--ods-stroke-error); }
+  #{$scope} :is(.ods-field--positive, .ods-field--warning):not(.q-field--error) { --ods-field-tone: var(--ods-field-tone-fg); --_ods-osmova-validation: var(--ods-field-tone-fg); }
+  #{$scope} #{$field} .q-field__control { padding-inline: var(--ods-field-padding-inline); }
+  #{$scope} .q-field--outlined .q-field__control { background: var(--_ods-osmova-field-fill); box-shadow: var(--ods-field-shadow); }
+  #{$scope} #{$field}.q-field--disabled .q-field__control { background: var(--ods-control-fill-disabled); }
+  #{$scope} .q-field { --_ods-field-edge-active: var(--ods-field-focus-border-width); }
+  #{$scope} :is(.q-field--outlined, #{$field-framed}#{$field-stroke-focus}) { --_ods-field-edge: var(--ods-field-focus-border-width); }
+  #{$scope} .q-field--outlined .q-field__control::before,
+  #{$scope} #{$field-framed}:is(#{$field-stroke-focus}, .q-field--error, .ods-field--positive, .ods-field--warning) .q-field__control::before { border-style: solid; border-color: var(--ods-field-stroke); }
+  // An outlined dropzone keeps the shared dashed tile in every state; only its own control, not nested fields.
+  #{$scope} .ods-field--dropzone.q-field--outlined > .q-field__inner > .q-field__control::before { border-style: dashed; }
+  #{$scope} #{$field}#{$field-focus} .q-field__control { box-shadow: 0 0 0 var(--ods-space-xs) color-mix(in srgb, var(--_ods-osmova-field-stroke) 8%, transparent); }
+  #{$scope} #{$field-framed}#{$field-focus} .q-field__control { background: var(--ods-control-fill-default); }
+  #{$scope} :is(.q-field--borderless, .ods-field--ghost):focus-within .q-field__control { outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus); }
+
+  #{$scope} :is(:is(.q-card, .ods-card) :is(.q-card, .ods-card), .ods-tile:not([class*="ods-tile--"])):where(:not(#{card.$framed}, :focus-visible)) { outline: var(--ods-border-width-control) solid var(--ods-card-border); outline-offset: calc(-1 * var(--ods-border-width-control)); }
+  // Group counters sit above the group so they stay off the neighbouring label.
+  #{$scope} .q-btn-group > .q-btn-item .q-badge--floating { top: calc(-1 * var(--ods-space-sm)); }
+  #{$scope} .q-btn-toggle { gap: var(--ods-space-xs); padding: 0; }
+  #{$scope} :is(#{$segment}, #{$filter}) { border-color: #{$edge}; border-radius: var(--ods-radius-full); box-shadow: none; }
+  #{$scope} #{$segment} { --ods-fg-muted: var(--_ods-osmova-filter-idle); }
+  #{$scope} #{$segment}#{$selected} { border-color: var(--ods-segmented-thumb-bg); box-shadow: none; }
+  #{$scope} #{$picker-thumb} { box-shadow: none; }
+  #{$scope} #{$filter} {
+    --_ods-osmova-chip-fill: transparent;
+    --_ods-osmova-chip-label: var(--_ods-osmova-filter-idle);
+    background: var(--_ods-osmova-chip-fill);
+    color: var(--_ods-osmova-chip-label);
+    @each $role, $soft in button.$soft-surfaces {
+      --ods-#{$soft}: var(--_ods-osmova-chip-fill);
+      --ods-fg-#{$role}: var(--_ods-osmova-chip-label);
+    }
+    --ods-fg-default: var(--_ods-osmova-chip-label);
+  }
+  #{$scope} #{$filter}.q-chip--selected { --_ods-osmova-chip-fill: var(--ods-segmented-thumb-bg); --_ods-osmova-chip-label: var(--_ods-osmova-filter-text); border-color: var(--ods-segmented-thumb-bg); }
+  #{$scope} :is(.q-chip:not(.q-chip--clickable, [class*="bg-"], .q-chip--outline), .q-chip.bg-grey:not([aria-pressed]), .q-badge.bg-grey, .q-badge:where(:not([class*="bg-"], .q-badge--outline, .q-badge--transparent))) { --ods-bg-layer: var(--ods-bg-card); --ods-fg-default: var(--_ods-osmova-tag-muted); color: var(--ods-fg-default); background-color: var(--ods-bg-card); border-color: var(--ods-border); }
+  @each $role in roles.$names {
+    #{$scope} :is(.q-chip:not(.ods-solid, [aria-pressed]).bg-#{$role}, .q-badge.ods-tonal.bg-#{$role}) {
+      @if $role == primary or $role == warning { --ods-fg-#{$role}: var(--_ods-osmova-tag-#{$role}); }
+      --ods-#{map.get(button.$soft-surfaces, $role)}: color-mix(in srgb, var(--ods-color-#{$role}) 5%, var(--ods-bg-canvas));
+    }
+    #{$scope} .q-badge.ods-tonal.bg-#{$role} { border-color: color-mix(in srgb, var(--ods-color-#{$role}) 20%, var(--ods-bg-canvas)); }
+  }
+
+  @each $role in secondary, accent, positive, warning {
+    #{$scope} :is(.q-checkbox, .q-radio, .q-toggle, .q-slider) .text-#{$role} { --ods-selection-fill: var(--_ods-osmova-graphic-#{$role}); --ods-selection-on: var(--ods-text-on-primary); }
+  }
+
+  #{$scope} .q-avatar:where(:not([class*="bg-"], :has(img))) { background: var(--ods-color-secondary); color: var(--ods-text-on-secondary); }
+  #{$scope} .q-rating { color: var(--ods-fg-accent); }
+  // Match the ODS Phosphor star and preserve caller-supplied glyphs; the half-star glyphs share the outline's prefix, so the
+  // outline is told apart by a contour point the half glyphs lack.
+  #{$scope} .q-rating__icon svg > path[d^="M239.18,97.26"][d*="L69.09,215.94"] { d: path("M128 30 155 92 224 98 173 145 189 215 128 179 67 215 83 145 32 98 101 92Z"); fill-opacity: 0; stroke: currentColor; stroke-linejoin: round; stroke-width: 12px; }
+  #{$scope} .q-rating__icon:is(.q-rating__icon--active, .q-rating__icon--exselected) svg > path[d^="M239.18,97.26"][d*="L69.09,215.94"] { fill-opacity: 1; }
+
+  @media (prefers-contrast: more), (forced-colors: active) {
+    #{$scope}, #{$light-root} #{selectors.$local-dark} { --_ods-osmova-control-edge: var(--_ods-osmova-forced-edge, var(--ods-stroke-strong)); }
+    #{$scope} .q-btn:not(.disabled, :focus-visible, [aria-pressed="true"]) { border-color: var(--_ods-osmova-control-edge); }
+    #{$scope} .q-field--filled:not(.q-field--disabled) { --_ods-field-edge: var(--ods-field-focus-border-width); }
+    #{$scope} :is(button, a[href], input:not([type="hidden"], .q-field input, .q-slider input), select, textarea, [role="button"], [role="tab"], [contenteditable], .q-item--clickable, .q-chip--clickable, .q-slider__inner, .q-knob, :is(.q-field--borderless, .ods-field--ghost) .q-field__control):where(:not(:focus-visible, :focus-within, .disabled, .disabled *, :disabled, [aria-disabled="true"])) { outline: 1px solid var(--_ods-osmova-control-edge); outline-offset: -1px; }
+  }
+
+  @media (forced-colors: active) {
+    #{$scope} #{$field}:focus-within .q-field__control { outline: 2px solid Highlight; outline-offset: 2px; }
+    #{$scope} :is(#{$segment}#{$selected}, #{$filter}.q-chip--selected, #{$picker-thumb}) { --ods-segmented-thumb-bg: Highlight; --ods-segmented-thumb-fg: HighlightText; --_ods-osmova-filter-text: HighlightText; forced-color-adjust: none; }
+    #{$scope} #{$picker-thumb}:focus-visible { outline-color: HighlightText; outline-offset: calc(-1 * var(--ods-focus-ring-width)); }
+    #{$scope} :is(.q-tab--active, .q-item--active):where(:not(:focus-visible)) { outline: 2px solid Highlight; outline-offset: -2px; }
+  }
+}

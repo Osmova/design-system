@@ -1,7 +1,7 @@
 /* Private document only. Never import this stylesheet into the ODS gallery. */
 @import "tailwindcss" source(none);
 @import "tw-animate-css";
-@import "../../../packages/quasar/src/fonts/inter.css";
+@import "../../../packages/quasar/src/fonts/shadcn.css";
 @source "./";
 @source "../upstream/apps/v4/registry/new-york-v4/ui";
 
@@ -10,7 +10,8 @@
 /* Selected component theme bindings from pinned apps/v4/assets/css/main.css.
    Keep the upstream multiplicative radius scale, not a recreated approximation. */
 @theme inline {
-  --font-sans: "Inter Variable", sans-serif;
+  --font-sans: "Geist", sans-serif;
+  --font-mono: "Geist Mono", monospace;
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -66,7 +67,7 @@
 .reference-family > h2 { font-size: 18px; font-weight: 600; margin-bottom: 16px; }
 .reference-stack { display: grid; gap: 16px; }
 .reference-field { display: grid; gap: 8px; font-size: 14px; }
-.reference-sidebar { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); }
+.reference-sidebar { height: 322px; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); }
 .reference-wide { grid-column: 1 / -1; }
 .reference-caption { color: var(--muted-foreground); font-size: 14px; }
 @media (max-width: 640px) {

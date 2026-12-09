@@ -62,7 +62,7 @@ test('compiled package entrypoints expose every canonical variant and five exact
   assert.equal(runtimeExport, createDesignSystemController)
   assert.equal(themesExport, SHADCN_BASE_COLORS)
   assert.deepEqual(SHADCN_BASE_COLORS.map(({ name }) => name), ['neutral', 'gray', 'zinc', 'stone', 'slate'])
-  assert.deepEqual(Object.keys(DESIGN_SYSTEM_VARIANTS), ['win', 'ink', 'one', 'term', 'shadcn', 'zen', 'default', 'glass'])
+  assert.deepEqual(Object.keys(DESIGN_SYSTEM_VARIANTS), ['default', 'win', 'ink', 'one', 'term', 'shadcn', 'zen', 'glass'])
   assert.equal(DESIGN_SYSTEM_VARIANTS.shadcn.cssClass, 'ods-variant-shadcn')
   assert.equal(isBuiltInDesignSystemVariantName('shadcn'), true)
   assert.equal(DESIGN_SYSTEM_VARIANTS.zen.cssClass, 'ods-variant-zen')
@@ -71,7 +71,7 @@ test('compiled package entrypoints expose every canonical variant and five exact
   assert.equal(isBuiltInDesignSystemVariantName('glass'), true)
   assert.equal(DESIGN_SYSTEM_VARIANTS.default.cssClass, 'ods-variant-default')
   assert.equal(isBuiltInDesignSystemVariantName('default'), true)
-  assert.equal(DEFAULT_DESIGN_SYSTEM_OPTIONS.variant, 'win')
+  assert.equal(DEFAULT_DESIGN_SYSTEM_OPTIONS.variant, 'default')
   assert.equal(DEFAULT_DESIGN_SYSTEM_OPTIONS.mode, 'system')
   for (const bad of [undefined, null, '', 'Gray', 'gray ', '__proto__', 'toString', {}, ['slate'], 1]) {
     assert.equal(isShadcnBaseColor(bad), false)
@@ -99,6 +99,39 @@ test('mandatory SSR: target:null + persist:true initializes, switches and destro
   assert.equal(controller.variant.value, 'win')
   assert.equal(controller.shadcnBaseColor.value, 'slate')
   controller.destroy()
+})
+
+test('unconfigured users get Osmova; explicit, persisted and legacy win selections are kept', () => {
+  delete globalThis.window
+  delete globalThis.document
+  const ssr = createDesignSystemController({ target: null, persist: true })
+  ssr.initialize()
+  assert.equal(ssr.variant.value, 'default')
+  ssr.destroy()
+
+  const fresh = browser()
+  const unconfigured = createDesignSystemController()
+  unconfigured.initialize()
+  assert.equal(unconfigured.variant.value, 'default')
+  assert.equal(fresh.body.dataset.odsVariant, 'default')
+  assert.equal(fresh.body.classes.has('ods-variant-default'), true)
+  assert.equal(fresh.body.classes.has('ods-variant-win'), false)
+  unconfigured.destroy()
+
+  browser()
+  const explicit = createDesignSystemController({ variant: 'win' })
+  explicit.initialize()
+  assert.equal(explicit.variant.value, 'win')
+  explicit.destroy()
+
+  for (const [stored, expected] of [['win', 'win'], ['fluent', 'win'], ['studio', 'win'], ['air', 'win'], ['feather', 'ink'], ['mobile', 'one'], ['terminal', 'term'], [42, 'default']]) {
+    const env = browser({ mode: 'light', variant: stored })
+    const restored = createDesignSystemController()
+    restored.initialize()
+    assert.equal(restored.variant.value, expected, `stored ${stored}`)
+    assert.equal(env.body.classes.has(`ods-variant-${expected}`), true)
+    restored.destroy()
+  }
 })
 
 test('explicit target:null does not fall back to body when document exists', () => {
@@ -385,7 +418,7 @@ test('configureDesignSystem initializes and provides the complete compiled publi
 test('stale ods-variant-fluent is removed and a missing variant stylesheet warns once in development only', (t) => {
   const env = browser()
   env.body.classes.add('ods-variant-fluent')
-  const loaded = new Set(['win'])
+  const loaded = new Set(['default'])
   globalThis.getComputedStyle = (element) => ({
     getPropertyValue: (name) => {
       const variant = [...element.classes].find((c) => c.startsWith('ods-variant-'))?.slice(12)
@@ -394,7 +427,7 @@ test('stale ods-variant-fluent is removed and a missing variant stylesheet warns
   })
   t.after(() => { delete globalThis.getComputedStyle })
   const warn = t.mock.method(console, 'warn', () => {})
-  const c = createDesignSystemController({ persist: false, variant: 'win' })
+  const c = createDesignSystemController({ persist: false })
   c.initialize()
   assert.equal(env.body.classes.has('ods-variant-fluent'), false)
   assert.equal(warn.mock.callCount(), 0)
@@ -403,11 +436,21 @@ test('stale ods-variant-fluent is removed and a missing variant stylesheet warns
   c.setVariant('zen')
   assert.equal(warn.mock.callCount(), 1)
   assert.match(warn.mock.calls[0].arguments[0], /"zen".*css\/variants\/zen/)
+  c.setVariant('win')
+  assert.equal(warn.mock.callCount(), 2)
+  assert.match(warn.mock.calls[1].arguments[0], /"win".*'@osmova\/quasar-design-system\/css\/variants\/win'/)
   loaded.add('glass')
   c.setVariant('glass')
   c.setVariant('custom-unknown')
-  assert.equal(warn.mock.callCount(), 1)
+  assert.equal(warn.mock.callCount(), 2)
   c.destroy()
+
+  loaded.clear()
+  const core = createDesignSystemController({ persist: false })
+  core.initialize()
+  assert.equal(warn.mock.callCount(), 3)
+  assert.match(warn.mock.calls[2].arguments[0], /"default".*'@osmova\/quasar-design-system\/css'/)
+  core.destroy()
 
   globalThis.getComputedStyle = () => { throw new Error('boom') }
   assert.doesNotThrow(() => { const d = createDesignSystemController({ persist: false, variant: 'ink' }); d.initialize(); d.destroy() })
@@ -419,5 +462,5 @@ test('stale ods-variant-fluent is removed and a missing variant stylesheet warns
   const p = createDesignSystemController({ persist: false, variant: 'ink' })
   p.initialize()
   p.destroy()
-  assert.equal(warn.mock.callCount(), 1)
+  assert.equal(warn.mock.callCount(), 3)
 })

@@ -1,13 +1,11 @@
 import assert from 'node:assert/strict'
-import { applyDeclaredFluentChanges, revertDeclaredFluentChanges } from './declared-fluent-changes.mjs'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { createHash } from 'node:crypto'
 import * as sass from 'sass'
+import postcss from 'postcss'
 import { ODS_TOKENS } from '@osmova/quasar-design-system/tokens'
 import { palettes, roles, sourceProfiles, emittedProfiles, sourceRgb, parseRgb, mix, contrast } from './shadcn-fixtures.mjs'
 import { expectationSlots, expectations, stateExpectationSlots, stateExpectations } from './shadcn-expectations.mjs'
-import { revertText } from '../../../../scripts/rename-prefix.mjs'
 
 const sources = sourceProfiles()
 const emitted = emittedProfiles()
@@ -58,34 +56,32 @@ test('frozen 140-state expectation table stays stable and every state token is r
   for (const role of roles) assert.ok(inventory.includes(`'--ods-text-on-${role}-pressed-mix'`))
 })
 
-test('existing default-theme values stay byte-identical with only the two static-spinner geometry additions', () => {
-  const root = new URL('../../', import.meta.url)
-  const path = new URL('src/themes/default.scss', root)
-  const source = readFileSync(path, 'utf8')
-  // Each added profile is removed the same way shadcn is, so the frozen hash
-  // below still verifies every earlier declaration and its emission order.
-  const old = source.replace("@use 'shadcn';\n", '').replace('\n@include shadcn.scopes;\n', '\n')
-    .replace('@include ods-zen-scopes;\n', '')
-    .replace('@include ods-glass-scopes;\n', '')
-    .replace('@include ods-win-scopes;\n', '')
-    .replace('\n@include ods-variant-sentinels;\n', '\n')
-    .replace('@include osmova.scopes;\n', '')
-    .replace('@include ods-ink-scopes;\n', '')
-  const options = { url: path, loadPaths: [root.pathname], silenceDeprecations: ['if-function'] }
-  const baseline = sass.compileString(old, options).css
-  const current = sass.compile(path.pathname, options).css
-  assert.ok(current.startsWith(applyDeclaredFluentChanges(baseline)), 'existing declarations or their emission order changed')
-  const additions = ['--ods-spinner-static-arc', '--ods-spinner-static-offset']
-  for (const token of additions) assert.ok(ODS_TOKENS.includes(token), `registered geometry: ${token}`)
-  assert.match(baseline, /--ods-spinner-static-arc: 89 200;/)
-  assert.match(baseline, /--ods-spinner-static-offset: 0;/)
-  // Ink was rebuilt for 0.10.0; its retired emission is re-inserted where it stood.
-  const retiredInk = readFileSync(new URL('retired-ink-tokens.txt', import.meta.url), 'utf8')
-  assert.ok(baseline.includes('  .ods-variant-one {\n'), 'retired ink anchor')
-  const oldDeclarations = baseline.replace('  .ods-variant-one {\n', `${retiredInk}  .ods-variant-one {\n`).replace(/^\s*--ods-spinner-static-(?:arc|offset):[^;]*;\n/gm, '')
-  // Captured before adding the two allowlisted properties, not regenerated from
-  // the new output. This protects every prior default/variant value and order.
-  assert.equal(createHash('sha256').update(revertText(revertDeclaredFluentChanges(oldDeclarations))).digest('hex'), 'd81f65b10c6fe6455f719961a6b6465b374d760f781f45e1ab733e1b22fe4749')
+test('both compiled entries register spinner geometry and emit every frozen shadcn profile', () => {
+  const spinner = { '--ods-spinner-static-arc': '89 200', '--ods-spinner-static-offset': '0' }
+  for (const name of Object.keys(spinner)) assert.ok(ODS_TOKENS.includes(name), name)
+  for (const path of ['index.css', 'layered/index.css']) {
+    const core = postcss.parse(readFileSync(new URL(`../../dist/css/${path}`, import.meta.url), 'utf8'))
+    const profile = postcss.parse(readFileSync(new URL(`../../dist/css/${path.replace('index.css', 'variants/shadcn.css')}`, import.meta.url), 'utf8'))
+    for (const [name, value] of Object.entries(spinner)) {
+      let found = false
+      core.walkDecls(name, (decl) => { found ||= decl.value === value })
+      assert.ok(found, `${path}: ${name} ${value}`)
+    }
+    const emittedValues = new Map()
+    profile.walkDecls(/^--ods-shadcn-/, (decl) => {
+      if (!emittedValues.has(decl.prop)) emittedValues.set(decl.prop, new Set())
+      emittedValues.get(decl.prop).add(decl.value)
+    })
+    for (const [name, profile] of Object.entries(emitted)) {
+      for (const slot of expectationSlots.filter((slot) => slot.startsWith('shadcn-'))) {
+        const token = `--ods-${slot}`
+        const pinned = parseRgb(profile[token])
+        assert.ok([...emittedValues.get(token) ?? []].some((value) => {
+          try { return parseRgb(value).every((channel, i) => channel === pinned[i]) } catch { return false }
+        }), `${path}/${name}/${token}`)
+      }
+    }
+  }
 })
 
 test('all ten full profiles match their pinned official source, including alpha, charts and sidebar aliases', () => {
@@ -107,7 +103,8 @@ test('native role fills, pairs and RGB come from the same profile with exact sha
       const p = emitted[`${palette}-${scheme}`]
       const expected = {
         primary: p['--ods-shadcn-primary'], secondary: p['--ods-shadcn-secondary'], accent: p['--ods-shadcn-accent'],
-        negative: p['--ods-shadcn-destructive'], positive: scheme === 'light' ? '#15803d' : '#22c55e',
+        // Dark destructive fills are upstream's destructive/60 composited over the background.
+        negative: scheme === 'light' ? p['--ods-shadcn-destructive'] : `rgb(${mix(parseRgb(p['--ods-shadcn-destructive']), parseRgb(p['--ods-shadcn-background']), 0.6).slice(0, 3).map(Math.round).join(', ')})`, positive: scheme === 'light' ? '#15803d' : '#22c55e',
         warning: '#f59e0b', info: scheme === 'light' ? '#2563eb' : '#60a5fa',
       }
       for (const role of roles) {
@@ -164,7 +161,7 @@ test('local emitter rebinds native surfaces, control/button/nav/material/typogra
       'material-regular-filter': 'none', 'card-bg': 'var(--ods-shadcn-card)',
       'card-backdrop-blur': '0px', 'field-focus-stroke': 'var(--ods-stroke-focus)',
       'fill-hover-mix': '90%', 'fill-pressed-mix': '80%', 'fill-state-base': 'var(--ods-bg-card)',
-      'button-elevated-shadow': 'var(--ods-shadow-sm)',
+      'button-elevated-shadow': 'none',
     })) assert.equal(p[`--ods-${name}`], value, name)
     // Every var() alias emitted by the local emitter points to a declaration in
     // that emitter or the universal base contract, never an unregistered token.
@@ -177,13 +174,13 @@ test('local emitter rebinds native surfaces, control/button/nav/material/typogra
 test('emitter rejects unknown profiles and mathematically impossible contrast instead of hiding failure', () => {
   const options = { loadPaths: [new URL('../../', import.meta.url).pathname], silenceDeprecations: ['if-function'] }
   assert.throws(() => sass.compileString("@use 'src/themes/shadcn'; .x { @include shadcn.scheme('unknown'); }", options), /Unknown shadcn profile/)
-  assert.throws(() => sass.compileString("@use 'src/tokens/shadcn'; .x { color: shadcn.readable(#888, (white, black), light, 7); }", options), /contrast conflict/)
-  assert.throws(() => sass.compileString("@use 'src/tokens/shadcn'; .x { color: shadcn.state-fill(#888, white, white, 90%, 7); }", options), /rest fill\/pair conflict/)
+  assert.throws(() => sass.compileString("@use 'src/tokens/variants/shadcn'; .x { color: shadcn.readable(#888, (white, black), light, 7); }", options), /contrast conflict/)
+  assert.throws(() => sass.compileString("@use 'src/tokens/variants/shadcn'; .x { color: shadcn.state-fill(#888, white, white, 90%, 7); }", options), /rest fill\/pair conflict/)
 })
 
 test('local state container uses inner surface over card over canvas and can be supplied to the complete emitter', () => {
   const root = new URL('../../', import.meta.url)
-  const css = sass.compileString(`@use 'src/themes/shadcn'; @use 'src/tokens/shadcn' as tokens; @use 'sass:map';
+  const css = sass.compileString(`@use 'src/themes/shadcn'; @use 'src/tokens/variants/shadcn' as tokens; @use 'sass:map';
     .a { @include shadcn.scheme('stone', dark, true, rgba(255,255,255,.2)); }
     $profile: tokens.profile('stone', dark); $fills: tokens.role-fills($profile, dark); $pairs: tokens.role-pairs($profile, dark);
     .b { @each $role, $fill in $fills { @each $state, $weight in (hover:90%, pressed:80%) {

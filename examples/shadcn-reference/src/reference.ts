@@ -3,9 +3,9 @@ import { palettes, PALETTE_NAMES, type PaletteMode, type PaletteName } from './p
 import { LEGACY_SIDEBAR_ALIASES } from './palette-data.mjs'
 
 export const UPSTREAM_COMMIT = 'b251d9fd92aa496495e127137a7734704fb34a29'
-export const FAMILIES = ['button', 'input', 'selection', 'tabs', 'badge', 'card', 'table', 'menu', 'dialog', 'sidebar'] as const
+export const FAMILIES = ['button', 'input', 'selection', 'tabs', 'badge', 'card', 'table', 'menu', 'dialog', 'sidebar', 'tooltip', 'sheet', 'skeleton', 'separator'] as const
 export type Family = typeof FAMILIES[number]
-export type Overlay = 'menu' | 'dialog' | 'select' | null
+export type Overlay = 'menu' | 'dialog' | 'select' | 'tooltip' | 'sheet' | null
 
 const query = new URLSearchParams(window.location.search)
 const initialPalette = query.get('palette') as PaletteName
@@ -20,6 +20,8 @@ export const state = reactive({
 export const menuOpen = ref(false)
 export const dialogOpen = ref(false)
 export const selectOpen = ref(false)
+export const tooltipOpen = ref(false)
+export const sheetOpen = ref(false)
 export const fixtureRevision = ref(0)
 
 function applyTheme() {
@@ -44,10 +46,10 @@ export async function settle() {
   state.ready = false
   document.documentElement.dataset.referenceReady = 'false'
   await nextTick()
-  const faces = await document.fonts.load('400 14px "Inter Variable"', 'Reference œ')
-  if (faces.length === 0) throw new Error('The local Inter font-face is not available')
-  await document.fonts.load('500 14px "Inter Variable"', 'Reference œ')
-  await document.fonts.load('600 18px "Inter Variable"', 'Reference œ')
+  const faces = await document.fonts.load('400 14px "Geist"', 'Reference œ')
+  if (faces.length === 0) throw new Error('The local Geist font-face is not available')
+  await document.fonts.load('500 14px "Geist"', 'Reference œ')
+  await document.fonts.load('600 18px "Geist"', 'Reference œ')
   await document.fonts.ready
   // Reka floating-position observers and Vue DOM updates finish before capture.
   await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
@@ -80,15 +82,19 @@ async function setFamily(family: Family | 'all') {
 }
 
 async function openOverlay(overlay: Overlay) {
-  if (![null, 'menu', 'dialog', 'select'].includes(overlay)) throw new Error(`Unsupported overlay: ${overlay}`)
+  if (![null, 'menu', 'dialog', 'select', 'tooltip', 'sheet'].includes(overlay)) throw new Error(`Unsupported overlay: ${overlay}`)
   // Never capture unrelated overlapping overlays or stale focus traps.
   menuOpen.value = false
   dialogOpen.value = false
   selectOpen.value = false
+  tooltipOpen.value = false
+  sheetOpen.value = false
   await nextTick()
   menuOpen.value = overlay === 'menu'
   dialogOpen.value = overlay === 'dialog'
   selectOpen.value = overlay === 'select'
+  tooltipOpen.value = overlay === 'tooltip'
+  sheetOpen.value = overlay === 'sheet'
   await settle()
 }
 
@@ -128,8 +134,8 @@ export const reference = {
       normalization: ['gray', 'slate'].includes(state.palette)
         ? { colors: 'hsl(source triplet), no color conversion', sidebarAliases: LEGACY_SIDEBAR_ALIASES, radius: 'neutral.light.radius' }
         : { colors: 'verbatim OKLCH', radius: `${state.palette}.light.radius in both modes` },
-      icons: 'Phosphor regular via Vite import alias',
-      font: 'shared local Inter Variable',
+      icons: 'lucide-static via Vite import alias',
+      font: 'shared local Geist',
     }
   },
 }

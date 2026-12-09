@@ -11,6 +11,7 @@ const REPO_ROOT = fileURLToPath(new URL('../..', import.meta.url))
 
 test('published package boundary: no catalog content in files/exports; scripts exist', () => {
   const pkg = JSON.parse(readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8'))
+  const workspacePkg = JSON.parse(readFileSync(path.join(REPO_ROOT, '../../package.json'), 'utf8'))
 
   for (const entry of pkg.files ?? []) {
     assert.ok(!entry.includes('catalog'), `files entry must not ship catalog: ${entry}`)
@@ -20,7 +21,6 @@ test('published package boundary: no catalog content in files/exports; scripts e
     assert.ok(!JSON.stringify(pkg.exports[exportKey]).includes('catalog/'), `export target must not point at catalog: ${exportKey}`)
   }
 
-  const workspacePkg = JSON.parse(readFileSync(path.join(REPO_ROOT, '../../package.json'), 'utf8'))
   for (const script of ['catalog:generate', 'catalog:check', 'catalog:check:complete', 'catalog:test', 'catalog:storybook', 'catalog:storybook:build']) {
     assert.ok(workspacePkg.scripts?.[script], `root script missing: ${script}`)
   }
@@ -33,11 +33,11 @@ test('age policy stays intact: minimumReleaseAge not weakened', () => {
   assert.match(workspace, /apps\/\*/)
 })
 
-test('storybook dependency decision: exact 10.6.7 pins, no addon-essentials', () => {
+test('storybook dependency decision: exact 10.6.1 trio, no addon-essentials', () => {
   const storybookPkg = JSON.parse(readFileSync(path.join(REPO_ROOT, '../../apps/storybook/package.json'), 'utf8'))
 
-  for (const dep of ['storybook', '@storybook/vue3-vite', '@storybook/addon-docs', '@storybook/addon-a11y']) {
-    assert.equal(storybookPkg.devDependencies?.[dep], '10.6.7', `${dep} must be pinned exactly at 10.6.7`)
+  for (const dep of ['storybook', '@storybook/vue3-vite', '@storybook/addon-docs']) {
+    assert.equal(storybookPkg.devDependencies?.[dep], '10.6.1', `${dep} must be pinned exactly at 10.6.1`)
   }
   const allDeps = { ...storybookPkg.dependencies, ...storybookPkg.devDependencies }
   assert.ok(!('@storybook/addon-essentials' in allDeps), 'addon-essentials is explicitly not used')

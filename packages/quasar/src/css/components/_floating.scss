@@ -1,0 +1,89 @@
+@use 'sass:list';
+@use 'sass:string';
+
+$drawer: '.q-drawer:not(.q-drawer--mobile)';
+
+@function _fill($template, $condition) {
+  $at: string.index($template, '{c}');
+  @return string.slice($template, 1, $at - 1) + $condition + string.slice($template, $at + 3);
+}
+
+// Selectors for `$template` under `$scope`, one per condition; `{c}` marks the floating surface.
+@function on($scope, $conditions, $template) {
+  $out: ();
+  @each $condition in $conditions { $out: list.append($out, '#{$scope} #{_fill($template, $condition)}', comma); }
+  @return $out;
+}
+
+// Floating geometry and paint for the given surfaces (drawer, header, footer).
+@mixin surfaces($scope, $conditions, $surfaces) {
+  @if list.index($surfaces, drawer) {
+    // The gap is a transparent border: QLayout offsets by the full width, and mini drawers force padding to 0.
+    #{on($scope, $conditions, '#{$drawer}:has(> .q-drawer__content{c})')} {
+      background-clip: padding-box;
+      border: var(--ods-floating-gap) solid transparent;
+      border-radius: calc(var(--ods-floating-radius) + var(--ods-floating-gap));
+    }
+    #{on($scope, $conditions, '#{$drawer}:has(> .q-drawer__content{c}) > .q-layout__shadow')} { display: none; }
+    #{on($scope, $conditions, '#{$drawer} > .q-drawer__content{c}')} {
+      border: var(--ods-border-width-control) solid var(--ods-sidebar-border);
+      border-radius: var(--ods-floating-radius);
+      box-shadow: var(--ods-floating-shadow);
+    }
+    #{on($scope, $conditions, '#{$drawer} > .q-drawer__content{c} .q-expansion-item__content')} {
+      margin-inline-start: 0.875rem;
+      padding-inline-start: 0.625rem;
+      border-inline-start: var(--ods-border-width-control) solid var(--ods-sidebar-border);
+    }
+    #{on($scope, $conditions, '#{$drawer} > .q-drawer__content{c} .q-expansion-item__content .q-item')} { min-height: 1.75rem; }
+    #{on($scope, $conditions, '#{$drawer} > .q-drawer__content{c} .q-item .q-badge')} { min-height: 1.25rem; font-variant-numeric: tabular-nums; }
+    #{on($scope, $conditions, '.q-drawer--mini#{$drawer} > .q-drawer__content{c} .q-list')} { padding-inline: var(--ods-space-sm); }
+    #{on($scope, $conditions, '.q-drawer--mini#{$drawer} > .q-drawer__content{c} .q-item')} { min-height: 2rem; border-radius: var(--ods-radius-md); }
+    @media (forced-colors: active) {
+      #{on($scope, $conditions, '#{$drawer}:has(> .q-drawer__content{c})')} { border-color: Canvas; }
+    }
+  }
+  @each $surface, $padding in (
+    header: 'max(var(--ods-floating-gap), env(safe-area-inset-top)) max(var(--ods-floating-gap), env(safe-area-inset-right)) 0 max(var(--ods-floating-gap), env(safe-area-inset-left))',
+    footer: '0 max(var(--ods-floating-gap), env(safe-area-inset-right)) max(var(--ods-floating-gap), env(safe-area-inset-bottom)) max(var(--ods-floating-gap), env(safe-area-inset-left))',
+  ) {
+    @if list.index($surfaces, $surface) {
+      #{on($scope, $conditions, '.q-#{$surface}{c}')} {
+        padding: string.unquote($padding);
+        background: transparent;
+        border-width: 0;
+        box-shadow: none;
+      }
+      #{on($scope, $conditions, '.q-#{$surface}{c} > .q-layout__shadow')} { display: none; }
+      #{on($scope, $conditions, '.q-#{$surface}{c} > .q-toolbar')} {
+        max-inline-size: var(--_ods-floating-bar-max, none);
+        margin-inline: auto;
+        background: var(--ods-toolbar-bg);
+        border: var(--ods-border-width-control) solid var(--ods-stroke-subtle);
+        border-radius: var(--_ods-floating-bar-radius, var(--ods-floating-radius));
+        box-shadow: var(--ods-floating-shadow);
+      }
+    }
+  }
+}
+
+// Inset: the drawer sits flush on the sidebar canvas and the page becomes the card.
+@mixin inset($scope) {
+  $inset: '#{$scope} .q-layout:has(> .q-drawer-container > #{$drawer} > .q-drawer__content.ods-inset)';
+  #{$inset} { background: var(--ods-sidebar-bg); }
+  #{$inset} > :is(.q-header, .q-footer), #{$inset} > .q-drawer-container > .q-drawer { background: transparent; border-color: transparent; box-shadow: none; }
+  #{$inset} > .q-page-container > .q-page { isolation: isolate; }
+  #{$inset} > .q-page-container > .q-page::before {
+    content: '';
+    position: absolute;
+    inset: var(--ods-floating-gap);
+    inset-inline-start: 0;
+    z-index: -1;
+    background: var(--ods-bg-canvas);
+    border: var(--ods-border-width-control) solid var(--ods-stroke-subtle);
+    border-radius: var(--ods-floating-radius);
+    box-shadow: var(--ods-floating-shadow);
+    pointer-events: none;
+  }
+  #{$scope} .q-layout:has(> .q-drawer-container > .q-drawer--right:not(.q-drawer--mobile) > .q-drawer__content.ods-inset) > .q-page-container > .q-page::before { inset-inline: var(--ods-floating-gap) 0; }
+}

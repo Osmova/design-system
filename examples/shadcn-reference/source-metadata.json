@@ -22,17 +22,17 @@
     "geometry": "upstream component classes and multiplicative radius bindings from apps/v4/assets/css/main.css; no geometry corrections to match ODS"
   },
   "intentionalComparisonAdaptations": {
-    "font": "shared src/fonts/inter.css and its local woff2 files; no ODS reset, tokens, CSS, or runtime",
-    "icons": "Vite @lucide/vue import alias to Phosphor regular named equivalents; no component source edits; not a Lucide silhouette oracle",
-    "sidebar": "upstream noncollapsible fixture, explicit open=true/defaultOpen=true; no cookie-dependent fixture state; random SidebarMenuSkeleton is not rendered",
+    "font": "shared src/fonts/shadcn.css (Geist) and its local woff2 files; no ODS reset, tokens, CSS, or runtime",
+    "icons": "Vite @lucide/vue import alias to lucide-static glyphs (the ODS Lucide icon-set source version); no component source edits",
+    "sidebar": "upstream noncollapsible fixture, explicit open=true/defaultOpen=true; no cookie-dependent fixture state; random SidebarMenuSkeleton is not rendered; the comparison frame is height: 322px (320px inside its 1px border, matching the native q-layout container) and the provider gets h-full so the noncollapsible Sidebar fills it",
     "capture": "capture=1 or setCapture(true) disables animation/transition/caret painting only; normal mode retains upstream motion"
   },
   "automation": {
     "hook": "window.__shadcnReference",
-    "query": "?mode=light|dark&palette=neutral|gray|zinc|stone|slate&family=all|button|input|selection|tabs|badge|card|table|menu|dialog|sidebar&capture=1",
+    "query": "?mode=light|dark&palette=neutral|gray|zinc|stone|slate&family=all|button|input|selection|tabs|badge|card|table|menu|dialog|sidebar|tooltip|sheet|skeleton|separator&capture=1",
     "readiness": "hook.ready and html[data-reference-ready=true], after local font loading, Vue nextTick and two animation frames",
     "setters": ["setMode", "setPalette", "setBaseColor", "setFamily", "setCapture", "openOverlay", "reset", "settle"],
-    "overlayValues": ["menu", "dialog", "select", null],
+    "overlayValues": ["menu", "dialog", "select", "tooltip", "sheet", null],
     "dataSelectors": ["[data-family]", "[data-case]", "[data-slot]", "[data-reference-root]"],
     "isolation": "separate document/origin or iframe only; never import reference CSS into the Quasar gallery",
     "network": "dev/build/runtime use committed files only; --acquire is the sole explicit upstream network maintenance action"

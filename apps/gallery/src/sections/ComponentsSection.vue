@@ -14,6 +14,8 @@ import {
 } from '@phosphor-icons/vue'
 import { ppArchive, ppBell, ppCopy, ppHouse, ppLink, ppPencilSimple, ppShareNetwork, ppTrash, ppX } from 'quasar-extras-svg-icons/phosphor-icons-v2'
 
+defineProps<{ basePreview?: boolean }>()
+
 const $q = useQuasar()
 
 const colors = ['primary', 'secondary', 'accent', 'positive', 'negative', 'warning', 'info'] as const
@@ -23,6 +25,8 @@ const colorToggleOptions = [{ label: 'Day', value: 'day' }, { label: 'Week', val
 const select = ref<string | null>(null)
 const selectMultiple = ref(['Fluent', 'Ink'])
 const selectOptions = ['Fluent', 'Ink', 'One']
+const startRole = ref('Editor')
+const startRoleOptions = ['Viewer', 'Editor', 'Admin']
 const dialogOpen = ref(false)
 const persistentDialogOpen = ref(false)
 const maximizedDialogOpen = ref(false)
@@ -45,6 +49,9 @@ const drawerMiniToOverlayOpen = ref(true)
 const drawerMini = ref(true)
 const page = ref(3)
 const inputPage = ref(3)
+const outlinePage = ref(2)
+const pushPage = ref(2)
+const unelevatedPage = ref(2)
 const checkbox = ref(true)
 const radio = ref('comfortable')
 const toggle = ref(true)
@@ -54,6 +61,11 @@ const denseToggle = ref(true)
 const slider = ref(42)
 const range = ref({ min: 24, max: 76 })
 const verticalTab = ref('network')
+const inkTab = ref('inbox')
+const lineTab = ref('cases')
+const filters = ['All', 'Projects', 'Agency', 'Clients'] as const
+const activeFilter = ref<string>('All')
+const removableChip = ref(true)
 
 const tableColumns = [
   { name: 'surface', label: 'Surface', field: 'surface', align: 'left' as const, sortable: true },
@@ -172,12 +184,30 @@ function notify(type: 'positive' | 'negative' | 'warning' | 'info') {
         <q-chip label="Neutral" />
         <q-chip color="primary" label="Primary" />
         <q-chip color="positive"><PhCheck :size="16" weight="regular" /> Done</q-chip>
-        <q-chip color="warning" label="Removable" removable />
+        <q-chip v-model="removableChip" color="warning" label="Removable" removable remove-aria-label="Remove Removable chip" />
         <q-chip outline color="accent" label="Outline" />
         <q-chip clickable color="info" label="Clickable" />
         <q-chip dense color="info"><PhInfo :size="14" weight="regular" /> Dense</q-chip>
-        <q-chip class="ods-solid" color="primary" label="Solid" />
         <q-chip color="grey" label="Grey" data-test="qds-chip-grey" />
+      </div>
+      <div class="text-subtitle2 ods-text-muted q-mt-md q-mb-xs">Role chips: <strong>tonal</strong> fill by default, <strong>solid</strong> role fill with <code>ods-solid</code></div>
+      <div class="ods-button-row" role="group" aria-label="Tonal and solid role chips">
+        <q-chip color="primary" label="Tonal" data-test="qds-chip-tonal" />
+        <q-chip class="ods-solid" color="primary" label="Solid" data-test="qds-chip-solid" />
+        <q-chip class="ods-solid" color="positive" label="Solid positive" data-test="qds-chip-solid-positive" />
+        <q-chip class="ods-solid" color="warning" label="Solid warning" data-test="qds-chip-solid-warning" />
+      </div>
+      <div class="text-subtitle2 ods-text-muted q-mt-md q-mb-xs">Roomy filter row (<code>--ods-chip-padding</code> rebound in scope)</div>
+      <div class="ods-button-row ods-demo-filter-row" role="group" aria-label="Filter specimens" data-test="qds-filter-row">
+        <q-chip
+          v-for="filter in filters"
+          :key="filter"
+          clickable
+          :selected="activeFilter === filter"
+          :label="filter"
+          :data-test="`qds-filter-${filter.toLowerCase()}`"
+          @update:selected="activeFilter = filter"
+        />
       </div>
       <div class="text-subtitle2 ods-text-muted q-mt-md q-mb-xs">Floating, multiline, square &amp; avatar</div>
       <div class="ods-button-row items-start q-pt-sm">
@@ -229,6 +259,31 @@ function notify(type: 'positive' | 'negative' | 'warning' | 'info') {
       </div>
     </q-card>
 
+    <div class="row q-col-gutter-md" role="group" aria-label="Card treatments" data-test="qds-card-treatments">
+      <div class="col-12 col-sm-6">
+        <q-card data-test="qds-card-default">
+          <q-card-section>
+            <div class="text-subtitle1 ods-text-strong">Default card</div>
+            <div class="ods-text-muted">Surface fill, one hairline edge, no shadow.</div>
+          </q-card-section>
+          <q-card-actions align="right">
+            <q-btn flat no-caps label="Details" />
+          </q-card-actions>
+        </q-card>
+      </div>
+      <div class="col-12 col-sm-6">
+        <q-card class="ods-card--borderless" data-test="qds-card-borderless">
+          <q-card-section>
+            <div class="text-subtitle1 ods-text-strong"><code>ods-card--borderless</code></div>
+            <div class="ods-text-muted">Tinted fill with the edge removed: one cue instead of two.</div>
+          </q-card-section>
+          <q-card-actions align="right">
+            <q-btn flat no-caps label="Details" />
+          </q-card-actions>
+        </q-card>
+      </div>
+    </div>
+
     <!-- QInput / field -->
     <q-card class="q-pa-lg">
       <div class="text-h6 ods-display q-mb-md">QInput / QSelect</div>
@@ -276,15 +331,15 @@ function notify(type: 'positive' | 'negative' | 'warning' | 'info') {
       <div class="ods-text-muted q-mb-md">Add a class per field when a form needs the older floating or side-label layouts.</div>
       <div class="ods-field-demo-grid">
         <div data-test="qds-field-float">
-          <div class="ods-text-muted q-mb-xs"><code>ods-field--float</code> (empty)</div>
+          <div class="ods-text-muted q-mb-md"><code>ods-field--float</code> (empty)</div>
           <q-input model-value="" name="components-float" label="Floating label" outlined class="ods-field--float" />
         </div>
         <div data-test="qds-field-float-value">
-          <div class="ods-text-muted q-mb-xs"><code>ods-field--float</code> (with value)</div>
+          <div class="ods-text-muted q-mb-md"><code>ods-field--float</code> (with value)</div>
           <q-input model-value="Floated value" name="components-float-value" label="Floating label" outlined class="ods-field--float" />
         </div>
         <div data-test="qds-field-stacked-animated">
-          <div class="ods-text-muted q-mb-xs"><code>ods-field--stacked-animated</code></div>
+          <div class="ods-text-muted q-mb-md"><code>ods-field--stacked-animated</code></div>
           <q-input model-value="Filled value" name="components-stacked-animated" label="Animated top" outlined class="ods-field--stacked-animated" />
         </div>
       </div>
@@ -294,10 +349,14 @@ function notify(type: 'positive' | 'negative' | 'warning' | 'info') {
         <q-input model-value="" name="components-start-first" label="First name" outlined class="ods-field--start" />
         <q-input model-value="" name="components-start-last" label="Last name" outlined class="ods-field--start" />
       </div>
+      <div class="ods-form--label-start ods-form--label-start-md q-mt-md" data-test="qds-field-start-composed">
+        <q-input model-value="" name="components-start-email" label="Email" placeholder="name@example.com" outlined class="ods-field--start" />
+        <q-select v-model="startRole" name="components-start-role" :options="startRoleOptions" label="Role" outlined class="ods-field--start" />
+      </div>
     </q-card>
 
     <!-- Standalone outlined field (no card ancestor) for label-bg regression -->
-    <div data-test="qds-control-input-standalone" class="q-pa-md" style="max-width: 20rem">
+    <div data-test="qds-control-input-standalone" class="q-py-md q-px-lg" style="max-width: 20rem">
       <q-input model-value="value" name="components-standalone" label="Standalone outlined" outlined />
     </div>
 
@@ -306,20 +365,29 @@ function notify(type: 'positive' | 'negative' | 'warning' | 'info') {
       <div class="text-h6 ods-display q-mb-md">Dialogs, tooltips &amp; popups</div>
       <div class="ods-button-row">
         <q-btn unelevated color="primary" label="Open dialog" no-caps @click="dialogOpen = true" />
-        <q-btn outline color="info" no-caps @click="tooltipOpen = !tooltipOpen">
+        <q-btn outline color="info" no-caps data-test="qds-tooltip-hover-target">
           Tooltip target
           <PhInfo :size="18" weight="regular" />
-          <q-tooltip v-model="tooltipOpen" anchor="top middle" self="bottom middle" no-parent-event>
-            Tokenized tooltip surface with ODS depth.
+          <q-tooltip anchor="top middle" self="bottom middle" data-test="qds-tooltip-hover">
+            Opens on hover and keyboard focus; closes on blur and Escape.
           </q-tooltip>
         </q-btn>
-        <q-btn outline color="accent" no-caps>
+        <q-btn outline color="info" no-caps data-test="qds-tooltip-toggle-target" @click="tooltipOpen = !tooltipOpen">
+          Tooltip on tap
+          <q-tooltip v-model="tooltipOpen" no-parent-event anchor="top middle" self="bottom middle" data-test="qds-tooltip-toggle">
+            Controlled <code>no-parent-event</code> tooltip for a tap-only target.
+          </q-tooltip>
+        </q-btn>
+        <q-btn outline color="accent" no-caps data-test="qds-popup-proxy-trigger">
           Popup proxy
           <PhCalendarBlank :size="18" weight="regular" />
           <q-popup-proxy>
-            <div class="q-pa-md" style="min-width: 220px">
+            <div class="ods-demo-popup-card q-pa-md" data-test="qds-popup-proxy-card">
               <div class="text-subtitle2 ods-text-strong q-mb-xs">Popup surface</div>
-              <div class="ods-text-muted">Uses menu tokens for radius, border, and depth.</div>
+              <div class="ods-text-muted">One painted surface: a menu on desktop, a dialog on mobile.</div>
+              <div class="ods-actions q-mt-sm">
+                <q-btn flat no-caps label="Dismiss" v-close-popup />
+              </div>
             </div>
           </q-popup-proxy>
         </q-btn>
@@ -421,6 +489,14 @@ function notify(type: 'positive' | 'negative' | 'warning' | 'info') {
       <div class="text-h6 ods-display q-mb-md">QTable &amp; QPagination</div>
       <div>
         <q-table
+          v-if="basePreview"
+          :rows="tableRows"
+          :columns="tableColumns"
+          row-key="surface"
+          flat
+          data-test="qds-table-regular"
+        />
+        <q-table
           :rows="tableRows"
           :columns="tableColumns"
           row-key="surface"
@@ -433,12 +509,12 @@ function notify(type: 'positive' | 'negative' | 'warning' | 'info') {
           data-test="qds-table-official-modes"
         >
           <template #top="scope">
-            <div class="row items-center full-width q-col-gutter-sm">
-              <div class="col-grow">
+            <div class="ods-demo-table-top">
+              <div class="ods-demo-table-top__title">
                 <div class="text-subtitle1 ods-text-strong">Surface audit</div>
                 <div class="ods-text-muted">Explicit dark mode with selectable columns and custom table controls.</div>
               </div>
-              <div class="col-auto">
+              <div>
                 <q-select
                   v-model="tableVisibleColumns"
                   :options="tableVisibleColumnOptions"
@@ -454,7 +530,7 @@ function notify(type: 'positive' | 'negative' | 'warning' | 'info') {
                   style="min-width: 11rem"
                 />
               </div>
-              <div class="col-auto">
+              <div>
                 <q-btn
                   flat
                   color="primary"
@@ -484,7 +560,7 @@ function notify(type: 'positive' | 'negative' | 'warning' | 'info') {
           data-test="qds-table-no-chrome"
         />
       </div>
-      <q-pagination v-model="page" data-test="qds-pagination" :max="7" direction-links boundary-links color="primary" />
+      <q-pagination v-model="page" class="q-mt-md ods-demo-wrap-pagination" data-test="qds-pagination" :max="7" direction-links boundary-links color="primary" />
       <div class="q-mt-md" role="group" aria-label="Input mode pagination">
         <q-pagination
           v-model="inputPage"
@@ -496,6 +572,14 @@ function notify(type: 'positive' | 'negative' | 'warning' | 'info') {
           color="primary"
         />
         <div class="ods-text-muted q-mt-xs" data-test="qds-pagination-input-current-page">Current page: {{ inputPage }}</div>
+      </div>
+      <div class="q-mt-md" role="group" aria-label="Active design pagination">
+        <div class="row q-col-gutter-sm items-center">
+          <q-pagination v-model="outlinePage" :max="5" active-design="outline" color="primary" data-test="qds-pagination-outline" />
+          <q-pagination v-model="pushPage" :max="5" active-design="push" color="primary" data-test="qds-pagination-push" />
+          <q-pagination v-model="unelevatedPage" :max="5" active-design="unelevated" color="primary" data-test="qds-pagination-unelevated" />
+        </div>
+        <div class="ods-text-muted q-mt-xs">Explicit <code>active-design</code> keeps the button grammar: outline stays a stroke, push and unelevated stay solid.</div>
       </div>
     </q-card>
 
@@ -530,31 +614,41 @@ function notify(type: 'positive' | 'negative' | 'warning' | 'info') {
       <div class="row q-col-gutter-md">
         <div class="col-12 col-md-5">
           <q-tabs v-model="verticalTab" vertical align="left" no-caps class="ods-card ods-vertical-tabs-demo q-pa-xs" data-test="qds-tabs-vertical">
-            <q-tab name="home" label="Home" />
-            <q-tab name="network" label="Network & internet" />
-            <q-tab name="personalization" label="Personalization" />
+            <q-tab name="home" :icon="ppHouse" label="Home" />
+            <q-tab name="network" :icon="ppLink" label="Network & internet" />
+            <q-tab name="personalization" :icon="ppPencilSimple" label="Personalization" />
           </q-tabs>
         </div>
-        <div class="col-12 col-md-7">
-          <div class="ods-card q-pa-md" style="border-radius: var(--ods-radius-md)">
-            <div class="text-subtitle1 ods-text-strong">Short rounded rail</div>
-            <div class="ods-text-muted">
-              Active tabs use a tokenized 2px accent underline that respects padding and avoids boxed fills.
-            </div>
+        <div class="col-12 col-md-7 column" style="gap: var(--ods-space-md)">
+          <div>
+            <div class="text-subtitle2 ods-text-muted q-mb-xs">Tonal pill (default)</div>
+            <q-tabs v-model="horizontalTab" :inline-label="basePreview" align="left" no-caps data-test="qds-tabs-horizontal">
+              <q-tab name="overview" :icon="ppHouse" label="Overview" />
+              <q-tab name="alerts" :icon="ppBell" label="Alerts">
+                <q-badge color="negative" floating>3</q-badge>
+              </q-tab>
+              <q-tab name="archive" :icon="ppArchive" label="Archive" disable />
+            </q-tabs>
+          </div>
+          <div>
+            <div class="text-subtitle2 ods-text-muted q-mb-xs"><code>ods-tabs--ink</code></div>
+            <q-tabs v-model="inkTab" align="left" no-caps class="ods-tabs--ink" data-test="qds-tabs-ink">
+              <q-tab name="inbox" :icon="ppHouse" label="Inbox" />
+              <q-tab name="queue" :icon="ppBell" label="Queue" />
+              <q-tab name="drop" :icon="ppArchive" label="Archive" />
+            </q-tabs>
+          </div>
+          <div>
+            <div class="text-subtitle2 ods-text-muted q-mb-xs"><code>ods-tabs--line</code></div>
+            <q-tabs v-model="lineTab" align="left" no-caps class="ods-tabs--line" data-test="qds-tabs-line">
+              <q-tab name="cases" :icon="ppHouse" label="Cases" />
+              <q-tab name="clients" :icon="ppLink" label="Clients" />
+              <q-tab name="agency" :icon="ppPencilSimple" label="Agency" />
+            </q-tabs>
           </div>
         </div>
       </div>
       <div class="row q-col-gutter-md q-mt-sm">
-        <div class="col-12 col-md-7">
-          <div class="text-subtitle2 ods-text-muted q-mb-xs">Icons, badge &amp; disabled</div>
-          <q-tabs v-model="horizontalTab" align="left" no-caps data-test="qds-tabs-horizontal">
-            <q-tab name="overview" :icon="ppHouse" label="Overview" />
-            <q-tab name="alerts" :icon="ppBell" label="Alerts">
-              <q-badge color="negative" floating>3</q-badge>
-            </q-tab>
-            <q-tab name="archive" :icon="ppArchive" label="Archive" disable />
-          </q-tabs>
-        </div>
         <div class="col-12 col-md-5">
           <div class="text-subtitle2 ods-text-muted q-mb-xs">Scroll arrows</div>
           <q-tabs v-model="scrollTab" dense no-caps outside-arrows mobile-arrows class="ods-demo-scroll-tabs" data-test="qds-tabs-scroll">
@@ -690,10 +784,10 @@ function notify(type: 'positive' | 'negative' | 'warning' | 'info') {
         </div>
         <div class="col-12 col-md-7">
           <div class="text-subtitle2 ods-text-muted q-mb-sm">Slider</div>
-          <q-slider v-model="slider" name="components-slider" :min="0" :max="100" label color="primary" />
+          <q-slider v-model="slider" name="components-slider" :min="0" :max="100" label color="primary" aria-label="Density slider" />
           <div class="ods-text-muted">Current value: {{ slider }}</div>
           <div class="text-subtitle2 ods-text-muted q-mt-md q-mb-sm">Range</div>
-          <q-range v-model="range" name="components-range" :min="0" :max="100" label color="primary" />
+          <q-range v-model="range" name="components-range" :min="0" :max="100" label color="primary" aria-label="Density range" />
         </div>
       </div>
     </q-card>
@@ -802,12 +896,48 @@ function notify(type: 'positive' | 'negative' | 'warning' | 'info') {
 </template>
 
 <style scoped>
+/* The desktop menu already provides the surface. */
+.ods-ui .q-dialog__inner > .ods-demo-popup-card {
+  min-inline-size: 16rem;
+  color: var(--ods-fg-default);
+  background: var(--ods-card-bg-opaque);
+  border: var(--ods-border-width-control) solid var(--ods-material-stroke);
+  border-radius: var(--ods-radius-box);
+  box-shadow: var(--ods-material-edge), var(--ods-shadow-lg);
+}
+
+.ods-demo-filter-row {
+  --ods-chip-padding: var(--ods-space-sm) var(--ods-space-lg);
+}
+
 .ods-demo-multiline-badge {
   max-width: 12rem;
 }
 
 .ods-demo-scroll-tabs {
   max-width: 18rem;
+}
+
+/* Eleven touch-size controls cannot share a phone row; wrap them instead of overlapping. */
+.ods-demo-wrap-pagination :deep(.q-pagination__content) {
+  flex-wrap: wrap;
+}
+
+.ods-demo-wrap-pagination :deep(.q-pagination__middle) {
+  display: contents;
+}
+
+.ods-demo-table-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ods-space-sm);
+  inline-size: 100%;
+}
+
+.ods-demo-table-top__title {
+  flex: 1 1 16rem;
+  min-inline-size: 0;
 }
 
 .ods-demo-context-target {

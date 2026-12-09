@@ -29,7 +29,3 @@ export function flattenRules(css) {
   block([])
   return rules
 }
-
-export function ruleKeys(css) {
-  return flattenRules(css).map(([path, declarations]) => `${path}{${declarations}}`)
-}

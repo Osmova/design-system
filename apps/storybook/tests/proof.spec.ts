@@ -17,14 +17,15 @@ test.afterEach(({ page }) => {
 })
 
 async function canvas(page: Page): Promise<Frame> {
-  await expect.poll(() => page.frames().filter((frame) => frame.url().includes('iframe.html')).length).toBe(1)
-  const frame = page.frames().find((item) => item.url().includes('iframe.html'))!
+  const marker = 'iframe.html'
+  await expect.poll(() => page.frames().filter((frame) => frame.url().includes(marker)).length).toBe(1)
+  const frame = page.frames().find((item) => item.url().includes(marker))!
   await expect(frame.locator('.ods-catalog-proof')).toBeVisible()
   return frame
 }
 
 async function open(page: Page, index: number) {
-  await page.goto(`${origin}/?path=/story/ods-shared-catalog-proof--${cases[index]}-proof`)
+  await page.goto(`${origin}/?path=/story/conformance-catalog-proof--${cases[index]}-proof`)
   return canvas(page)
 }
 
@@ -39,8 +40,7 @@ async function selectArg(page: Page, key: string, value: string) {
 async function theme(page: Page, axis: 'mode' | 'variant' | 'shadcn palette', value: string) {
   const prefix = axis === 'mode' ? 'Design-system color mode' : axis === 'variant' ? 'Design-system variant' : 'Shadcn palette axis'
   await page.getByRole('button', { name: new RegExp(`^${prefix}`) }).click()
-  const label = value[0].toUpperCase() + value.slice(1)
-  const title = axis === 'shadcn palette' ? `Palette: ${label}` : label
+  const title = axis === 'mode' ? value[0].toUpperCase() + value.slice(1) : value
   await page.getByText(title, { exact: true }).last().click()
 }
 
@@ -59,7 +59,7 @@ async function assertTheme(frame: Frame, mode: string, resolved: string, variant
   await expect(readout).toContainText(`data-ods-variant=${variant}`)
 }
 
-test('shared button defaults, native SVG and plain/split loading', async ({ page }) => {
+test(`storybook: shared button defaults, native SVG and plain/split loading`, async ({ page }) => {
   const frame = await open(page, 0)
   await expect(frame.locator('.q-btn')).toHaveText('Neutral')
   await expect(frame.locator('.q-spinner')).toHaveCount(0)
@@ -76,7 +76,7 @@ test('shared button defaults, native SVG and plain/split loading', async ({ page
   await expect(frame.locator('.q-spinner')).toHaveCount(0)
 })
 
-test('field edits, counter, marginals, error, readonly and disabled', async ({ page }) => {
+test(`storybook: field edits, counter, marginals, error, readonly and disabled`, async ({ page }) => {
   const frame = await open(page, 1)
   const input = frame.locator('.q-field__input')
   await expect(input).toHaveValue('Draft value')
@@ -97,7 +97,7 @@ test('field edits, counter, marginals, error, readonly and disabled', async ({ p
   await expect(input).toBeDisabled()
 })
 
-test('twelve tabs, disabled state and held native arrow', async ({ page }) => {
+test(`storybook: twelve tabs, disabled state and held native arrow`, async ({ page }) => {
   const frame = await open(page, 2)
   await selectArg(page, 'tabCount', '12')
   await selectArg(page, 'disabledTab', 'second')
@@ -114,7 +114,7 @@ test('twelve tabs, disabled state and held native arrow', async ({ page }) => {
   finally { await page.mouse.up() }
 })
 
-test('body menu portal, Escape/focus, reset and case-switch cleanup', async ({ page }) => {
+test(`storybook: body menu portal, Escape/focus, reset and case-switch cleanup`, async ({ page }) => {
   const frame = await open(page, 3)
   const anchor = frame.locator('.ods-catalog-demo-menu__anchor')
   await anchor.click()
@@ -130,23 +130,23 @@ test('body menu portal, Escape/focus, reset and case-switch cleanup', async ({ p
   await expect(menu).toHaveCount(0)
   await anchor.click()
   await expect(menu).toBeVisible()
-  await page.locator('#ods-shared-catalog-proof--button-proof').click()
+  await page.locator('#conformance-catalog-proof--button-proof').click()
   const next = await canvas(page)
   await expect(next.locator('.ods-catalog-demo-button')).toBeVisible()
   for (const item of page.frames()) await expect(item.locator('.q-menu')).toHaveCount(0)
 })
 
-test('sole theme authority, live body readout and palette cleanup', async ({ page }) => {
+test(`storybook: sole theme authority, live body readout and palette cleanup`, async ({ page }) => {
   const frame = await open(page, 0)
   await expect(frame.locator('.ods-catalog-proof select')).toHaveCount(0)
-  await assertTheme(frame, 'light', 'light', 'win')
+  await assertTheme(frame, 'light', 'light', 'default')
   await theme(page, 'mode', 'dark')
-  await assertTheme(frame, 'dark', 'dark', 'win')
+  await assertTheme(frame, 'dark', 'dark', 'default')
   await theme(page, 'mode', 'system')
   await page.emulateMedia({ colorScheme: 'dark' })
-  await assertTheme(frame, 'system', 'dark', 'win')
+  await assertTheme(frame, 'system', 'dark', 'default')
   await page.emulateMedia({ colorScheme: 'light' })
-  await assertTheme(frame, 'system', 'light', 'win')
+  await assertTheme(frame, 'system', 'light', 'default')
   await theme(page, 'mode', 'light')
   await theme(page, 'variant', 'ink')
   await assertTheme(frame, 'light', 'light', 'ink')
@@ -160,9 +160,9 @@ test('sole theme authority, live body readout and palette cleanup', async ({ pag
   await expect(frame.locator('.ods-catalog-proof select')).toHaveCount(0)
 })
 
-test('direct 393px tabs fit the document without hiding overflow', async ({ page }) => {
+test(`storybook: direct 393px tabs fit the document without hiding overflow`, async ({ page }) => {
   await page.setViewportSize({ width: 393, height: 850 })
-  await page.goto(origin + '/iframe.html?id=ods-shared-catalog-proof--tabs-proof&viewMode=story&args=tabCount:12')
+  await page.goto(origin + '/iframe.html?id=conformance-catalog-proof--tabs-proof&viewMode=story&args=tabCount:12')
   await expect(page.locator('.ods-catalog-demo-tabs')).toBeVisible()
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(393)
   const geometry = await page.locator('.ods-catalog-proof').evaluate((element) => {
@@ -177,7 +177,7 @@ test('direct 393px tabs fit the document without hiding overflow', async ({ page
 })
 
 test('Storybook Docs exposes four unique isolated cases and actual shared source', async ({ page }) => {
-  await page.goto(origin + '/?path=/docs/ods-shared-catalog-proof--docs')
+  await page.goto(origin + '/?path=/docs/conformance-catalog-proof--docs')
   await expect.poll(() => page.frames().filter((frame) => frame.url().includes('viewMode=story')).length).toBe(5)
   const frames = page.frames().filter((frame) => frame.url().includes('viewMode=story'))
   const ids = new Set<string>()
