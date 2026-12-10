@@ -85,7 +85,7 @@
 .gallery-preview {
   position: fixed;
   inset-block-end: 0.75rem;
-  inset-inline-start: 0.75rem;
+  inset-inline-end: 0.75rem;
   z-index: 7000;
   padding: 0.375rem 0.75rem;
   border: 1px solid var(--ods-border);
