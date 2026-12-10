@@ -1,6 +1,7 @@
 {
   "reference": "89da8b0",
   "tokenReference": "v0.12.1",
+  "count": 20,
   "files": [
     "index.css",
     "variants/default.css",

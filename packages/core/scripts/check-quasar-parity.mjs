@@ -1,7 +1,8 @@
-// Quasar parity gates on the frozen legacy artifact list (run after the Quasar build).
+// Quasar parity gates on the frozen legacy artifact list; builds the candidate CSS first.
+// Usage: check-quasar-parity.mjs [--reference <commit>] [--token-reference <tag>]
 // (i)  the @layer ods.tokens content of every variant file (unlayered and layered) equals v0.12.1 after the rename map;
 // (ii) every frozen Quasar artifact is byte-identical to the build of the reference commit.
-// Extensions are compiled from source (they ship as SCSS); everything else is read from packages/quasar/dist/css.
+// Extensions are compiled from source (they ship as SCSS); everything else is read from the fresh dist/css.
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -13,6 +14,10 @@ import { renameText } from '../../../scripts/rename-prefix.mjs'
 const REPO = fileURLToPath(new URL('../../../', import.meta.url))
 const QUASAR = join(REPO, 'packages/quasar')
 const frozen = JSON.parse(readFileSync(new URL('frozen-quasar-artifacts.json', import.meta.url), 'utf8'))
+const arg = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined)
+frozen.reference = arg('--reference') ?? frozen.reference
+frozen.tokenReference = arg('--token-reference') ?? frozen.tokenReference
+if (frozen.files.length !== frozen.count || new Set(frozen.files).size !== frozen.count) throw new Error(`frozen list holds ${frozen.files.length} files, expected ${frozen.count}`)
 const scratch = []
 const quiet = { stdio: ['ignore', 'ignore', 'inherit'] }
 
@@ -47,6 +52,7 @@ function firstDiff(a, b) {
   return `byte ${i}: expected ${JSON.stringify(a.slice(i, i + 60))}, got ${JSON.stringify(b.slice(i, i + 60))}`
 }
 
+execFileSync('node', ['scripts/build-css.mjs'], { cwd: QUASAR, ...quiet })
 const failures = []
 const reference = buildRef(frozen.reference, 'packages/quasar')
 let same = 0
@@ -59,12 +65,15 @@ console.log(`gate (ii): ${same}/${frozen.files.length} frozen artifacts byte-ide
 
 const legacy = buildRef(frozen.tokenReference, '.')
 const variantFiles = frozen.files.filter((file) => /^(layered\/)?variants\//.test(file))
+if (variantFiles.length !== 16) throw new Error(`frozen list holds ${variantFiles.length} variant files, expected 16`)
 let layers = 0, decls = 0
 for (const file of variantFiles) {
   const expected = tokenLayer(renameText(readFileSync(join(legacy, 'dist/css', file), 'utf8')))
   const actual = tokenLayer(readFileSync(join(QUASAR, 'dist/css', file), 'utf8'))
-  decls += (actual.match(/--_?ods-[\w-]+:/g) ?? []).length
-  if (expected && expected === actual) layers++
+  const count = (actual.match(/--_?ods-[\w-]+:/g) ?? []).length
+  decls += count
+  if (count < 500) failures.push(`(i) ${file}: only ${count} token declarations`)
+  else if (expected === actual) layers++
   else failures.push(`(i) ${file}: ${expected ? firstDiff(expected, actual) : 'no token layer'}`)
 }
 console.log(`gate (i): ${layers}/${variantFiles.length} variant token layers byte-identical to ${frozen.tokenReference} after the rename map (${decls} declarations)`)
