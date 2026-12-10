@@ -23,6 +23,7 @@
     "build:tokens": "node scripts/build-tokens.mjs",
     "check:tokens": "node scripts/build-tokens.mjs --check",
     "extract:012": "node scripts/extract-012.mjs",
+    "check:sync": "node scripts/extract-012.mjs --diff",
     "test:tokens": "node --test scripts/test-tokens.mjs",
     "test:tokens:browser": "node scripts/test-tokens-browser.mjs",
     "check:quasar-parity": "node scripts/check-quasar-parity.mjs",

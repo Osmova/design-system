@@ -71,7 +71,14 @@ $touch: gen.$touch !default;
 $control: gen.$control !default;
 $inline: gen.$inline !default;
 $focus-ring: gen.$focus-ring !default;
-$components: gen.$components !default;
+$components: (
+  button: (padding-inline: 0.75rem, dense-padding-inline: 0.5rem, dense-radius: 6px, dense-font-size: 0.75rem, fab-size: 3rem, fab-mini-size: 2.5rem, elevated-shadow: none, elevated-shadow-hover: shadows.ods-shadow(4), dark-elevated-shadow: none, dark-elevated-shadow-hover: shadows.ods-shadow(4, dark)),
+  card: (acrylic-tint-rgb: '255, 255, 255', dark-acrylic-tint-rgb: '255, 255, 255', tonal-opacity: 0.016, fallback-tonal-opacity: 0.012, readable-tonal-opacity: 0.032, readable-surface-mix: 100%, header-tonal-opacity: 0.026, header-surface-mix: 100%, dark-tonal-opacity: 0.018, dark-fallback-tonal-opacity: 0.014, dark-readable-tonal-opacity: 0.032, dark-readable-surface-mix: 100%, dark-header-tonal-opacity: 0.028, dark-header-surface-mix: 100%, border-mix: 22%, backdrop-blur: 0, backdrop-saturate: 1),
+  field: (padding-inline: 0.75rem, label-size: 0.8125rem, focus-border-width: 2px, min-height: 3rem, dense-min-height: 2.5rem, focus-stroke-mix: 20%, halo-mix: 24%),
+  badge: (min-height: 1.25rem, padding: 0 0.5rem),
+  chip: (padding: 0 0.75rem),
+  avatar: (initials-scale: 0.375em),
+) !default;
 
 // 0.11 values the shared base has moved off.
 $inherited: gen.$inherited !default;

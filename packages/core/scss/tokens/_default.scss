@@ -43,7 +43,15 @@ $variant-states: gen.$variant-states;
 
 $space: gen.$space !default;
 $radius: gen.$radius !default;
-$shadow: gen.$shadow !default;
+$shadow: (
+  xs: shadows.ods-base-shadow(xs),
+  sm: shadows.ods-base-shadow(sm),
+  md: shadows.ods-base-shadow(md),
+  lg: shadows.ods-base-shadow(lg),
+  dark-sm: shadows.ods-base-shadow(sm),
+  dark-md: shadows.ods-base-shadow(md),
+  dark-lg: shadows.ods-base-shadow(lg),
+) !default;
 
 $font: gen.$font !default;
 @if map.get($font, display) == null {

@@ -1,13 +1,13 @@
 // Builds the core token outputs from tokens/*.tokens.json:
 // generated Sass leaves, dist/css/tokens.css (all variants), dist/css/variants/<v>.css (base + one) and dist/tokens/manifest.json.
 // Usage: node scripts/build-tokens.mjs [--check]   (--check: fail on stale generated Sass, write nothing)
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import postcss from 'postcss'
 import { parse, walk } from 'css-tree'
 import * as sass from 'sass'
-import { MODULES, dtcg } from './extract-012.mjs'
+import { MODULES, checkReads, dtcg } from './extract-012.mjs'
 
 const ROOT = new URL('../', import.meta.url)
 export const VARIANTS = ['win', 'ink', 'one', 'term', 'shadcn', 'zen', 'default', 'glass']
@@ -91,6 +91,12 @@ export function generateSass(tokens) {
   return out
 }
 
+export function checkOrphans(generated) {
+  const dir = fileURLToPath(new URL('scss/tokens/generated/', ROOT))
+  const orphans = readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.scss')).map((f) => `scss/tokens/generated/${f}`).filter((f) => !(f in generated))
+  if (orphans.length) throw new Error(`generated Sass without a JSON source, delete it: ${orphans.join(', ')}`)
+}
+
 export function leavesOf(tokens) {
   const leaves = []
   const visit = (node, path) => {
@@ -119,7 +125,9 @@ export function checkValues(tokens) {
   return leaves.length
 }
 
-// Component contract (architecture §4.3): values a native skin may read beyond semantic tokens, with the Tier 1 base.
+// Component contract: values a native skin may read beyond semantic tokens, with the component they serve.
+// Hooks are unset consumer inputs, never contract values.
+export const HOOKS = ['card-shadow-value']
 const SHARED = ['control-size-xs', 'control-size-sm', 'control-size-md', 'control-size-lg', 'control-size-xl', 'control-padding-inline', 'control-gap',
   'control-icon-size-sm', 'control-icon-size-md', 'control-icon-size-lg', 'control-letter-spacing', 'control-text-transform',
   'control-fill-default', 'control-fill-hover', 'control-fill-pressed', 'control-fill-disabled', 'control-stroke-default', 'control-stroke-strong',
@@ -131,7 +139,7 @@ export const CONTRACT = [
   [(n) => n.startsWith('field-'), 'Field'],
   [(n) => ['selection-inner-size', 'selection-mark-size', 'selection-mark-offset'].includes(n), 'Checkbox / Radio'],
   [(n) => ['toggle-track-width', 'toggle-track-height', 'toggle-thumb-inset'].includes(n), 'Switch'],
-  [(n) => n.startsWith('card-'), 'Card'],
+  [(n) => n.startsWith('card-') && !HOOKS.includes(n), 'Card'],
   [(n) => n.startsWith('badge-'), 'Badge'],
   [(n) => n === 'avatar-initials-scale', 'Avatar'],
   [(n) => ['separator-color', 'separator-mix'].includes(n), 'Separator'],
@@ -149,6 +157,7 @@ export function manifest(css) {
   const tokens = tokenNames(css).map((name) => {
     const short = name.slice('--ods-'.length)
     const base = CONTRACT.find(([match]) => match(short))?.[1]
+    if (HOOKS.includes(short)) return { name, $extensions: { ods: { hook: true } } }
     return base ? { name, $extensions: { ods: { contract: 'component', base } } } : { name }
   })
   return { variants: VARIANTS, count: tokens.length, private: tokenNames(css, '--_ods-').length, tokens }
@@ -158,8 +167,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const check = process.argv.includes('--check')
   const tokens = readTokens()
   const leafCount = checkValues(tokens)
+  checkReads(tokens)
+  const generated = generateSass(tokens)
+  checkOrphans(generated)
   const stale = []
-  for (const [path, content] of Object.entries(generateSass(tokens))) {
+  for (const [path, content] of Object.entries(generated)) {
     const file = fileURLToPath(new URL(path, ROOT))
     let current = null
     try { current = readFileSync(file, 'utf8') } catch {}
@@ -180,7 +192,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     mkdirSync(fileURLToPath(new URL('dist/tokens/', ROOT)), { recursive: true })
     writeFileSync(new URL('dist/tokens/manifest.json', ROOT), `${JSON.stringify(data, null, 2)}\n`)
     writeFileSync(new URL('tokens/ods-tokens.json', ROOT), `${JSON.stringify(data.tokens.map(({ name }) => name), null, 2)}\n`)
-    console.log(`manifest: ${data.count} public (${data.tokens.filter((t) => t.$extensions).length} component contract), ${data.private} private`)
+    console.log(`manifest: ${data.count} public (${data.tokens.filter((t) => t.$extensions?.ods.contract).length} component contract, ${HOOKS.length} hook), ${data.private} private`)
     console.log(`tokens.css ${css.length} bytes; ${VARIANTS.length} variant files`)
   }
 }
