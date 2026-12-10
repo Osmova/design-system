@@ -1157,7 +1157,8 @@ async function expectMaterialText(page: Page, selector: string) {
     const y = Math.ceil(Math.max(0, top, rect.top))
     const width = Math.floor(Math.min(innerWidth, right, rect.right)) - x
     const height = Math.floor(Math.min(innerHeight, bottom, rect.bottom)) - y
-    if (width < 1 || height < 1) return []
+    // A label cut by the viewport edge has no measurable glyph area.
+    if (width < 1 || height < 1 || bottom > innerHeight || right > innerWidth) return []
     let opacity = 1
     for (let parent: Element | null = element; parent; parent = parent.parentElement) opacity *= Number(getComputedStyle(parent).opacity)
     return [{ x, y, width, height, name: element.textContent?.trim(), color: getComputedStyle(element).color, opacity }]
