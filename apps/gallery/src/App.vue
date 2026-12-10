@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch, type Component } from 'vue'
 import { useQuasar } from 'quasar'
 import {
   PhBookOpenText,
@@ -16,21 +16,6 @@ import {
   PhLeaf,
   PhDrop,
   PhCircle,
-  PhAppWindow,
-  PhBracketsCurly,
-  PhGearSix,
-  PhHouse,
-  PhBooks,
-  PhColumns,
-  PhCube,
-  PhImageSquare,
-  PhPlug,
-  PhPuzzlePiece,
-  PhShapes,
-  PhSwatches,
-  PhTextAa,
-  PhTextbox,
-  PhTextT,
 } from '@phosphor-icons/vue'
 import {
   useDesignSystem,
@@ -60,7 +45,7 @@ import OverviewSection from './sections/OverviewSection.vue'
 import RuntimeSection from './sections/RuntimeSection.vue'
 import QuasarAdapterSection from './sections/QuasarAdapterSection.vue'
 import PlannedAdapterSection from './sections/PlannedAdapterSection.vue'
-import { adapters } from './adapters'
+import { navGroups, plannedAdapters, SITE_NAVIGATION } from './site-nav'
 import { catalogLinks } from './catalog-links'
 import { galleryHash, parseGalleryHash, type GalleryTab } from './gallery-url'
 
@@ -94,48 +79,6 @@ const isPreview = import.meta.env.VITE_ODS_PREVIEW === '1'
 const linkIcons: Record<string, Component> = {
   storybook: PhBookOpenText,
 }
-
-const plannedAdapters = adapters.filter(adapter => adapter.status === 'planned')
-
-const navGroups: { label: string, tabs: { name: GalleryTab, label: string, icon: Component, planned?: boolean }[] }[] = [
-  {
-    label: 'Core',
-    tabs: [
-      { name: 'overview', label: 'Overview', icon: PhHouse },
-      { name: 'tokens', label: 'Tokens', icon: PhPalette },
-      { name: 'variants', label: 'Variants', icon: PhSwatches },
-      { name: 'runtime', label: 'Runtime', icon: PhGearSix },
-    ],
-  },
-  {
-    label: 'Foundations',
-    tabs: [
-      { name: 'typography', label: 'Typography', icon: PhTextAa },
-      { name: 'icons', label: 'Icons', icon: PhShapes },
-      { name: 'fonts', label: 'Fonts', icon: PhTextT },
-      { name: 'scenes', label: 'Scenes', icon: PhImageSquare },
-      { name: 'compare', label: 'Compare', icon: PhColumns },
-    ],
-  },
-  {
-    label: 'Adapters',
-    tabs: [
-      { name: 'quasar', label: 'Quasar', icon: PhPuzzlePiece },
-      ...plannedAdapters.map(adapter => ({ name: adapter.tab, label: adapter.name, icon: PhBracketsCurly, planned: true })),
-    ],
-  },
-  {
-    label: 'Quasar components',
-    tabs: [
-      { name: 'components', label: 'Components', icon: PhCube },
-      { name: 'forms', label: 'Forms', icon: PhTextbox },
-      { name: 'catalog', label: 'Catalog', icon: PhBooks },
-      { name: 'plugins', label: 'Plugins', icon: PhPlug },
-      { name: 'window', label: 'Window', icon: PhAppWindow },
-      { name: 'apps', label: 'Apps', icon: PhSquaresFour },
-    ],
-  },
-]
 
 const drawerOpen = ref(false)
 const themeMenuOpen = ref(false)
@@ -211,6 +154,19 @@ function revealActiveGalleryTab() {
   })
 }
 
+// In-page links share the sidebar's URL handling, then move focus to the destination.
+provide(SITE_NAVIGATION, {
+  href: (next) => galleryHash(next, ds.variant.value, window.location.hash) || `${window.location.pathname}${window.location.search}`,
+  go: (next) => {
+    tab.value = next
+    closeOverlayDrawer()
+    nextTick(() => {
+      const target = document.getElementById(`page-${next}`) ?? document.querySelector<HTMLElement>('.gallery-page')
+      target?.focus()
+    })
+  },
+})
+
 onMounted(() => {
   window.addEventListener('hashchange', onHashChange)
   window.addEventListener('popstate', onHashChange)
@@ -229,9 +185,6 @@ watch(tab, revealActiveGalleryTab)
 
 <template>
   <q-layout view="hHh LpR fFf" class="gallery-layout" :class="{ 'gallery--embedded': embedded }">
-    <a v-if="isPreview" class="gallery-preview" href="/" data-test="ods-preview-banner">
-      Alpha preview — v1.0.0-alpha · stable site
-    </a>
     <q-header v-if="!embedded" class="gallery-header ods-floating-off">
       <q-toolbar class="ods-glass-bar">
         <q-btn
@@ -409,6 +362,7 @@ watch(tab, revealActiveGalleryTab)
       :width="236"
       class="gallery-drawer"
     >
+      <nav aria-label="Site">
       <q-tabs
         v-model="tab"
         vertical
@@ -425,10 +379,11 @@ watch(tab, revealActiveGalleryTab)
           </q-tab>
         </template>
       </q-tabs>
+      </nav>
     </q-drawer>
 
     <q-page-container>
-      <q-page class="gallery-page">
+      <q-page class="gallery-page" tabindex="-1">
         <q-tab-panels v-model="tab" animated class="gallery-panels bg-transparent">
           <q-tab-panel name="overview"><OverviewSection /></q-tab-panel>
           <q-tab-panel name="runtime"><RuntimeSection /></q-tab-panel>
@@ -450,6 +405,10 @@ watch(tab, revealActiveGalleryTab)
         </q-tab-panels>
       </q-page>
     </q-page-container>
+    <!-- Last in source order, so keyboard users reach the page first. -->
+    <a v-if="isPreview" class="gallery-preview" href="/" data-test="ods-preview-banner">
+      Alpha preview — v1.0.0-alpha · stable site
+    </a>
   </q-layout>
 </template>
 
@@ -713,7 +672,11 @@ watch(tab, revealActiveGalleryTab)
 .gallery-nav__status {
   margin-inline-start: auto;
   font-size: 11px;
-  opacity: 0.6;
+  color: var(--ods-text-muted);
+}
+
+.gallery-nav :deep(.q-tab--active) .gallery-nav__status {
+  color: inherit;
 }
 
 .gallery-nav :deep(.q-tab--active) .gallery-nav__icon {

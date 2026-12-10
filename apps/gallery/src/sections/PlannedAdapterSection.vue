@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Adapter } from '../adapters'
+import PageLink from '../components/PageLink.vue'
 
 defineProps<{ adapter: Adapter }>()
 </script>
@@ -8,7 +9,7 @@ defineProps<{ adapter: Adapter }>()
   <div class="site-page" :data-test="`ods-site-adapter-${adapter.tab}`">
     <header class="site-page__section">
       <div class="site-page__title">
-        <h1 class="text-h4 ods-display q-my-none">{{ adapter.name }}</h1>
+        <h1 :id="`page-${adapter.tab}`" tabindex="-1" class="text-h4 ods-display q-my-none">{{ adapter.name }}</h1>
         <q-badge outline>Planned</q-badge>
       </div>
       <p class="site-page__lede">{{ adapter.summary }}</p>
@@ -21,8 +22,8 @@ defineProps<{ adapter: Adapter }>()
         on this page when it ships, with support generated from the test evidence of each release.
       </p>
       <div class="site-page__actions">
-        <q-btn flat no-caps type="a" href="#quasar" label="Quasar adapter" />
-        <q-btn flat no-caps type="a" href="#tokens" label="Tokens" />
+        <PageLink to="quasar" look="flat" label="Quasar adapter" />
+        <PageLink to="tokens" look="flat" label="Tokens" />
       </div>
     </section>
   </div>

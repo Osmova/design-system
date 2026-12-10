@@ -7,7 +7,6 @@ export interface Adapter {
   summary: string
 }
 
-// Planned adapters state intent only; their support levels will come from test evidence, never from this file.
 export const adapters: Adapter[] = [
   {
     tab: 'quasar',

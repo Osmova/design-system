@@ -109,7 +109,7 @@ export interface ResolvedCompareSelection {
 
 const COMPARE_KEYS = ['page', 'a', 'b', 'am', 'bm', 'ai', 'bi', 'ap', 'bp', 'ref'] as const
 
-// Every demo page can be framed except compare itself; documentation pages do not vary by variant.
+// Compare frames the demo pages only, never documentation pages or itself.
 export const COMPARE_PAGES: { tab: GalleryTab, label: string }[] = demoTabs
   .filter(tab => tab !== 'compare')
   .map(tab => ({ tab, label: tab[0]!.toUpperCase() + tab.slice(1) }))

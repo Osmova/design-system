@@ -37,3 +37,15 @@ test('planned adapters make no support claim', async ({ page }) => {
     await expect(panel).not.toContainText(/%|\bsupported\b|\bcovered\b/i)
   }
 })
+
+test('in-page links keep the theme parameters, replace history and focus the destination heading', async ({ page }) => {
+  await page.goto('/#overview?mode=light&variant=ink&ink=navy')
+  // The closed mobile drawer hides the landmark from the accessibility tree, so check the element.
+  await expect(page.locator('nav[aria-label="Site"] .gallery-nav')).toHaveCount(1)
+  const length = await page.evaluate(() => history.length)
+  await page.locator('[data-test="ods-site-overview"]').getByRole('link', { name: 'Open runtime' }).click()
+  await expect(page.locator('#page-runtime')).toBeFocused()
+  expect(new URL(page.url()).hash).toBe('#runtime?mode=light&ink=navy&variant=ink')
+  expect(await page.evaluate(() => history.length)).toBe(length)
+  await expect(page.locator('body')).toHaveAttribute('data-ods-ink', 'navy')
+})

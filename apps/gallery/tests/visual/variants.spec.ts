@@ -115,7 +115,7 @@ test.describe('ODS variant distinctiveness lab', () => {
 
       if (isMobile) await page.getByRole('button', { name: 'Pages', exact: true }).click()
       await expect(page.locator('.gallery-nav')).toBeInViewport()
-      await expectMaterialText(page, '.gallery-nav__header, .gallery-nav__label')
+      await expectMaterialText(page, '.gallery-nav__header, .gallery-nav__label, .gallery-nav__status')
     })
 
     test(`glass drops translucency under forced colors in ${mode}`, async ({ page }) => {
@@ -1148,54 +1148,62 @@ function systemHighlight(page: Page) {
 
 async function expectMaterialText(page: Page, selector: string) {
   await waitForThemePaint(page)
-  const labels = await page.locator(selector).evaluateAll(elements => elements.flatMap(element => {
-    const range = document.createRange()
-    range.selectNodeContents(element)
-    const { left, top, right, bottom } = range.getBoundingClientRect()
-    const rect = element.getBoundingClientRect()
-    const x = Math.ceil(Math.max(0, left, rect.left))
-    const y = Math.ceil(Math.max(0, top, rect.top))
-    const width = Math.floor(Math.min(innerWidth, right, rect.right)) - x
-    const height = Math.floor(Math.min(innerHeight, bottom, rect.bottom)) - y
-    // A label cut by the viewport edge has no measurable glyph area.
-    if (width < 1 || height < 1 || bottom > innerHeight || right > innerWidth) return []
-    let opacity = 1
-    for (let parent: Element | null = element; parent; parent = parent.parentElement) opacity *= Number(getComputedStyle(parent).opacity)
-    return [{ x, y, width, height, name: element.textContent?.trim(), color: getComputedStyle(element).color, opacity }]
-  }))
-  expect(labels.length).toBeGreaterThan(0)
-  const hidden = await page.addStyleTag({ content: `${selector} { visibility: hidden !important; }` })
-  const screenshot = await page.screenshot({ animations: 'disabled', scale: 'css' })
-  await hidden.evaluate(element => element.remove())
-
-  const results = await page.evaluate(async ({ labels, png }) => {
-    const response = await fetch(`data:image/png;base64,${png}`)
-    const image = await createImageBitmap(await response.blob())
-    const canvas = document.createElement('canvas')
-    canvas.width = image.width
-    canvas.height = image.height
-    const context = canvas.getContext('2d', { willReadFrequently: true })!
-    context.drawImage(image, 0, 0)
-    const foreground = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
-    const linear = (channel: number) => (channel /= 255) <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
-    const luminance = (r: number, g: number, b: number) => linear(r) * 0.2126 + linear(g) * 0.7152 + linear(b) * 0.0722
-    return labels.map(({ x, y, width, height, name, color, opacity }) => {
-      foreground.clearRect(0, 0, 1, 1)
-      foreground.fillStyle = color
-      foreground.fillRect(0, 0, 1, 1)
-      const [r, g, b, a] = foreground.getImageData(0, 0, 1, 1).data
-      const alpha = opacity * a / 255
-      const pixels = context.getImageData(x, y, width, height).data
-      let minimum = Infinity
-      for (let i = 0; i < pixels.length; i += 4) {
-        const [br, bg, bb] = [pixels[i], pixels[i + 1], pixels[i + 2]]
-        const back = luminance(br, bg, bb)
-        const ink = luminance(r * alpha + br * (1 - alpha), g * alpha + bg * (1 - alpha), b * alpha + bb * (1 - alpha))
-        minimum = Math.min(minimum, (Math.max(ink, back) + 0.05) / (Math.min(ink, back) + 0.05))
-      }
-      return { name, minimum }
-    })
-  }, { labels, png: screenshot.toString('base64') })
+  const count = await page.locator(selector).count()
+  expect(count).toBeGreaterThan(0)
+  const results: { name: string | undefined, minimum: number }[] = []
+  // Each label is brought fully into view first, so none is skipped or half-sampled at a viewport edge.
+  for (let index = 0; index < count; index++) {
+    const element = page.locator(selector).nth(index)
+    await element.evaluate(node => node.scrollIntoView({ block: 'center', inline: 'nearest' }))
+    const labels = await element.evaluateAll(elements => elements.flatMap(element => {
+      const range = document.createRange()
+      range.selectNodeContents(element)
+      const { left, top, right, bottom } = range.getBoundingClientRect()
+      const rect = element.getBoundingClientRect()
+      const x = Math.ceil(Math.max(0, left, rect.left))
+      const y = Math.ceil(Math.max(0, top, rect.top))
+      const width = Math.floor(Math.min(innerWidth, right, rect.right)) - x
+      const height = Math.floor(Math.min(innerHeight, bottom, rect.bottom)) - y
+      if (width < 1 || height < 1) return []
+      let opacity = 1
+      for (let parent: Element | null = element; parent; parent = parent.parentElement) opacity *= Number(getComputedStyle(parent).opacity)
+      return [{ x, y, width, height, name: element.textContent?.trim(), color: getComputedStyle(element).color, opacity }]
+    }))
+    if (!labels.length) continue
+    const hidden = await page.addStyleTag({ content: `${selector} { visibility: hidden !important; }` })
+    const screenshot = await page.screenshot({ animations: 'disabled', scale: 'css' })
+    await hidden.evaluate(element => element.remove())
+    const measured = await page.evaluate(async ({ labels, png }) => {
+      const response = await fetch(`data:image/png;base64,${png}`)
+      const image = await createImageBitmap(await response.blob())
+      const canvas = document.createElement('canvas')
+      canvas.width = image.width
+      canvas.height = image.height
+      const context = canvas.getContext('2d', { willReadFrequently: true })!
+      context.drawImage(image, 0, 0)
+      const foreground = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
+      const linear = (channel: number) => (channel /= 255) <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+      const luminance = (r: number, g: number, b: number) => linear(r) * 0.2126 + linear(g) * 0.7152 + linear(b) * 0.0722
+      return labels.map(({ x, y, width, height, name, color, opacity }) => {
+        foreground.clearRect(0, 0, 1, 1)
+        foreground.fillStyle = color
+        foreground.fillRect(0, 0, 1, 1)
+        const [r, g, b, a] = foreground.getImageData(0, 0, 1, 1).data
+        const alpha = opacity * a / 255
+        const pixels = context.getImageData(x, y, width, height).data
+        let minimum = Infinity
+        for (let i = 0; i < pixels.length; i += 4) {
+          const [br, bg, bb] = [pixels[i], pixels[i + 1], pixels[i + 2]]
+          const back = luminance(br, bg, bb)
+          const ink = luminance(r * alpha + br * (1 - alpha), g * alpha + bg * (1 - alpha), b * alpha + bb * (1 - alpha))
+          minimum = Math.min(minimum, (Math.max(ink, back) + 0.05) / (Math.min(ink, back) + 0.05))
+        }
+        return { name, minimum }
+      })
+    }, { labels, png: screenshot.toString('base64') })
+    results.push(...measured)
+  }
+  expect(results.length).toBe(count)
   await test.info().attach(`painted contrast: ${selector}`, { body: JSON.stringify(results), contentType: 'application/json' })
   for (const { name, minimum } of results) expect.soft(minimum, name).toBeGreaterThanOrEqual(4.5)
 }

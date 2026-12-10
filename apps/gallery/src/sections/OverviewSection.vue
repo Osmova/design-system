@@ -1,16 +1,18 @@
 <script setup lang="ts">
 import { DESIGN_SYSTEM_VARIANTS } from '@osmova/quasar-design-system'
 import { adapters } from '../adapters'
+import PageLink from '../components/PageLink.vue'
+import type { GalleryTab } from '../gallery-url'
 
 const variantCount = Object.keys(DESIGN_SYSTEM_VARIANTS).length
 
-const core = [
-  { tab: 'tokens', title: 'Tokens', text: 'Every colour, surface, space, radius, shadow and motion value as an --ods-* custom property.' },
+const core: { tab: GalleryTab, title: string, text: string }[] = [
+  { tab: 'tokens', title: 'Tokens', text: 'Colour, surface, space, radius, shadow and motion values as --ods-* custom properties.' },
   { tab: 'variants', title: 'Variants', text: `${variantCount} moods over the same token names, each in light and dark.` },
   { tab: 'runtime', title: 'Runtime', text: 'Light, dark or system mode and the active variant, kept in sync with the system setting and remembered.' },
 ]
 
-const foundations = [
+const foundations: { tab: GalleryTab, title: string }[] = [
   { tab: 'typography', title: 'Typography' },
   { tab: 'icons', title: 'Icons' },
   { tab: 'fonts', title: 'Fonts' },
@@ -22,14 +24,14 @@ const foundations = [
 <template>
   <div class="site-page" data-test="ods-site-overview">
     <header class="site-page__section">
-      <h1 class="text-h4 ods-display q-my-none">Osmova Design System</h1>
+      <h1 id="page-overview" tabindex="-1" class="text-h4 ods-display q-my-none">Osmova Design System</h1>
       <p class="site-page__lede">
-        One visual language for several UI libraries. A framework-neutral core holds the design tokens, {{ variantCount }} variants
-        and a light/dark/system runtime. Adapters carry it into each library’s own components, so you keep writing that
-        library’s markup.
+        One visual language for several UI libraries: design tokens, {{ variantCount }} variants and a light/dark/system
+        runtime, carried into each library’s own components by an adapter, so you keep writing that library’s markup.
       </p>
-      <q-banner rounded class="ods-tonal" data-test="ods-site-status">
-        Version 1.0 is in alpha. The Quasar adapter is available today; other adapters are planned and listed below.
+      <q-banner rounded data-test="ods-site-status">
+        Version 1.0 is in alpha. Today the tokens, variants and runtime ship in the Quasar package; a framework-neutral
+        core package and the other adapters are in development.
       </q-banner>
     </header>
 
@@ -40,12 +42,12 @@ const foundations = [
           <div class="text-subtitle1 text-weight-medium">{{ item.title }}</div>
           <p>{{ item.text }}</p>
           <div class="site-page__actions">
-            <q-btn flat no-caps type="a" :href="`#${item.tab}`" :label="`Open ${item.title.toLowerCase()}`" />
+            <PageLink :to="item.tab" look="flat" :label="`Open ${item.title.toLowerCase()}`" />
           </div>
         </q-card>
       </div>
       <div class="site-page__actions">
-        <q-btn v-for="item in foundations" :key="item.tab" outline no-caps type="a" :href="`#${item.tab}`" :label="item.title" />
+        <PageLink v-for="item in foundations" :key="item.tab" :to="item.tab" look="outline" :label="item.title" />
       </div>
     </section>
 
@@ -68,7 +70,7 @@ const foundations = [
           </div>
           <p>{{ adapter.summary }}</p>
           <div class="site-page__actions">
-            <q-btn flat no-caps type="a" :href="`#${adapter.tab}`" :label="`${adapter.name} adapter`" />
+            <PageLink :to="adapter.tab" look="flat" :label="`${adapter.name} adapter`" />
           </div>
         </q-card>
       </div>
