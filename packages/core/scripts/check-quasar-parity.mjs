@@ -1,4 +1,4 @@
-// Quasar parity gates on the frozen legacy artifact list; builds the candidate CSS first.
+// Quasar parity gates on the frozen legacy artifact list; checks generated Sass is fresh and builds the candidate CSS first.
 // Usage: check-quasar-parity.mjs [--reference <commit>] [--token-reference <tag>]
 // (i)  the @layer ods.tokens content of every variant file (unlayered and layered) equals v0.12.1 after the rename map;
 // (ii) every frozen Quasar artifact is byte-identical to the build of the reference commit.
@@ -10,6 +10,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import postcss from 'postcss'
 import { renameText } from '../../../scripts/rename-prefix.mjs'
+import { VARIANTS } from './build-tokens.mjs'
 
 const REPO = fileURLToPath(new URL('../../../', import.meta.url))
 const QUASAR = join(REPO, 'packages/quasar')
@@ -17,13 +18,15 @@ const frozen = JSON.parse(readFileSync(new URL('frozen-quasar-artifacts.json', i
 const arg = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined)
 frozen.reference = arg('--reference') ?? frozen.reference
 frozen.tokenReference = arg('--token-reference') ?? frozen.tokenReference
-if (frozen.files.length !== frozen.count || new Set(frozen.files).size !== frozen.count) throw new Error(`frozen list holds ${frozen.files.length} files, expected ${frozen.count}`)
+const bundles = ['index.css', ...VARIANTS.toSorted().map((v) => `variants/${v}.css`)]
+const EXPECTED = [...bundles, ...bundles.map((f) => `layered/${f}`), 'extensions/qwindow.css', 'extensions/qwindow.layered.css']
+if (JSON.stringify(frozen.files) !== JSON.stringify(EXPECTED)) throw new Error(`frozen list must be exactly:\n${EXPECTED.join('\n')}`)
 const scratch = []
 const quiet = { stdio: ['ignore', 'ignore', 'inherit'] }
 
 // Builds a git tree's Quasar package into a scratch dir with the workspace node_modules; returns its package dir.
 function buildRef(ref, subdir) {
-  const dir = mkdtempSync(join(tmpdir(), `ods-ref-${ref}-`))
+  const dir = mkdtempSync(join(tmpdir(), `ods-ref-${ref.replace(/[^\w.-]/g, '_')}-`))
   scratch.push(dir)
   execFileSync('sh', ['-c', 'git archive "$1" | tar -x -C "$2"', 'sh', ref, dir], { cwd: REPO })
   const pkg = join(dir, subdir)
@@ -52,6 +55,7 @@ function firstDiff(a, b) {
   return `byte ${i}: expected ${JSON.stringify(a.slice(i, i + 60))}, got ${JSON.stringify(b.slice(i, i + 60))}`
 }
 
+execFileSync('node', ['scripts/build-tokens.mjs', '--check'], { cwd: fileURLToPath(new URL('../', import.meta.url)), ...quiet })
 execFileSync('node', ['scripts/build-css.mjs'], { cwd: QUASAR, ...quiet })
 const failures = []
 const reference = buildRef(frozen.reference, 'packages/quasar')
@@ -65,7 +69,6 @@ console.log(`gate (ii): ${same}/${frozen.files.length} frozen artifacts byte-ide
 
 const legacy = buildRef(frozen.tokenReference, '.')
 const variantFiles = frozen.files.filter((file) => /^(layered\/)?variants\//.test(file))
-if (variantFiles.length !== 16) throw new Error(`frozen list holds ${variantFiles.length} variant files, expected 16`)
 let layers = 0, decls = 0
 for (const file of variantFiles) {
   const expected = tokenLayer(renameText(readFileSync(join(legacy, 'dist/css', file), 'utf8')))
