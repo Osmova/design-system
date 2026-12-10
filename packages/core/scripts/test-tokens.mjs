@@ -1,11 +1,15 @@
-// Node checks of the core token pipeline (run after build:tokens and the Quasar build).
+// Node checks of the core token pipeline (run after build:tokens and the Quasar CSS build).
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import { test } from 'node:test'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { after, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import postcss from 'postcss'
 import * as sass from 'sass'
-import { SASS_OPTIONS, VARIANTS, generateSass, ownerOf, readTokens, sassLiteral, tokenNames } from './build-tokens.mjs'
+import { SASS_OPTIONS, VARIANTS, checkOrphans, generateSass, ownerOf, readTokens, sassLiteral, tokenNames } from './build-tokens.mjs'
+import { declarations } from './extract-012.mjs'
 
 const root = new URL('../', import.meta.url)
 const read = (path) => readFileSync(new URL(path, root), 'utf8')
@@ -39,7 +43,31 @@ test('the manifest lists exactly the Quasar token-layer public names', () => {
   assert.equal(manifest.count, 556)
   assert.deepEqual(manifest.tokens.map((t) => t.name), [...quasar].sort())
   assert.deepEqual(JSON.parse(read('tokens/ods-tokens.json')), manifest.tokens.map((t) => t.name))
-  assert.ok(manifest.tokens.filter((t) => t.$extensions?.ods.contract === 'component').length > 100)
+  assert.equal(manifest.tokens.filter((t) => t.$extensions?.ods.contract === 'component').length, 148)
+  assert.deepEqual(manifest.tokens.filter((t) => t.$extensions?.ods.hook).map((t) => t.name), ['--ods-card-shadow-value'])
+})
+
+const declarationSet = (css, layer) => {
+  const out = new Map()
+  postcss.parse(css).walkDecls((decl) => {
+    if (layer) {
+      let inside = false
+      for (let node = decl.parent; node; node = node.parent) if (node.name === 'layer' && node.params === 'ods.tokens') inside = true
+      if (!inside) return
+    }
+    const key = `${decl.prop}:${decl.value}`
+    out.set(key, (out.get(key) ?? 0) + 1)
+  })
+  return out
+}
+
+test('every core variant file holds exactly the declarations of the Quasar token layer for that variant', () => {
+  for (const variant of VARIANTS) {
+    const core = declarationSet(read(`dist/css/variants/${variant}.css`))
+    const quasar = declarationSet(read(`../quasar/dist/css/variants/${variant}.css`), true)
+    assert.ok(quasar.size >= 500, `${variant}: ${quasar.size} Quasar declarations`)
+    assert.deepEqual([...core].sort(), [...quasar].sort(), variant)
+  }
 })
 
 test('core CSS is attribute-scoped, layered, carries color-scheme and one sentinel per variant', () => {
@@ -64,4 +92,44 @@ test('core CSS is attribute-scoped, layered, carries color-scheme and one sentin
       for (const selector of rule.selectors) assert.ok([null, variant].includes(ownerOf(selector)), `${variant} file holds ${selector}`)
     })
   }
+})
+
+const fixtures = mkdtempSync(join(tmpdir(), 'ods-extract-test-'))
+after(() => rmSync(fixtures, { recursive: true, force: true }))
+const upstream = (path) => execFileSync('git', ['show', `89da8b0:packages/quasar/src/tokens/${path}`], { cwd: fileURLToPath(new URL('../../', root)), encoding: 'utf8' })
+function extractWith(path, edit) {
+  const file = join(fixtures, path.replaceAll('/', '-'))
+  writeFileSync(file, edit(upstream(path)))
+  return spawnSync('node', ['scripts/extract-012.mjs', '--diff', '--overlay', `${path}=${file}`], { cwd: fileURLToPath(root), encoding: 'utf8' })
+}
+
+test('an overlay applies on top of the current JSON and reports only its own changes', () => {
+  const run = extractWith('variants/_one.scss', (s) => s.replace('radius-lg: 24px', 'radius-lg: 25px'))
+  assert.equal(run.status, 1, run.stderr)
+  assert.match(run.stdout, /^changed variants\/one\.one\.values\.radius-lg$/m)
+  assert.match(run.stdout, /^1 leaf differences/m)
+})
+
+test('a map that stops being a literal leaf fails instead of leaving generated Sass stale', () => {
+  const run = extractWith('variants/_one.scss', (s) => s.replace('$values: (', '$_radius: 14px;\n$values: (').replace('radius-control: 14px', 'radius-control: $_radius'))
+  assert.notEqual(run.status, 0)
+  assert.match(run.stderr, /reads gen\.\$values, which tokens\/variants\/one\.tokens\.json does not define/)
+})
+
+test('generated Sass without a JSON source is an error', () => {
+  const generated = generateSass(readTokens())
+  delete generated['scss/tokens/generated/variants/_one.scss']
+  assert.throws(() => checkOrphans(generated), /generated Sass without a JSON source.*variants\/_one\.scss/)
+})
+
+test('lossy map shapes fail extraction', () => {
+  for (const map of ['(2: red, 1: blue)', '(1: red, "1": blue)']) {
+    const run = extractWith('variants/_one.scss', (s) => `${s}\n$lossy: ${map};\n`)
+    assert.notEqual(run.status, 0, map)
+    assert.match(run.stderr, /lossy extraction[\s\S]*one\.\$lossy does not round-trip/, map)
+  }
+})
+
+test('!default followed by a comment is still a default', () => {
+  assert.equal(declarations('$a: 1 !default /* note */;\n$b: 2 !default // note\n;\n$c: 3;\n').map((d) => d.isDefault).join(), 'true,true,false')
 })

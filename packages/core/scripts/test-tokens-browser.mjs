@@ -20,6 +20,8 @@ const quasarCss = tokenLayer(compileEntry(new URL('../quasar/src/css/index.scss'
 const coreCss = readFileSync(new URL('dist/css/tokens.css', root), 'utf8')
 const names = [...new Set([...`${quasarCss}\n${coreCss}`.matchAll(/(--_?ods-[\w-]+)\s*:/g)].map((m) => m[1]))].sort()
 
+const MIN_RESOLVED = 500
+assert.ok(names.length >= 600, `only ${names.length} token names`)
 const STATES = [
   { variant: null },
   ...['win', 'one', 'term', 'zen', 'glass', 'default'].map((variant) => ({ variant })),
@@ -76,6 +78,10 @@ try {
     const actual = await measure(context, condition, coreCss, false)
     await context.close()
     for (const [key, values] of Object.entries(expected)) {
+      for (const [side, set] of [['quasar', values], ['core', actual[key]]]) {
+        const resolved = Object.entries(set).filter(([name, value]) => name.startsWith('--ods-') && value).length
+        if (resolved < MIN_RESOLVED) failures.push(`${label} ${key}: only ${resolved} ${side} tokens resolve`)
+      }
       for (const [name, value] of Object.entries(values)) {
         compared++
         if (actual[key][name] !== value) failures.push(`${label} ${key} ${name}: quasar ${JSON.stringify(value)} core ${JSON.stringify(actual[key][name])}`)
@@ -86,4 +92,3 @@ try {
 console.log(`${compared} token values compared (${names.length} names × ${STATES.length * 2} states × ${Object.keys(CONDITIONS).length} conditions), ${failures.length} differ`)
 if (process.env.ODS_PARITY_LOG) writeFileSync(process.env.ODS_PARITY_LOG, failures.join('\n'))
 if (failures.length) { console.error(failures.slice(0, 40).join('\n')); process.exitCode = 1 }
-assert.ok(compared > 0)
