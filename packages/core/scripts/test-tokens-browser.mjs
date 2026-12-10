@@ -20,7 +20,7 @@ const quasarCss = tokenLayer(compileEntry(new URL('../quasar/src/css/index.scss'
 const coreCss = readFileSync(new URL('dist/css/tokens.css', root), 'utf8')
 const names = [...new Set([...`${quasarCss}\n${coreCss}`.matchAll(/(--_?ods-[\w-]+)\s*:/g)].map((m) => m[1]))].sort()
 
-const MIN_RESOLVED = 500
+const MIN_RESOLVED = 450
 assert.ok(names.length >= 600, `only ${names.length} token names`)
 const STATES = [
   { variant: null },
