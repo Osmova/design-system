@@ -70,6 +70,24 @@ test('every core variant file holds exactly the declarations of the Quasar token
   }
 })
 
+const ruleSet = (css, keep = () => true) => {
+  const out = []
+  postcss.parse(css).walkDecls((decl) => {
+    const context = []
+    for (let node = decl.parent; node.type !== 'root'; node = node.parent) context.unshift(node.type === 'rule' ? node.selectors.filter(keep).join(',') : `@${node.name} ${node.params}`)
+    if (decl.parent.selectors.some(keep)) out.push(`${context.join(' > ')} { ${decl.prop}: ${decl.value} }`)
+  })
+  return out.sort()
+}
+
+test('every core variant file holds the combined stylesheet rules it owns, selectors included', () => {
+  const all = read('dist/css/tokens.css')
+  for (const variant of VARIANTS) {
+    const owned = (selector) => [null, variant].includes(ownerOf(selector))
+    assert.deepEqual(ruleSet(read(`dist/css/variants/${variant}.css`)), ruleSet(all, owned), variant)
+  }
+})
+
 test('core CSS is attribute-scoped, layered, carries color-scheme and one sentinel per variant', () => {
   const all = read('dist/css/tokens.css')
   assert.equal(tokenNames(all).length, 556)

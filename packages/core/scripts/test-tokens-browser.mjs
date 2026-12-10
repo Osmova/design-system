@@ -21,6 +21,7 @@ const coreCss = readFileSync(new URL('dist/css/tokens.css', root), 'utf8')
 const names = [...new Set([...`${quasarCss}\n${coreCss}`.matchAll(/(--_?ods-[\w-]+)\s*:/g)].map((m) => m[1]))].sort()
 
 const MIN_RESOLVED = 450
+const VARIANT_FILES = ['win', 'ink', 'one', 'term', 'shadcn', 'zen', 'default', 'glass']
 assert.ok(names.length >= 600, `only ${names.length} token names`)
 const STATES = [
   { variant: null },
@@ -39,7 +40,7 @@ const CONDITIONS = {
   'reduced-transparency': { context: {}, media: [{ name: 'prefers-reduced-transparency', value: 'reduce' }] },
 }
 
-async function measure(context, condition, css, quasar) {
+async function measure(context, condition, css, quasar, states = STATES) {
   const page = await context.newPage()
   await page.setContent(`<!doctype html><html><head><style>${css}</style></head><body></body></html>`)
   if (condition.media.length) await (await context.newCDPSession(page)).send('Emulation.setEmulatedMedia', { features: condition.media })
@@ -63,7 +64,7 @@ async function measure(context, condition, css, quasar) {
       }
     }
     return result
-  }, [STATES, names, quasar])
+  }, [states, names, quasar])
   await page.close()
   return out
 }
@@ -75,20 +76,28 @@ try {
   for (const [label, condition] of Object.entries(CONDITIONS)) {
     const context = await browser.newContext(condition.context)
     const expected = await measure(context, condition, quasarCss, true)
-    const actual = await measure(context, condition, coreCss, false)
+    const combined = await measure(context, condition, coreCss, false)
+    const files = []
+    for (const file of VARIANT_FILES) {
+      const states = STATES.filter((state) => (state.variant ?? 'default') === file)
+      files.push(await measure(context, condition, readFileSync(new URL(`dist/css/variants/${file}.css`, root), 'utf8'), false, states))
+    }
     await context.close()
-    for (const [key, values] of Object.entries(expected)) {
+    const perFile = Object.assign({}, ...files)
+    if (Object.keys(perFile).length !== Object.keys(expected).length) failures.push(`${label}: variant files cover ${Object.keys(perFile).length} of ${Object.keys(expected).length} states`)
+    for (const [source, actual] of [['tokens.css', combined], ['variant file', perFile]]) for (const [key, values] of Object.entries(expected)) {
+      if (!actual[key]) { failures.push(`${label} ${key}: no ${source} measurement`); continue }
       for (const [side, set] of [['quasar', values], ['core', actual[key]]]) {
         const resolved = Object.entries(set).filter(([name, value]) => name.startsWith('--ods-') && value).length
-        if (resolved < MIN_RESOLVED) failures.push(`${label} ${key}: only ${resolved} ${side} tokens resolve`)
+        if (resolved < MIN_RESOLVED) failures.push(`${label} ${key} (${source}): only ${resolved} ${side} tokens resolve`)
       }
       for (const [name, value] of Object.entries(values)) {
         compared++
-        if (actual[key][name] !== value) failures.push(`${label} ${key} ${name}: quasar ${JSON.stringify(value)} core ${JSON.stringify(actual[key][name])}`)
+        if (actual[key][name] !== value) failures.push(`${label} ${key} ${name} (${source}): quasar ${JSON.stringify(value)} core ${JSON.stringify(actual[key][name])}`)
       }
     }
   }
 } finally { await browser.close() }
-console.log(`${compared} token values compared (${names.length} names × ${STATES.length * 2} states × ${Object.keys(CONDITIONS).length} conditions), ${failures.length} differ`)
+console.log(`${compared} token values compared (${names.length} names × ${STATES.length * 2} states × ${Object.keys(CONDITIONS).length} conditions × tokens.css and the 8 variant files), ${failures.length} differ`)
 if (process.env.ODS_PARITY_LOG) writeFileSync(process.env.ODS_PARITY_LOG, failures.join('\n'))
 if (failures.length) { console.error(failures.slice(0, 40).join('\n')); process.exitCode = 1 }
