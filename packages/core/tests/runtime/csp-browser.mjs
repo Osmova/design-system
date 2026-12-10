@@ -8,7 +8,9 @@ const root = new URL('../../', import.meta.url)
 const require = createRequire(import.meta.url)
 const { chromium } = createRequire(new URL('../../apps/gallery/package.json', root))('@playwright/test')
 
-const available = Number(/MemAvailable:\s+(\d+)/.exec(readFileSync('/proc/meminfo', 'utf8'))?.[1] ?? Infinity) / 1024 / 1024
+// Linux-only guard for shared dev machines; other platforms skip it.
+const meminfo = process.platform === 'linux' ? readFileSync('/proc/meminfo', 'utf8') : ''
+const available = Number(/MemAvailable:\s+(\d+)/.exec(meminfo)?.[1] ?? Infinity) / 1024 / 1024
 if (available < 3) {
   console.error(`csp-browser: stopped, MemAvailable ${available.toFixed(1)} GiB < 3 GiB`)
   process.exit(1)
@@ -84,7 +86,7 @@ try {
   assert.equal(run.boot.cls, 'dark')
   assert.equal(run.boot.scheme, 'dark')
   assert.equal(run.boot.attrs.style, 'color-scheme: dark;')
-  assert.deepEqual(JSON.parse(run.boot.attrs['data-ods-boot']), { mode: 'dark', variant: 'shadcn', shadcnBaseColor: 'zinc', shadcnAccent: 'none', inkColor: 'charcoal' })
+  assert.deepEqual(JSON.parse(run.boot.attrs['data-ods-boot']).state, { mode: 'dark', variant: 'shadcn', shadcnBaseColor: 'zinc', shadcnAccent: 'none', inkColor: 'charcoal' })
   assert.deepEqual(run.result.state, { mode: 'dark', scheme: 'dark', prefersDark: false, variant: 'shadcn', shadcnBaseColor: 'zinc', shadcnAccent: 'none', inkColor: 'charcoal' })
   assert.equal(run.result.unchanged, true, 'controller start must repaint nothing the bootstrap already painted')
   checks += 11

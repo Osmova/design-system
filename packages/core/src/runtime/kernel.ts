@@ -2,6 +2,20 @@ import type {
   DesignOptions, DesignState, MarkerTarget, ResolvedOptions, ResolveInput, StorageReader,
 } from './types.js'
 
+/** Marker values one paint wrote or found: attribute → value (`null` = absent), dark class presence, inline color-scheme. */
+export interface MarkerSnapshot {
+  attrs: Record<string, string | null>
+  cls: boolean | null
+  colorScheme: string
+}
+
+export interface BootRecord {
+  state: Record<string, string>
+  options: Record<string, unknown>
+  prior: MarkerSnapshot
+  written: MarkerSnapshot
+}
+
 export interface OdsKernel {
   VARIANTS: readonly string[]
   SHADCN_BASE_COLORS: readonly string[]
@@ -13,17 +27,20 @@ export interface OdsKernel {
   storageKeys(options: ResolvedOptions): string[]
   readStoredTheme(storage: StorageReader | null | undefined, keys: string[]): unknown
   resolveTheme(input: ResolveInput): DesignState
+  patch(state: DesignState, patch: unknown, prefersDark: boolean): DesignState
   record(state: DesignState): Record<string, string>
+  bootOptions(options: ResolvedOptions): Record<string, unknown>
   getStorage(win: unknown): Storage | null
   systemPrefersDark(win: unknown): boolean
-  readBoot(el: MarkerTarget | null | undefined): unknown
-  applyMarkers(el: MarkerTarget, state: DesignState, darkClass: string): void
-  clearMarkers(el: MarkerTarget, applied: DesignState, darkClass: string): void
+  readBoot(el: MarkerTarget | null | undefined): BootRecord | null
+  snapshot(el: MarkerTarget, darkClass: string): MarkerSnapshot
+  applyMarkers(el: MarkerTarget, state: DesignState, darkClass: string): MarkerSnapshot
+  restoreMarkers(el: MarkerTarget, prior: MarkerSnapshot, written: MarkerSnapshot, darkClass: string): void
   readAttributeOptions(el: MarkerTarget): DesignOptions
   boot(options: DesignOptions | null, doc: { documentElement: MarkerTarget }, win: unknown): DesignState
 }
 
-// Self-contained on purpose: `themeBootstrap` serializes this function, so it may reference nothing outside its body.
+// Self-contained on purpose: the build serializes this function into the head bootstrap.
 export function createOdsKernel(): OdsKernel {
   var MODES = ['light', 'dark', 'system']
   var VARIANTS = ['default', 'win', 'ink', 'one', 'term', 'shadcn', 'zen', 'glass']
@@ -31,9 +48,9 @@ export function createOdsKernel(): OdsKernel {
   var SHADCN_BASE_COLORS = ['neutral', 'gray', 'zinc', 'stone', 'slate']
   var SHADCN_ACCENTS = ['none', 'blue']
   var INK_COLORS = ['charcoal', 'black', 'navy']
-  var FIELDS = ['mode', 'variant', 'shadcnBaseColor', 'shadcnAccent', 'inkColor']
   var STORAGE_KEYS = ['ods.theme', 'osmova.ds.theme', 'bastvi.quasar-design-system.theme']
-  var MARKERS = ['data-ods-variant', 'data-ods-scheme', 'data-ods-shadcn-base-color', 'data-ods-shadcn-accent', 'data-ods-ink', 'data-ods-boot']
+  var MARKERS = ['data-ods-variant', 'data-ods-scheme', 'data-ods-shadcn-base-color', 'data-ods-shadcn-accent', 'data-ods-ink']
+  var BOOT_OPTIONS = ['mode', 'variant', 'shadcnBaseColor', 'shadcnAccent', 'inkColor', 'persist', 'storageKey', 'darkClass']
   var DEFAULTS: ResolvedOptions = {
     mode: 'system', variant: 'default', shadcnBaseColor: 'neutral', shadcnAccent: 'none', inkColor: 'charcoal',
     syncWithSystem: true, persist: true, storageKey: STORAGE_KEYS[0], darkClass: '',
@@ -43,14 +60,16 @@ export function createOdsKernel(): OdsKernel {
     return Object.prototype.hasOwnProperty.call(target, key)
   }
 
+  function inList(value: unknown, list: string[]): boolean {
+    return typeof value === 'string' && list.indexOf(value) !== -1
+  }
+
   function pick(value: unknown, list: string[], fallback: string): any {
-    return typeof value === 'string' && list.indexOf(value) !== -1 ? value : fallback
+    return inList(value, list) ? value : fallback
   }
 
   function normalizeVariant(value: unknown): string {
-    if (typeof value === 'string' && has(ALIASES, value)) {
-      return ALIASES[value]
-    }
+    if (typeof value === 'string' && has(ALIASES, value)) return ALIASES[value]
     return typeof value === 'string' && value.length > 0 ? value : DEFAULTS.variant
   }
 
@@ -81,15 +100,17 @@ export function createOdsKernel(): OdsKernel {
     return keys
   }
 
-  function isRecord(value: unknown): boolean {
+  // Valid = a plain object with at least one known field holding a valid value.
+  function isValidRecord(value: any): boolean {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return false
-    for (var i = 0; i < FIELDS.length; i++) {
-      if (has(value, FIELDS[i])) return true
-    }
-    return false
+    return inList(value.mode, MODES)
+      || (typeof value.variant === 'string' && value.variant.length > 0)
+      || inList(value.shadcnBaseColor, SHADCN_BASE_COLORS)
+      || inList(value.shadcnAccent, SHADCN_ACCENTS)
+      || inList(value.inkColor, INK_COLORS)
   }
 
-  // First valid record wins; malformed records are skipped and never deleted.
+  // First valid record wins; others, malformed ones included, are skipped and never deleted.
   function readStoredTheme(storage: StorageReader | null | undefined, keys: string[]): unknown {
     if (!storage) return null
     for (var i = 0; i < keys.length; i++) {
@@ -97,40 +118,47 @@ export function createOdsKernel(): OdsKernel {
         var raw = storage.getItem(keys[i])
         if (raw === null || raw === undefined) continue
         var parsed = JSON.parse(raw)
-        if (isRecord(parsed)) return parsed
+        if (isValidRecord(parsed)) return parsed
       } catch (error) {
-        // A throwing or malformed entry counts as absent.
+        // A throwing or unparsable entry counts as absent.
       }
     }
     return null
   }
 
+  function build(fields: any, prefersDark: boolean): DesignState {
+    var dark = Boolean(prefersDark)
+    return {
+      mode: fields.mode,
+      scheme: fields.mode === 'system' ? (dark ? 'dark' : 'light') : fields.mode,
+      prefersDark: dark,
+      variant: fields.variant,
+      shadcnBaseColor: fields.shadcnBaseColor,
+      shadcnAccent: fields.shadcnAccent,
+      inkColor: fields.inkColor,
+    }
+  }
+
+  // Absent fields keep the base; present invalid ones normalize to the default (0.12 semantics).
+  function merge(base: any, source: any): any {
+    if (!source || typeof source !== 'object') return base
+    return {
+      mode: pick(source.mode === undefined || source.mode === null ? base.mode : source.mode, MODES, DEFAULTS.mode),
+      variant: normalizeVariant(source.variant === undefined || source.variant === null ? base.variant : source.variant),
+      shadcnBaseColor: has(source, 'shadcnBaseColor') ? pick(source.shadcnBaseColor, SHADCN_BASE_COLORS, DEFAULTS.shadcnBaseColor) : base.shadcnBaseColor,
+      shadcnAccent: has(source, 'shadcnAccent') ? pick(source.shadcnAccent, SHADCN_ACCENTS, DEFAULTS.shadcnAccent) : base.shadcnAccent,
+      inkColor: has(source, 'inkColor') ? pick(source.inkColor, INK_COLORS, DEFAULTS.inkColor) : base.inkColor,
+    }
+  }
+
   function resolveTheme(input: ResolveInput): DesignState {
     var o = resolveOptions(input.options)
-    var stored: any = input.stored
-    var mode = o.mode
-    var variant = o.variant
-    var shadcnBaseColor = o.shadcnBaseColor
-    var shadcnAccent = o.shadcnAccent
-    var inkColor = o.inkColor
-    if (o.persist && isRecord(stored)) {
-      mode = pick(stored.mode === undefined || stored.mode === null ? mode : stored.mode, MODES, DEFAULTS.mode)
-      variant = normalizeVariant(stored.variant === undefined || stored.variant === null ? variant : stored.variant)
-      // An absent palette field keeps the configured one; a present invalid one normalizes to the default.
-      if (has(stored, 'shadcnBaseColor')) shadcnBaseColor = pick(stored.shadcnBaseColor, SHADCN_BASE_COLORS, DEFAULTS.shadcnBaseColor)
-      if (has(stored, 'shadcnAccent')) shadcnAccent = pick(stored.shadcnAccent, SHADCN_ACCENTS, DEFAULTS.shadcnAccent)
-      if (has(stored, 'inkColor')) inkColor = pick(stored.inkColor, INK_COLORS, DEFAULTS.inkColor)
-    }
-    var prefersDark = Boolean(input.prefersDark)
-    return {
-      mode: mode,
-      scheme: mode === 'system' ? (prefersDark ? 'dark' : 'light') : mode,
-      prefersDark: prefersDark,
-      variant: variant,
-      shadcnBaseColor: shadcnBaseColor,
-      shadcnAccent: shadcnAccent,
-      inkColor: inkColor,
-    }
+    var fields = o.persist && isValidRecord(input.stored) ? merge(o, input.stored) : o
+    return build(fields, input.prefersDark)
+  }
+
+  function patch(state: DesignState, value: unknown, prefersDark: boolean): DesignState {
+    return build(merge(state, value), prefersDark)
   }
 
   function record(state: DesignState): Record<string, string> {
@@ -138,6 +166,12 @@ export function createOdsKernel(): OdsKernel {
       mode: state.mode, variant: state.variant, shadcnBaseColor: state.shadcnBaseColor,
       shadcnAccent: state.shadcnAccent, inkColor: state.inkColor,
     }
+  }
+
+  function bootOptions(options: ResolvedOptions): Record<string, unknown> {
+    var out: any = {}
+    for (var i = 0; i < BOOT_OPTIONS.length; i++) out[BOOT_OPTIONS[i]] = (options as any)[BOOT_OPTIONS[i]]
+    return out
   }
 
   function getStorage(win: any): Storage | null {
@@ -156,14 +190,24 @@ export function createOdsKernel(): OdsKernel {
     }
   }
 
-  function readBoot(el: MarkerTarget | null | undefined): unknown {
+  function readBoot(el: MarkerTarget | null | undefined): BootRecord | null {
     try {
       var raw = el ? el.getAttribute('data-ods-boot') : null
       var parsed = raw ? JSON.parse(raw) : null
-      return isRecord(parsed) ? parsed : null
+      return parsed && isValidRecord(parsed.state) && parsed.options && parsed.prior && parsed.written ? parsed : null
     } catch (error) {
       return null
     }
+  }
+
+  function hasClass(el: MarkerTarget, name: string): boolean {
+    return Boolean(el.classList && el.classList.contains(name))
+  }
+
+  function snapshot(el: MarkerTarget, darkClass: string): MarkerSnapshot {
+    var attrs: Record<string, string | null> = {}
+    for (var i = 0; i < MARKERS.length; i++) attrs[MARKERS[i]] = el.getAttribute(MARKERS[i])
+    return { attrs: attrs, cls: darkClass ? hasClass(el, darkClass) : null, colorScheme: el.style && el.style.colorScheme ? el.style.colorScheme : '' }
   }
 
   function setOrRemove(el: MarkerTarget, name: string, value: string | null): void {
@@ -171,27 +215,45 @@ export function createOdsKernel(): OdsKernel {
     else el.setAttribute(name, value)
   }
 
-  function applyMarkers(el: MarkerTarget, state: DesignState, darkClass: string): void {
-    el.setAttribute('data-ods-variant', state.variant)
-    el.setAttribute('data-ods-scheme', state.scheme)
-    setOrRemove(el, 'data-ods-shadcn-base-color', state.variant === 'shadcn' ? state.shadcnBaseColor : null)
-    setOrRemove(el, 'data-ods-shadcn-accent', state.variant === 'shadcn' && state.shadcnAccent !== 'none' ? state.shadcnAccent : null)
-    setOrRemove(el, 'data-ods-ink', state.variant === 'ink' ? state.inkColor : null)
-    if (el.style) el.style.colorScheme = state.scheme
-    if (darkClass && el.classList) el.classList.toggle(darkClass, state.scheme === 'dark')
+  function setClass(el: MarkerTarget, name: string, on: boolean): void {
+    if (!el.classList) return
+    el.classList.toggle(name, on)
+    if (!on && el.getAttribute('class') === '') el.removeAttribute('class')
   }
 
-  function clearMarkers(el: MarkerTarget, applied: DesignState, darkClass: string): void {
-    for (var i = 0; i < MARKERS.length; i++) el.removeAttribute(MARKERS[i])
-    if (el.style && el.style.colorScheme === applied.scheme) {
-      if (el.style.removeProperty) el.style.removeProperty('color-scheme')
-      else el.style.colorScheme = ''
-      if (el.getAttribute('style') === '') el.removeAttribute('style')
+  function setColorScheme(el: MarkerTarget, value: string): void {
+    if (!el.style) return
+    if (value) {
+      el.style.colorScheme = value
+      return
     }
-    if (darkClass && el.classList && applied.scheme === 'dark') {
-      el.classList.remove(darkClass)
-      if (el.getAttribute('class') === '') el.removeAttribute('class')
+    if (el.style.removeProperty) el.style.removeProperty('color-scheme')
+    else el.style.colorScheme = ''
+    if (el.getAttribute('style') === '') el.removeAttribute('style')
+  }
+
+  function applyMarkers(el: MarkerTarget, state: DesignState, darkClass: string): MarkerSnapshot {
+    var attrs: Record<string, string | null> = {
+      'data-ods-variant': state.variant,
+      'data-ods-scheme': state.scheme,
+      'data-ods-shadcn-base-color': state.variant === 'shadcn' ? state.shadcnBaseColor : null,
+      'data-ods-shadcn-accent': state.variant === 'shadcn' && state.shadcnAccent !== 'none' ? state.shadcnAccent : null,
+      'data-ods-ink': state.variant === 'ink' ? state.inkColor : null,
     }
+    for (var name in attrs) setOrRemove(el, name, attrs[name])
+    setColorScheme(el, state.scheme)
+    var dark = state.scheme === 'dark'
+    if (darkClass) setClass(el, darkClass, dark)
+    return { attrs: attrs, cls: darkClass ? dark : null, colorScheme: state.scheme }
+  }
+
+  // Restores prior values only where the element still holds what the runtime wrote.
+  function restoreMarkers(el: MarkerTarget, prior: MarkerSnapshot, written: MarkerSnapshot, darkClass: string): void {
+    for (var name in written.attrs) {
+      if (el.getAttribute(name) === written.attrs[name]) setOrRemove(el, name, has(prior.attrs, name) ? prior.attrs[name] : null)
+    }
+    if (el.style && (el.style.colorScheme || '') === written.colorScheme) setColorScheme(el, prior.colorScheme)
+    if (darkClass && written.cls !== null && hasClass(el, darkClass) === written.cls) setClass(el, darkClass, Boolean(prior.cls))
   }
 
   function readAttributeOptions(el: MarkerTarget): DesignOptions {
@@ -220,8 +282,9 @@ export function createOdsKernel(): OdsKernel {
     var o = resolveOptions(options || readAttributeOptions(el))
     var stored = o.persist ? readStoredTheme(getStorage(win), storageKeys(o)) : null
     var state = resolveTheme({ stored: stored, prefersDark: systemPrefersDark(win), options: o })
-    applyMarkers(el, state, o.darkClass)
-    el.setAttribute('data-ods-boot', JSON.stringify(record(state)))
+    var prior = snapshot(el, o.darkClass)
+    var written = applyMarkers(el, state, o.darkClass)
+    el.setAttribute('data-ods-boot', JSON.stringify({ state: record(state), options: bootOptions(o), prior: prior, written: written }))
     return state
   }
 
@@ -229,7 +292,8 @@ export function createOdsKernel(): OdsKernel {
     VARIANTS: VARIANTS, SHADCN_BASE_COLORS: SHADCN_BASE_COLORS, SHADCN_ACCENTS: SHADCN_ACCENTS, INK_COLORS: INK_COLORS,
     STORAGE_KEYS: STORAGE_KEYS, DEFAULTS: DEFAULTS,
     resolveOptions: resolveOptions, storageKeys: storageKeys, readStoredTheme: readStoredTheme, resolveTheme: resolveTheme,
-    record: record, getStorage: getStorage, systemPrefersDark: systemPrefersDark, readBoot: readBoot,
-    applyMarkers: applyMarkers, clearMarkers: clearMarkers, readAttributeOptions: readAttributeOptions, boot: boot,
+    patch: patch, record: record, bootOptions: bootOptions, getStorage: getStorage, systemPrefersDark: systemPrefersDark,
+    readBoot: readBoot, snapshot: snapshot, applyMarkers: applyMarkers, restoreMarkers: restoreMarkers,
+    readAttributeOptions: readAttributeOptions, boot: boot,
   }
 }

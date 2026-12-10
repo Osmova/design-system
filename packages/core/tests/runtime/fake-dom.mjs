@@ -16,6 +16,7 @@ export function element(attributes = {}, classes = [], colorScheme = '') {
     removeAttribute: (name) => attrs.delete(name),
     getAttribute: (name) => (attrs.has(name) ? attrs.get(name) : null),
     classList: {
+      contains: (name) => classSet.has(name),
       toggle: (name, force) => (force ? classSet.add(name) : classSet.delete(name)),
       remove: (...names) => names.forEach((name) => classSet.delete(name)),
     },

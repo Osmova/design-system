@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
-import { createApp, createSSRApp, h } from 'vue'
+import { createApp, createRenderer, createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { createDesignController } from '@osmova/design-system'
 import { createDesignSystem, useDesignSystem } from '@osmova/design-system/vue'
@@ -39,4 +39,44 @@ test('/vue on the client: computed refs follow subscribe; owned controller destr
   assert.equal(other.runWithContext(() => useDesignSystem()).controller, shared)
 
   assert.throws(() => createApp({}).runWithContext(() => useDesignSystem()), /createDesignSystem/)
+})
+
+// Minimal node-ops renderer so apps really mount and unmount without a DOM.
+const renderer = createRenderer({
+  createElement: (tag) => ({ tag, children: [], text: '' }),
+  createText: (text) => ({ text }),
+  createComment: (text) => ({ text }),
+  setText: (node, text) => { node.text = text },
+  setElementText: (node, text) => { node.text = text },
+  insert: (child, parent) => { child.parent = parent; parent.children.push(child) },
+  remove: (child) => { const list = child.parent?.children; if (list) list.splice(list.indexOf(child), 1) },
+  parentNode: (node) => node.parent ?? null,
+  nextSibling: (node) => { const list = node.parent?.children ?? []; return list[list.indexOf(node) + 1] ?? null },
+  patchProp: () => {},
+})
+
+test('/vue unmount: an owned controller is destroyed, a shared one keeps painting', () => {
+  const env = environment({ storage: { 'ods.theme': { mode: 'dark' } } })
+  install(env)
+  const owned = renderer.createApp({ render: () => null })
+  owned.use(createDesignSystem({ darkClass: 'dark' }))
+  owned.mount({ children: [] })
+  assert.ok(env.html.classes.has('dark'))
+  owned.unmount()
+  assert.equal(env.html.attrs.size, 0)
+  assert.deepEqual([...env.html.classes], [])
+
+  const shared = createDesignController({ darkClass: 'dark' })
+  const app = renderer.createApp({ render: () => null })
+  const plugin = createDesignSystem(shared)
+  app.use(plugin)
+  app.mount({ children: [] })
+  const ds = app.runWithContext(() => useDesignSystem())
+  app.unmount()
+  assert.equal(env.html.attrs.get('data-ods-scheme'), 'dark')
+  shared.set({ mode: 'light' })
+  assert.equal(env.html.attrs.get('data-ods-scheme'), 'light')
+  assert.equal(ds.scheme.value, 'dark', 'unmounted app no longer follows the controller')
+  shared.destroy()
+  assert.equal(env.html.attrs.size, 0)
 })

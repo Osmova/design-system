@@ -46,7 +46,9 @@ test('resolveTheme is pure and normalizes configuration and legacy variants', ()
   })
   assert.deepEqual(input, copy)
   assert.equal(resolveTheme({ stored: null, prefersDark: false, options: { variant: 'brand-x' } }).variant, 'brand-x')
-  assert.equal(resolveTheme({ stored: { variant: '' }, prefersDark: false, options: { variant: 'zen' } }).variant, 'default')
+  // A record with no valid field is not a record: configuration wins.
+  assert.equal(resolveTheme({ stored: { variant: '' }, prefersDark: false, options: { variant: 'zen' } }).variant, 'zen')
+  assert.equal(resolveTheme({ stored: { variant: 'ink', mode: 'bogus' }, prefersDark: false, options: { mode: 'dark' } }).mode, 'system')
   assert.equal(resolveTheme({ stored: { mode: null }, prefersDark: false, options: { mode: 'dark' } }).mode, 'dark')
 })
 
@@ -174,9 +176,10 @@ test('destroy() removes only what the runtime wrote', () => {
   assert.ok(authored.html.classes.has('dark'))
 })
 
-test('custom and null targets: boot marker on <html> is still released; null writes no DOM', () => {
+test('custom and null targets never touch the bootstrap markers on <html>; null writes no DOM', () => {
   const env = environment()
   runBootstrap(env, {})
+  const booted = markers(env.html, { withBoot: true })
   install(env)
   const box = element()
   const controller = createDesignController({ target: box })
@@ -184,7 +187,7 @@ test('custom and null targets: boot marker on <html> is still released; null wri
   assert.equal(box.attrs.get('data-ods-variant'), 'default')
   controller.destroy()
   assert.equal(box.attrs.size, 0)
-  assert.equal(env.html.getAttribute('data-ods-boot'), null)
+  assert.deepEqual(markers(env.html, { withBoot: true }), booted)
 
   const bare = environment()
   install(bare)
@@ -208,14 +211,6 @@ test('a failing environment never breaks the page: the bootstrap swallows errors
   const env = environment()
   env.doc.documentElement = null
   assert.doesNotThrow(() => runBootstrap(env, {}))
-})
-
-test('dist/bootstrap.js is the attribute-driven build of the same serialized resolver', () => {
-  const external = readFileSync(new URL('../../dist/bootstrap.js', import.meta.url), 'utf8')
-  assert.match(external, /\.boot\(null,document,window\)/)
-  const env = environment({ html: element({ 'data-ods-default-variant': 'term', 'data-ods-persist': 'false' }), storage: { 'ods.theme': { variant: 'zen' } } })
-  runBootstrap(env, null)
-  assert.equal(env.html.attrs.get('data-ods-variant'), 'term')
 })
 
 test('root import pulls no vue (static graph and resolver hook)', () => {

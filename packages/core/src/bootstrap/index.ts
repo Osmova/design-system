@@ -1,4 +1,4 @@
-import { createOdsKernel } from '../runtime/kernel.js'
+import { KERNEL_SOURCE } from './kernel-source.js'
 import type { DesignOptions } from '../runtime/types.js'
 
 const SERIALIZED_OPTIONS = ['mode', 'variant', 'shadcnBaseColor', 'shadcnAccent', 'inkColor', 'syncWithSystem', 'persist', 'storageKey', 'darkClass'] as const
@@ -8,7 +8,7 @@ const SERIALIZED_OPTIONS = ['mode', 'variant', 'shadcnBaseColor', 'shadcnAccent'
  * `null` reads the options from `data-ods-*` attributes on `<html>` (the `./bootstrap.js` path).
  */
 export function themeBootstrapSource(options: DesignOptions | null = {}): string {
-  return `(function(){try{(${createOdsKernel.toString()})().boot(${serialize(options)},document,window)}catch(e){}})();`
+  return `(function(){try{(${KERNEL_SOURCE})().boot(${serialize(options)},document,window)}catch(e){}})();`
 }
 
 /** Inline `<script>` tag for SSR heads; pass `nonce` under a nonce-based CSP. */

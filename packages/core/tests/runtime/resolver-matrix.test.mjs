@@ -122,7 +122,7 @@ for (const c of cases) {
 
     const booted = environment(setup)
     runBootstrap(booted, options)
-    const bootRecord = JSON.parse(booted.html.getAttribute('data-ods-boot'))
+    const bootRecord = JSON.parse(booted.html.getAttribute('data-ods-boot')).state
 
     const external = environment({ ...setup, html: element(attributeOptions(options)) })
     runBootstrap(external, null)
@@ -136,7 +136,7 @@ for (const c of cases) {
 
     // Bootstrap result == controller result, for the inline and the attribute-driven bootstrap.
     assert.deepEqual(bootRecord, record(state))
-    assert.deepEqual(JSON.parse(external.html.getAttribute('data-ods-boot')), bootRecord)
+    assert.deepEqual(JSON.parse(external.html.getAttribute('data-ods-boot')).state, bootRecord)
     assert.deepEqual(markers(booted.html), markers(controlled.html))
     assert.deepEqual(markers(external.html), markers(controlled.html))
     assert.equal(booted.html.attrs.get('data-ods-scheme'), state.scheme)
