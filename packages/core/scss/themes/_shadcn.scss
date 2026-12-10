@@ -3,6 +3,7 @@
 @use 'sass:list';
 @use 'sass:selector';
 @use 'quasar-roles';
+@use '../scope';
 @use 'sass:string';
 @use '../tokens/variants/shadcn' as tokens;
 
@@ -298,12 +299,18 @@
   }
 }
 
+// Two steps above its anchor, as in Quasar, so a dark palette outranks a light accent.
+@function dark-scope($anchor) {
+  @return scope.pick('#{$anchor}:where(.ods-theme-dark, [data-ods-resolved=\'dark\'], body.ods-ui.body--dark):not([data-ods-resolved=\'light\']):not(.ods-theme-light), :where(.ods-theme-dark, body.ods-ui.body--dark) #{$anchor}:not([data-ods-resolved=\'light\']):not(.ods-theme-light):not(:where(.ods-theme-light *))',
+    ':root#{$anchor}[data-ods-scheme="dark"]');
+}
+
 // Variables-only scope rules, emitted after the existing theme. Unknown/missing
 // palette attributes inherit the same-scope Neutral default, never a parent hue.
 @mixin scopes {
   // Match the existing body.ods-ui.body--dark token boundary (specificity 3)
   // without selector doubling, so a stale Quasar class cannot keep old aliases.
-  $scope: ':is(body.ods-ui.ods-variant-shadcn, .ods-variant-shadcn)';
+  $scope: scope.pick(':is(body.ods-ui.ods-variant-shadcn, .ods-variant-shadcn)', scope.variant(shadcn));
   @layer ods.tokens {
     #{$scope} {
       @include scheme($bridge: false);
@@ -324,8 +331,7 @@
     }
     @each $palette in tokens.$base-colors {
       $attr: if(sass($palette == neutral): ''; else: '[data-ods-shadcn-base-color="#{$palette}"]');
-      #{$scope}#{$attr}:where(.ods-theme-dark, [data-ods-resolved='dark'], body.ods-ui.body--dark):not([data-ods-resolved='light']):not(.ods-theme-light),
-      :where(.ods-theme-dark, body.ods-ui.body--dark) #{$scope}#{$attr}:not([data-ods-resolved='light']):not(.ods-theme-light):not(:where(.ods-theme-light *)) {
+      #{dark-scope('#{$scope}#{$attr}')} {
         // The common scope already rebinds every native alias on this same
         // element. Only palette-dependent values change at scheme boundaries.
         @include palette($palette, dark, null, $palette != neutral);
@@ -337,13 +343,12 @@
       @each $palette in tokens.$base-colors {
         $attr: accent-anchor($palette, $accent);
         #{$scope}#{$attr} { @include accent($palette, light, $accent); }
-        #{$scope}#{$attr}:where(.ods-theme-dark, [data-ods-resolved='dark'], body.ods-ui.body--dark):not([data-ods-resolved='light']):not(.ods-theme-light),
-        :where(.ods-theme-dark, body.ods-ui.body--dark) #{$scope}#{$attr}:not([data-ods-resolved='light']):not(.ods-theme-light):not(:where(.ods-theme-light *)) {
+        #{dark-scope('#{$scope}#{$attr}')} {
           @include accent($palette, dark, $accent);
         }
       }
     }
   }
   // Quasar owns unlayered root variables; this scoped bridge must be unlayered.
-  .ods-variant-shadcn { @include quasar-roles.bridge; }
+  @if scope.$quasar { .ods-variant-shadcn { @include quasar-roles.bridge; } }
 }

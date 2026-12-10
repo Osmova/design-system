@@ -1,0 +1,49 @@
+{
+  "registry": {
+    "order": {
+      "$type": "string",
+      "$value": "win, ink, one, term, shadcn, zen, default, glass",
+      "$extensions": {
+        "ods": {
+          "sass": "win, ink, one, term, shadcn, zen, default, glass"
+        }
+      }
+    },
+    "roles": {
+      "$type": "string",
+      "$value": "primary, primary-light, primary-dark, secondary, accent, positive, negative, warning, info",
+      "$extensions": {
+        "ods": {
+          "sass": "primary, primary-light, primary-dark, secondary, accent, positive, negative, warning, info"
+        }
+      }
+    },
+    "slots": {
+      "$type": "string",
+      "$value": "radius-control, radius-lg, tonal-bg-opacity, card-border-mix, card-backdrop-blur, card-backdrop-saturate, chrome-border-mix, chrome-border-soft-mix, chrome-surface-mix, chrome-surface-strong-mix, separator-mix, handle-border-mix, handle-primary-mix",
+      "$extensions": {
+        "ods": {
+          "sass": "radius-control, radius-lg, tonal-bg-opacity, card-border-mix, card-backdrop-blur, card-backdrop-saturate, chrome-border-mix, chrome-border-soft-mix, chrome-surface-mix, chrome-surface-strong-mix, separator-mix, handle-border-mix, handle-primary-mix"
+        }
+      }
+    },
+    "params": {
+      "$type": "string",
+      "$value": "font-family, font-family-display, font-weight-body, font-weight-display, overline, radius-xs, radius-sm, radius-md, radius-xl, space-md, motion-fast, motion-spring, motion-ease-out, spring, control-size-sm, control-size-md, control-size-lg, control-letter-spacing, control-text-transform, fill-pressed-mix, list-item-min-height, menu-item-min-height, expansion-item-min-height, touch-list-item-min-height, touch-menu-item-min-height, touch-expansion-item-min-height, toolbar-dense-min-height, button-min-height, button-round-size, button-padding-inline, button-dense-padding-inline, field-label-size, field-height-sm, field-height, field-height-lg, field-padding, field-edge-width, table-row-height, table-header-height, menu-radius, pad, inset, sheet-pad",
+      "$extensions": {
+        "ods": {
+          "sass": "font-family, font-family-display, font-weight-body, font-weight-display, overline, radius-xs, radius-sm, radius-md, radius-xl, space-md, motion-fast, motion-spring, motion-ease-out, spring, control-size-sm, control-size-md, control-size-lg, control-letter-spacing, control-text-transform, fill-pressed-mix, list-item-min-height, menu-item-min-height, expansion-item-min-height, touch-list-item-min-height, touch-menu-item-min-height, touch-expansion-item-min-height, toolbar-dense-min-height, button-min-height, button-round-size, button-padding-inline, button-dense-padding-inline, field-label-size, field-height-sm, field-height, field-height-lg, field-padding, field-edge-width, table-row-height, table-header-height, menu-radius, pad, inset, sheet-pad"
+        }
+      }
+    },
+    "scheme-params": {
+      "$type": "string",
+      "$value": "tertiary, stroke-strong, fg-disabled, scrim, fg-brand, fg-secondary, fg-accent, fg-tertiary, fg-positive, fg-negative, fg-warning, field-edge, filter-edge, filter-fill, filter-text, filter-idle, tag-muted, tag-warning, field-muted, field-stroke, sage, lift-2, lift-3, edge, inset, press, hc-primary, thin-opacity, regular-opacity, thick-opacity, thin-brightness, regular-brightness, thick-brightness, button-fill, field-fill, filled-fill, standout-fill, selection-fill, field-label, selection-label, segmented-thumb, overlay-shadow",
+      "$extensions": {
+        "ods": {
+          "sass": "tertiary, stroke-strong, fg-disabled, scrim, fg-brand, fg-secondary, fg-accent, fg-tertiary, fg-positive, fg-negative, fg-warning, field-edge, filter-edge, filter-fill, filter-text, filter-idle, tag-muted, tag-warning, field-muted, field-stroke, sage, lift-2, lift-3, edge, inset, press, hc-primary, thin-opacity, regular-opacity, thick-opacity, thin-brightness, regular-brightness, thick-brightness, button-fill, field-fill, filled-fill, standout-fill, selection-fill, field-label, selection-label, segmented-thumb, overlay-shadow"
+        }
+      }
+    }
+  }
+}

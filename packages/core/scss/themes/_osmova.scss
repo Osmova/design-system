@@ -3,10 +3,11 @@
 @use 'sass:map';
 @use '../tokens/default' as tokens;
 @use 'fallbacks';
+@use '../scope';
 
 $profile: map.get(tokens.$variants, default);
-$scope: ':is(.ods-variant-default, body.ods-ui.ods-variant-default)';
-$dark: '.ods-variant-default:is(.ods-theme-dark, .ods-theme-dark *, body.ods-ui.body--dark, body.ods-ui.body--dark *)';
+$scope: scope.pick(':is(.ods-variant-default, body.ods-ui.ods-variant-default)', scope.variant(default));
+$dark: scope.pick('.ods-variant-default:is(.ods-theme-dark, .ods-theme-dark *, body.ods-ui.body--dark, body.ods-ui.body--dark *)', scope.dark(default));
 
 @function scheme($name) {
   $d: ();

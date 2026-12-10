@@ -1,0 +1,25 @@
+// Token emitter selectors: Quasar class scopes (quasar) or core attributes on <html> (attr).
+$scope: quasar !default;
+@if $scope != quasar and $scope != attr { @error 'Unknown $scope: #{$scope}'; }
+$quasar: $scope == quasar;
+
+@function pick($quasar-selector, $attr-selector) {
+  @if $quasar { @return $quasar-selector; }
+  @return $attr-selector;
+}
+
+@function root() { @return ':root'; }
+
+@function base-dark() {
+  @return pick('.ods-theme-dark, body.ods-ui.body--dark', '[data-ods-scheme="dark"]');
+}
+
+@function variant($name, $suffix: '') {
+  @return pick('.ods-variant-#{$name}#{$suffix}', '[data-ods-variant="#{$name}"]#{$suffix}');
+}
+
+@function dark($name, $suffix: '') {
+  $v: '.ods-variant-#{$name}#{$suffix}';
+  @return pick('.ods-theme-dark#{$v}, .ods-theme-dark #{$v}, body.ods-ui.body--dark#{$v}, body.ods-ui.body--dark #{$v}',
+    '[data-ods-variant="#{$name}"]#{$suffix}[data-ods-scheme="dark"]');
+}

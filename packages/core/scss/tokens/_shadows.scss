@@ -1,9 +1,10 @@
 @use 'sass:list';
 @use 'sass:map';
+@use 'generated/shadows' as gen;
 
 // Fluent two-part shadows: (ambient blur, key offset-y, key blur) per step; alpha pairs per scheme.
-$shadow-steps: (2: (2px, 1px, 2px), 4: (2px, 2px, 4px), 8: (2px, 4px, 8px), 16: (2px, 8px, 16px), 28: (8px, 14px, 28px), 64: (8px, 32px, 64px)) !default;
-$shadow-alpha: (light: (0.12, 0.14), dark: (0.24, 0.28)) !default;
+$shadow-steps: gen.$shadow-steps !default;
+$shadow-alpha: gen.$shadow-alpha !default;
 
 @function ods-shadow($step, $scheme: light, $direction: 1) {
   $geometry: map.get($shadow-steps, $step);

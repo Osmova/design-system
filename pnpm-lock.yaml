@@ -171,6 +171,18 @@ importers:
         specifier: 3.3.12
         version: 3.3.12(typescript@5.9.3)
 
+  packages/core:
+    devDependencies:
+      css-tree:
+        specifier: 3.2.1
+        version: 3.2.1
+      postcss:
+        specifier: ^8.5.32
+        version: 8.5.32
+      sass:
+        specifier: ^1.105.1
+        version: 1.105.1
+
   packages/quasar:
     dependencies:
       quasar-extras-svg-icons:

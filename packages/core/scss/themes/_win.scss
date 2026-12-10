@@ -5,9 +5,10 @@
 @use '../tokens/default' as defaults;
 @use 'fallbacks';
 @use 'quasar-roles';
+@use '../scope';
 
 @mixin native-roles {
-  .ods-variant-win { @include quasar-roles.bridge(tokens.$palette); }
+  @if scope.$quasar { .ods-variant-win { @include quasar-roles.bridge(tokens.$palette); } }
 }
 
 @function inherited-paint($scheme) {
@@ -160,11 +161,11 @@
 
 // WinUI deltas leave the shared semantic maps unchanged.
 @mixin scopes {
-  $dark: '.ods-variant-win:is(.ods-theme-dark, .ods-theme-dark *), .ods-variant-win .ods-theme-dark, .ods-variant-win:is(body.ods-ui.body--dark, body.ods-ui.body--dark *)';
+  $dark: scope.pick('.ods-variant-win:is(.ods-theme-dark, .ods-theme-dark *), .ods-variant-win .ods-theme-dark, .ods-variant-win:is(body.ods-ui.body--dark, body.ods-ui.body--dark *)', scope.dark(win));
   // Match the native dark scope's specificity for accessibility overrides.
-  $modes: ':is(.ods-variant-win, .ods-variant-win .ods-theme-dark, body.ods-ui.body--dark.ods-variant-win)';
+  $modes: scope.pick(':is(.ods-variant-win, .ods-variant-win .ods-theme-dark, body.ods-ui.body--dark.ods-variant-win)', '#{scope.variant(win)}, #{scope.dark(win)}');
   @layer ods.tokens {
-  .ods-variant-win {
+  #{scope.variant(win)} {
     @include fallbacks.emit(fallbacks.merge(inherited-paint(light), sizing(), ods-win-palette(light), ods-win-values(tokens.$win-light), (
       '--ods-font-family': map.get(tokens.$win-font, body),
       '--ods-font-family-display': map.get(tokens.$win-font, display),
@@ -187,7 +188,7 @@
   }
 
   @media (pointer: coarse) {
-    .ods-variant-win, #{$dark} { @include sizing($touch: true); }
+    #{scope.variant(win)}, #{$dark} { @include sizing($touch: true); }
   }
 
   // Opaque material fallbacks drop the accent edge and the Mica tint, as on :root.

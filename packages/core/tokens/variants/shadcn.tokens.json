@@ -1,0 +1,899 @@
+{
+  "shadcn": {
+    "base-colors": {
+      "$type": "string",
+      "$value": "\"neutral\", \"gray\", \"zinc\", \"stone\", \"slate\"",
+      "$extensions": {
+        "ods": {
+          "sass": "\"neutral\", \"gray\", \"zinc\", \"stone\", \"slate\""
+        }
+      }
+    },
+    "accents": {
+      "blue": {
+        "light": {
+          "$type": "string",
+          "$value": "#2563eb, #ffffff, #3b82f6",
+          "$extensions": {
+            "ods": {
+              "sass": "#2563eb, #ffffff, #3b82f6"
+            }
+          }
+        },
+        "dark": {
+          "$type": "string",
+          "$value": "#2563eb, #ffffff, #60a5fa",
+          "$extensions": {
+            "ods": {
+              "sass": "#2563eb, #ffffff, #60a5fa"
+            }
+          }
+        }
+      }
+    },
+    "modern": {
+      "neutral": {
+        "light": {
+          "$type": "string",
+          "$value": "oklch(14.499999999999998% 0 0deg), oklch(20.5% 0 0deg), oklch(97% 0 0deg), oklch(55.60000000000001% 0 0deg), oklch(92.2% 0 0deg), oklch(70.8% 0 0deg), oklch(98.5% 0 0deg)",
+          "$extensions": {
+            "ods": {
+              "sass": "oklch(14.499999999999998% 0 0deg), oklch(20.5% 0 0deg), oklch(97% 0 0deg), oklch(55.60000000000001% 0 0deg), oklch(92.2% 0 0deg), oklch(70.8% 0 0deg), oklch(98.5% 0 0deg)"
+            }
+          }
+        },
+        "dark": {
+          "$type": "string",
+          "$value": "oklch(98.5% 0 0deg), oklch(92.2% 0 0deg), oklch(26.900000000000002% 0 0deg), oklch(70.8% 0 0deg), oklch(100% 0 0deg / 0.1), oklch(55.60000000000001% 0 0deg), oklch(20.5% 0 0deg)",
+          "$extensions": {
+            "ods": {
+              "sass": "oklch(98.5% 0 0deg), oklch(92.2% 0 0deg), oklch(26.900000000000002% 0 0deg), oklch(70.8% 0 0deg), oklch(100% 0 0deg / 0.1), oklch(55.60000000000001% 0 0deg), oklch(20.5% 0 0deg)"
+            }
+          }
+        },
+        "charts": {
+          "$type": "string",
+          "$value": "oklch(87% 0 0deg), oklch(55.60000000000001% 0 0deg), oklch(43.9% 0 0deg), oklch(37.1% 0 0deg), oklch(26.900000000000002% 0 0deg)",
+          "$extensions": {
+            "ods": {
+              "sass": "oklch(87% 0 0deg), oklch(55.60000000000001% 0 0deg), oklch(43.9% 0 0deg), oklch(37.1% 0 0deg), oklch(26.900000000000002% 0 0deg)"
+            }
+          }
+        }
+      },
+      "zinc": {
+        "light": {
+          "$type": "string",
+          "$value": "oklch(14.099999999999998% 0.005 285.823deg), oklch(21% 0.006 285.885deg), oklch(96.7% 0.001 286.375deg), oklch(55.2% 0.016 285.938deg), oklch(92% 0.004 286.31999999999994deg), oklch(70.5% 0.015 286.067deg), oklch(98.5% 0 0deg)",
+          "$extensions": {
+            "ods": {
+              "sass": "oklch(14.099999999999998% 0.005 285.823deg), oklch(21% 0.006 285.885deg), oklch(96.7% 0.001 286.375deg), oklch(55.2% 0.016 285.938deg), oklch(92% 0.004 286.31999999999994deg), oklch(70.5% 0.015 286.067deg), oklch(98.5% 0 0deg)"
+            }
+          }
+        },
+        "dark": {
+          "$type": "string",
+          "$value": "oklch(98.5% 0 0deg), oklch(92% 0.004 286.31999999999994deg), oklch(27.400000000000002% 0.006 286.033deg), oklch(70.5% 0.015 286.067deg), oklch(100% 0 0deg / 0.1), oklch(55.2% 0.016 285.938deg), oklch(21% 0.006 285.885deg)",
+          "$extensions": {
+            "ods": {
+              "sass": "oklch(98.5% 0 0deg), oklch(92% 0.004 286.31999999999994deg), oklch(27.400000000000002% 0.006 286.033deg), oklch(70.5% 0.015 286.067deg), oklch(100% 0 0deg / 0.1), oklch(55.2% 0.016 285.938deg), oklch(21% 0.006 285.885deg)"
+            }
+          }
+        },
+        "charts": {
+          "$type": "string",
+          "$value": "oklch(87.1% 0.006 286.28600000000006deg), oklch(55.2% 0.016 285.938deg), oklch(44.2% 0.017 285.78600000000006deg), oklch(37% 0.013 285.80500000000006deg), oklch(27.400000000000002% 0.006 286.033deg)",
+          "$extensions": {
+            "ods": {
+              "sass": "oklch(87.1% 0.006 286.28600000000006deg), oklch(55.2% 0.016 285.938deg), oklch(44.2% 0.017 285.78600000000006deg), oklch(37% 0.013 285.80500000000006deg), oklch(27.400000000000002% 0.006 286.033deg)"
+            }
+          }
+        }
+      },
+      "stone": {
+        "light": {
+          "$type": "string",
+          "$value": "oklch(14.7% 0.004 49.25deg), oklch(21.6% 0.006 56.043000000000006deg), oklch(97% 0.001 106.42399999999998deg), oklch(55.300000000000004% 0.013 58.071000000000026deg), oklch(92.30000000000001% 0.003 48.716999999999985deg), oklch(70.89999999999999% 0.01 56.259000000000015deg), oklch(98.5% 0.001 106.423deg)",
+          "$extensions": {
+            "ods": {
+              "sass": "oklch(14.7% 0.004 49.25deg), oklch(21.6% 0.006 56.043000000000006deg), oklch(97% 0.001 106.42399999999998deg), oklch(55.300000000000004% 0.013 58.071000000000026deg), oklch(92.30000000000001% 0.003 48.716999999999985deg), oklch(70.89999999999999% 0.01 56.259000000000015deg), oklch(98.5% 0.001 106.423deg)"
+            }
+          }
+        },
+        "dark": {
+          "$type": "string",
+          "$value": "oklch(98.5% 0.001 106.423deg), oklch(92.30000000000001% 0.003 48.716999999999985deg), oklch(26.8% 0.007 34.298deg), oklch(70.89999999999999% 0.01 56.259000000000015deg), oklch(100% 0 0deg / 0.1), oklch(55.300000000000004% 0.013 58.071000000000026deg), oklch(21.6% 0.006 56.043000000000006deg)",
+          "$extensions": {
+            "ods": {
+              "sass": "oklch(98.5% 0.001 106.423deg), oklch(92.30000000000001% 0.003 48.716999999999985deg), oklch(26.8% 0.007 34.298deg), oklch(70.89999999999999% 0.01 56.259000000000015deg), oklch(100% 0 0deg / 0.1), oklch(55.300000000000004% 0.013 58.071000000000026deg), oklch(21.6% 0.006 56.043000000000006deg)"
+            }
+          }
+        },
+        "charts": {
+          "$type": "string",
+          "$value": "oklch(86.9% 0.005 56.365999999999985deg), oklch(55.300000000000004% 0.013 58.071000000000026deg), oklch(44.4% 0.011 73.63900000000001deg), oklch(37.4% 0.01 67.55799999999999deg), oklch(26.8% 0.007 34.298deg)",
+          "$extensions": {
+            "ods": {
+              "sass": "oklch(86.9% 0.005 56.365999999999985deg), oklch(55.300000000000004% 0.013 58.071000000000026deg), oklch(44.4% 0.011 73.63900000000001deg), oklch(37.4% 0.01 67.55799999999999deg), oklch(26.8% 0.007 34.298deg)"
+            }
+          }
+        }
+      }
+    },
+    "legacy": {
+      "gray": {
+        "$extensions": {
+          "ods": {
+            "key": "\"gray\""
+          }
+        },
+        "light": {
+          "$type": "string",
+          "$value": "hsl(224, 71.4%, 4.1%), hsl(220.89999999999998, 39.3%, 11%), hsl(220, 14.3%, 95.9%), hsl(220, 8.9%, 46.1%), hsl(220, 13%, 91%), hsl(224, 71.4%, 4.1%), hsl(210, 20%, 98%)",
+          "$extensions": {
+            "ods": {
+              "sass": "hsl(224, 71.4%, 4.1%), hsl(220.89999999999998, 39.3%, 11%), hsl(220, 14.3%, 95.9%), hsl(220, 8.9%, 46.1%), hsl(220, 13%, 91%), hsl(224, 71.4%, 4.1%), hsl(210, 20%, 98%)"
+            }
+          }
+        },
+        "dark": {
+          "$type": "string",
+          "$value": "hsl(210, 20%, 98%), hsl(210, 20%, 98%), hsl(215, 27.9%, 16.9%), hsl(217.89999999999998, 10.6%, 64.9%), hsl(215, 27.9%, 16.9%), hsl(216, 12.2%, 83.9%), hsl(220.89999999999998, 39.3%, 11%)",
+          "$extensions": {
+            "ods": {
+              "sass": "hsl(210, 20%, 98%), hsl(210, 20%, 98%), hsl(215, 27.9%, 16.9%), hsl(217.89999999999998, 10.6%, 64.9%), hsl(215, 27.9%, 16.9%), hsl(216, 12.2%, 83.9%), hsl(220.89999999999998, 39.3%, 11%)"
+            }
+          }
+        }
+      },
+      "slate": {
+        "light": {
+          "$type": "string",
+          "$value": "hsl(222.20000000000005, 84%, 4.9%), hsl(222.20000000000005, 47.4%, 11.2%), hsl(210, 40%, 96.1%), hsl(215.39999999999998, 16.3%, 46.9%), hsl(214.29999999999995, 31.8%, 91.4%), hsl(222.20000000000005, 84%, 4.9%), hsl(210, 40%, 98%)",
+          "$extensions": {
+            "ods": {
+              "sass": "hsl(222.20000000000005, 84%, 4.9%), hsl(222.20000000000005, 47.4%, 11.2%), hsl(210, 40%, 96.1%), hsl(215.39999999999998, 16.3%, 46.9%), hsl(214.29999999999995, 31.8%, 91.4%), hsl(222.20000000000005, 84%, 4.9%), hsl(210, 40%, 98%)"
+            }
+          }
+        },
+        "dark": {
+          "$type": "string",
+          "$value": "hsl(210, 40%, 98%), hsl(210, 40%, 98%), hsl(217.20000000000005, 32.6%, 17.5%), hsl(215, 20.2%, 65.1%), hsl(217.20000000000005, 32.6%, 17.5%), hsl(212.70000000000005, 26.8%, 83.9%), hsl(222.20000000000005, 47.4%, 11.2%)",
+          "$extensions": {
+            "ods": {
+              "sass": "hsl(210, 40%, 98%), hsl(210, 40%, 98%), hsl(217.20000000000005, 32.6%, 17.5%), hsl(215, 20.2%, 65.1%), hsl(217.20000000000005, 32.6%, 17.5%), hsl(212.70000000000005, 26.8%, 83.9%), hsl(222.20000000000005, 47.4%, 11.2%)"
+            }
+          }
+        }
+      }
+    },
+    "geometry": {
+      "radius-xs": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.25,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "0.25rem"
+          }
+        }
+      },
+      "radius-sm": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.375,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "0.375rem"
+          }
+        }
+      },
+      "radius-md": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.5,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "0.5rem"
+          }
+        }
+      },
+      "radius-lg": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.875,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "0.875rem"
+          }
+        }
+      },
+      "radius-xl": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.875,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "0.875rem"
+          }
+        }
+      },
+      "radius-control": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.5,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "0.5rem"
+          }
+        }
+      },
+      "control-size-sm": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "2rem"
+          }
+        }
+      },
+      "control-size-md": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2.25,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "2.25rem"
+          }
+        }
+      },
+      "control-size-lg": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2.5,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "2.5rem"
+          }
+        }
+      },
+      "control-font-size-sm": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.875,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "0.875rem"
+          }
+        }
+      },
+      "control-letter-spacing": {
+        "$type": "string",
+        "$value": "normal",
+        "$extensions": {
+          "ods": {
+            "sass": "normal"
+          }
+        }
+      },
+      "control-text-transform": {
+        "$type": "string",
+        "$value": "none",
+        "$extensions": {
+          "ods": {
+            "sass": "none"
+          }
+        }
+      },
+      "control-content-line-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.25,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "1.25rem"
+          }
+        }
+      },
+      "control-icon-opacity": {
+        "$type": "number",
+        "$value": 1,
+        "$extensions": {
+          "ods": {
+            "sass": "1"
+          }
+        }
+      },
+      "control-icon-opacity-active": {
+        "$type": "number",
+        "$value": 1,
+        "$extensions": {
+          "ods": {
+            "sass": "1"
+          }
+        }
+      },
+      "inline-icon-gap": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.5,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "0.5rem"
+          }
+        }
+      },
+      "inline-icon-dense-gap": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.375,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "0.375rem"
+          }
+        }
+      },
+      "button-padding-inline": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "1rem"
+          }
+        }
+      },
+      "button-dense-padding-inline": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.75,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "0.75rem"
+          }
+        }
+      },
+      "button-dense-radius": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.5,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "0.5rem"
+          }
+        }
+      },
+      "button-dense-font-size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.875,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "0.875rem"
+          }
+        }
+      },
+      "field-min-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2.25,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "2.25rem"
+          }
+        }
+      },
+      "field-dense-min-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "2rem"
+          }
+        }
+      },
+      "field-padding-inline": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.75,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "0.75rem"
+          }
+        }
+      },
+      "field-label-size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.875,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "0.875rem"
+          }
+        }
+      },
+      "field-focus-border-width": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1,
+          "unit": "px"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "1px"
+          }
+        }
+      },
+      "field-label-size-rest": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.875,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "0.875rem"
+          }
+        }
+      },
+      "field-label-size-float": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.75,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "0.75rem"
+          }
+        }
+      },
+      "field-value-inset-block-start": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.5,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "0.5rem"
+          }
+        }
+      },
+      "field-value-inset-block-end": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.5,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "0.5rem"
+          }
+        }
+      },
+      "field-value-inset-block-start-dense": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.375,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "0.375rem"
+          }
+        }
+      },
+      "field-value-inset-block-end-dense": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.375,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "0.375rem"
+          }
+        }
+      },
+      "list-item-min-height-value": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2.25,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "2.25rem"
+          }
+        }
+      },
+      "menu-item-min-height-value": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "2rem"
+          }
+        }
+      },
+      "expansion-item-min-height-value": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2.25,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "2.25rem"
+          }
+        }
+      },
+      "table-row-height-value": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2.3125,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "2.3125rem"
+          }
+        }
+      },
+      "table-header-height-value": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2.5,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "2.5rem"
+          }
+        }
+      },
+      "tab-min-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2.25,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "2.25rem"
+          }
+        }
+      },
+      "toolbar-dense-min-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2.5,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "2.5rem"
+          }
+        }
+      },
+      "row-gap": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.125,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "0.125rem"
+          }
+        }
+      },
+      "row-inset": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.5,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "0.5rem"
+          }
+        }
+      },
+      "tonal-bg-opacity": {
+        "$type": "number",
+        "$value": 0.1,
+        "$extensions": {
+          "ods": {
+            "sass": "0.1"
+          }
+        }
+      },
+      "tonal-hover-opacity": {
+        "$type": "number",
+        "$value": 0.15,
+        "$extensions": {
+          "ods": {
+            "sass": "0.15"
+          }
+        }
+      },
+      "tonal-border-opacity": {
+        "$type": "number",
+        "$value": 0.2,
+        "$extensions": {
+          "ods": {
+            "sass": "0.2"
+          }
+        }
+      },
+      "tonal-text-mix": {
+        "$type": "string",
+        "$value": "100%",
+        "$extensions": {
+          "ods": {
+            "sass": "100%"
+          }
+        }
+      },
+      "focus-ring-width": {
+        "$type": "dimension",
+        "$value": {
+          "value": 3,
+          "unit": "px"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "3px"
+          }
+        }
+      },
+      "focus-ring-offset": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "0px"
+          }
+        }
+      },
+      "focus-ring-opacity": {
+        "$type": "number",
+        "$value": 0.5,
+        "$extensions": {
+          "ods": {
+            "sass": "0.5"
+          }
+        }
+      },
+      "card-tonal-opacity": {
+        "$type": "number",
+        "$value": 0,
+        "$extensions": {
+          "ods": {
+            "sass": "0"
+          }
+        }
+      },
+      "card-fallback-tonal-opacity": {
+        "$type": "number",
+        "$value": 0,
+        "$extensions": {
+          "ods": {
+            "sass": "0"
+          }
+        }
+      },
+      "card-readable-tonal-opacity": {
+        "$type": "number",
+        "$value": 0,
+        "$extensions": {
+          "ods": {
+            "sass": "0"
+          }
+        }
+      },
+      "card-header-tonal-opacity": {
+        "$type": "number",
+        "$value": 0,
+        "$extensions": {
+          "ods": {
+            "sass": "0"
+          }
+        }
+      },
+      "card-readable-surface-mix": {
+        "$type": "string",
+        "$value": "100%",
+        "$extensions": {
+          "ods": {
+            "sass": "100%"
+          }
+        }
+      },
+      "card-header-surface-mix": {
+        "$type": "string",
+        "$value": "100%",
+        "$extensions": {
+          "ods": {
+            "sass": "100%"
+          }
+        }
+      },
+      "card-border-mix": {
+        "$type": "string",
+        "$value": "100%",
+        "$extensions": {
+          "ods": {
+            "sass": "100%"
+          }
+        }
+      },
+      "card-backdrop-blur": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "0px"
+          }
+        }
+      },
+      "card-backdrop-saturate": {
+        "$type": "number",
+        "$value": 1,
+        "$extensions": {
+          "ods": {
+            "sass": "1"
+          }
+        }
+      },
+      "chrome-border-mix": {
+        "$type": "string",
+        "$value": "100%",
+        "$extensions": {
+          "ods": {
+            "sass": "100%"
+          }
+        }
+      },
+      "chrome-border-soft-mix": {
+        "$type": "string",
+        "$value": "100%",
+        "$extensions": {
+          "ods": {
+            "sass": "100%"
+          }
+        }
+      },
+      "chrome-surface-mix": {
+        "$type": "string",
+        "$value": "100%",
+        "$extensions": {
+          "ods": {
+            "sass": "100%"
+          }
+        }
+      },
+      "chrome-surface-strong-mix": {
+        "$type": "string",
+        "$value": "100%",
+        "$extensions": {
+          "ods": {
+            "sass": "100%"
+          }
+        }
+      },
+      "separator-mix": {
+        "$type": "string",
+        "$value": "100%",
+        "$extensions": {
+          "ods": {
+            "sass": "100%"
+          }
+        }
+      },
+      "handle-border-mix": {
+        "$type": "string",
+        "$value": "100%",
+        "$extensions": {
+          "ods": {
+            "sass": "100%"
+          }
+        }
+      },
+      "handle-primary-mix": {
+        "$type": "string",
+        "$value": "0%",
+        "$extensions": {
+          "ods": {
+            "sass": "0%"
+          }
+        }
+      },
+      "glass-blur": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "ods": {
+            "sass": "0px"
+          }
+        }
+      },
+      "glass-saturate": {
+        "$type": "number",
+        "$value": 1,
+        "$extensions": {
+          "ods": {
+            "sass": "1"
+          }
+        }
+      },
+      "glass-border-mix": {
+        "$type": "string",
+        "$value": "100%",
+        "$extensions": {
+          "ods": {
+            "sass": "100%"
+          }
+        }
+      }
+    }
+  }
+}

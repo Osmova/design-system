@@ -1,0 +1,54 @@
+{
+  "name": "@osmova/design-system",
+  "version": "1.0.0-alpha.0",
+  "description": "Osmova Design System core: framework-neutral design tokens, CSS and runtime.",
+  "type": "module",
+  "sideEffects": [
+    "*.css",
+    "*.scss"
+  ],
+  "files": [
+    "dist",
+    "scss",
+    "tokens"
+  ],
+  "exports": {
+    "./tokens.json": "./dist/tokens/manifest.json",
+    "./css": "./dist/css/tokens.css",
+    "./css/variants/*": "./dist/css/variants/*.css",
+    "./scss": "./scss/_index.scss",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build:tokens": "node scripts/build-tokens.mjs",
+    "check:tokens": "node scripts/build-tokens.mjs --check",
+    "extract:012": "node scripts/extract-012.mjs",
+    "test:tokens": "node --test scripts/test-tokens.mjs",
+    "test:tokens:browser": "node scripts/test-tokens-browser.mjs",
+    "check:quasar-parity": "node scripts/check-quasar-parity.mjs",
+    "check:packed-quasar-scss": "node scripts/check-packed-quasar-scss.mjs",
+    "pack:dry": "npm pack --dry-run --json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Osmova/design-system.git",
+    "directory": "packages/core"
+  },
+  "author": "Bastien Viglianti",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/Osmova/design-system/issues"
+  },
+  "homepage": "https://github.com/Osmova/design-system/tree/develop/packages/core#readme",
+  "devDependencies": {
+    "css-tree": "3.2.1",
+    "postcss": "^8.5.32",
+    "sass": "^1.105.1"
+  },
+  "engines": {
+    "node": ">=20.19 <27"
+  }
+}

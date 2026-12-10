@@ -8,7 +8,7 @@
 @use 'win';
 @use 'quasar-roles';
 @use 'variant-emitter' as emitter;
-@use '../../../quasar/src/css/selectors';
+@use '../scope';
 
 @function ods-one-sizing() {
   $d: ();
@@ -247,7 +247,7 @@
 
 @mixin ods-ink-scopes {
   @layer ods.tokens {
-  .ods-variant-ink {
+  #{scope.variant(ink)} {
     $d: (
       '--ods-font-family': emitter.token(ink, font-family),
       '--ods-font-family-display': emitter.token(ink, font-family-display),
@@ -271,26 +271,22 @@
 
   // Selected inks are listed before the dark scopes, which outrank them only by order.
   @each $name in 'black', 'navy' {
-    .ods-variant-ink[data-ods-ink="#{$name}"] { @include ods-ink-colour($name, light); }
+    #{scope.variant(ink, '[data-ods-ink="#{$name}"]')} { @include ods-ink-colour($name, light); }
   }
 
-  #{selectors.dark(ink)} {
+  #{scope.dark(ink)} {
     @include fallbacks.emit(fallbacks.merge(emitter.scheme(ink, dark), fallbacks.ods-material-tokens(solid), ods-ink-paper(dark)));
   }
 
   @each $name in 'black', 'navy' {
-    $ink: '.ods-variant-ink[data-ods-ink="#{$name}"]';
-    .ods-theme-dark#{$ink},
-    .ods-theme-dark #{$ink},
-    body.ods-ui.body--dark#{$ink},
-    body.ods-ui.body--dark #{$ink} { @include ods-ink-colour($name, dark); }
+    #{scope.dark(ink, '[data-ods-ink="#{$name}"]')} { @include ods-ink-colour($name, dark); }
   }
   }
 }
 
 @mixin ods-zen-scopes {
   @layer ods.tokens {
-  .ods-variant-zen {
+  #{scope.variant(zen)} {
     $d: (
       '--ods-font-family': emitter.token(zen, font-family),
       '--ods-font-family-display': 'var(--ods-font-family)',
@@ -320,7 +316,7 @@
     @include emitter.touch-rows(zen, list-item, menu-item);
   }
 
-  #{selectors.dark(zen)} {
+  #{scope.dark(zen)} {
     @include ods-zen-scheme(dark);
   }
   }
@@ -509,11 +505,11 @@
 
 @mixin ods-glass-contrast($scheme) { @include fallbacks.emit(ods-glass-contrast($scheme)); }
 
-$glass-dark: selectors.dark(glass);
+$glass-dark: scope.dark(glass);
 
 @mixin ods-glass-scopes {
   @layer ods.tokens {
-  .ods-variant-glass {
+  #{scope.variant(glass)} {
     @include fallbacks.emit(fallbacks.merge(ods-glass-geometry(), emitter.scheme(glass), ods-glass-material(light), emitter.rows(glass, list-item, menu-item)));
     @include emitter.touch-rows(glass, list-item, menu-item);
   }
@@ -524,20 +520,20 @@ $glass-dark: selectors.dark(glass);
 
   // One body per condition; each dark selector ties the dark scope and follows it.
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .ods-variant-glass, #{$glass-dark} { @include ods-glass-solid; }
+    #{scope.variant(glass)}, #{$glass-dark} { @include ods-glass-solid; }
   }
 
   @media (prefers-reduced-transparency: reduce), (forced-colors: active), (prefers-contrast: more) {
-    .ods-variant-glass, #{$glass-dark} { @include ods-glass-solid; }
+    #{scope.variant(glass)}, #{$glass-dark} { @include ods-glass-solid; }
   }
 
   @media (prefers-contrast: more) {
-    .ods-variant-glass { @include fallbacks.emit(map.set(ods-glass-contrast(light), '--_ods-glass-control-edge', 'var(--ods-text-muted)')); }
+    #{scope.variant(glass)} { @include fallbacks.emit(map.set(ods-glass-contrast(light), '--_ods-glass-control-edge', 'var(--ods-text-muted)')); }
     #{$glass-dark} { @include ods-glass-contrast(dark); }
   }
 
   @media (forced-colors: active) {
-    .ods-variant-glass {
+    #{scope.variant(glass)} {
       --_ods-glass-forced-button: ButtonText;
       --_ods-glass-forced-edge: CanvasText;
       --_ods-glass-highlight: Highlight;
@@ -571,8 +567,8 @@ $glass-dark: selectors.dark(glass);
 }
 
 
-$ods-one-scopes: '.ods-variant-one, #{selectors.dark(one)}';
-$ods-material-scopes: '#{$ods-one-scopes}, .ods-variant-term, #{selectors.dark(term)}';
+$ods-one-scopes: '#{scope.variant(one)}, #{scope.dark(one)}';
+$ods-material-scopes: '#{$ods-one-scopes}, #{scope.variant(term)}, #{scope.dark(term)}';
 
 @layer ods.tokens {
   // fallbacks.scss is also a standalone entry and emits the full base contract.
@@ -592,8 +588,7 @@ $ods-material-scopes: '#{$ods-one-scopes}, .ods-variant-term, #{selectors.dark(t
     }
   }
 
-  .ods-theme-dark,
-  body.ods-ui.body--dark {
+  #{scope.base-dark()} {
     color-scheme: dark;
     $button: map.get(tokens.$components, button);
     $card: map.get(tokens.$components, card);
@@ -619,24 +614,24 @@ $ods-material-scopes: '#{$ods-one-scopes}, .ods-variant-term, #{selectors.dark(t
       fallbacks.ods-role-fg(tokens.$dark-role-fg), fallbacks.ods-material-tokens(solid), ('--ods-material-stroke': 'var(--ods-border-subtle)')));
   }
 
-  .ods-variant-one {
+  #{scope.variant(one)} {
     $fonts: ('--ods-font-family': emitter.token(one, font-family), '--ods-font-family-display': emitter.token(one, font-family-display));
     @include fallbacks.emit(fallbacks.merge($fonts, emitter.scheme(one), ods-one-sizing(), ods-one-blocks(light)));
   }
 
   @media not (pointer: coarse) {
-    .ods-variant-one { @include ods-one-rows; }
+    #{scope.variant(one)} { @include ods-one-rows; }
   }
 
   @media (pointer: coarse) {
-    .ods-variant-one { @include ods-one-rows('touch-'); }
+    #{scope.variant(one)} { @include ods-one-rows('touch-'); }
   }
 
-  #{selectors.dark(one)} {
+  #{scope.dark(one)} {
     @include fallbacks.emit(fallbacks.merge(emitter.scheme(one, dark), ods-one-sizing(), ods-one-blocks(dark)));
   }
 
-  .ods-variant-term {
+  #{scope.variant(term)} {
     $d: ('--ods-font-family': emitter.token(term, font-family), '--ods-font-family-display': emitter.token(term, font-family-display));
     $d: fallbacks.merge($d, emitter.scheme(term), ods-term-sizing(), fallbacks.ods-material-tokens(solid), ods-term-crisp(light),
       ('--ods-fg-brand': 'color-mix(in srgb, var(--ods-color-primary) 40%, var(--ods-text-strong))'), emitter.rows(term, list-item, menu-item, expansion-item));
@@ -648,7 +643,7 @@ $ods-material-scopes: '#{$ods-one-scopes}, .ods-variant-term, #{selectors.dark(t
     @include emitter.touch-rows(term, list-item, menu-item, expansion-item);
   }
 
-  #{selectors.dark(term)} {
+  #{scope.dark(term)} {
     @include fallbacks.emit(fallbacks.merge(emitter.scheme(term, dark), ods-term-sizing(), fallbacks.ods-material-tokens(solid), ods-term-crisp(dark),
       ('--ods-fg-brand': 'var(--ods-color-primary-light)')));
     @include ods-term-touch;
@@ -676,20 +671,22 @@ $ods-material-scopes: '#{$ods-one-scopes}, .ods-variant-term, #{selectors.dark(t
 @mixin ods-variant-sentinels {
   @layer ods.tokens {
     @each $variant in variants.$order {
-      .ods-variant-#{$variant} { --_ods-variant: #{$variant}; }
+      #{scope.variant($variant)} { --_ods-variant: #{$variant}; }
     }
   }
 }
 
 @include ods-variant-sentinels;
 
-// Unlayered in both deliveries, like Quasar's native role variables. Dark and
-// palette rules on the same boundary automatically resolve these references.
-.ods-ui:where(:not([class*='ods-variant-'])),
-:where(.ods-ui) .ods-theme-dark:where(:not([class*='ods-variant-'], [class*='ods-variant-'] *)) {
-  @include quasar-roles.bridge;
+@if scope.$quasar {
+  // Unlayered in both deliveries, like Quasar's native role variables. Dark and
+  // palette rules on the same boundary automatically resolve these references.
+  .ods-ui:where(:not([class*='ods-variant-'])),
+  :where(.ods-ui) .ods-theme-dark:where(:not([class*='ods-variant-'], [class*='ods-variant-'] *)) {
+    @include quasar-roles.bridge;
+  }
+  @each $variant in map.keys(variants.$variants) {
+    .ods-variant-#{$variant} { @include quasar-roles.bridge; }
+  }
+  @include win.native-roles;
 }
-@each $variant in map.keys(variants.$variants) {
-  .ods-variant-#{$variant} { @include quasar-roles.bridge; }
-}
-@include win.native-roles;
