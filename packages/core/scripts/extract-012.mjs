@@ -1,6 +1,7 @@
 // Extracts the literal token leaves of the 0.12 Sass modules into DTCG JSON through a Sass function hook.
-// Usage: node scripts/extract-012.mjs [--rewrite] [--ref <commit>]
+// Usage: node scripts/extract-012.mjs [--rewrite] [--ref <commit> | --overlay <file>...]
 // Source: packages/quasar/src/tokens at --ref (default: the 0.12.1 port commit), never the rewritten core modules.
+// --overlay replaces files of that tree by 0.12.x sync versions (ods-renamed, paths relative to src/tokens): `variants/_one.scss=/tmp/one.scss`.
 // A leaf is a top-level variable whose first declaration references no other variable; its value is captured
 // right after that declaration, with meta.inspect() as the exact Sass literal. --rewrite then points each such
 // declaration at the generated module, once.
@@ -16,6 +17,7 @@ const ROOT = fileURLToPath(new URL('../', import.meta.url))
 const SCSS = join(ROOT, 'scss/tokens')
 const refArg = process.argv.indexOf('--ref')
 export const REF = refArg > 0 ? process.argv[refArg + 1] : '89da8b0'
+const OVERLAYS = process.argv.flatMap((arg, i) => (process.argv[i - 1] === '--overlay' ? [arg.split('=')] : []))
 
 // Sass module (relative to scss/tokens) -> DTCG file and group.
 export const MODULES = [
@@ -99,6 +101,7 @@ export function extract() {
   const files = {}
   try {
     execFileSync('sh', ['-c', 'git archive "$1" | tar -x -C "$2"', 'sh', `${REF}:packages/quasar/src/tokens`, work], { cwd: join(ROOT, '../..') })
+    for (const [path, from] of OVERLAYS) writeFileSync(join(work, path), readFileSync(from))
     writeFileSync(join(work, '_ods-extract.scss'), HELPER)
     for (const [path, , module] of MODULES) {
       const file = join(work, path)
