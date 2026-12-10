@@ -53,6 +53,12 @@ export interface MarkerTarget {
   setAttribute(name: string, value: string): void
   removeAttribute(name: string): void
   getAttribute(name: string): string | null
-  classList?: { contains(name: string): boolean, toggle(name: string, force?: boolean): unknown, remove(...names: string[]): void }
-  style?: { colorScheme?: string, removeProperty?(name: string): unknown }
+  classList?: { contains?(name: string): boolean, toggle(name: string, force?: boolean): unknown, remove(...names: string[]): void }
+  style?: {
+    colorScheme?: string
+    getPropertyValue?(name: string): string
+    getPropertyPriority?(name: string): string
+    setProperty?(name: string, value: string, priority?: string): void
+    removeProperty?(name: string): unknown
+  }
 }

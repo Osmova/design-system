@@ -44,6 +44,7 @@ export function environment({ storage = {}, prefersDark = false, throwing = fals
   }
   const win = { matchMedia: () => media }
   Object.defineProperty(win, 'localStorage', {
+    configurable: true,
     get() {
       if (throwingGetter) throw new Error('SecurityError')
       return localStorage

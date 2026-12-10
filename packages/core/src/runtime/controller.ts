@@ -1,4 +1,4 @@
-import { createOdsKernel, type BootRecord, type MarkerSnapshot } from './kernel.js'
+import { createOdsKernel, type MarkerSnapshot } from './kernel.js'
 import type {
   DesignOptions, DesignPatch, DesignState, MarkerTarget, ResolveInput, ResolvedOptions, StorageReader,
 } from './types.js'
@@ -45,21 +45,33 @@ interface MediaLike {
   removeListener?: (fn: (event: { matches: boolean }) => void) => void
 }
 
+interface TargetEntry {
+  prior: MarkerSnapshot
+  written: MarkerSnapshot | null
+  adopted: string | null
+  owners: Array<() => void>
+}
+
+// Per-target ownership: one baseline per element, restored when its last live controller is destroyed.
+const targets = new WeakMap<object, TargetEntry>()
+
 export function createDesignController(input: ControllerOptions = {}): DesignController {
   const options = kernel.resolveOptions(input)
   const subscribers = new Set<(state: Readonly<DesignState>) => void>()
   let state = freeze(kernel.resolveTheme({ stored: null, prefersDark: false, options }))
   let started = false
   let target: MarkerTarget | null = null
-  let prior: MarkerSnapshot | null = null
-  let written: MarkerSnapshot | null = null
-  let adoptedBoot: { el: MarkerTarget, raw: string } | null = null
+  let entry: TargetEntry | null = null
   let media: MediaLike | null = null
   let onMediaChange: ((event: { matches: boolean }) => void) | null = null
 
+  const paint = () => {
+    if (target && entry) entry.written = kernel.applyMarkers(target, state, options.darkClass)
+  }
+
   const commit = (value: DesignState) => {
     state = freeze(value)
-    if (started && target) written = kernel.applyMarkers(target, state, options.darkClass)
+    if (started) paint()
     subscribers.forEach((fn) => fn(state))
   }
 
@@ -73,8 +85,9 @@ export function createDesignController(input: ControllerOptions = {}): DesignCon
   }
 
   const attach = () => {
-    if (!options.syncWithSystem || typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
+    if (!options.syncWithSystem) return
     try {
+      if (typeof window.matchMedia !== 'function') return
       const query = window.matchMedia('(prefers-color-scheme: dark)') as unknown as MediaLike
       const listener = (event: { matches: boolean }) => commit(kernel.patch(state, null, event.matches))
       if (query.addEventListener) query.addEventListener('change', listener)
@@ -99,26 +112,6 @@ export function createDesignController(input: ControllerOptions = {}): DesignCon
     onMediaChange = null
   }
 
-  // Takes over a bootstrap that painted this target: its pre-boot values become ours to restore.
-  const adopt = (el: MarkerTarget, boot: BootRecord) => {
-    const current = kernel.snapshot(el, options.darkClass)
-    for (const name of Object.keys(boot.written.attrs)) {
-      if (current.attrs[name] === boot.written.attrs[name]) current.attrs[name] = boot.prior.attrs[name] ?? null
-    }
-    if (current.colorScheme === boot.written.colorScheme) current.colorScheme = boot.prior.colorScheme
-    const bootClass = typeof boot.options.darkClass === 'string' ? boot.options.darkClass : ''
-    if (bootClass && bootClass === options.darkClass) {
-      if (current.cls === boot.written.cls) current.cls = boot.prior.cls
-    } else if (bootClass && el.classList && el.classList.contains(bootClass) === boot.written.cls) {
-      el.classList.toggle(bootClass, Boolean(boot.prior.cls))
-      if (el.getAttribute('class') === '') el.removeAttribute('class')
-    }
-    adoptedBoot = { el, raw: el.getAttribute('data-ods-boot') ?? '' }
-    return current
-  }
-
-  const sameOptions = (boot: BootRecord) => JSON.stringify(boot.options) === JSON.stringify(kernel.bootOptions(options))
-
   return {
     get: () => state,
     set(patch) {
@@ -136,25 +129,37 @@ export function createDesignController(input: ControllerOptions = {}): DesignCon
       if (started || typeof window === 'undefined') return
       const root = typeof document === 'undefined' ? null : (document.documentElement as unknown as MarkerTarget)
       target = input.target === undefined ? root : input.target
-      const boot = kernel.readBoot(root)
-      if (target) prior = boot && target === root ? adopt(target, boot) : kernel.snapshot(target, options.darkClass)
-      const seed = boot && sameOptions(boot) ? boot.state : null
-      const stored = seed ?? (options.persist ? kernel.readStoredTheme(kernel.getStorage(window), kernel.storageKeys(options)) : null)
+      if (target) {
+        entry = targets.get(target) ?? null
+        if (!entry) {
+          const base = target === root ? kernel.baseline(target, options.darkClass) : { prior: kernel.snapshot(target, options.darkClass), adopted: null }
+          entry = { prior: base.prior, written: null, adopted: base.adopted, owners: [] }
+          targets.set(target, entry)
+        }
+        entry.owners.push(paint)
+      }
+      const stored = options.persist ? kernel.readStoredTheme(kernel.getStorage(window), kernel.storageKeys(options)) : null
       started = true
-      commit(kernel.resolveTheme({
-        stored, prefersDark: kernel.systemPrefersDark(window), options: seed ? { ...options, persist: true } : options,
-      }))
-      attach()
+      commit(kernel.resolveTheme({ stored, prefersDark: kernel.systemPrefersDark(window), options }))
+      // A subscriber may have destroyed this controller during the first notification.
+      if (started) attach()
     },
     destroy() {
       detach()
-      if (target && prior && written) kernel.restoreMarkers(target, prior, written, options.darkClass)
-      if (adoptedBoot && adoptedBoot.el.getAttribute('data-ods-boot') === adoptedBoot.raw) adoptedBoot.el.removeAttribute('data-ods-boot')
+      if (target && entry) {
+        entry.owners = entry.owners.filter((owner) => owner !== paint)
+        const next = entry.owners[entry.owners.length - 1]
+        if (next) {
+          next()
+        } else {
+          if (entry.written) kernel.restoreMarkers(target, entry.prior, entry.written, options.darkClass)
+          if (entry.adopted !== null && target.getAttribute('data-ods-boot') === entry.adopted) target.removeAttribute('data-ods-boot')
+          targets.delete(target)
+        }
+      }
       started = false
       target = null
-      prior = null
-      written = null
-      adoptedBoot = null
+      entry = null
     },
   }
 }

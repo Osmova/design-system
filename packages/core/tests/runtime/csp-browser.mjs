@@ -8,14 +8,6 @@ const root = new URL('../../', import.meta.url)
 const require = createRequire(import.meta.url)
 const { chromium } = createRequire(new URL('../../apps/gallery/package.json', root))('@playwright/test')
 
-// Linux-only guard for shared dev machines; other platforms skip it.
-const meminfo = process.platform === 'linux' ? readFileSync('/proc/meminfo', 'utf8') : ''
-const available = Number(/MemAvailable:\s+(\d+)/.exec(meminfo)?.[1] ?? Infinity) / 1024 / 1024
-if (available < 3) {
-  console.error(`csp-browser: stopped, MemAvailable ${available.toFixed(1)} GiB < 3 GiB`)
-  process.exit(1)
-}
-
 const options = { variant: 'shadcn', shadcnBaseColor: 'zinc', darkClass: 'dark', storageKey: 'app.theme' }
 const strict = "default-src 'none'; script-src 'self'"
 const pages = {
@@ -23,15 +15,25 @@ const pages = {
   '/watch.js': ['', "window.violations=[];document.addEventListener('securitypolicyviolation',function(e){window.violations.push(e.violatedDirective)})"],
   '/snapshot.js': ['', "window.boot={attrs:Object.fromEntries([].map.call(document.documentElement.attributes,function(a){return [a.name,a.value]})),cls:document.documentElement.className,scheme:getComputedStyle(document.documentElement).colorScheme}"],
   '/controller.js': ['', `import { createDesignController } from '/dist/index.js'
-const before = document.documentElement.outerHTML
+const observer = new MutationObserver(() => {})
+observer.observe(document.documentElement, { attributes: true })
 const c = createDesignController(${JSON.stringify(options)})
 c.start()
-window.result = { state: c.get(), unchanged: document.documentElement.outerHTML === before }`],
+window.result = { state: c.get(), mutations: observer.takeRecords().map((r) => r.attributeName) }`],
   '/csp.html': [strict, `<!doctype html><html data-ods-default-variant="shadcn" data-ods-default-shadcn-base-color="zinc" data-ods-dark-class="dark" data-ods-storage-key="app.theme"><head>
 <script src="/watch.js"></script><script src="/dist/bootstrap.js"></script><script src="/snapshot.js"></script>
 <script>window.inlineRan = true</script><script type="module" src="/controller.js"></script></head><body></body></html>`],
   '/nonce.html': ["default-src 'none'; script-src 'nonce-r4nd0m'", `<!doctype html><html><head>${themeBootstrap({ variant: 'ink', inkColor: 'navy', nonce: 'r4nd0m' })}
 <script>window.inlineRan = true</script></head><body></body></html>`],
+  '/author.html': ['', `<!doctype html><html class="" style="color-scheme: dark !important"><head></head><body>
+<script type="module">
+import { createDesignController } from '/dist/index.js'
+const c = createDesignController({ mode: 'light', darkClass: 'dark' })
+c.start()
+window.during = { scheme: document.documentElement.style.getPropertyValue('color-scheme') }
+c.destroy()
+window.after = { cls: document.documentElement.getAttribute('class'), style: document.documentElement.getAttribute('style'), priority: document.documentElement.style.getPropertyPriority('color-scheme') }
+</script></body></html>`],
   '/vue.html': ['', `<!doctype html><html><head><script type="importmap">{"imports":{"vue":"/vue.js"}}</script></head><body><div id="app"></div>
 <script type="module">
 import { createApp, h, nextTick } from 'vue'
@@ -86,9 +88,9 @@ try {
   assert.equal(run.boot.cls, 'dark')
   assert.equal(run.boot.scheme, 'dark')
   assert.equal(run.boot.attrs.style, 'color-scheme: dark;')
-  assert.deepEqual(JSON.parse(run.boot.attrs['data-ods-boot']).state, { mode: 'dark', variant: 'shadcn', shadcnBaseColor: 'zinc', shadcnAccent: 'none', inkColor: 'charcoal' })
+  assert.deepEqual(JSON.parse(run.boot.attrs['data-ods-boot']).written, { attrs: { 'data-ods-variant': 'shadcn', 'data-ods-scheme': 'dark', 'data-ods-shadcn-base-color': 'zinc', 'data-ods-shadcn-accent': null, 'data-ods-ink': null }, cls: true, scheme: 'dark' })
   assert.deepEqual(run.result.state, { mode: 'dark', scheme: 'dark', prefersDark: false, variant: 'shadcn', shadcnBaseColor: 'zinc', shadcnAccent: 'none', inkColor: 'charcoal' })
-  assert.equal(run.result.unchanged, true, 'controller start must repaint nothing the bootstrap already painted')
+  assert.deepEqual(run.result.mutations, [], 'controller start must not write what the bootstrap already painted')
   checks += 11
 
   // Explicit light on a dark OS.
@@ -101,7 +103,7 @@ try {
   assert.equal(run.boot.scheme, 'light')
   assert.equal(run.result.state.scheme, 'light')
   assert.equal(run.result.state.prefersDark, true)
-  assert.equal(run.result.unchanged, true)
+  assert.deepEqual(run.result.mutations, [])
   checks += 6
 
   // Inline bootstrap under a nonce CSP.
@@ -113,6 +115,14 @@ try {
   assert.equal(run.attrs['data-ods-ink'], 'navy')
   assert.equal(run.attrs['data-ods-scheme'], 'dark')
   checks += 4
+
+  // Author-owned inline styles: priority and explicit empty attributes survive a start/destroy cycle.
+  await page.goto(`${origin}/author.html`)
+  await page.waitForFunction(() => window.after)
+  run = await page.evaluate(() => ({ during: window.during, after: window.after }))
+  assert.equal(run.during.scheme, 'light')
+  assert.deepEqual(run.after, { cls: '', style: 'color-scheme: dark !important;', priority: 'important' })
+  checks += 2
 
   // /vue plugin in a real app: reactive refs, then unmount removes every runtime marker.
   await seed({ 'ods.theme': { variant: 'zen' } }, 'light')

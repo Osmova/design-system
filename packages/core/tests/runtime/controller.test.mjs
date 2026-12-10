@@ -75,11 +75,15 @@ test('writes go only to the active key; older records are never touched', () => 
 
 test('persist:false never reads or writes; throwing storage still switches', () => {
   const env = environment({ storage: { 'ods.theme': { variant: 'zen' } } })
+  let reads = 0
+  const getItem = env.win.localStorage.getItem
+  Object.defineProperty(env.win, 'localStorage', { value: { getItem: (k) => { reads++; return getItem(k) }, setItem: () => { reads += 100 } } })
   install(env)
   const controller = createDesignController({ persist: false })
   controller.start()
   assert.equal(controller.get().variant, 'default')
   controller.set({ variant: 'ink' })
+  assert.equal(reads, 0, 'persist:false never touches storage')
   assert.equal(env.map.get('ods.theme'), JSON.stringify({ variant: 'zen' }))
   uninstall()
 
@@ -110,7 +114,6 @@ test('SSR without DOM: get() returns option defaults, start() is a no-op, set() 
   assert.deepEqual(seen, ['zen'])
   controller.destroy()
   assert.ok(Object.isFrozen(controller.get()))
-  // Per request: two controllers never share state.
   assert.equal(createDesignController().get().variant, 'default')
   assert.match(themeBootstrap({ variant: 'ink' }), /^<script>\(function\(\)\{/)
 })
