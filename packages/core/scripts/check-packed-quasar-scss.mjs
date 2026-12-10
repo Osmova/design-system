@@ -1,5 +1,5 @@
 // Compiles the SCSS-source exports of a packed Quasar tarball outside the workspace.
-// Known red until P3c: the one-line forwards reach core by workspace-relative paths that a tarball does not contain.
+// Known red: the one-line forwards reach core by workspace-relative paths that a tarball does not contain.
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -24,6 +24,6 @@ try {
   }
 } finally { rmSync(dir, { recursive: true, force: true }) }
 if (failures.length) {
-  console.error(`packed Quasar SCSS exports: ${failures.length} unresolvable (known gap, P3c)\n${failures.join('\n')}`)
+  console.error(`packed Quasar SCSS exports: ${failures.length} unresolvable (known gap)\n${failures.join('\n')}`)
   process.exitCode = 1
 } else console.log('packed Quasar SCSS exports compile')

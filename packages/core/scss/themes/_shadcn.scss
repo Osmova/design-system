@@ -299,7 +299,7 @@
   }
 }
 
-// Two steps above its anchor, as in Quasar, so a dark palette outranks a light accent.
+// Two specificity steps above its anchor so a dark palette outranks a light accent.
 @function dark-scope($anchor) {
   @return scope.pick('#{$anchor}:where(.ods-theme-dark, [data-ods-resolved=\'dark\'], body.ods-ui.body--dark):not([data-ods-resolved=\'light\']):not(.ods-theme-light), :where(.ods-theme-dark, body.ods-ui.body--dark) #{$anchor}:not([data-ods-resolved=\'light\']):not(.ods-theme-light):not(:where(.ods-theme-light *))',
     ':root#{$anchor}[data-ods-scheme="dark"]');
@@ -308,8 +308,7 @@
 // Variables-only scope rules, emitted after the existing theme. Unknown/missing
 // palette attributes inherit the same-scope Neutral default, never a parent hue.
 @mixin scopes {
-  // Match the existing body.ods-ui.body--dark token boundary (specificity 3)
-  // without selector doubling, so a stale Quasar class cannot keep old aliases.
+  // Class scope matches body.ods-ui.body--dark (specificity 3); attr scope is the variant attribute.
   $scope: scope.pick(':is(body.ods-ui.ods-variant-shadcn, .ods-variant-shadcn)', scope.variant(shadcn));
   @layer ods.tokens {
     #{$scope} {
