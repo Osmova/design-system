@@ -2,7 +2,7 @@
 @use '../shadows';
 @use '../generated/variants/win' as gen;
 
-// Frozen inherited 0.11 values and WinUI deltas.
+// WinUI values and deltas over the shared base.
 $palette: gen.$palette !default;
 
 $palette-rgb: gen.$palette-rgb !default;
@@ -80,5 +80,5 @@ $components: (
   avatar: (initials-scale: 0.375em),
 ) !default;
 
-// 0.11 values the shared base has moved off.
+// Values Win keeps where the shared base now differs.
 $inherited: gen.$inherited !default;

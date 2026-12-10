@@ -29,8 +29,8 @@ export const MODULES = [
   ...['win', 'ink', 'one', 'term', 'shadcn', 'zen', 'default', 'glass'].map((id) => [`variants/_${id}.scss`, `variants/${id}`, id]),
 ]
 
-// Same-length copy of a Sass source with comments blanked and string contents masked, so scans see code only.
-export function mask(source) {
+// Same-length copy of a Sass source with comments blanked (and string contents masked), so scans see code only.
+export function mask(source, { strings = true } = {}) {
   let out = ''
   for (let i = 0; i < source.length; i++) {
     const c = source[i]
@@ -47,7 +47,7 @@ export function mask(source) {
     } else if (c === '"' || c === "'") {
       let j = i + 1
       while (j < source.length && source[j] !== c) j += source[j] === '\\' ? 2 : 1
-      out += c + source.slice(i + 1, j).replace(/[^\n]/g, '_') + (j < source.length ? c : '')
+      out += c + (strings ? source.slice(i + 1, j).replace(/[^\n]/g, '_') : source.slice(i + 1, j)) + (j < source.length ? c : '')
       i = j
     } else out += c
   }
@@ -243,8 +243,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const files = structuredClone(current)
   for (const [, fileName, module] of scope) (files[fileName] ??= {})[module] = extracted[fileName][module]
   if (!process.argv.includes('--rewrite')) checkReads(files)
-  // Upstream Sass outside the JSON (functions, derived maps, comments) must already match the core module.
-  const sassChanges = process.argv.includes('--rewrite') ? [] : scope.map(([path]) => path).filter((path) => rewriteSource(path, sources[path]) !== readFileSync(join(SCSS, path), 'utf8'))
+  // Upstream Sass outside the JSON (functions, derived maps) must already match the core module; comments and spacing are free.
+  const code = (text) => mask(text, { strings: false }).replace(/\s+/g, ' ').trim()
+  const sassChanges = process.argv.includes('--rewrite') ? [] : scope.map(([path]) => path).filter((path) => code(rewriteSource(path, sources[path])) !== code(readFileSync(join(SCSS, path), 'utf8')))
   if (process.argv.includes('--diff')) {
     const before = leafMap(current), after = leafMap(files)
     const changed = [...new Set([...before.keys(), ...after.keys()])].filter((key) => before.get(key) !== after.get(key))
