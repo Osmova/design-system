@@ -1,0 +1,26 @@
+{
+  "reference": "89da8b0",
+  "tokenReference": "v0.12.1",
+  "files": [
+    "index.css",
+    "variants/default.css",
+    "variants/glass.css",
+    "variants/ink.css",
+    "variants/one.css",
+    "variants/shadcn.css",
+    "variants/term.css",
+    "variants/win.css",
+    "variants/zen.css",
+    "layered/index.css",
+    "layered/variants/default.css",
+    "layered/variants/glass.css",
+    "layered/variants/ink.css",
+    "layered/variants/one.css",
+    "layered/variants/shadcn.css",
+    "layered/variants/term.css",
+    "layered/variants/win.css",
+    "layered/variants/zen.css",
+    "extensions/qwindow.css",
+    "extensions/qwindow.layered.css"
+  ]
+}

@@ -1,0 +1,73 @@
+// Quasar parity gates on the frozen legacy artifact list (run after the Quasar build).
+// (i)  the @layer ods.tokens content of every variant file (unlayered and layered) equals v0.12.1 after the rename map;
+// (ii) every frozen Quasar artifact is byte-identical to the build of the reference commit.
+// Extensions are compiled from source (they ship as SCSS); everything else is read from packages/quasar/dist/css.
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import postcss from 'postcss'
+import { renameText } from '../../../scripts/rename-prefix.mjs'
+
+const REPO = fileURLToPath(new URL('../../../', import.meta.url))
+const QUASAR = join(REPO, 'packages/quasar')
+const frozen = JSON.parse(readFileSync(new URL('frozen-quasar-artifacts.json', import.meta.url), 'utf8'))
+const scratch = []
+const quiet = { stdio: ['ignore', 'ignore', 'inherit'] }
+
+// Builds a git tree's Quasar package into a scratch dir with the workspace node_modules; returns its package dir.
+function buildRef(ref, subdir) {
+  const dir = mkdtempSync(join(tmpdir(), `ods-ref-${ref}-`))
+  scratch.push(dir)
+  execFileSync('sh', ['-c', 'git archive "$1" | tar -x -C "$2"', 'sh', ref, dir], { cwd: REPO })
+  const pkg = join(dir, subdir)
+  symlinkSync(join(QUASAR, 'node_modules'), join(pkg, 'node_modules'))
+  execFileSync('node', ['scripts/build-css.mjs'], { cwd: pkg, ...quiet })
+  return pkg
+}
+
+const EXT = `import { compileEntry } from './scripts/css-partition.mjs'
+process.stdout.write(compileEntry('src/css/extensions/' + process.argv[1] + '.scss'))`
+function artifact(pkg, file) {
+  const ext = file.match(/^extensions\/(.+)\.css$/)
+  if (!ext) return readFileSync(join(pkg, 'dist/css', file), 'utf8')
+  return execFileSync('node', ['--input-type=module', '-e', EXT, ext[1]], { cwd: pkg, encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] })
+}
+
+const tokenLayer = (css) => {
+  const out = []
+  postcss.parse(css).each((node) => { if (node.type === 'atrule' && node.name === 'layer' && node.params === 'ods.tokens') out.push(node.toString()) })
+  return out.join('\n')
+}
+
+function firstDiff(a, b) {
+  let i = 0
+  while (a[i] === b[i]) i++
+  return `byte ${i}: expected ${JSON.stringify(a.slice(i, i + 60))}, got ${JSON.stringify(b.slice(i, i + 60))}`
+}
+
+const failures = []
+const reference = buildRef(frozen.reference, 'packages/quasar')
+let same = 0
+for (const file of frozen.files) {
+  const expected = artifact(reference, file), actual = artifact(QUASAR, file)
+  if (expected === actual) same++
+  else failures.push(`(ii) ${file}: ${firstDiff(expected, actual)}`)
+}
+console.log(`gate (ii): ${same}/${frozen.files.length} frozen artifacts byte-identical to ${frozen.reference}`)
+
+const legacy = buildRef(frozen.tokenReference, '.')
+const variantFiles = frozen.files.filter((file) => /^(layered\/)?variants\//.test(file))
+let layers = 0, decls = 0
+for (const file of variantFiles) {
+  const expected = tokenLayer(renameText(readFileSync(join(legacy, 'dist/css', file), 'utf8')))
+  const actual = tokenLayer(readFileSync(join(QUASAR, 'dist/css', file), 'utf8'))
+  decls += (actual.match(/--_?ods-[\w-]+:/g) ?? []).length
+  if (expected && expected === actual) layers++
+  else failures.push(`(i) ${file}: ${expected ? firstDiff(expected, actual) : 'no token layer'}`)
+}
+console.log(`gate (i): ${layers}/${variantFiles.length} variant token layers byte-identical to ${frozen.tokenReference} after the rename map (${decls} declarations)`)
+
+for (const dir of scratch) rmSync(dir, { recursive: true, force: true })
+if (failures.length) { console.error(failures.join('\n')); process.exitCode = 1 }
