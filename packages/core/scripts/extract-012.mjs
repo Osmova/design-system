@@ -29,25 +29,48 @@ export const MODULES = [
   ...['win', 'ink', 'one', 'term', 'shadcn', 'zen', 'default', 'glass'].map((id) => [`variants/_${id}.scss`, `variants/${id}`, id]),
 ]
 
-// Top-level `$name: value [!default];` statements, split at the first `;` outside brackets and strings.
+// Same-length copy of a Sass source with comments blanked and string contents masked, so scans see code only.
+export function mask(source) {
+  let out = ''
+  for (let i = 0; i < source.length; i++) {
+    const c = source[i]
+    if (c === '/' && source[i + 1] === '*') {
+      const end = source.indexOf('*/', i + 2)
+      const stop = end < 0 ? source.length : end + 2
+      out += source.slice(i, stop).replace(/[^\n]/g, ' ')
+      i = stop - 1
+    } else if (c === '/' && source[i + 1] === '/') {
+      const end = source.indexOf('\n', i)
+      const stop = end < 0 ? source.length : end
+      out += ' '.repeat(stop - i)
+      i = stop - 1
+    } else if (c === '"' || c === "'") {
+      let j = i + 1
+      while (j < source.length && source[j] !== c) j += source[j] === '\\' ? 2 : 1
+      out += c + source.slice(i + 1, j).replace(/[^\n]/g, '_') + (j < source.length ? c : '')
+      i = j
+    } else out += c
+  }
+  return out
+}
+
+// Top-level `$name: value [!default];` statements, split at the first `;` of code outside brackets.
 export function declarations(source) {
+  const code = mask(source)
   const out = []
   const re = /^\$([\w-]+)\s*:/gm
   let match
-  while ((match = re.exec(source))) {
-    let depth = 0, quote = null, i = match.index + match[0].length
-    for (; i < source.length; i++) {
-      const c = source[i]
-      if (quote) { if (c === quote && source[i - 1] !== '\\') quote = null; continue }
-      if (c === '"' || c === "'") quote = c
-      else if (c === '/' && source[i + 1] === '/' && depth === 0) i = source.indexOf('\n', i) - 1
-      else if ('([{'.includes(c)) depth++
+  while ((match = re.exec(code))) {
+    let depth = 0, i = match.index + match[0].length
+    for (; i < code.length; i++) {
+      const c = code[i]
+      if ('([{'.includes(c)) depth++
       else if (')]}'.includes(c)) depth--
       else if (c === ';' && depth === 0) break
     }
-    const rhs = source.slice(match.index + match[0].length, i)
-    const code = rhs.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')
-    out.push({ name: match[1], start: match.index, end: i + 1, rhs, code, isDefault: /!default\s*$/.test(code.trim()) })
+    const from = match.index + match[0].length
+    const rhsCode = code.slice(from, i)
+    out.push({ name: match[1], start: match.index, end: i + 1, rhs: source.slice(from, i), code: rhsCode, isDefault: /!default\s*$/.test(rhsCode.trim()) })
     re.lastIndex = i + 1
   }
   return out
@@ -55,7 +78,7 @@ export function declarations(source) {
 
 // Calls to module or namespaced Sass functions are derivation, not values: they stay in Sass.
 export function leaves(source) {
-  const own = [...source.matchAll(/^@function\s+([\w-]+)/gm)].map((m) => m[1])
+  const own = [...mask(source).matchAll(/^@function\s+([\w-]+)/gm)].map((m) => m[1])
   const calls = (rhs) => /[\w-]\.[\w-]+\(/.test(rhs) || own.some((name) => new RegExp(`(^|[^\\w.-])${name}\\(`).test(rhs))
   const seen = new Set()
   return declarations(source).filter((d) => {
@@ -97,12 +120,18 @@ export function dtcg(literal, value) {
   return { $type: 'string', $value: literal }
 }
 
+for (const [path, from] of OVERLAYS) {
+  if (!from || !MODULES.some(([module]) => module === path)) throw new Error(`--overlay ${path}: not a token module (${MODULES.map(([m]) => m).join(', ')})`)
+}
+if (process.argv.includes('--diff') && process.argv.includes('--rewrite')) throw new Error('--diff never writes; drop --rewrite')
+
 const strip = (key) => key.replace(/^(["'])(.*)\1$/, '$2')
 
 export function extract() {
   const work = mkdtempSync(join(tmpdir(), 'ods-extract-'))
   const files = {}
   const inspected = {}
+  const sources = {}
   try {
     execFileSync('sh', ['-c', 'git archive "$1" | tar -x -C "$2"', 'sh', `${REF}:${SRC}`, work], { cwd: join(ROOT, '../..') })
     if (process.argv.includes('--rename')) {
@@ -113,6 +142,7 @@ export function extract() {
     for (const [path, , module] of MODULES) {
       const file = join(work, path)
       const source = readFileSync(file, 'utf8')
+      sources[path] = source
       const helper = path.includes('/') ? '../ods-extract' : 'ods-extract'
       let out = source
       for (const leaf of leaves(source).reverse()) {
@@ -154,7 +184,20 @@ export function extract() {
     for (const [, fileName, module] of MODULES) (files[fileName] ??= {})[module] = groups[module] ?? {}
   } finally { rmSync(work, { recursive: true, force: true }) }
   roundTrip(files, inspected)
-  return files
+  return { files, sources }
+}
+
+// The core form of a module: each leaf declaration reads its generated value.
+export function rewriteSource(path, source) {
+  const found = leaves(source)
+  if (!found.length) return source
+  let out = source
+  for (const leaf of [...found].reverse()) {
+    out = `${out.slice(0, leaf.start)}$${leaf.name}: gen.$${leaf.name}${leaf.isDefault ? ' !default' : ''};${out.slice(leaf.end)}`
+  }
+  const at = lastUse(out)
+  const target = `${path.includes('/') ? '../' : ''}generated/${path.replace(/\.scss$/, '').replace(/(^|\/)_/, '$1')}`
+  return at ? `${out.slice(0, at)}\n@use '${target}' as gen;${out.slice(at)}` : `@use '${target}' as gen;\n${out}`
 }
 
 // Every extracted variable must regenerate to the same Sass value (map order, key types, nesting).
@@ -182,7 +225,7 @@ export function checkReads(files) {
   for (const [path, fileName, module] of MODULES) {
     const source = readFileSync(join(SCSS, path), 'utf8')
     const have = new Set(Object.keys(files[fileName]?.[module] ?? {}))
-    for (const [, name] of source.matchAll(/\bgen\.\$([\w-]+)/g)) {
+    for (const [, name] of mask(source).matchAll(/\bgen\.\$([\w-]+)/g)) {
       if (!have.has(name)) errors.push(`scss/tokens/${path} reads gen.$${name}, which tokens/${fileName}.tokens.json does not define (no longer a literal leaf upstream?); move its declaration back into the Sass module`)
     }
   }
@@ -190,23 +233,29 @@ export function checkReads(files) {
 }
 
 const leafMap = (files) => new Map(leavesOf(files).map(([path, node]) => [path, JSON.stringify([node.$type, node.$value, node.$extensions])]))
+const topMap = (files) => new Map(MODULES.flatMap(([, file, module]) => Object.entries(files[file]?.[module] ?? {}).map(([name, node]) => [`${file}.${module}.${name}`, JSON.stringify(node)])))
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const current = readTokens()
-  const extracted = extract()
+  const { files: extracted, sources } = extract()
   const overlaid = new Set(OVERLAYS.map(([path]) => path))
+  const scope = MODULES.filter(([path]) => !overlaid.size || overlaid.has(path))
   const files = structuredClone(current)
-  for (const [path, fileName, module] of MODULES) {
-    if (overlaid.size && !overlaid.has(path)) continue
-    ;(files[fileName] ??= {})[module] = extracted[fileName][module]
-  }
+  for (const [, fileName, module] of scope) (files[fileName] ??= {})[module] = extracted[fileName][module]
   if (!process.argv.includes('--rewrite')) checkReads(files)
+  // Upstream Sass outside the JSON (functions, derived maps, comments) must already match the core module.
+  const sassChanges = process.argv.includes('--rewrite') ? [] : scope.map(([path]) => path).filter((path) => rewriteSource(path, sources[path]) !== readFileSync(join(SCSS, path), 'utf8'))
   if (process.argv.includes('--diff')) {
     const before = leafMap(current), after = leafMap(files)
     const changed = [...new Set([...before.keys(), ...after.keys()])].filter((key) => before.get(key) !== after.get(key))
     for (const key of changed) console.log(`${before.has(key) ? (after.has(key) ? 'changed' : 'removed') : 'added'} ${key}`)
-    console.log(`${changed.length} leaf differences between tokens/*.tokens.json and ${REF}:${SRC}${overlaid.size ? ' + overlays' : ''}`)
-    if (changed.length) process.exitCode = 1
+    const tops = [topMap(current), topMap(files)]
+    const reshaped = [...tops[1].keys()].filter((key) => tops[0].has(key) && tops[0].get(key) !== tops[1].get(key) && !changed.some((leaf) => leaf === key || leaf.startsWith(`${key}.`)))
+    for (const key of reshaped) console.log(`reordered or re-keyed ${key}`)
+    for (const path of sassChanges) console.log(`sass differs scss/tokens/${path}`)
+    const total = changed.length + reshaped.length + sassChanges.length
+    console.log(`${total} differences between the core token sources and ${REF}:${SRC}${overlaid.size ? ' + overlays' : ''} (${changed.length} leaves, ${reshaped.length} shapes, ${sassChanges.length} Sass modules)`)
+    if (total) process.exitCode = 1
   } else {
     for (const [name, content] of Object.entries(files)) {
       const out = join(ROOT, `tokens/${name}.tokens.json`)
@@ -214,22 +263,19 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       writeFileSync(out, `${JSON.stringify(content, null, 2)}\n`)
     }
     console.log(Object.keys(files).map((name) => `tokens/${name}.tokens.json`).join('\n'))
+    if (sassChanges.length) {
+      console.error(`upstream Sass outside the JSON differs; merge it into: ${sassChanges.map((p) => `scss/tokens/${p}`).join(', ')}`)
+      process.exitCode = 1
+    }
   }
   if (process.argv.includes('--rewrite')) {
     for (const [path, , module] of MODULES) {
       const file = join(SCSS, path)
       const source = readFileSync(file, 'utf8')
-      const found = leaves(source)
-      if (!found.length) continue
-      let out = source
-      for (const leaf of [...found].reverse()) {
-        out = `${out.slice(0, leaf.start)}$${leaf.name}: gen.$${leaf.name}${leaf.isDefault ? ' !default' : ''};${out.slice(leaf.end)}`
-      }
-      const at = lastUse(out)
-      const target = `${path.includes('/') ? '../' : ''}generated/${path.replace(/\.scss$/, '').replace(/(^|\/)_/, '$1')}`
-      out = at ? `${out.slice(0, at)}\n@use '${target}' as gen;${out.slice(at)}` : `@use '${target}' as gen;\n${out}`
+      const out = rewriteSource(path, source)
+      if (out === source) continue
       writeFileSync(file, out)
-      console.log(`${path}: ${found.length} leaves -> ${module}`)
+      console.log(`${path}: ${leaves(source).length} leaves -> ${module}`)
     }
   }
 }

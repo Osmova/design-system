@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 import postcss from 'postcss'
 import * as sass from 'sass'
 import { SASS_OPTIONS, VARIANTS, checkOrphans, generateSass, ownerOf, readTokens, sassLiteral, tokenNames } from './build-tokens.mjs'
-import { declarations } from './extract-012.mjs'
+import { declarations, leaves, mask } from './extract-012.mjs'
 
 const root = new URL('../', import.meta.url)
 const read = (path) => readFileSync(new URL(path, root), 'utf8')
@@ -107,7 +107,7 @@ test('an overlay applies on top of the current JSON and reports only its own cha
   const run = extractWith('variants/_one.scss', (s) => s.replace('radius-lg: 24px', 'radius-lg: 25px'))
   assert.equal(run.status, 1, run.stderr)
   assert.match(run.stdout, /^changed variants\/one\.one\.values\.radius-lg$/m)
-  assert.match(run.stdout, /^1 leaf differences/m)
+  assert.match(run.stdout, /^1 differences .*\(1 leaves, 0 shapes, 0 Sass modules\)$/m)
 })
 
 test('a map that stops being a literal leaf fails instead of leaving generated Sass stale', () => {
@@ -132,4 +132,35 @@ test('lossy map shapes fail extraction', () => {
 
 test('!default followed by a comment is still a default', () => {
   assert.equal(declarations('$a: 1 !default /* note */;\n$b: 2 !default // note\n;\n$c: 3;\n').map((d) => d.isDefault).join(), 'true,true,false')
+})
+
+test('an overlay must name a token module, and --diff never combines with --rewrite', () => {
+  const unknown = spawnSync('node', ['scripts/extract-012.mjs', '--diff', '--overlay', `_new.scss=${fileURLToPath(import.meta.url)}`], { cwd: fileURLToPath(root), encoding: 'utf8' })
+  assert.notEqual(unknown.status, 0)
+  assert.match(unknown.stderr, /--overlay _new\.scss: not a token module/)
+  const rewrite = spawnSync('node', ['scripts/extract-012.mjs', '--diff', '--rewrite'], { cwd: fileURLToPath(root), encoding: 'utf8' })
+  assert.notEqual(rewrite.status, 0)
+  assert.match(rewrite.stderr, /--diff never writes/)
+})
+
+test('a function-only upstream edit shows as a Sass difference', () => {
+  const run = extractWith('_shadows.scss', (s) => s.replace('xs: 0 (1px * $direction) 2px 0', 'xs: 0 (1px * $direction) 3px 0'))
+  assert.equal(run.status, 1, run.stderr)
+  assert.match(run.stdout, /^sass differs scss\/tokens\/_shadows\.scss$/m)
+})
+
+test('key order and key quoting changes show in --diff', () => {
+  const order = extractWith('variants/_one.scss', (s) => s.replace('radius-control: 14px, radius-lg: 24px', 'radius-lg: 24px, radius-control: 14px'))
+  assert.equal(order.status, 1, order.stderr)
+  assert.match(order.stdout, /^reordered or re-keyed variants\/one\.one\.values$/m)
+  const quoted = extractWith('variants/_one.scss', (s) => s.replace('\n  light: (', "\n  'light': ("))
+  assert.equal(quoted.status, 1, quoted.stderr)
+  assert.match(quoted.stdout, /^reordered or re-keyed variants\/one\.one\.values$/m)
+})
+
+test('declaration scanning ignores comments and string contents', () => {
+  const [probe, next] = declarations('$probe: 1 !default /* keep; valid Sass */;\n$next: 2;\n')
+  assert.deepEqual([probe.name, probe.isDefault, next.name], ['probe', true, 'next'])
+  assert.deepEqual(leaves('$brand: "my.brand(x)";\n$ref: "$not-a-var";\n').map((d) => d.name), ['brand', 'ref'])
+  assert.doesNotMatch(mask('// gen.$reference-only\n/* gen.$x */ $a: 1;\n'), /gen\./)
 })
