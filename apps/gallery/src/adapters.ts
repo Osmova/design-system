@@ -12,7 +12,7 @@ export const adapters: Adapter[] = [
     tab: 'quasar',
     name: 'Quasar',
     status: 'available',
-    summary: 'Restyles Quasar 2 components with the design tokens and all variants. You keep writing plain Quasar markup.',
+    summary: 'Restyles Quasar 2’s own components with the design tokens, in every variant.',
   },
   {
     tab: 'tailwind',

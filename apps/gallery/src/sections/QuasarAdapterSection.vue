@@ -13,7 +13,10 @@ const order = `import 'quasar/src/css/index.sass'
 import '@osmova/quasar-design-system/css'`
 
 const variant = `// Instead of '@osmova/quasar-design-system/css'
-import '@osmova/quasar-design-system/css/variants/zen'`
+import '@osmova/quasar-design-system/css/variants/zen'
+
+// Start the runtime on the variant you loaded
+configureDesignSystem(app, { mode: 'system', variant: 'zen', persist: true })`
 
 const all = `// Every variant, as SCSS source (needs Sass), for switching at runtime
 import '@osmova/quasar-design-system/css/all'`
@@ -28,6 +31,7 @@ import '@osmova/quasar-design-system/css/layered'`
 const runtime = `import { configureDesignSystem, odsIconSet } from '@osmova/quasar-design-system'
 
 app.use(Quasar, { iconSet: odsIconSet })
+// With the default bundle; use the variant whose stylesheet you load
 configureDesignSystem(app, { mode: 'system', variant: 'default', persist: true })`
 
 const sass = `// quasar.variables.scss
@@ -62,8 +66,12 @@ const sass = `// quasar.variables.scss
         Always import it after Quasar’s CSS.
       </p>
       <CodeBlock :code="order" />
-      <p>The default bundle holds the default variant. Each other variant ships as a complete stylesheet; load one in place of the default bundle:</p>
+      <p>The default bundle holds the default variant. Each other variant ships as a complete stylesheet; load one in place of the default bundle and start the runtime on it:</p>
       <CodeBlock :code="variant" />
+      <p>
+        With a single variant stylesheet, only that variant can render. A persisted choice of another variant needs its
+        stylesheet loaded too, so offer only the variants you load.
+      </p>
       <p>To switch variants at runtime, load every variant at once, or swap the variant stylesheet before switching (see the guide):</p>
       <CodeBlock :code="all" />
     </section>

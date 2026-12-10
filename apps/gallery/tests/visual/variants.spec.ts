@@ -115,7 +115,13 @@ test.describe('ODS variant distinctiveness lab', () => {
 
       if (isMobile) await page.getByRole('button', { name: 'Pages', exact: true }).click()
       await expect(page.locator('.gallery-nav')).toBeInViewport()
-      await expectMaterialText(page, '.gallery-nav__header, .gallery-nav__label, .gallery-nav__status')
+      await expectMaterialText(page, '.gallery-nav__header, .gallery-nav__label, .gallery-nav__status', '.gallery-nav__status')
+
+      // A selected Planned page paints its status with the active tab rule.
+      await page.goto('/#tailwind?variant=glass')
+      await applyTheme(page, mode, 'glass')
+      if (isMobile) await page.getByRole('button', { name: 'Pages', exact: true }).click()
+      await expectMaterialText(page, '.q-tab--active .gallery-nav__status, .q-tab--active .gallery-nav__label', '.gallery-nav__status')
     })
 
     test(`glass drops translucency under forced colors in ${mode}`, async ({ page }) => {
@@ -1146,30 +1152,50 @@ function systemHighlight(page: Page) {
   })
 }
 
-async function expectMaterialText(page: Page, selector: string) {
+async function expectMaterialText(page: Page, selector: string, required?: string) {
   await waitForThemePaint(page)
   const count = await page.locator(selector).count()
   expect(count).toBeGreaterThan(0)
-  const results: { name: string | undefined, minimum: number }[] = []
-  // Each label is brought fully into view first, so none is skipped or half-sampled at a viewport edge.
+  const results: { name: string | undefined, minimum: number, required?: boolean }[] = []
+  // Each label is measured at the viewport centre; a hidden or ancestor-clipped label fails instead of being skipped.
   for (let index = 0; index < count; index++) {
     const element = page.locator(selector).nth(index)
     await element.evaluate(node => node.scrollIntoView({ block: 'center', inline: 'nearest' }))
-    const labels = await element.evaluateAll(elements => elements.flatMap(element => {
+    const labels = await element.evaluateAll((elements, required) => elements.flatMap(element => {
       const range = document.createRange()
       range.selectNodeContents(element)
-      const { left, top, right, bottom } = range.getBoundingClientRect()
+      const text = range.getBoundingClientRect()
+      const own = element.getBoundingClientRect()
+      // A label that clamps its own text (line-clamp, ellipsis) shows only its own box.
+      const clamps = getComputedStyle(element).overflow !== 'visible'
+      const left = clamps ? Math.max(text.left, own.left) : text.left
+      const top = clamps ? Math.max(text.top, own.top) : text.top
+      const right = clamps ? Math.min(text.right, own.right) : text.right
+      const bottom = clamps ? Math.min(text.bottom, own.bottom) : text.bottom
+      let problem = element.checkVisibility({ visibilityProperty: true, opacityProperty: true }) ? '' : 'hidden'
+      for (let parent = element.parentElement; parent && !problem; parent = parent.parentElement) {
+        const style = getComputedStyle(parent)
+        if (style.overflowX === 'visible' && style.overflowY === 'visible') continue
+        const box = parent.getBoundingClientRect()
+        if (left < box.left - 0.5 || right > box.right + 0.5 || top < box.top - 0.5 || bottom > box.bottom + 0.5) problem = 'clipped'
+      }
+      if (!problem && (left < 0 || top < 0 || right > innerWidth || bottom > innerHeight)) problem = 'clipped'
+      const matches = required ? element.matches(required) : false
       const rect = element.getBoundingClientRect()
       const x = Math.ceil(Math.max(0, left, rect.left))
       const y = Math.ceil(Math.max(0, top, rect.top))
       const width = Math.floor(Math.min(innerWidth, right, rect.right)) - x
       const height = Math.floor(Math.min(innerHeight, bottom, rect.bottom)) - y
-      if (width < 1 || height < 1) return []
+      if (problem || width < 1 || height < 1) return [{ x, y, width, height, name: element.textContent?.trim(), color: '', opacity: 0, problem: problem || 'empty', matches }]
       let opacity = 1
       for (let parent: Element | null = element; parent; parent = parent.parentElement) opacity *= Number(getComputedStyle(parent).opacity)
-      return [{ x, y, width, height, name: element.textContent?.trim(), color: getComputedStyle(element).color, opacity }]
-    }))
-    if (!labels.length) continue
+      return [{ x, y, width, height, name: element.textContent?.trim(), color: getComputedStyle(element).color, opacity, problem: '', matches }]
+    }), required)
+    const [label] = labels
+    if (label.problem) {
+      results.push({ name: `${label.name} (${label.problem})`, minimum: 0, required: label.matches })
+      continue
+    }
     const hidden = await page.addStyleTag({ content: `${selector} { visibility: hidden !important; }` })
     const screenshot = await page.screenshot({ animations: 'disabled', scale: 'css' })
     await hidden.evaluate(element => element.remove())
@@ -1201,9 +1227,10 @@ async function expectMaterialText(page: Page, selector: string) {
         return { name, minimum }
       })
     }, { labels, png: screenshot.toString('base64') })
-    results.push(...measured)
+    results.push(...measured.map(result => ({ ...result, required: label.matches })))
   }
   expect(results.length).toBe(count)
+  if (required) expect(results.some(result => result.required), `at least one ${required} label is measured`).toBe(true)
   await test.info().attach(`painted contrast: ${selector}`, { body: JSON.stringify(results), contentType: 'application/json' })
   for (const { name, minimum } of results) expect.soft(minimum, name).toBeGreaterThanOrEqual(4.5)
 }

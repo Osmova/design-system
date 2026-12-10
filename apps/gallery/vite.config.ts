@@ -1,7 +1,10 @@
+import { relative } from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { quasar, transformAssetUrls } from '@quasar/vite-plugin'
+
+const repoRoot = fileURLToPath(new URL('../..', import.meta.url))
 
 const adoptionModules = new Map([
   [fileURLToPath(new URL('./src/adoption-default.scss', import.meta.url)), 'adoption-default'],
@@ -67,7 +70,8 @@ function consumerCssOrder(): Plugin {
         let index = 0
         asset.source = source.replace(/<link\b[^>]*rel="stylesheet"[^>]*>/g, () => ordered[index++])
         evidence[html] = {
-          adoptionModules: adoption.flatMap((name) => emittedModules.get(name)!.map((id) => [id, name])),
+          // Repo-relative ids keep checkout paths out of the published evidence.
+          adoptionModules: adoption.flatMap((name) => emittedModules.get(name)!.map((id) => [relative(repoRoot, id), name])),
           links: ordered,
         }
       }
