@@ -23,6 +23,47 @@ export function element(attributes = {}, classes = [], colorScheme = '') {
   }
 }
 
+// DOM-shaped element: `class` and `style` are real attributes kept in sync with classList and the CSSOM, as in a browser.
+export function domElement(attributes = {}) {
+  const attrs = new Map(Object.entries(attributes))
+  const decls = new Map()
+  const parse = (text) => {
+    decls.clear()
+    for (const part of (text ?? '').split(';')) {
+      const match = /^\s*([\w-]+)\s*:\s*(.*?)\s*(!important)?\s*$/.exec(part)
+      if (match) decls.set(match[1], { value: match[2], priority: match[3] ? 'important' : '' })
+    }
+  }
+  const sync = () => attrs.set('style', [...decls].map(([n, d]) => `${n}: ${d.value}${d.priority ? ' !important' : ''};`).join(' '))
+  const tokens = () => (attrs.get('class') ?? '').split(/\s+/).filter(Boolean)
+  parse(attrs.get('style'))
+  return {
+    attrs,
+    setAttribute(name, value) { attrs.set(name, String(value)); if (name === 'style') parse(String(value)) },
+    removeAttribute(name) { attrs.delete(name); if (name === 'style') decls.clear() },
+    getAttribute: (name) => (attrs.has(name) ? attrs.get(name) : null),
+    classList: {
+      contains: (name) => tokens().includes(name),
+      toggle(name, force) {
+        const list = tokens()
+        const on = force ?? !list.includes(name)
+        if (on && !list.includes(name)) attrs.set('class', [...list, name].join(' '))
+        if (!on && attrs.has('class')) attrs.set('class', list.filter((t) => t !== name).join(' '))
+        return on
+      },
+      remove(...names) {
+        if (attrs.has('class')) attrs.set('class', tokens().filter((t) => !names.includes(t)).join(' '))
+      },
+    },
+    style: {
+      getPropertyValue: (name) => decls.get(name)?.value ?? '',
+      getPropertyPriority: (name) => decls.get(name)?.priority ?? '',
+      setProperty(name, value, priority = '') { decls.set(name, { value, priority }); sync() },
+      removeProperty(name) { if (decls.delete(name)) sync() },
+    },
+  }
+}
+
 export function environment({ storage = {}, prefersDark = false, throwing = false, throwingGetter = false, html = element() } = {}) {
   const map = new Map(Object.entries(storage).map(([key, value]) => [key, typeof value === 'string' ? value : JSON.stringify(value)]))
   const listeners = new Set()

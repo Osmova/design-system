@@ -23,10 +23,11 @@ export interface DesignSystemPlugin {
 
 export const DESIGN_SYSTEM_KEY: InjectionKey<DesignSystemContext> = Symbol('osmova-design-system')
 
-/** Vue plugin; pass options to own a new controller, or an existing controller (it is then never destroyed here). */
+/** Vue plugin; pass options to own a new controller (destroyed when the last app using it unmounts), or an existing controller (never destroyed here). */
 export function createDesignSystem(source: ControllerOptions | DesignController = {}): DesignSystemPlugin {
   const owned = !isController(source)
   const controller = isController(source) ? source : createDesignController(source)
+  let installs = 0
 
   return {
     controller,
@@ -47,10 +48,11 @@ export function createDesignSystem(source: ControllerOptions | DesignController 
         inkColor: computed(() => state.value.inkColor),
         set: (patch) => controller.set(patch),
       })
+      installs++
       controller.start()
       onUnmount(app, () => {
         unsubscribe()
-        if (owned) controller.destroy()
+        if (--installs === 0 && owned) controller.destroy()
       })
     },
   }

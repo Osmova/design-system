@@ -247,9 +247,10 @@ export function createOdsKernel(): OdsKernel {
   function setClass(el: MarkerTarget, name: string, on: boolean, keepEmpty: boolean): void {
     if (!el.classList) return
     // Without contains() presence is unknown, so always write (toggle/remove are idempotent).
-    if (el.classList.contains && el.classList.contains(name) === on) return
-    if (on) el.classList.toggle(name, true)
-    else el.classList.remove(name)
+    if (!(el.classList.contains && el.classList.contains(name) === on)) {
+      if (on) el.classList.toggle(name, true)
+      else el.classList.remove(name)
+    }
     if (!keepEmpty && el.getAttribute('class') === '') el.removeAttribute('class')
   }
 
@@ -287,26 +288,38 @@ export function createOdsKernel(): OdsKernel {
     for (var name in wrote.attrs) {
       if (el.getAttribute(name) === wrote.attrs[name]) setOrRemove(el, name, has(prior.attrs, name) ? prior.attrs[name] : null)
     }
-    if (getScheme(el) === wrote.scheme) setScheme(el, prior.scheme, prior.priority || '', Boolean(prior.styleAttr))
+    var priority = el.style && el.style.getPropertyPriority ? el.style.getPropertyPriority('color-scheme') : ''
+    if (getScheme(el) === wrote.scheme && priority === '') setScheme(el, prior.scheme, prior.priority || '', Boolean(prior.styleAttr))
     if (darkClass && wrote.cls !== null && hasClass(el, darkClass) === wrote.cls) setClass(el, darkClass, Boolean(prior.cls), Boolean(prior.classAttr))
   }
 
-  // The pre-runtime values of `el`: a bootstrap record is trusted only while its written values are still live.
+  // The pre-runtime values of `el`, per marker: the bootstrap's prior where the page still holds what it wrote, the live value elsewhere.
   function baseline(el: MarkerTarget, darkClass: string): { prior: MarkerSnapshot, adopted: string | null } {
+    var current = snapshot(el, darkClass)
     var record = readBoot(el)
-    if (!record) return { prior: snapshot(el, darkClass), adopted: null }
+    if (!record) return { prior: current, adopted: null }
+    var prior = record.prior
     var live = written(el, record.darkClass)
     for (var i = 0; i < MARKERS.length; i++) {
-      if (live.attrs[MARKERS[i]] !== record.written.attrs[MARKERS[i]]) return { prior: snapshot(el, darkClass), adopted: null }
+      var name = MARKERS[i]
+      if (live.attrs[name] === record.written.attrs[name]) current.attrs[name] = prior.attrs[name]
     }
-    if (live.scheme !== record.written.scheme || live.cls !== record.written.cls) return { prior: snapshot(el, darkClass), adopted: null }
-    var prior = record.prior
-    if (record.darkClass && record.darkClass !== darkClass) setClass(el, record.darkClass, Boolean(prior.cls), Boolean(prior.classAttr))
-    var cls = record.darkClass === darkClass ? prior.cls : (darkClass ? hasClass(el, darkClass) : null)
-    return {
-      prior: { attrs: prior.attrs, cls: cls, scheme: prior.scheme, priority: prior.priority, classAttr: prior.classAttr, styleAttr: prior.styleAttr },
-      adopted: el.getAttribute('data-ods-boot'),
+    if (live.scheme === record.written.scheme && current.priority === '') {
+      current.scheme = prior.scheme
+      current.priority = prior.priority
+      current.styleAttr = prior.styleAttr
     }
+    if (record.darkClass && live.cls === record.written.cls) {
+      if (record.darkClass === darkClass) {
+        current.cls = prior.cls
+        current.classAttr = prior.classAttr
+      } else {
+        setClass(el, record.darkClass, Boolean(prior.cls), Boolean(prior.classAttr))
+        if (darkClass) current.cls = hasClass(el, darkClass)
+        current.classAttr = el.getAttribute('class') !== null
+      }
+    }
+    return { prior: current, adopted: el.getAttribute('data-ods-boot') }
   }
 
   function readAttributeOptions(el: MarkerTarget): DesignOptions {

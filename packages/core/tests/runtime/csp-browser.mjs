@@ -2,11 +2,11 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
+import { chromium } from '@playwright/test'
 import { themeBootstrap } from '@osmova/design-system'
 
 const root = new URL('../../', import.meta.url)
 const require = createRequire(import.meta.url)
-const { chromium } = createRequire(new URL('../../apps/gallery/package.json', root))('@playwright/test')
 
 const options = { variant: 'shadcn', shadcnBaseColor: 'zinc', darkClass: 'dark', storageKey: 'app.theme' }
 const strict = "default-src 'none'; script-src 'self'"
@@ -33,6 +33,25 @@ c.start()
 window.during = { scheme: document.documentElement.style.getPropertyValue('color-scheme') }
 c.destroy()
 window.after = { cls: document.documentElement.getAttribute('class'), style: document.documentElement.getAttribute('style'), priority: document.documentElement.style.getPropertyPriority('color-scheme') }
+</script></body></html>`],
+  '/edits.html': ['', `<!doctype html><html lang="fr"><head></head><body>
+<script type="module">
+import { createDesignController } from '/dist/index.js'
+const html = document.documentElement
+const a = createDesignController({ mode: 'light', persist: false, darkClass: 'dark' })
+a.start(); a.set({ mode: 'dark' }); a.set({ mode: 'light' }); a.destroy()
+const bare = [...html.attributes].map((x) => x.name)
+const b = createDesignController({ mode: 'light', persist: false })
+b.start(); html.style.setProperty('color-scheme', 'light', 'important'); b.destroy()
+window.edits = { bare, style: html.getAttribute('style') }
+</script></body></html>`],
+  '/owners.html': ['', `<!doctype html><html><head></head><body>
+<script type="module">
+import { createDesignController } from '/dist/index.js'
+const follower = createDesignController({ persist: false, darkClass: 'dark' })
+const fixed = createDesignController({ mode: 'light', syncWithSystem: false, persist: false, darkClass: 'dark' })
+follower.start(); fixed.start()
+window.owners = { follower, fixed }
 </script></body></html>`],
   '/vue.html': ['', `<!doctype html><html><head><script type="importmap">{"imports":{"vue":"/vue.js"}}</script></head><body><div id="app"></div>
 <script type="module">
@@ -124,6 +143,23 @@ try {
   assert.deepEqual(run.after, { cls: '', style: 'color-scheme: dark !important;', priority: 'important' })
   checks += 2
 
+  // No class/style attribute comes back after light, dark, light; an !important added after start survives destroy.
+  await page.goto(`${origin}/edits.html`)
+  await page.waitForFunction(() => window.edits)
+  assert.deepEqual(await page.evaluate(() => window.edits), { bare: ['lang'], style: 'color-scheme: light !important;' })
+  checks += 1
+
+  // Two owners of <html>: an OS change repaints only through the newest one.
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto(`${origin}/owners.html`)
+  await page.waitForFunction(() => window.owners)
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.waitForFunction(() => window.owners.follower.get().scheme === 'dark')
+  assert.deepEqual(await page.evaluate(() => [document.documentElement.dataset.odsScheme, document.documentElement.className]), ['light', ''])
+  await page.evaluate(() => window.owners.fixed.destroy())
+  assert.deepEqual(await page.evaluate(() => [document.documentElement.dataset.odsScheme, document.documentElement.className]), ['dark', 'dark'])
+  checks += 2
+
   // /vue plugin in a real app: reactive refs, then unmount removes every runtime marker.
   await seed({ 'ods.theme': { variant: 'zen' } }, 'light')
   await page.goto(`${origin}/vue.html`)
@@ -138,7 +174,7 @@ try {
   checks += 6
 
   assert.deepEqual(errors, [])
-  console.log(`csp-browser: ${checks} checks passed (external script-src 'self', nonce inline, /vue plugin)`)
+  console.log(`csp-browser: ${checks} checks passed (external script-src 'self', nonce inline, teardown edits, owners, /vue plugin)`)
 } finally {
   await browser.close()
   server.close()

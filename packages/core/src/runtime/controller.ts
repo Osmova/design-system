@@ -65,8 +65,9 @@ export function createDesignController(input: ControllerOptions = {}): DesignCon
   let media: MediaLike | null = null
   let onMediaChange: ((event: { matches: boolean }) => void) | null = null
 
+  // Only the most recently started live owner of a target paints it.
   const paint = () => {
-    if (target && entry) entry.written = kernel.applyMarkers(target, state, options.darkClass)
+    if (target && entry && entry.owners[entry.owners.length - 1] === paint) entry.written = kernel.applyMarkers(target, state, options.darkClass)
   }
 
   const commit = (value: DesignState) => {
@@ -85,7 +86,7 @@ export function createDesignController(input: ControllerOptions = {}): DesignCon
   }
 
   const attach = () => {
-    if (!options.syncWithSystem) return
+    if (!options.syncWithSystem || onMediaChange) return
     try {
       if (typeof window.matchMedia !== 'function') return
       const query = window.matchMedia('(prefers-color-scheme: dark)') as unknown as MediaLike
@@ -141,7 +142,7 @@ export function createDesignController(input: ControllerOptions = {}): DesignCon
       const stored = options.persist ? kernel.readStoredTheme(kernel.getStorage(window), kernel.storageKeys(options)) : null
       started = true
       commit(kernel.resolveTheme({ stored, prefersDark: kernel.systemPrefersDark(window), options }))
-      // A subscriber may have destroyed this controller during the first notification.
+      // A subscriber may have destroyed (and restarted) this controller during the first notification.
       if (started) attach()
     },
     destroy() {
