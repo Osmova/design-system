@@ -6,9 +6,9 @@
 @use '../generated/variants/shadcn' as gen;
 
 // MIT unovue/shadcn-vue b251d9fd92aa496495e127137a7734704fb34a29.
-// Upstream copyright and full permission notice: SHADCN-NOTICE.md in this directory.
+// Upstream copyright and full permission notice: ../SHADCN-NOTICE.md.
 // Modern: apps/v4/registry/themes.ts. Gray/Slate: apps/v4/public/r/themes/*.json.
-// Keep source colors here; every emitted sRGB channel is quantized exactly once.
+// Source colors live in tokens/variants/shadcn.tokens.json; every emitted sRGB channel is quantized exactly once.
 $base-colors: gen.$base-colors;
 
 // Optional brand accent layered over any base palette: repaints primary + ring

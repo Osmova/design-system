@@ -191,6 +191,13 @@ test('a function-only upstream edit shows as a Sass difference', () => {
   assert.match(run.stdout, /^sass differs scss\/tokens\/_shadows\.scss$/m)
 })
 
+test('a function edit in a module Git sees as delete/add shows as a Sass difference', () => {
+  const run = extractWith('_default.scss', (s) => s.replace('bg-overlay: rgba(0, 0, 0, 0.5)', 'bg-overlay: rgba(0, 0, 0, 0.6)'))
+  assert.equal(run.status, 1, run.stderr)
+  assert.match(run.stdout, /^sass differs scss\/tokens\/_default\.scss$/m)
+  assert.match(run.stdout, /\(0 leaves, 0 shapes, 1 Sass modules\)$/m)
+})
+
 test('key order and key quoting changes show in --diff', () => {
   const order = extractWith('variants/_one.scss', (s) => s.replace('radius-control: 14px, radius-lg: 24px', 'radius-lg: 24px, radius-control: 14px'))
   assert.equal(order.status, 1, order.stderr)

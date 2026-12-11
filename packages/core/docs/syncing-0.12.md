@@ -9,8 +9,9 @@ Commands below run from `packages/core`.
 
 ## Merging a 0.12.x release
 
-1. Merge the release. Changes to functions and derived maps land in `scss/tokens/` and `scss/themes/` through
-   rename detection. Changes to literal values usually conflict (modify/delete), because the value now lives in JSON.
+1. Merge the release. Changes to functions and derived maps in files Git follows by rename (the themes,
+   `_shadows.scss`, `variants/_shadcn.scss`) land in `scss/themes/` and `scss/tokens/`; step 4 covers the other
+   modules. Changes to literal values usually conflict (modify/delete), because the value now lives in JSON.
 2. For each conflicting token module, take the full upstream file from the release (renamed with
    `scripts/rename-map.json`) and apply it as an overlay:
 
@@ -24,7 +25,18 @@ Commands below run from `packages/core`.
    `variants/_index.scss`). Overlay paths must be one of the extraction modules.
 3. If the command says a core module reads a `gen.$name` that the JSON no longer defines, upstream turned that
    value into a derived one: copy its upstream declaration back into the Sass module.
-4. Run `pnpm build:tokens`, then resolve the conflicts by deleting the old paths under
+4. Port Sass changes by hand where rename detection does not follow the file. Git sees every token module except
+   `_shadows.scss` and `variants/_shadcn.scss` as a deletion plus an addition, so an upstream edit
+   to their functions or derived maps (for example `_neutral-semantic()` in `_default.scss`) is not merged into
+   `scss/tokens/`. `check:sync` against the release (below) reports each such module as
+   `sass differs scss/tokens/<module>`. For each one, show the upstream change and apply it to the core module:
+
+   ```sh
+   git diff <previous release tag> <release tag> -- src/tokens/<module>
+   ```
+
+   Rerun `check:sync` (below) until no `sass differs` line remains.
+5. Run `pnpm build:tokens`, then resolve the conflicts by deleting the old paths under
    `packages/quasar/src/tokens/`.
 
 ## Checking the result
