@@ -115,13 +115,15 @@ test.describe('ODS variant distinctiveness lab', () => {
 
       if (isMobile) await page.getByRole('button', { name: 'Pages', exact: true }).click()
       await expect(page.locator('.gallery-nav')).toBeInViewport()
-      await expectMaterialText(page, '.gallery-nav__header, .gallery-nav__label, .gallery-nav__status', '.gallery-nav__status')
+      const statuses = await expectMaterialText(page, '.gallery-nav__header, .gallery-nav__label, .gallery-nav__status', '.gallery-nav__status')
+      expect(statuses.filter(result => result.required).map(result => result.name)).toEqual(['Planned', 'Planned', 'Planned'])
 
       // A selected Planned page paints its status with the active tab rule.
       await page.goto('/#tailwind?variant=glass')
       await applyTheme(page, mode, 'glass')
       if (isMobile) await page.getByRole('button', { name: 'Pages', exact: true }).click()
-      await expectMaterialText(page, '.q-tab--active .gallery-nav__status, .q-tab--active .gallery-nav__label', '.gallery-nav__status')
+      const selected = await expectMaterialText(page, '.q-tab--active .gallery-nav__status, .q-tab--active .gallery-nav__label', '.gallery-nav__status')
+      expect(selected.filter(result => result.required).map(result => result.name)).toEqual(['Planned'])
     })
 
     test(`glass drops translucency under forced colors in ${mode}`, async ({ page }) => {
@@ -1157,7 +1159,7 @@ async function expectMaterialText(page: Page, selector: string, required?: strin
   const count = await page.locator(selector).count()
   expect(count).toBeGreaterThan(0)
   const results: { name: string | undefined, minimum: number, required?: boolean }[] = []
-  // Each label is measured at the viewport centre; a hidden or ancestor-clipped label fails instead of being skipped.
+  // Each label is scrolled to the vertical centre; a hidden or clipped label fails instead of being skipped.
   for (let index = 0; index < count; index++) {
     const element = page.locator(selector).nth(index)
     await element.evaluate(node => node.scrollIntoView({ block: 'center', inline: 'nearest' }))
@@ -1181,6 +1183,7 @@ async function expectMaterialText(page: Page, selector: string, required?: strin
       }
       if (!problem && (left < 0 || top < 0 || right > innerWidth || bottom > innerHeight)) problem = 'clipped'
       const matches = required ? element.matches(required) : false
+      if (!problem && matches && clamps && (element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight)) problem = 'clipped'
       const rect = element.getBoundingClientRect()
       const x = Math.ceil(Math.max(0, left, rect.left))
       const y = Math.ceil(Math.max(0, top, rect.top))
@@ -1233,6 +1236,7 @@ async function expectMaterialText(page: Page, selector: string, required?: strin
   if (required) expect(results.some(result => result.required), `at least one ${required} label is measured`).toBe(true)
   await test.info().attach(`painted contrast: ${selector}`, { body: JSON.stringify(results), contentType: 'application/json' })
   for (const { name, minimum } of results) expect.soft(minimum, name).toBeGreaterThanOrEqual(4.5)
+  return results
 }
 
 const glassMedia = [

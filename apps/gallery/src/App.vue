@@ -161,21 +161,39 @@ function focusPageHeading() {
   document.getElementById(`page-${tab.value}`)?.focus()
 }
 
-// The heading takes focus once the sliding panel has settled.
-function onPanelTransition() {
-  if (pendingFocus !== tab.value) return
+// Quasar's transition event runs on a timer, so the heading waits for the slide itself to finish.
+async function onPanelTransition() {
+  const target = pendingFocus
+  if (target !== tab.value) return
+  const slides = document.getAnimations().filter(animation => (animation.effect as KeyframeEffect | null)?.target?.matches('.gallery-panels .q-panel'))
+  await Promise.all(slides.map(animation => animation.finished.catch(() => undefined)))
+  if (pendingFocus !== target || target !== tab.value) return
   pendingFocus = null
   focusPageHeading()
+}
+
+function goToPage(next: GalleryTab) {
+  if (next === tab.value) return focusPageHeading()
+  pendingFocus = next
+  tab.value = next
+}
+
+// Keyboard activation in the overlay drawer closes it and hands focus to the page, including a re-pick.
+function onDrawerTabKeydown(event: KeyboardEvent, next: GalleryTab) {
+  if ((event.key !== 'Enter' && event.key !== ' ') || $q.screen.gt.sm || !drawerOpen.value) return
+  event.preventDefault()
+  drawerOpen.value = false
+  goToPage(next)
+}
+
+function panel(name: GalleryTab) {
+  return { name, id: `gallery-panel-${name}`, 'aria-labelledby': embedded ? `page-${name}` : `gallery-tab-${name}` }
 }
 
 // In-page links share the sidebar's URL handling, then move focus to the destination.
 provide(SITE_NAVIGATION, {
   href: (next) => galleryHash(next, ds.variant.value, window.location.hash) || `${window.location.pathname}${window.location.search}`,
-  go: (next) => {
-    if (next === tab.value) return focusPageHeading()
-    pendingFocus = next
-    tab.value = next
-  },
+  go: goToPage,
 })
 
 onMounted(() => {
@@ -192,7 +210,7 @@ onBeforeUnmount(() => {
 // Synchronous guards keep URL-driven updates atomic and avoid queued feedback.
 watch([tab, ds.variant], syncUrl, { flush: 'sync' })
 watch(tab, revealActiveGalleryTab)
-// Keyboard selection does not bubble a click, so the overlay drawer also closes on any page change.
+// Address-driven page changes (back, forward, edited hash) close the overlay drawer too.
 watch(tab, closeOverlayDrawer)
 </script>
 
@@ -387,7 +405,14 @@ watch(tab, closeOverlayDrawer)
       >
         <template v-for="group in navGroups" :key="group.label">
           <div class="gallery-nav__header">{{ group.label }}</div>
-          <q-tab v-for="page in group.tabs" :key="page.name" :name="page.name">
+          <q-tab
+            v-for="page in group.tabs"
+            :id="`gallery-tab-${page.name}`"
+            :key="page.name"
+            :name="page.name"
+            :aria-controls="`gallery-panel-${page.name}`"
+            @keydown="onDrawerTabKeydown($event, page.name)"
+          >
             <span class="gallery-nav__item"><component :is="page.icon" class="gallery-nav__icon" aria-hidden="true" weight="duotone" /><span class="gallery-nav__label">{{ page.label }}</span><span v-if="page.planned" class="gallery-nav__status">{{ ' Planned' }}</span></span>
           </q-tab>
         </template>
@@ -398,23 +423,23 @@ watch(tab, closeOverlayDrawer)
     <q-page-container>
       <q-page class="gallery-page" :aria-labelledby="`page-${tab}`">
         <q-tab-panels v-model="tab" animated class="gallery-panels bg-transparent" @transition="onPanelTransition">
-          <q-tab-panel name="overview"><OverviewSection /></q-tab-panel>
-          <q-tab-panel name="runtime"><RuntimeSection /></q-tab-panel>
-          <q-tab-panel name="quasar"><QuasarAdapterSection /></q-tab-panel>
-          <q-tab-panel v-for="adapter in plannedAdapters" :key="adapter.tab" :name="adapter.tab"><PlannedAdapterSection :adapter="adapter" /></q-tab-panel>
-          <q-tab-panel name="tokens"><h1 id="page-tokens" class="gallery-page-title" tabindex="-1">{{ pageLabels.tokens }}</h1><TokensSection /></q-tab-panel>
-          <q-tab-panel name="typography"><h1 id="page-typography" class="gallery-page-title" tabindex="-1">{{ pageLabels.typography }}</h1><TypographySection /></q-tab-panel>
-          <q-tab-panel name="compare"><h1 id="page-compare" class="gallery-page-title" tabindex="-1">{{ pageLabels.compare }}</h1><CompareSection /></q-tab-panel>
-          <q-tab-panel name="components"><h1 id="page-components" class="gallery-page-title" tabindex="-1">{{ pageLabels.components }}</h1><ComponentsSection :base-preview="config.basePreview" /></q-tab-panel>
-          <q-tab-panel name="forms"><h1 id="page-forms" class="gallery-page-title" tabindex="-1">{{ pageLabels.forms }}</h1><FormsSection /></q-tab-panel>
-          <q-tab-panel name="apps"><h1 id="page-apps" class="gallery-page-title" tabindex="-1">{{ pageLabels.apps }}</h1><AppsSection /></q-tab-panel>
-          <q-tab-panel name="catalog"><h1 id="page-catalog" class="gallery-page-title" tabindex="-1">{{ pageLabels.catalog }}</h1><CatalogSection /></q-tab-panel>
-          <q-tab-panel name="variants"><h1 id="page-variants" class="gallery-page-title" tabindex="-1">{{ pageLabels.variants }}</h1><VariantsSection /></q-tab-panel>
-          <q-tab-panel name="scenes"><h1 id="page-scenes" class="gallery-page-title" tabindex="-1">{{ pageLabels.scenes }}</h1><ScenesSection /></q-tab-panel>
-          <q-tab-panel name="plugins"><h1 id="page-plugins" class="gallery-page-title" tabindex="-1">{{ pageLabels.plugins }}</h1><PluginsSection /></q-tab-panel>
-          <q-tab-panel name="window"><h1 id="page-window" class="gallery-page-title" tabindex="-1">{{ pageLabels.window }}</h1><WindowSection /></q-tab-panel>
-          <q-tab-panel name="icons"><h1 id="page-icons" class="gallery-page-title" tabindex="-1">{{ pageLabels.icons }}</h1><IconsSection /></q-tab-panel>
-          <q-tab-panel name="fonts"><h1 id="page-fonts" class="gallery-page-title" tabindex="-1">{{ pageLabels.fonts }}</h1><FontsSection /></q-tab-panel>
+          <q-tab-panel v-bind="panel('overview')"><OverviewSection /></q-tab-panel>
+          <q-tab-panel v-bind="panel('runtime')"><RuntimeSection /></q-tab-panel>
+          <q-tab-panel v-bind="panel('quasar')"><QuasarAdapterSection /></q-tab-panel>
+          <q-tab-panel v-for="adapter in plannedAdapters" :key="adapter.tab" v-bind="panel(adapter.tab)"><PlannedAdapterSection :adapter="adapter" /></q-tab-panel>
+          <q-tab-panel v-bind="panel('tokens')"><h1 id="page-tokens" class="gallery-page-title" tabindex="-1">{{ pageLabels.tokens }}</h1><TokensSection /></q-tab-panel>
+          <q-tab-panel v-bind="panel('typography')"><h1 id="page-typography" class="gallery-page-title" tabindex="-1">{{ pageLabels.typography }}</h1><TypographySection /></q-tab-panel>
+          <q-tab-panel v-bind="panel('compare')"><h1 id="page-compare" class="gallery-page-title" tabindex="-1">{{ pageLabels.compare }}</h1><CompareSection /></q-tab-panel>
+          <q-tab-panel v-bind="panel('components')"><h1 id="page-components" class="gallery-page-title" tabindex="-1">{{ pageLabels.components }}</h1><ComponentsSection :base-preview="config.basePreview" /></q-tab-panel>
+          <q-tab-panel v-bind="panel('forms')"><h1 id="page-forms" class="gallery-page-title" tabindex="-1">{{ pageLabels.forms }}</h1><FormsSection /></q-tab-panel>
+          <q-tab-panel v-bind="panel('apps')"><h1 id="page-apps" class="gallery-page-title" tabindex="-1">{{ pageLabels.apps }}</h1><AppsSection /></q-tab-panel>
+          <q-tab-panel v-bind="panel('catalog')"><h1 id="page-catalog" class="gallery-page-title" tabindex="-1">{{ pageLabels.catalog }}</h1><CatalogSection /></q-tab-panel>
+          <q-tab-panel v-bind="panel('variants')"><h1 id="page-variants" class="gallery-page-title" tabindex="-1">{{ pageLabels.variants }}</h1><VariantsSection /></q-tab-panel>
+          <q-tab-panel v-bind="panel('scenes')"><h1 id="page-scenes" class="gallery-page-title" tabindex="-1">{{ pageLabels.scenes }}</h1><ScenesSection /></q-tab-panel>
+          <q-tab-panel v-bind="panel('plugins')"><h1 id="page-plugins" class="gallery-page-title" tabindex="-1">{{ pageLabels.plugins }}</h1><PluginsSection /></q-tab-panel>
+          <q-tab-panel v-bind="panel('window')"><h1 id="page-window" class="gallery-page-title" tabindex="-1">{{ pageLabels.window }}</h1><WindowSection /></q-tab-panel>
+          <q-tab-panel v-bind="panel('icons')"><h1 id="page-icons" class="gallery-page-title" tabindex="-1">{{ pageLabels.icons }}</h1><IconsSection /></q-tab-panel>
+          <q-tab-panel v-bind="panel('fonts')"><h1 id="page-fonts" class="gallery-page-title" tabindex="-1">{{ pageLabels.fonts }}</h1><FontsSection /></q-tab-panel>
         </q-tab-panels>
       </q-page>
     </q-page-container>
