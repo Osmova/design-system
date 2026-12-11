@@ -54,44 +54,77 @@ export function mask(source, { strings = true } = {}) {
   return out
 }
 
-// Top-level `$name: value [!default];` statements, split at the first `;` of code outside brackets.
+// Top-level `$name: value [!default];` statements (outside any block, indentation allowed), split at the first `;` of code outside brackets.
 export function declarations(source) {
-  const code = mask(source)
+  const code = mask(source), raw = mask(source, { strings: false })
   const out = []
-  const re = /^\$([\w-]+)\s*:/gm
-  let match
+  const re = /^[ \t]*\$([\w-]+)\s*:/gm
+  let match, depth = 0, scanned = 0
   while ((match = re.exec(code))) {
-    let depth = 0, i = match.index + match[0].length
-    for (; i < code.length; i++) {
+    for (; scanned < match.index; scanned++) depth += '([{'.includes(code[scanned]) ? 1 : ')]}'.includes(code[scanned]) ? -1 : 0
+    if (depth !== 0) continue
+    let i = match.index + match[0].length
+    for (let nested = 0; i < code.length; i++) {
       const c = code[i]
-      if ('([{'.includes(c)) depth++
-      else if (')]}'.includes(c)) depth--
-      else if (c === ';' && depth === 0) break
+      if ('([{'.includes(c)) nested++
+      else if (')]}'.includes(c)) nested--
+      else if (c === ';' && nested === 0) break
     }
-    const from = match.index + match[0].length
+    const start = match.index + match[0].indexOf('$'), from = match.index + match[0].length
     const rhsCode = code.slice(from, i)
-    out.push({ name: match[1], start: match.index, end: i + 1, rhs: source.slice(from, i), code: rhsCode, isDefault: /!default\s*$/.test(rhsCode.trim()) })
-    re.lastIndex = i + 1
+    out.push({ name: match[1], start, end: i + 1, rhs: source.slice(from, i), code: rhsCode, interpolated: raw.slice(from, i).includes('#{'), isDefault: /!default\s*$/.test(rhsCode.trim()) })
+    re.lastIndex = scanned = i + 1
   }
   return out
 }
 
 // Calls to module or namespaced Sass functions are derivation, not values: they stay in Sass.
-export function leaves(source) {
+// String interpolation can hide a variable (a `!default` setting) from the scan, so a leaf candidate holding one fails.
+export function leaves(source, label = 'Sass source') {
   const own = [...mask(source).matchAll(/^@function\s+([\w-]+)/gm)].map((m) => m[1])
   const calls = (rhs) => /[\w-]\.[\w-]+\(/.test(rhs) || own.some((name) => new RegExp(`(^|[^\\w.-])${name}\\(`).test(rhs))
   const seen = new Set()
   return declarations(source).filter((d) => {
     const first = !seen.has(d.name)
     seen.add(d.name)
-    return first && !d.name.startsWith('_') && !d.name.startsWith('-') && !d.code.includes('$') && !calls(d.code)
+    if (!first || d.name.startsWith('_') || d.name.startsWith('-') || d.code.includes('$') || calls(d.code)) return false
+    if (d.interpolated) throw new Error(`${label}: $${d.name} uses #{...} inside a string, which would freeze any variable it reads; reference the variable outside a string (e.g. $font instead of '#{$font}') so the declaration stays in Sass`)
+    return true
   })
 }
 
 const lastUse = (source) => {
   let end = 0
-  for (const m of source.matchAll(/^@(?:use|forward)\b[^;]*;/gm)) end = m.index + m[0].length
+  for (const m of mask(source).matchAll(/^[ \t]*@(?:use|forward)\b[^;]*;/gm)) end = m.index + m[0].length
   return end
+}
+
+// Comments dropped and whitespace collapsed outside strings; string contents (outside #{...}) are kept verbatim.
+export function squash(text) {
+  const src = mask(text, { strings: false })
+  let out = '', i = 0
+  const code = (inner) => {
+    for (let depth = 0; i < src.length;) {
+      const c = src[i]
+      if (inner && c === '}' && depth === 0) return
+      if (/\s/.test(c)) { while (/\s/.test(src[i] ?? '')) i++; out += ' '; continue }
+      if (c === '"' || c === "'") { string(c); continue }
+      if (c === '{') depth++
+      else if (c === '}') depth--
+      out += c; i++
+    }
+  }
+  const string = (quote) => {
+    out += src[i++]
+    while (i < src.length && src[i] !== quote) {
+      if (src[i] === '\\') { out += src.slice(i, i + 2); i += 2 }
+      else if (src.startsWith('#{', i)) { out += '#{'; i += 2; code(true); out += '}'; i++ }
+      else out += src[i++]
+    }
+    if (i < src.length) out += src[i++]
+  }
+  code(false)
+  return out.trim()
 }
 
 const HELPER = `@use 'sass:list';
@@ -120,6 +153,9 @@ export function dtcg(literal, value) {
   return { $type: 'string', $value: literal }
 }
 
+process.argv.forEach((flag, i) => {
+  if (['--ref', '--src', '--overlay'].includes(flag) && !/^[^-]/.test(process.argv[i + 1] ?? '')) throw new Error(`${flag} needs a value`)
+})
 for (const [path, from] of OVERLAYS) {
   if (!from || !MODULES.some(([module]) => module === path)) throw new Error(`--overlay ${path}: not a token module (${MODULES.map(([m]) => m).join(', ')})`)
 }
@@ -145,7 +181,7 @@ export function extract() {
       sources[path] = source
       const helper = path.includes('/') ? '../ods-extract' : 'ods-extract'
       let out = source
-      for (const leaf of leaves(source).reverse()) {
+      for (const leaf of leaves(source, path).reverse()) {
         out = `${out.slice(0, leaf.end)}\n$_ods-extract-${leaf.name}: ods-extract.walk('${module}', '${leaf.name}', (), $${leaf.name});${out.slice(leaf.end)}`
       }
       const at = lastUse(out)
@@ -189,7 +225,7 @@ export function extract() {
 
 // The core form of a module: each leaf declaration reads its generated value.
 export function rewriteSource(path, source) {
-  const found = leaves(source)
+  const found = leaves(source, path)
   if (!found.length) return source
   let out = source
   for (const leaf of [...found].reverse()) {
@@ -244,8 +280,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   for (const [, fileName, module] of scope) (files[fileName] ??= {})[module] = extracted[fileName][module]
   if (!process.argv.includes('--rewrite')) checkReads(files)
   // Upstream Sass outside the JSON (functions, derived maps) must already match the core module; comments and spacing are free.
-  const code = (text) => mask(text, { strings: false }).replace(/\s+/g, ' ').trim()
-  const sassChanges = process.argv.includes('--rewrite') ? [] : scope.map(([path]) => path).filter((path) => code(rewriteSource(path, sources[path])) !== code(readFileSync(join(SCSS, path), 'utf8')))
+  const sassChanges = process.argv.includes('--rewrite') ? [] : scope.map(([path]) => path).filter((path) => squash(rewriteSource(path, sources[path])) !== squash(readFileSync(join(SCSS, path), 'utf8')))
   if (process.argv.includes('--diff')) {
     const before = leafMap(current), after = leafMap(files)
     const changed = [...new Set([...before.keys(), ...after.keys()])].filter((key) => before.get(key) !== after.get(key))
@@ -276,7 +311,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       const out = rewriteSource(path, source)
       if (out === source) continue
       writeFileSync(file, out)
-      console.log(`${path}: ${leaves(source).length} leaves -> ${module}`)
+      console.log(`${path}: ${leaves(source, path).length} leaves -> ${module}`)
     }
   }
 }

@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 import postcss from 'postcss'
 import * as sass from 'sass'
 import { SASS_OPTIONS, VARIANTS, checkOrphans, generateSass, ownerOf, readTokens, sassLiteral, tokenNames } from './build-tokens.mjs'
-import { declarations, leaves, mask } from './extract-012.mjs'
+import { declarations, leaves, mask, squash } from './extract-012.mjs'
 
 const root = new URL('../', import.meta.url)
 const read = (path) => readFileSync(new URL(path, root), 'utf8')
@@ -174,6 +174,44 @@ test('key order and key quoting changes show in --diff', () => {
   const quoted = extractWith('variants/_one.scss', (s) => s.replace('\n  light: (', "\n  'light': ("))
   assert.equal(quoted.status, 1, quoted.stderr)
   assert.match(quoted.stdout, /^reordered or re-keyed variants\/one\.one\.values$/m)
+})
+
+test('a quoted interpolation in a would-be leaf fails extraction, naming the declaration', () => {
+  const run = extractWith('_default.scss', (s) => s.replace('$font: (', "$display-family: 'Segoe UI' !default;\n$font: (").replace('display: null,', "display: '#{$display-family}',"))
+  assert.notEqual(run.status, 0)
+  assert.match(run.stderr, /_default\.scss: \$font uses #\{\.\.\.\} inside a string/)
+  assert.throws(() => leaves("$a: 'x';\n$b: (k: \"#{1 + 1}\");\n", 'probe'), /probe: \$b uses #\{/)
+  assert.deepEqual(leaves('$c: "#{$a}" + $b;\n').map((d) => d.name), [])
+})
+
+test('indented top-level declarations are scanned, declarations inside blocks are not', () => {
+  assert.deepEqual(declarations('  $a: 1;\n@if true {\n$b: 2;\n  $c: (x: 1);\n}\n$d: (\n  $e: 1\n);\n').map((d) => d.name), ['a', 'd'])
+  const run = extractWith('variants/_one.scss', (s) => s.replace('$values: (', '  $values: (').replace('radius-lg: 24px', 'radius-lg: 25px'))
+  assert.equal(run.status, 1, run.stderr)
+  assert.match(run.stdout, /^changed variants\/one\.one\.values\.radius-lg$/m)
+  assert.match(run.stdout, /\(1 leaves, 0 shapes, 0 Sass modules\)$/m)
+})
+
+test('an @use inside a comment is not taken as the last import', () => {
+  const run = extractWith('variants/_one.scss', (s) => `${s}\n/* Example:\n@use '@osmova/design-system/scss' as ods;\n*/\n`)
+  assert.equal(run.status, 0, run.stderr)
+  assert.match(run.stdout, /^0 differences /m)
+})
+
+test('a value flag without a value fails', () => {
+  for (const args of [['--overlay'], ['--ref'], ['--overlay', '--diff']]) {
+    const run = spawnSync('node', ['scripts/extract-012.mjs', '--diff', ...args], { cwd: fileURLToPath(root), encoding: 'utf8' })
+    assert.notEqual(run.status, 0, args.join(' '))
+    assert.match(run.stderr, /needs a value/, args.join(' '))
+  }
+})
+
+test('whitespace inside a quoted string of a function body is a Sass difference', () => {
+  const run = extractWith('_default.scss', (s) => s.replace("rgb)}, #{color.channel($value, 'green'", "rgb)},  #{color.channel($value, 'green'"))
+  assert.equal(run.status, 1, run.stderr)
+  assert.match(run.stdout, /^sass differs scss\/tokens\/_default\.scss$/m)
+  assert.equal(squash("a  :  'x  y' // c\n/* d */ b"), "a : 'x  y' b")
+  assert.equal(squash("'#{f($v,  'r')}  ,'"), "'#{f($v, 'r')}  ,'")
 })
 
 test('declaration scanning ignores comments and string contents', () => {
