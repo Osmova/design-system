@@ -1,7 +1,7 @@
 // Node checks of the core token pipeline (run after build:tokens and the Quasar CSS build).
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, test } from 'node:test'
@@ -10,6 +10,7 @@ import postcss from 'postcss'
 import * as sass from 'sass'
 import { SASS_OPTIONS, VARIANTS, checkOrphans, generateSass, ownerOf, readTokens, sassLiteral, tokenNames } from './build-tokens.mjs'
 import { declarations, leaves, mask, squash } from './extract-012.mjs'
+import { inventoryErrors, publishedArtifacts } from './check-quasar-parity.mjs'
 
 const root = new URL('../', import.meta.url)
 const read = (path) => readFileSync(new URL(path, root), 'utf8')
@@ -121,6 +122,22 @@ test('core CSS is attribute-scoped, layered, carries color-scheme and one sentin
 
 const fixtures = mkdtempSync(join(tmpdir(), 'ods-extract-test-'))
 after(() => rmSync(fixtures, { recursive: true, force: true }))
+
+test('the frozen list must equal the CSS a reference build publishes, so it cannot shrink with the core variants', () => {
+  const { files } = JSON.parse(read('scripts/frozen-quasar-artifacts.json'))
+  assert.deepEqual(publishedArtifacts(fileURLToPath(new URL('../quasar/', root))), files.toSorted())
+  const pkg = join(fixtures, 'reference')
+  for (const file of files.filter((f) => !f.startsWith('extensions/'))) {
+    mkdirSync(join(pkg, 'dist/css', file, '..'), { recursive: true })
+    writeFileSync(join(pkg, 'dist/css', file), '')
+  }
+  mkdirSync(join(pkg, 'src/css/extensions'), { recursive: true })
+  for (const file of ['qwindow.scss', 'qwindow.layered.scss', '_qwindow-styles.scss']) writeFileSync(join(pkg, 'src/css/extensions', file), '')
+  assert.deepEqual(inventoryErrors(files, publishedArtifacts(pkg)), [])
+  const errors = inventoryErrors(files.filter((f) => !f.includes('glass')), publishedArtifacts(pkg))
+  assert.deepEqual(errors, ['published by the reference build but missing from the frozen list: layered/variants/glass.css, variants/glass.css'])
+  assert.match(inventoryErrors([...files, 'index.css'], publishedArtifacts(pkg))[0], /duplicated in the frozen list: index\.css/)
+})
 const upstream = (path) => execFileSync('git', ['show', `89da8b0:packages/quasar/src/tokens/${path}`], { cwd: fileURLToPath(new URL('../../', root)), encoding: 'utf8' })
 function extractWith(path, edit) {
   const file = join(fixtures, path.replaceAll('/', '-'))
