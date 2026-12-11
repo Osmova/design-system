@@ -19,6 +19,13 @@ test('generated Sass is fresh', () => {
   for (const [path, content] of Object.entries(generateSass(readTokens()))) assert.equal(read(path), content, path)
 })
 
+test('the Quasar build and publish check run the freshness check before compiling', () => {
+  const { scripts } = JSON.parse(read('../quasar/package.json'))
+  assert.equal(scripts['check:tokens'], 'pnpm -C ../core check:tokens')
+  for (const name of ['build', 'prepare', 'verify:publish']) assert.match(scripts[name], /^pnpm check:tokens && /, name)
+  assert.equal(JSON.parse(read('package.json')).scripts['check:tokens'], 'node scripts/build-tokens.mjs --check')
+})
+
 test('the unknown-key guards reject a bad key coming from the JSON source', () => {
   const term = structuredClone(readTokens()['variants/term'].term.values)
   term['bogus-slot'] = { $type: 'number', $value: 1, $extensions: { ods: { sass: '1' } } }

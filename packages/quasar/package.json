@@ -70,7 +70,8 @@
     "./fonts/*": "./src/fonts/*"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node scripts/build-css.mjs",
+    "check:tokens": "pnpm -C ../core check:tokens",
+    "build": "pnpm check:tokens && tsc -p tsconfig.build.json && node scripts/build-css.mjs",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
     "catalog:generate": "node scripts/catalog-generate.mjs",
     "catalog:check": "node scripts/catalog-check.mjs",
@@ -88,8 +89,8 @@
     "test:runtime": "pnpm test:runtime:ssr && pnpm test:runtime:colorjs && pnpm test:runtime:fill-contrast && pnpm test:runtime:native:browser && pnpm test:runtime:tokens:browser && pnpm test:runtime:variants:browser && pnpm test:runtime:parity:browser",
     "pack:dry": "npm pack --dry-run --json",
     "css:budget": "node scripts/build-css.mjs --budget",
-    "verify:publish": "pnpm build && pnpm typecheck && pnpm test:runtime && pnpm pack:dry",
-    "prepare": "tsc -p tsconfig.build.json && node scripts/build-css.mjs",
+    "verify:publish": "pnpm check:tokens && pnpm build && pnpm typecheck && pnpm test:runtime && pnpm pack:dry",
+    "prepare": "pnpm check:tokens && tsc -p tsconfig.build.json && node scripts/build-css.mjs",
     "prepublishOnly": "pnpm verify:publish"
   },
   "publishConfig": {
