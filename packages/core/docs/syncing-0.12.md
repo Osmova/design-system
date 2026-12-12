@@ -13,13 +13,15 @@ Commands below run from `packages/core`.
    `_shadows.scss`, `variants/_shadcn.scss`) land in `scss/themes/` and `scss/tokens/`; step 4 covers the other
    modules. Changes to literal values usually conflict (modify/delete), because the value now lives in JSON.
 2. For each conflicting token module, take the full upstream file from the release (renamed with
-   `scripts/rename-map.json`) and apply it as an overlay:
+   `scripts/rename-map.json`) and apply it as an overlay, with the release itself as the source tree:
 
    ```sh
-   node scripts/extract-012.mjs --overlay variants/_one.scss=/path/to/_one.scss
+   node scripts/extract-012.mjs --ref <release tag> --src src/tokens --rename --overlay variants/_one.scss=/path/to/_one.scss
    ```
 
-   An overlay is the whole upstream module: it replaces that module's JSON group. Always use the file from the
+   `--ref`, `--src` and `--rename` make every module the overlay depends on come from the release you are merging;
+   without them they come from the original baseline, which fails as soon as an earlier release added something the
+   module now reads. An overlay is the whole upstream module: it replaces that module's JSON group. Always use the file from the
    release you are merging, never an older copy, or earlier changes to the same module are lost. Pass several
    `--overlay` options in one run when the release touches several modules (for example a variant and
    `variants/_index.scss`). Overlay paths must be one of the extraction modules.
@@ -35,7 +37,9 @@ Commands below run from `packages/core`.
    git diff <previous release tag> <release tag> -- src/tokens/<module>
    ```
 
-   Rerun `check:sync` (below) until no `sass differs` line remains.
+   Rerun `check:sync` (below) until no `sass differs` line remains. The comparison ignores a comment that
+   sits where whitespace already is, but not one placed directly against code (for example right after
+   `map.get(`): a release that only adds such a comment is still reported, and is ported the same way.
 5. Run `pnpm build:tokens`, then resolve the conflicts by deleting the old paths under
    `packages/quasar/src/tokens/`.
 
