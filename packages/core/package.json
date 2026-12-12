@@ -36,7 +36,7 @@
     "check:tokens": "node scripts/build-tokens.mjs --check",
     "extract:012": "node scripts/extract-012.mjs",
     "check:sync": "node scripts/extract-012.mjs --diff",
-    "test": "pnpm test:tokens && pnpm test:runtime",
+    "test": "pnpm -C ../quasar build && pnpm build && pnpm test:tokens && pnpm test:runtime",
     "test:tokens": "node --test scripts/test-tokens.mjs",
     "test:tokens:browser": "node scripts/test-tokens-browser.mjs",
     "test:runtime": "node --test tests/runtime/*.test.mjs && node tests/runtime/csp-browser.mjs",
