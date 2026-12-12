@@ -161,8 +161,8 @@ function focusPageHeading() {
   document.getElementById(`page-${tab.value}`)?.focus()
 }
 
-// Quasar's transition event runs on a timer, so the heading waits for the slide itself to finish.
-async function onPanelTransition() {
+// Runs on panel transition and drawer hide; Quasar's transition event is a timer, so the slide is awaited.
+async function focusPendingHeading() {
   const target = pendingFocus
   if (target !== tab.value) return
   const slides = document.getAnimations().filter(animation => (animation.effect as KeyframeEffect | null)?.target?.matches('.gallery-panels .q-panel'))
@@ -178,12 +178,13 @@ function goToPage(next: GalleryTab) {
   tab.value = next
 }
 
-// Keyboard activation in the overlay drawer closes it and hands focus to the page, including a re-pick.
+// Keyboard activation in the overlay drawer closes it; focus waits for the drawer to release its scroll lock.
 function onDrawerTabKeydown(event: KeyboardEvent, next: GalleryTab) {
   if ((event.key !== 'Enter' && event.key !== ' ') || $q.screen.gt.sm || !drawerOpen.value) return
   event.preventDefault()
   drawerOpen.value = false
-  goToPage(next)
+  pendingFocus = next
+  tab.value = next
 }
 
 function panel(name: GalleryTab) {
@@ -392,6 +393,7 @@ watch(tab, closeOverlayDrawer)
       side="left"
       :width="236"
       class="gallery-drawer"
+      @hide="focusPendingHeading"
     >
       <nav aria-label="Site">
       <q-tabs
@@ -422,7 +424,7 @@ watch(tab, closeOverlayDrawer)
 
     <q-page-container>
       <q-page class="gallery-page" :aria-labelledby="`page-${tab}`">
-        <q-tab-panels v-model="tab" animated class="gallery-panels bg-transparent" @transition="onPanelTransition">
+        <q-tab-panels v-model="tab" animated class="gallery-panels bg-transparent" @transition="focusPendingHeading">
           <q-tab-panel v-bind="panel('overview')"><OverviewSection /></q-tab-panel>
           <q-tab-panel v-bind="panel('runtime')"><RuntimeSection /></q-tab-panel>
           <q-tab-panel v-bind="panel('quasar')"><QuasarAdapterSection /></q-tab-panel>

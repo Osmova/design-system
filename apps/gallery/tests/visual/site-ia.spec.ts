@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { devices, expect, test, type Page } from '@playwright/test'
 import { gotoGalleryPage } from './helpers'
 
 const DOC_PAGES = [
@@ -64,19 +64,28 @@ test('modified clicks open a new tab and leave the current page alone', async ({
   expect(page.url()).toBe(before)
 })
 
-test('links to demo pages focus that page heading', async ({ page }) => {
+test('links to demo pages focus that page heading once the slide has ended', async ({ page }) => {
   await page.goto('./#runtime')
+  // Samples every frame from before the click: focus must not reach the heading while the slide runs.
+  const slide = page.evaluate(() => new Promise<{ slid: boolean, early: boolean }>((resolve) => {
+    let slid = false
+    let early = false
+    const started = performance.now()
+    const frame = () => {
+      const running = document.getAnimations().some(animation => (animation.effect as KeyframeEffect | null)?.target?.matches('.gallery-panels .q-panel'))
+      if (running) {
+        slid = true
+        if (document.activeElement?.id === 'page-variants') early = true
+      }
+      if ((slid && !running) || performance.now() - started > 3000) return resolve({ slid, early })
+      requestAnimationFrame(frame)
+    }
+    requestAnimationFrame(frame)
+  }))
   await page.locator('[data-test="ods-site-runtime"]').getByRole('link', { name: 'Variants' }).click()
-  await expect.poll(() => panelSlides(page)).toBe(0)
+  expect(await slide).toEqual({ slid: true, early: false })
   await expect(page.locator('#page-variants')).toBeFocused()
-  // The heading is visually hidden, so its box is checked against the viewport below the fixed header.
-  const box = (await page.locator('#page-variants').boundingBox())!
-  const header = (await page.locator('.gallery-header').boundingBox())!
-  const viewport = page.viewportSize()!
-  expect(box.x).toBeGreaterThanOrEqual(0)
-  expect(box.y).toBeGreaterThanOrEqual(header.y + header.height)
-  expect(box.x + box.width).toBeLessThanOrEqual(viewport.width)
-  expect(box.y + box.height).toBeLessThanOrEqual(viewport.height)
+  await expectHeadingOnScreen(page, '#page-variants')
   await expect(page.getByRole('main', { name: 'Variants' })).toHaveCount(1)
 })
 
@@ -105,6 +114,31 @@ for (const [start, key] of [['overview', 'Enter'], ['runtime', ' ']] as const) {
   })
 }
 
-function panelSlides(page: Page) {
-  return page.evaluate(() => document.getAnimations().filter(animation => (animation.effect as KeyframeEffect | null)?.target?.matches('.gallery-panels .q-panel')).length)
+test.describe('on an iOS browser, where the drawer pins the scrolled page', () => {
+  test.use({ userAgent: devices['iPhone 13'].userAgent })
+
+  test('re-selecting the current page from the drawer focuses its heading on screen', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'the drawer overlays only on narrow screens')
+    await page.goto('./#runtime')
+    await page.evaluate(() => window.scrollTo(0, document.scrollingElement!.scrollHeight))
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300)
+    await page.getByRole('button', { name: 'Pages', exact: true }).click()
+    await expect(page.locator('.gallery-nav')).toBeInViewport()
+    await page.getByRole('tab', { name: 'Runtime', exact: true }).focus()
+    await page.keyboard.press(' ')
+    await expect(page.locator('.gallery-nav')).not.toBeInViewport()
+    await expect(page.locator('#page-runtime')).toBeFocused()
+    await expectHeadingOnScreen(page, '#page-runtime')
+  })
+})
+
+// Checks the box rather than visibility, so visually hidden headings count too.
+async function expectHeadingOnScreen(page: Page, selector: string) {
+  const box = (await page.locator(selector).boundingBox())!
+  const header = (await page.locator('.gallery-header').boundingBox())!
+  const viewport = page.viewportSize()!
+  expect(box.x).toBeGreaterThanOrEqual(0)
+  expect(box.y).toBeGreaterThanOrEqual(header.y + header.height)
+  expect(box.x + box.width).toBeLessThanOrEqual(viewport.width)
+  expect(box.y + box.height).toBeLessThanOrEqual(viewport.height)
 }

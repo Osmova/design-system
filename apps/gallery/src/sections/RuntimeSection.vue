@@ -34,7 +34,7 @@ ds.setVariant('zen')`
       <p class="site-page__lede">
         The runtime owns the scheme and the variant. It resolves light, dark or system against the operating system
         setting, follows that setting when it changes and applies the active variant. Apps can persist the choice;
-        this site does not, so each visit starts from the system setting. Your markup never carries theme classes: the runtime writes them.
+        this site does not, so it starts from the system setting unless the address names a mode. Your markup never carries theme classes: the runtime writes them.
       </p>
     </header>
 
