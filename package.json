@@ -6,6 +6,8 @@
   "scripts": {
     "build": "pnpm -C packages/quasar build",
     "typecheck": "pnpm -C packages/quasar typecheck",
+    "core:build": "pnpm -C packages/core build",
+    "core:test": "pnpm -C packages/core test",
     "catalog:generate": "pnpm -C packages/quasar catalog:generate",
     "catalog:check": "pnpm -C packages/quasar catalog:check",
     "icons:lucide": "pnpm -C packages/quasar icons:lucide",

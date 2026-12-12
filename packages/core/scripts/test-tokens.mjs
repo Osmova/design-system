@@ -51,6 +51,7 @@ test('the manifest lists exactly the Quasar token-layer public names', () => {
   assert.equal(manifest.count, 556)
   assert.deepEqual(manifest.tokens.map((t) => t.name), [...quasar].sort())
   assert.deepEqual(JSON.parse(read('tokens/ods-tokens.json')), manifest.tokens.map((t) => t.name))
+  assert.deepEqual([...read('src/tokens.ts').matchAll(/'(--ods-[\w-]+)'/g)].map((m) => m[1]), manifest.tokens.map((t) => t.name))
   assert.equal(manifest.tokens.filter((t) => t.$extensions?.ods.contract === 'component').length, 148)
   assert.deepEqual(manifest.tokens.filter((t) => t.$extensions?.ods.hook).map((t) => t.name), ['--ods-card-shadow-value'])
 })

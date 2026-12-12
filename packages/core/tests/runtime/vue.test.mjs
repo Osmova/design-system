@@ -1,0 +1,149 @@
+import assert from 'node:assert/strict'
+import { afterEach, test } from 'node:test'
+import { createApp, createRenderer, createSSRApp, h, nextTick } from 'vue'
+import { renderToString } from 'vue/server-renderer'
+import { createDesignController } from '@osmova/design-system'
+import { createDesignSystem, useDesignSystem } from '@osmova/design-system/vue'
+import { environment, install, uninstall } from './fake-dom.mjs'
+
+afterEach(uninstall)
+
+// Minimal node-ops renderer so apps really mount and unmount without a DOM.
+const renderer = createRenderer({
+  createElement: (tag) => ({ tag, children: [], text: '' }),
+  createText: (text) => ({ text }),
+  createComment: (text) => ({ text }),
+  setText: (node, text) => { node.text = text },
+  setElementText: (node, text) => { node.text = text },
+  insert: (child, parent) => { child.parent = parent; parent.children.push(child) },
+  remove: (child) => { const list = child.parent?.children; if (list) list.splice(list.indexOf(child), 1) },
+  parentNode: (node) => node.parent ?? null,
+  nextSibling: (node) => { const list = node.parent?.children ?? []; return list[list.indexOf(node) + 1] ?? null },
+  patchProp: () => {},
+})
+
+test('/vue on the server: per-request controller, option defaults, no DOM', async () => {
+  const render = async (variant) => {
+    const app = createSSRApp({ setup: () => { const ds = useDesignSystem(); return () => h('p', `${ds.variant.value}/${ds.scheme.value}`) } })
+    app.use(createDesignSystem({ variant, mode: 'dark' }))
+    return renderToString(app)
+  }
+  assert.deepEqual(await Promise.all([render('zen'), render('ink')]), ['<p>zen/dark</p>', '<p>ink/dark</p>'])
+})
+
+test('/vue on the client: computed refs follow subscribe; owned controller destroyed on unmount only', () => {
+  const env = environment({ storage: { 'ods.theme': { variant: 'shadcn', shadcnBaseColor: 'stone' } } })
+  install(env)
+  const plugin = createDesignSystem({ darkClass: 'dark' })
+  const app = renderer.createApp({ render: () => null })
+  app.use(plugin)
+  app.mount({ children: [] })
+  const ds = app.runWithContext(() => useDesignSystem())
+  assert.equal(ds.controller, plugin.controller)
+  assert.equal(ds.variant.value, 'shadcn')
+  assert.equal(ds.shadcnBaseColor.value, 'stone')
+  ds.set({ mode: 'dark', variant: 'zen' })
+  assert.equal(ds.isDark.value, true)
+  assert.equal(ds.variant.value, 'zen')
+  assert.equal(ds.state.value, plugin.controller.get())
+  assert.ok(env.html.classes.has('dark'))
+
+  const shared = createDesignController()
+  const other = createApp({ render: () => null })
+  other.use(createDesignSystem(shared))
+  assert.equal(other.runWithContext(() => useDesignSystem()).controller, shared)
+
+  assert.throws(() => createApp({}).runWithContext(() => useDesignSystem()), /createDesignSystem/)
+})
+
+test('/vue unmount: an owned controller is destroyed, a shared one keeps painting', () => {
+  const env = environment({ storage: { 'ods.theme': { mode: 'dark' } } })
+  install(env)
+  const owned = renderer.createApp({ render: () => null })
+  owned.use(createDesignSystem({ darkClass: 'dark' }))
+  owned.mount({ children: [] })
+  assert.ok(env.html.classes.has('dark'))
+  owned.unmount()
+  assert.equal(env.html.attrs.size, 0)
+  assert.deepEqual([...env.html.classes], [])
+
+  const shared = createDesignController({ darkClass: 'dark' })
+  const app = renderer.createApp({ render: () => null })
+  const plugin = createDesignSystem(shared)
+  app.use(plugin)
+  app.mount({ children: [] })
+  const ds = app.runWithContext(() => useDesignSystem())
+  app.unmount()
+  assert.equal(env.html.attrs.get('data-ods-scheme'), 'dark')
+  shared.set({ mode: 'light' })
+  assert.equal(env.html.attrs.get('data-ods-scheme'), 'light')
+  assert.equal(ds.scheme.value, 'dark', 'unmounted app no longer follows the controller')
+  shared.destroy()
+  assert.equal(env.html.attrs.size, 0)
+})
+
+test('/vue: one plugin installed in two apps keeps painting until the last unmount', () => {
+  const env = environment({ storage: { 'ods.theme': { mode: 'dark' } } })
+  install(env)
+  const plugin = createDesignSystem({ darkClass: 'dark' })
+  const first = renderer.createApp({ render: () => null })
+  const second = renderer.createApp({ render: () => null })
+  first.use(plugin)
+  second.use(plugin)
+  first.mount({ children: [] })
+  second.mount({ children: [] })
+  first.unmount()
+  assert.equal(env.html.attrs.get('data-ods-scheme'), 'dark')
+  second.runWithContext(() => useDesignSystem()).set({ mode: 'light' })
+  assert.equal(env.html.attrs.get('data-ods-scheme'), 'light')
+  second.unmount()
+  assert.equal(env.html.attrs.size, 0)
+  assert.deepEqual([...env.html.classes], [])
+})
+
+test('/vue: the first render matches the server state, the resolved state follows once mounted', async () => {
+  const env = environment({ storage: { 'ods.theme': { mode: 'dark' } } })
+  install(env)
+  const plugin = createDesignSystem({ darkClass: 'dark' })
+  const seen = []
+  const app = renderer.createApp({ setup() { const ds = useDesignSystem(); return () => { seen.push(ds.scheme.value); return null } } })
+  app.use(plugin)
+  assert.ok(env.html.classes.has('dark'), 'the page markers are painted from the resolved state at once')
+  assert.equal(app.runWithContext(() => useDesignSystem()).scheme.value, 'light')
+  app.mount({ children: [] })
+  assert.equal(app.runWithContext(() => useDesignSystem()).scheme.value, 'dark')
+  await nextTick()
+  assert.deepEqual(seen, ['light', 'dark'])
+  plugin.controller.set({ mode: 'light' })
+  await nextTick()
+  assert.deepEqual(seen, ['light', 'dark', 'light'])
+  app.unmount()
+})
+
+test('/vue: a repeated unmount of one app does not tear down the other app\'s theme', () => {
+  const env = environment({ storage: { 'ods.theme': { mode: 'dark' } } })
+  install(env)
+  const plugin = createDesignSystem({ darkClass: 'dark' })
+  const first = renderer.createApp({ render: () => null })
+  const second = renderer.createApp({ render: () => null })
+  first.use(plugin)
+  second.use(plugin)
+  first.mount({ children: [] })
+  second.mount({ children: [] })
+  first.unmount()
+  first.unmount()
+  assert.equal(env.html.attrs.get('data-ods-scheme'), 'dark')
+  assert.equal(env.listeners.size, 1)
+  plugin.controller.set({ mode: 'light' })
+  assert.equal(env.html.attrs.get('data-ods-scheme'), 'light')
+  second.unmount()
+  assert.equal(env.html.attrs.size, 0)
+  assert.equal(env.listeners.size, 0)
+})
+
+test('/vue on the server: a request-time set() before renderToString() is rendered', async () => {
+  const app = createSSRApp({ setup: () => { const ds = useDesignSystem(); return () => h('p', `${ds.scheme.value}/${ds.variant.value}`) } })
+  app.use(createDesignSystem())
+  app.runWithContext(() => useDesignSystem()).set({ mode: 'dark', variant: 'zen' })
+  assert.equal(await renderToString(app), '<p>dark/zen</p>')
+})
