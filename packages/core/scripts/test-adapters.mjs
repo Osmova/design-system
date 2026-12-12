@@ -1,0 +1,159 @@
+// Node checks of the Tailwind and daisyUI themes: freshness, manifest names, compilation through the pinned Tailwind, collisions.
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
+import { compile } from '@tailwindcss/node'
+import postcss from 'postcss'
+import { DAISYUI, TAILWIND_DEFAULTS, generate, manifestNames, tailwindEntries } from './build-adapters.mjs'
+import { VARIANTS } from './build-tokens.mjs'
+
+const root = new URL('../', import.meta.url)
+const base = fileURLToPath(root)
+const read = (path) => readFileSync(new URL(path, root), 'utf8')
+const pkg = JSON.parse(read('package.json'))
+const names = manifestNames()
+const FILES = ['tailwind/theme.css', 'tailwind/dark.css', 'daisyui/theme.css', 'daisyui/cdn.css']
+
+async function build(css, candidates) {
+  const compiler = await compile(css, { base, onDependency: () => {} })
+  return compiler.build(candidates)
+}
+const minify = (css) => css.replace(/\s+/g, ' ').replace(/\s*([{}:;,])\s*/g, '$1').replaceAll(';}', '}')
+
+test('generated adapter themes are fresh', () => {
+  for (const [path, content] of Object.entries(generate(names))) assert.equal(read(path), content, path)
+})
+
+test('every ODS name the adapter files read is a public manifest name', () => {
+  for (const path of FILES) {
+    const used = [...read(path).matchAll(/var\((--_?ods-[\w-]+)\)/g)].map((m) => m[1])
+    assert.ok(path === 'tailwind/dark.css' || used.length > 0, path)
+    for (const name of used) assert.ok(names.includes(name.slice('--ods-'.length)), `${path}: ${name}`)
+    assert.doesNotMatch(read(path), /--_ods-/, path)
+  }
+})
+
+test('a table name missing from the manifest or a rule matching nothing fails generation', () => {
+  assert.throws(() => generate(names.filter((n) => n !== 'control-size-md')), /control-size-md/)
+  assert.throws(() => generate(names.filter((n) => n !== 'text-on-negative')), /text-on-negative/)
+  assert.throws(() => generate(names.filter((n) => !n.startsWith('radius-'))), /radius rule .* matches no token/)
+})
+
+test('the Tailwind table maps the documented examples and skips channel and mix tokens', () => {
+  const entries = Object.fromEntries(tailwindEntries(names))
+  assert.equal(entries['--color-ods-primary'], 'color-primary')
+  assert.equal(entries['--radius-ods-field'], 'radius-field')
+  assert.equal(entries['--spacing-ods-control-md'], 'control-size-md')
+  assert.equal(entries['--spacing-ods-sm'], 'space-sm')
+  assert.ok(!Object.values(entries).some((n) => /-rgb$|-mix$/.test(n)))
+})
+
+test('the pinned Tailwind and daisyUI versions are the installed ones, and the daisyUI peer admits only the tested minor', () => {
+  assert.equal(JSON.parse(read('node_modules/tailwindcss/package.json')).version, pkg.devDependencies.tailwindcss)
+  assert.equal(JSON.parse(read('node_modules/@tailwindcss/node/package.json')).version, pkg.devDependencies.tailwindcss)
+  assert.equal(JSON.parse(read('node_modules/daisyui/package.json')).version, pkg.devDependencies.daisyui)
+  assert.equal(pkg.peerDependencies.daisyui, `~${pkg.devDependencies.daisyui}`)
+  assert.equal(pkg.peerDependencies.tailwindcss, '^4')
+  assert.ok(pkg.peerDependenciesMeta.daisyui.optional && pkg.peerDependenciesMeta.tailwindcss.optional)
+})
+
+test('every theme name compiles through Tailwind to its ODS variable', async () => {
+  const entries = tailwindEntries(names)
+  const prefix = { color: 'bg', radius: 'rounded', spacing: 'h' }
+  const candidates = entries.map(([theme]) => {
+    const [, namespace, key] = theme.match(/^--(color|radius|spacing)-(ods-.+)$/)
+    return `${prefix[namespace]}-${key}`
+  })
+  const css = minify(await build('@import "tailwindcss"; @import "./tailwind/theme.css";', candidates))
+  entries.forEach(([, name], i) => {
+    const selector = `.${candidates[i]}{`
+    const rule = css.slice(css.indexOf(selector), css.indexOf('}', css.indexOf(selector)))
+    assert.ok(css.includes(selector), `${candidates[i]} not generated`)
+    assert.match(rule, new RegExp(`var\\(--ods-${name}\\)`), candidates[i])
+  })
+  assert.match(css, /html,:host\{[^}]*font-family:var\(--ods-font-family,/)
+  assert.match(css, /code,kbd,samp,pre\{font-family:var\(--ods-font-family-mono,/)
+})
+
+test('custom variants scope to the <html> attributes, and dark.css rebinds dark: away from the media query', async () => {
+  const candidates = [...VARIANTS.map((v) => `ods-${v}:order-1`), 'ods-dark:order-2', 'ods-light:order-3', 'dark:order-4']
+  const themed = minify(await build('@import "tailwindcss"; @import "./tailwind/theme.css"; @import "./tailwind/dark.css";', candidates))
+  for (const v of VARIANTS) assert.ok(themed.includes(`.ods-${v}\\:order-1:where([data-ods-variant=${v}],[data-ods-variant=${v}] *){order:1}`), v)
+  assert.ok(themed.includes('.ods-dark\\:order-2:where([data-ods-scheme=dark],[data-ods-scheme=dark] *){order:2}'))
+  assert.ok(themed.includes('.ods-light\\:order-3:where(:root:not([data-ods-scheme=dark]),:root:not([data-ods-scheme=dark]) *){order:3}'))
+  assert.ok(themed.includes('.dark\\:order-4:where([data-ods-scheme=dark],[data-ods-scheme=dark] *){order:4}'))
+  assert.doesNotMatch(themed, /prefers-color-scheme/)
+  const plain = minify(await build('@import "tailwindcss"; @import "./tailwind/theme.css";', ['dark:order-4']))
+  assert.match(plain, /@media \(prefers-color-scheme:dark\)\{\.dark\\:order-4\{order:4\}\}/)
+})
+
+const tailwindThemeNames = () => [...read('node_modules/tailwindcss/theme.css').matchAll(/^\s*(--[\w-]+)\s*:/gm)].map((m) => m[1])
+
+test('no ODS theme name or variant collides with Tailwind defaults or daisyUI', async () => {
+  const ours = tailwindEntries(names).map(([theme]) => theme)
+  const daisyVariables = (await import('daisyui/functions/variables')).default
+  const daisyThemes = (await import('daisyui/theme/object')).default
+  const ns = { colors: 'color', borderRadius: 'radius' }
+  const daisyNames = new Set([
+    ...Object.entries(daisyVariables).flatMap(([group, map]) => Object.keys(map).map((key) => `--${ns[group]}-${key}`)),
+    ...Object.values(daisyThemes).flatMap((theme) => Object.keys(theme).filter((k) => k.startsWith('--'))),
+    ...[...read('node_modules/daisyui/themes.css').matchAll(/(--[\w-]+):/g)].map((m) => m[1]),
+  ])
+  const tailwindNames = new Set(tailwindThemeNames())
+  assert.ok(tailwindNames.size > 300 && daisyNames.size > 25)
+  for (const name of ours) {
+    assert.ok(!tailwindNames.has(name), `${name} is a Tailwind default`)
+    assert.ok(!daisyNames.has(name), `${name} is a daisyUI name`)
+  }
+  assert.deepEqual(Object.keys(TAILWIND_DEFAULTS).filter((n) => !tailwindNames.has(n)), [], 'rebound defaults must be Tailwind names')
+  const daisyCss = read('node_modules/daisyui/daisyui.css')
+  assert.doesNotMatch(daisyCss, /\.ods[-\w]/, 'daisyUI ships a class starting with ods')
+  const candidates = [...VARIANTS.map((v) => `ods-${v}:order-1`), 'ods-dark:order-1', 'ods-light:order-1']
+  const without = await build('@import "tailwindcss"; @plugin "daisyui" { themes: false; }', candidates)
+  for (const c of candidates) assert.ok(!without.includes(c.replace(':', '\\:')), `${c} exists without the ODS theme`)
+})
+
+test('the daisyUI plugin path emits only the ods theme, in the base layer before daisyUI base rules', async () => {
+  const css = await build('@import "tailwindcss"; @plugin "daisyui" { themes: false; } @import "./daisyui/theme.css";', ['btn', 'btn-primary', 'card'])
+  const tree = postcss.parse(css)
+  const themes = []
+  tree.walkRules((rule) => {
+    if (rule.some((d) => d.prop === '--color-primary')) themes.push(rule)
+  })
+  assert.equal(themes.length, 1, 'one rule declares --color-primary')
+  const [theme] = themes
+  assert.equal(theme.selector.replace(/\s+/g, ''), ':where(:root),[data-theme=ods]')
+  assert.equal(theme.parent.type === 'atrule' && `${theme.parent.name} ${theme.parent.params}`, 'layer base')
+  assert.ok(!theme.some((d) => d.prop === 'color-scheme'), 'ODS owns color-scheme')
+  for (const [name] of DAISYUI) assert.ok(theme.some((d) => d.prop === name), name)
+  let after = false, daisyBase = false
+  theme.parent.each((node) => {
+    if (node === theme) after = true
+    else if (after && node.type === 'rule' && /\[data-theme\]/.test(node.selector)) daisyBase = true
+  })
+  assert.ok(daisyBase, 'daisyUI base rules follow the authored ods theme')
+  assert.doesNotMatch(css, /\[data-theme=(light|dark)\]/)
+  assert.doesNotMatch(css, /theme-controller\[value=ods\]/)
+})
+
+test('the CDN bridge is unlayered and outweighs every bundled theme selector except the unsupported theme controller', () => {
+  const tree = postcss.parse(read('daisyui/cdn.css'))
+  tree.walkAtRules((at) => assert.fail(`unexpected @${at.name}`))
+  const selectors = []
+  tree.walkRules((rule) => selectors.push(rule.selector))
+  assert.deepEqual(selectors, [':root[data-ods-variant]', ':root[data-ods-variant][data-ods-scheme=dark]'])
+  for (const file of ['daisyui.css', 'themes.css']) {
+    const css = read(`node_modules/daisyui/${file}`)
+    assert.doesNotMatch(css, /prefers-color-scheme/, file)
+    let count = 0
+    postcss.parse(css).walkRules((rule) => {
+      if (!rule.some((d) => d.prop === '--color-primary')) return
+      for (const selector of rule.selectors.filter((s) => !s.includes('theme-controller'))) {
+        count++
+        assert.match(selector, /^(:root|\[data-theme="?[\w-]+"?\])$/, `${file}: ${selector} weighs more than (0,1,0)`)
+      }
+    })
+    assert.ok(count > 1, file)
+  }
+})
