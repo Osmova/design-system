@@ -235,7 +235,7 @@ export function createOdsKernel(): OdsKernel {
 
   function written(el: MarkerTarget, darkClass: string): MarkerSnapshot {
     var shot = snapshot(el, darkClass)
-    return { attrs: shot.attrs, cls: shot.cls, scheme: shot.scheme }
+    return { attrs: shot.attrs, cls: shot.cls, scheme: shot.scheme, classAttr: shot.classAttr }
   }
 
   function setOrRemove(el: MarkerTarget, name: string, value: string | null): void {
@@ -290,7 +290,8 @@ export function createOdsKernel(): OdsKernel {
     }
     var priority = el.style && el.style.getPropertyPriority ? el.style.getPropertyPriority('color-scheme') : ''
     if (getScheme(el) === wrote.scheme && priority === '') setScheme(el, prior.scheme, prior.priority || '', Boolean(prior.styleAttr))
-    if (darkClass && wrote.cls !== null && hasClass(el, darkClass) === wrote.cls) setClass(el, darkClass, Boolean(prior.cls), Boolean(prior.classAttr))
+    // An empty class attribute that was absent after the last paint is the app's, not the runtime's.
+    if (darkClass && wrote.cls !== null && hasClass(el, darkClass) === wrote.cls) setClass(el, darkClass, Boolean(prior.cls), Boolean(prior.classAttr) || wrote.classAttr === false)
   }
 
   // The pre-runtime values of `el`, per marker: the bootstrap's prior where the page still holds what it wrote, the live value elsewhere.

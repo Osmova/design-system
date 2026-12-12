@@ -3,10 +3,23 @@ import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
 import { chromium } from '@playwright/test'
+import { createSSRApp, h } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 import { themeBootstrap } from '@osmova/design-system'
+import { createDesignSystem, useDesignSystem } from '@osmova/design-system/vue'
 
 const root = new URL('../../', import.meta.url)
 const require = createRequire(import.meta.url)
+
+const toggle = (h, useDesignSystem) => ({
+  setup() {
+    const ds = useDesignSystem()
+    return () => h('button', { id: 'toggle', class: ds.scheme.value, 'aria-pressed': String(ds.isDark.value) }, ds.scheme.value)
+  },
+})
+const ssrApp = createSSRApp(toggle(h, useDesignSystem))
+ssrApp.use(createDesignSystem({ darkClass: 'dark' }))
+const ssrHtml = await renderToString(ssrApp)
 
 const options = { variant: 'shadcn', shadcnBaseColor: 'zinc', darkClass: 'dark', storageKey: 'app.theme' }
 const strict = "default-src 'none'; script-src 'self'"
@@ -52,6 +65,20 @@ const follower = createDesignController({ persist: false, darkClass: 'dark' })
 const fixed = createDesignController({ mode: 'light', syncWithSystem: false, persist: false, darkClass: 'dark' })
 follower.start(); fixed.start()
 window.owners = { follower, fixed }
+</script></body></html>`],
+  '/hydrate.html': ['', `<!doctype html><html data-ods-dark-class="dark"><head><script src="/dist/bootstrap.js"></script>
+<script type="importmap">{"imports":{"vue":"/vue.js"}}</script></head><body><div id="app">${ssrHtml}</div>
+<script type="module">
+import { createSSRApp, h, nextTick } from 'vue'
+import { createDesignSystem, useDesignSystem } from '/dist/vue/index.js'
+const observer = new MutationObserver(() => {})
+observer.observe(document.documentElement, { attributes: true })
+const app = createSSRApp((${toggle.toString()})(h, useDesignSystem))
+app.use(createDesignSystem({ darkClass: 'dark' }))
+app.mount('#app')
+await nextTick()
+const el = document.getElementById('toggle')
+window.hydrated = { cls: el.className, pressed: el.getAttribute('aria-pressed'), text: el.textContent, root: document.documentElement.className, mutations: observer.takeRecords().map((r) => r.attributeName) }
 </script></body></html>`],
   '/vue.html': ['', `<!doctype html><html><head><script type="importmap">{"imports":{"vue":"/vue.js"}}</script></head><body><div id="app"></div>
 <script type="module">
@@ -107,7 +134,7 @@ try {
   assert.equal(run.boot.cls, 'dark')
   assert.equal(run.boot.scheme, 'dark')
   assert.equal(run.boot.attrs.style, 'color-scheme: dark;')
-  assert.deepEqual(JSON.parse(run.boot.attrs['data-ods-boot']).written, { attrs: { 'data-ods-variant': 'shadcn', 'data-ods-scheme': 'dark', 'data-ods-shadcn-base-color': 'zinc', 'data-ods-shadcn-accent': null, 'data-ods-ink': null }, cls: true, scheme: 'dark' })
+  assert.deepEqual(JSON.parse(run.boot.attrs['data-ods-boot']).written, { attrs: { 'data-ods-variant': 'shadcn', 'data-ods-scheme': 'dark', 'data-ods-shadcn-base-color': 'zinc', 'data-ods-shadcn-accent': null, 'data-ods-ink': null }, cls: true, scheme: 'dark', classAttr: true })
   assert.deepEqual(run.result.state, { mode: 'dark', scheme: 'dark', prefersDark: false, variant: 'shadcn', shadcnBaseColor: 'zinc', shadcnAccent: 'none', inkColor: 'charcoal' })
   assert.deepEqual(run.result.mutations, [], 'controller start must not write what the bootstrap already painted')
   checks += 11
@@ -160,6 +187,13 @@ try {
   assert.deepEqual(await page.evaluate(() => [document.documentElement.dataset.odsScheme, document.documentElement.className]), ['dark', 'dark'])
   checks += 2
 
+  // SSR hydration: the server rendered light, the stored preference is dark; markup switches after hydration, <html> is never repainted.
+  await seed({ 'ods.theme': { mode: 'dark' } }, 'light')
+  await page.goto(`${origin}/hydrate.html`)
+  await page.waitForFunction(() => window.hydrated)
+  assert.deepEqual(await page.evaluate(() => window.hydrated), { cls: 'dark', pressed: 'true', text: 'dark', root: 'dark', mutations: [] })
+  checks += 1
+
   // /vue plugin in a real app: reactive refs, then unmount removes every runtime marker.
   await seed({ 'ods.theme': { variant: 'zen' } }, 'light')
   await page.goto(`${origin}/vue.html`)
@@ -174,7 +208,7 @@ try {
   checks += 6
 
   assert.deepEqual(errors, [])
-  console.log(`csp-browser: ${checks} checks passed (external script-src 'self', nonce inline, teardown edits, owners, /vue plugin)`)
+  console.log(`csp-browser: ${checks} checks passed (external script-src 'self', nonce inline, teardown edits, owners, SSR hydration, /vue plugin)`)
 } finally {
   await browser.close()
   server.close()

@@ -133,7 +133,8 @@ export function createDesignController(input: ControllerOptions = {}): DesignCon
       if (target) {
         entry = targets.get(target) ?? null
         if (!entry) {
-          const base = target === root ? kernel.baseline(target, options.darkClass) : { prior: kernel.snapshot(target, options.darkClass), adopted: null }
+          const isRoot = target === root || target.ownerDocument?.documentElement === target
+          const base = isRoot ? kernel.baseline(target, options.darkClass) : { prior: kernel.snapshot(target, options.darkClass), adopted: null }
           entry = { prior: base.prior, written: null, adopted: base.adopted, owners: [] }
           targets.set(target, entry)
         }
@@ -148,10 +149,11 @@ export function createDesignController(input: ControllerOptions = {}): DesignCon
     destroy() {
       detach()
       if (target && entry) {
+        const painting = entry.owners[entry.owners.length - 1] === paint
         entry.owners = entry.owners.filter((owner) => owner !== paint)
         const next = entry.owners[entry.owners.length - 1]
         if (next) {
-          next()
+          if (painting) next()
         } else {
           if (entry.written) kernel.restoreMarkers(target, entry.prior, entry.written, options.darkClass)
           if (entry.adopted !== null && target.getAttribute('data-ods-boot') === entry.adopted) target.removeAttribute('data-ods-boot')

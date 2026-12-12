@@ -27,14 +27,18 @@ export const DESIGN_SYSTEM_KEY: InjectionKey<DesignSystemContext> = Symbol('osmo
 export function createDesignSystem(source: ControllerOptions | DesignController = {}): DesignSystemPlugin {
   const owned = !isController(source)
   const controller = isController(source) ? source : createDesignController(source)
+  // What a server render shows: the state before start(); apps render it until mounted so hydration matches.
+  const initial = controller.get()
   let installs = 0
 
   return {
     controller,
     install(app) {
-      const state = shallowRef(controller.get())
+      let mounted = Boolean(app._container)
+      let cleaned = false
+      const state = shallowRef(initial)
       const unsubscribe = controller.subscribe((value) => {
-        state.value = value
+        if (mounted) state.value = value
       })
       app.provide(DESIGN_SYSTEM_KEY, {
         controller,
@@ -50,7 +54,18 @@ export function createDesignSystem(source: ControllerOptions | DesignController 
       })
       installs++
       controller.start()
+      if (mounted) state.value = controller.get()
+      const mount = app.mount
+      app.mount = ((...args: Parameters<typeof mount>) => {
+        const instance = mount.apply(app, args)
+        mounted = true
+        state.value = controller.get()
+        return instance
+      }) as typeof mount
       onUnmount(app, () => {
+        // Vue 3.5 runs plugin cleanups again on a repeated unmount().
+        if (cleaned) return
+        cleaned = true
         unsubscribe()
         if (--installs === 0 && owned) controller.destroy()
       })
