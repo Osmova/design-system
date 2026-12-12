@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 import postcss from 'postcss'
 import * as sass from 'sass'
 import { SASS_OPTIONS, VARIANTS, checkOrphans, generateSass, ownerOf, readTokens, sassLiteral, tokenNames } from './build-tokens.mjs'
-import { declarations, leaves, mask, squash } from './extract-012.mjs'
+import { declarations, leaves, mask, rewriteSource, squash } from './extract-012.mjs'
 import { inventoryErrors, publishedArtifacts } from './check-quasar-parity.mjs'
 
 const root = new URL('../', import.meta.url)
@@ -235,6 +235,48 @@ test('a value flag without a value fails', () => {
     assert.notEqual(run.status, 0, args.join(' '))
     assert.match(run.stderr, /needs a value/, args.join(' '))
   }
+})
+
+test('a call to an indented own function is derivation, not a literal', () => {
+  assert.deepEqual(leaves('  @function f() { @return $x; }\n$a: f();\n$b: (k: f());\n$c: 1;\n').map((d) => d.name), ['c'])
+  const run = extractWith('_default.scss', (s) => s.replace('$font: (', "$display-family: 'Segoe UI' !default;\n  @function display-family() { @return $display-family; }\n$font: (").replace('  display: null,', '  display: display-family(),'))
+  assert.notEqual(run.status, 0)
+  assert.match(run.stderr, /_default\.scss reads gen\.\$font, which tokens\/base\.tokens\.json does not define/)
+})
+
+test('a setting declared before the @use rules is extracted and rewritten after a generated import', () => {
+  const run = extractWith('_shadows.scss', (s) => `$shadow-default-scheme: light !default;\n${s.replace('@function ods-shadow($step, $scheme: light,', '@function ods-shadow($step, $scheme: $shadow-default-scheme,')}`)
+  assert.equal(run.status, 1, run.stderr)
+  assert.match(run.stdout, /^added base\.shadows\.shadow-default-scheme$/m)
+  assert.match(run.stdout, /\(1 leaves, 0 shapes, 1 Sass modules\)$/m)
+  const rewritten = rewriteSource('_probe.scss', "$scheme: light !default;\n@use 'sass:map';\n$m: (a: $scheme);\n")
+  assert.equal(rewritten, "@use 'generated/probe' as gen;\n$scheme: gen.$scheme !default;\n@use 'sass:map';\n$m: (a: $scheme);\n")
+  const dir = join(fixtures, 'early')
+  mkdirSync(join(dir, 'generated'), { recursive: true })
+  writeFileSync(join(dir, 'generated/_probe.scss'), '$scheme: light;\n')
+  writeFileSync(join(dir, '_probe.scss'), rewritten)
+  assert.equal(sass.compileString("@use 'sass:map'; @use 'probe' with ($scheme: dark); a { b: map.get(probe.$m, a); }", { loadPaths: [dir], style: 'compressed' }).css, 'a{b:dark}')
+})
+
+test('an overlay compiles its dependencies from the release named by --ref', () => {
+  const repo = fileURLToPath(new URL('../../', root))
+  const env = { ...process.env, GIT_OBJECT_DIRECTORY: join(fixtures, 'objects'), GIT_ALTERNATE_OBJECT_DIRECTORIES: execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: repo, encoding: 'utf8' }).trim() + '/objects' }
+  const git = (args, input) => execFileSync('git', args, { cwd: repo, env, input, encoding: 'utf8' }).trim()
+  const blob = (text) => git(['hash-object', '-w', '--stdin'], text)
+  const tree = (base, swap) => git(['mktree'], git(['ls-tree', base]).split('\n').map((line) => { const name = line.split('\t')[1]; return name in swap ? line.replace(/ (blob|tree) \w+\t/, ` $1 ${swap[name]}\t`) : line }).join('\n') + '\n')
+  const wrap = (name, id) => git(['mktree'], `040000 tree ${id}\t${name}\n`)
+  mkdirSync(join(fixtures, 'objects'), { recursive: true })
+  const base = '89da8b0:packages/quasar/src/tokens'
+  const one = upstream('variants/_one.scss').replace('// One:', "@use '../shadows';\n// One:").replace('radius-lg: 24px', 'radius-lg: shadows.$pill-radius')
+  const tokens = tree(base, { '_shadows.scss': blob(upstream('_shadows.scss').replace("@use 'sass:map';\n", "@use 'sass:map';\n$pill-radius: 24px !default;\n")), variants: tree(`${base}/variants`, { '_one.scss': blob(one) }) })
+  const release = wrap('src', wrap('tokens', tokens))
+  writeFileSync(join(fixtures, 'one-r2.scss'), one)
+  const overlay = (...args) => spawnSync('node', ['scripts/extract-012.mjs', '--diff', ...args, '--overlay', `variants/_one.scss=${join(fixtures, 'one-r2.scss')}`], { cwd: fileURLToPath(root), env, encoding: 'utf8' })
+  assert.match(overlay().stderr, /Undefined variable/)
+  const run = overlay('--ref', release, '--src', 'src/tokens')
+  assert.notEqual(run.status, 0)
+  assert.doesNotMatch(run.stderr, /Undefined variable/)
+  assert.match(run.stderr, /variants\/_one\.scss reads gen\.\$values, which tokens\/variants\/one\.tokens\.json does not define/)
 })
 
 test('whitespace inside a quoted string of a function body is a Sass difference', () => {

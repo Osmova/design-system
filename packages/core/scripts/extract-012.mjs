@@ -81,7 +81,7 @@ export function declarations(source) {
 // Calls to module or namespaced Sass functions are derivation, not values: they stay in Sass.
 // String interpolation can hide a variable (a `!default` setting) from the scan, so a leaf candidate holding one fails.
 export function leaves(source, label = 'Sass source') {
-  const own = [...mask(source).matchAll(/^@function\s+([\w-]+)/gm)].map((m) => m[1])
+  const own = [...mask(source).matchAll(/^[ \t]*@function\s+([\w-]+)/gm)].map((m) => m[1])
   const calls = (rhs) => /[\w-]\.[\w-]+\(/.test(rhs) || own.some((name) => new RegExp(`(^|[^\\w.-])${name}\\(`).test(rhs))
   const seen = new Set()
   return declarations(source).filter((d) => {
@@ -98,6 +98,9 @@ const lastUse = (source) => {
   for (const m of mask(source).matchAll(/^[ \t]*@(?:use|forward)\b[^;]*;/gm)) end = m.index + m[0].length
   return end
 }
+
+// Where an added `@use` goes in `out`: after the last import, or first when a leaf (a setting) precedes an import.
+const useAt = (source, found, out) => (found.some((leaf) => leaf.start < lastUse(source)) ? 0 : lastUse(out))
 
 // Comments dropped and whitespace collapsed outside strings; string contents (outside #{...}) are kept verbatim.
 export function squash(text) {
@@ -181,11 +184,12 @@ export function extract() {
       sources[path] = source
       const helper = path.includes('/') ? '../ods-extract' : 'ods-extract'
       let out = source
-      for (const leaf of leaves(source, path).reverse()) {
+      const found = leaves(source, path)
+      for (const leaf of [...found].reverse()) {
         out = `${out.slice(0, leaf.end)}\n$_ods-extract-${leaf.name}: ods-extract.walk('${module}', '${leaf.name}', (), $${leaf.name});${out.slice(leaf.end)}`
       }
-      const at = lastUse(out)
-      writeFileSync(file, `${out.slice(0, at)}\n@use '${helper}';${out.slice(at)}`)
+      const at = useAt(source, found, out)
+      writeFileSync(file, at ? `${out.slice(0, at)}\n@use '${helper}';${out.slice(at)}` : `@use '${helper}';\n${out}`)
     }
     const groups = {}
     const node = (module, name, path) => {
@@ -231,7 +235,7 @@ export function rewriteSource(path, source) {
   for (const leaf of [...found].reverse()) {
     out = `${out.slice(0, leaf.start)}$${leaf.name}: gen.$${leaf.name}${leaf.isDefault ? ' !default' : ''};${out.slice(leaf.end)}`
   }
-  const at = lastUse(out)
+  const at = useAt(source, found, out)
   const target = `${path.includes('/') ? '../' : ''}generated/${path.replace(/\.scss$/, '').replace(/(^|\/)_/, '$1')}`
   return at ? `${out.slice(0, at)}\n@use '${target}' as gen;${out.slice(at)}` : `@use '${target}' as gen;\n${out}`
 }
