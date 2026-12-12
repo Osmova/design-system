@@ -20,6 +20,10 @@ const toggle = (h, useDesignSystem) => ({
 const ssrApp = createSSRApp(toggle(h, useDesignSystem))
 ssrApp.use(createDesignSystem({ darkClass: 'dark' }))
 const ssrHtml = await renderToString(ssrApp)
+const requestApp = createSSRApp(toggle(h, useDesignSystem))
+requestApp.use(createDesignSystem({ darkClass: 'dark' }))
+requestApp.runWithContext(() => useDesignSystem()).set({ mode: 'dark' })
+const requestHtml = await renderToString(requestApp)
 
 const options = { variant: 'shadcn', shadcnBaseColor: 'zinc', darkClass: 'dark', storageKey: 'app.theme' }
 const strict = "default-src 'none'; script-src 'self'"
@@ -79,6 +83,20 @@ app.mount('#app')
 await nextTick()
 const el = document.getElementById('toggle')
 window.hydrated = { cls: el.className, pressed: el.getAttribute('aria-pressed'), text: el.textContent, root: document.documentElement.className, mutations: observer.takeRecords().map((r) => r.attributeName) }
+</script></body></html>`],
+  '/hydrate-request.html': ['', `<!doctype html><html data-ods-dark-class="dark"><head><script src="/dist/bootstrap.js"></script>
+<script type="importmap">{"imports":{"vue":"/vue.js"}}</script></head><body><div id="app">${requestHtml}</div>
+<script type="module">
+import { createSSRApp, h, nextTick } from 'vue'
+import { createDesignSystem, useDesignSystem } from '/dist/vue/index.js'
+const observer = new MutationObserver(() => {})
+observer.observe(document.getElementById('app'), { attributes: true, subtree: true })
+const app = createSSRApp((${toggle.toString()})(h, useDesignSystem))
+app.use(createDesignSystem({ darkClass: 'dark', mode: 'dark' }))
+app.mount('#app')
+await nextTick()
+const el = document.getElementById('toggle')
+window.hydrated = { cls: el.className, pressed: el.getAttribute('aria-pressed'), drift: observer.takeRecords().map((r) => r.attributeName) }
 </script></body></html>`],
   '/vue.html': ['', `<!doctype html><html><head><script type="importmap">{"imports":{"vue":"/vue.js"}}</script></head><body><div id="app"></div>
 <script type="module">
@@ -193,6 +211,14 @@ try {
   await page.waitForFunction(() => window.hydrated)
   assert.deepEqual(await page.evaluate(() => window.hydrated), { cls: 'dark', pressed: 'true', text: 'dark', root: 'dark', mutations: [] })
   checks += 1
+
+  // Request-time server state (e.g. from a cookie); a client created with the same options hydrates without attribute drift.
+  assert.match(requestHtml, /class="dark" aria-pressed="true"/)
+  await seed({ 'ods.theme': { mode: 'dark' } }, 'light')
+  await page.goto(`${origin}/hydrate-request.html`)
+  await page.waitForFunction(() => window.hydrated)
+  assert.deepEqual(await page.evaluate(() => window.hydrated), { cls: 'dark', pressed: 'true', drift: [] })
+  checks += 2
 
   // /vue plugin in a real app: reactive refs, then unmount removes every runtime marker.
   await seed({ 'ods.theme': { variant: 'zen' } }, 'light')

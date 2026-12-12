@@ -27,14 +27,15 @@ export const DESIGN_SYSTEM_KEY: InjectionKey<DesignSystemContext> = Symbol('osmo
 export function createDesignSystem(source: ControllerOptions | DesignController = {}): DesignSystemPlugin {
   const owned = !isController(source)
   const controller = isController(source) ? source : createDesignController(source)
-  // What a server render shows: the state before start(); apps render it until mounted so hydration matches.
+  // What a server render of these options shows; a client app renders it until mounted so hydration matches.
   const initial = controller.get()
   let installs = 0
 
   return {
     controller,
     install(app) {
-      let mounted = Boolean(app._container)
+      // The server never mounts: its state stays live so request-time set() calls render.
+      let mounted = Boolean(app._container) || typeof window === 'undefined'
       let cleaned = false
       const state = shallowRef(initial)
       const unsubscribe = controller.subscribe((value) => {

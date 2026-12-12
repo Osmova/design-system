@@ -140,3 +140,10 @@ test('/vue: a repeated unmount of one app does not tear down the other app\'s th
   assert.equal(env.html.attrs.size, 0)
   assert.equal(env.listeners.size, 0)
 })
+
+test('/vue on the server: a request-time set() before renderToString() is rendered', async () => {
+  const app = createSSRApp({ setup: () => { const ds = useDesignSystem(); return () => h('p', `${ds.scheme.value}/${ds.variant.value}`) } })
+  app.use(createDesignSystem())
+  app.runWithContext(() => useDesignSystem()).set({ mode: 'dark', variant: 'zen' })
+  assert.equal(await renderToString(app), '<p>dark/zen</p>')
+})
