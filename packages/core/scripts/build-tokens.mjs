@@ -1,6 +1,6 @@
 // Builds the core token outputs from tokens/*.tokens.json:
 // generated Sass leaves, dist/css/tokens.css (all variants), dist/css/variants/<v>.css (base + one) and dist/tokens/manifest.json.
-// Usage: node scripts/build-tokens.mjs [--check]   (--check: fail on stale generated Sass, write nothing)
+// Usage: node scripts/build-tokens.mjs [--check]   (--check: fail on stale generated Sass or src/tokens.ts, write nothing)
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -182,7 +182,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     else { mkdirSync(join(file, '..'), { recursive: true }); writeFileSync(file, content) }
   }
   if (stale.length) throw new Error(`stale generated Sass, run build:tokens: ${stale.join(', ')}`)
-  console.log(`${leafCount} DTCG leaves checked; generated Sass ${check ? 'fresh' : 'written'}`)
+  if (check) {
+    let current = null
+    try { current = readFileSync(new URL('src/tokens.ts', ROOT), 'utf8') } catch {}
+    if (current !== tokensModule(manifest(compileTokens()).tokens.map(({ name }) => name))) throw new Error('stale src/tokens.ts, run build:tokens')
+  }
+  console.log(`${leafCount} DTCG leaves checked; generated Sass${check ? ' and src/tokens.ts fresh' : ' written'}`)
   if (!check) {
     const out = fileURLToPath(new URL('dist/css/', ROOT))
     const css = compileTokens()
