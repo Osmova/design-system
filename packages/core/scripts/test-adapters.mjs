@@ -5,14 +5,15 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { compile } from '@tailwindcss/node'
 import postcss from 'postcss'
-import { DAISYUI, TAILWIND_DEFAULTS, generate, manifestNames, tailwindEntries } from './build-adapters.mjs'
+import { DAISYUI, TAILWIND_DEFAULTS, generate, tailwindEntries, tokenSets } from './build-adapters.mjs'
 import { VARIANTS } from './build-tokens.mjs'
 
 const root = new URL('../', import.meta.url)
 const base = fileURLToPath(root)
 const read = (path) => readFileSync(new URL(path, root), 'utf8')
 const pkg = JSON.parse(read('package.json'))
-const names = manifestNames()
+const sets = tokenSets()
+const names = sets.universal
 const FILES = ['tailwind/theme.css', 'tailwind/dark.css', 'daisyui/theme.css', 'daisyui/cdn.css']
 
 async function build(css, candidates) {
@@ -25,16 +26,21 @@ test('generated adapter themes are fresh', () => {
   for (const [path, content] of Object.entries(generate(names))) assert.equal(read(path), content, path)
 })
 
-test('every ODS name the adapter files read is a public manifest name', () => {
+test('every ODS name the adapter files read is a public manifest name declared in all 8 variants', () => {
+  assert.ok(names.length > 400 && names.length < sets.manifest.length, `${names.length} of ${sets.manifest.length}`)
   for (const path of FILES) {
     const used = [...read(path).matchAll(/var\((--_?ods-[\w-]+)\)/g)].map((m) => m[1])
     assert.ok(path === 'tailwind/dark.css' || used.length > 0, path)
     for (const name of used) assert.ok(names.includes(name.slice('--ods-'.length)), `${path}: ${name}`)
+    for (const name of used) assert.ok(sets.manifest.includes(name.slice('--ods-'.length)), `${path}: ${name}`)
     assert.doesNotMatch(read(path), /--_ods-/, path)
   }
 })
 
-test('a table name missing from the manifest or a rule matching nothing fails generation', () => {
+test('a table name missing from the manifest or from one variant, or a rule matching nothing, fails generation', () => {
+  const shadcnOnly = sets.manifest.filter((n) => !names.includes(n))
+  assert.ok(shadcnOnly.includes('color-accent-hover') && shadcnOnly.includes('surface-secondary-soft'))
+  assert.ok(!tailwindEntries(names).some(([, n]) => shadcnOnly.includes(n)))
   assert.throws(() => generate(names.filter((n) => n !== 'control-size-md')), /control-size-md/)
   assert.throws(() => generate(names.filter((n) => n !== 'text-on-negative')), /text-on-negative/)
   assert.throws(() => generate(names.filter((n) => !n.startsWith('radius-'))), /radius rule .* matches no token/)
