@@ -10,22 +10,34 @@
   "files": [
     "dist",
     "scss",
-    "tokens"
+    "tokens",
+    "tailwind",
+    "daisyui"
   ],
   "exports": {
     "./tokens.json": "./dist/tokens/manifest.json",
     "./css": "./dist/css/tokens.css",
     "./css/variants/*": "./dist/css/variants/*.css",
     "./scss": "./scss/_index.scss",
+    "./tailwind": "./tailwind/theme.css",
+    "./tailwind/dark": "./tailwind/dark.css",
+    "./daisyui": "./daisyui/theme.css",
+    "./daisyui/cdn.css": "./daisyui/cdn.css",
     "./package.json": "./package.json"
   },
   "scripts": {
+    "build": "node scripts/build-tokens.mjs && node scripts/build-adapters.mjs",
     "build:tokens": "node scripts/build-tokens.mjs",
     "check:tokens": "node scripts/build-tokens.mjs --check",
+    "build:adapters": "node scripts/build-adapters.mjs",
+    "check:adapters": "node scripts/build-adapters.mjs --check",
     "extract:012": "node scripts/extract-012.mjs",
     "check:sync": "node scripts/extract-012.mjs --diff",
     "test:tokens": "node --test scripts/test-tokens.mjs",
     "test:tokens:browser": "node scripts/test-tokens-browser.mjs",
+    "test:adapters": "node --test scripts/test-adapters.mjs",
+    "test:adapters:browser": "pnpm -C ../../apps/sandbox-daisyui test",
+    "test:adapters:pack": "node scripts/test-adapters-pack.mjs",
     "check:quasar-parity": "node scripts/check-quasar-parity.mjs",
     "check:packed-quasar-scss": "node scripts/check-packed-quasar-scss.mjs",
     "pack:dry": "npm pack --dry-run --json"
@@ -47,9 +59,24 @@
   "devDependencies": {
     "css-tree": "3.2.1",
     "postcss": "^8.5.32",
-    "sass": "^1.105.1"
+    "sass": "^1.105.1",
+    "@tailwindcss/node": "4.3.3",
+    "daisyui": "5.7.50",
+    "tailwindcss": "4.3.3"
   },
   "engines": {
     "node": ">=20.19 <27"
+  },
+  "peerDependencies": {
+    "daisyui": "~5.7.50",
+    "tailwindcss": "^4"
+  },
+  "peerDependenciesMeta": {
+    "daisyui": {
+      "optional": true
+    },
+    "tailwindcss": {
+      "optional": true
+    }
   }
 }
