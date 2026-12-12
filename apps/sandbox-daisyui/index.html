@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" data-ods-variant="default" data-ods-scheme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ODS sandbox: Tailwind 4 + daisyUI 5</title>
+    <link rel="stylesheet" href="./src/daisyui.css" />
+  </head>
+  <body>
+    <main id="app" class="p-ods-lg flex flex-col gap-ods-md">
+      <header class="flex gap-ods-sm items-center">
+        <label class="label">Variant <select id="variant" class="select select-sm"></select></label>
+        <label class="label">Scheme <select id="scheme" class="select select-sm"></select></label>
+      </header>
+
+      <section class="flex flex-wrap gap-ods-sm">
+        <button id="btn-base" class="btn">Button</button>
+        <button id="btn-primary" class="btn btn-primary">Primary</button>
+        <button id="btn-secondary" class="btn btn-secondary">Secondary</button>
+        <button id="btn-accent" class="btn btn-accent">Accent</button>
+        <button id="btn-neutral" class="btn btn-neutral">Neutral</button>
+        <button id="btn-info" class="btn btn-info">Info</button>
+        <button id="btn-success" class="btn btn-success">Success</button>
+        <button id="btn-warning" class="btn btn-warning">Warning</button>
+        <button id="btn-error" class="btn btn-error">Error</button>
+      </section>
+
+      <section class="flex flex-wrap gap-ods-sm items-center">
+        <input id="input" class="input" placeholder="Input" />
+        <select id="select" class="select"><option>Select</option></select>
+        <input id="checkbox" type="checkbox" class="checkbox" checked />
+        <input id="toggle" type="checkbox" class="toggle" checked />
+      </section>
+
+      <div id="card" class="card card-border bg-base-100 w-80">
+        <div class="card-body">
+          <h2 class="card-title">Card</h2>
+          <p>Body text on base-100. <code id="code">code</code></p>
+        </div>
+      </div>
+
+      <section class="flex flex-col gap-ods-sm">
+        <div id="tw-utilities" class="bg-ods-primary text-ods-text-on-primary rounded-ods-field h-ods-control-md px-ods-sm">Namespaced utilities</div>
+        <div id="tw-variant" class="ods-win:order-1 ods-ink:order-2 ods-one:order-3 ods-term:order-4 ods-shadcn:order-5 ods-zen:order-6 ods-default:order-7 ods-glass:order-8">Variant probe</div>
+        <div id="tw-scheme" class="ods-dark:indent-[1px] ods-light:indent-[2px] dark:tracking-[3px]">Scheme probe</div>
+      </section>
+    </main>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
