@@ -46,7 +46,7 @@ test('a table name missing from the manifest or from one variant, or a rule matc
   assert.ok(shadcnOnly.includes('color-accent-hover') && shadcnOnly.includes('surface-secondary-soft'))
   assert.ok(!tailwindEntries(names).some(([, n]) => shadcnOnly.includes(n)))
   assert.throws(() => generate(names.filter((n) => n !== 'control-size-md')), /control-size-md/)
-  assert.throws(() => generate(names.filter((n) => n !== 'text-on-negative')), /text-on-negative/)
+  assert.throws(() => generate(names.filter((n) => n !== 'fg-negative')), /fg-negative/)
   assert.throws(() => generate(names.filter((n) => !n.startsWith('radius-'))), /radius rule .* matches no token/)
 })
 
