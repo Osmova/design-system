@@ -1,7 +1,7 @@
 // Builds the Tailwind v4 theme and the daisyUI 5 `ods` theme from the tables below, checked against the token manifest.
 // Tables read only public names that every variant declares, so each mapped value exists in all 8 variants.
 // Usage: node scripts/build-adapters.mjs [--check]   (--check: fail on a stale output, write nothing)
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { VARIANTS, compileTokens, manifest, partition, tokenNames } from './build-tokens.mjs'
@@ -109,7 +109,9 @@ export function tokenSets(css = compileTokens()) {
   return { manifest: all, universal: all.filter((name) => declared.every((set) => set.has(name))) }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+export const isEntry = (argv1, url = import.meta.url) => Boolean(argv1) && realpathSync(argv1) === realpathSync(fileURLToPath(url))
+
+if (isEntry(process.argv[1])) {
   const check = process.argv.includes('--check')
   const outputs = generate(tokenSets().universal)
   const stale = []

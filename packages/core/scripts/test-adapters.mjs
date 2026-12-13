@@ -1,10 +1,14 @@
 // Node checks of the Tailwind and daisyUI themes: freshness, manifest names, compilation through the pinned Tailwind, collisions.
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { compile } from '@tailwindcss/node'
 import postcss from 'postcss'
+import * as adapters from './build-adapters.mjs'
 import { DAISYUI, TAILWIND_DEFAULTS, generate, tailwindEntries, tokenSets } from './build-adapters.mjs'
 import { VARIANTS } from './build-tokens.mjs'
 
@@ -161,5 +165,18 @@ test('the CDN bridge is unlayered and outweighs every bundled theme selector exc
       }
     })
     assert.ok(count > 1, file)
+  }
+})
+
+test('check:adapters compares when started through a symlinked path or a path with a space', () => {
+  const work = mkdtempSync(join(tmpdir(), 'ods adapters '))
+  try {
+    for (const dir of ['linked', 'with space']) symlinkSync(base, join(work, dir))
+    const out = execFileSync(process.execPath, [join(work, 'with space', 'scripts/build-adapters.mjs'), '--check'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+    assert.match(out, /adapter themes fresh/)
+    for (const dir of ['linked', 'with space']) assert.equal(adapters.isEntry?.(join(work, dir, 'scripts/build-adapters.mjs'), new URL('build-adapters.mjs', import.meta.url).href), true, dir)
+    assert.equal(adapters.isEntry?.(undefined), false)
+  } finally {
+    rmSync(work, { recursive: true, force: true })
   }
 })
