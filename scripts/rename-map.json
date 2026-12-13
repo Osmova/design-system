@@ -131,7 +131,8 @@
       "qds-next",
       "qds-playwright",
       "qds-bar-",
-      "qds-tabs-"
+      "qds-tabs-",
+      "bastvi.quasar-design-system.theme"
     ]
   }
 }

@@ -15,10 +15,13 @@ const RULES = MAP.rules.map((rule) => ({
   replace: rule.replace,
 }))
 const TOKEN = /(?<![A-Za-z0-9_-])qds-[A-Za-z0-9_-]*/g
+// Kept entries that are not qds- tokens are exact strings, masked verbatim.
+const LITERALS = MAP.keep.tokens.filter((t) => !t.startsWith('qds-'))
 
 export function renameText(text, { keep, stats } = {}) {
   const masked = []
   let out = keep ? text.replace(TOKEN, (t) => (keep(t) ? `\0${masked.push(t) - 1}\0` : t)) : text
+  if (keep) for (const literal of LITERALS) out = out.replaceAll(literal, () => `\0${masked.push(literal) - 1}\0`)
   for (const rule of RULES) {
     out = out.replace(rule.regex, (match, ...args) => {
       if (stats) {
