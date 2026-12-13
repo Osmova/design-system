@@ -21,7 +21,7 @@ const ssrApp = createSSRApp(toggle(h, useDesignSystem))
 ssrApp.use(createDesignSystem({ darkClass: 'dark' }))
 const ssrHtml = await renderToString(ssrApp)
 const requestApp = createSSRApp(toggle(h, useDesignSystem))
-requestApp.use(createDesignSystem({ darkClass: 'dark' }))
+requestApp.use(createDesignSystem({ darkClass: 'dark', mode: 'light', persist: false }))
 requestApp.runWithContext(() => useDesignSystem()).set({ mode: 'dark' })
 const requestHtml = await renderToString(requestApp)
 
@@ -92,11 +92,13 @@ import { createDesignSystem, useDesignSystem } from '/dist/vue/index.js'
 const observer = new MutationObserver(() => {})
 observer.observe(document.getElementById('app'), { attributes: true, subtree: true })
 const app = createSSRApp((${toggle.toString()})(h, useDesignSystem))
-app.use(createDesignSystem({ darkClass: 'dark', mode: 'dark' }))
+app.use(createDesignSystem({ darkClass: 'dark', mode: 'light', persist: false }))
+app.runWithContext(() => useDesignSystem()).set({ mode: 'dark' })
+const beforeMount = app.runWithContext(() => useDesignSystem()).scheme.value
 app.mount('#app')
 await nextTick()
 const el = document.getElementById('toggle')
-window.hydrated = { cls: el.className, pressed: el.getAttribute('aria-pressed'), drift: observer.takeRecords().map((r) => r.attributeName) }
+window.hydrated = { beforeMount, cls: el.className, pressed: el.getAttribute('aria-pressed'), drift: observer.takeRecords().map((r) => r.attributeName) }
 </script></body></html>`],
   '/vue.html': ['', `<!doctype html><html><head><script type="importmap">{"imports":{"vue":"/vue.js"}}</script></head><body><div id="app"></div>
 <script type="module">
@@ -212,12 +214,12 @@ try {
   assert.deepEqual(await page.evaluate(() => window.hydrated), { cls: 'dark', pressed: 'true', text: 'dark', root: 'dark', mutations: [] })
   checks += 1
 
-  // Request-time server state (e.g. from a cookie); a client created with the same options hydrates without attribute drift.
+  // Request-time server state (e.g. from a cookie); a client initialized the same way hydrates without attribute drift.
   assert.match(requestHtml, /class="dark" aria-pressed="true"/)
   await seed({ 'ods.theme': { mode: 'dark' } }, 'light')
   await page.goto(`${origin}/hydrate-request.html`)
   await page.waitForFunction(() => window.hydrated)
-  assert.deepEqual(await page.evaluate(() => window.hydrated), { cls: 'dark', pressed: 'true', drift: [] })
+  assert.deepEqual(await page.evaluate(() => window.hydrated), { beforeMount: 'dark', cls: 'dark', pressed: 'true', drift: [] })
   checks += 2
 
   // /vue plugin in a real app: reactive refs, then unmount removes every runtime marker.

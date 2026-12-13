@@ -147,3 +147,25 @@ test('/vue on the server: a request-time set() before renderToString() is render
   app.runWithContext(() => useDesignSystem()).set({ mode: 'dark', variant: 'zen' })
   assert.equal(await renderToString(app), '<p>dark/zen</p>')
 })
+
+test('/vue: identical initialization renders the same state on the server and on the client before mount', async () => {
+  const init = (app) => {
+    const plugin = createDesignSystem({ mode: 'light', persist: false, darkClass: 'dark' })
+    app.use(plugin)
+    plugin.controller.set({ mode: 'dark' })
+    app.runWithContext(() => useDesignSystem()).set({ variant: 'zen' })
+  }
+  const view = () => ({ setup: () => { const ds = useDesignSystem(); return () => h('p', `${ds.scheme.value}/${ds.variant.value}`) } })
+  const server = createSSRApp(view())
+  init(server)
+  assert.equal(await renderToString(server), '<p>dark/zen</p>')
+
+  install(environment({ storage: { 'ods.theme': { mode: 'light', variant: 'ink' } }, prefersDark: false }))
+  const seen = []
+  const client = renderer.createApp({ setup() { const ds = useDesignSystem(); return () => { seen.push(`${ds.scheme.value}/${ds.variant.value}`); return null } } })
+  init(client)
+  assert.equal(client.runWithContext(() => useDesignSystem()).scheme.value, 'dark')
+  client.mount({ children: [] })
+  assert.deepEqual(seen, ['dark/zen'])
+  client.unmount()
+})

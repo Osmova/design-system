@@ -33,7 +33,8 @@ export interface ControllerOptions extends DesignOptions {
 export interface DesignController {
   get(): Readonly<DesignState>
   set(patch: DesignPatch): Readonly<DesignState>
-  subscribe(fn: (state: Readonly<DesignState>) => void): () => void
+  /** `patch` is passed when the change came from `set()`. */
+  subscribe(fn: (state: Readonly<DesignState>, patch?: DesignPatch) => void): () => void
   start(): void
   destroy(): void
 }
@@ -57,7 +58,7 @@ const targets = new WeakMap<object, TargetEntry>()
 
 export function createDesignController(input: ControllerOptions = {}): DesignController {
   const options = kernel.resolveOptions(input)
-  const subscribers = new Set<(state: Readonly<DesignState>) => void>()
+  const subscribers = new Set<(state: Readonly<DesignState>, patch?: DesignPatch) => void>()
   let state = freeze(kernel.resolveTheme({ stored: null, prefersDark: false, options }))
   let started = false
   let target: MarkerTarget | null = null
@@ -70,10 +71,10 @@ export function createDesignController(input: ControllerOptions = {}): DesignCon
     if (target && entry && entry.owners[entry.owners.length - 1] === paint) entry.written = kernel.applyMarkers(target, state, options.darkClass)
   }
 
-  const commit = (value: DesignState) => {
+  const commit = (value: DesignState, patch?: DesignPatch) => {
     state = freeze(value)
     if (started) paint()
-    subscribers.forEach((fn) => fn(state))
+    subscribers.forEach((fn) => fn(state, patch))
   }
 
   const save = () => {
@@ -116,7 +117,7 @@ export function createDesignController(input: ControllerOptions = {}): DesignCon
   return {
     get: () => state,
     set(patch) {
-      commit(kernel.patch(state, patch, state.prefersDark))
+      commit(kernel.patch(state, patch, state.prefersDark), patch)
       save()
       return state
     },
