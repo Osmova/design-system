@@ -261,6 +261,11 @@ test('a call to an indented own function is derivation, not a literal', () => {
   assert.match(run.stderr, /_default\.scss reads gen\.\$font, which tokens\/base\.tokens\.json does not define/)
 })
 
+test('own function names match across _ and -, as Sass treats them', () => {
+  const source = '  @function role_color() { @return red; }\n  @function tone-mix() { @return 1; }\n$a: role-color();\n$b: role_color();\n$c: tone_mix();\n$d: 1;\n'
+  assert.deepEqual(leaves(source).map((d) => d.name), ['d'])
+})
+
 test('a setting declared before the @use rules is extracted and rewritten after a generated import', () => {
   const run = extractWith('_shadows.scss', (s) => `$shadow-default-scheme: light !default;\n${s.replace('@function ods-shadow($step, $scheme: light,', '@function ods-shadow($step, $scheme: $shadow-default-scheme,')}`)
   assert.equal(run.status, 1, run.stderr)

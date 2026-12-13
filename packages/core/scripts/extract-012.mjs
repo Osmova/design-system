@@ -81,8 +81,10 @@ export function declarations(source) {
 // Calls to module or namespaced Sass functions are derivation, not values: they stay in Sass.
 // String interpolation can hide a variable (a `!default` setting) from the scan, so a leaf candidate holding one fails.
 export function leaves(source, label = 'Sass source') {
-  const own = [...mask(source).matchAll(/^[ \t]*@function\s+([\w-]+)/gm)].map((m) => m[1])
-  const calls = (rhs) => /[\w-]\.[\w-]+\(/.test(rhs) || own.some((name) => new RegExp(`(^|[^\\w.-])${name}\\(`).test(rhs))
+  // Sass names treat _ and - as the same character.
+  const norm = (name) => name.replaceAll('_', '-')
+  const own = new Set([...mask(source).matchAll(/^[ \t]*@function\s+([\w-]+)/gm)].map((m) => norm(m[1])))
+  const calls = (rhs) => /[\w-]\.[\w-]+\(/.test(rhs) || [...rhs.matchAll(/(?<![\w.-])([\w-]+)\(/g)].some((m) => own.has(norm(m[1])))
   const seen = new Set()
   return declarations(source).filter((d) => {
     const first = !seen.has(d.name)
