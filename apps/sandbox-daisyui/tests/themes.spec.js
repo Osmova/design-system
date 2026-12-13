@@ -15,8 +15,48 @@ const cdnFiles = {
   'daisyui.css': require.resolve('daisyui/daisyui.css'),
   'themes.css': require.resolve('daisyui/themes.css'),
 }
+const STYLES = ['outline', 'ghost', 'link']
+// Measured role-state failures that no universal token pairing removes; key: variant/scheme.
+const EXCEPTIONS = {}
+
 const colorTokens = [...readFileSync(require.resolve('@osmova/design-system/tailwind'), 'utf8').matchAll(/--color-ods-[\w-]+: var\((--ods-[\w-]+)\)/g)].map((m) => m[1])
-const bridge = [...readFileSync(cdnFiles['cdn.css'], 'utf8').matchAll(/(--[\w-]+): (var\(--ods-[\w-]+\)|calc\([^;]+\));/g)].map((m) => [m[1], m[2]])
+const bridge = [...readFileSync(cdnFiles['cdn.css'], 'utf8').matchAll(/^ {2}(--[\w-]+): ([^;]+);$/gm)].map((m) => [m[1], m[2]])
+
+// In-page helpers: WCAG contrast of colours composited through a 1x1 canvas.
+function installHelpers() {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 1
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  const over = (color, backdrop) => {
+    ctx.globalCompositeOperation = 'copy'
+    ctx.fillStyle = `rgb(${backdrop.join(',')})`
+    ctx.fillRect(0, 0, 1, 1)
+    ctx.globalCompositeOperation = 'source-over'
+    ctx.fillStyle = '#0000'
+    ctx.fillStyle = color
+    ctx.fillRect(0, 0, 1, 1)
+    return [...ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)]
+  }
+  const lum = (rgb) => {
+    const [r, g, b] = rgb.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 })
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+  }
+  const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05) }
+  const probe = (css, prop) => {
+    const el = document.createElement('div')
+    el.style.cssText = `position:absolute;visibility:hidden;width:1rem;${css}`
+    document.body.append(el)
+    const value = prop === 'height' ? el.getBoundingClientRect().height : getComputedStyle(el)[prop]
+    el.remove()
+    return value
+  }
+  const canvasBase = () => (document.documentElement.getAttribute('data-ods-scheme') === 'dark' ? [0, 0, 0] : [255, 255, 255])
+  const page = () => over(getComputedStyle(document.documentElement).backgroundColor, canvasBase())
+  const base100 = () => over(probe('background-color:var(--color-base-100)', 'backgroundColor'), canvasBase())
+  window.ods = { over, contrast, probe, canvasBase, page, base100 }
+}
+
+test.beforeEach(async ({ page }) => { await page.addInitScript(installHelpers) })
 
 // Runs in the page: switches attributes only, then measures the computed result.
 async function measure(page, variant, scheme) {
@@ -25,36 +65,11 @@ async function measure(page, variant, scheme) {
     if (!document.getElementById('settled')) document.head.append(Object.assign(document.createElement('style'), { id: 'settled', textContent: '*,*::before,*::after{transition:none!important;animation:none!important}' }))
     html.setAttribute('data-ods-variant', variant)
     html.setAttribute('data-ods-scheme', scheme)
-    const canvas = document.createElement('canvas')
-    canvas.width = canvas.height = 1
-    const ctx = canvas.getContext('2d', { willReadFrequently: true })
-    const over = (color, backdrop) => {
-      ctx.globalCompositeOperation = 'copy'
-      ctx.fillStyle = `rgb(${backdrop.join(',')})`
-      ctx.fillRect(0, 0, 1, 1)
-      ctx.globalCompositeOperation = 'source-over'
-      ctx.fillStyle = '#0000'
-      ctx.fillStyle = color
-      ctx.fillRect(0, 0, 1, 1)
-      return [...ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)]
-    }
-    const lum = (rgb) => {
-      const [r, g, b] = rgb.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 })
-      return 0.2126 * r + 0.7152 * g + 0.0722 * b
-    }
-    const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05) }
+    const { over, contrast, probe } = window.ods
     const style = (el) => getComputedStyle(el)
-    const probe = (css, prop) => {
-      const el = document.createElement('div')
-      el.style.cssText = `position:absolute;visibility:hidden;width:1rem;${css}`
-      document.body.append(el)
-      const value = prop === 'height' ? el.getBoundingClientRect().height : style(el)[prop]
-      el.remove()
-      return value
-    }
     const byId = (id) => document.getElementById(id)
-    const canvasBase = scheme === 'dark' ? [0, 0, 0] : [255, 255, 255]
-    const page = over(style(html).backgroundColor, canvasBase)
+    const canvasBase = window.ods.canvasBase()
+    const page = window.ods.page()
     const out = { colorScheme: style(html).colorScheme, roles: {}, base: {} }
     for (const role of roles) {
       const btn = byId(`btn-${role}`)
@@ -85,6 +100,7 @@ async function measure(page, variant, scheme) {
     const tw = byId('tw-utilities')
     if (tw) out.tailwind = {
       bg: style(tw).backgroundColor === probe('background-color:var(--ods-color-primary)', 'backgroundColor'),
+      fg: style(tw).color === probe('color:var(--ods-text-on-primary)', 'color'),
       height: Math.abs(tw.getBoundingClientRect().height - md) <= 0.5,
       radius: style(tw).borderTopLeftRadius === radius('field'),
     }
@@ -111,12 +127,73 @@ function themeGate(m) {
     if (!r.mapped) failures.push(`${role} does not read the ods theme`)
   }
   for (const [level, b] of Object.entries(m.base)) if (b.contrast !== undefined && b.contrast < 4.5) failures.push(`base-${level} contrast ${b.contrast.toFixed(2)}`)
-  for (const key of ['btn', 'input', 'select']) if (m.size[key] !== undefined && Math.abs(m.size[key] - m.size.md) > 0.5) failures.push(`${key} height ${m.size[key]} != ${m.size.md}`)
-  for (const [key, token] of [['btn', 'field'], ['input', 'field'], ['card', 'box'], ['checkbox', 'selector']]) {
-    if (m.radius[key] && m.radius[key] !== m.radius[token]) failures.push(`${key} radius ${m.radius[key]} != ${m.radius[token]}`)
+  if (Object.keys(m.roles).length !== ROLES.length) failures.push(`${ROLES.length - Object.keys(m.roles).length} role buttons missing`)
+  for (const key of ['btn', 'input', 'select']) {
+    if (m.size[key] === undefined) failures.push(`#${key === 'btn' ? 'btn-base' : key} missing`)
+    else if (Math.abs(m.size[key] - m.size.md) > 0.5) failures.push(`${key} height ${m.size[key]} != ${m.size.md}`)
   }
-  if (m.border.btn && m.border.btn !== m.border.token) failures.push(`btn border ${m.border.btn} != ${m.border.token}`)
+  for (const [key, token] of [['btn', 'field'], ['input', 'field'], ['card', 'box'], ['checkbox', 'selector']]) {
+    if (!m.radius[key]) failures.push(`#${key === 'btn' ? 'btn-base' : key} missing`)
+    else if (m.radius[key] !== m.radius[token]) failures.push(`${key} radius ${m.radius[key]} != ${m.radius[token]}`)
+  }
+  if (!m.border.btn) failures.push('#btn-base border missing')
+  else if (m.border.btn !== m.border.token) failures.push(`btn border ${m.border.btn} != ${m.border.token}`)
   return failures
+}
+
+// Real pointer and keyboard states: daisyUI's own hover, active and focus-visible rules, not a re-derived mix.
+async function measureStates(page) {
+  const failures = []
+  if (!(await page.evaluate(() => matchMedia('(hover: hover)').matches))) failures.push('hover media query does not match')
+  const statics = await page.evaluate(([roles, styles]) => {
+    const { over, contrast } = window.ods
+    const base = window.ods.base100()
+    const page = window.ods.page()
+    const out = { missing: [], text: {}, focus: {} }
+    for (const kind of styles) for (const role of roles) {
+      const el = document.getElementById(`${kind}-${role}`)
+      if (!el) { out.missing.push(`#${kind}-${role}`); continue }
+      out.text[`${kind} ${role}`] = contrast(over(getComputedStyle(el).color, base), base)
+    }
+    return out
+  }, [ROLES, STYLES])
+  failures.push(...statics.missing.map((id) => `${id} missing`))
+  for (const [name, ratio] of Object.entries(statics.text)) if (ratio < 4.5) failures.push(`${name} text on base-100 ${ratio.toFixed(2)}`)
+  for (const role of ROLES) {
+    const id = `#btn-${role}`
+    if (!(await page.locator(id).count())) continue
+    await page.keyboard.press('Shift')
+    const focus = await page.evaluate((id) => {
+      const el = document.querySelector(id)
+      el.focus()
+      const s = getComputedStyle(el)
+      const out = { visible: el.matches(':focus-visible'), width: s.outlineWidth, ratio: window.ods.contrast(window.ods.over(s.outlineColor, window.ods.page()), window.ods.page()) }
+      el.blur()
+      return out
+    }, id)
+    if (!focus.visible || focus.width !== '2px') failures.push(`${role} focus-visible outline not applied`)
+    else if (focus.ratio < 3) failures.push(`${role} focus outline on page ${focus.ratio.toFixed(2)}`)
+    await page.hover(id)
+    const hover = await filled(page, id, ':hover')
+    await page.mouse.down()
+    const active = await filled(page, id, ':active')
+    await page.mouse.up()
+    await page.mouse.move(0, 0)
+    for (const [state, r] of [['hover', hover], ['active', active]]) {
+      if (!r.matches) failures.push(`${role} ${state} not applied`)
+      else if (r.ratio < 4.5) failures.push(`${role} ${state} text ${r.ratio.toFixed(2)}`)
+    }
+  }
+  return failures
+}
+
+function filled(page, id, state) {
+  return page.evaluate(([id, state]) => {
+    const el = document.querySelector(id)
+    const s = getComputedStyle(el)
+    const bg = window.ods.over(s.backgroundColor, window.ods.page())
+    return { matches: el.matches(state), ratio: window.ods.contrast(window.ods.over(s.color, bg), bg) }
+  }, [id, state])
 }
 
 const distinct = (colors) => new Set(colors.map((c) => c.join(','))).size
@@ -138,29 +215,44 @@ test.afterAll(() => {
   writeFileSync('test-results/theme-report.json', `${JSON.stringify({ ...previous, ...report }, null, 2)}\n`)
 })
 
-test('plugin path: the ods theme on 8 variants x 2 schemes, switched by attributes only', async ({ page }) => {
-  await page.goto('/index.html')
-  let checks = 0
-  for (const variant of VARIANTS) {
-    for (const scheme of SCHEMES) {
-      const m = await measure(page, variant, scheme)
-      const failures = themeGate(m)
-      record('plugin', variant, scheme, m, failures)
-      expect(m.colorScheme, `${variant}/${scheme}`).toBe(scheme)
-      expect(Object.keys(m.roles)).toHaveLength(8)
-      if (!NONE.has(variant)) expect(failures, `${variant}/${scheme}`).toEqual([])
-      else expect(report.plugin[`${variant}/${scheme}`], `${variant}/${scheme}: the collapse behind the none exception`).toMatchObject({ distinctRoleFills: 2, distinctBaseLevels: 1, neutralButtonOnPage: 'same fill' })
-      expect(m.tailwind, `${variant}/${scheme}`).toEqual({ bg: true, height: true, radius: true })
-      expect(m.customVariants, `${variant}/${scheme}`).toEqual({ app: VARIANTS.indexOf(variant) + 1, portal: VARIANTS.indexOf(variant) + 1, portalUnderBody: true })
-      expect(m.scheme, `${variant}/${scheme}`).toEqual(scheme === 'dark'
-        ? { app: '1px', portal: '1px', dark: '3px', portalDark: '3px' }
-        : { app: '2px', portal: '2px', dark: 'normal', portalDark: 'normal' })
-      expect(m.font.body).toBe(m.font.token)
-      expect(m.font.code).toBe(m.font.mono)
-      checks++
+const expectedStates = Object.fromEntries(VARIANTS.flatMap((v) => SCHEMES.map((s) => [`${v}/${s}`, EXCEPTIONS[`${v}/${s}`] ?? []])))
+
+for (const [path, url] of [['plugin', '/index.html'], ['plugin-reverse', '/reverse.html']]) {
+  test(`${path} path: the ods theme on 8 variants x 2 schemes, switched by attributes only`, async ({ page }) => {
+    await page.goto(url)
+    let checks = 0
+    const states = {}
+    for (const variant of VARIANTS) {
+      for (const scheme of SCHEMES) {
+        const key = `${variant}/${scheme}`
+        const m = await measure(page, variant, scheme)
+        const failures = themeGate(m)
+        record(path, variant, scheme, m, failures)
+        states[key] = report[path][key].states = await measureStates(page)
+        expect.soft(m.colorScheme, key).toBe(scheme)
+        expect.soft(Object.keys(m.roles)).toHaveLength(8)
+        if (!NONE.has(variant)) expect.soft(failures, key).toEqual([])
+        else expect.soft(report[path][key], `${key}: the collapse behind the none exception`).toMatchObject({ failures: [], distinctRoleFills: 2, distinctBaseLevels: 1, neutralButtonOnPage: 'same fill' })
+        expect.soft(m.tailwind, key).toEqual({ bg: true, fg: true, height: true, radius: true })
+        expect.soft(m.customVariants, key).toEqual({ app: VARIANTS.indexOf(variant) + 1, portal: VARIANTS.indexOf(variant) + 1, portalUnderBody: true })
+        expect.soft(m.scheme, key).toEqual(scheme === 'dark'
+          ? { app: '1px', portal: '1px', dark: '3px', portalDark: '3px' }
+          : { app: '2px', portal: '2px', dark: 'normal', portalDark: 'normal' })
+        expect.soft(m.font.body).toBe(m.font.token)
+        expect.soft(m.font.code).toBe(m.font.mono)
+        checks++
+      }
     }
-  }
-  expect(checks).toBe(16)
+    expect.soft(checks).toBe(16)
+    expect.soft(states, 'role states').toEqual(expectedStates)
+  })
+}
+
+test('the reverse-order page carries the same fixture markup', () => {
+  const body = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8').split('<body>')[1]
+  expect(body('reverse.html')).toBe(body('index.html'))
+  expect(readFileSync(new URL('../src/reverse.css', import.meta.url), 'utf8').split('\n').slice(0, 2)).toEqual(['@import "tailwindcss";', '@import "@osmova/design-system/css";'])
+  expect(readFileSync(new URL('../src/daisyui.css', import.meta.url), 'utf8').split('\n').slice(0, 2)).toEqual(['@import "@osmova/design-system/css";', '@import "tailwindcss";'])
 })
 
 test('plugin path: an OS dark preference does not move a light document', async ({ page }) => {
@@ -183,7 +275,7 @@ test('without daisyUI: font defaults, namespaced utilities and custom variants o
       const m = await measure(page, variant, scheme)
       expect(m.font.body, `${variant}/${scheme}`).toBe(m.font.token)
       expect(m.font.code, `${variant}/${scheme}`).toBe(m.font.mono)
-      expect(m.tailwind, `${variant}/${scheme}`).toEqual({ bg: true, height: true, radius: true })
+      expect(m.tailwind, `${variant}/${scheme}`).toEqual({ bg: true, fg: true, height: true, radius: true })
       expect(m.customVariants.app).toBe(VARIANTS.indexOf(variant) + 1)
       expect(m.customVariants.portal).toBe(VARIANTS.indexOf(variant) + 1)
       expect(m.scheme.portal).toBe(scheme === 'dark' ? '1px' : '2px')
@@ -199,8 +291,9 @@ const cdnMarkup = `<!doctype html><html data-ods-variant="default" data-ods-sche
 ${['tokens.css', 'daisyui.css', 'themes.css', 'cdn.css'].map((f) => `<link rel="stylesheet" href="http://cdn.test/${f}">`).join('\n')}
 </head><body><main>
 ${ROLES.map((r) => `<button id="btn-${r}" class="btn btn-${r}">${r}</button>`).join('')}
+${STYLES.flatMap((k) => ROLES.map((r) => `<button id="${k}-${r}" class="btn btn-${r} btn-${k}">${r}</button>`)).join('')}
 <button id="btn-base" class="btn">Button</button><input id="input" class="input"><select id="select" class="select"><option>Select</option></select>
-<input id="checkbox" type="checkbox" class="checkbox" checked><div id="card" class="card card-border bg-base-100"><div class="card-body">Card</div></div>
+<input id="checkbox" type="checkbox" class="checkbox" checked><div id="card" class="card card-border bg-base-100"><div class="card-body">Card <code id="code">code</code></div></div>
 </main></body></html>`
 
 async function openCdn(page, files) {
@@ -213,17 +306,27 @@ async function openCdn(page, files) {
   await page.goto('http://page.test/')
 }
 
+// Each bridged variable must hold a valid value of its type that equals its ODS source.
 async function bridgeMatches(page) {
   return page.evaluate((bridge) => {
-    const probe = (value) => {
+    const root = getComputedStyle(document.documentElement)
+    const type = (name, value) => (name.startsWith('--color-') ? 'color' : /font/.test(name) ? 'font-family' : /^-?[\d.]+$/.test(value) ? 'opacity' : 'width')
+    const compute = (prop, value) => {
       const el = document.createElement('div')
-      el.style.cssText = `position:absolute;--probe:${value};width:var(--probe, 0px);background-color:var(--probe)`
+      el.style.cssText = 'position:absolute;visibility:hidden'
+      el.style.setProperty(prop, value)
       document.body.append(el)
-      const out = getComputedStyle(el).backgroundColor + '|' + getComputedStyle(el).width
+      const out = el.style.getPropertyValue(prop) ? getComputedStyle(el).getPropertyValue(prop) : null
       el.remove()
       return out
     }
-    return bridge.filter(([name, value]) => probe(`var(${name})`) !== probe(value)).map(([name]) => name)
+    return bridge.filter(([name, value]) => {
+      const prop = type(name, value)
+      const actual = root.getPropertyValue(name).trim()
+      if (!actual || !CSS.supports(prop, actual)) return true
+      const got = compute(prop, actual)
+      return got === null || got !== compute(prop, value)
+    }).map(([name]) => name)
   }, bridge)
 }
 
@@ -231,19 +334,28 @@ for (const os of ['light', 'dark']) {
   test(`CDN path: cdn.css outweighs the bundled themes on 8 variants x 2 schemes (OS ${os})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: os })
     await openCdn(page, Object.keys(cdnFiles))
-    expect(bridge.length).toBeGreaterThan(20)
+    expect.soft(bridge.map(([name]) => name)).toEqual(expect.arrayContaining(['--depth', '--noise', '--default-font-family', '--font-mono', '--size-field', '--color-primary']))
+    const states = {}
     for (const variant of VARIANTS) {
       for (const scheme of SCHEMES) {
+        const key = `${variant}/${scheme}`
         const m = await measure(page, variant, scheme)
         const failures = themeGate(m)
         record(`cdn-os-${os}`, variant, scheme, m, failures)
-        expect(await bridgeMatches(page), `${variant}/${scheme}`).toEqual([])
-        expect(m.colorScheme, `${variant}/${scheme}`).toBe(scheme)
-        if (!NONE.has(variant)) expect(failures, `${variant}/${scheme}`).toEqual([])
+        states[key] = report[`cdn-os-${os}`][key].states = await measureStates(page)
+        expect.soft(await bridgeMatches(page), key).toEqual([])
+        expect.soft(m.colorScheme, key).toBe(scheme)
+        if (!NONE.has(variant)) expect.soft(failures, key).toEqual([])
+        expect.soft(m.font.body, `${key}: body font`).toBe(m.font.token)
+        if (variant === 'term') {
+          expect.soft(m.font.body, 'term body font leaves the daisyUI system stack').not.toMatch(/^ui-sans-serif/)
+          expect.soft(await page.evaluate(() => window.ods.probe('font-family:var(--font-mono)', 'fontFamily')), 'term mono font').toBe(m.font.mono)
+        }
       }
     }
+    expect.soft(states, 'role states').toEqual(expectedStates)
     await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'))
-    expect(await bridgeMatches(page), 'data-theme=dark on <html>').toEqual([])
+    expect.soft(await bridgeMatches(page), 'data-theme=dark on <html>').toEqual([])
   })
 }
 

@@ -9,6 +9,6 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     emptyOutDir: true,
-    rollupOptions: { input: { daisyui: local('./index.html'), tailwind: local('./tailwind.html') } },
+    rollupOptions: { input: { daisyui: local('./index.html'), reverse: local('./reverse.html'), tailwind: local('./tailwind.html') } },
   },
 })
