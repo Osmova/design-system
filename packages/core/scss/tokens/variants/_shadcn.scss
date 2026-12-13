@@ -202,6 +202,5 @@ $legacy: gen.$legacy;
   @return $result;
 }
 
-// The static geometry is independent of palette and scheme. Native explicit
-// sizes remain component-lane responsibilities; no coarse-pointer size reset.
+// Palette- and scheme-independent geometry; explicit control sizes live in each skin's shadcn component styles.
 $geometry: gen.$geometry;
