@@ -168,6 +168,16 @@ test('the CDN bridge is unlayered and outweighs every bundled theme selector exc
   }
 })
 
+test('the CDN bridge binds every font variable the precompiled daisyUI CSS reads to an ODS font token', () => {
+  const read_ = new Set()
+  postcss.parse(read('node_modules/daisyui/daisyui.css')).walkDecls('font-family', (d) => {
+    for (const m of d.value.matchAll(/var\((--[\w-]+)/g)) read_.add(m[1])
+  })
+  assert.deepEqual([...read_].sort(), Object.keys(adapters.CDN_FONTS ?? {}).sort())
+  const cdn = read('daisyui/cdn.css')
+  for (const [name, token] of Object.entries(adapters.CDN_FONTS)) assert.ok(cdn.includes(`${name}: var(--ods-${token});`), name)
+})
+
 test('check:adapters compares when started through a symlinked path or a path with a space', () => {
   const work = mkdtempSync(join(tmpdir(), 'ods adapters '))
   try {

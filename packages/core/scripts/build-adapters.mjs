@@ -21,6 +21,9 @@ export const TAILWIND = [
 // Tailwind defaults rebound to ODS on purpose (global effect).
 export const TAILWIND_DEFAULTS = { '--default-font-family': 'font-family', '--default-mono-font-family': 'font-family-mono' }
 
+// Font variables the precompiled daisyUI CSS reads (CDN path, no Tailwind).
+export const CDN_FONTS = { '--default-font-family': 'font-family', '--font-mono': 'font-family-mono' }
+
 // daisyUI theme variable <- ODS token name, or a literal value.
 export const DAISYUI = [
   ['--color-base-100', 'surface-0'],
@@ -83,7 +86,7 @@ const daisyValue = (source) => {
 
 export function generate(names) {
   const tailwind = tailwindEntries(names)
-  requireNames(names, [...Object.values(TAILWIND_DEFAULTS), ...DAISYUI.map(([, s]) => (typeof s === 'string' ? s : s.calc)).filter(Boolean)], 'adapter table')
+  requireNames(names, [...Object.values(TAILWIND_DEFAULTS), ...Object.values(CDN_FONTS), ...DAISYUI.map(([, s]) => (typeof s === 'string' ? s : s.calc)).filter(Boolean)], 'adapter table')
   const theme = [
     ...tailwind.map(([theme, name]) => `  ${theme}: var(--ods-${name});`),
     ...Object.entries(TAILWIND_DEFAULTS).map(([theme, name]) => `  ${theme}: var(--ods-${name});`),
@@ -92,12 +95,13 @@ export function generate(names) {
     ...VARIANTS.map((v) => `@custom-variant ods-${v} ${scope(`[data-ods-variant=${v}]`)};`),
     ...Object.entries(SCHEMES).map(([s, selector]) => `@custom-variant ods-${s} ${scope(selector)};`),
   ]
+  const cdnFonts = Object.entries(CDN_FONTS).map(([name, token]) => `  ${name}: var(--ods-${token});`).join('\n')
   const daisy = (indent) => DAISYUI.map(([name, source]) => `${indent}${name}: ${daisyValue(source)};`).join('\n')
   return {
     'tailwind/theme.css': `${HEADER}@theme inline {\n${theme.join('\n')}\n}\n\n${variants.join('\n')}\n`,
     'tailwind/dark.css': `${HEADER}@custom-variant dark ${scope(SCHEMES.dark)};\n`,
     'daisyui/theme.css': `${HEADER}@layer base {\n  :where(:root), [data-theme=ods] {\n${daisy('    ')}\n  }\n}\n`,
-    'daisyui/cdn.css': `${HEADER}:root[data-ods-variant] {\n  color-scheme: light;\n${daisy('  ')}\n}\n\n:root[data-ods-variant]${SCHEMES.dark} {\n  color-scheme: dark;\n}\n`,
+    'daisyui/cdn.css': `${HEADER}/* Root-scoped: it overrides the bundled themes on <html> only; a nested data-theme is not supported. */\n:root[data-ods-variant] {\n  color-scheme: light;\n${daisy('  ')}\n${cdnFonts}\n}\n\n:root[data-ods-variant]${SCHEMES.dark} {\n  color-scheme: dark;\n}\n`,
   }
 }
 
