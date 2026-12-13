@@ -16,15 +16,8 @@ const cdnFiles = {
   'themes.css': require.resolve('daisyui/themes.css'),
 }
 const STYLES = ['outline', 'ghost', 'link']
-// Measured failures no universal token pairing removes: there the shadcn blue accent leaves the light fg-negative (#d70000) in dark.
-const darkBlueError = (fill, text, hover, active) => ({
-  gate: [`error contrast ${fill}`],
-  states: [...STYLES.map((k) => `${k} error text on base-100 ${text}`), `error hover text ${hover}`, `error active text ${active}`],
-})
-const EXCEPTIONS = {
-  'shadcn/zinc/blue/dark': darkBlueError('3.68', '3.68', '3.15', '3.30'),
-  'shadcn/stone/blue/dark': darkBlueError('3.66', '3.66', '3.12', '3.28'),
-}
+// Measured failures no token pairing removes; key: case/scheme.
+const EXCEPTIONS = {}
 
 // Every palette attribute value the token CSS declares, so a new palette joins the gate without an edit here.
 const tokenCss = readFileSync(cdnFiles['tokens.css'], 'utf8')
@@ -39,7 +32,9 @@ const CASES = [
 ].map((c) => ({ ...c, label: [c.variant, ...Object.values(c.attrs)].join('/') }))
 
 const colorTokens = [...readFileSync(require.resolve('@osmova/design-system/tailwind'), 'utf8').matchAll(/--color-ods-[\w-]+: var\((--ods-[\w-]+)\)/g)].map((m) => m[1])
-const bridge = [...readFileSync(cdnFiles['cdn.css'], 'utf8').matchAll(/^ {2}(--[\w-]+): ([^;]+);$/gm)].map((m) => [m[1], m[2]])
+// Each cdn.css rule as [selector, [[name, value]...]]; the first is the bridge, later ones override it where they match.
+const cdnRules = [...readFileSync(cdnFiles['cdn.css'], 'utf8').matchAll(/^(:root[^{]*) \{\n([^}]*)\}/gm)].map((m) => [m[1], [...m[2].matchAll(/^ {2}(--[\w-]+): ([^;]+);$/gm)].map((d) => [d[1], d[2]])])
+const bridge = cdnRules[0][1]
 
 // In-page helpers: WCAG contrast of colours composited through a 1x1 canvas.
 function installHelpers() {
@@ -275,6 +270,47 @@ for (const [path, url] of [['plugin', '/index.html'], ['plugin-reverse', '/rever
   })
 }
 
+test('the shadcn error override applies only where fg-negative still fails, so it cannot outlive the token fix', async ({ page }) => {
+  await page.goto('/index.html')
+  const selector = readFileSync(cdnFiles['cdn.css'], 'utf8').match(/^:root(\[data-ods-variant=shadcn\][^{]+) \{$/m)[1]
+  const applied = []
+  for (const { variant, attrs, label } of CASES) {
+    for (const scheme of SCHEMES) {
+      await measure(page, variant, scheme, attrs)
+      if (!(await page.evaluate((selector) => document.documentElement.matches(selector), selector))) continue
+      const key = `${label}/${scheme}`
+      applied.push(key)
+      const rest = await page.evaluate(() => {
+        const { over, contrast, probe } = window.ods
+        document.getElementById('without-override')?.remove()
+        const box = Object.assign(document.createElement('div'), { id: 'without-override' })
+        box.style.setProperty('--color-error', 'var(--ods-fg-negative)')
+        box.innerHTML = '<button id="cf-fill" class="btn btn-error">Error</button><button id="cf-outline" class="btn btn-error btn-outline">Error</button>'
+        document.getElementById('app').append(box)
+        const base = window.ods.base100()
+        const fill = getComputedStyle(document.getElementById('cf-fill'))
+        const bg = over(fill.backgroundColor, window.ods.page())
+        return {
+          active: getComputedStyle(document.getElementById('btn-error')).backgroundColor === probe('background-color:var(--ods-shadcn-destructive)', 'backgroundColor'),
+          outline: contrast(over(getComputedStyle(document.getElementById('cf-outline')).color, base), base),
+          fill: contrast(over(fill.color, bg), bg),
+        }
+      })
+      await page.hover('#cf-fill')
+      const hover = await filled(page, '#cf-fill', ':hover')
+      await page.mouse.down()
+      const pressed = await filled(page, '#cf-fill', ':active')
+      await page.mouse.up()
+      await page.mouse.move(0, 0)
+      await page.evaluate(() => document.getElementById('without-override').remove())
+      expect.soft(rest.active, `${key}: the override sets the error role`).toBe(true)
+      expect.soft(hover.matches && pressed.matches, `${key}: pointer states applied`).toBe(true)
+      expect.soft(Math.min(rest.outline, rest.fill, hover.ratio, pressed.ratio), `${key}: fg-negative clears 4.5:1 without the override; remove it`).toBeLessThan(4.5)
+    }
+  }
+  expect(applied).toEqual(['shadcn/stone/blue/dark', 'shadcn/zinc/blue/dark'])
+})
+
 test('the reverse-order page carries the same fixture markup', () => {
   const body = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8').split('<body>')[1]
   expect(body('reverse.html')).toBe(body('index.html'))
@@ -335,7 +371,7 @@ async function openCdn(page, files) {
 
 // Each bridged variable must hold a valid value of its type that equals its ODS source.
 async function bridgeMatches(page) {
-  return page.evaluate((bridge) => {
+  return page.evaluate(([bridge, rules]) => {
     const root = getComputedStyle(document.documentElement)
     const type = (name, value) => (name.startsWith('--color-') ? 'color' : /font/.test(name) ? 'font-family' : /^-?[\d.]+$/.test(value) ? 'opacity' : 'width')
     const compute = (prop, value) => {
@@ -347,14 +383,17 @@ async function bridgeMatches(page) {
       el.remove()
       return out
     }
-    return bridge.filter(([name, value]) => {
+    return bridge.map(([name, value]) => {
+      const override = rules.slice(1).findLast(([selector, decls]) => document.documentElement.matches(selector) && decls.some(([n]) => n === name))
+      return [name, override ? override[1].find(([n]) => n === name)[1] : value]
+    }).filter(([name, value]) => {
       const prop = type(name, value)
       const actual = root.getPropertyValue(name).trim()
       if (!actual || !CSS.supports(prop, actual)) return true
       const got = compute(prop, actual)
       return got === null || got !== compute(prop, value)
     }).map(([name]) => name)
-  }, bridge)
+  }, [bridge, cdnRules])
 }
 
 for (const os of ['light', 'dark']) {

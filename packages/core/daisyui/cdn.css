@@ -36,3 +36,7 @@
 :root[data-ods-variant][data-ods-scheme=dark] {
   color-scheme: dark;
 }
+
+:root[data-ods-variant=shadcn]:is([data-ods-shadcn-base-color=zinc], [data-ods-shadcn-base-color=stone])[data-ods-shadcn-accent=blue][data-ods-scheme=dark] {
+  --color-error: var(--ods-shadcn-destructive);
+}

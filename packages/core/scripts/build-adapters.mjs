@@ -24,6 +24,12 @@ export const TAILWIND_DEFAULTS = { '--default-font-family': 'font-family', '--de
 // Font variables the precompiled daisyUI CSS reads (CDN path, no Tailwind).
 export const CDN_FONTS = { '--default-font-family': 'font-family', '--font-mono': 'font-family-mono' }
 
+// Until the shadcn accent token is emitted per scheme, these palettes keep the light fg-negative in dark.
+export const SHADCN_ERROR = {
+  selector: '[data-ods-variant=shadcn]:is([data-ods-shadcn-base-color=zinc], [data-ods-shadcn-base-color=stone])[data-ods-shadcn-accent=blue][data-ods-scheme=dark]',
+  declaration: ['--color-error', 'shadcn-destructive'],
+}
+
 // daisyUI theme variable <- ODS token name, or a literal value.
 export const DAISYUI = [
   ['--color-base-100', 'surface-0'],
@@ -85,9 +91,11 @@ const daisyValue = (source) => {
   return source.literal
 }
 
-export function generate(names) {
+export function generate(names, shadcn) {
   const tailwind = tailwindEntries(names)
   requireNames(names, [...Object.values(TAILWIND_DEFAULTS), ...Object.values(CDN_FONTS), ...DAISYUI.map(([, s]) => (typeof s === 'string' ? s : s.calc)).filter(Boolean)], 'adapter table')
+  requireNames(shadcn ?? [], [SHADCN_ERROR.declaration[1]], 'shadcn error override')
+  const errorOverride = `{\n  ${SHADCN_ERROR.declaration[0]}: var(--ods-${SHADCN_ERROR.declaration[1]});\n}`
   const theme = [
     ...tailwind.map(([theme, name]) => `  ${theme}: var(--ods-${name});`),
     ...Object.entries(TAILWIND_DEFAULTS).map(([theme, name]) => `  ${theme}: var(--ods-${name});`),
@@ -101,8 +109,8 @@ export function generate(names) {
   return {
     'tailwind/theme.css': `${HEADER}@theme inline {\n${theme.join('\n')}\n}\n\n${variants.join('\n')}\n`,
     'tailwind/dark.css': `${HEADER}@custom-variant dark ${scope(SCHEMES.dark)};\n`,
-    'daisyui/theme.css': `${HEADER}@layer base {\n  :where(:root), [data-theme=ods] {\n${daisy('    ')}\n  }\n}\n`,
-    'daisyui/cdn.css': `${HEADER}/* Root-scoped: it overrides the bundled themes on <html> only; a nested data-theme is not supported. */\n:root[data-ods-variant] {\n  color-scheme: light;\n${daisy('  ')}\n${cdnFonts}\n}\n\n:root[data-ods-variant]${SCHEMES.dark} {\n  color-scheme: dark;\n}\n`,
+    'daisyui/theme.css': `${HEADER}@layer base {\n  :where(:root), [data-theme=ods] {\n${daisy('    ')}\n  }\n\n  ${SHADCN_ERROR.selector}, ${SHADCN_ERROR.selector} [data-theme=ods] ${errorOverride.replaceAll('\n', '\n  ')}\n}\n`,
+    'daisyui/cdn.css': `${HEADER}/* Root-scoped: it overrides the bundled themes on <html> only; a nested data-theme is not supported. */\n:root[data-ods-variant] {\n  color-scheme: light;\n${daisy('  ')}\n${cdnFonts}\n}\n\n:root[data-ods-variant]${SCHEMES.dark} {\n  color-scheme: dark;\n}\n\n:root${SHADCN_ERROR.selector} ${errorOverride}\n`,
   }
 }
 
@@ -111,14 +119,16 @@ export function tokenSets(css = compileTokens()) {
   const strip = (name) => name.slice('--ods-'.length)
   const all = manifest(css).tokens.map(({ name }) => strip(name))
   const declared = Object.values(partition(css)).map((part) => new Set(tokenNames(part).map(strip)))
-  return { manifest: all, universal: all.filter((name) => declared.every((set) => set.has(name))) }
+  const shadcn = declared[VARIANTS.indexOf('shadcn')]
+  return { manifest: all, universal: all.filter((name) => declared.every((set) => set.has(name))), shadcn: all.filter((name) => shadcn.has(name)) }
 }
 
 export const isEntry = (argv1, url = import.meta.url) => Boolean(argv1) && realpathSync(argv1) === realpathSync(fileURLToPath(url))
 
 if (isEntry(process.argv[1])) {
   const check = process.argv.includes('--check')
-  const outputs = generate(tokenSets().universal)
+  const sets = tokenSets()
+  const outputs = generate(sets.universal, sets.shadcn)
   const stale = []
   for (const [path, content] of Object.entries(outputs)) {
     const file = fileURLToPath(new URL(path, ROOT))

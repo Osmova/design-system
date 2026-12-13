@@ -29,4 +29,8 @@
     --depth: 0;
     --noise: 0;
   }
+
+  [data-ods-variant=shadcn]:is([data-ods-shadcn-base-color=zinc], [data-ods-shadcn-base-color=stone])[data-ods-shadcn-accent=blue][data-ods-scheme=dark], [data-ods-variant=shadcn]:is([data-ods-shadcn-base-color=zinc], [data-ods-shadcn-base-color=stone])[data-ods-shadcn-accent=blue][data-ods-scheme=dark] [data-theme=ods] {
+    --color-error: var(--ods-shadcn-destructive);
+  }
 }

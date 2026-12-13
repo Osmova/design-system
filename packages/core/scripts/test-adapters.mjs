@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { compile } from '@tailwindcss/node'
 import postcss from 'postcss'
 import * as adapters from './build-adapters.mjs'
-import { DAISYUI, TAILWIND_DEFAULTS, generate, tailwindEntries, tokenSets } from './build-adapters.mjs'
+import { DAISYUI, SHADCN_ERROR, TAILWIND_DEFAULTS, generate, tailwindEntries, tokenSets } from './build-adapters.mjs'
 import { VARIANTS, compileTokens } from './build-tokens.mjs'
 
 const root = new URL('../', import.meta.url)
@@ -28,7 +28,7 @@ async function build(css, candidates) {
 const minify = (css) => css.replace(/\s+/g, ' ').replace(/\s*([{}:;,])\s*/g, '$1').replaceAll(';}', '}')
 
 test('generated adapter themes are fresh', () => {
-  for (const [path, content] of Object.entries(generate(names))) assert.equal(read(path), content, path)
+  for (const [path, content] of Object.entries(generate(names, sets.shadcn))) assert.equal(read(path), content, path)
 })
 
 test('every ODS name the adapter files read is a public manifest name declared in all 8 variants', () => {
@@ -36,7 +36,12 @@ test('every ODS name the adapter files read is a public manifest name declared i
   for (const path of FILES) {
     const used = [...read(path).matchAll(/var\((--_?ods-[\w-]+)\)/g)].map((m) => m[1])
     assert.ok(path === 'tailwind/dark.css' || used.length > 0, path)
-    for (const name of used) assert.ok(names.includes(name.slice('--ods-'.length)), `${path}: ${name}`)
+    const override = path.startsWith('daisyui/') ? read(path).slice(read(path).indexOf(SHADCN_ERROR.selector)) : ''
+    for (const name of used) {
+      const token = name.slice('--ods-'.length)
+      if (token === SHADCN_ERROR.declaration[1]) assert.ok(sets.shadcn.includes(token) && override.includes(name), `${path}: ${name} only inside the shadcn error override`)
+      else assert.ok(names.includes(token), `${path}: ${name}`)
+    }
     for (const name of used) assert.ok(sets.manifest.includes(name.slice('--ods-'.length)), `${path}: ${name}`)
     assert.doesNotMatch(read(path), /--_ods-/, path)
   }
@@ -46,9 +51,10 @@ test('a table name missing from the manifest or from one variant, or a rule matc
   const shadcnOnly = sets.manifest.filter((n) => !names.includes(n))
   assert.ok(shadcnOnly.includes('color-accent-hover') && shadcnOnly.includes('surface-secondary-soft'))
   assert.ok(!tailwindEntries(names).some(([, n]) => shadcnOnly.includes(n)))
-  assert.throws(() => generate(names.filter((n) => n !== 'control-size-md')), /control-size-md/)
-  assert.throws(() => generate(names.filter((n) => n !== 'fg-negative')), /fg-negative/)
-  assert.throws(() => generate(names.filter((n) => !n.startsWith('radius-'))), /radius rule .* matches no token/)
+  assert.throws(() => generate(names.filter((n) => n !== 'control-size-md'), sets.shadcn), /control-size-md/)
+  assert.throws(() => generate(names.filter((n) => n !== 'fg-negative'), sets.shadcn), /fg-negative/)
+  assert.throws(() => generate(names.filter((n) => !n.startsWith('radius-')), sets.shadcn), /radius rule .* matches no token/)
+  assert.throws(() => generate(names, sets.shadcn.filter((n) => n !== 'shadcn-destructive')), /shadcn error override .*shadcn-destructive/)
 })
 
 test('the Tailwind table maps the documented examples and skips channel and mix tokens', () => {
@@ -153,7 +159,7 @@ test('the CDN bridge is unlayered and outweighs every bundled theme selector exc
   tree.walkAtRules((at) => assert.fail(`unexpected @${at.name}`))
   const selectors = []
   tree.walkRules((rule) => selectors.push(rule.selector))
-  assert.deepEqual(selectors, [':root[data-ods-variant]', ':root[data-ods-variant][data-ods-scheme=dark]'])
+  assert.deepEqual(selectors, [':root[data-ods-variant]', ':root[data-ods-variant][data-ods-scheme=dark]', `:root${SHADCN_ERROR.selector}`])
   for (const file of ['daisyui.css', 'themes.css']) {
     const css = read(`node_modules/daisyui/${file}`)
     assert.doesNotMatch(css, /prefers-color-scheme/, file)
