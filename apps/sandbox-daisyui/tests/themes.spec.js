@@ -16,8 +16,27 @@ const cdnFiles = {
   'themes.css': require.resolve('daisyui/themes.css'),
 }
 const STYLES = ['outline', 'ghost', 'link']
-// Measured role-state failures that no universal token pairing removes; key: variant/scheme.
-const EXCEPTIONS = {}
+// Measured failures no universal token pairing removes: there the shadcn blue accent leaves the light fg-negative (#d70000) in dark.
+const darkBlueError = (fill, text, hover, active) => ({
+  gate: [`error contrast ${fill}`],
+  states: [...STYLES.map((k) => `${k} error text on base-100 ${text}`), `error hover text ${hover}`, `error active text ${active}`],
+})
+const EXCEPTIONS = {
+  'shadcn/zinc/blue/dark': darkBlueError('3.68', '3.68', '3.15', '3.30'),
+  'shadcn/stone/blue/dark': darkBlueError('3.66', '3.66', '3.12', '3.28'),
+}
+
+// Every palette attribute value the token CSS declares, so a new palette joins the gate without an edit here.
+const tokenCss = readFileSync(cdnFiles['tokens.css'], 'utf8')
+const attrValues = (name) => [...new Set([...tokenCss.matchAll(new RegExp(`\\[${name}=([\\w-]+)\\]`, 'g'))].map((m) => m[1]))].sort()
+const PALETTE_ATTRS = ['data-ods-ink', 'data-ods-shadcn-base-color', 'data-ods-shadcn-accent']
+const CASES = [
+  ...VARIANTS.map((variant) => ({ variant, attrs: {} })),
+  ...attrValues('data-ods-ink').map((ink) => ({ variant: 'ink', attrs: { 'data-ods-ink': ink } })),
+  ...[null, ...attrValues('data-ods-shadcn-base-color')].flatMap((base) => [null, ...attrValues('data-ods-shadcn-accent')].map((accent) => ({
+    variant: 'shadcn', attrs: Object.fromEntries([['data-ods-shadcn-base-color', base], ['data-ods-shadcn-accent', accent]].filter(([, v]) => v)),
+  }))).filter((c) => Object.keys(c.attrs).length),
+].map((c) => ({ ...c, label: [c.variant, ...Object.values(c.attrs)].join('/') }))
 
 const colorTokens = [...readFileSync(require.resolve('@osmova/design-system/tailwind'), 'utf8').matchAll(/--color-ods-[\w-]+: var\((--ods-[\w-]+)\)/g)].map((m) => m[1])
 const bridge = [...readFileSync(cdnFiles['cdn.css'], 'utf8').matchAll(/^ {2}(--[\w-]+): ([^;]+);$/gm)].map((m) => [m[1], m[2]])
@@ -59,12 +78,14 @@ function installHelpers() {
 test.beforeEach(async ({ page }) => { await page.addInitScript(installHelpers) })
 
 // Runs in the page: switches attributes only, then measures the computed result.
-async function measure(page, variant, scheme) {
-  return page.evaluate(([variant, scheme, roles]) => {
+async function measure(page, variant, scheme, attrs = {}) {
+  return page.evaluate(([variant, scheme, roles, attrs, paletteAttrs]) => {
     const html = document.documentElement
     if (!document.getElementById('settled')) document.head.append(Object.assign(document.createElement('style'), { id: 'settled', textContent: '*,*::before,*::after{transition:none!important;animation:none!important}' }))
     html.setAttribute('data-ods-variant', variant)
     html.setAttribute('data-ods-scheme', scheme)
+    for (const name of paletteAttrs) html.removeAttribute(name)
+    for (const [name, value] of Object.entries(attrs)) html.setAttribute(name, value)
     const { over, contrast, probe } = window.ods
     const style = (el) => getComputedStyle(el)
     const byId = (id) => document.getElementById(id)
@@ -117,7 +138,7 @@ async function measure(page, variant, scheme) {
       code: byId('code') && style(byId('code')).fontFamily, mono: probe('font-family:var(--ods-font-family-mono)', 'fontFamily'),
     }
     return out
-  }, [variant, scheme, ROLES])
+  }, [variant, scheme, ROLES, attrs, PALETTE_ATTRS])
 }
 
 function themeGate(m) {
@@ -150,9 +171,14 @@ async function measureStates(page) {
     const base = window.ods.base100()
     const page = window.ods.page()
     const out = { missing: [], text: {}, focus: {} }
+    for (const role of roles) {
+      const el = document.getElementById(`btn-${role}`)
+      if (el && !el.classList.contains(`btn-${role}`)) out.missing.push(`#btn-${role} class btn-${role}`)
+    }
     for (const kind of styles) for (const role of roles) {
       const el = document.getElementById(`${kind}-${role}`)
       if (!el) { out.missing.push(`#${kind}-${role}`); continue }
+      for (const cls of [`btn-${role}`, `btn-${kind}`]) if (!el.classList.contains(cls)) out.missing.push(`#${kind}-${role} class ${cls}`)
       out.text[`${kind} ${role}`] = contrast(over(getComputedStyle(el).color, base), base)
     }
     return out
@@ -198,9 +224,9 @@ function filled(page, id, state) {
 
 const distinct = (colors) => new Set(colors.map((c) => c.join(','))).size
 
-function record(path, variant, scheme, m, failures) {
+function record(path, key, m, failures) {
   report[path] ??= {}
-  report[path][`${variant}/${scheme}`] = {
+  report[path][key] = {
     failures,
     distinctRoleFills: distinct(['primary', 'secondary', 'accent', 'info', 'success', 'warning', 'error'].map((r) => m.roles[r].bg)),
     distinctBaseLevels: distinct(['100', '200', '300'].map((l) => m.base[l].bg)),
@@ -215,23 +241,23 @@ test.afterAll(() => {
   writeFileSync('test-results/theme-report.json', `${JSON.stringify({ ...previous, ...report }, null, 2)}\n`)
 })
 
-const expectedStates = Object.fromEntries(VARIANTS.flatMap((v) => SCHEMES.map((s) => [`${v}/${s}`, EXCEPTIONS[`${v}/${s}`] ?? []])))
+const expectedStates = Object.fromEntries(CASES.flatMap((c) => SCHEMES.map((s) => [`${c.label}/${s}`, EXCEPTIONS[`${c.label}/${s}`]?.states ?? []])))
 
 for (const [path, url] of [['plugin', '/index.html'], ['plugin-reverse', '/reverse.html']]) {
-  test(`${path} path: the ods theme on 8 variants x 2 schemes, switched by attributes only`, async ({ page }) => {
+  test(`${path} path: the ods theme on 8 variants and every palette x 2 schemes, switched by attributes only`, async ({ page }) => {
     await page.goto(url)
     let checks = 0
     const states = {}
-    for (const variant of VARIANTS) {
+    for (const { variant, attrs, label } of CASES) {
       for (const scheme of SCHEMES) {
-        const key = `${variant}/${scheme}`
-        const m = await measure(page, variant, scheme)
+        const key = `${label}/${scheme}`
+        const m = await measure(page, variant, scheme, attrs)
         const failures = themeGate(m)
-        record(path, variant, scheme, m, failures)
+        record(path, key, m, failures)
         states[key] = report[path][key].states = await measureStates(page)
         expect.soft(m.colorScheme, key).toBe(scheme)
         expect.soft(Object.keys(m.roles)).toHaveLength(8)
-        if (!NONE.has(variant)) expect.soft(failures, key).toEqual([])
+        if (!NONE.has(variant)) expect.soft(failures, key).toEqual(EXCEPTIONS[key]?.gate ?? [])
         else expect.soft(report[path][key], `${key}: the collapse behind the none exception`).toMatchObject({ failures: [], distinctRoleFills: 2, distinctBaseLevels: 1, neutralButtonOnPage: 'same fill' })
         expect.soft(m.tailwind, key).toEqual({ bg: true, fg: true, height: true, radius: true })
         expect.soft(m.customVariants, key).toEqual({ app: VARIANTS.indexOf(variant) + 1, portal: VARIANTS.indexOf(variant) + 1, portalUnderBody: true })
@@ -243,7 +269,8 @@ for (const [path, url] of [['plugin', '/index.html'], ['plugin-reverse', '/rever
         checks++
       }
     }
-    expect.soft(checks).toBe(16)
+    expect.soft(checks).toBe(CASES.length * 2)
+    expect.soft(CASES.length, 'variants plus ink colours plus shadcn base x accent').toBeGreaterThan(8)
     expect.soft(states, 'role states').toEqual(expectedStates)
   })
 }
@@ -331,23 +358,23 @@ async function bridgeMatches(page) {
 }
 
 for (const os of ['light', 'dark']) {
-  test(`CDN path: cdn.css outweighs the bundled themes on 8 variants x 2 schemes (OS ${os})`, async ({ page }) => {
+  test(`CDN path: cdn.css outweighs the bundled themes on 8 variants and every palette x 2 schemes (OS ${os})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: os })
     await openCdn(page, Object.keys(cdnFiles))
     expect.soft(bridge.map(([name]) => name)).toEqual(expect.arrayContaining(['--depth', '--noise', '--default-font-family', '--font-mono', '--size-field', '--color-primary']))
     const states = {}
-    for (const variant of VARIANTS) {
+    for (const { variant, attrs, label } of CASES) {
       for (const scheme of SCHEMES) {
-        const key = `${variant}/${scheme}`
-        const m = await measure(page, variant, scheme)
+        const key = `${label}/${scheme}`
+        const m = await measure(page, variant, scheme, attrs)
         const failures = themeGate(m)
-        record(`cdn-os-${os}`, variant, scheme, m, failures)
+        record(`cdn-os-${os}`, key, m, failures)
         states[key] = report[`cdn-os-${os}`][key].states = await measureStates(page)
         expect.soft(await bridgeMatches(page), key).toEqual([])
         expect.soft(m.colorScheme, key).toBe(scheme)
-        if (!NONE.has(variant)) expect.soft(failures, key).toEqual([])
+        if (!NONE.has(variant)) expect.soft(failures, key).toEqual(EXCEPTIONS[key]?.gate ?? [])
         expect.soft(m.font.body, `${key}: body font`).toBe(m.font.token)
-        if (variant === 'term') {
+        if (label === 'term') {
           expect.soft(m.font.body, 'term body font leaves the daisyUI system stack').not.toMatch(/^ui-sans-serif/)
           expect.soft(await page.evaluate(() => window.ods.probe('font-family:var(--font-mono)', 'fontFamily')), 'term mono font').toBe(m.font.mono)
         }

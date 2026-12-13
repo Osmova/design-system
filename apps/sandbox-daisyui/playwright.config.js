@@ -5,6 +5,7 @@ const PORT = 4327
 export default defineConfig({
   testDir: './tests',
   retries: 0,
+  timeout: 300_000,
   workers: 2,
   reporter: [['list']],
   outputDir: 'test-results',
