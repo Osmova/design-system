@@ -5,10 +5,10 @@
   "type": "module",
   "description": "Consumer sandbox: Vite + Tailwind 4 + daisyUI 5 on the published core entries.",
   "scripts": {
-    "dev": "vite --host 127.0.0.1 --port 4327 --strictPort",
-    "build": "vite build",
+    "dev": "pnpm -C ../../packages/core build:tokens && vite --host 127.0.0.1 --port 4327 --strictPort",
+    "build": "pnpm -C ../../packages/core build:tokens && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4327 --strictPort",
-    "test": "vite build && playwright test"
+    "test": "pnpm build && playwright test"
   },
   "dependencies": {
     "@osmova/design-system": "workspace:*"

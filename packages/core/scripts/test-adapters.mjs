@@ -190,3 +190,15 @@ test('check:adapters compares when started through a symlinked path or a path wi
     rmSync(work, { recursive: true, force: true })
   }
 })
+
+test('a clean checkout builds what the sandbox imports, and the root build runs the adapter gates', () => {
+  const sandbox = JSON.parse(read('../../apps/sandbox-daisyui/package.json')).scripts
+  for (const name of ['build', 'dev']) assert.match(sandbox[name], /^pnpm -C \.\.\/\.\.\/packages\/core build:tokens && vite\b/, name)
+  assert.match(sandbox.test, /^pnpm build && playwright test$/)
+  const root = JSON.parse(read('../../package.json')).scripts.build.split(' && ')
+  const at = (step) => root.indexOf(step)
+  assert.ok(at('pnpm -C packages/core check:tokens') === 0, 'freshness before any write')
+  assert.ok(at('pnpm -C packages/core build:tokens') > 0)
+  assert.ok(at('pnpm -C packages/core verify:adapters') > at('pnpm -C packages/core build:tokens'))
+  assert.equal(pkg.scripts['verify:adapters'], 'node scripts/build-adapters.mjs --check && node --test scripts/test-adapters.mjs')
+})

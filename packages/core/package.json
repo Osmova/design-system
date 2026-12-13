@@ -36,6 +36,7 @@
     "test:tokens": "node --test scripts/test-tokens.mjs",
     "test:tokens:browser": "node scripts/test-tokens-browser.mjs",
     "test:adapters": "node --test scripts/test-adapters.mjs",
+    "verify:adapters": "node scripts/build-adapters.mjs --check && node --test scripts/test-adapters.mjs",
     "test:adapters:browser": "pnpm -C ../../apps/sandbox-daisyui test",
     "test:adapters:pack": "node scripts/test-adapters-pack.mjs",
     "check:quasar-parity": "node scripts/check-quasar-parity.mjs",

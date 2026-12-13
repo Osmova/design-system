@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "pnpm -C packages/quasar build",
+    "build": "pnpm -C packages/core check:tokens && pnpm -C packages/core build:tokens && pnpm -C packages/core verify:adapters && pnpm -C packages/quasar build",
     "typecheck": "pnpm -C packages/quasar typecheck",
     "catalog:generate": "pnpm -C packages/quasar catalog:generate",
     "catalog:check": "pnpm -C packages/quasar catalog:check",
