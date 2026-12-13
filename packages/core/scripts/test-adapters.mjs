@@ -10,13 +10,14 @@ import { compile } from '@tailwindcss/node'
 import postcss from 'postcss'
 import * as adapters from './build-adapters.mjs'
 import { DAISYUI, TAILWIND_DEFAULTS, generate, tailwindEntries, tokenSets } from './build-adapters.mjs'
-import { VARIANTS } from './build-tokens.mjs'
+import { VARIANTS, compileTokens } from './build-tokens.mjs'
 
 const root = new URL('../', import.meta.url)
 const base = fileURLToPath(root)
 const read = (path) => readFileSync(new URL(path, root), 'utf8')
 const pkg = JSON.parse(read('package.json'))
-const sets = tokenSets()
+const tokenCss = compileTokens()
+const sets = tokenSets(tokenCss)
 const names = sets.universal
 const FILES = ['tailwind/theme.css', 'tailwind/dark.css', 'daisyui/theme.css', 'daisyui/cdn.css']
 
@@ -201,4 +202,18 @@ test('a clean checkout builds what the sandbox imports, and the root build runs 
   assert.ok(at('pnpm -C packages/core build:tokens') > 0)
   assert.ok(at('pnpm -C packages/core verify:adapters') > at('pnpm -C packages/core build:tokens'))
   assert.equal(pkg.scripts['verify:adapters'], 'node scripts/build-adapters.mjs --check && node --test scripts/test-adapters.mjs')
+})
+
+test('the browser role gate covers every palette the token suite enumerates and the token CSS declares', () => {
+  const declared = (name) => [...new Set([...tokenCss.matchAll(new RegExp(`\\[${name}=([\\w-]+)\\]`, 'g'))].map((m) => m[1]))].sort()
+  const suite = read('scripts/test-tokens-browser.mjs')
+  const listed = (param) => suite.match(new RegExp(`\\[([^\\]]+)\\]\\.(?:map|flatMap)\\(\\(${param}\\)`))[1].match(/[\w-]+/g)
+  for (const [param, attr] of [['ink', 'data-ods-ink'], ['palette', 'data-ods-shadcn-base-color']]) {
+    const defaults = listed(param).filter((v) => !declared(attr).includes(v))
+    assert.equal(defaults.length, 1, `${attr}: one attribute-free default`)
+    assert.deepEqual(listed(param).filter((v) => v !== defaults[0]).sort(), declared(attr), attr)
+  }
+  assert.deepEqual([...new Set([...suite.matchAll(/'data-ods-shadcn-accent': '([\w-]+)'/g)].map((m) => m[1]))].sort(), declared('data-ods-shadcn-accent'))
+  const spec = read('../../apps/sandbox-daisyui/tests/themes.spec.js')
+  for (const attr of ['data-ods-ink', 'data-ods-shadcn-base-color', 'data-ods-shadcn-accent']) assert.ok(spec.includes(`attrValues('${attr}')`), `the browser gate derives ${attr} from the token CSS`)
 })
