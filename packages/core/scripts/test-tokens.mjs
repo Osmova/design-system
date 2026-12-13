@@ -11,6 +11,7 @@ import * as sass from 'sass'
 import { SASS_OPTIONS, VARIANTS, checkOrphans, generateSass, ownerOf, readTokens, sassLiteral, tokenNames } from './build-tokens.mjs'
 import { declarations, leaves, mask, rewriteSource, squash } from './extract-012.mjs'
 import { inventoryErrors, publishedArtifacts } from './check-quasar-parity.mjs'
+import { renameText } from '../../../scripts/rename-prefix.mjs'
 
 const root = new URL('../', import.meta.url)
 const read = (path) => readFileSync(new URL(path, root), 'utf8')
@@ -131,6 +132,12 @@ test('the token, sync and rename commands run from a path with a space and a #',
   assert.match(run(join(core, 'scripts/build-tokens.mjs'), '--check').stdout, /DTCG leaves checked/)
   assert.match(run(join(core, 'scripts/extract-012.mjs'), '--diff').stdout, /0 differences/)
   assert.match(run(join(repo, 'scripts/rename-prefix.mjs'), '--check').stdout, /occurrence\(s\) left/)
+})
+
+test('the rename check keeps the complete legacy storage key only', () => {
+  const keep = () => false, legacy = 'bastvi.quasar-design-system.theme'
+  assert.equal(renameText(`'${legacy}'`, { keep }), `'${legacy}'`)
+  for (const key of [`${legacy}.preview`, `x.${legacy}`, `${legacy}-old`]) assert.notEqual(renameText(`'${key}'`, { keep }), `'${key}'`, key)
 })
 
 test('the frozen list must equal the CSS a reference build publishes, so it cannot shrink with the core variants', () => {
