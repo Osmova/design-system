@@ -5,10 +5,10 @@
 // A leaf is the first top-level declaration of a public variable that references no variable and calls no module or
 // namespaced function; its meta.inspect() value must round-trip through the JSON unchanged.
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import * as sass from 'sass'
 import { SASS_OPTIONS, leavesOf, readTokens, sassLiteral } from './build-tokens.mjs'
 import { renameText } from '../../../scripts/rename-prefix.mjs'
@@ -275,7 +275,7 @@ export function checkReads(files) {
 const leafMap = (files) => new Map(leavesOf(files).map(([path, node]) => [path, JSON.stringify([node.$type, node.$value, node.$extensions])]))
 const topMap = (files) => new Map(MODULES.flatMap(([, file, module]) => Object.entries(files[file]?.[module] ?? {}).map(([name, node]) => [`${file}.${module}.${name}`, JSON.stringify(node)])))
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   const current = readTokens()
   const { files: extracted, sources } = extract()
   const overlaid = new Set(OVERLAYS.map(([path]) => path))

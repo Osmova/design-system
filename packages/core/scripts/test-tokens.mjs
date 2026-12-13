@@ -1,7 +1,7 @@
 // Node checks of the core token pipeline (run after build:tokens and the Quasar CSS build).
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, test } from 'node:test'
@@ -123,6 +123,15 @@ test('core CSS is attribute-scoped, layered, carries color-scheme and one sentin
 
 const fixtures = mkdtempSync(join(tmpdir(), 'ods-extract-test-'))
 after(() => rmSync(fixtures, { recursive: true, force: true }))
+
+test('the token, sync and rename commands run from a path with a space and a #', () => {
+  const link = (target, name) => { const path = join(fixtures, name); symlinkSync(fileURLToPath(new URL(target, root)), path); return path }
+  const core = link('./', 'core dir #1'), repo = link('../../', 'repo dir #1')
+  const run = (script, ...args) => spawnSync(process.execPath, [script, ...args], { encoding: 'utf8' })
+  assert.match(run(join(core, 'scripts/build-tokens.mjs'), '--check').stdout, /DTCG leaves checked/)
+  assert.match(run(join(core, 'scripts/extract-012.mjs'), '--diff').stdout, /0 differences/)
+  assert.match(run(join(repo, 'scripts/rename-prefix.mjs'), '--check').stdout, /occurrence\(s\) left/)
+})
 
 test('the frozen list must equal the CSS a reference build publishes, so it cannot shrink with the core variants', () => {
   const { files } = JSON.parse(read('scripts/frozen-quasar-artifacts.json'))

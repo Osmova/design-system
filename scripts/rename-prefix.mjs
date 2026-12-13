@@ -2,9 +2,9 @@
 // Applies scripts/rename-map.json (qds -> ods).
 // Usage: rename-prefix.mjs [--check] | --dir <path> [--check]
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync, renameSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, realpathSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const MAP = JSON.parse(readFileSync(new URL('rename-map.json', import.meta.url), 'utf8'))
@@ -135,7 +135,7 @@ function run({ dir, useGit, check }) {
   console.log(JSON.stringify({ keptTokens: tokens.size, movedFiles: moves.length, kinds: summary }, null, 2))
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   const args = process.argv.slice(2)
   const dirIndex = args.indexOf('--dir')
   run({ dir: dirIndex >= 0 ? path.resolve(args[dirIndex + 1]) : ROOT, useGit: dirIndex < 0, check: args.includes('--check') })
