@@ -136,8 +136,10 @@ test('the token, sync and rename commands run from a path with a space and a #',
 
 test('the rename check keeps the complete legacy storage key only', () => {
   const keep = () => false, legacy = 'bastvi.quasar-design-system.theme'
-  assert.equal(renameText(`'${legacy}'`, { keep }), `'${legacy}'`)
-  for (const key of [`${legacy}.preview`, `x.${legacy}`, `${legacy}-old`]) assert.notEqual(renameText(`'${key}'`, { keep }), `'${key}'`, key)
+  for (const kept of [`'${legacy}'`, `"${legacy}"`, `\`${legacy}\``, `key ${legacy}\n`, legacy]) assert.equal(renameText(kept, { keep }), kept)
+  for (const key of [`${legacy}.preview`, `x.${legacy}`, `${legacy}-old`, `preview:${legacy}`, `${legacy}/dark`]) {
+    assert.notEqual(renameText(`'${key}'`, { keep }), `'${key}'`, key)
+  }
 })
 
 test('the frozen list must equal the CSS a reference build publishes, so it cannot shrink with the core variants', () => {

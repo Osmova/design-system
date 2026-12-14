@@ -15,8 +15,8 @@ const RULES = MAP.rules.map((rule) => ({
   replace: rule.replace,
 }))
 const TOKEN = /(?<![A-Za-z0-9_-])qds-[A-Za-z0-9_-]*/g
-// Kept entries that are not qds- tokens are whole keys: no key character may touch either side.
-const LITERALS = MAP.keep.tokens.filter((t) => !t.startsWith('qds-')).map((t) => new RegExp(`(?<![\\w.-])${escape(t)}(?![\\w.-])`, 'g'))
+// Kept non-qds entries match only as a whole literal: quote, backtick, whitespace or text edge.
+const LITERALS = MAP.keep.tokens.filter((t) => !t.startsWith('qds-')).map((t) => new RegExp(`(?<=^|['"\`\\s])${escape(t)}(?=$|['"\`\\s])`, 'g'))
 
 export function renameText(text, { keep, stats } = {}) {
   const masked = []
