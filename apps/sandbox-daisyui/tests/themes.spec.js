@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { expect, test } from '@playwright/test'
-import { PALETTE_ATTRS, VARIANTS, paletteCases, scanPalettes } from './cases.mjs'
+import { PALETTE_ATTRS, PINNED_CASES, VARIANTS, paletteCases, scanPalettes } from './cases.mjs'
 
 const require = createRequire(import.meta.url)
 const SCHEMES = ['light', 'dark']
@@ -16,8 +16,6 @@ const cdnFiles = {
   'themes.css': require.resolve('daisyui/themes.css'),
 }
 const STYLES = ['outline', 'ghost', 'link']
-// Measured failures no token pairing removes; key: case/scheme.
-const EXCEPTIONS = {}
 
 const tokenCss = readFileSync(cdnFiles['tokens.css'], 'utf8')
 const CASES = paletteCases(scanPalettes(tokenCss))
@@ -247,10 +245,10 @@ test('the gate runs every palette the compiled token CSS declares, quoted or not
     return Object.fromEntries(attrs.map((a) => [a, [...values[a]].sort()]))
   }, [tokenCss, PALETTE_ATTRS])
   expect(CASES.map((c) => c.label)).toEqual(paletteCases(declared).map((c) => c.label))
-  expect(Object.values(declared).every((v) => v.length)).toBe(true)
+  expect(CASES.map((c) => c.label).sort(), 'derived cases differ from the pinned list').toEqual([...PINNED_CASES].sort())
 })
 
-const expectedStates = Object.fromEntries(CASES.flatMap((c) => SCHEMES.map((s) => [`${c.label}/${s}`, EXCEPTIONS[`${c.label}/${s}`]?.states ?? []])))
+const expectedStates = Object.fromEntries(CASES.flatMap((c) => SCHEMES.map((s) => [`${c.label}/${s}`, []])))
 
 for (const [path, url] of [['plugin', '/index.html'], ['plugin-reverse', '/reverse.html']]) {
   test(`${path} path: the ods theme on 8 variants and every palette x 2 schemes, switched by attributes only`, async ({ page }) => {
@@ -266,7 +264,7 @@ for (const [path, url] of [['plugin', '/index.html'], ['plugin-reverse', '/rever
         states[key] = report[path][key].states = await measureStates(page)
         expect.soft(m.colorScheme, key).toBe(scheme)
         expect.soft(Object.keys(m.roles)).toHaveLength(8)
-        if (!NONE.has(variant)) expect.soft(failures, key).toEqual(EXCEPTIONS[key]?.gate ?? [])
+        if (!NONE.has(variant)) expect.soft(failures, key).toEqual([])
         else expect.soft(report[path][key], `${key}: the collapse behind the none exception`).toMatchObject({ failures: [], distinctRoleFills: 2, distinctBaseLevels: 1, neutralButtonOnPage: 'same fill' })
         expect.soft(m.tailwind, key).toEqual({ bg: true, fg: true, height: true, radius: true })
         expect.soft(m.customVariants, key).toEqual({ app: VARIANTS.indexOf(variant) + 1, portal: VARIANTS.indexOf(variant) + 1, portalUnderBody: true })
@@ -328,8 +326,11 @@ for (const [path, url] of [['plugin', '/index.html'], ['plugin-reverse', '/rever
         const own = 'data-ods-variant="shadcn" data-ods-shadcn-base-color="gray" data-ods-scheme="light"'
         const btn = '<button class="btn btn-error btn-outline">Error</button>'
         const box = Object.assign(document.createElement('div'), { id: 'nested' })
-        box.innerHTML = `<div id="nest-inherit" data-theme="ods">${btn}</div><div id="nest-own" data-theme="ods" ${own}>${btn}</div>`
-          + `<div ${own}><div id="nest-inner" data-theme="ods">${btn}</div></div>`
+        box.innerHTML = `<div id="inherit" data-theme="ods">${btn}</div>`
+          + `<div id="base-only" data-theme="ods" data-ods-shadcn-base-color="gray">${btn}</div>`
+          + `<div id="light-only" data-theme="ods" data-ods-scheme="light">${btn}</div>`
+          + `<div id="dark-only" data-theme="ods" data-ods-scheme="dark">${btn}</div>`
+          + `<div id="own" data-theme="ods" ${own}>${btn}</div><div ${own}><div id="inner" data-theme="ods">${btn}</div></div>`
         document.getElementById('app').append(box)
         const read = (el, value) => {
           const probe = Object.assign(document.createElement('div'), { style: `background-color:${value}` })
@@ -338,21 +339,25 @@ for (const [path, url] of [['plugin', '/index.html'], ['plugin-reverse', '/rever
           probe.remove()
           return out
         }
-        const out = Object.fromEntries(['nest-inherit', 'nest-own', 'nest-inner'].map((id) => {
-          const el = document.getElementById(id)
+        const out = Object.fromEntries([...box.querySelectorAll('[data-theme]')].map((el) => {
           const base = over(read(el, 'var(--color-base-100)'), window.ods.page())
-          const error = read(el, 'var(--color-error)')
-          const source = read(el, id === 'nest-inherit' ? 'var(--ods-shadcn-destructive)' : 'var(--ods-fg-negative)')
-          const text = contrast(over(getComputedStyle(el.querySelector('.btn')).color, base), base)
-          return [id, { source: error === source, text: text >= 4.5 }]
+          const source = ['inherit', 'base-only', 'light-only'].includes(el.id) ? 'shadcn-destructive' : 'fg-negative'
+          const ratio = contrast(over(getComputedStyle(el.querySelector('.btn')).color, base), base)
+          return [el.id, { source: read(el, 'var(--color-error)') === read(el, `var(--ods-${source})`) ? source : 'other', ratio: Math.round(ratio * 100) / 100 }]
         }))
         box.remove()
         return out
       })
     }
-    const ok = { source: true, text: true }
+    report[`nested-${path}`] = results
     expect.soft(Object.keys(results)).toEqual(['shadcn/stone/blue/dark', 'shadcn/zinc/blue/dark'])
-    for (const [key, r] of Object.entries(results)) expect.soft(r, key).toEqual({ 'nest-inherit': ok, 'nest-own': ok, 'nest-inner': ok })
+    for (const [key, r] of Object.entries(results)) {
+      expect.soft(Object.fromEntries(Object.entries(r).map(([id, v]) => [id, v.source])), key).toEqual({
+        inherit: 'shadcn-destructive', 'base-only': 'shadcn-destructive', 'light-only': 'shadcn-destructive',
+        'dark-only': 'fg-negative', own: 'fg-negative', inner: 'fg-negative',
+      })
+      for (const [id, v] of Object.entries(r)) expect.soft(v.ratio, `${key} ${id}: error text on base-100`).toBeGreaterThanOrEqual(4.5)
+    }
   })
 }
 
@@ -463,7 +468,7 @@ for (const os of ['light', 'dark']) {
         states[key] = report[`cdn-os-${os}`][key].states = await measureStates(page)
         expect.soft(await bridgeMatches(page), key).toEqual([])
         expect.soft(m.colorScheme, key).toBe(scheme)
-        if (!NONE.has(variant)) expect.soft(failures, key).toEqual(EXCEPTIONS[key]?.gate ?? [])
+        if (!NONE.has(variant)) expect.soft(failures, key).toEqual([])
         expect.soft(m.font.body, `${key}: body font`).toBe(m.font.token)
         if (label === 'term') {
           expect.soft(m.font.body, 'term body font leaves the daisyUI system stack').not.toMatch(/^ui-sans-serif/)

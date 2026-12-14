@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { compile } from '@tailwindcss/node'
 import { parse, walk } from 'css-tree'
 import postcss from 'postcss'
-import { PALETTE_ATTRS, paletteCases, scanPalettes } from '../../../apps/sandbox-daisyui/tests/cases.mjs'
+import { PALETTE_ATTRS, PINNED_CASES, paletteCases, scanPalettes } from '../../../apps/sandbox-daisyui/tests/cases.mjs'
 import { CDN_FONTS, DAISYUI, SHADCN_ERROR, TAILWIND_DEFAULTS, generate, isEntry, tailwindEntries, tokenSets } from './build-adapters.mjs'
 import { VARIANTS, compileTokens } from './build-tokens.mjs'
 
@@ -219,8 +219,8 @@ test('the browser gate cases match the palette attributes the compiled token CSS
     const shadcn = [null, ...bases].flatMap((b) => [null, ...accents].map((a) => ['shadcn', b, a].filter(Boolean).join('/')))
     return [...VARIANTS, ...ink.map((v) => `ink/${v}`), ...shadcn.filter((l) => l !== 'shadcn')].sort()
   }
-  const quoted = `${tokenCss}\n[data-ods-shadcn-accent="ruby"]{--x:0}[data-ods-ink='sepia']{--x:0}`
+  const quoted = `${tokenCss}\n[data-ods-shadcn-accent="ruby"]{--x:0}[ data-ods-ink = 'sepia' ]{--x:0}`
   for (const css of [tokenCss, quoted]) assert.deepEqual(paletteCases(scanPalettes(css)).map((c) => c.label).sort(), expected(css))
   assert.ok(expected(quoted).includes('shadcn/zinc/ruby') && expected(quoted).includes('ink/sepia'))
-  assert.ok(PALETTE_ATTRS.every((a) => parsed(tokenCss)[a].length), 'every palette attribute declares values')
+  assert.deepEqual(expected(tokenCss), [...PINNED_CASES].sort(), 'derived cases differ from the pinned list')
 })
