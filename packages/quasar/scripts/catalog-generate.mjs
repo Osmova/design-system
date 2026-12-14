@@ -17,9 +17,10 @@
  * This script is not part of the published package.
  */
 import { createHash } from 'node:crypto'
-import { readFileSync, writeFileSync, mkdirSync, realpathSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
+import { isMain } from '../../../scripts/is-main.mjs'
 
 export const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url))
 const CATALOG_DIR = (root = REPO_ROOT) => path.join(root, 'catalog')
@@ -405,8 +406,6 @@ function manifestCaseCount(generated) {
   return generated.manifest.cases.length
 }
 
-// A missing or unresolvable argv[1] (stdin, -e) means imported, not run.
-const isMain = (() => { try { return import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href } catch { return false } })()
-if (isMain) {
+if (isMain(import.meta.url)) {
   main()
 }

@@ -167,7 +167,7 @@ test('destroy() removes only what the runtime wrote', () => {
   assert.deepEqual([...html.classes], ['author'])
   assert.equal(env.listeners.size, 0)
 
-  // A colour scheme the author changed after start is not the runtime's to remove; a light scheme leaves the class alone.
+  // An author scheme set after start is kept; a light scheme leaves the class alone.
   const authored = environment({ html: element({}, ['dark']) })
   install(authored)
   const light = createDesignController({ darkClass: 'dark', mode: 'light' })

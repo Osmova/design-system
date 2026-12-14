@@ -182,7 +182,7 @@ try {
   assert.equal(run.attrs['data-ods-scheme'], 'dark')
   checks += 4
 
-  // Author-owned inline styles: priority and explicit empty attributes survive a start/destroy cycle.
+  // Author inline styles: priority and explicit empty attributes survive start/destroy.
   await page.goto(`${origin}/author.html`)
   await page.waitForFunction(() => window.after)
   run = await page.evaluate(() => ({ during: window.during, after: window.after }))
@@ -190,7 +190,7 @@ try {
   assert.deepEqual(run.after, { cls: '', style: 'color-scheme: dark !important;', priority: 'important' })
   checks += 2
 
-  // No class/style attribute comes back after light, dark, light; an !important added after start survives destroy.
+  // light, dark, light restores no class/style attribute; a later !important survives destroy.
   await page.goto(`${origin}/edits.html`)
   await page.waitForFunction(() => window.edits)
   assert.deepEqual(await page.evaluate(() => window.edits), { bare: ['lang'], style: 'color-scheme: light !important;' })
@@ -207,7 +207,7 @@ try {
   assert.deepEqual(await page.evaluate(() => [document.documentElement.dataset.odsScheme, document.documentElement.className]), ['dark', 'dark'])
   checks += 2
 
-  // SSR hydration: the server rendered light, the stored preference is dark; markup switches after hydration, <html> is never repainted.
+  // SSR: server light, stored dark; markup switches after hydration, <html> is never repainted.
   await seed({ 'ods.theme': { mode: 'dark' } }, 'light')
   await page.goto(`${origin}/hydrate.html`)
   await page.waitForFunction(() => window.hydrated)

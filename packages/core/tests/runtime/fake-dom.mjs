@@ -23,7 +23,7 @@ export function element(attributes = {}, classes = [], colorScheme = '') {
   }
 }
 
-// DOM-shaped element: `class` and `style` are real attributes kept in sync with classList and the CSSOM, as in a browser.
+// DOM-shaped element: `class` and `style` attributes stay in sync with classList and the CSSOM.
 export function domElement(attributes = {}) {
   const attrs = new Map(Object.entries(attributes))
   const decls = new Map()
@@ -81,7 +81,6 @@ export function environment({ storage = {}, prefersDark = false, throwing = fals
       if (throwing) throw new Error('denied')
       map.set(key, String(value))
     },
-    removeItem: (key) => map.delete(key),
   }
   const win = { matchMedia: () => media }
   Object.defineProperty(win, 'localStorage', {
@@ -114,7 +113,7 @@ export function uninstall() {
   }
 }
 
-// Runs the serialized bootstrap in a fresh realm: it sees only `window` and `document`, never this module scope.
+// Runs the serialized bootstrap in a fresh realm that sees only `window` and `document`.
 export function runBootstrap(env, options = {}) {
   vm.runInNewContext(themeBootstrapSource(options), { window: env.win, document: env.doc })
 }

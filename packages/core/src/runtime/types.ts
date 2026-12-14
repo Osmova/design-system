@@ -2,7 +2,7 @@ export type DesignMode = 'light' | 'dark' | 'system'
 export type DesignScheme = 'light' | 'dark'
 export type CanonicalVariantName = 'default' | 'win' | 'ink' | 'one' | 'term' | 'shadcn' | 'zen' | 'glass'
 export type LegacyVariantName = 'fluent' | 'studio' | 'air' | 'feather' | 'mobile' | 'terminal'
-// Registered custom variants are any non-empty string; `(string & {})` keeps literal autocompletion.
+// Custom variants are any non-empty string; `(string & {})` keeps literal autocompletion.
 export type VariantName = CanonicalVariantName | (string & {})
 export type ShadcnBaseColor = 'neutral' | 'gray' | 'zinc' | 'stone' | 'slate'
 export type ShadcnAccent = 'none' | 'blue'

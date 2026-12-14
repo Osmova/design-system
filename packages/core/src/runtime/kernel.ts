@@ -2,7 +2,7 @@ import type {
   DesignOptions, DesignState, MarkerTarget, ResolvedOptions, ResolveInput, StorageReader,
 } from './types.js'
 
-/** Marker values on an element: attribute → value (`null` = absent), dark class presence, inline color-scheme. */
+/** An element's markers: attributes (`null` = absent), dark class, inline color-scheme. */
 export interface MarkerSnapshot {
   attrs: Record<string, string | null>
   cls: boolean | null
@@ -13,7 +13,7 @@ export interface MarkerSnapshot {
 }
 
 /** `data-ods-boot`: the bootstrap's teardown baseline and what it wrote. */
-export interface BootRecord {
+interface BootRecord {
   darkClass: string
   prior: MarkerSnapshot
   written: MarkerSnapshot
@@ -34,12 +34,10 @@ export interface OdsKernel {
   record(state: DesignState): Record<string, string>
   getStorage(win: unknown): Storage | null
   systemPrefersDark(win: unknown): boolean
-  readBoot(el: MarkerTarget | null | undefined): BootRecord | null
   snapshot(el: MarkerTarget, darkClass: string): MarkerSnapshot
   baseline(el: MarkerTarget, darkClass: string): { prior: MarkerSnapshot, adopted: string | null }
   applyMarkers(el: MarkerTarget, state: DesignState, darkClass: string): MarkerSnapshot
   restoreMarkers(el: MarkerTarget, prior: MarkerSnapshot, wrote: MarkerSnapshot, darkClass: string): void
-  readAttributeOptions(el: MarkerTarget): DesignOptions
   boot(options: DesignOptions | null, doc: { documentElement: MarkerTarget }, win: unknown): DesignState
 }
 
@@ -102,7 +100,6 @@ export function createOdsKernel(): OdsKernel {
     return keys
   }
 
-  // Valid = a plain object with at least one known field holding a valid value.
   function isValidRecord(value: any): boolean {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return false
     return inList(value.mode, MODES)
@@ -290,11 +287,11 @@ export function createOdsKernel(): OdsKernel {
     }
     var priority = el.style && el.style.getPropertyPriority ? el.style.getPropertyPriority('color-scheme') : ''
     if (getScheme(el) === wrote.scheme && priority === '') setScheme(el, prior.scheme, prior.priority || '', Boolean(prior.styleAttr))
-    // An empty class attribute that was absent after the last paint is the app's, not the runtime's.
+    // An empty class attribute absent after the last paint is the app's, not the runtime's.
     if (darkClass && wrote.cls !== null && hasClass(el, darkClass) === wrote.cls) setClass(el, darkClass, Boolean(prior.cls), Boolean(prior.classAttr) || wrote.classAttr === false)
   }
 
-  // The pre-runtime values of `el`, per marker: the bootstrap's prior where the page still holds what it wrote, the live value elsewhere.
+  // Per marker: boot's prior where the page still holds what boot wrote, else the live value.
   function baseline(el: MarkerTarget, darkClass: string): { prior: MarkerSnapshot, adopted: string | null } {
     var current = snapshot(el, darkClass)
     var record = readBoot(el)
@@ -360,7 +357,6 @@ export function createOdsKernel(): OdsKernel {
     STORAGE_KEYS: STORAGE_KEYS, DEFAULTS: DEFAULTS,
     resolveOptions: resolveOptions, storageKeys: storageKeys, readStoredTheme: readStoredTheme, resolveTheme: resolveTheme,
     patch: patch, record: record, getStorage: getStorage, systemPrefersDark: systemPrefersDark,
-    readBoot: readBoot, snapshot: snapshot, baseline: baseline, applyMarkers: applyMarkers, restoreMarkers: restoreMarkers,
-    readAttributeOptions: readAttributeOptions, boot: boot,
+    snapshot: snapshot, baseline: baseline, applyMarkers: applyMarkers, restoreMarkers: restoreMarkers, boot: boot,
   }
 }

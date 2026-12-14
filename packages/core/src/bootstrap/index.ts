@@ -3,10 +3,7 @@ import type { DesignOptions } from '../runtime/types.js'
 
 const SERIALIZED_OPTIONS = ['mode', 'variant', 'shadcnBaseColor', 'shadcnAccent', 'inkColor', 'syncWithSystem', 'persist', 'storageKey', 'darkClass'] as const
 
-/**
- * Head script body running the controller's resolver before first paint.
- * `null` reads the options from `data-ods-*` attributes on `<html>` (the `./bootstrap.js` path).
- */
+/** Head script running the controller's resolver; `null` reads `data-ods-*` on <html>. */
 export function themeBootstrapSource(options: DesignOptions | null = {}): string {
   return `(function(){try{(${KERNEL_SOURCE})().boot(${serialize(options)},document,window)}catch(e){}})();`
 }

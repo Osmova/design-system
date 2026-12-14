@@ -54,7 +54,7 @@ interface TargetEntry {
   owners: Array<() => void>
 }
 
-// Per-target ownership: one baseline per element, restored when its last live controller is destroyed.
+// One baseline per target, restored when its last live controller is destroyed.
 const targets = new WeakMap<object, TargetEntry>()
 
 export function createDesignController(input: ControllerOptions = {}): DesignController {
@@ -149,7 +149,7 @@ export function createDesignController(input: ControllerOptions = {}): DesignCon
       const stored = options.persist ? kernel.readStoredTheme(kernel.getStorage(window), kernel.storageKeys(options)) : null
       started = true
       commit(kernel.resolveTheme({ stored, prefersDark: kernel.systemPrefersDark(window), options }))
-      // A subscriber may have destroyed (and restarted) this controller during the first notification.
+      // A subscriber may have destroyed (and restarted) this controller meanwhile.
       if (started) attach()
     },
     destroy() {

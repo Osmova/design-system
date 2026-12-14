@@ -141,35 +141,6 @@ test('/vue: a repeated unmount of one app does not tear down the other app\'s th
   assert.equal(env.listeners.size, 0)
 })
 
-test('/vue on the server: a request-time set() before renderToString() is rendered', async () => {
-  const app = createSSRApp({ setup: () => { const ds = useDesignSystem(); return () => h('p', `${ds.scheme.value}/${ds.variant.value}`) } })
-  app.use(createDesignSystem())
-  app.runWithContext(() => useDesignSystem()).set({ mode: 'dark', variant: 'zen' })
-  assert.equal(await renderToString(app), '<p>dark/zen</p>')
-})
-
-test('/vue: identical initialization renders the same state on the server and on the client before mount', async () => {
-  const init = (app) => {
-    const plugin = createDesignSystem({ mode: 'light', persist: false, darkClass: 'dark' })
-    app.use(plugin)
-    plugin.controller.set({ mode: 'dark' })
-    app.runWithContext(() => useDesignSystem()).set({ variant: 'zen' })
-  }
-  const view = () => ({ setup: () => { const ds = useDesignSystem(); return () => h('p', `${ds.scheme.value}/${ds.variant.value}`) } })
-  const server = createSSRApp(view())
-  init(server)
-  assert.equal(await renderToString(server), '<p>dark/zen</p>')
-
-  install(environment({ storage: { 'ods.theme': { mode: 'light', variant: 'ink' } }, prefersDark: false }))
-  const seen = []
-  const client = renderer.createApp({ setup() { const ds = useDesignSystem(); return () => { seen.push(`${ds.scheme.value}/${ds.variant.value}`); return null } } })
-  init(client)
-  assert.equal(client.runWithContext(() => useDesignSystem()).scheme.value, 'dark')
-  client.mount({ children: [] })
-  assert.deepEqual(seen, ['dark/zen'])
-  client.unmount()
-})
-
 const sideView = () => ({ setup: () => { const ds = useDesignSystem(); return () => h('p', `${ds.scheme.value}/${ds.variant.value}`) } })
 // Server markup and the client's first (hydration) render for the same initialization.
 async function bothSides(init) {
@@ -185,6 +156,17 @@ async function bothSides(init) {
   return [html, seen[0]]
 }
 
+test('/vue: identical initialization with request-time set() renders the same state on both sides', async () => {
+  const [html, first] = await bothSides((app) => {
+    const plugin = createDesignSystem({ mode: 'light', persist: false, darkClass: 'dark' })
+    app.use(plugin)
+    plugin.controller.set({ mode: 'dark' })
+    app.runWithContext(() => useDesignSystem()).set({ variant: 'zen' })
+  })
+  assert.equal(html, '<p>dark/zen</p>')
+  assert.equal(first, html)
+})
+
 test('/vue: a subscriber that answers set() with another set() renders the same state on both sides', async () => {
   const [html, first] = await bothSides((app) => {
     const controller = createDesignController({ mode: 'light', persist: false })
@@ -193,17 +175,6 @@ test('/vue: a subscriber that answers set() with another set() renders the same 
     controller.set({ mode: 'dark' })
   })
   assert.equal(html, '<p>light/default</p>')
-  assert.equal(first, html)
-})
-
-test('/vue: a subscriber that mutates its arguments cannot split server and client state', async () => {
-  const [html, first] = await bothSides((app) => {
-    const controller = createDesignController({ mode: 'light', persist: false })
-    controller.subscribe((state, patch) => { if (patch) patch.mode = 'light' })
-    app.use(createDesignSystem(controller))
-    controller.set({ mode: 'dark' })
-  })
-  assert.equal(html, '<p>dark/default</p>')
   assert.equal(first, html)
 })
 

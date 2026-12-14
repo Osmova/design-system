@@ -5,12 +5,13 @@
 // A leaf is the first top-level declaration of a public variable that references no variable and calls no module or
 // namespaced function; its meta.inspect() value must round-trip through the JSON unchanged.
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
 import * as sass from 'sass'
 import { SASS_OPTIONS, leavesOf, readTokens, sassLiteral } from './build-tokens.mjs'
+import { isMain } from '../../../scripts/is-main.mjs'
 import { renameText } from '../../../scripts/rename-prefix.mjs'
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url))
@@ -101,7 +102,7 @@ const lastUse = (source) => {
   return end
 }
 
-// Where an added `@use` goes in `out`: after the last import, or first when a leaf (a setting) precedes an import.
+// Where `@use` goes in `out`: after the last import, or first when a leaf precedes an import.
 const useAt = (source, found, out) => (found.some((leaf) => leaf.start < lastUse(source)) ? 0 : lastUse(out))
 
 // Comments dropped and whitespace collapsed outside strings; string contents (outside #{...}) are kept verbatim.
@@ -277,9 +278,7 @@ export function checkReads(files) {
 const leafMap = (files) => new Map(leavesOf(files).map(([path, node]) => [path, JSON.stringify([node.$type, node.$value, node.$extensions])]))
 const topMap = (files) => new Map(MODULES.flatMap(([, file, module]) => Object.entries(files[file]?.[module] ?? {}).map(([name, node]) => [`${file}.${module}.${name}`, JSON.stringify(node)])))
 
-// A missing or unresolvable argv[1] (stdin, -e) means imported, not run.
-const main = (() => { try { return import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href } catch { return false } })()
-if (main) {
+if (isMain(import.meta.url)) {
   const current = readTokens()
   const { files: extracted, sources } = extract()
   const overlaid = new Set(OVERLAYS.map(([path]) => path))
