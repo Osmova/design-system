@@ -190,6 +190,31 @@ test('/vue: an external controller that reports state only hydrates before its s
   assert.equal(first, html)
 })
 
+test('/vue: a state-only controller that mutates one reused state object in start() hydrates', async () => {
+  const [html, first] = await bothSides((app) => {
+    const inner = createDesignController({ mode: 'light' })
+    const shared = { ...inner.get() }
+    const external = {
+      get: () => shared, set: (p) => inner.set(p), subscribe: (fn) => inner.subscribe(() => fn(shared)),
+      start: () => { inner.start(); Object.assign(shared, inner.get()) }, destroy: () => inner.destroy(),
+    }
+    app.use(createDesignSystem(external))
+  }, { mode: 'dark' })
+  assert.equal(html, '<p>light/default</p>')
+  assert.equal(first, html)
+})
+
+test('/vue: a state-only controller whose state fields are prototype getters hydrates', async () => {
+  const [html, first] = await bothSides((app) => {
+    const inner = createDesignController({ mode: 'light' })
+    class View { constructor(s) { this.s = s } get mode() { return this.s.mode } get scheme() { return this.s.scheme } get variant() { return this.s.variant } }
+    const external = { get: () => new View(inner.get()), set: (p) => inner.set(p), subscribe: (fn) => inner.subscribe((s) => fn(new View(s))), start: () => inner.start(), destroy: () => inner.destroy() }
+    app.use(createDesignSystem(external))
+  }, { mode: 'dark' })
+  assert.equal(html, '<p>light/default</p>')
+  assert.equal(first, html)
+})
+
 test('/vue: a getter-backed patch is read once, so both sides render the same state', async () => {
   const [html, first] = await bothSides((app) => {
     const plugin = createDesignSystem({ mode: 'light', persist: false })

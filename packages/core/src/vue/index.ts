@@ -28,7 +28,11 @@ export function createDesignSystem(source: ControllerOptions | DesignController 
   const owned = !isController(source)
   const controller = isController(source) ? source : createDesignController(source)
   // What a server render shows; a client app renders it until mounted so hydration matches.
-  const initial = controller.get()
+  const now = controller.get()
+  const initial: DesignState = {
+    mode: now.mode, scheme: now.scheme, prefersDark: now.prefersDark, variant: now.variant,
+    shadcnBaseColor: now.shadcnBaseColor, shadcnAccent: now.shadcnAccent, inkColor: now.inkColor,
+  }
   const requested = () => controller.getRequested?.() ?? initial
   let installs = 0
 
