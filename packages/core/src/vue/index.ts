@@ -1,7 +1,6 @@
 import { computed, inject, shallowRef, type App, type ComputedRef, type InjectionKey, type ShallowRef } from 'vue'
 
 import { createDesignController, type ControllerOptions, type DesignController } from '../runtime/controller.js'
-import { createOdsKernel } from '../runtime/kernel.js'
 import type { DesignMode, DesignPatch, DesignScheme, DesignState, InkColor, ShadcnAccent, ShadcnBaseColor, VariantName } from '../runtime/types.js'
 
 export interface DesignSystemContext {
@@ -24,17 +23,12 @@ export interface DesignSystemPlugin {
 
 export const DESIGN_SYSTEM_KEY: InjectionKey<DesignSystemContext> = Symbol('osmova-design-system')
 
-const kernel = /* @__PURE__ */ createOdsKernel()
-
 /** Vue plugin; pass options to own a new controller (destroyed when the last app using it unmounts), or an existing controller (never destroyed here). */
 export function createDesignSystem(source: ControllerOptions | DesignController = {}): DesignSystemPlugin {
   const owned = !isController(source)
   const controller = isController(source) ? source : createDesignController(source)
-  // What a server render shows (options plus set() patches, no storage or system preference); a client app renders it until mounted.
-  let initial = controller.get()
-  controller.subscribe((_, patch) => {
-    if (patch) initial = Object.freeze(kernel.patch(initial, patch, initial.prefersDark))
-  })
+  // What a server render shows; a client app renders it until mounted so hydration matches.
+  const requested = () => controller.getRequested?.() ?? controller.get()
   let installs = 0
 
   return {
@@ -43,9 +37,9 @@ export function createDesignSystem(source: ControllerOptions | DesignController 
       // The server never mounts: its state stays live so request-time set() calls render.
       let mounted = Boolean(app._container) || typeof window === 'undefined'
       let cleaned = false
-      const state = shallowRef(initial)
+      const state = shallowRef(requested())
       const unsubscribe = controller.subscribe((value) => {
-        state.value = mounted ? value : initial
+        state.value = mounted ? value : requested()
       })
       app.provide(DESIGN_SYSTEM_KEY, {
         controller,

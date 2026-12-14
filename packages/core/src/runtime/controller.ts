@@ -33,8 +33,9 @@ export interface ControllerOptions extends DesignOptions {
 export interface DesignController {
   get(): Readonly<DesignState>
   set(patch: DesignPatch): Readonly<DesignState>
-  /** `patch` is passed when the change came from `set()`. */
-  subscribe(fn: (state: Readonly<DesignState>, patch?: DesignPatch) => void): () => void
+  subscribe(fn: (state: Readonly<DesignState>) => void): () => void
+  /** Options plus set() changes, no storage or system input; absent: callers use get(). */
+  getRequested?(): Readonly<DesignState>
   start(): void
   destroy(): void
 }
@@ -58,8 +59,10 @@ const targets = new WeakMap<object, TargetEntry>()
 
 export function createDesignController(input: ControllerOptions = {}): DesignController {
   const options = kernel.resolveOptions(input)
-  const subscribers = new Set<(state: Readonly<DesignState>, patch?: DesignPatch) => void>()
+  const subscribers = new Set<(state: Readonly<DesignState>) => void>()
   let state = freeze(kernel.resolveTheme({ stored: null, prefersDark: false, options }))
+  // The server view; updated before subscribers run, so a nested set() lands last.
+  let requested = state
   let started = false
   let target: MarkerTarget | null = null
   let entry: TargetEntry | null = null
@@ -71,10 +74,10 @@ export function createDesignController(input: ControllerOptions = {}): DesignCon
     if (target && entry && entry.owners[entry.owners.length - 1] === paint) entry.written = kernel.applyMarkers(target, state, options.darkClass)
   }
 
-  const commit = (value: DesignState, patch?: DesignPatch) => {
+  const commit = (value: DesignState) => {
     state = freeze(value)
     if (started) paint()
-    subscribers.forEach((fn) => fn(state, patch))
+    subscribers.forEach((fn) => fn(state))
   }
 
   const save = () => {
@@ -116,8 +119,10 @@ export function createDesignController(input: ControllerOptions = {}): DesignCon
 
   return {
     get: () => state,
+    getRequested: () => requested,
     set(patch) {
-      commit(kernel.patch(state, patch, state.prefersDark), patch)
+      requested = freeze(kernel.patch(requested, patch, false))
+      commit(kernel.patch(state, patch, state.prefersDark))
       save()
       return state
     },

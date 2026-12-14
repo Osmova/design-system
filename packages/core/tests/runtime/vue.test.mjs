@@ -169,3 +169,65 @@ test('/vue: identical initialization renders the same state on the server and on
   assert.deepEqual(seen, ['dark/zen'])
   client.unmount()
 })
+
+const sideView = () => ({ setup: () => { const ds = useDesignSystem(); return () => h('p', `${ds.scheme.value}/${ds.variant.value}`) } })
+// Server markup and the client's first (hydration) render for the same initialization.
+async function bothSides(init) {
+  const server = createSSRApp(sideView())
+  init(server)
+  const html = await renderToString(server)
+  install(environment({ storage: { 'ods.theme': { mode: 'light', variant: 'ink' } } }))
+  const seen = []
+  const client = renderer.createApp({ setup() { const ds = useDesignSystem(); return () => { seen.push(`<p>${ds.scheme.value}/${ds.variant.value}</p>`); return null } } })
+  init(client)
+  client.mount({ children: [] })
+  client.unmount()
+  return [html, seen[0]]
+}
+
+test('/vue: a subscriber that answers set() with another set() renders the same state on both sides', async () => {
+  const [html, first] = await bothSides((app) => {
+    const controller = createDesignController({ mode: 'light', persist: false })
+    controller.subscribe((state) => { if (state.mode === 'dark') controller.set({ mode: 'light' }) })
+    app.use(createDesignSystem(controller))
+    controller.set({ mode: 'dark' })
+  })
+  assert.equal(html, '<p>light/default</p>')
+  assert.equal(first, html)
+})
+
+test('/vue: a subscriber that mutates its arguments cannot split server and client state', async () => {
+  const [html, first] = await bothSides((app) => {
+    const controller = createDesignController({ mode: 'light', persist: false })
+    controller.subscribe((state, patch) => { if (patch) patch.mode = 'light' })
+    app.use(createDesignSystem(controller))
+    controller.set({ mode: 'dark' })
+  })
+  assert.equal(html, '<p>dark/default</p>')
+  assert.equal(first, html)
+})
+
+test('/vue: an external controller that reports state only renders the same state on both sides', async () => {
+  const [html, first] = await bothSides((app) => {
+    const inner = createDesignController({ mode: 'light', persist: false })
+    const external = { get: () => inner.get(), set: (p) => inner.set(p), subscribe: (fn) => inner.subscribe((s) => fn(s)), start: () => inner.start(), destroy: () => inner.destroy() }
+    app.use(createDesignSystem(external))
+    external.set({ mode: 'dark' })
+  })
+  assert.equal(html, '<p>dark/default</p>')
+  assert.equal(first, html)
+})
+
+test('/vue: plugins leave no listener on a shared controller once discarded or unmounted', () => {
+  install(environment())
+  const shared = createDesignController()
+  let active = 0
+  const counted = { ...shared, subscribe: (fn) => { active++; const off = shared.subscribe(fn); return () => { active--; off() } } }
+  for (let i = 0; i < 100; i++) createDesignSystem(counted)
+  assert.equal(active, 0)
+  const app = renderer.createApp({ render: () => null })
+  app.use(createDesignSystem(counted))
+  app.mount({ children: [] })
+  app.unmount()
+  assert.equal(active, 0)
+})
