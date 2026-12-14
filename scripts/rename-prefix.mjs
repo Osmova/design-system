@@ -135,7 +135,9 @@ function run({ dir, useGit, check }) {
   console.log(JSON.stringify({ keptTokens: tokens.size, movedFiles: moves.length, kinds: summary }, null, 2))
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
+// A missing or unresolvable argv[1] (stdin, -e) means imported, not run.
+const main = (() => { try { return import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href } catch { return false } })()
+if (main) {
   const args = process.argv.slice(2)
   const dirIndex = args.indexOf('--dir')
   run({ dir: dirIndex >= 0 ? path.resolve(args[dirIndex + 1]) : ROOT, useGit: dirIndex < 0, check: args.includes('--check') })

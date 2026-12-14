@@ -142,6 +142,14 @@ test('the rename check keeps the complete legacy storage key only', () => {
   }
 })
 
+test('the scripts can be imported from stdin, where argv[1] is not a file', () => {
+  for (const script of ['scripts/build-tokens.mjs', 'scripts/extract-012.mjs', 'scripts/check-quasar-parity.mjs', '../../scripts/rename-prefix.mjs']) {
+    const input = `import ${JSON.stringify(new URL(script, root).href)}`
+    const run = spawnSync(process.execPath, ['--input-type=module', '-'], { cwd: fixtures, input, encoding: 'utf8' })
+    assert.equal(run.status, 0, `${script}: ${run.stderr}`)
+  }
+})
+
 test('the frozen list must equal the CSS a reference build publishes, so it cannot shrink with the core variants', () => {
   const { files } = JSON.parse(read('scripts/frozen-quasar-artifacts.json'))
   assert.deepEqual(publishedArtifacts(fileURLToPath(new URL('../quasar/', root))), files.toSorted())

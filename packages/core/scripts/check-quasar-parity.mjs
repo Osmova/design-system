@@ -33,7 +33,8 @@ export function inventoryErrors(files, published) {
   return errors
 }
 
-const main = Boolean(process.argv[1]) && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href
+// A missing or unresolvable argv[1] (stdin, -e) means imported, not run.
+const main = (() => { try { return import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href } catch { return false } })()
 const frozen = JSON.parse(readFileSync(new URL('frozen-quasar-artifacts.json', import.meta.url), 'utf8'))
 const arg = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined)
 frozen.reference = arg('--reference') ?? frozen.reference

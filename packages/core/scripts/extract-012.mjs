@@ -277,7 +277,9 @@ export function checkReads(files) {
 const leafMap = (files) => new Map(leavesOf(files).map(([path, node]) => [path, JSON.stringify([node.$type, node.$value, node.$extensions])]))
 const topMap = (files) => new Map(MODULES.flatMap(([, file, module]) => Object.entries(files[file]?.[module] ?? {}).map(([name, node]) => [`${file}.${module}.${name}`, JSON.stringify(node)])))
 
-if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
+// A missing or unresolvable argv[1] (stdin, -e) means imported, not run.
+const main = (() => { try { return import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href } catch { return false } })()
+if (main) {
   const current = readTokens()
   const { files: extracted, sources } = extract()
   const overlaid = new Set(OVERLAYS.map(([path]) => path))
