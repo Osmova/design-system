@@ -1,6 +1,6 @@
 // Builds the core token outputs from tokens/*.tokens.json:
 // generated Sass leaves, dist/css/tokens.css (all variants), dist/css/variants/<v>.css (base + one) and dist/tokens/manifest.json.
-// Usage: node scripts/build-tokens.mjs [--check]   (--check: fail on stale generated Sass, src/tokens.ts or tokens/ods-tokens.json, write nothing)
+// Usage: build-tokens.mjs [--check]   (--check: fail on any stale generated file, write nothing)
 import { mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'

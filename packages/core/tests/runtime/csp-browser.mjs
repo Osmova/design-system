@@ -214,7 +214,7 @@ try {
   assert.deepEqual(await page.evaluate(() => window.hydrated), { cls: 'dark', pressed: 'true', text: 'dark', root: 'dark', mutations: [] })
   checks += 1
 
-  // Request-time server state (e.g. from a cookie); a client initialized the same way hydrates without attribute drift.
+  // Request-time server state (e.g. a cookie): an identically initialized client does not drift.
   assert.match(requestHtml, /class="dark" aria-pressed="true"/)
   await seed({ 'ods.theme': { mode: 'dark' } }, 'light')
   await page.goto(`${origin}/hydrate-request.html`)

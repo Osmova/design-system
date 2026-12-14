@@ -202,5 +202,5 @@ $legacy: gen.$legacy;
   @return $result;
 }
 
-// Palette- and scheme-independent geometry; explicit control sizes live in each skin's shadcn component styles.
+// Palette- and scheme-independent geometry; each skin's shadcn styles own control sizes.
 $geometry: gen.$geometry;
