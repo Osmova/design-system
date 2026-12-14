@@ -95,9 +95,9 @@ export function generate(names, shadcn) {
   requireNames(names, [...Object.values(TAILWIND_DEFAULTS), ...Object.values(CDN_FONTS), ...DAISYUI.map(([, s]) => (typeof s === 'string' ? s : s.calc)).filter(Boolean)], 'adapter table')
   requireNames(shadcn ?? [], [SHADCN_ERROR.declaration[1]], 'shadcn error override')
   const errorOverride = `{\n  ${SHADCN_ERROR.declaration[0]}: var(--ods-${SHADCN_ERROR.declaration[1]});\n}`
-  const boundary = ':is([data-ods-variant], [data-ods-shadcn-base-color], [data-ods-shadcn-accent], [data-ods-scheme])'
+  // Nested themes keep the override until an element rebinds fg-negative: a variant or dark scheme.
+  const boundary = ':is([data-ods-variant], [data-ods-scheme=dark])'
   const { selector } = SHADCN_ERROR
-  // A nested [data-theme=ods] keeps it unless it or a closer ancestor sets its own palette.
   const nested = `${selector} [data-theme=ods]:not(${boundary}, ${selector} ${boundary}:not(${selector}) *)`
   const theme = [
     ...tailwind.map(([theme, name]) => `  ${theme}: var(--ods-${name});`),
