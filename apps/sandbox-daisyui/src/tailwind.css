@@ -1,0 +1,4 @@
+@import "@osmova/design-system/css";
+@import "tailwindcss";
+@import "@osmova/design-system/tailwind";
+@import "@osmova/design-system/tailwind/dark";

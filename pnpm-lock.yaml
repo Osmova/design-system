@@ -73,6 +73,28 @@ importers:
         specifier: ^3.3.12
         version: 3.3.12(typescript@5.9.3)
 
+  apps/sandbox-daisyui:
+    dependencies:
+      '@osmova/design-system':
+        specifier: workspace:*
+        version: link:../../packages/core
+    devDependencies:
+      '@playwright/test':
+        specifier: 1.61.0
+        version: 1.61.0
+      '@tailwindcss/vite':
+        specifier: 4.3.3
+        version: 4.3.3(vite@7.3.7(@types/node@24.19.1)(jiti@2.7.0)(lightningcss@1.32.0)(sass-embedded@1.105.1)(sass@1.105.1)(yaml@2.9.1))
+      daisyui:
+        specifier: 5.7.50
+        version: 5.7.50
+      tailwindcss:
+        specifier: 4.3.3
+        version: 4.3.3
+      vite:
+        specifier: 7.3.7
+        version: 7.3.7(@types/node@24.19.1)(jiti@2.7.0)(lightningcss@1.32.0)(sass-embedded@1.105.1)(sass@1.105.1)(yaml@2.9.1)
+
   apps/storybook:
     dependencies:
       '@osmova/quasar-design-system':
@@ -176,12 +198,18 @@ importers:
       '@playwright/test':
         specifier: ^1.48.0
         version: 1.61.0
+      '@tailwindcss/node':
+        specifier: 4.3.3
+        version: 4.3.3
       '@types/node':
         specifier: ^24.19.1
         version: 24.19.1
       css-tree:
         specifier: 3.2.1
         version: 3.2.1
+      daisyui:
+        specifier: 5.7.50
+        version: 5.7.50
       esbuild:
         specifier: 0.27.7
         version: 0.27.7
@@ -191,6 +219,9 @@ importers:
       sass:
         specifier: ^1.105.1
         version: 1.105.1
+      tailwindcss:
+        specifier: 4.3.3
+        version: 4.3.3
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -1504,6 +1535,9 @@ packages:
 
   csstype@3.2.3:
     resolution: {integrity: sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ==}
+
+  daisyui@5.7.50:
+    resolution: {integrity: sha512-+/LRqnTCoc7s/bJEKKwtJSwzeXCVdAmRdNmZeZzgHCaQ9PJyl7j+2V2U32GQDMyD+VDkP9e/+JGoC72Y1hLk7w==}
 
   deep-eql@5.0.2:
     resolution: {integrity: sha512-h5k/5U50IJJFpzfL6nO9jaaumfjO/f2NjK/oYB2Djzm4p9L+3T9qWpZqZ2hAbLPuuYq9wrU08WQyBTL5GbPk5Q==}
@@ -3423,6 +3457,8 @@ snapshots:
   css.escape@1.5.1: {}
 
   csstype@3.2.3: {}
+
+  daisyui@5.7.50: {}
 
   deep-eql@5.0.2: {}
 

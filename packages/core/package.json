@@ -11,7 +11,9 @@
   "files": [
     "dist",
     "scss",
-    "tokens"
+    "tokens",
+    "tailwind",
+    "daisyui"
   ],
   "exports": {
     ".": {
@@ -27,19 +29,29 @@
     "./css": "./dist/css/tokens.css",
     "./css/variants/*": "./dist/css/variants/*.css",
     "./scss": "./scss/_index.scss",
+    "./tailwind": "./tailwind/theme.css",
+    "./tailwind/dark": "./tailwind/dark.css",
+    "./daisyui": "./daisyui/theme.css",
+    "./daisyui/cdn.css": "./daisyui/cdn.css",
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "pnpm build:tokens && pnpm build:runtime",
+    "build": "pnpm build:tokens && pnpm build:runtime && pnpm build:adapters",
     "build:tokens": "node scripts/build-tokens.mjs",
     "build:runtime": "tsc -p tsconfig.json && node scripts/build-bootstrap.mjs",
     "check:tokens": "node scripts/build-tokens.mjs --check",
+    "build:adapters": "node scripts/build-adapters.mjs",
+    "check:adapters": "node scripts/build-adapters.mjs --check",
     "extract:012": "node scripts/extract-012.mjs",
     "check:sync": "node scripts/extract-012.mjs --diff",
     "test": "pnpm -C ../quasar build && pnpm build && pnpm test:tokens && pnpm test:runtime",
     "test:tokens": "node --test scripts/test-tokens.mjs",
     "test:tokens:browser": "node scripts/test-tokens-browser.mjs",
     "test:runtime": "node --test tests/runtime/*.test.mjs && node tests/runtime/csp-browser.mjs",
+    "test:adapters": "node --test scripts/test-adapters.mjs",
+    "verify:adapters": "node scripts/build-adapters.mjs --check && node --test scripts/test-adapters.mjs",
+    "test:adapters:browser": "pnpm -C ../../apps/sandbox-daisyui test",
+    "test:adapters:pack": "node scripts/test-adapters-pack.mjs",
     "check:quasar-parity": "node scripts/check-quasar-parity.mjs",
     "check:packed-quasar-scss": "node scripts/check-packed-quasar-scss.mjs",
     "pack:dry": "npm pack --dry-run --json"
@@ -73,10 +85,25 @@
     "esbuild": "0.27.7",
     "postcss": "^8.5.32",
     "sass": "^1.105.1",
+    "@tailwindcss/node": "4.3.3",
+    "daisyui": "5.7.50",
+    "tailwindcss": "4.3.3",
     "typescript": "^5.9.3",
     "vue": "^3.5.43"
   },
   "engines": {
     "node": ">=20.19 <27"
+  },
+  "peerDependencies": {
+    "daisyui": "~5.7.50",
+    "tailwindcss": "^4"
+  },
+  "peerDependenciesMeta": {
+    "daisyui": {
+      "optional": true
+    },
+    "tailwindcss": {
+      "optional": true
+    }
   }
 }

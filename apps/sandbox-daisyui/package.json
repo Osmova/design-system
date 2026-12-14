@@ -1,0 +1,23 @@
+{
+  "name": "@osmova/ods-sandbox-daisyui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Consumer sandbox: Vite + Tailwind 4 + daisyUI 5 on the published core entries.",
+  "scripts": {
+    "dev": "pnpm -C ../../packages/core build:tokens && vite --host 127.0.0.1 --port 4327 --strictPort",
+    "build": "pnpm -C ../../packages/core build:tokens && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4327 --strictPort",
+    "test": "pnpm build && playwright test"
+  },
+  "dependencies": {
+    "@osmova/design-system": "workspace:*"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.61.0",
+    "@tailwindcss/vite": "4.3.3",
+    "daisyui": "5.7.50",
+    "tailwindcss": "4.3.3",
+    "vite": "7.3.7"
+  }
+}

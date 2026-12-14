@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@import "@osmova/design-system/css";
+@plugin "daisyui" {
+  themes: false;
+}
+@import "@osmova/design-system/tailwind";
+@import "@osmova/design-system/tailwind/dark";
+@import "@osmova/design-system/daisyui";
