@@ -143,11 +143,11 @@ test('/vue: a repeated unmount of one app does not tear down the other app\'s th
 
 const sideView = () => ({ setup: () => { const ds = useDesignSystem(); return () => h('p', `${ds.scheme.value}/${ds.variant.value}`) } })
 // Server markup and the client's first (hydration) render for the same initialization.
-async function bothSides(init) {
+async function bothSides(init, stored = { mode: 'light', variant: 'ink' }) {
   const server = createSSRApp(sideView())
   init(server)
   const html = await renderToString(server)
-  install(environment({ storage: { 'ods.theme': { mode: 'light', variant: 'ink' } } }))
+  install(environment({ storage: { 'ods.theme': stored } }))
   const seen = []
   const client = renderer.createApp({ setup() { const ds = useDesignSystem(); return () => { seen.push(`<p>${ds.scheme.value}/${ds.variant.value}</p>`); return null } } })
   init(client)
@@ -161,7 +161,9 @@ test('/vue: identical initialization with request-time set() renders the same st
     const plugin = createDesignSystem({ mode: 'light', persist: false, darkClass: 'dark' })
     app.use(plugin)
     plugin.controller.set({ mode: 'dark' })
-    app.runWithContext(() => useDesignSystem()).set({ variant: 'zen' })
+    const ds = app.runWithContext(() => useDesignSystem())
+    ds.set({ variant: 'zen' })
+    assert.equal(ds.scheme.value, 'dark')
   })
   assert.equal(html, '<p>dark/zen</p>')
   assert.equal(first, html)
@@ -178,12 +180,22 @@ test('/vue: a subscriber that answers set() with another set() renders the same 
   assert.equal(first, html)
 })
 
-test('/vue: an external controller that reports state only renders the same state on both sides', async () => {
+test('/vue: an external controller that reports state only hydrates before its stored preference', async () => {
   const [html, first] = await bothSides((app) => {
-    const inner = createDesignController({ mode: 'light', persist: false })
+    const inner = createDesignController({ mode: 'light' })
     const external = { get: () => inner.get(), set: (p) => inner.set(p), subscribe: (fn) => inner.subscribe((s) => fn(s)), start: () => inner.start(), destroy: () => inner.destroy() }
     app.use(createDesignSystem(external))
-    external.set({ mode: 'dark' })
+  }, { mode: 'dark' })
+  assert.equal(html, '<p>light/default</p>')
+  assert.equal(first, html)
+})
+
+test('/vue: a getter-backed patch is read once, so both sides render the same state', async () => {
+  const [html, first] = await bothSides((app) => {
+    const plugin = createDesignSystem({ mode: 'light', persist: false })
+    app.use(plugin)
+    let reads = 0
+    plugin.controller.set({ get mode() { return reads++ ? 'light' : 'dark' } })
   })
   assert.equal(html, '<p>dark/default</p>')
   assert.equal(first, html)
