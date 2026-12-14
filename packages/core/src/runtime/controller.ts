@@ -34,7 +34,7 @@ export interface DesignController {
   get(): Readonly<DesignState>
   set(patch: DesignPatch): Readonly<DesignState>
   subscribe(fn: (state: Readonly<DesignState>) => void): () => void
-  /** Options plus set() changes, no storage or system input; absent: callers use get(). */
+  /** Options plus set() changes, no storage/system input; needed to hydrate a pre-mount set(). */
   getRequested?(): Readonly<DesignState>
   start(): void
   destroy(): void
@@ -120,7 +120,8 @@ export function createDesignController(input: ControllerOptions = {}): DesignCon
   return {
     get: () => state,
     getRequested: () => requested,
-    set(patch) {
+    set(input) {
+      const patch = readOnce(input)
       requested = freeze(kernel.patch(requested, patch, false))
       commit(kernel.patch(state, patch, state.prefersDark))
       save()
@@ -171,6 +172,16 @@ export function createDesignController(input: ControllerOptions = {}): DesignCon
       entry = null
     },
   }
+}
+
+// One read per field, so a getter cannot give state and requested different values.
+function readOnce(patch: DesignPatch): DesignPatch {
+  if (!patch || typeof patch !== 'object') return patch
+  const fields: Record<string, unknown> = { mode: patch.mode, variant: patch.variant }
+  for (const key of ['shadcnBaseColor', 'shadcnAccent', 'inkColor'] as const) {
+    if (Object.hasOwn(patch, key)) fields[key] = patch[key]
+  }
+  return fields as DesignPatch
 }
 
 function freeze(state: DesignState): Readonly<DesignState> {
