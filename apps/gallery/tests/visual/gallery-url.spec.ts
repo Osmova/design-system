@@ -130,7 +130,7 @@ test('same-page hash navigation and back/forward apply variant without feedback 
 for (const hash of ['', '#compare', '#/compare', '#compare?variant=invalid', '#compare?variant=air', '#compare?variant=%E0%A4%A', '#%3Cscript%3E?variant=%3Csvg%20onload%3Dalert(1)%3E', '#%']) {
   test(`safe initial fallback and unchanged legacy hash: ${hash || '(empty)'}`, async ({ page }) => {
     await page.goto(`/${hash}`)
-    await expectState(page, hash.includes('compare') ? 'compare' : 'tokens', hash.endsWith('variant=air') ? 'win' : 'default')
+    await expectState(page, hash.includes('compare') ? 'compare' : 'overview', hash.endsWith('variant=air') ? 'win' : 'default')
     expect(new URL(page.url()).hash).toBe(hash)
   })
 }
@@ -145,12 +145,12 @@ test('in-session missing/invalid variants retain selection and unknown pages can
     await expect(page).toHaveURL(new RegExp(`#${tab}\\?variant=ink$`))
   }
   await navigateHash(page, '#%3Csvg%20onload%3Dalert(1)%3E?variant=one&extra=ok')
-  await expectState(page, 'tokens', 'one')
-  await expect(page).toHaveURL(/#tokens\?extra=ok&variant=one$/)
+  await expectState(page, 'overview', 'one')
+  await expect(page).toHaveURL(/#overview\?extra=ok&variant=one$/)
   await setVariant(page, 'win')
-  await expect(page).toHaveURL(/#tokens\?extra=ok&variant=win$/)
+  await expect(page).toHaveURL(/#overview\?extra=ok&variant=win$/)
   await setVariant(page, 'default')
-  await expect(page).toHaveURL(/#tokens\?extra=ok$/)
+  await expect(page).toHaveURL(/#overview\?extra=ok$/)
 })
 
 test('embedded compare falls back to the components page', async ({ page }) => {
@@ -174,10 +174,10 @@ test('mode from the address themes the non-embedded gallery before mount', async
 
 test('unknown initial page keeps a valid variant and subsequent writes preserve a nested pathname', async ({ page }) => {
   await page.goto('/?campaign=nested#unknown?variant=one&extra=ok')
-  await expectState(page, 'tokens', 'one')
+  await expectState(page, 'overview', 'one')
   expect(new URL(page.url()).hash).toBe('#unknown?variant=one&extra=ok')
   // Simulate a hosting prefix without asking this root-built preview to serve nested assets.
   await page.evaluate(() => history.replaceState(history.state, '', `/gallery/${location.search}${location.hash}`))
   await setVariant(page, 'ink')
-  await expect(page).toHaveURL(/\/gallery\/\?campaign=nested#tokens\?extra=ok&variant=ink$/)
+  await expect(page).toHaveURL(/\/gallery\/\?campaign=nested#overview\?extra=ok&variant=ink$/)
 })

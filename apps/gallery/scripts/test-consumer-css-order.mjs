@@ -39,7 +39,7 @@ for (const [entry, contract] of Object.entries(manifest)) {
   evidence[entry] = {
     htmlSha256: sha256(html),
     sources: await Promise.all(contract.adoptionModules.map(async ([path, chunk]) => ({
-      path, chunk, sha256: sha256(await readFile(path)),
+      path, chunk, sha256: sha256(await readFile(new URL(path, new URL('../../../', import.meta.url)))),
     }))),
     assets: assets.map(({ css, ...asset }) => ({ ...asset, bytes: Buffer.byteLength(css) })),
   }
