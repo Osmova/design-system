@@ -35,8 +35,9 @@ try {
   const bare = project('without-peer', [tarball])
   assert.ok(!existsSync(join(bare, 'node_modules/tailwindcss')), 'tailwindcss was installed without being asked for')
   assert.ok(!existsSync(join(bare, 'node_modules/daisyui')), 'daisyui was installed without being asked for')
-  for (const file of resolveEntries(bare)) assert.ok(existsSync(file), file)
-  const cdn = readFileSync(resolveEntries(bare)[3], 'utf8')
+  const entries = resolveEntries(bare)
+  for (const file of entries) assert.ok(existsSync(file), file)
+  const cdn = readFileSync(entries[ENTRIES.indexOf('./daisyui/cdn.css')], 'utf8')
   assert.doesNotMatch(cdn, /@(theme|plugin|custom-variant|layer|import)/, 'cdn.css must be plain CSS')
   console.log('without the tailwindcss peer: install ok, every entry resolves, cdn.css is plain CSS')
 

@@ -30,7 +30,6 @@ export const SHADCN_ERROR = {
   declaration: ['--color-error', 'shadcn-destructive'],
 }
 
-// daisyUI theme variable <- ODS token name, or a literal value.
 export const DAISYUI = [
   ['--color-base-100', 'surface-0'],
   ['--color-base-200', 'surface-1'],
@@ -118,7 +117,6 @@ export function generate(names, shadcn) {
   }
 }
 
-// Public manifest names declared in every complete variant file.
 export function tokenSets(css = compileTokens()) {
   const strip = (name) => name.slice('--ods-'.length)
   const all = manifest(css).tokens.map(({ name }) => strip(name))

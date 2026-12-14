@@ -10,8 +10,7 @@ import { compile } from '@tailwindcss/node'
 import { parse, walk } from 'css-tree'
 import postcss from 'postcss'
 import { PALETTE_ATTRS, paletteCases, scanPalettes } from '../../../apps/sandbox-daisyui/tests/cases.mjs'
-import * as adapters from './build-adapters.mjs'
-import { DAISYUI, SHADCN_ERROR, TAILWIND_DEFAULTS, generate, tailwindEntries, tokenSets } from './build-adapters.mjs'
+import { CDN_FONTS, DAISYUI, SHADCN_ERROR, TAILWIND_DEFAULTS, generate, isEntry, tailwindEntries, tokenSets } from './build-adapters.mjs'
 import { VARIANTS, compileTokens } from './build-tokens.mjs'
 
 const root = new URL('../', import.meta.url)
@@ -44,7 +43,6 @@ test('every ODS name the adapter files read is a public manifest name declared i
       if (token === SHADCN_ERROR.declaration[1]) assert.ok(sets.shadcn.includes(token) && override.includes(name), `${path}: ${name} only inside the shadcn error override`)
       else assert.ok(names.includes(token), `${path}: ${name}`)
     }
-    for (const name of used) assert.ok(sets.manifest.includes(name.slice('--ods-'.length)), `${path}: ${name}`)
     assert.doesNotMatch(read(path), /--_ods-/, path)
   }
 })
@@ -107,8 +105,6 @@ test('custom variants scope to the <html> attributes, and dark.css rebinds dark:
   assert.match(plain, /@media \(prefers-color-scheme:dark\)\{\.dark\\:order-4\{order:4\}\}/)
 })
 
-const tailwindThemeNames = () => [...read('node_modules/tailwindcss/theme.css').matchAll(/^\s*(--[\w-]+)\s*:/gm)].map((m) => m[1])
-
 test('no ODS theme name or variant collides with Tailwind defaults or daisyUI', async () => {
   const ours = tailwindEntries(names).map(([theme]) => theme)
   const daisyVariables = (await import('daisyui/functions/variables')).default
@@ -119,7 +115,7 @@ test('no ODS theme name or variant collides with Tailwind defaults or daisyUI', 
     ...Object.values(daisyThemes).flatMap((theme) => Object.keys(theme).filter((k) => k.startsWith('--'))),
     ...[...read('node_modules/daisyui/themes.css').matchAll(/(--[\w-]+):/g)].map((m) => m[1]),
   ])
-  const tailwindNames = new Set(tailwindThemeNames())
+  const tailwindNames = new Set([...read('node_modules/tailwindcss/theme.css').matchAll(/^\s*(--[\w-]+)\s*:/gm)].map((m) => m[1]))
   assert.ok(tailwindNames.size > 300 && daisyNames.size > 25)
   for (const name of ours) {
     assert.ok(!tailwindNames.has(name), `${name} is a Tailwind default`)
@@ -178,13 +174,13 @@ test('the CDN bridge is unlayered and outweighs every bundled theme selector exc
 })
 
 test('the CDN bridge binds every font variable the precompiled daisyUI CSS reads to an ODS font token', () => {
-  const read_ = new Set()
+  const fonts = new Set()
   postcss.parse(read('node_modules/daisyui/daisyui.css')).walkDecls('font-family', (d) => {
-    for (const m of d.value.matchAll(/var\((--[\w-]+)/g)) read_.add(m[1])
+    for (const m of d.value.matchAll(/var\((--[\w-]+)/g)) fonts.add(m[1])
   })
-  assert.deepEqual([...read_].sort(), Object.keys(adapters.CDN_FONTS ?? {}).sort())
+  assert.deepEqual([...fonts].sort(), Object.keys(CDN_FONTS).sort())
   const cdn = read('daisyui/cdn.css')
-  for (const [name, token] of Object.entries(adapters.CDN_FONTS)) assert.ok(cdn.includes(`${name}: var(--ods-${token});`), name)
+  for (const [name, token] of Object.entries(CDN_FONTS)) assert.ok(cdn.includes(`${name}: var(--ods-${token});`), name)
 })
 
 test('check:adapters compares when started through a symlinked path or a path with a space', () => {
@@ -193,8 +189,8 @@ test('check:adapters compares when started through a symlinked path or a path wi
     for (const dir of ['linked', 'with space']) symlinkSync(base, join(work, dir))
     const out = execFileSync(process.execPath, [join(work, 'with space', 'scripts/build-adapters.mjs'), '--check'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
     assert.match(out, /adapter themes fresh/)
-    for (const dir of ['linked', 'with space']) assert.equal(adapters.isEntry?.(join(work, dir, 'scripts/build-adapters.mjs'), new URL('build-adapters.mjs', import.meta.url).href), true, dir)
-    assert.equal(adapters.isEntry?.(undefined), false)
+    for (const dir of ['linked', 'with space']) assert.equal(isEntry(join(work, dir, 'scripts/build-adapters.mjs'), new URL('build-adapters.mjs', import.meta.url).href), true, dir)
+    assert.equal(isEntry(undefined), false)
   } finally {
     rmSync(work, { recursive: true, force: true })
   }

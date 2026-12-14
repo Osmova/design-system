@@ -60,7 +60,6 @@ function installHelpers() {
 
 test.beforeEach(async ({ page }) => { await page.addInitScript(installHelpers) })
 
-// Runs in the page: switches attributes only, then measures the computed result.
 async function measure(page, variant, scheme, attrs = {}) {
   return page.evaluate(([variant, scheme, roles, attrs, paletteAttrs]) => {
     const html = document.documentElement
@@ -83,12 +82,10 @@ async function measure(page, variant, scheme, attrs = {}) {
       out.roles[role] = { bg, fg, contrast: contrast(bg, fg),
         mapped: style(btn).backgroundColor === probe(`background-color:var(--color-${role})`, 'backgroundColor') && style(btn).color === probe(`color:var(--color-${role}-content)`, 'color') }
     }
-    const content = over(probe('color:var(--color-base-content)', 'color'), page)
     for (const level of ['100', '200', '300']) {
       const bg = over(probe(`background-color:var(--color-base-${level})`, 'backgroundColor'), canvasBase)
       out.base[level] = { bg, contrast: contrast(bg, over(probe('color:var(--color-base-content)', 'color'), bg)) }
     }
-    out.base.content = content
     const md = probe('height:var(--ods-control-size-md)', 'height')
     const radius = (name) => probe(`border-top-left-radius:var(--ods-radius-${name})`, 'borderTopLeftRadius')
     out.size = { md, btn: byId('btn-base')?.getBoundingClientRect().height, input: byId('input')?.getBoundingClientRect().height, select: byId('select')?.getBoundingClientRect().height }
@@ -130,7 +127,7 @@ function themeGate(m) {
     if (r.contrast < 4.5) failures.push(`${role} contrast ${r.contrast.toFixed(2)}`)
     if (!r.mapped) failures.push(`${role} does not read the ods theme`)
   }
-  for (const [level, b] of Object.entries(m.base)) if (b.contrast !== undefined && b.contrast < 4.5) failures.push(`base-${level} contrast ${b.contrast.toFixed(2)}`)
+  for (const [level, b] of Object.entries(m.base)) if (b.contrast < 4.5) failures.push(`base-${level} contrast ${b.contrast.toFixed(2)}`)
   if (Object.keys(m.roles).length !== ROLES.length) failures.push(`${ROLES.length - Object.keys(m.roles).length} role buttons missing`)
   for (const key of ['btn', 'input', 'select']) {
     if (m.size[key] === undefined) failures.push(`#${key === 'btn' ? 'btn-base' : key} missing`)
@@ -224,11 +221,16 @@ test.afterAll(() => {
   writeFileSync('test-results/theme-report.json', `${JSON.stringify({ ...previous, ...report }, null, 2)}\n`)
 })
 
-// The plugin's shadcn override is in effect when the error role no longer resolves to fg-negative.
-const overridden = (page) => page.evaluate(() => {
-  const { probe } = window.ods
-  return probe('background-color:var(--color-error)', 'backgroundColor') !== probe('background-color:var(--ods-fg-negative)', 'backgroundColor')
-})
+// Case/scheme keys, left applied, where the error role no longer resolves to fg-negative.
+async function* overriddenCases(page) {
+  for (const { variant, attrs, label } of CASES) {
+    for (const scheme of SCHEMES) {
+      await measure(page, variant, scheme, attrs)
+      if (await page.evaluate(() => window.ods.probe('background-color:var(--color-error)', 'backgroundColor')
+        !== window.ods.probe('background-color:var(--ods-fg-negative)', 'backgroundColor'))) yield `${label}/${scheme}`
+    }
+  }
+}
 
 test('the gate runs every palette the compiled token CSS declares, quoted or not', async ({ page }) => {
   const declared = await page.evaluate(([css, attrs]) => {
@@ -285,39 +287,33 @@ for (const [path, url] of [['plugin', '/index.html'], ['plugin-reverse', '/rever
 test('the shadcn error override applies only where fg-negative still fails, so it cannot outlive the token fix', async ({ page }) => {
   await page.goto('/index.html')
   const applied = []
-  for (const { variant, attrs, label } of CASES) {
-    for (const scheme of SCHEMES) {
-      await measure(page, variant, scheme, attrs)
-      if (!(await overridden(page))) continue
-      const key = `${label}/${scheme}`
-      applied.push(key)
-      const rest = await page.evaluate(() => {
-        const { over, contrast, probe } = window.ods
-        document.getElementById('without-override')?.remove()
-        const box = Object.assign(document.createElement('div'), { id: 'without-override' })
-        box.style.setProperty('--color-error', 'var(--ods-fg-negative)')
-        box.innerHTML = '<button id="cf-fill" class="btn btn-error">Error</button><button id="cf-outline" class="btn btn-error btn-outline">Error</button>'
-        document.getElementById('app').append(box)
-        const base = window.ods.base100()
-        const fill = getComputedStyle(document.getElementById('cf-fill'))
-        const bg = over(fill.backgroundColor, window.ods.page())
-        return {
-          active: getComputedStyle(document.getElementById('btn-error')).backgroundColor === probe('background-color:var(--ods-shadcn-destructive)', 'backgroundColor'),
-          outline: contrast(over(getComputedStyle(document.getElementById('cf-outline')).color, base), base),
-          fill: contrast(over(fill.color, bg), bg),
-        }
-      })
-      await page.hover('#cf-fill')
-      const hover = await filled(page, '#cf-fill', ':hover')
-      await page.mouse.down()
-      const pressed = await filled(page, '#cf-fill', ':active')
-      await page.mouse.up()
-      await page.mouse.move(0, 0)
-      await page.evaluate(() => document.getElementById('without-override').remove())
-      expect.soft(rest.active, `${key}: the override sets the error role`).toBe(true)
-      expect.soft(hover.matches && pressed.matches, `${key}: pointer states applied`).toBe(true)
-      expect.soft(Math.min(rest.outline, rest.fill, hover.ratio, pressed.ratio), `${key}: fg-negative clears 4.5:1 without the override; remove it`).toBeLessThan(4.5)
-    }
+  for await (const key of overriddenCases(page)) {
+    applied.push(key)
+    const rest = await page.evaluate(() => {
+      const { over, contrast, probe } = window.ods
+      const box = Object.assign(document.createElement('div'), { id: 'without-override' })
+      box.style.setProperty('--color-error', 'var(--ods-fg-negative)')
+      box.innerHTML = '<button id="cf-fill" class="btn btn-error">Error</button><button id="cf-outline" class="btn btn-error btn-outline">Error</button>'
+      document.getElementById('app').append(box)
+      const base = window.ods.base100()
+      const fill = getComputedStyle(document.getElementById('cf-fill'))
+      const bg = over(fill.backgroundColor, window.ods.page())
+      return {
+        active: getComputedStyle(document.getElementById('btn-error')).backgroundColor === probe('background-color:var(--ods-shadcn-destructive)', 'backgroundColor'),
+        outline: contrast(over(getComputedStyle(document.getElementById('cf-outline')).color, base), base),
+        fill: contrast(over(fill.color, bg), bg),
+      }
+    })
+    await page.hover('#cf-fill')
+    const hover = await filled(page, '#cf-fill', ':hover')
+    await page.mouse.down()
+    const pressed = await filled(page, '#cf-fill', ':active')
+    await page.mouse.up()
+    await page.mouse.move(0, 0)
+    await page.evaluate(() => document.getElementById('without-override').remove())
+    expect.soft(rest.active, `${key}: the override sets the error role`).toBe(true)
+    expect.soft(hover.matches && pressed.matches, `${key}: pointer states applied`).toBe(true)
+    expect.soft(Math.min(rest.outline, rest.fill, hover.ratio, pressed.ratio), `${key}: fg-negative clears 4.5:1 without the override; remove it`).toBeLessThan(4.5)
   }
   expect(applied).toEqual(['shadcn/stone/blue/dark', 'shadcn/zinc/blue/dark'])
 })
@@ -326,38 +322,33 @@ for (const [path, url] of [['plugin', '/index.html'], ['plugin-reverse', '/rever
   test(`${path} path: the error override reaches nested themes that inherit the palette, not nested palettes`, async ({ page }) => {
     await page.goto(url)
     const results = {}
-    for (const { variant, attrs, label } of CASES) {
-      for (const scheme of SCHEMES) {
-        await measure(page, variant, scheme, attrs)
-        if (!(await overridden(page))) continue
-        results[`${label}/${scheme}`] = await page.evaluate(() => {
-          const { over, contrast } = window.ods
-          const own = 'data-ods-variant="shadcn" data-ods-shadcn-base-color="gray" data-ods-scheme="light"'
-          const btn = '<button class="btn btn-error btn-outline">Error</button>'
-          document.getElementById('nested')?.remove()
-          const box = Object.assign(document.createElement('div'), { id: 'nested' })
-          box.innerHTML = `<div id="nest-inherit" data-theme="ods">${btn}</div><div id="nest-own" data-theme="ods" ${own}>${btn}</div>`
-            + `<div ${own}><div id="nest-inner" data-theme="ods">${btn}</div></div>`
-          document.getElementById('app').append(box)
-          const read = (el, value) => {
-            const probe = Object.assign(document.createElement('div'), { style: `background-color:${value}` })
-            el.append(probe)
-            const out = getComputedStyle(probe).backgroundColor
-            probe.remove()
-            return out
-          }
-          const out = Object.fromEntries(['nest-inherit', 'nest-own', 'nest-inner'].map((id) => {
-            const el = document.getElementById(id)
-            const base = over(read(el, 'var(--color-base-100)'), window.ods.page())
-            const error = read(el, 'var(--color-error)')
-            const source = read(el, id === 'nest-inherit' ? 'var(--ods-shadcn-destructive)' : 'var(--ods-fg-negative)')
-            const text = contrast(over(getComputedStyle(el.querySelector('.btn')).color, base), base)
-            return [id, { source: error === source, text: text >= 4.5 }]
-          }))
-          box.remove()
+    for await (const key of overriddenCases(page)) {
+      results[key] = await page.evaluate(() => {
+        const { over, contrast } = window.ods
+        const own = 'data-ods-variant="shadcn" data-ods-shadcn-base-color="gray" data-ods-scheme="light"'
+        const btn = '<button class="btn btn-error btn-outline">Error</button>'
+        const box = Object.assign(document.createElement('div'), { id: 'nested' })
+        box.innerHTML = `<div id="nest-inherit" data-theme="ods">${btn}</div><div id="nest-own" data-theme="ods" ${own}>${btn}</div>`
+          + `<div ${own}><div id="nest-inner" data-theme="ods">${btn}</div></div>`
+        document.getElementById('app').append(box)
+        const read = (el, value) => {
+          const probe = Object.assign(document.createElement('div'), { style: `background-color:${value}` })
+          el.append(probe)
+          const out = getComputedStyle(probe).backgroundColor
+          probe.remove()
           return out
-        })
-      }
+        }
+        const out = Object.fromEntries(['nest-inherit', 'nest-own', 'nest-inner'].map((id) => {
+          const el = document.getElementById(id)
+          const base = over(read(el, 'var(--color-base-100)'), window.ods.page())
+          const error = read(el, 'var(--color-error)')
+          const source = read(el, id === 'nest-inherit' ? 'var(--ods-shadcn-destructive)' : 'var(--ods-fg-negative)')
+          const text = contrast(over(getComputedStyle(el.querySelector('.btn')).color, base), base)
+          return [id, { source: error === source, text: text >= 4.5 }]
+        }))
+        box.remove()
+        return out
+      })
     }
     const ok = { source: true, text: true }
     expect.soft(Object.keys(results)).toEqual(['shadcn/stone/blue/dark', 'shadcn/zinc/blue/dark'])
