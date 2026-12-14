@@ -1,11 +1,13 @@
 #!/usr/bin/env node
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { realpathSync } from 'node:fs'
+import { pathToFileURL } from 'node:url'
 import { loadCatalogSources, validateCatalog } from '../catalog/validation.mjs'
 
 export { loadCatalogSources, validateCatalog }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// A missing or unresolvable argv[1] (stdin, -e) means imported, not run.
+const main = (() => { try { return import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href } catch { return false } })()
+if (main) {
   const args = process.argv.slice(2)
   if (args.some((arg) => arg !== '--complete')) {
     process.stderr.write('Usage: catalog-check.mjs [--complete]\n')

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { loadCatalogSources, validateCatalog } from '../../catalog/validation.mjs'
@@ -16,6 +16,19 @@ const jsonEdit = (snapshot, name, mutate) => {
   snapshot.files[name] = JSON.stringify(data)
 }
 const manifestEdit = (s, fn) => jsonEdit(s, 'catalog/manifest.json', fn)
+
+test('the checker CLI runs from a symlinked path with a space and a #', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'ods-catalog-link-'))
+  try {
+    const link = path.join(dir, 'pkg dir #1')
+    symlinkSync(new URL('../..', import.meta.url).pathname, link)
+    const result = spawnSync(process.execPath, [path.join(link, 'scripts/catalog-check.mjs')], { encoding: 'utf8' })
+    assert.equal(result.status, 0, result.stderr)
+    assert.match(result.stdout, /catalog-check: OK/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
 
 test('CLI and pure validator pass the actual proof tree', () => {
   assert.deepEqual(validate(baseline), [])
