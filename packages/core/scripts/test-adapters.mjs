@@ -1,4 +1,4 @@
-// Node checks of the Tailwind and daisyUI themes: freshness, manifest names, compilation through the pinned Tailwind, collisions.
+// Node checks of the Tailwind and daisyUI themes: freshness, names, compilation, collisions.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs'
@@ -7,7 +7,9 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { compile } from '@tailwindcss/node'
+import { parse, walk } from 'css-tree'
 import postcss from 'postcss'
+import { PALETTE_ATTRS, paletteCases, scanPalettes } from '../../../apps/sandbox-daisyui/tests/cases.mjs'
 import * as adapters from './build-adapters.mjs'
 import { DAISYUI, SHADCN_ERROR, TAILWIND_DEFAULTS, generate, tailwindEntries, tokenSets } from './build-adapters.mjs'
 import { VARIANTS, compileTokens } from './build-tokens.mjs'
@@ -210,16 +212,19 @@ test('a clean checkout builds what the sandbox imports, and the root build runs 
   assert.equal(pkg.scripts['verify:adapters'], 'node scripts/build-adapters.mjs --check && node --test scripts/test-adapters.mjs')
 })
 
-test('the browser role gate covers every palette the token suite enumerates and the token CSS declares', () => {
-  const declared = (name) => [...new Set([...tokenCss.matchAll(new RegExp(`\\[${name}=([\\w-]+)\\]`, 'g'))].map((m) => m[1]))].sort()
-  const suite = read('scripts/test-tokens-browser.mjs')
-  const listed = (param) => suite.match(new RegExp(`\\[([^\\]]+)\\]\\.(?:map|flatMap)\\(\\(${param}\\)`))[1].match(/[\w-]+/g)
-  for (const [param, attr] of [['ink', 'data-ods-ink'], ['palette', 'data-ods-shadcn-base-color']]) {
-    const defaults = listed(param).filter((v) => !declared(attr).includes(v))
-    assert.equal(defaults.length, 1, `${attr}: one attribute-free default`)
-    assert.deepEqual(listed(param).filter((v) => v !== defaults[0]).sort(), declared(attr), attr)
+test('the browser gate cases match the palette attributes the compiled token CSS declares, quoted or not', () => {
+  const parsed = (css) => {
+    const values = Object.fromEntries(PALETTE_ATTRS.map((a) => [a, new Set()]))
+    walk(parse(css), { visit: 'AttributeSelector', enter: (node) => node.value && values[node.name.name]?.add(node.value.value ?? node.value.name) })
+    return Object.fromEntries(PALETTE_ATTRS.map((a) => [a, [...values[a]].sort()]))
   }
-  assert.deepEqual([...new Set([...suite.matchAll(/'data-ods-shadcn-accent': '([\w-]+)'/g)].map((m) => m[1]))].sort(), declared('data-ods-shadcn-accent'))
-  const spec = read('../../apps/sandbox-daisyui/tests/themes.spec.js')
-  for (const attr of ['data-ods-ink', 'data-ods-shadcn-base-color', 'data-ods-shadcn-accent']) assert.ok(spec.includes(`attrValues('${attr}')`), `the browser gate derives ${attr} from the token CSS`)
+  const expected = (css) => {
+    const { 'data-ods-ink': ink, 'data-ods-shadcn-base-color': bases, 'data-ods-shadcn-accent': accents } = parsed(css)
+    const shadcn = [null, ...bases].flatMap((b) => [null, ...accents].map((a) => ['shadcn', b, a].filter(Boolean).join('/')))
+    return [...VARIANTS, ...ink.map((v) => `ink/${v}`), ...shadcn.filter((l) => l !== 'shadcn')].sort()
+  }
+  const quoted = `${tokenCss}\n[data-ods-shadcn-accent="ruby"]{--x:0}[data-ods-ink='sepia']{--x:0}`
+  for (const css of [tokenCss, quoted]) assert.deepEqual(paletteCases(scanPalettes(css)).map((c) => c.label).sort(), expected(css))
+  assert.ok(expected(quoted).includes('shadcn/zinc/ruby') && expected(quoted).includes('ink/sepia'))
+  assert.ok(PALETTE_ATTRS.every((a) => parsed(tokenCss)[a].length), 'every palette attribute declares values')
 })

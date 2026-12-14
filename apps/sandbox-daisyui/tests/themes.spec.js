@@ -1,9 +1,9 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { expect, test } from '@playwright/test'
+import { PALETTE_ATTRS, VARIANTS, paletteCases, scanPalettes } from './cases.mjs'
 
 const require = createRequire(import.meta.url)
-const VARIANTS = ['win', 'ink', 'one', 'term', 'shadcn', 'zen', 'default', 'glass']
 const SCHEMES = ['light', 'dark']
 const ROLES = ['primary', 'secondary', 'accent', 'neutral', 'info', 'success', 'warning', 'error']
 const NONE = new Set(['ink'])
@@ -19,22 +19,10 @@ const STYLES = ['outline', 'ghost', 'link']
 // Measured failures no token pairing removes; key: case/scheme.
 const EXCEPTIONS = {}
 
-// Every palette attribute value the token CSS declares, so a new palette joins the gate without an edit here.
 const tokenCss = readFileSync(cdnFiles['tokens.css'], 'utf8')
-const attrValues = (name) => [...new Set([...tokenCss.matchAll(new RegExp(`\\[${name}=([\\w-]+)\\]`, 'g'))].map((m) => m[1]))].sort()
-const PALETTE_ATTRS = ['data-ods-ink', 'data-ods-shadcn-base-color', 'data-ods-shadcn-accent']
-const CASES = [
-  ...VARIANTS.map((variant) => ({ variant, attrs: {} })),
-  ...attrValues('data-ods-ink').map((ink) => ({ variant: 'ink', attrs: { 'data-ods-ink': ink } })),
-  ...[null, ...attrValues('data-ods-shadcn-base-color')].flatMap((base) => [null, ...attrValues('data-ods-shadcn-accent')].map((accent) => ({
-    variant: 'shadcn', attrs: Object.fromEntries([['data-ods-shadcn-base-color', base], ['data-ods-shadcn-accent', accent]].filter(([, v]) => v)),
-  }))).filter((c) => Object.keys(c.attrs).length),
-].map((c) => ({ ...c, label: [c.variant, ...Object.values(c.attrs)].join('/') }))
+const CASES = paletteCases(scanPalettes(tokenCss))
 
 const colorTokens = [...readFileSync(require.resolve('@osmova/design-system/tailwind'), 'utf8').matchAll(/--color-ods-[\w-]+: var\((--ods-[\w-]+)\)/g)].map((m) => m[1])
-// Each cdn.css rule as [selector, [[name, value]...]]; the first is the bridge, later ones override it where they match.
-const cdnRules = [...readFileSync(cdnFiles['cdn.css'], 'utf8').matchAll(/^(:root[^{]*) \{\n([^}]*)\}/gm)].map((m) => [m[1], [...m[2].matchAll(/^ {2}(--[\w-]+): ([^;]+);$/gm)].map((d) => [d[1], d[2]])])
-const bridge = cdnRules[0][1]
 
 // In-page helpers: WCAG contrast of colours composited through a 1x1 canvas.
 function installHelpers() {
@@ -157,7 +145,7 @@ function themeGate(m) {
   return failures
 }
 
-// Real pointer and keyboard states: daisyUI's own hover, active and focus-visible rules, not a re-derived mix.
+// Real pointer and keyboard states, so daisyUI's own hover, active and focus-visible rules apply.
 async function measureStates(page) {
   const failures = []
   if (!(await page.evaluate(() => matchMedia('(hover: hover)').matches))) failures.push('hover media query does not match')
@@ -236,6 +224,30 @@ test.afterAll(() => {
   writeFileSync('test-results/theme-report.json', `${JSON.stringify({ ...previous, ...report }, null, 2)}\n`)
 })
 
+// The plugin's shadcn override is in effect when the error role no longer resolves to fg-negative.
+const overridden = (page) => page.evaluate(() => {
+  const { probe } = window.ods
+  return probe('background-color:var(--color-error)', 'backgroundColor') !== probe('background-color:var(--ods-fg-negative)', 'backgroundColor')
+})
+
+test('the gate runs every palette the compiled token CSS declares, quoted or not', async ({ page }) => {
+  const declared = await page.evaluate(([css, attrs]) => {
+    const sheet = new CSSStyleSheet()
+    sheet.replaceSync(css)
+    const values = Object.fromEntries(attrs.map((a) => [a, new Set()]))
+    const walk = (rules) => {
+      for (const rule of rules) {
+        for (const m of (rule.selectorText ?? '').matchAll(/\[([\w-]+)="([^"]*)"\]/g)) values[m[1]]?.add(m[2])
+        if (rule.cssRules) walk(rule.cssRules)
+      }
+    }
+    walk(sheet.cssRules)
+    return Object.fromEntries(attrs.map((a) => [a, [...values[a]].sort()]))
+  }, [tokenCss, PALETTE_ATTRS])
+  expect(CASES.map((c) => c.label)).toEqual(paletteCases(declared).map((c) => c.label))
+  expect(Object.values(declared).every((v) => v.length)).toBe(true)
+})
+
 const expectedStates = Object.fromEntries(CASES.flatMap((c) => SCHEMES.map((s) => [`${c.label}/${s}`, EXCEPTIONS[`${c.label}/${s}`]?.states ?? []])))
 
 for (const [path, url] of [['plugin', '/index.html'], ['plugin-reverse', '/reverse.html']]) {
@@ -272,12 +284,11 @@ for (const [path, url] of [['plugin', '/index.html'], ['plugin-reverse', '/rever
 
 test('the shadcn error override applies only where fg-negative still fails, so it cannot outlive the token fix', async ({ page }) => {
   await page.goto('/index.html')
-  const selector = readFileSync(cdnFiles['cdn.css'], 'utf8').match(/^:root(\[data-ods-variant=shadcn\][^{]+) \{$/m)[1]
   const applied = []
   for (const { variant, attrs, label } of CASES) {
     for (const scheme of SCHEMES) {
       await measure(page, variant, scheme, attrs)
-      if (!(await page.evaluate((selector) => document.documentElement.matches(selector), selector))) continue
+      if (!(await overridden(page))) continue
       const key = `${label}/${scheme}`
       applied.push(key)
       const rest = await page.evaluate(() => {
@@ -310,6 +321,49 @@ test('the shadcn error override applies only where fg-negative still fails, so i
   }
   expect(applied).toEqual(['shadcn/stone/blue/dark', 'shadcn/zinc/blue/dark'])
 })
+
+for (const [path, url] of [['plugin', '/index.html'], ['plugin-reverse', '/reverse.html']]) {
+  test(`${path} path: the error override reaches nested themes that inherit the palette, not nested palettes`, async ({ page }) => {
+    await page.goto(url)
+    const results = {}
+    for (const { variant, attrs, label } of CASES) {
+      for (const scheme of SCHEMES) {
+        await measure(page, variant, scheme, attrs)
+        if (!(await overridden(page))) continue
+        results[`${label}/${scheme}`] = await page.evaluate(() => {
+          const { over, contrast } = window.ods
+          const own = 'data-ods-variant="shadcn" data-ods-shadcn-base-color="gray" data-ods-scheme="light"'
+          const btn = '<button class="btn btn-error btn-outline">Error</button>'
+          document.getElementById('nested')?.remove()
+          const box = Object.assign(document.createElement('div'), { id: 'nested' })
+          box.innerHTML = `<div id="nest-inherit" data-theme="ods">${btn}</div><div id="nest-own" data-theme="ods" ${own}>${btn}</div>`
+            + `<div ${own}><div id="nest-inner" data-theme="ods">${btn}</div></div>`
+          document.getElementById('app').append(box)
+          const read = (el, value) => {
+            const probe = Object.assign(document.createElement('div'), { style: `background-color:${value}` })
+            el.append(probe)
+            const out = getComputedStyle(probe).backgroundColor
+            probe.remove()
+            return out
+          }
+          const out = Object.fromEntries(['nest-inherit', 'nest-own', 'nest-inner'].map((id) => {
+            const el = document.getElementById(id)
+            const base = over(read(el, 'var(--color-base-100)'), window.ods.page())
+            const error = read(el, 'var(--color-error)')
+            const source = read(el, id === 'nest-inherit' ? 'var(--ods-shadcn-destructive)' : 'var(--ods-fg-negative)')
+            const text = contrast(over(getComputedStyle(el.querySelector('.btn')).color, base), base)
+            return [id, { source: error === source, text: text >= 4.5 }]
+          }))
+          box.remove()
+          return out
+        })
+      }
+    }
+    const ok = { source: true, text: true }
+    expect.soft(Object.keys(results)).toEqual(['shadcn/stone/blue/dark', 'shadcn/zinc/blue/dark'])
+    for (const [key, r] of Object.entries(results)) expect.soft(r, key).toEqual({ 'nest-inherit': ok, 'nest-own': ok, 'nest-inner': ok })
+  })
+}
 
 test('the reverse-order page carries the same fixture markup', () => {
   const body = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8').split('<body>')[1]
@@ -369,9 +423,16 @@ async function openCdn(page, files) {
   await page.goto('http://page.test/')
 }
 
+// cdn.css rules as the browser parses them: [selector, [[name, value]...]], custom properties.
+const cdnRules = (page) => page.evaluate((css) => {
+  const sheet = new CSSStyleSheet()
+  sheet.replaceSync(css)
+  return [...sheet.cssRules].filter((r) => r.style).map((r) => [r.selectorText, [...r.style].filter((n) => n.startsWith('--')).map((n) => [n, r.style.getPropertyValue(n).trim()])])
+}, readFileSync(cdnFiles['cdn.css'], 'utf8'))
+
 // Each bridged variable must hold a valid value of its type that equals its ODS source.
 async function bridgeMatches(page) {
-  return page.evaluate(([bridge, rules]) => {
+  return page.evaluate(([[, bridge], ...rules]) => {
     const root = getComputedStyle(document.documentElement)
     const type = (name, value) => (name.startsWith('--color-') ? 'color' : /font/.test(name) ? 'font-family' : /^-?[\d.]+$/.test(value) ? 'opacity' : 'width')
     const compute = (prop, value) => {
@@ -384,7 +445,7 @@ async function bridgeMatches(page) {
       return out
     }
     return bridge.map(([name, value]) => {
-      const override = rules.slice(1).findLast(([selector, decls]) => document.documentElement.matches(selector) && decls.some(([n]) => n === name))
+      const override = rules.findLast(([selector, decls]) => document.documentElement.matches(selector) && decls.some(([n]) => n === name))
       return [name, override ? override[1].find(([n]) => n === name)[1] : value]
     }).filter(([name, value]) => {
       const prop = type(name, value)
@@ -393,14 +454,14 @@ async function bridgeMatches(page) {
       const got = compute(prop, actual)
       return got === null || got !== compute(prop, value)
     }).map(([name]) => name)
-  }, [bridge, cdnRules])
+  }, await cdnRules(page))
 }
 
 for (const os of ['light', 'dark']) {
   test(`CDN path: cdn.css outweighs the bundled themes on 8 variants and every palette x 2 schemes (OS ${os})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: os })
     await openCdn(page, Object.keys(cdnFiles))
-    expect.soft(bridge.map(([name]) => name)).toEqual(expect.arrayContaining(['--depth', '--noise', '--default-font-family', '--font-mono', '--size-field', '--color-primary']))
+    expect.soft((await cdnRules(page))[0][1].map(([name]) => name)).toEqual(expect.arrayContaining(['--depth', '--noise', '--default-font-family', '--font-mono', '--size-field', '--color-primary']))
     const states = {}
     for (const { variant, attrs, label } of CASES) {
       for (const scheme of SCHEMES) {
