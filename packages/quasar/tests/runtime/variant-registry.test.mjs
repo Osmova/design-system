@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { compileString } from 'sass'
 
-const loadPaths = [new URL('../../', import.meta.url).pathname]
+const loadPaths = [new URL('../../', import.meta.url).pathname, new URL('../../node_modules/', import.meta.url).pathname]
 const compile = (source) => compileString(source, { loadPaths, style: 'compressed', silenceDeprecations: ['if-function'] }).css
 const emptyTerm = "@use 'src/tokens/variants/term' with ($values: (light: (), dark: ()));"
 

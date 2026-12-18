@@ -13,7 +13,7 @@ const require = createRequire(import.meta.url)
 const { chromium } = galleryRequire('@playwright/test')
 const quasar = readFileSync(require.resolve('quasar/dist/quasar.css'), 'utf8')
 const expected = emittedProfiles()
-const sassOptions = { loadPaths: [root.pathname], silenceDeprecations: ['if-function'] }
+const sassOptions = { loadPaths: [root.pathname, new URL('node_modules/', root).pathname], silenceDeprecations: ['if-function'] }
 const locals = sass.compileString(`@use 'src/themes/shadcn'; ${palettes.map((p) => `.local-${p}-dark { @include shadcn.scheme('${p}', dark); }`).join('\n')}`, sassOptions).css
 const roleStyles = roles.map((role) => `
   .role-fill[data-role='${role}'] { background-color:var(--ods-color-${role}); color:var(--ods-text-on-${role}); --ods-text-on-fill-pressed-mix:var(--ods-text-on-${role}-pressed-mix); }

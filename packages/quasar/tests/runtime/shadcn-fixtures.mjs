@@ -39,7 +39,7 @@ export function emittedProfiles() {
   const fixtures = palettes.flatMap((palette) => ['light', 'dark'].map((scheme) =>
     `.fixture-${palette}-${scheme} { @include shadcn.scheme('${palette}', ${scheme}); }`)).join('\n')
   const { css } = sass.compileString(`@use 'src/themes/shadcn'; ${fixtures}`, {
-    loadPaths: [root.pathname], silenceDeprecations: ['if-function'],
+    loadPaths: [root.pathname, new URL('node_modules/', root).pathname], silenceDeprecations: ['if-function'],
   })
   return Object.fromEntries([...css.matchAll(/\.fixture-([\w-]+) \{([^}]+)\}/g)].map((m) => [
     m[1], Object.fromEntries([...m[2].matchAll(/(--[\w-]+): ([^;]+);/g)].map((p) => [p[1], p[2]])),

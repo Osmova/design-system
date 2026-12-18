@@ -6,7 +6,7 @@ import { contrast, parseRgb, mix } from './shadcn-fixtures.mjs'
 import { flattenRules } from './css-rules.mjs'
 
 const root = new URL('../../', import.meta.url)
-const loadPaths = [fileURLToPath(root)]
+const loadPaths = [fileURLToPath(root), fileURLToPath(new URL('node_modules/', root))]
 const compile = (source) => compileString(source, { loadPaths, style: 'compressed', silenceDeprecations: ['if-function'] }).css
 const families = ['button', 'field', 'menu', 'tabs', 'capability']
 const roles = ['primary', 'secondary', 'accent', 'positive', 'negative', 'warning', 'info']

@@ -172,7 +172,7 @@ test('local emitter rebinds native surfaces, control/button/nav/material/typogra
 })
 
 test('emitter rejects unknown profiles and mathematically impossible contrast instead of hiding failure', () => {
-  const options = { loadPaths: [new URL('../../', import.meta.url).pathname], silenceDeprecations: ['if-function'] }
+  const options = { loadPaths: [new URL('../../', import.meta.url).pathname, new URL('../../node_modules/', import.meta.url).pathname], silenceDeprecations: ['if-function'] }
   assert.throws(() => sass.compileString("@use 'src/themes/shadcn'; .x { @include shadcn.scheme('unknown'); }", options), /Unknown shadcn profile/)
   assert.throws(() => sass.compileString("@use 'src/tokens/variants/shadcn'; .x { color: shadcn.readable(#888, (white, black), light, 7); }", options), /contrast conflict/)
   assert.throws(() => sass.compileString("@use 'src/tokens/variants/shadcn'; .x { color: shadcn.state-fill(#888, white, white, 90%, 7); }", options), /rest fill\/pair conflict/)
@@ -186,7 +186,7 @@ test('local state container uses inner surface over card over canvas and can be 
     .b { @each $role, $fill in $fills { @each $state, $weight in (hover:90%, pressed:80%) {
       --ods-color-#{$role}-#{$state}: #{tokens.state-fill($fill,map.get($pairs,$role),rgb(73.4,71,69.4),$weight)};
     } } }`, {
-    loadPaths: [root.pathname], silenceDeprecations: ['if-function'],
+    loadPaths: [root.pathname, new URL('node_modules/', root).pathname], silenceDeprecations: ['if-function'],
   }).css
   const properties = (selector) => Object.fromEntries([...css.match(new RegExp(`\\.${selector} \\{([^}]+)\\}`))[1].matchAll(/(--[\w-]+): ([^;]+);/g)].map((p) => [p[1], p[2]]))
   const a = properties('a'), b = properties('b')
@@ -200,7 +200,7 @@ test('theme modules contain declarations only; scoped selectors never target com
   const source = readFileSync(new URL('../core/scss/themes/_shadcn.scss', root), 'utf8')
   assert.doesNotMatch(source, /\.q-(?:btn|card|field|menu|dialog)|!important/)
   const css = sass.compileString("@use 'src/themes/shadcn'; @include shadcn.scopes;", {
-    loadPaths: [root.pathname], silenceDeprecations: ['if-function'],
+    loadPaths: [root.pathname, new URL('node_modules/', root).pathname], silenceDeprecations: ['if-function'],
   }).css
   // @use fallbacks emits the unchanged universal root contract first.
   const shadcnCss = css.slice(css.indexOf('  :is(body.ods-ui.ods-variant-shadcn'))
@@ -216,7 +216,7 @@ test('theme modules contain declarations only; scoped selectors never target com
 test('final declaration map emits no overwritten fallback assignments or duplicate properties', () => {
   const root = new URL('../../', import.meta.url)
   const css = sass.compileString("@use 'src/themes/shadcn'; .aliases { @include shadcn.aliases; } .boundary { @include shadcn.boundary-aliases; }", {
-    loadPaths: [root.pathname], silenceDeprecations: ['if-function'],
+    loadPaths: [root.pathname, new URL('node_modules/', root).pathname], silenceDeprecations: ['if-function'],
   }).css
   for (const block of css.matchAll(/\.(aliases|boundary) \{([^}]+)\}/g)) {
     const names = [...block[2].matchAll(/(--[\w-]+):/g)].map((m) => m[1])

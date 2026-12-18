@@ -155,6 +155,7 @@
     "node": ">=20.19 <27"
   },
   "dependencies": {
+    "@osmova/design-system": "workspace:*",
     "quasar-extras-svg-icons": "^3.4.0"
   }
 }

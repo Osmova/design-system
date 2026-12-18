@@ -231,6 +231,9 @@ importers:
 
   packages/quasar:
     dependencies:
+      '@osmova/design-system':
+        specifier: workspace:*
+        version: link:../core
       quasar-extras-svg-icons:
         specifier: ^3.4.0
         version: 3.4.0
