@@ -35,6 +35,23 @@ jobs:
       - name: Test bounded site assembly and deploy receivers
         run: python3 -m unittest discover -s .github/scripts -p 'test_*deploy.py' -v
 
+  core:
+    runs-on: ubuntu-latest
+    name: core and parity
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # The parity gates build v0.12.1 and the frozen reference commit.
+      - uses: ./.github/actions/setup
+        with:
+          browser: 'true'
+      - run: pnpm build
+      - run: pnpm check:tokens
+      - run: pnpm core:test
+      - run: pnpm check:parity
+      - run: pnpm check:packed-quasar-scss
+      - run: pnpm test:consumer
+
   runtime-browser:
     runs-on: ubuntu-latest
     strategy:
@@ -170,7 +187,7 @@ jobs:
 
   site:
     if: github.ref == 'refs/heads/production'
-    needs: [package, runtime-browser, gallery, storybook, screenshots, reference]
+    needs: [package, core, runtime-browser, gallery, storybook, screenshots, reference]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
