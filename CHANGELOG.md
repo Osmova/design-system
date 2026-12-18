@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Fixed
+
+- **Role state tokens resolve in every variant.** `--qds-color-<role>-hover`, `--qds-color-<role>-pressed` and `--qds-text-on-<role>-pressed-mix` for all seven roles, plus `--qds-surface-secondary-soft`, were declared only by shadcn. Every variant now derives them from its own role colour and fill-state mix; shadcn keeps its tuned values. The QWindow close button gets its hover and pressed fill outside shadcn.
+
 ## [0.12.1] — 2026-12-06
 
 ### Changed
