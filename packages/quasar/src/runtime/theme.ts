@@ -9,12 +9,16 @@ import {
 } from 'vue'
 
 import {
+  createDesignController,
+  readStoredTheme,
+  resolveOptions,
+  STORAGE_KEYS,
+  type DesignPatch,
+} from '@osmova/design-system'
+
+import {
   DESIGN_SYSTEM_VARIANTS,
   isBuiltInDesignSystemVariantName,
-  isDesignSystemVariantName,
-  isInkColor,
-  isShadcnAccentColor,
-  isShadcnBaseColor,
   type DesignSystemVariant,
   type DesignSystemVariantName,
   type InkColor,
@@ -256,34 +260,44 @@ export function createDesignSystemController(
     Object.assign(variantRegistry, options.variants)
   }
 
+  const initial = resolveOptions(options)
   const state = reactive<DesignSystemState>({
     enabled: options.enabled ?? DEFAULT_DESIGN_SYSTEM_OPTIONS.enabled,
     initialized: false,
-    mode: normalizeMode(options.mode),
+    mode: initial.mode,
     resolvedMode: 'light',
     isDark: false,
     prefersDark: false,
-    variant: normalizeVariant(options.variant),
-    shadcnBaseColor: normalizeShadcnBaseColor(options.shadcnBaseColor),
-    shadcnAccent: normalizeShadcnAccent(options.shadcnAccent),
-    inkColor: normalizeInkColor(options.inkColor),
+    variant: initial.variant,
+    shadcnBaseColor: initial.shadcnBaseColor,
+    shadcnAccent: initial.shadcnAccent,
+    inkColor: initial.inkColor,
     syncWithSystem: options.syncWithSystem ?? DEFAULT_DESIGN_SYSTEM_OPTIONS.syncWithSystem,
     persist: options.persist ?? DEFAULT_DESIGN_SYSTEM_OPTIONS.persist,
     storageKey: options.storageKey ?? DEFAULT_DESIGN_SYSTEM_OPTIONS.storageKey,
     rootClass: options.rootClass ?? DEFAULT_DESIGN_SYSTEM_OPTIONS.rootClass,
   })
 
-  let mediaQuery: MediaQueryList | null = null
-  let onMediaChange: ((event: MediaQueryListEvent) => void) | null = null
+  // Core owns state and system sync; the facade owns storage, Quasar and the DOM.
+  const core = createDesignController({ ...selection(state), syncWithSystem: state.syncWithSystem, persist: false, target: null })
   const checkedVariants = new Set<string>()
+  let quiet = false
 
-  const resolveMode = (): DesignSystemResolvedMode => {
-    return state.mode === 'system' ? (state.prefersDark ? 'dark' : 'light') : state.mode
-  }
+  core.subscribe((next) => {
+    state.mode = next.mode
+    state.variant = next.variant
+    state.shadcnBaseColor = next.shadcnBaseColor
+    state.shadcnAccent = next.shadcnAccent
+    state.inkColor = next.inkColor
+    state.prefersDark = next.prefersDark
+    state.resolvedMode = next.scheme
+    state.isDark = next.scheme === 'dark'
+    if (!quiet) {
+      applyState()
+    }
+  })
 
   const applyState = () => {
-    state.resolvedMode = resolveMode()
-    state.isDark = state.resolvedMode === 'dark'
     q?.dark?.set?.(state.isDark)
     icons?.applyVariant(state.variant)
 
@@ -327,31 +341,45 @@ export function createDesignSystemController(
     }
   }
 
-  const loadStoredState = () => {
+  // Applies a patch through the core, then persists and paints once, in the 0.12 order.
+  const update = (patch: DesignPatch) => {
+    quiet = true
+    try {
+      core.set(patch)
+    } finally {
+      quiet = false
+    }
+    saveState()
+    applyState()
+  }
+
+  // The active key reads as in 0.12 (an unreadable record is dropped); without one, the other
+  // known keys are read in core order and never deleted.
+  const loadStoredState = (): unknown => {
     if (!state.persist || typeof window === 'undefined') {
-      return
+      return null
     }
 
+    let storage: Storage | null = null
     try {
-      const stored = JSON.parse(window.localStorage.getItem(state.storageKey) || '{}') as Partial<DesignSystemState>
-      state.mode = normalizeMode(stored.mode ?? state.mode)
-      state.variant = normalizeVariant(stored.variant ?? state.variant)
-      if (Object.prototype.hasOwnProperty.call(stored, 'shadcnBaseColor')) {
-        state.shadcnBaseColor = normalizeShadcnBaseColor(stored.shadcnBaseColor)
+      storage = window.localStorage
+      const raw = storage.getItem(state.storageKey)
+      const stored: unknown = raw ? JSON.parse(raw) : null
+      if (stored !== null) {
+        return stored
       }
-      if (Object.prototype.hasOwnProperty.call(stored, 'shadcnAccent')) {
-        state.shadcnAccent = normalizeShadcnAccent(stored.shadcnAccent)
-      }
-      if (Object.prototype.hasOwnProperty.call(stored, 'inkColor')) {
-        state.inkColor = normalizeInkColor(stored.inkColor)
+      if (raw) {
+        storage.removeItem(state.storageKey)
       }
     } catch {
       try {
-        window.localStorage.removeItem(state.storageKey)
+        storage?.removeItem(state.storageKey)
       } catch {
         // Storage can be unavailable even when a window exists.
       }
     }
+
+    return readStoredTheme(storage, STORAGE_KEYS.filter((key) => key !== state.storageKey))
   }
 
   const saveState = () => {
@@ -369,51 +397,13 @@ export function createDesignSystemController(
     }
   }
 
-  const attachSystemListener = () => {
-    if (!state.syncWithSystem || typeof window === 'undefined' || !window.matchMedia) {
-      return
-    }
-
-    mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
-    onMediaChange = (event) => {
-      state.prefersDark = event.matches
-      applyState()
-    }
-
-    if (mediaQuery.addEventListener) {
-      mediaQuery.addEventListener('change', onMediaChange)
-      return
-    }
-
-    mediaQuery.addListener(onMediaChange)
-  }
-
-  const detachSystemListener = () => {
-    if (!mediaQuery || !onMediaChange) {
-      return
-    }
-
-    if (mediaQuery.removeEventListener) {
-      mediaQuery.removeEventListener('change', onMediaChange)
-    } else {
-      mediaQuery.removeListener(onMediaChange)
-    }
-
-    mediaQuery = null
-    onMediaChange = null
-  }
-
   const setMode = (mode: DesignSystemMode): DesignSystemMode => {
-    state.mode = normalizeMode(mode)
-    saveState()
-    applyState()
+    update({ mode: resolveOptions({ mode }).mode })
     return state.mode
   }
 
   const setVariant = (variant: DesignSystemVariantName): DesignSystemVariantName => {
-    state.variant = normalizeVariant(variant)
-    saveState()
-    applyState()
+    update({ variant: resolveOptions({ variant }).variant })
     return state.variant
   }
 
@@ -422,16 +412,25 @@ export function createDesignSystemController(
       return
     }
 
-    state.prefersDark = getSystemPrefersDark()
-    loadStoredState()
-    attachSystemListener()
+    quiet = true
+    try {
+      // start() resolves from the creation options and the system; restore the current selection.
+      core.start()
+      core.set(selection(state))
+      const stored = loadStoredState()
+      if (stored !== null) {
+        core.set(stored as DesignPatch)
+      }
+    } finally {
+      quiet = false
+    }
     applyState()
     state.initialized = true
   }
 
   const destroy = () => {
     icons?.release()
-    detachSystemListener()
+    core.destroy()
     if (target) {
       target.classList.remove(DESIGN_SYSTEM_SCOPE_CLASS, state.rootClass, 'ods-theme-light', 'ods-theme-dark')
       target.classList.remove(...LEGACY_VARIANT_CLASSES)
@@ -464,21 +463,15 @@ export function createDesignSystemController(
     toggleMode: () => setMode(THEME_MODES[(THEME_MODES.indexOf(state.mode) + 1) % THEME_MODES.length]),
     setVariant,
     setShadcnBaseColor: (color) => {
-      state.shadcnBaseColor = normalizeShadcnBaseColor(color)
-      saveState()
-      applyState()
+      update({ shadcnBaseColor: resolveOptions({ shadcnBaseColor: color }).shadcnBaseColor })
       return state.shadcnBaseColor
     },
     setShadcnAccent: (accent) => {
-      state.shadcnAccent = normalizeShadcnAccent(accent)
-      saveState()
-      applyState()
+      update({ shadcnAccent: resolveOptions({ shadcnAccent: accent }).shadcnAccent })
       return state.shadcnAccent
     },
     setInkColor: (color) => {
-      state.inkColor = normalizeInkColor(color)
-      saveState()
-      applyState()
+      update({ inkColor: resolveOptions({ inkColor: color }).inkColor })
       return state.inkColor
     },
   }
@@ -651,40 +644,11 @@ function hasOwn(target: Record<string, unknown>, key: string): boolean {
   return Object.prototype.hasOwnProperty.call(target, key)
 }
 
-function normalizeMode(value: unknown): DesignSystemMode {
-  return value === 'light' || value === 'dark' || value === 'system' ? value : DEFAULT_DESIGN_SYSTEM_OPTIONS.mode
-}
-
-function normalizeShadcnBaseColor(value: unknown): ShadcnBaseColor {
-  return isShadcnBaseColor(value) ? value : 'neutral'
-}
-
-function normalizeShadcnAccent(value: unknown): ShadcnAccentColor {
-  return isShadcnAccentColor(value) ? value : 'none'
-}
-
-function normalizeInkColor(value: unknown): InkColor {
-  return isInkColor(value) ? value : 'charcoal'
-}
-
-function normalizeVariant(value: unknown): DesignSystemVariantName {
-  if (value === 'fluent' || value === 'studio' || value === 'air') {
-    return 'win'
+function selection(state: DesignSystemState): DesignPatch {
+  return {
+    mode: state.mode, variant: state.variant, shadcnBaseColor: state.shadcnBaseColor,
+    shadcnAccent: state.shadcnAccent, inkColor: state.inkColor,
   }
-
-  if (value === 'feather') {
-    return 'ink'
-  }
-
-  if (value === 'mobile') {
-    return 'one'
-  }
-
-  if (value === 'terminal') {
-    return 'term'
-  }
-
-  return isDesignSystemVariantName(value) ? value : DEFAULT_DESIGN_SYSTEM_OPTIONS.variant
 }
 
 function isProduction(): boolean {
@@ -709,10 +673,6 @@ function warnIfVariantCssMissing(target: HTMLElement, variant: string): void {
   } catch {
     // Diagnostics must never break theming.
   }
-}
-
-function getSystemPrefersDark(): boolean {
-  return typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-color-scheme: dark)').matches)
 }
 
 function getDefaultTarget(): HTMLElement | null {

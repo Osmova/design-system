@@ -71,7 +71,7 @@
   },
   "scripts": {
     "check:tokens": "pnpm -C ../core check:tokens",
-    "build": "pnpm check:tokens && tsc -p tsconfig.build.json && node scripts/build-css.mjs",
+    "build": "pnpm check:tokens && pnpm -C ../core build:runtime && tsc -p tsconfig.build.json && node scripts/build-css.mjs",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
     "catalog:generate": "node scripts/catalog-generate.mjs",
     "catalog:check": "node scripts/catalog-check.mjs",
@@ -90,7 +90,7 @@
     "pack:dry": "npm pack --dry-run --json",
     "css:budget": "node scripts/build-css.mjs --budget",
     "verify:publish": "pnpm check:tokens && pnpm build && pnpm typecheck && pnpm test:runtime && pnpm pack:dry",
-    "prepare": "pnpm check:tokens && tsc -p tsconfig.build.json && node scripts/build-css.mjs",
+    "prepare": "pnpm check:tokens && pnpm -C ../core build:runtime && tsc -p tsconfig.build.json && node scripts/build-css.mjs",
     "prepublishOnly": "pnpm verify:publish"
   },
   "publishConfig": {
