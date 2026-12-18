@@ -1,0 +1,4 @@
+// The Sass source path: the whole stylesheet compiled by the app, plus the token layers on their own.
+@use '@osmova/quasar-design-system/css/all';
+@use '@osmova/quasar-design-system/themes/fallbacks';
+@use '@osmova/quasar-design-system/themes/default';

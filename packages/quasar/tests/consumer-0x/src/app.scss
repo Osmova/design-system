@@ -1,0 +1,12 @@
+@use 'sass:map';
+@use '@osmova/quasar-design-system/tokens/default' as tokens;
+@use 'brand';
+
+.brand {
+  color: map.get(tokens.$palette, primary);
+  padding: var(--qds-space-md);
+}
+
+.qds-ui .brand {
+  border-radius: var(--qds-radius-md);
+}

@@ -87,6 +87,7 @@
     "test:runtime:variants:browser": "node tests/runtime/variant-bundles-browser.mjs && node tests/runtime/zen-browser.mjs",
     "test:runtime:parity:browser": "node scripts/test-runtime-emitter-parity.mjs",
     "test:runtime": "pnpm test:runtime:ssr && pnpm test:runtime:colorjs && pnpm test:runtime:fill-contrast && pnpm test:runtime:native:browser && pnpm test:runtime:tokens:browser && pnpm test:runtime:variants:browser && pnpm test:runtime:parity:browser",
+    "test:consumer": "node scripts/test-consumer-0x.mjs",
     "pack:dry": "npm pack --dry-run --json",
     "css:budget": "node scripts/build-css.mjs --budget",
     "verify:publish": "pnpm check:tokens && pnpm build && pnpm typecheck && pnpm test:runtime && pnpm pack:dry",

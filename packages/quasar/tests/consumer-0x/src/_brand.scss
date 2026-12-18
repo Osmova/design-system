@@ -1,0 +1,5 @@
+@use '@osmova/quasar-design-system/quasar-variables' as qv;
+
+.brand-strong {
+  color: qv.$primary;
+}

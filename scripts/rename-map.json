@@ -121,7 +121,8 @@
       "scripts/rename-prefix.mjs",
       "**/__screens__/**",
       ".github/workflows/deploy.yml",
-      "examples/shadcn-reference/upstream/**"
+      "examples/shadcn-reference/upstream/**",
+      "packages/quasar/tests/consumer-0x/**"
     ],
     "derivedTokens": "data-test hook values (static and template prefixes) and hook names in screenshot baselines",
     "tokens": [
