@@ -2,7 +2,7 @@
 
 > **1.0.0-alpha.** APIs and class names can still change before 1.0.0. 1.0 renames the public `qds` prefix to `ods`
 > in classes, custom properties, data attributes, cascade layers, Sass and TypeScript names, and moves the stored
-> preference to `osmova.ds.theme`; the [CHANGELOG](./CHANGELOG.md) lists the renames and
+> preference to `osmova.ds.theme` (a 0.x preference is still read, never deleted); the [CHANGELOG](./CHANGELOG.md) lists the renames and
 > [`scripts/rename-map.json`](https://github.com/Osmova/design-system/blob/develop/scripts/rename-map.json) holds the
 > complete map. The 0.x line stays available.
 
@@ -18,7 +18,7 @@ It is purely visual: no business logic, no extra components to learn.
 ## Install
 
 ```bash
-pnpm add @osmova/quasar-design-system
+pnpm add @osmova/quasar-design-system@alpha
 ```
 
 Import Quasar's CSS first, then this package:
