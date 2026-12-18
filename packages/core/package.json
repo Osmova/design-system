@@ -29,6 +29,19 @@
     "./css": "./dist/css/tokens.css",
     "./css/variants/*": "./dist/css/variants/*.css",
     "./scss": "./scss/_index.scss",
+    "./scss/themes/default": "./scss/themes/default.scss",
+    "./scss/themes/fallbacks": "./scss/themes/fallbacks.scss",
+    "./scss/themes/osmova": "./scss/themes/_osmova.scss",
+    "./scss/themes/quasar-roles": "./scss/themes/_quasar-roles.scss",
+    "./scss/themes/shadcn": "./scss/themes/_shadcn.scss",
+    "./scss/themes/variant-emitter": "./scss/themes/_variant-emitter.scss",
+    "./scss/tokens/default": "./scss/tokens/_default.scss",
+    "./scss/tokens/roles": "./scss/tokens/_roles.scss",
+    "./scss/tokens/shadows": "./scss/tokens/_shadows.scss",
+    "./scss/tokens/variants/index": "./scss/tokens/variants/_index.scss",
+    "./scss/tokens/variants/shadcn": "./scss/tokens/variants/_shadcn.scss",
+    "./scss/tokens/variants/term": "./scss/tokens/variants/_term.scss",
+    "./scss/tokens/variants/win": "./scss/tokens/variants/_win.scss",
     "./tailwind": "./tailwind/theme.css",
     "./tailwind/dark": "./tailwind/dark.css",
     "./daisyui": "./daisyui/theme.css",
@@ -54,7 +67,8 @@
     "test:adapters:pack": "node scripts/test-adapters-pack.mjs",
     "check:quasar-parity": "node scripts/check-quasar-parity.mjs",
     "check:packed-quasar-scss": "node scripts/check-packed-quasar-scss.mjs",
-    "pack:dry": "npm pack --dry-run --json"
+    "pack:dry": "npm pack --dry-run --json",
+    "prepack": "pnpm build"
   },
   "publishConfig": {
     "access": "public"
@@ -70,14 +84,6 @@
     "url": "https://github.com/Osmova/design-system/issues"
   },
   "homepage": "https://github.com/Osmova/design-system/tree/develop/packages/core#readme",
-  "peerDependencies": {
-    "vue": "^3.4"
-  },
-  "peerDependenciesMeta": {
-    "vue": {
-      "optional": true
-    }
-  },
   "devDependencies": {
     "@playwright/test": "^1.48.0",
     "@types/node": "^24.19.1",
@@ -96,13 +102,17 @@
   },
   "peerDependencies": {
     "daisyui": "~5.7.50",
-    "tailwindcss": "^4"
+    "tailwindcss": "^4",
+    "vue": "^3.4"
   },
   "peerDependenciesMeta": {
     "daisyui": {
       "optional": true
     },
     "tailwindcss": {
+      "optional": true
+    },
+    "vue": {
       "optional": true
     }
   }
