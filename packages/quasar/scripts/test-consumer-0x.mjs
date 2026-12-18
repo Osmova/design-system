@@ -10,6 +10,7 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { renameText } from '../../../scripts/rename-prefix.mjs'
 
 const QUASAR = fileURLToPath(new URL('..', import.meta.url))
 const REPO = join(QUASAR, '../..')
@@ -33,12 +34,17 @@ function install(dir) {
   run('npm', ['install', '--no-audit', '--no-fund', '--ignore-scripts', '--loglevel=error'], dir)
 }
 
-function build(dir, prefix) {
+// `--ods-surface-0` before (0.x spelling) and after the rename map.
+const TOKEN = '--ods-surface-0'
+const TOKEN_0X = JSON.parse(readFileSync(join(REPO, 'scripts/rename-map.json'), 'utf8')).rules
+  .filter((rule) => rule.kind === 'custom-property').reduce((token, rule) => token.replace(rule.replace, rule.pattern), TOKEN)
+
+function build(dir, token) {
   run(join(dir, 'node_modules/.bin/vite'), ['build', '--logLevel', 'warn'], dir)
   const assets = readdirSync(join(dir, 'dist/assets'))
   const css = assets.filter((f) => f.endsWith('.css')).map((f) => readFileSync(join(dir, 'dist/assets', f), 'utf8')).join('\n')
   const fonts = assets.filter((f) => f.endsWith('.woff2')).length
-  if (!css.includes(`--${prefix}-surface-0`)) throw new Error(`${dir}: built CSS has no --${prefix}-* tokens`)
+  if (!css.includes(token)) throw new Error(`${dir}: built CSS has no ${token}`)
   if (fonts === 0) throw new Error(`${dir}: built app emitted no font file`)
   return { cssBytes: css.length, fonts }
 }
@@ -49,7 +55,7 @@ try {
   install(v0)
   const storage = join(root, 'storage.json')
   log(`0.x write: ${run('node', ['ssr.mjs', 'write', storage], v0).trim()}`)
-  log(`0.x vite build: ${JSON.stringify(build(v0, 'qds'))}`)
+  log(`0.x vite build: ${JSON.stringify(build(v0, TOKEN_0X))}`)
 
   const packs = join(root, 'packs')
   mkdirSync(packs)
@@ -61,7 +67,10 @@ try {
   const quasar = tarball('quasar')
   const v1 = app('v1', { '@osmova/design-system': `file:${core}`, '@osmova/quasar-design-system': `file:${quasar}`, ...TOOLS })
   run('node', [join(REPO, 'scripts/rename-prefix.mjs'), '--dir', v1], REPO)
-  if (readFileSync(join(v1, 'src/main.js'), 'utf8').includes('qds')) throw new Error('the rename map left a qds name in the migrated app')
+  for (const file of ['src/main.js', 'src/app.scss', 'ssr.mjs']) {
+    const text = readFileSync(join(v1, file), 'utf8')
+    if (renameText(text) !== text) throw new Error(`the migration left a 0.x name in ${file}`)
+  }
   install(v1)
   const installed = JSON.parse(readFileSync(join(v1, 'node_modules/@osmova/quasar-design-system/package.json'), 'utf8'))
   log(`1.x installed @osmova/quasar-design-system ${installed.version} with @osmova/design-system ${installed.dependencies['@osmova/design-system']}`)
@@ -74,7 +83,7 @@ try {
     sass.compile(join(v1, 'node_modules/@osmova/quasar-design-system', target), { loadPaths: [join(v1, 'node_modules')], silenceDeprecations: ['if-function'], logger: sass.Logger.silent })
   }
   log(`1.x SCSS exports compiled with node_modules load paths: ${scss.length}/${scss.length}`)
-  log(`1.x vite build: ${JSON.stringify(build(v1, 'ods'))}`)
+  log(`1.x vite build: ${JSON.stringify(build(v1, TOKEN))}`)
   log('PASS')
 } finally {
   if (keep) log(`kept ${root}`)
