@@ -78,6 +78,8 @@
     "icons:lucide": "node scripts/gen-lucide-icon-set.mjs",
     "icons:lucide:check": "node scripts/gen-lucide-icon-set.mjs --check",
     "catalog:check:complete": "node scripts/catalog-check.mjs --complete",
+    "catalog:parts": "node scripts/catalog-parts.mjs",
+    "catalog:parts:check": "node scripts/catalog-parts.mjs --check",
     "catalog:test": "node --test tests/catalog/*.test.mjs",
     "test:runtime:ssr": "pnpm icons:lucide:check && node --test tests/runtime/*.test.mjs",
     "test:runtime:colorjs": "node scripts/test-runtime-colorjs.mjs",

@@ -28,7 +28,7 @@ jobs:
       - run: pnpm pack:dry
       - run: pnpm rename:check
       - name: Verify bounded shared catalog contracts
-        run: pnpm catalog:test && pnpm catalog:check
+        run: pnpm catalog:test && pnpm catalog:check && pnpm catalog:parts:check
       - run: pnpm gallery:build
       - name: Verify emitted consumer CSS adoption order
         run: node apps/gallery/scripts/test-consumer-css-order.mjs

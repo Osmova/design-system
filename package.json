@@ -17,6 +17,8 @@
     "icons:lucide": "pnpm -C packages/quasar icons:lucide",
     "icons:lucide:check": "pnpm -C packages/quasar icons:lucide:check",
     "catalog:check:complete": "pnpm -C packages/quasar catalog:check:complete",
+    "catalog:parts": "pnpm -C packages/quasar catalog:parts",
+    "catalog:parts:check": "pnpm -C packages/quasar catalog:parts:check",
     "catalog:test": "pnpm -C packages/quasar catalog:test",
     "catalog:storybook": "pnpm -C apps/storybook storybook",
     "catalog:storybook:build": "pnpm -C apps/storybook build-storybook",

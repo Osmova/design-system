@@ -22,6 +22,9 @@ reference `catalog/`, and `npm pack` never ships it.
   export with an explicit disjoint disposition (`mixin`, `helper`, `composite-child`, `spinner`, `core`),
   the five visual plugins and optional QWindow as separate rows, plus machine-verified reference counts.
 - `proof-status.json` — generated case-coverage rollup shown by `catalog:check`.
+- `parts-inventory.json` — part-level candidates (`catalog:parts`, drift-checked by `catalog:parts:check`): every
+  `.q-*` class in Quasar's `dist/quasar.css` and every class named in its component render functions, with its BEM
+  block, sources and owning components. All are `planned` on every variant until rendered evidence classifies them.
 
 Coverage requires a named export rendered in an implemented demo; a parent's presence
 does not cover invisible/unrendered children. QRouteTab and QItemLabel stay planned.
