@@ -54,7 +54,8 @@ remembers the choice in `localStorage` (`ods.theme`; records from the Quasar pac
 ## Sass
 
 `@osmova/design-system/scss` forwards the token value maps and the variant registry. The other `./scss/<module>`
-exports serve the Quasar adapter's Sass and are not a stable API.
+exports are adapter-internal: they serve the Quasar adapter's Sass, are not a stable API, and may change in any
+release.
 
 ## License
 

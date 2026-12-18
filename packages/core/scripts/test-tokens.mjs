@@ -28,6 +28,34 @@ test('the Quasar build and publish check run the freshness check before compilin
   assert.equal(JSON.parse(read('package.json')).scripts['check:tokens'], 'node scripts/build-tokens.mjs --check')
 })
 
+// Adapter-internal Sass keys: a key added or removed must update this list.
+const SCSS_EXPORTS = {
+  './scss': './scss/_index.scss',
+  './scss/themes/default': './scss/themes/default.scss',
+  './scss/themes/fallbacks': './scss/themes/fallbacks.scss',
+  './scss/themes/osmova': './scss/themes/_osmova.scss',
+  './scss/themes/quasar-roles': './scss/themes/_quasar-roles.scss',
+  './scss/themes/shadcn': './scss/themes/_shadcn.scss',
+  './scss/themes/variant-emitter': './scss/themes/_variant-emitter.scss',
+  './scss/tokens/default': './scss/tokens/_default.scss',
+  './scss/tokens/roles': './scss/tokens/_roles.scss',
+  './scss/tokens/shadows': './scss/tokens/_shadows.scss',
+  './scss/tokens/variants/index': './scss/tokens/variants/_index.scss',
+  './scss/tokens/variants/shadcn': './scss/tokens/variants/_shadcn.scss',
+  './scss/tokens/variants/term': './scss/tokens/variants/_term.scss',
+  './scss/tokens/variants/win': './scss/tokens/variants/_win.scss',
+}
+
+test('the ./scss export keys are exactly the pinned list, and the Quasar forwards use each one', () => {
+  const { exports } = JSON.parse(read('package.json'))
+  const scss = Object.fromEntries(Object.entries(exports).filter(([key]) => key === './scss' || key.startsWith('./scss/')))
+  assert.deepEqual(scss, SCSS_EXPORTS)
+  for (const target of Object.values(scss)) assert.ok(readFileSync(new URL(target, root)), target)
+  const forwarded = execFileSync('grep', ['-rhoE', "@forward '@osmova/design-system/scss[^']*'", fileURLToPath(new URL('../quasar/src', root))], { encoding: 'utf8' })
+    .trim().split('\n').map((line) => `.${line.slice("@forward '@osmova/design-system".length, -1)}`)
+  assert.deepEqual([...new Set(forwarded)].sort(), Object.keys(SCSS_EXPORTS).filter((key) => key !== './scss').sort())
+})
+
 test('the unknown-key guards reject a bad key coming from the JSON source', () => {
   const term = structuredClone(readTokens()['variants/term'].term.values)
   term['bogus-slot'] = { $type: 'number', $value: 1, $extensions: { ods: { sass: '1' } } }
