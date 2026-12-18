@@ -158,6 +158,13 @@
   $d: map.set($d, '--qds-text-on-fill-pressed-mix', '#{map.get($fill, on-pressed-mix)}');
   $d: map.set($d, '--qds-color-primary-hover', 'color-mix(in srgb, var(--qds-color-primary) var(--qds-fill-hover-mix), var(--qds-fill-state-base))');
   $d: map.set($d, '--qds-color-primary-pressed', 'color-mix(in srgb, var(--qds-color-primary) var(--qds-fill-pressed-mix), var(--qds-fill-state-base))');
+  $d: map.set($d, '--qds-text-on-primary-pressed-mix', 'var(--qds-text-on-fill-pressed-mix)');
+  $d: map.set($d, '--qds-surface-secondary-soft', 'rgba(var(--qds-color-secondary-rgb), 0.10)');
+  @each $role in secondary, accent, positive, negative, warning, info {
+    $d: map.set($d, '--qds-color-#{$role}-hover', 'color-mix(in srgb, var(--qds-color-#{$role}) var(--qds-fill-hover-mix), var(--qds-fill-state-base))');
+    $d: map.set($d, '--qds-color-#{$role}-pressed', 'color-mix(in srgb, var(--qds-color-#{$role}) var(--qds-fill-pressed-mix), var(--qds-fill-state-base))');
+    $d: map.set($d, '--qds-text-on-#{$role}-pressed-mix', 'var(--qds-text-on-fill-pressed-mix)');
+  }
   $d: map.set($d, '--qds-fg-primary', 'var(--qds-fg-brand)');
   @each $role in secondary, accent, positive, negative, warning, info {
     $d: map.set($d, '--qds-fg-#{$role}', 'color-mix(in srgb, var(--qds-color-#{$role}) 50%, var(--qds-text-strong))');
