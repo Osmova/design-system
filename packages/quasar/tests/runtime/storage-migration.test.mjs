@@ -110,3 +110,32 @@ test('a core controller reads the record the facade writes, and the 0.12 record'
   core.destroy()
   assert.equal(env.storage.get(LEGACY), JSON.stringify(record012))
 })
+
+test('an unreadable record under a configured core or 0.12 key is never deleted', () => {
+  for (const key of [CORE, LEGACY]) {
+    for (const broken of ['{broken', 'null']) {
+      const env = browser({ [key]: broken })
+      const controller = createDesignSystemController({ storageKey: key, variant: 'one' })
+      controller.initialize()
+      assert.equal(env.storage.get(key), broken, `${key} ${broken}`)
+      assert.equal(controller.variant.value, 'one')
+      controller.destroy()
+    }
+  }
+})
+
+// 0.12 kept a selection made before initialize, and across destroy and initialize again.
+test('persist:false keeps the selection made before initialize and across a restart', () => {
+  browser({})
+  const controller = createDesignSystemController({ persist: false })
+  controller.setVariant('ink')
+  controller.setDark()
+  controller.initialize()
+  assert.deepEqual([controller.variant.value, controller.mode.value, controller.resolvedMode.value], ['ink', 'dark', 'dark'])
+  controller.setVariant('one')
+  controller.setLight()
+  controller.destroy()
+  controller.initialize()
+  assert.deepEqual([controller.variant.value, controller.mode.value, controller.resolvedMode.value], ['one', 'light', 'light'])
+  controller.destroy()
+})

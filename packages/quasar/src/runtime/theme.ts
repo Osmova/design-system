@@ -155,6 +155,8 @@ export const DEFAULT_DESIGN_SYSTEM_OPTIONS: Required<
   rootClass: 'ods-ui',
 }
 
+// The core and 0.12 keys: the facade reads them but never deletes them, even when configured.
+const KEPT_STORAGE_KEYS: readonly string[] = STORAGE_KEYS.filter((key) => key !== DEFAULT_DESIGN_SYSTEM_OPTIONS.storageKey)
 const THEME_MODES: DesignSystemMode[] = ['light', 'dark', 'system']
 const DESIGN_SYSTEM_SCOPE_CLASS = 'ods-ui'
 const LEGACY_VARIANT_CLASSES = [
@@ -353,8 +355,14 @@ export function createDesignSystemController(
     applyState()
   }
 
-  // The active key reads as in 0.12 (an unreadable record is dropped); without one, the other
-  // known keys are read in core order and never deleted.
+  // The active key reads as in 0.12; an unreadable record is dropped unless the key is the core
+  // or 0.12 key. Without a record, the other known keys are read in core order and never deleted.
+  const removeUnreadable = (storage: Storage | null) => {
+    if (!KEPT_STORAGE_KEYS.includes(state.storageKey)) {
+      storage?.removeItem(state.storageKey)
+    }
+  }
+
   const loadStoredState = (): unknown => {
     if (!state.persist || typeof window === 'undefined') {
       return null
@@ -369,11 +377,11 @@ export function createDesignSystemController(
         return stored
       }
       if (raw) {
-        storage.removeItem(state.storageKey)
+        removeUnreadable(storage)
       }
     } catch {
       try {
-        storage?.removeItem(state.storageKey)
+        removeUnreadable(storage)
       } catch {
         // Storage can be unavailable even when a window exists.
       }
@@ -412,11 +420,13 @@ export function createDesignSystemController(
       return
     }
 
+    // start() resolves from the creation options and the system, and its update reaches the
+    // state synchronously; restore the selection taken before it.
+    const current = selection(state)
     quiet = true
     try {
-      // start() resolves from the creation options and the system; restore the current selection.
       core.start()
-      core.set(selection(state))
+      core.set(current)
       const stored = loadStoredState()
       if (stored !== null) {
         core.set(stored as DesignPatch)
