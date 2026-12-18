@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Forms/QField' } satisfies Meta
+export default { title: 'Components/Forms/QField', tags: ['autodocs'], parameters: docs('The field wrapper behind inputs: label, hint, error and adornments.', 'vue-components/field') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-field',

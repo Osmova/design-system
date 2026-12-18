@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Forms/QPopupEdit' } satisfies Meta
+export default { title: 'Components/Forms/QPopupEdit', tags: ['autodocs'], parameters: docs('Edit a value in place through a small popup.', 'vue-components/popup-edit') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-popup-edit',

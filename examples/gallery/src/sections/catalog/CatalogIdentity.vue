@@ -17,7 +17,7 @@ const tab = ref('overview')
         </div>
       </div>
 
-      <div class="catalog-demo catalog-demo--wide">
+      <div class="catalog-demo catalog-demo--wide" data-catalog-sample="QTabs QTabPanels">
         <div class="catalog-label">QTabPanels</div>
         <q-tabs v-model="tab" dense no-caps align="left" class="text-primary">
           <q-tab name="overview" label="Overview" />

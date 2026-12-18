@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Navigation/QDrawer' } satisfies Meta
+export default { title: 'Components/Navigation/QDrawer', tags: ['autodocs'], parameters: docs('A side panel of the layout, for navigation.', 'layout/drawer') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-drawer',

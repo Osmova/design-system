@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Actions/QBtnGroup' } satisfies Meta
+export default { title: 'Components/Actions/QBtnGroup', tags: ['autodocs'], parameters: docs('Buttons joined into one segmented row.', 'vue-components/button-group') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-btn-group',

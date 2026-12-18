@@ -87,9 +87,9 @@ const checkboxChoices = [
 <template>
   <q-card class="catalog-card q-pa-lg">
     <div class="text-h6 qds-display q-mb-md">Forms, pickers &amp; editing</div>
-    <q-form class="catalog-form">
+    <q-form class="catalog-form" data-catalog-sample="QForm">
       <div class="catalog-grid catalog-grid--three">
-        <div class="catalog-demo">
+        <div class="catalog-demo" data-catalog-sample="QInput">
           <div class="catalog-label">QInput states</div>
           <div class="catalog-stack">
             <div data-test="qds-catalog-input-readonly">
@@ -104,7 +104,7 @@ const checkboxChoices = [
           </div>
         </div>
 
-        <div class="catalog-demo">
+        <div class="catalog-demo" data-catalog-sample="QSelect">
           <div class="catalog-label">QSelect states</div>
           <div class="catalog-stack">
             <div data-test="qds-catalog-select-readonly">
@@ -138,7 +138,7 @@ const checkboxChoices = [
           </div>
         </div>
 
-        <div class="catalog-demo" data-test="qds-catalog-option-group">
+        <div class="catalog-demo" data-catalog-sample="QOptionGroup QCheckbox QRadio QToggle" data-test="qds-catalog-option-group">
           <div class="catalog-label">QOptionGroup</div>
           <q-option-group v-model="optionSingle" name="catalog-option-radio" data-test="qds-catalog-option-radio" :options="optionChoices" color="primary" />
           <q-separator spaced />
@@ -158,7 +158,7 @@ const checkboxChoices = [
           </div>
         </div>
 
-        <div class="catalog-demo">
+        <div class="catalog-demo" data-catalog-sample="QFile">
           <div class="catalog-label">QFile states</div>
           <div class="catalog-stack">
             <div data-test="qds-catalog-file-empty">
@@ -195,7 +195,7 @@ const checkboxChoices = [
           </div>
         </div>
 
-        <div class="catalog-demo">
+        <div class="catalog-demo" data-catalog-sample="QSlider QRange">
           <div class="catalog-label">QSlider &amp; QRange</div>
           <div class="catalog-stack catalog-stack--relaxed">
             <q-slider v-model="slider" name="catalog-slider" data-test="qds-catalog-slider" :min="0" :max="100" label label-always markers aria-label="Catalog slider" />
@@ -203,7 +203,7 @@ const checkboxChoices = [
           </div>
         </div>
 
-        <div class="catalog-demo">
+        <div class="catalog-demo" data-catalog-sample="QColor">
           <div class="catalog-label">QColor</div>
           <q-color v-model="color" name="catalog-color" default-view="palette" class="catalog-picker" data-test="qds-catalog-color" />
         </div>
@@ -216,7 +216,7 @@ const checkboxChoices = [
           </div>
         </div>
 
-        <div class="catalog-demo">
+        <div class="catalog-demo" data-catalog-sample="QDate">
           <div class="catalog-label">QDate</div>
           <q-date v-model="date" name="catalog-date" :options="dateSelectable" flat bordered class="catalog-picker" data-test="qds-catalog-date" />
         </div>
@@ -234,13 +234,13 @@ const checkboxChoices = [
           <q-date v-model="dateRange" name="catalog-date-range" range flat bordered class="catalog-picker" data-test="qds-catalog-date-range" />
         </div>
 
-        <div class="catalog-demo catalog-demo--wide">
+        <div class="catalog-demo catalog-demo--wide" data-catalog-sample="QTime">
           <div class="catalog-label">QTime AM/PM {{ isWideViewport ? 'landscape' : 'portrait' }}</div>
           <!-- Shadcn landscape keeps native QTime geometry; legacy moods retain their compact demo. -->
           <q-time v-model="time" name="catalog-time" flat bordered :landscape="isWideViewport" :format24h="false" :hour-options="timeHourOptions" :class="{ 'catalog-picker': !isWideViewport || ds.variant.value !== 'shadcn' }" data-test="qds-catalog-time" />
         </div>
 
-        <div class="catalog-demo">
+        <div class="catalog-demo" data-catalog-sample="QPopupEdit">
           <div class="catalog-label">QPopupEdit</div>
           <div class="catalog-edit-target" data-test="qds-catalog-popup-edit-target">
             {{ popupLabel }}

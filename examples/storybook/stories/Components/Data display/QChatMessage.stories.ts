@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Data display/QChatMessage' } satisfies Meta
+export default { title: 'Components/Data display/QChatMessage', tags: ['autodocs'], parameters: docs('A chat bubble for sent and received messages.', 'vue-components/chat') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-chat-message',

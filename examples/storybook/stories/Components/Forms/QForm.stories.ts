@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Forms/QForm' } satisfies Meta
+export default { title: 'Components/Forms/QForm', tags: ['autodocs'], parameters: docs('A form that validates its fields together.', 'vue-components/form') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-form',

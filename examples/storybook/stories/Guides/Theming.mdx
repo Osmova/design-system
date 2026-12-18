@@ -1,0 +1,78 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Guides/Theming" />
+
+# Theming
+
+There is one theme. Variants are moods over the same token system, applied as a class on the body.
+
+## Mode
+
+```ts
+const theme = configureDesignSystem(app, { mode: 'system' })
+
+theme.setMode('dark') // 'light' | 'dark' | 'system'
+theme.toggleMode()
+```
+
+`system` follows `prefers-color-scheme`. The controller mirrors the resolved mode onto Quasar's `$q.dark` and writes
+`data-qds-mode` and `data-qds-resolved` on the target.
+
+## Variants
+
+```ts
+theme.setVariant('zen')
+```
+
+The built-in variants are `default` (Osmova), `win`, `ink`, `one`, `term`, `shadcn`, `zen` and `glass`.
+`DESIGN_SYSTEM_VARIANTS` lists them with their labels for a picker. Old names still work: `fluent`, `air` and `studio`
+map to `win`; `feather` to `ink`; `mobile` to `one`; `terminal` to `term`.
+
+A variant stylesheet replaces `./css`. To switch at runtime, either load every variant with
+`@osmova/quasar-design-system/css/all`, or swap the variant stylesheet before calling `setVariant`.
+
+## Shadcn palettes
+
+Shadcn needs Quasar 2.35 or newer and has five palettes: Neutral (default), Gray, Zinc, Stone and Slate.
+
+```ts
+const theme = configureDesignSystem(app, { variant: 'shadcn', shadcnBaseColor: 'zinc' })
+theme.setShadcnBaseColor('stone')
+```
+
+`SHADCN_BASE_COLORS` lists the palettes.
+
+## Ink colours
+
+Ink has three ink colours: `charcoal` (default), `black` and `navy`.
+
+```ts
+const theme = configureDesignSystem(app, { variant: 'ink', inkColor: 'navy' })
+theme.setInkColor('black')
+```
+
+`INK_COLORS` lists them. Ink shows media in greyscale; add `qds-media-color` to keep colour.
+
+## Tokens
+
+Every colour, size, radius and motion value is a `--qds-*` custom property; `QDS_TOKENS` lists the public names.
+The [Foundations](?path=/story/foundations-colors--roles) pages read them live.
+
+To rebrand, override tokens on the body or on the variant class, not only on `:root`:
+
+```css
+body.qds-ui {
+  --qds-color-primary: #5b3cc4;
+  --qds-radius-control: 0.5rem;
+}
+```
+
+## Without the runtime
+
+A variant can be applied with classes alone. Keep the variant, palette and mode on the same element:
+
+```html
+<body class="qds-ui qds-variant-shadcn qds-theme-light" data-qds-shadcn-base-color="neutral">
+```
+
+Without the runtime nothing syncs Quasar's dark mode, follows the system preference or saves the user's choice.

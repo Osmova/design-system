@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Data display/QMarkupTable' } satisfies Meta
+export default { title: 'Components/Data display/QMarkupTable', tags: ['autodocs'], parameters: docs('A styled plain HTML table for static data.', 'vue-components/markup-table') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-markup-table',

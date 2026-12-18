@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Media and layout/QPullToRefresh' } satisfies Meta
+export default { title: 'Components/Media and layout/QPullToRefresh', tags: ['autodocs'], parameters: docs('Pull down to refresh content.', 'vue-components/pull-to-refresh') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-pull-to-refresh',

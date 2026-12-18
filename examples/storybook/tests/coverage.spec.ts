@@ -18,7 +18,7 @@ const COMPONENTS = [
   'QChip', 'QBadge', 'QAvatar', 'QBanner', 'QCard', 'QList', 'QItem', 'QExpansionItem', 'QTable', 'QMarkupTable', 'QTree',
   'QTimeline', 'QChatMessage', 'QSeparator',
   'QTabs', 'QTab', 'QRouteTab', 'QTabPanels', 'QBreadcrumbs', 'QPagination', 'QStepper', 'QToolbar', 'QBar',
-  'QLayout', 'QHeader', 'QFooter', 'QDrawer', 'QPageSticky',
+  'QToolbarTitle', 'QLayout', 'QHeader', 'QFooter', 'QDrawer', 'QPageContainer', 'QPage', 'QPageSticky', 'QPageScroller',
   'QMenu', 'QTooltip', 'QDialog', 'QPopupProxy',
   'QLinearProgress', 'QCircularProgress', 'QSpinner', 'QSkeleton', 'QInnerLoading', 'QAjaxBar',
   'QImg', 'QVideo', 'QCarousel', 'QParallax', 'QSplitter', 'QScrollArea', 'QVirtualScroll', 'QInfiniteScroll', 'QPullToRefresh',
@@ -29,9 +29,9 @@ const PLUGINS = ['Notify', 'Dialog', 'BottomSheet', 'Loading', 'LoadingBar']
 // Parts that are documented inside their owner's story (slots/children), not separate entries.
 const PARTS: Record<string, string> = {
   QItemSection: 'QItem', QItemLabel: 'QItem', QCardSection: 'QCard', QCardActions: 'QCard', QTabPanel: 'QTabPanels',
-  QStep: 'QStepper', QStepperNavigation: 'QStepper', QToolbarTitle: 'QToolbar', QBreadcrumbsEl: 'QBreadcrumbs',
+  QStep: 'QStepper', QStepperNavigation: 'QStepper', QBreadcrumbsEl: 'QBreadcrumbs',
   QCarouselSlide: 'QCarousel', QCarouselControl: 'QCarousel', QTimelineEntry: 'QTimeline', QFabAction: 'QFab',
-  QTr: 'QTable', QTh: 'QTable', QTd: 'QTable', QPageContainer: 'QLayout', QPage: 'QLayout', QUploaderAddTrigger: 'QUploader',
+  QTr: 'QTable', QTh: 'QTable', QTd: 'QTable', QUploaderAddTrigger: 'QUploader',
   QSpinnerDots: 'QSpinner',
 }
 
@@ -62,6 +62,13 @@ for (const name of PLUGINS) {
   })
 }
 
+test('every component and plugin entry has a Docs page', () => {
+  const docs = new Set(Object.values(index.entries).filter((entry) => entry.type === 'docs').map((entry) => entry.title))
+  const titles = new Set(stories.filter((entry) => /^Components\/[^/]+\/(?!Overview$)[^/]+$/.test(entry.title)).map((entry) => entry.title))
+  expect([...titles].filter((title) => !docs.has(title))).toEqual([])
+  for (const title of ['Introduction', 'Guides/Getting started', 'Guides/Theming', 'Guides/Accessibility', 'Guides/Design review']) expect(docs.has(title), title).toBe(true)
+})
+
 test('every Quasar component the gallery renders is covered or a documented part', () => {
   const used = new Set<string>()
   for (const file of files(new URL('../../gallery/src', import.meta.url).pathname)) {
@@ -77,7 +84,7 @@ test('every Quasar component the gallery renders is covered or a documented part
 test('the tree has no separate proof group and the gallery sections are reachable', () => {
   const groups = new Set(stories.map((entry) => entry.title.split('/')[0]))
   expect([...groups].sort()).toEqual(['Components', 'Conformance', 'Foundations', 'Patterns'])
-  for (const title of ['Patterns/Compare', 'Patterns/Apps', 'Patterns/Forms', 'Patterns/Window', 'Patterns/Scenes', 'Conformance/Native', 'Conformance/Catalog proof']) {
+  for (const title of ['Components/Overlays/Overview', 'Components/Feedback/Spinners', 'Patterns/Compare', 'Patterns/Apps', 'Patterns/Forms', 'Patterns/Window', 'Patterns/Scenes', 'Conformance/Native', 'Conformance/Catalog proof']) {
     expect(stories.some((entry) => entry.title === title), title).toBe(true)
   }
 })

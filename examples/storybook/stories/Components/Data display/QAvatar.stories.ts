@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Data display/QAvatar' } satisfies Meta
+export default { title: 'Components/Data display/QAvatar', tags: ['autodocs'], parameters: docs('A round or square picture, initials or icon for a person or entity.', 'vue-components/avatar') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-avatar',

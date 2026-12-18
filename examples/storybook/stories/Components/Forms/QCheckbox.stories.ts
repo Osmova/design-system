@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories, COLORS, SIZES } from '../../component'
+import { componentStories, COLORS, SIZES, docs } from '../../component'
 
-export default { title: 'Components/Forms/QCheckbox' } satisfies Meta
+export default { title: 'Components/Forms/QCheckbox', tags: ['autodocs'], parameters: docs('A checkbox for an independent yes/no or indeterminate choice.', 'vue-components/checkbox') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-checkbox',

@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Actions/QBtnToggle' } satisfies Meta
+export default { title: 'Components/Actions/QBtnToggle', tags: ['autodocs'], parameters: docs('A segmented single choice built from buttons.', 'vue-components/button-toggle') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-btn-toggle',

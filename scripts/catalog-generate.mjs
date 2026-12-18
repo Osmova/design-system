@@ -7,7 +7,8 @@
  * - classifies every export with an explicit, disjoint disposition (mixin / helper /
  *   composite-child / spinner / core), failing hard on unknown names so a Quasar upgrade
  *   forces an explicit decision instead of silently inventing coverage;
- * - derives case coverage from `catalog/manifest.json` (single source: the case list);
+ * - derives case coverage from `catalog/manifest.json` and story coverage from what the
+ *   Storybook stories actually render;
  * - machine-verifies the gallery atlas hook inventory (kept as a reference count only —
  *   atlas hooks are a different inventory from native exports and are never equated with them);
  * - writes fixture + inventory + proof-status files as stable JSON (sorted keys, no timestamps).
@@ -17,9 +18,11 @@
  * This script is not part of the published package.
  */
 import { createHash } from 'node:crypto'
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, existsSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import ts from 'typescript'
+import { parse as parseSfc } from 'vue/compiler-sfc'
 
 export const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url))
 const CATALOG_DIR = (root = REPO_ROOT) => path.join(root, 'catalog')
@@ -69,6 +72,10 @@ const COMPOSITE_CHILDREN = Object.freeze(new Map([
 ]))
 
 const VISUAL_PLUGINS = Object.freeze(['Dialog', 'Notify', 'BottomSheet', 'Loading', 'LoadingBar'])
+const PLUGIN_ACCESSORS = Object.freeze({ Dialog: 'dialog', Notify: 'notify', BottomSheet: 'bottomSheet', Loading: 'loading', LoadingBar: 'loadingBar' })
+const SPINNER_FAMILY_STORY = 'Components/Feedback/Spinners'
+const OPTIONAL_MODULE_STORIES = Object.freeze({ QWindow: { story: 'Patterns/Window', tag: 'QdsWindow' } })
+const STORIES_DIR = 'examples/storybook/stories'
 
 const CORE = new Set(`QAjaxBar QAvatar QBadge QBanner QBar QBreadcrumbs QBtn QBtnDropdown QBtnGroup QBtnToggle QCard QCarousel QChatMessage QCheckbox QChip QCircularProgress QColor QDate QDialog QDrawer QEditor QExpansionItem QFab QField QFile QFooter QForm QHeader QIcon QImg QInfiniteScroll QInnerLoading QInput QList QKnob QLayout QLinearProgress QMarkupTable QMenu QOptionGroup QPage QPageContainer QPageScroller QPageSticky QPagination QParallax QPopupEdit QPopupProxy QPullToRefresh QRadio QRange QRating QScrollArea QSelect QSeparator QSkeleton QSlideItem QSlider QSplitter QStepper QTabPanels QTable QTabs QTime QTimeline QToggle QToolbar QToolbarTitle QTooltip QTree QUploader QVideo QVirtualScroll`.split(' '))
 const SPINNERS = new Set(`QSpinner QSpinnerAudio QSpinnerBall QSpinnerBars QSpinnerBox QSpinnerClock QSpinnerComment QSpinnerCube QSpinnerDots QSpinnerFacebook QSpinnerGears QSpinnerGrid QSpinnerHearts QSpinnerHourglass QSpinnerInfinity QSpinnerIos QSpinnerOrbit QSpinnerOval QSpinnerPie QSpinnerPuff QSpinnerRadio QSpinnerRings QSpinnerTail`.split(' '))
@@ -149,6 +156,84 @@ export function countAtlasHooks(rootDir = REPO_ROOT) {
 }
 
 // ---------------------------------------------------------------------------
+// Storybook render evidence: tags in story template strings, the `tag` factory
+// option, `$q.<plugin>` calls, and elements of directly imported SFC templates.
+// ---------------------------------------------------------------------------
+export function readStorySources(rootDir = REPO_ROOT) {
+  const files = {}
+  const walk = (dir) => readdirSync(dir).sort().flatMap((name) => {
+    const absolute = path.join(dir, name)
+    return statSync(absolute).isDirectory() ? walk(absolute) : name.endsWith('.stories.ts') ? [absolute] : []
+  })
+  for (const absolute of walk(path.join(rootDir, STORIES_DIR))) {
+    const text = readFileSync(absolute, 'utf8')
+    files[path.relative(rootDir, absolute).split(path.sep).join('/')] = text
+    for (const [, specifier] of text.matchAll(/from '(\.[^']+\.vue)'/g)) {
+      const target = path.resolve(path.dirname(absolute), specifier)
+      if (existsSync(target)) files[path.relative(rootDir, target).split(path.sep).join('/')] = readFileSync(target, 'utf8')
+    }
+  }
+  return files
+}
+
+const pascalTag = (tag) => tag.startsWith('q-') ? tag.split('-').map((part) => part[0].toUpperCase() + part.slice(1)).join('') : tag
+
+function sfcTags(source, filename) {
+  const tags = new Set()
+  const visit = (node) => {
+    if (node.type === 1) tags.add(pascalTag(node.tag))
+    for (const child of node.children ?? []) visit(child)
+  }
+  const { descriptor } = parseSfc(source, { filename })
+  if (descriptor.template?.ast) visit(descriptor.template.ast)
+  return tags
+}
+
+export function storyEvidence(files) {
+  const evidence = new Map()
+  for (const [file, text] of Object.entries(files)) {
+    if (!file.startsWith(`${STORIES_DIR}/`) || !file.endsWith('.stories.ts')) continue
+    const ast = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true)
+    let title
+    const tags = new Set()
+    const plugins = new Set()
+    const visit = (node) => {
+      if (ts.isExportAssignment(node)) {
+        let meta = node.expression
+        while (ts.isSatisfiesExpression(meta) || ts.isAsExpression(meta) || ts.isParenthesizedExpression(meta)) meta = meta.expression
+        if (ts.isObjectLiteralExpression(meta)) {
+          const prop = meta.properties.find((p) => ts.isPropertyAssignment(p) && p.name.getText(ast) === 'title')
+          if (prop && ts.isStringLiteral(prop.initializer)) title = prop.initializer.text
+        }
+      }
+      if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node) || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node)) {
+        for (const [, tag] of node.text.matchAll(/<(q-[a-z0-9-]+|Q[A-Za-z0-9]+)[\s/>]/g)) tags.add(pascalTag(tag))
+      }
+      if (ts.isPropertyAssignment(node) && node.name.getText(ast) === 'tag' && ts.isStringLiteral(node.initializer) && /^q-[a-z0-9-]+(\s|$)/.test(node.initializer.text)) {
+        tags.add(pascalTag(node.initializer.text.split(' ')[0]))
+      }
+      if (ts.isPropertyAccessExpression(node) && node.expression.getText(ast) === '$q') plugins.add(node.name.text)
+      if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier) && /^\..*\.vue$/.test(node.moduleSpecifier.text)) {
+        const target = path.posix.normalize(path.posix.join(path.posix.dirname(file), node.moduleSpecifier.text))
+        if (typeof files[target] === 'string') for (const tag of sfcTags(files[target], target)) tags.add(tag)
+      }
+      ts.forEachChild(node, visit)
+    }
+    visit(ast)
+    if (title) evidence.set(title, { file, tags, plugins })
+  }
+  return evidence
+}
+
+function storiesRendering(evidence, name, disposition, parent) {
+  const owners = new Set([name])
+  if (disposition === 'composite-child') owners.add(parent)
+  const titles = [...evidence.keys()].filter((title) => /^Components\/[^/]+\/[^/]+$/.test(title) && owners.has(title.split('/')[2]))
+  if (disposition === 'spinner') titles.push(SPINNER_FAMILY_STORY)
+  return [...new Set(titles)].filter((title) => evidence.get(title)?.tags.has(name)).sort()
+}
+
+// ---------------------------------------------------------------------------
 // Deterministic serialization
 // ---------------------------------------------------------------------------
 function sortObjectDeep(value) {
@@ -172,7 +257,8 @@ export function stableStringify(value) {
 // ---------------------------------------------------------------------------
 // Generators (pure — no fs writes inside)
 // ---------------------------------------------------------------------------
-export function buildNativeInventory(manifest, quasarVersion, sourceText, atlasStats = countAtlasHooks()) {
+export function buildNativeInventory(manifest, quasarVersion, sourceText, atlasStats = countAtlasHooks(), storySources = readStorySources()) {
+  const evidence = storyEvidence(storySources)
   const parsed = parseQuasarComponentExports(sourceText)
   const names = parsed.map((entry) => entry.name).sort()
 
@@ -203,13 +289,17 @@ export function buildNativeInventory(manifest, quasarVersion, sourceText, atlasS
         : 'core'] += 1
 
       const coveredDirect = implementedExports.has(entry.name)
-      const proofStatus = disposition === 'mixin' || disposition === 'helper'
+      const noOp = disposition === 'mixin' || disposition === 'helper'
+      const stories = noOp ? [] : storiesRendering(evidence, entry.name, disposition, parent)
+      const proofStatus = noOp
         ? 'helper-no-op'
         : coveredDirect ? 'covered'
+        : stories.length ? 'covered-story'
         : 'planned'
 
       const coverageNote = coveredDirect
         ? ' Covered directly by an implemented proof case.'
+        : stories.length ? ' Rendered by a Storybook component story.'
         : ''
 
       return {
@@ -220,6 +310,7 @@ export function buildNativeInventory(manifest, quasarVersion, sourceText, atlasS
         parent: parent ?? null,
         proofStatus,
         reason: reason + coverageNote,
+        stories,
       }
     })
     .sort((a, b) => a.name.localeCompare(b.name))
@@ -263,22 +354,32 @@ export function buildNativeInventory(manifest, quasarVersion, sourceText, atlasS
       disposition: single.disposition,
     })),
     coveredByImplementedCases: [...implementedExports].sort(),
+    coveredByStories: exports.filter((entry) => entry.proofStatus === 'covered-story').map((entry) => entry.name),
     plannedByFamily,
     exports,
-    visualPlugins: VISUAL_PLUGINS.map((name) => ({
-      name,
-      disposition: 'visual-plugin',
-      proofStatus: 'planned',
-      reason: 'Visual plugin outside the native component exports; portal/plugin families require explicit cases in the full catalog, not in this proof.',
-    })),
-    optionalModules: [
-      {
-        name: 'QWindow',
+    visualPlugins: VISUAL_PLUGINS.map((name) => {
+      const title = `Components/Plugins/${name}`
+      const stories = evidence.get(title)?.plugins.has(PLUGIN_ACCESSORS[name]) ? [title] : []
+      return {
+        name,
+        disposition: 'visual-plugin',
+        proofStatus: stories.length ? 'covered-story' : 'planned',
+        reason: stories.length
+          ? `Visual plugin outside the native component exports; its Storybook story calls $q.${PLUGIN_ACCESSORS[name]}.`
+          : 'Visual plugin outside the native component exports; needs a Components/Plugins story that calls the plugin.',
+        stories,
+      }
+    }),
+    optionalModules: Object.entries(OPTIONAL_MODULE_STORIES).map(([name, { story, tag }]) => {
+      const stories = evidence.get(story)?.tags.has(tag) ? [story] : []
+      return {
+        name,
         package: '@quasar/quasar-ui-qwindow',
-        proofStatus: 'optional-separate',
-        reason: 'Optional opt-in module shipped through the ./qwindow export; intentionally excluded from the native export count and proven separately.',
-      },
-    ],
+        proofStatus: stories.length ? 'covered-story' : 'optional-separate',
+        reason: `Optional opt-in module shipped through the ./qwindow export; excluded from the native export count${stories.length ? `, rendered as ${tag} by ${story}` : ''}.`,
+        stories,
+      }
+    }),
     references: {
       atlasHookInventory: {
         ...atlasStats,
@@ -356,9 +457,10 @@ export function buildProofStatus(manifest, inventory, quasarVersion) {
       sourceVersion: quasarVersion,
       counts: inventory.counts,
       coveredByImplementedCases: inventory.coveredByImplementedCases,
+      coveredByStories: inventory.coveredByStories.length,
     },
     completeGate: {
-      expectedCurrentOutcome: 'catalog-check --complete exits 1 while planned exports remain; passes only once every planned row gains a real case',
+      expectedCurrentOutcome: 'catalog-check --complete exits 1 while any export, plugin or optional module lacks a proof case or a rendering Storybook story',
       plannedExports: plannedCount,
     },
   }
@@ -371,7 +473,7 @@ export function generateAll(rootDir = REPO_ROOT) {
   const sourceText = readQuasarSource(rootDir)
   const atlasStats = countAtlasHooks(rootDir)
 
-  const inventory = buildNativeInventory(manifest, quasarVersion, sourceText, atlasStats)
+  const inventory = buildNativeInventory(manifest, quasarVersion, sourceText, atlasStats, readStorySources(rootDir))
   const inventoryText = stableStringify(inventory)
 
   const fixtures = buildFixtures(manifest, control)
@@ -398,7 +500,7 @@ function main() {
   const generated = generateAll()
   writeGenerated(REPO_ROOT, generated)
   // eslint-disable-next-line no-console
-  console.log(`[catalog] generated ${manifestCaseCount(generated)} cases; native exports ${generated.inventory.counts.exports} (covered ${generated.inventory.coveredByImplementedCases.length})`)
+  console.log(`[catalog] generated ${manifestCaseCount(generated)} cases; native exports ${generated.inventory.counts.exports} (proof cases ${generated.inventory.coveredByImplementedCases.length}, stories ${generated.inventory.coveredByStories.length})`)
 }
 
 function manifestCaseCount(generated) {

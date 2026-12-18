@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Forms/QDate' } satisfies Meta
+export default { title: 'Components/Forms/QDate', tags: ['autodocs'], parameters: docs('A calendar date picker, single, multiple or range.', 'vue-components/date') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-date',

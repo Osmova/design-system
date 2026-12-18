@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories, COLORS, SIZES } from '../../component'
+import { componentStories, COLORS, SIZES, docs } from '../../component'
 
-export default { title: 'Components/Actions/QBtn' } satisfies Meta
+export default { title: 'Components/Actions/QBtn', tags: ['autodocs'], parameters: docs('The button: neutral by default, a solid role fill with color, and .qds-tonal for a soft wash.', 'vue-components/button') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-btn',

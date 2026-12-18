@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories, COLORS } from '../../component'
+import { componentStories, COLORS, docs } from '../../component'
 
-export default { title: 'Components/Data display/QBadge' } satisfies Meta
+export default { title: 'Components/Data display/QBadge', tags: ['autodocs'], parameters: docs('A small count or status label; neutral tint by default, solid with color.', 'vue-components/badge') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-badge',

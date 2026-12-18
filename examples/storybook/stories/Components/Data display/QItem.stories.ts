@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Data display/QItem' } satisfies Meta
+export default { title: 'Components/Data display/QItem', tags: ['autodocs'], parameters: docs('A list row built from sections: avatar, labels and side content.', 'vue-components/list-and-list-items') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-item',

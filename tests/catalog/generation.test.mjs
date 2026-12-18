@@ -25,10 +25,16 @@ test('classification is explicit and parent existence never invents render cover
   assert.throws(() => classifyExport('QFutureUnknown'), /Unclassified native export/)
   assert.throws(() => classifyExport('QSpinnerFutureUnknown'), /Unclassified native export/)
   const { inventory } = generateAll()
-  for (const name of ['QRouteTab', 'QItemLabel', 'QInfiniteScroll']) assert.equal(inventory.exports.find((r) => r.name === name).proofStatus, 'planned')
+  const row = (name) => inventory.exports.find((r) => r.name === name)
+  assert.deepEqual(row('QRouteTab').stories, ['Components/Navigation/QRouteTab'])
+  assert.deepEqual(row('QItemLabel').stories, ['Components/Data display/QList'])
+  assert.equal(row('QInfiniteScroll').proofStatus, 'covered-story')
+  assert.ok(row('QSpinnerOrbit').stories.includes('Components/Feedback/Spinners'))
+  for (const name of ['QSpace', 'QIntersection', 'QResponsive']) assert.equal(row(name).proofStatus, 'helper-no-op')
   assert.equal(classifyExport('QResponsive').disposition, 'helper')
   assert.equal(classifyExport('QInfiniteScroll').disposition, 'core')
-  assert.equal(inventory.exports.filter((r) => r.proofStatus.startsWith('covered')).length, inventory.coveredByImplementedCases.length)
+  assert.equal(inventory.exports.filter((r) => r.proofStatus === 'covered').length, inventory.coveredByImplementedCases.length)
+  assert.equal(inventory.exports.filter((r) => r.proofStatus === 'covered-story').length, inventory.coveredByStories.length)
 })
 
 test('first-generation determinism: two fresh generations are byte-identical', () => {

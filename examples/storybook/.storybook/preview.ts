@@ -84,7 +84,7 @@ export const globalTypes = {
       title: 'QDS variant',
       icon: 'summarize',
       dynamicTitle: true,
-      items: variants.map(({ name, label }) => ({ value: name, title: name === 'default' ? label : name })),
+      items: variants.map(({ name, label }) => ({ value: name, title: label })),
     },
   },
   shadcnBaseColor: {
@@ -93,7 +93,7 @@ export const globalTypes = {
       title: 'Shadcn palette',
       icon: 'paintbrush',
       dynamicTitle: true,
-      items: SHADCN_BASE_COLORS.map(({ name }) => ({ value: name, title: name })),
+      items: SHADCN_BASE_COLORS.map(({ name, label }) => ({ value: name, title: label })),
     },
   },
   inkColor: {
@@ -102,7 +102,7 @@ export const globalTypes = {
       title: 'Ink colour',
       icon: 'contrast',
       dynamicTitle: true,
-      items: INK_COLORS.map(({ name }) => ({ value: name, title: name })),
+      items: INK_COLORS.map(({ name, label }) => ({ value: name, title: label })),
     },
   },
 } as const
@@ -120,7 +120,7 @@ const preview: Preview = {
     options: {
       storySort: {
         order: [
-          'Introduction', 'Guides', 'Foundations',
+          'Introduction', 'Guides', ['Getting started', 'Theming', 'Accessibility', 'Design review'], 'Foundations',
           'Components', ['Overview', 'Actions', 'Forms', 'Data display', 'Navigation', 'Overlays', 'Feedback', 'Media and layout', 'Plugins', ['Overview']],
           'Patterns', 'Conformance',
         ],

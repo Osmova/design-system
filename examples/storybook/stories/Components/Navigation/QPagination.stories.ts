@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories, SIZES } from '../../component'
+import { componentStories, SIZES, docs } from '../../component'
 
-export default { title: 'Components/Navigation/QPagination' } satisfies Meta
+export default { title: 'Components/Navigation/QPagination', tags: ['autodocs'], parameters: docs('Page numbers for paged content.', 'vue-components/pagination') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-pagination',

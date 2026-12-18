@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Forms/QEditor' } satisfies Meta
+export default { title: 'Components/Forms/QEditor', tags: ['autodocs'], parameters: docs('A WYSIWYG rich-text editor with a toolbar.', 'vue-components/editor') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-editor',

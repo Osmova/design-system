@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Overlays/QPopupProxy' } satisfies Meta
+export default { title: 'Components/Overlays/QPopupProxy', tags: ['autodocs'], parameters: docs('A popup that becomes a menu or a dialog depending on screen size.', 'vue-components/popup-proxy') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-popup-proxy',

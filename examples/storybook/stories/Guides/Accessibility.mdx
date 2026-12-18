@@ -1,0 +1,38 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Guides/Accessibility" />
+
+# Accessibility
+
+The package styles Quasar's own components, so Quasar's semantics and keyboard support stay in place. On top of
+that it handles the visual side.
+
+## Focus
+
+- Every interactive control shows a visible focus indicator on `:focus-visible`.
+- The indicator's edge carries the 3:1 contrast; the soft ring around it is decoration. It is tuned with the
+  `--qds-focus-ring-width`, `--qds-focus-ring-spread` and `--qds-focus-ring-offset` tokens.
+- Every `States` story has a programmatic focus cell; tab through the `Playground` to check the real thing.
+
+## Contrast
+
+- Text and role fills are chosen per variant and mode; solid fills carry their own on-fill text colour.
+- In the shadcn variant, a few upstream text and focus colours were adjusted to meet contrast.
+- With `prefers-contrast: more`, Glass becomes opaque with stronger control edges and Zen strengthens its borders.
+
+## Reduced motion and transparency
+
+- With `prefers-reduced-motion: reduce`, animations and transitions inside `.qds-ui` collapse to an instant change.
+- With `prefers-reduced-transparency: reduce`, or without `backdrop-filter` support, acrylic and glass materials
+  become solid surfaces.
+- Material ripple is turned off.
+
+## Forced colours
+
+In forced-colours mode (Windows High Contrast), materials become solid and focus rings become a system
+`Highlight` outline, because box shadows are dropped.
+
+## Checking a story
+
+The **Accessibility** panel runs axe on the current canvas. Check at least the Osmova variant and one other, in light
+and dark, after any visual change.

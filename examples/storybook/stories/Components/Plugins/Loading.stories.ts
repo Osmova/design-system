@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { pluginStories } from '../../component'
+import { pluginStories, docs } from '../../component'
 
-export default { title: 'Components/Plugins/Loading' } satisfies Meta
+export default { title: 'Components/Plugins/Loading', tags: ['autodocs'], parameters: docs('The Loading plugin: a full-screen loading overlay.', 'quasar-plugins/loading') } satisfies Meta
 
 const c = pluginStories({
   args: { message: 'Loading...', boxClass: '', spinnerSize: 48, delay: 0 },

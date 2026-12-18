@@ -11,6 +11,11 @@ export const ICONS = { plus: ppPlus, check: ppCheck, star: ppStar, bell: ppBell,
 export const COLORS = ['primary', 'secondary', 'accent', 'positive', 'negative', 'warning', 'info', 'dark'] as const
 export const SIZES = ['xs', 'sm', 'md', 'lg', 'xl'] as const
 
+/** Docs page parameters: a one-line summary and the Quasar API page (path under quasar.dev). */
+export function docs(summary: string, quasarPath: string) {
+  return { docs: { description: { component: `${summary} [Quasar API](https://quasar.dev/${quasarPath})` } } }
+}
+
 export interface ComponentDef {
   /** Element tag, e.g. `q-btn`. `component :is="{A}.type"` is allowed; `{A}` becomes the raw props expression. */
   tag: string
