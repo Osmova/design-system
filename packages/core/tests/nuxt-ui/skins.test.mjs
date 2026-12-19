@@ -10,7 +10,7 @@ import { shadcnSkin } from '@osmova/design-system/nuxt-ui/skins/shadcn'
 const SKINS = { default: defaultSkin, shadcn: shadcnSkin }
 const manifest = new Set(JSON.parse(readFileSync(new URL('../../dist/tokens/manifest.json', import.meta.url), 'utf8')).tokens.map((t) => t.name))
 const keys = new Set(Object.values(ODS_TAILWIND_KEYS).flat())
-const css = (v) => readFileSync(new URL(`../../nuxt-ui/skins/${v}.css`, import.meta.url), 'utf8')
+const cssOf = (v) => readFileSync(new URL(`../../nuxt-ui/skins/${v}.css`, import.meta.url), 'utf8')
 
 /** Every class string in a skin's `ui` data, with its path. */
 function* strings(value, path) {
@@ -25,27 +25,30 @@ const reads = (text) => [...text.matchAll(/var\((--_?ods-[\w-]+)/g)].map((m) => 
 test('each skin is the variant its file is named for, and ships its .css', () => {
   for (const [name, skin] of Object.entries(SKINS)) {
     assert.equal(skin.variant, name)
-    assert.match(css(name), new RegExp(`@source "\\.\\./\\.\\./dist/nuxt-ui/skins/${name}\\.js";`))
-    assert.match(css(name), new RegExp(`:where\\(\\[data-ods-variant=${name}\\]\\)`))
+    assert.match(cssOf(name), new RegExp(`@source "\\.\\./\\.\\./dist/nuxt-ui/skins/${name}\\.js";`))
+    assert.match(cssOf(name), new RegExp(`:where\\(\\[data-ods-variant=${name}\\]\\)`))
   }
 })
 
 test('every var(--ods-*) a skin reads, in its classes or its .css, is a manifest token', () => {
   for (const [name, skin] of Object.entries(SKINS)) {
-    const read = [...classes(skin).flatMap(([, c]) => reads(c)), ...reads(css(name))].filter((v) => v.startsWith('--ods-'))
+    const read = [...classes(skin).flatMap(([, c]) => reads(c)), ...reads(cssOf(name))].filter((v) => v.startsWith('--ods-'))
     for (const v of read) assert.ok(manifest.has(v), `${name} reads ${v}, which is not a manifest token`)
   }
 })
 
-test('private variables are the skin layer\'s own --_ods-nx-* names, defined by a skin and read by one', () => {
-  const all = Object.keys(SKINS).flatMap((v) => [...defined(css(v))])
+test('private variables are the skin layer\'s own --_ods-nx-* names, set by a skin and read by one', () => {
+  const css = Object.keys(SKINS).flatMap((v) => [...defined(cssOf(v))])
+  // Role bindings (roles.ts) are set by arbitrary-property classes on the part.
+  const bound = Object.values(SKINS).flatMap((s) => classes(s).flatMap(([, c]) => [...c.matchAll(/^\[(--_ods-[\w-]+):/g)].map((m) => m[1])))
+  const all = [...css, ...bound]
   for (const v of all) assert.match(v, /^--_ods-nx-[a-z]+-[\w-]+$/, `${v} is not a --_ods-nx-<component>-<property> name`)
-  const read = new Set(Object.values(SKINS).flatMap((s) => classes(s).flatMap(([, c]) => reads(c))).filter((v) => v.startsWith('--_ods-')))
-  for (const v of read) assert.ok(all.includes(v), `${v} is read by a skin class but no skin .css defines it`)
-  for (const v of all) assert.ok(read.has(v), `${v} is defined but no skin class reads it`)
-  for (const name of Object.keys(SKINS)) {
-    for (const v of reads(css(name)).filter((r) => r.startsWith('--_ods-'))) assert.fail(`${name}.css reads the private ${v}`)
-  }
+  const read = new Set([
+    ...Object.values(SKINS).flatMap((s) => classes(s).flatMap(([, c]) => reads(c))),
+    ...Object.keys(SKINS).flatMap((v) => reads(cssOf(v))),
+  ].filter((v) => v.startsWith('--_ods-')))
+  for (const v of read) assert.ok(all.includes(v), `${v} is read but no skin sets it`)
+  for (const v of all) assert.ok(read.has(v), `${v} is set but nothing reads it`)
 })
 
 test('ODS utility names in skin classes are registered theme keys', () => {
