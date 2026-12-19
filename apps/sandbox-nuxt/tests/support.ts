@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import type { Page } from '@playwright/test'
 
 export const VARIANTS = ['default', 'win', 'ink', 'one', 'term', 'shadcn', 'zen', 'glass'] as const
@@ -13,7 +13,7 @@ export const read = (specifier: string) => readFileSync(require.resolve(specifie
 /** Writes a report or screenshot for review (`ODS_EVIDENCE` dir, else test-results/evidence). */
 export function evidence(name: string, body: string | Buffer) {
   const dir = process.env.ODS_EVIDENCE ?? 'test-results/evidence'
-  mkdirSync(dir, { recursive: true })
+  mkdirSync(dirname(join(dir, name)), { recursive: true })
   writeFileSync(join(dir, name), body)
 }
 
@@ -82,9 +82,10 @@ export async function installHelpers(page: Page) {
   })
 }
 
-/** Waits until no CSS transition runs (Nuxt UI parts use `transition-colors`). */
+/** Waits until no CSS transition or finite animation runs (transitions, overlay enter animations). */
 export async function settle(page: Page) {
-  await page.waitForFunction(() => document.getAnimations().every((a) => !(a instanceof CSSTransition) || a.playState !== 'running'))
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'
+    || (a instanceof CSSAnimation && a.effect?.getComputedTiming().iterations === Infinity)))
 }
 
 /** Clicks the switcher like a user; resolves once the runtime has written both markers. */
