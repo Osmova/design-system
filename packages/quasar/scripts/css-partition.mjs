@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import { compile } from 'sass'
 import postcss from 'postcss'
 import { parse, walk } from 'css-tree'
@@ -80,6 +81,9 @@ export function partitionCss(css) {
   return out
 }
 
+// Anchored to the package, so callers from any cwd resolve @osmova/design-system the same way.
+const PACKAGE_NODE_MODULES = fileURLToPath(new URL('../node_modules', import.meta.url))
+
 export function compileEntry(path) {
-  return compile(path, { style: 'compressed', loadPaths: ['node_modules'], quietDeps: true, silenceDeprecations: ['if-function', 'import', 'global-builtin', 'color-functions', 'mixed-decls'] }).css
+  return compile(path, { style: 'compressed', loadPaths: [PACKAGE_NODE_MODULES], quietDeps: true, silenceDeprecations: ['if-function', 'import', 'global-builtin', 'color-functions', 'mixed-decls'] }).css
 }
