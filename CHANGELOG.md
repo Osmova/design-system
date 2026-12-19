@@ -25,7 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 - Introduction, Getting started, Theming and Accessibility guides.
 - A docs page for every component, with a one-line summary and a link to its Quasar API page.
-- New stories: `QPageScroller`, `QPage`, `QPageContainer`, `QToolbarTitle`, the Overlays overview and all 23 spinners. A `Components/<Family>/<QName>` story now counts as catalog coverage.
+- New stories: `QPageScroller`, `QPage`, `QPageContainer`, `QToolbarTitle`, the Overlays overview, all 23 spinners, a QTable `CustomRows` story (header and body slots) and a QUploader `CustomHeader` story (header slot). A `Components/<Family>/<QName>` story now counts as catalog coverage.
 - The accessibility addon, Osmova Design System branding, and labelled toolbar menus.
 
 ## [0.12.1] — 2026-12-06
