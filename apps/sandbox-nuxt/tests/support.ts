@@ -1,0 +1,132 @@
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { join } from 'node:path'
+import type { Page } from '@playwright/test'
+
+export const VARIANTS = ['default', 'win', 'ink', 'one', 'term', 'shadcn', 'zen', 'glass'] as const
+export const SCHEMES = ['light', 'dark'] as const
+export const ROLES = ['primary', 'secondary', 'success', 'info', 'warning', 'error'] as const
+
+const require = createRequire(import.meta.url)
+export const read = (specifier: string) => readFileSync(require.resolve(specifier), 'utf8')
+
+/** Writes a report or screenshot for review (`ODS_EVIDENCE` dir, else test-results/evidence). */
+export function evidence(name: string, body: string | Buffer) {
+  const dir = process.env.ODS_EVIDENCE ?? 'test-results/evidence'
+  mkdirSync(dir, { recursive: true })
+  writeFileSync(join(dir, name), body)
+}
+
+/** `[--ui-x, css expression]` pairs of the packed bridge's main rule. */
+export function bridgePairs(): Array<[string, string]> {
+  const css = read('@osmova/design-system/nuxt-ui/theme.css')
+  const body = css.slice(css.indexOf('html[data-ods-variant] {'), css.indexOf('}'))
+  return [...body.matchAll(/(--ui-[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()])
+}
+
+/** Stores a preference on the origin, then the next goto starts from it. */
+export async function seed(page: Page, origin: string, record: object | null, os: 'light' | 'dark' = 'light') {
+  await page.emulateMedia({ colorScheme: os })
+  await page.goto(`${origin}/blank.html`)
+  await page.evaluate((value) => {
+    localStorage.clear()
+    if (value) localStorage.setItem('ods.theme', JSON.stringify(value))
+  }, record)
+}
+
+/** Every console message and page error, for the zero-warning gates. */
+export function collect(page: Page) {
+  const messages: string[] = []
+  page.on('console', (m) => { if (['warning', 'error'].includes(m.type()) || /hydrat/i.test(m.text())) messages.push(`${m.type()}: ${m.text()}`) })
+  page.on('pageerror', (e) => messages.push(`pageerror: ${e.message}`))
+  return messages
+}
+
+/** Installs colour helpers on `window.ods` (canvas-resolved sRGB, WCAG contrast). */
+export async function installHelpers(page: Page) {
+  await page.evaluate(() => {
+    const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
+    const probe = document.createElement('i')
+    probe.style.cssText = 'position:absolute;visibility:hidden'
+    document.body.append(probe)
+    const rgba = (color: string) => {
+      ctx.clearRect(0, 0, 1, 1)
+      ctx.fillStyle = '#000'
+      ctx.fillStyle = color
+      ctx.fillRect(0, 0, 1, 1)
+      return [...ctx.getImageData(0, 0, 1, 1).data]
+    }
+    const resolve = (expr: string) => {
+      probe.style.color = ''
+      probe.style.color = expr
+      return getComputedStyle(probe).color
+    }
+    const lum = ([r, g, b]: number[]) => {
+      const c = [r, g, b].map((v) => { const s = v / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4 })
+      return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+    }
+    const over = (fg: number[], bg: number[]) => fg.slice(0, 3).map((v, i) => Math.round(v * (fg[3] / 255) + bg[i] * (1 - fg[3] / 255)))
+    const contrast = (fg: string, bg: string) => {
+      const b = rgba(resolve(bg))
+      const f = over(rgba(resolve(fg)), b)
+      const [hi, lo] = [lum(f), lum(b)].sort((x, y) => y - x)
+      return Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100
+    }
+    const same = (a: string, b: string) => rgba(a).every((v, i) => Math.abs(v - rgba(b)[i]) <= 1)
+    const length = (expr: string) => {
+      probe.style.width = ''
+      probe.style.width = expr
+      return parseFloat(getComputedStyle(probe).width)
+    }
+    Object.assign(window, { ods: { rgba, resolve, contrast, same, length } })
+  })
+}
+
+/** Waits until no CSS transition runs (Nuxt UI parts use `transition-colors`). */
+export async function settle(page: Page) {
+  await page.waitForFunction(() => document.getAnimations().every((a) => !(a instanceof CSSTransition) || a.playState !== 'running'))
+}
+
+/** Clicks the switcher like a user; resolves once the runtime has written both markers. */
+export async function switchTo(page: Page, variant: string, scheme: 'light' | 'dark') {
+  await page.click(`#v-${variant}`)
+  await page.click(`#m-${scheme}`)
+  await page.waitForFunction(([v, s]) => {
+    const html = document.documentElement
+    return html.dataset.odsVariant === v && html.dataset.odsScheme === s && document.querySelector('#state')?.textContent === `${v}/${s}`
+  }, [variant, scheme])
+  await settle(page)
+}
+
+// Paint and box properties compared between renderings; font family and text-driven widths excluded.
+export const COMPARED = [
+  'color', 'background-color', 'background-image', 'border-top-color', 'border-top-width', 'border-top-style',
+  'border-bottom-color', 'border-left-color', 'border-right-color', 'border-radius', 'border-top-left-radius',
+  'box-shadow', 'outline-color', 'outline-width', 'outline-style', 'opacity', 'padding-top', 'padding-right',
+  'padding-bottom', 'padding-left', 'margin-top', 'margin-bottom', 'gap', 'font-size', 'font-weight',
+  'line-height', 'letter-spacing', 'text-transform', 'height', 'display', 'color-scheme', 'fill', 'stroke',
+]
+
+/** Computed `COMPARED` values of every element under `root`, keyed by tag and index path. */
+export async function snapshot(page: Page, root: string) {
+  await settle(page)
+  return page.evaluate(([selector, props]) => {
+    const out: Record<string, Record<string, string>> = {}
+    const walk = (el: Element, path: string) => {
+      const cs = getComputedStyle(el)
+      out[path] = Object.fromEntries(props.map((p) => [p, cs.getPropertyValue(p)]))
+      ;[...el.children].forEach((child, i) => walk(child, `${path}>${child.tagName.toLowerCase()}:${i}`))
+    }
+    walk(document.querySelector(selector)!, selector)
+    return out
+  }, [root, COMPARED] as const)
+}
+
+export function diff(a: Record<string, Record<string, string>>, b: Record<string, Record<string, string>>) {
+  const out: string[] = []
+  for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    if (!a[key] || !b[key]) { out.push(`${key}: only in one rendering`); continue }
+    for (const [prop, value] of Object.entries(a[key])) if (b[key][prop] !== value) out.push(`${key} ${prop}: ${value} != ${b[key][prop]}`)
+  }
+  return out
+}

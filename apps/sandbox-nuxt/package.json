@@ -1,0 +1,21 @@
+{
+  "name": "@osmova/ods-sandbox-nuxt",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Consumer fixture: Nuxt 4 + Nuxt UI 4 on the packed core tarball. Outside the pnpm workspace.",
+  "scripts": {
+    "test": "node scripts/run-packed.mjs"
+  },
+  "dependencies": {
+    "@nuxt/ui": "4.13.2",
+    "@osmova/design-system": "file:core.tgz",
+    "nuxt": "4.7.1",
+    "tailwindcss": "4.3.5",
+    "vue": "3.5.47"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.61.0",
+    "typescript": "5.9.3"
+  }
+}

@@ -12,6 +12,7 @@
     "check:parity": "pnpm -C packages/core check:quasar-parity",
     "check:packed-quasar-scss": "pnpm -C packages/core check:packed-quasar-scss",
     "test:consumer": "pnpm -C packages/quasar test:consumer",
+    "sandbox-nuxt:test": "node apps/sandbox-nuxt/scripts/run-packed.mjs",
     "catalog:generate": "pnpm -C packages/quasar catalog:generate",
     "catalog:check": "pnpm -C packages/quasar catalog:check",
     "icons:lucide": "pnpm -C packages/quasar icons:lucide",

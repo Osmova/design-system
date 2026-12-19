@@ -1,0 +1,4 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+@import "@osmova/design-system/css";
+@import "@osmova/design-system/nuxt-ui/theme.css";

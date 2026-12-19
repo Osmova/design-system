@@ -1,0 +1,100 @@
+// N1 prototype (decision 13): variable-first default skin on Button and Input, merged by mergeSkins.
+import { realpathSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { join } from 'node:path'
+import { expect, test } from '@playwright/test'
+import { CONTROL, ODS } from '../playwright.config'
+import { collect, installHelpers, seed, settle } from './support'
+
+const box = (el: Element) => {
+  const cs = getComputedStyle(el)
+  return { h: parseFloat(cs.height), px: parseFloat(cs.paddingLeft), radius: parseFloat(cs.borderTopLeftRadius), bg: cs.backgroundColor, color: cs.color, shadow: cs.boxShadow, size: parseFloat(cs.fontSize), cls: el.className }
+}
+
+test('default variant: skinned sizes, fill and radius read ODS tokens; theme variants keep Nuxt UI values', async ({ page, browser }) => {
+  await seed(page, ODS, { variant: 'default', mode: 'light' })
+  const messages = collect(page)
+  await page.goto('/skin', { waitUntil: 'networkidle' })
+  await installHelpers(page)
+  const tokens = await page.evaluate(() => {
+    const { ods } = window as any
+    return {
+      sm: ods.length('var(--ods-button-size-sm)'), md: ods.length('var(--ods-button-size-md)'), lg: ods.length('var(--ods-button-size-lg)'),
+      px: ods.length('var(--ods-button-padding-inline)'), field: ods.length('var(--ods-field-size-md)'), radius: ods.length('var(--ods-radius-field)'),
+      fill: ods.resolve('var(--ods-color-primary)'), hover: ods.resolve('var(--ods-color-primary-hover)'), text: ods.resolve('var(--ods-text-on-primary)'),
+    }
+  })
+  for (const size of ['sm', 'md', 'lg'] as const) {
+    const b = await page.$eval(`#skin-${size}`, box)
+    expect(b.h, size).toBeCloseTo(tokens[size], 1)
+    expect(b.px, size).toBeCloseTo(tokens.px, 1)
+  }
+  const md = await page.$eval('#skin-md', box)
+  expect(md.bg).toBe(tokens.fill)
+  expect(md.color).toBe(tokens.text)
+  expect(md.shadow).not.toBe('none')
+  // Compound precedence: the skin's compound replaced Nuxt UI's primary/solid classes through twMerge.
+  expect(md.cls).not.toMatch(/(^| )(bg-primary|text-inverted|hover:bg-primary\/75)( |$)/)
+  expect(md.cls.indexOf('px-2.5')).toBe(-1)
+  await page.hover('#skin-md')
+  await settle(page)
+  expect(await page.$eval('#skin-md', (el) => getComputedStyle(el).backgroundColor)).toBe(tokens.hover)
+  const input = await page.$eval('#skin-input', box)
+  expect(input.h).toBeCloseTo(tokens.field, 1)
+  expect(input.radius).toBeCloseTo(tokens.radius, 1)
+  expect(messages).toEqual([])
+
+  // Theme-level variants render the merged classes with Nuxt UI's values (control has no skin).
+  const control = await browser.newPage()
+  await page.mouse.move(0, 0)
+  for (const variant of ['win', 'shadcn'] as const) {
+    await seed(page, ODS, { variant, mode: 'dark' })
+    await seed(control, CONTROL, { variant, mode: 'dark' })
+    await Promise.all([page.goto('/skin', { waitUntil: 'networkidle' }), control.goto(`${CONTROL}/skin`, { waitUntil: 'networkidle' })])
+    await Promise.all([settle(page), settle(control)])
+    for (const id of ['skin-sm', 'skin-md', 'skin-lg', 'skin-input']) {
+      const [a, b] = await Promise.all([page.$eval(`#${id}`, box), control.$eval(`#${id}`, box)])
+      expect({ h: a.h, px: a.px, radius: a.radius, bg: a.bg, color: a.color, shadow: a.shadow }, `${variant} ${id}`)
+        .toEqual({ h: b.h, px: b.px, radius: b.radius, bg: b.bg, color: b.color, shadow: b.shadow })
+    }
+  }
+  await control.close()
+})
+
+test('consumer overrides: unprefixed classes replace variable-first slot classes; prefixed ones need the prefix', async ({ page }) => {
+  await seed(page, ODS, { variant: 'default', mode: 'light' })
+  await page.goto('/skin', { waitUntil: 'networkidle' })
+  await settle(page)
+  const byClass = await page.$eval('#override-class', box)
+  expect([byClass.h, byClass.px, byClass.bg]).toEqual([24, 4, 'rgb(18, 52, 86)'])
+  expect(byClass.cls).not.toContain('h-[var(--_ods-nx-button-h-md')
+  expect((await page.$eval('#override-ui', box)).h).toBe(28)
+  const input = await page.$eval('#override-input', box)
+  expect([input.h, input.radius]).toEqual([48, 0])
+  // Prefixed (structural) skin class: unprefixed overrides lose in the variant, prefixed ones win.
+  expect((await page.$eval('#override-shadow', box)).shadow).not.toBe('none')
+  expect((await page.$eval('#override-shadow-prefixed', box)).shadow).toMatch(/^(none|rgba\(0, 0, 0, 0\) 0px 0px 0px 0px(, rgba\(0, 0, 0, 0\) 0px 0px 0px 0px)*)$/)
+})
+
+test('the twMerge config keeps text-ods-* sizes next to colours; without it the size is lost', async ({ page }) => {
+  await seed(page, ODS, { variant: 'default', mode: 'light' })
+  await page.goto('/skin', { waitUntil: 'networkidle' })
+  await installHelpers(page)
+  await settle(page)
+  const caption = await page.evaluate(() => (window as any).ods.length('var(--ods-font-size-caption)'))
+  const size = await page.$eval('#merge-size', box)
+  expect(size.cls).toContain('text-ods-caption')
+  expect(size.cls).not.toMatch(/(^| )text-sm( |$)/)
+  expect(size.size).toBeCloseTo(caption, 1)
+  const both = await page.$eval('#merge-colour', box)
+  expect(both.cls).toContain('text-ods-caption')
+  expect(both.cls).toContain('text-ods-text-strong')
+  expect(both.size).toBeCloseTo(caption, 1)
+  // Same merges through tailwind-merge as Nuxt UI resolves it, with and without the ODS config.
+  const nuxtUi = join(realpathSync('node_modules/@nuxt/ui'), 'package.json')
+  const { twMerge, extendTailwindMerge } = await import(createRequire(nuxtUi).resolve('tailwind-merge'))
+  const { odsTwMergeConfig } = await import('@osmova/design-system/nuxt-ui')
+  const classes = 'px-2.5 text-sm text-inverted text-ods-caption'
+  expect(extendTailwindMerge(odsTwMergeConfig)(classes)).toBe('px-2.5 text-inverted text-ods-caption')
+  expect(twMerge(classes)).toBe('px-2.5 text-sm text-ods-caption')
+})

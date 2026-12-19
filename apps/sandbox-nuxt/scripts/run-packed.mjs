@@ -1,0 +1,49 @@
+// Packs core, installs the tarball with the pinned Nuxt stack in a fresh directory, builds the
+// fixture twice (ODS and control) and runs the Playwright gates against both servers.
+// Usage: run-packed.mjs [--update-lock] [--keep] [--evidence <dir>] [-- <playwright args>]
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const app = fileURLToPath(new URL('../', import.meta.url))
+const core = fileURLToPath(new URL('../../../packages/core/', import.meta.url))
+const args = process.argv.slice(2)
+const split = args.indexOf('--')
+const flags = split === -1 ? args : args.slice(0, split)
+const extra = split === -1 ? [] : args.slice(split + 1)
+const evidence = flags.includes('--evidence') ? resolve(flags[flags.indexOf('--evidence') + 1]) : null
+const pkg = JSON.parse(readFileSync(join(app, 'package.json'), 'utf8'))
+const releaseAge = readFileSync(join(core, '../../pnpm-workspace.yaml'), 'utf8').match(/^minimumReleaseAge:\s*(\d+)/m)?.[1]
+const work = mkdtempSync(join(tmpdir(), 'ods-nuxt-'))
+const run = (cmd, argv, env = {}) => execFileSync(cmd, argv, { cwd: work, stdio: 'inherit', env: { ...process.env, NUXT_TELEMETRY_DISABLED: '1', ...env } })
+
+try {
+  assert.ok(releaseAge, 'minimumReleaseAge missing from the workspace settings')
+  execFileSync('pnpm', ['pack', '--pack-destination', work], { cwd: core, stdio: ['ignore', 'ignore', 'inherit'] })
+  renameSync(join(work, readdirSync(work).find((f) => f.endsWith('.tgz'))), join(work, 'core.tgz'))
+  for (const entry of ['app', 'public', 'tests', 'nuxt.config.ts', 'package.json', 'playwright.config.ts', 'tsconfig.json', 'pnpm-lock.yaml']) {
+    if (existsSync(join(app, entry))) cpSync(join(app, entry), join(work, entry), { recursive: true })
+  }
+  writeFileSync(join(work, 'pnpm-workspace.yaml'), [
+    "packages: ['.']", `minimumReleaseAge: ${releaseAge}`,
+    "onlyBuiltDependencies: ['esbuild', '@parcel/watcher', '@tailwindcss/oxide', 'vue-demi']", '',
+  ].join('\n'))
+  run('pnpm', ['install', '--no-frozen-lockfile', '--prefer-offline'])
+  const versions = {}
+  for (const [name, version] of Object.entries({ ...pkg.dependencies, ...pkg.devDependencies })) {
+    versions[name] = JSON.parse(readFileSync(join(work, 'node_modules', name, 'package.json'), 'utf8')).version
+    if (!version.startsWith('file:')) assert.equal(versions[name], version, `${name} resolved to ${versions[name]}`)
+  }
+  console.log(`fixture versions: ${JSON.stringify(versions)}`)
+  if (flags.includes('--update-lock')) cpSync(join(work, 'pnpm-lock.yaml'), join(app, 'pnpm-lock.yaml'))
+  run('pnpm', ['exec', 'nuxt', 'build'], { ODS_SANDBOX_CONTROL: '1' })
+  renameSync(join(work, '.output'), join(work, '.output-control'))
+  run('pnpm', ['exec', 'nuxt', 'build'])
+  run('pnpm', ['exec', 'playwright', 'test', ...extra], evidence ? { ODS_EVIDENCE: evidence } : {})
+} finally {
+  if (flags.includes('--keep')) console.log(`fixture kept in ${work}`)
+  else rmSync(work, { recursive: true, force: true })
+}
