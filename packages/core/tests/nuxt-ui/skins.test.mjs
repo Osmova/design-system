@@ -1,11 +1,15 @@
 // Static token scan of the shipped Nuxt UI skins (architecture 4.3): what each skin's classes and
 // `.css` read must be manifest tokens, ODS theme keys or the skin layer's own private variables.
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
 import { ODS_TAILWIND_KEYS } from '@osmova/design-system/nuxt-ui'
 import { defaultSkin } from '@osmova/design-system/nuxt-ui/skins/default'
 import { shadcnSkin } from '@osmova/design-system/nuxt-ui/skins/shadcn'
+import { ROLE } from '../../dist/nuxt-ui/skins/roles.js'
+import * as SHARED from '../../dist/nuxt-ui/skins/shared.js'
 
 const SKINS = { default: defaultSkin, shadcn: shadcnSkin }
 const manifest = new Set(JSON.parse(readFileSync(new URL('../../dist/tokens/manifest.json', import.meta.url), 'utf8')).tokens.map((t) => t.name))
@@ -19,6 +23,7 @@ function* strings(value, path) {
   else if (value && typeof value === 'object') for (const [k, v] of Object.entries(value)) yield* strings(v, `${path}.${k}`)
 }
 const classes = (skin) => [...strings(skin.ui, skin.variant)].flatMap(([path, s]) => s.split(/\s+/).filter(Boolean).map((c) => [path, c]))
+const tokens = (s) => s.split(/\s+/).filter(Boolean)
 const defined = (text) => new Set([...text.matchAll(/(--_ods-[\w-]+)\s*:/g)].map((m) => m[1]))
 const reads = (text) => [...text.matchAll(/var\((--_?ods-[\w-]+)/g)].map((m) => m[1])
 
@@ -37,18 +42,58 @@ test('every var(--ods-*) a skin reads, in its classes or its .css, is a manifest
   }
 })
 
-test('private variables are the skin layer\'s own --_ods-nx-* names, set by a skin and read by one', () => {
+test('private variables: skin CSS sets only --_ods-nx-* names, roles.ts binds --_ods-nx-role-*', () => {
   const css = Object.keys(SKINS).flatMap((v) => [...defined(cssOf(v))])
-  // Role bindings (roles.ts) are set by arbitrary-property classes on the part.
-  const bound = Object.values(SKINS).flatMap((s) => classes(s).flatMap(([, c]) => [...c.matchAll(/^\[(--_ods-[\w-]+):/g)].map((m) => m[1])))
+  const roleTokens = new Set(Object.values(ROLE).flatMap(tokens))
+  const bound = Object.values(SKINS).flatMap((s) => classes(s).flatMap(([path, c]) => {
+    const name = /^\[(--_?ods-[\w-]+):/.exec(c)?.[1]
+    if (name) assert.ok(roleTokens.has(c), `${path}: ${c} sets ${name} outside roles.ts`)
+    return name ? [name] : []
+  }))
+  for (const v of css) assert.match(v, /^--_ods-nx-[a-z]+-[\w-]+$/, `${v} is not a --_ods-nx-<component>-<property> name`)
+  for (const v of bound) assert.match(v, /^--_ods-nx-role-[a-z]+$/, `${v} is not a role binding`)
   const all = [...css, ...bound]
-  for (const v of all) assert.match(v, /^--_ods-nx-[a-z]+-[\w-]+$/, `${v} is not a --_ods-nx-<component>-<property> name`)
   const read = new Set([
     ...Object.values(SKINS).flatMap((s) => classes(s).flatMap(([, c]) => reads(c))),
     ...Object.keys(SKINS).flatMap((v) => reads(cssOf(v))),
   ].filter((v) => v.startsWith('--_ods-')))
-  for (const v of read) assert.ok(all.includes(v), `${v} is read but no skin sets it`)
+  for (const v of read) {
+    assert.match(v, /^--_ods-nx-/, `a skin reads ${v}: only --_ods-nx-* private names are allowed`)
+    assert.ok(all.includes(v), `${v} is read but no skin sets it`)
+  }
   for (const v of all) assert.ok(read.has(v), `${v} is set but nothing reads it`)
+  // The skin CSS reads only the role bindings among private names; the rest is read by classes.
+  for (const v of Object.keys(SKINS)) {
+    for (const r of reads(cssOf(v)).filter((r) => r.startsWith('--_ods-'))) assert.match(r, /^--_ods-nx-role-/, `${v}.css reads ${r}`)
+  }
+})
+
+test('no other shipped file sets or reads a --_ods-nx-* name', () => {
+  const skinFiles = /(?:^|\/)nuxt-ui\/skins\//
+  const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)])
+  const root = fileURLToPath(new URL('../../', import.meta.url))
+  const files = ['dist', 'nuxt-ui', 'scss'].flatMap((d) => walk(join(root, d))).filter((f) => /\.(css|scss|js|mjs)$/.test(f))
+  assert.ok(files.length > 0)
+  for (const f of files) {
+    const rel = f.slice(root.length)
+    if (skinFiles.test(rel)) continue
+    assert.doesNotMatch(readFileSync(f, 'utf8'), /--_ods-nx-/, `${rel} uses a private skin variable`)
+  }
+})
+
+test('a property the shared strings cover is spelled with them in every skin (shared.ts, roles.ts)', () => {
+  const sharedTokens = new Set(Object.values(SHARED).flatMap(tokens))
+  const owned = new Set([...sharedTokens].flatMap((c) => reads(c).filter((v) => v.startsWith('--_ods-nx-')).slice(0, 1)))
+  assert.ok(owned.size > 0)
+  for (const skin of Object.values(SKINS)) {
+    for (const [path, c] of classes(skin)) {
+      const first = reads(c).find((v) => v.startsWith('--_ods-nx-'))
+      if (first && owned.has(first)) assert.ok(sharedTokens.has(c), `${path}: ${c} re-spells a shared property (${first}); use shared.ts`)
+    }
+  }
+  // The default skin is built from them: every shared class appears in it.
+  const used = new Set(classes(SKINS.default).map(([, c]) => c))
+  for (const c of sharedTokens) assert.ok(used.has(c), `shared class ${c} is unused by the default skin`)
 })
 
 test('ODS utility names in skin classes are registered theme keys', () => {

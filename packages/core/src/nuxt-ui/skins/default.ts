@@ -1,5 +1,6 @@
 import type { NuxtUiSkin } from '../index.js'
 import { ROLE_COLORS, roleVariants } from './roles.js'
+import { CHECK_BASE, CHECK_LABEL, DISABLED, DISABLED_ITEM, FIELD_FRAME, FIELD_INVALID, FIELD_READONLY, FOCUS, FOCUS_EDGE } from './shared.js'
 
 // Default variant skin (lane NX-default). Variable-first: unprefixed classes read
 // `--_ods-nx-<component>-<property>` with Nuxt UI's own value as fallback; `default.css` sets the
@@ -7,22 +8,6 @@ import { ROLE_COLORS, roleVariants } from './roles.js'
 // Paint that depends on a part's colour reads the role bindings of `roles.ts`.
 
 const ROLES = [...ROLE_COLORS]
-
-// Focus halo: Nuxt UI's 3px outline at a quarter of the colour becomes the ODS ring spread and paint.
-const FOCUS = 'outline-[color:var(--_ods-nx-focus-paint,color-mix(in_oklab,var(--_ods-nx-role-line)_25%,transparent))] focus-visible:outline-[length:var(--_ods-nx-focus-width,3px)]'
-const FOCUS_EDGE = 'focus-visible:ring-[color:var(--_ods-nx-focus-edge,var(--_ods-nx-role-line))]'
-
-// Outlined field frame shared by Input, Textarea and the Select trigger.
-const FIELD_FRAME = 'bg-[color:var(--_ods-nx-field-bg,var(--ui-bg))] ring-[color:var(--_ods-nx-field-stroke,var(--ui-border-accented))] shadow-[var(--_ods-nx-field-shadow,0_0_#0000)] disabled:bg-[color:var(--_ods-nx-field-bg-disabled,var(--ui-bg))]'
-// Read-only text fields swap the ring for a dashed edge (a disabled field is read-only too: excluded).
-const FIELD_READONLY = 'read-only:not-disabled:ring-[length:var(--_ods-nx-field-readonly-ring,1px)] read-only:not-disabled:border-[length:var(--_ods-nx-field-readonly-border,0px)] read-only:not-disabled:[border-style:var(--_ods-nx-field-readonly-style,solid)] read-only:not-disabled:border-[color:var(--_ods-nx-field-readonly-stroke,currentColor)]'
-const FIELD_INVALID = 'ring-[color:var(--_ods-nx-field-invalid-stroke,var(--ui-error))] shadow-[var(--_ods-nx-field-invalid-halo,0_0_#0000)]'
-
-const DISABLED = 'opacity-[var(--_ods-nx-disabled-opacity,0.75)]'
-
-// Checkbox and radio box: control stroke, role fill once checked, the shared focus halo.
-const CHECK_BASE = 'ring-[color:var(--_ods-nx-check-stroke,var(--ui-border-accented))] not-focus-visible:data-[state=checked]:ring-[color:var(--_ods-nx-check-stroke-on,var(--ui-border-accented))]'
-const CHECK_LABEL = 'font-[number:var(--_ods-nx-check-label-weight,500)] text-[color:var(--_ods-nx-check-label-text,var(--ui-text))]'
 
 export const defaultSkin: NuxtUiSkin = {
   variant: 'default',
@@ -264,7 +249,7 @@ export const defaultSkin: NuxtUiSkin = {
       slots: {
         content: 'bg-[color:var(--_ods-nx-menu-bg,var(--ui-bg))] ring-[color:var(--_ods-nx-menu-stroke,var(--ui-border))] rounded-[var(--_ods-nx-menu-radius,calc(var(--ui-radius)*1.5))] shadow-[var(--_ods-nx-menu-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))]',
         group: 'p-[var(--_ods-nx-menu-padding,--spacing(1))]',
-        item: 'before:rounded-[var(--_ods-nx-menu-item-radius,calc(var(--ui-radius)*1.5))] data-disabled:opacity-[var(--_ods-nx-disabled-opacity,0.75)]',
+        item: `before:rounded-[var(--_ods-nx-menu-item-radius,calc(var(--ui-radius)*1.5))] ${DISABLED_ITEM}`,
       },
       variants: {
         active: {

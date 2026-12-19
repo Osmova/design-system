@@ -1,6 +1,7 @@
 // Role bindings shared by every Nuxt UI skin: on a part that takes a `color`, they set which ODS role
 // it carries and Nuxt UI's own colour for it (`role-ui`, the fallback). They change no paint by
 // themselves; a skin's variables read them only in its own variant. Class strings stay literal.
+// Owned by the default lane, like shared.ts: other skin lanes request additions and never edit it.
 
 export type NuxtUiColor = 'primary' | 'secondary' | 'success' | 'info' | 'warning' | 'error' | 'neutral'
 

@@ -1,6 +1,7 @@
 /* shadcn variant skin for Nuxt UI (lane NX-shadcn). Same contract as `default.css`. */
 @source "../../dist/nuxt-ui/skins/shadcn.js";
 @source "../../dist/nuxt-ui/skins/roles.js";
+@source "../../dist/nuxt-ui/skins/shared.js";
 
 @layer theme {
   :where([data-ods-variant=shadcn]) {

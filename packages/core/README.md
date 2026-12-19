@@ -62,6 +62,7 @@ Tested with Nuxt 4.7.1, Nuxt UI 4.13.2 and Tailwind CSS 4.3.5, from the packed p
 Every variant works at theme level: Nuxt UI components keep their own shapes and read the ODS colours, surfaces,
 borders and control radius through the `--ui-*` variables. Skinned variants, which also restyle component
 geometry, are not shipped yet.
+The skins' `--_ods-nx-*` variables are private to the skin layer, not a consumer API: they may change in any release.
 
 ODS owns colour mode. Turn off Nuxt UI's (do not install `@nuxtjs/color-mode`), put the bootstrap in the head and
 install the Vue plugin with the same options:

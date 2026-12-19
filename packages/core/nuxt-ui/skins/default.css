@@ -2,6 +2,7 @@
    Tailwind generate that skin's classes and sets the variables they read, only under its variant. */
 @source "../../dist/nuxt-ui/skins/default.js";
 @source "../../dist/nuxt-ui/skins/roles.js";
+@source "../../dist/nuxt-ui/skins/shared.js";
 
 @layer theme {
   :where([data-ods-variant=default]) {
