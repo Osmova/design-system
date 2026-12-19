@@ -52,6 +52,24 @@ jobs:
       - run: pnpm check:packed-quasar-scss
       - run: pnpm test:consumer
 
+  sandbox-nuxt:
+    runs-on: ubuntu-latest
+    name: sandbox (Nuxt UI, packed core)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          browser: 'true'
+      # Packs core, installs it with the sandbox's frozen lockfile, builds both fixtures, runs the gates.
+      - run: pnpm sandbox-nuxt:test --evidence "$RUNNER_TEMP/sandbox-nuxt-evidence"
+      - name: Upload sandbox evidence on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sandbox-nuxt-evidence
+          path: ${{ runner.temp }}/sandbox-nuxt-evidence/
+          if-no-files-found: ignore
+
   runtime-browser:
     runs-on: ubuntu-latest
     strategy:
