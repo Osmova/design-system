@@ -17,8 +17,9 @@ async function applyTheme(page: Page, mode: Mode, variant: Variant) {
   await expect(page.locator('body')).toHaveClass(
     new RegExp(mode === 'dark' ? 'qds-theme-dark' : 'qds-theme-light'),
   )
-  // Class flips are instant but token-driven color transitions need ~150ms to settle.
-  await page.waitForTimeout(150)
+  // A variant flip starts native transitions (e.g. the Osmova error bar grows from scaleX(0) to
+  // full width in win); wait for them to finish instead of a fixed delay.
+  await waitForThemePaint(page)
 }
 
 async function computed(page: Page, selector: string, prop: string): Promise<string> {
