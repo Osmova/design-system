@@ -12,14 +12,16 @@ import CatalogShellOverlays from './catalog/CatalogShellOverlays.vue'
 
 <template>
   <div class="catalog-section column no-wrap">
+    <!-- The index keeps whole-pixel heights and new sample cards follow the existing ones,
+         so the pinned sample crops below keep their sub-pixel placement. -->
     <CatalogIndex />
-    <CatalogEssentials />
     <CatalogIntro />
     <CatalogActions />
     <CatalogIdentity />
     <CatalogForms />
     <CatalogLoadingData />
     <CatalogComplexMedia />
+    <CatalogEssentials />
     <CatalogShellOverlays />
   </div>
 </template>

@@ -205,7 +205,7 @@ onBeforeUnmount(() => headerObserver?.disconnect())
   font-size: 0.8125rem;
   font-weight: 650;
   letter-spacing: 0.04em;
-  line-height: 1.4;
+  line-height: 1.125rem;
   text-transform: uppercase;
 }
 
@@ -256,7 +256,7 @@ onBeforeUnmount(() => headerObserver?.disconnect())
 .catalog-index__purpose {
   color: var(--qds-text-muted);
   font-size: 0.8125rem;
-  line-height: 1.35;
+  line-height: 1.125rem;
 }
 
 .catalog-index__story {

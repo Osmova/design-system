@@ -1,3 +1,8 @@
 .gallery-header {
   visibility: hidden !important;
 }
+
+/* The catalog family bar is sticky gallery chrome too; keep it out of element crops. */
+.catalog-jump {
+  visibility: hidden !important;
+}
