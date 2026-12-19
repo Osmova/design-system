@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Fixed
 
-- **shadcn dark error text with an accent on Zinc or Stone.** With `shadcnAccent: 'blue'` on the Zinc or Stone palette in dark, `--qds-fg-negative` resolved to the light destructive red (`#d70000`, 3.7:1 on the page, 2.8:1 on muted). The dark accent rule now re-emits every token its light twin sets, so the dark value (`#ff6467`) applies and reaches 4.5:1 on every palette surface.
+- **shadcn dark error text with an accent on Zinc or Stone.** With `shadcnAccent: 'blue'` on the Zinc or Stone palette in dark, `--qds-fg-negative` (and the error edge `--qds-stroke-error`, which follows it) resolved to the light destructive red (`#d70000`, 3.7:1 on the page, 2.8:1 on muted). The dark accent rule now re-emits every token its light twin sets, so the dark value (`#ff6467`) applies and reaches 4.5:1 on every palette surface.
 - **Role state tokens resolve in every variant.** `--qds-color-<role>-hover`, `--qds-color-<role>-pressed` and `--qds-text-on-<role>-pressed-mix` for all seven roles, plus `--qds-surface-secondary-soft`, were declared only by shadcn. Every variant now derives them from its own role colour and fill-state mix; shadcn keeps its tuned values.
 
 ### Changed
