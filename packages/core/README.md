@@ -56,6 +56,7 @@ remembers the choice in `localStorage` (`ods.theme`; records from the Quasar pac
 ## Nuxt UI
 
 Tested with Nuxt 4.7.1, Nuxt UI 4.13.2 and Tailwind CSS 4.3.5, from the packed package, SSR and client-only routes.
+`@nuxt/ui` is not a peer dependency: no ODS entry imports anything from Nuxt UI, they only produce CSS and config.
 Every variant works at theme level: Nuxt UI components keep their own shapes and read the ODS colours, surfaces,
 borders and control radius through the `--ui-*` variables. Skinned variants, which also restyle component
 geometry, are not shipped yet.
@@ -108,6 +109,22 @@ import { mergeSkins } from '@osmova/design-system/nuxt-ui'
 
 export default defineAppConfig({ ui: mergeSkins([], { /* your own ui config */ }) })
 ```
+
+Under a strict CSP, allow the bootstrap by its hash. It is the same string for the same options and package
+version, so compute the hash in `nuxt.config.ts` and it follows upgrades:
+
+```ts
+import { createHash } from 'node:crypto'
+
+const ODS_BOOTSTRAP = themeBootstrapSource(ODS_OPTIONS)
+const ODS_BOOTSTRAP_HASH = `'sha256-${createHash('sha256').update(ODS_BOOTSTRAP).digest('base64')}'`
+// script-src: your nonce or hashes for Nuxt's own scripts, ODS_BOOTSTRAP_HASH, then 'strict-dynamic'
+```
+
+Nuxt's own inline scripts need their own nonce or hashes; that is not part of ODS. The hash path is tested with
+`script-src 'nonce-…' 'sha256-…' 'strict-dynamic'`. Loading `@osmova/design-system/bootstrap.js` as an external
+script, with the options as `data-ods-*` attributes on `<html>`, works under `script-src 'self'` in the core tests
+but is not tested in a Nuxt app.
 
 The bridge applies on `<html>` only: Nuxt UI's nested `.dark` / `.light` regions are not supported.
 On the `ink` variant every role but `error` uses its single ink, so Nuxt UI colour props do not tell them apart.
