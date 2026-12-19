@@ -9,7 +9,8 @@ import { fileURLToPath } from 'node:url'
 
 const core = fileURLToPath(new URL('../', import.meta.url))
 const pkg = JSON.parse(readFileSync(join(core, 'package.json'), 'utf8'))
-const ENTRIES = ['./tailwind', './tailwind/dark', './daisyui', './daisyui/cdn.css', './nuxt-ui', './nuxt-ui/theme.css', './css', './tokens.json']
+const ENTRIES = ['./tailwind', './tailwind/dark', './daisyui', './daisyui/cdn.css', './nuxt-ui', './nuxt-ui/theme.css', './css', './tokens.json',
+  './nuxt-ui/skins/default', './nuxt-ui/skins/default.css', './nuxt-ui/skins/shadcn', './nuxt-ui/skins/shadcn.css']
 const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
 const work = mkdtempSync(join(tmpdir(), 'ods-pack-'))
 
@@ -30,7 +31,8 @@ try {
   run('pnpm', ['pack', '--pack-destination', work], core)
   const tarball = join(work, readdirSync(work).find((f) => f.endsWith('.tgz')))
   const listing = run('tar', ['-tzf', tarball])
-  for (const file of ['tailwind/theme.css', 'tailwind/dark.css', 'daisyui/theme.css', 'daisyui/cdn.css', 'nuxt-ui/theme.css', 'dist/nuxt-ui/index.js', 'dist/css/tokens.css']) assert.ok(listing.includes(`package/${file}\n`), file)
+  for (const file of ['tailwind/theme.css', 'tailwind/dark.css', 'daisyui/theme.css', 'daisyui/cdn.css', 'nuxt-ui/theme.css', 'dist/nuxt-ui/index.js', 'dist/css/tokens.css',
+    'nuxt-ui/skins/default.css', 'nuxt-ui/skins/shadcn.css', 'dist/nuxt-ui/skins/default.js', 'dist/nuxt-ui/skins/shadcn.js']) assert.ok(listing.includes(`package/${file}\n`), file)
 
   const bare = project('without-peer', [tarball])
   assert.ok(!existsSync(join(bare, 'node_modules/tailwindcss')), 'tailwindcss was installed without being asked for')

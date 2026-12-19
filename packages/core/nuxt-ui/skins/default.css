@@ -1,0 +1,18 @@
+/* Default variant skin for Nuxt UI (lane NX-default). Import it with the skin you merge: it makes
+   Tailwind generate that skin's classes and sets the variables they read, only under its variant. */
+@source "../../dist/nuxt-ui/skins/default.js";
+
+@layer theme {
+  :where([data-ods-variant=default]) {
+    --_ods-nx-button-h-sm: var(--ods-button-size-sm);
+    --_ods-nx-button-h-md: var(--ods-button-size-md);
+    --_ods-nx-button-h-lg: var(--ods-button-size-lg);
+    --_ods-nx-button-px: var(--ods-button-padding-inline);
+    --_ods-nx-button-primary-fill: var(--ods-color-primary);
+    --_ods-nx-button-primary-fill-hover: var(--ods-color-primary-hover);
+    --_ods-nx-button-primary-fill-pressed: var(--ods-color-primary-pressed);
+    --_ods-nx-button-primary-text: var(--ods-text-on-primary);
+    --_ods-nx-field-h-md: var(--ods-field-size-md);
+    --_ods-nx-field-radius: var(--ods-radius-field);
+  }
+}
