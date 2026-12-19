@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
 import { chromium } from '@playwright/test'
-import { createSSRApp, h } from 'vue'
+import { Suspense, createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { themeBootstrap } from '@osmova/design-system'
 import { createDesignSystem, useDesignSystem } from '@osmova/design-system/vue'
@@ -24,6 +24,14 @@ const requestApp = createSSRApp(toggle(h, useDesignSystem))
 requestApp.use(createDesignSystem({ darkClass: 'dark', mode: 'light', persist: false }))
 requestApp.runWithContext(() => useDesignSystem()).set({ mode: 'dark' })
 const requestHtml = await renderToString(requestApp)
+// Theme markup inside an async setup under <Suspense>: it hydrates after app.mount() returns.
+const suspended = (h, Suspense, useDesignSystem, inner) => {
+  const Late = { async setup() { const ds = useDesignSystem(); await new Promise((r) => setTimeout(r, 50)); return () => h('span', { id: 'early', class: ds.scheme.value }, [h(inner)]) } }
+  return { render: () => h(Suspense, null, { default: () => h(Late) }) }
+}
+const suspenseApp = createSSRApp(suspended(h, Suspense, useDesignSystem, toggle(h, useDesignSystem)))
+suspenseApp.use(createDesignSystem({ darkClass: 'dark' }))
+const suspenseHtml = await renderToString(suspenseApp)
 
 const options = { variant: 'shadcn', shadcnBaseColor: 'zinc', darkClass: 'dark', storageKey: 'app.theme' }
 const strict = "default-src 'none'; script-src 'self'"
@@ -99,6 +107,23 @@ app.mount('#app')
 await nextTick()
 const el = document.getElementById('toggle')
 window.hydrated = { beforeMount, cls: el.className, pressed: el.getAttribute('aria-pressed'), drift: observer.takeRecords().map((r) => r.attributeName) }
+</script></body></html>`],
+  '/hydrate-suspense.html': ['', `<!doctype html><html data-ods-dark-class="dark"><head><script src="/dist/bootstrap.js"></script>
+<script type="importmap">{"imports":{"vue":"/vue.js"}}</script></head><body><div id="app">${suspenseHtml}</div>
+<script type="module">
+import { Suspense, createSSRApp, h, nextTick } from 'vue'
+import { createDesignSystem, useDesignSystem } from '/dist/vue/index.js'
+const logged = []
+const error = console.error
+console.error = (...args) => { logged.push(args.join(' ')); error(...args) }
+const app = createSSRApp((${suspended.toString()})(h, Suspense, useDesignSystem, (${toggle.toString()})(h, useDesignSystem)))
+app.config.warnHandler = (msg) => logged.push(msg)
+app.use(createDesignSystem({ darkClass: 'dark' }))
+app.mount('#app')
+await new Promise((r) => setTimeout(r, 300))
+await nextTick()
+const el = document.getElementById('toggle')
+window.hydrated = { early: document.getElementById('early').className, cls: el.className, pressed: el.getAttribute('aria-pressed'), text: el.textContent, logged }
 </script></body></html>`],
   '/vue.html': ['', `<!doctype html><html><head><script type="importmap">{"imports":{"vue":"/vue.js"}}</script></head><body><div id="app"></div>
 <script type="module">
@@ -220,6 +245,14 @@ try {
   await page.goto(`${origin}/hydrate-request.html`)
   await page.waitForFunction(() => window.hydrated)
   assert.deepEqual(await page.evaluate(() => window.hydrated), { beforeMount: 'dark', cls: 'dark', pressed: 'true', drift: [] })
+  checks += 2
+
+  // Async <Suspense> subtree: hydrates with the server state, then switches; no mismatch.
+  assert.match(suspenseHtml, /<span id="early" class="light"><button id="toggle" class="light" aria-pressed="false">/)
+  await seed({ 'ods.theme': { mode: 'dark' } }, 'light')
+  await page.goto(`${origin}/hydrate-suspense.html`)
+  await page.waitForFunction(() => window.hydrated)
+  assert.deepEqual(await page.evaluate(() => window.hydrated), { early: 'dark', cls: 'dark', pressed: 'true', text: 'dark', logged: [] })
   checks += 2
 
   // /vue plugin in a real app: reactive refs, then unmount removes every runtime marker.

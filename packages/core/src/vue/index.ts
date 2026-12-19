@@ -1,4 +1,7 @@
-import { computed, inject, shallowRef, type App, type ComputedRef, type InjectionKey, type ShallowRef } from 'vue'
+import {
+  computed, getCurrentInstance, inject, onMounted, shallowRef,
+  type App, type ComputedRef, type InjectionKey, type Ref, type ShallowRef,
+} from 'vue'
 
 import { createDesignController, type ControllerOptions, type DesignController } from '../runtime/controller.js'
 import type { DesignMode, DesignPatch, DesignScheme, DesignState, InkColor, ShadcnAccent, ShadcnBaseColor, VariantName } from '../runtime/types.js'
@@ -23,6 +26,9 @@ export interface DesignSystemPlugin {
 
 export const DESIGN_SYSTEM_KEY: InjectionKey<DesignSystemContext> = Symbol('osmova-design-system')
 
+// Client contexts -> the state the server rendered, for components that hydrate late.
+const serverViews = new WeakMap<DesignSystemContext, () => Readonly<DesignState>>()
+
 /** Vue plugin: options own a controller destroyed at the last unmount; a given one is kept. */
 export function createDesignSystem(source: ControllerOptions | DesignController = {}): DesignSystemPlugin {
   const owned = !isController(source)
@@ -46,23 +52,16 @@ export function createDesignSystem(source: ControllerOptions | DesignController 
       const unsubscribe = controller.subscribe((value) => {
         state.value = mounted ? value : requested()
       })
-      app.provide(DESIGN_SYSTEM_KEY, {
-        controller,
-        state,
-        mode: computed(() => state.value.mode),
-        scheme: computed(() => state.value.scheme),
-        isDark: computed(() => state.value.scheme === 'dark'),
-        variant: computed(() => state.value.variant),
-        shadcnBaseColor: computed(() => state.value.shadcnBaseColor),
-        shadcnAccent: computed(() => state.value.shadcnAccent),
-        inkColor: computed(() => state.value.inkColor),
-        set: (patch) => controller.set(patch),
-      })
+      const context = contextOf(controller, state)
+      app.provide(DESIGN_SYSTEM_KEY, context)
+      let serverView: Readonly<DesignState> | null = null
+      if (!mounted) serverViews.set(context, () => serverView ?? requested())
       installs++
       controller.start()
       if (mounted) state.value = controller.get()
       const mount = app.mount
       app.mount = ((...args: Parameters<typeof mount>) => {
+        serverView = requested()
         const instance = mount.apply(app, args)
         mounted = true
         state.value = controller.get()
@@ -84,7 +83,30 @@ export function useDesignSystem(): DesignSystemContext {
   if (!context) {
     throw new Error('[osmova-design-system] useDesignSystem() needs app.use(createDesignSystem()) first.')
   }
-  return context
+  const serverView = serverViews.get(context)
+  // A component hydrating server markup (its DOM node is known before setup) can resolve after
+  // app.mount() returns, under an async <Suspense>: it renders the server state until mounted.
+  const instance = getCurrentInstance()
+  if (!serverView || !instance?.vnode.el) return context
+  const view = serverView()
+  const mounted = shallowRef(false)
+  onMounted(() => { mounted.value = true })
+  return contextOf(context.controller, computed(() => (mounted.value ? context.state.value : view)))
+}
+
+function contextOf(controller: DesignController, state: Readonly<Ref<Readonly<DesignState>>>): DesignSystemContext {
+  return {
+    controller,
+    state: state as Readonly<ShallowRef<Readonly<DesignState>>>,
+    mode: computed(() => state.value.mode),
+    scheme: computed(() => state.value.scheme),
+    isDark: computed(() => state.value.scheme === 'dark'),
+    variant: computed(() => state.value.variant),
+    shadcnBaseColor: computed(() => state.value.shadcnBaseColor),
+    shadcnAccent: computed(() => state.value.shadcnAccent),
+    inkColor: computed(() => state.value.inkColor),
+    set: (patch) => controller.set(patch),
+  }
 }
 
 function isController(value: unknown): value is DesignController {
