@@ -1,0 +1,69 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { ODS_TAILWIND_KEYS, mergeSkins, odsTwMergeConfig } from '@osmova/design-system/nuxt-ui'
+
+const shadcn = {
+  variant: 'shadcn',
+  ui: {
+    button: {
+      slots: { base: 'h-[var(--s-h)]', label: ['s-label'] },
+      variants: { size: { md: { base: 's-md', leadingIcon: 's-icon' } }, block: { true: 's-block' } },
+      compoundVariants: [{ color: 'primary', variant: 'solid', class: 's-compound' }],
+    },
+  },
+}
+const base = {
+  variant: 'default',
+  ui: {
+    button: {
+      slots: { base: ['d-base', 'd-base-2'] },
+      variants: { size: { md: 'd-md' }, block: { true: { base: 'd-block' } } },
+      compoundVariants: [{ color: 'primary', variant: 'solid', class: 'd-compound' }],
+    },
+    input: { slots: { base: 'd-input' } },
+  },
+}
+
+test('mergeSkins concatenates slots and variant values per slot in canonical order, whatever the argument order', () => {
+  for (const skins of [[base, shadcn], [shadcn, base]]) {
+    const ui = mergeSkins(skins)
+    assert.deepEqual(ui.button.slots, { base: 'd-base d-base-2 h-[var(--s-h)]', label: 's-label' })
+    assert.deepEqual(ui.button.variants.size.md, { base: 'd-md s-md', leadingIcon: 's-icon' })
+    assert.deepEqual(ui.button.variants.block.true, { base: 'd-block s-block' })
+    assert.deepEqual(ui.button.compoundVariants.map((c) => c.class), ['d-compound', 's-compound'])
+    assert.deepEqual(ui.input, { slots: { base: 'd-input' } })
+    assert.equal('defaultVariants' in ui.button, false)
+  }
+})
+
+test('the app config merges last by the same rules and alone sets defaultVariants', () => {
+  const ui = mergeSkins([base], {
+    colors: { primary: 'blue' },
+    button: { slots: { base: 'app-base' }, compoundVariants: [{ color: 'neutral', class: 'app' }], defaultVariants: { size: 'lg' } },
+    card: { slots: { root: 'app-card' } },
+  })
+  assert.equal(ui.button.slots.base, 'd-base d-base-2 app-base')
+  assert.deepEqual(ui.button.compoundVariants.map((c) => c.class), ['d-compound', 'app'])
+  assert.deepEqual(ui.button.defaultVariants, { size: 'lg' })
+  assert.deepEqual(ui.colors, { primary: 'blue' })
+  assert.deepEqual(ui.card, { slots: { root: 'app-card' } })
+})
+
+test('mergeSkins rejects skin defaultVariants, unknown keys, unknown and repeated variants', () => {
+  assert.throws(() => mergeSkins([{ variant: 'default', ui: { button: { defaultVariants: { size: 'sm' } } } }]), /defaultVariants/)
+  assert.throws(() => mergeSkins([{ variant: 'default', ui: { button: { slot: { base: 'x' } } } }]), /unknown keys: slot/)
+  assert.throws(() => mergeSkins([{ variant: 'material', ui: {} }]), /unknown skin variant/)
+  assert.throws(() => mergeSkins([base, base]), /given twice/)
+})
+
+test('the twMerge config registers every ODS key and keeps the app tv config', () => {
+  const ui = mergeSkins([], { tv: { twMerge: true, twMergeConfig: { extend: { theme: { color: ['brand'] } }, cacheSize: 10 } } })
+  assert.equal(ui.tv.twMerge, true)
+  assert.equal(ui.tv.twMergeConfig.cacheSize, 10)
+  assert.deepEqual(ui.tv.twMergeConfig.extend.theme.color, ['brand', ...ODS_TAILWIND_KEYS.color])
+  for (const group of ['color', 'radius', 'spacing', 'text', 'shadow']) {
+    assert.ok(odsTwMergeConfig.extend.theme[group].length > 0, group)
+    assert.deepEqual(mergeSkins([]).tv.twMergeConfig.extend.theme[group], [...ODS_TAILWIND_KEYS[group]])
+  }
+  assert.ok(ODS_TAILWIND_KEYS.text.includes('ods-body') && ODS_TAILWIND_KEYS.color.includes('ods-primary'))
+})
