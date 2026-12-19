@@ -1,9 +1,174 @@
-/* shadcn variant skin for Nuxt UI (lane NX-shadcn). Same contract as `default.css`. */
+/* shadcn variant skin for Nuxt UI (lane NX-shadcn). Import it with the skin you merge: it makes
+   Tailwind generate that skin's classes and sets the variables they read, only under its variant.
+   Values are the shadcn New York grammar as the shadcn tokens express it: opaque surfaces from the
+   base colour palette, neutral outlines with a light shadow, and a 3px focus halo. */
 @source "../../dist/nuxt-ui/skins/shadcn.js";
 @source "../../dist/nuxt-ui/skins/roles.js";
 @source "../../dist/nuxt-ui/skins/shared.js";
 
 @layer theme {
   :where([data-ods-variant=shadcn]) {
+    --_ods-nx-focus-paint: var(--ods-focus-ring-paint);
+    --_ods-nx-focus-width: var(--ods-focus-ring-spread);
+    --_ods-nx-focus-edge: var(--ods-stroke-focus);
+
+    --_ods-nx-button-radius: var(--ods-button-radius);
+    --_ods-nx-button-disabled-opacity: var(--ods-disabled-opacity);
+    --_ods-nx-button-h-xs: var(--ods-control-size-xs);
+    --_ods-nx-button-h-sm: var(--ods-button-size-sm);
+    --_ods-nx-button-h-md: var(--ods-button-size-md);
+    --_ods-nx-button-h-lg: var(--ods-button-size-lg);
+    --_ods-nx-button-h-xl: var(--ods-control-size-xl);
+    --_ods-nx-button-px: var(--ods-button-padding-inline);
+    --_ods-nx-button-px-dense: var(--ods-button-dense-padding-inline);
+    --_ods-nx-button-gap: var(--ods-button-icon-gap);
+    --_ods-nx-button-gap-dense: var(--ods-button-dense-icon-gap);
+    --_ods-nx-button-icon: var(--ods-button-icon-size);
+    --_ods-nx-button-icon-dense: var(--ods-button-dense-icon-size);
+    /* Neutral is the shadcn outline button: page fill, input edge, accent on hover. The secondary
+       button (muted fill) is `color="secondary"`, through the role bindings. */
+    --_ods-nx-button-neutral-text: var(--ods-fg-default);
+    --_ods-nx-button-neutral-fill: var(--ods-control-fill-default);
+    --_ods-nx-button-neutral-hover: var(--ods-control-fill-hover);
+    --_ods-nx-button-neutral-pressed: var(--ods-control-fill-pressed);
+    --_ods-nx-button-neutral-border: var(--ods-border-width-control);
+    --_ods-nx-button-neutral-stroke: var(--ods-control-stroke-strong);
+    /* Outline buttons keep the neutral frame whatever their colour; only the text takes the role ink. */
+    --_ods-nx-button-outline-fill: var(--ods-control-fill-default);
+    --_ods-nx-button-outline-hover: var(--ods-control-fill-hover);
+    --_ods-nx-button-outline-pressed: var(--ods-control-fill-pressed);
+    --_ods-nx-button-outline-stroke: var(--ods-control-stroke-strong);
+    --_ods-nx-button-outline-shadow: var(--ods-shadow-xs);
+    --_ods-nx-button-ghost-hover: var(--ods-control-fill-hover);
+    --_ods-nx-button-ghost-pressed: var(--ods-control-fill-pressed);
+
+    --_ods-nx-field-radius: var(--ods-radius-field);
+    --_ods-nx-field-h-sm: var(--ods-field-size-sm);
+    --_ods-nx-field-h-md: var(--ods-field-size-md);
+    --_ods-nx-field-h-lg: var(--ods-field-size-lg);
+    --_ods-nx-field-px: var(--ods-field-padding-inline);
+    --_ods-nx-field-bg: var(--ods-field-bg);
+    --_ods-nx-field-bg-hover: var(--ods-field-bg-hover);
+    --_ods-nx-field-bg-disabled: var(--ods-field-bg-disabled);
+    --_ods-nx-field-disabled-opacity: var(--ods-disabled-opacity);
+    --_ods-nx-field-stroke: var(--ods-field-border);
+    --_ods-nx-field-shadow: var(--ods-shadow-xs);
+    --_ods-nx-field-text: var(--ods-fg-default);
+    --_ods-nx-field-placeholder: var(--ods-field-placeholder);
+    --_ods-nx-field-invalid-stroke: var(--ods-stroke-error);
+    --_ods-nx-field-invalid-halo: 0 0 0 var(--ods-focus-ring-spread) color-mix(in srgb, var(--ods-stroke-error) 20%, transparent);
+    --_ods-nx-field-label-size: var(--ods-field-label-size);
+    --_ods-nx-field-label-weight: var(--ods-field-label-weight);
+    --_ods-nx-field-label-text: var(--ods-fg-default);
+    --_ods-nx-field-label-gap: var(--ods-field-label-gap);
+    --_ods-nx-field-description-text: var(--ods-field-description-color);
+    --_ods-nx-field-help-gap: var(--ods-field-help-gap);
+    --_ods-nx-field-error-size: var(--ods-field-error-size);
+    --_ods-nx-field-error-text: var(--ods-fg-negative);
+    --_ods-nx-field-hint-size: var(--ods-field-hint-size);
+
+    --_ods-nx-disabled-opacity: var(--ods-disabled-opacity);
+    --_ods-nx-check-radius: var(--ods-radius-check);
+    --_ods-nx-check-stroke: var(--ods-control-stroke-strong);
+    --_ods-nx-check-label-weight: var(--ods-font-weight-medium);
+    --_ods-nx-check-label-text: var(--ods-fg-default);
+    --_ods-nx-switch-track: var(--ods-shadcn-input);
+    --_ods-nx-switch-thumb: var(--ods-shadcn-background);
+    --_ods-nx-switch-thumb-shadow: 0 0 #0000;
+
+    /* Cards and dialogs separate their parts by spacing, not by rules. */
+    --_ods-nx-card-radius: var(--ods-card-radius);
+    --_ods-nx-card-bg: var(--ods-card-bg);
+    --_ods-nx-card-stroke: var(--ods-card-border);
+    --_ods-nx-card-divider: transparent;
+    --_ods-nx-card-shadow: var(--ods-card-shadow);
+    --_ods-nx-badge-radius: var(--ods-badge-radius);
+    --_ods-nx-badge-min-h: var(--ods-badge-min-height);
+    --_ods-nx-badge-padding: var(--ods-badge-padding);
+    --_ods-nx-badge-neutral-fill: transparent;
+    --_ods-nx-badge-neutral-text: var(--ods-fg-default);
+    --_ods-nx-badge-neutral-stroke: var(--ods-border);
+    --_ods-nx-avatar-bg: var(--ods-surface-muted);
+    --_ods-nx-avatar-text: var(--ods-fg-default);
+    --_ods-nx-separator-stroke: var(--ods-separator-color);
+    --_ods-nx-separator-text: var(--ods-fg-muted);
+    --_ods-nx-alert-radius: var(--ods-radius-lg);
+
+    --_ods-nx-tooltip-bg: var(--ods-tooltip-bg);
+    --_ods-nx-tooltip-text: var(--ods-tooltip-fg);
+    --_ods-nx-tooltip-stroke: transparent;
+    --_ods-nx-tooltip-radius: var(--ods-radius-control);
+    --_ods-nx-menu-bg: var(--ods-menu-bg);
+    --_ods-nx-menu-stroke: var(--ods-menu-border);
+    --_ods-nx-menu-radius: var(--ods-menu-radius);
+    --_ods-nx-menu-shadow: var(--ods-menu-shadow);
+    --_ods-nx-menu-padding: var(--ods-space-xs);
+    --_ods-nx-menu-item-radius: var(--ods-radius-item);
+    --_ods-nx-menu-item-text: var(--ods-fg-default);
+    --_ods-nx-menu-item-hover: var(--ods-control-fill-hover);
+    --_ods-nx-menu-item-min-h: var(--ods-menu-item-min-height);
+    --_ods-nx-menu-item-py: var(--ods-menu-item-padding-block);
+    --_ods-nx-menu-item-px: var(--ods-menu-item-padding-inline);
+    --_ods-nx-dialog-bg: var(--ods-bg-canvas);
+    --_ods-nx-dialog-divider: transparent;
+    --_ods-nx-dialog-title: var(--ods-fg-strong);
+    --_ods-nx-dialog-overlay: var(--ods-bg-overlay);
+    --_ods-nx-dialog-radius: var(--ods-radius-lg);
+    --_ods-nx-dialog-stroke: var(--ods-border);
+    --_ods-nx-dialog-shadow: var(--ods-shadow-lg);
+
+    /* Tabs: a muted track padded by 0.1875rem (3px) around a raised thumb in the page colour. */
+    --_ods-nx-tabs-padding: 0.1875rem;
+    --_ods-nx-tabs-radius: var(--ods-tab-radius);
+    --_ods-nx-tabs-track-radius: calc(var(--ods-tab-radius) + 0.1875rem);
+    --_ods-nx-tabs-min-h: calc(var(--ods-tab-min-height) - 0.375rem);
+    --_ods-nx-tabs-px: var(--ods-space-sm);
+    --_ods-nx-tabs-py: var(--ods-space-xs);
+    --_ods-nx-tabs-text: var(--ods-fg-default);
+    --_ods-nx-tabs-track: var(--ods-segmented-track-bg);
+    --_ods-nx-tabs-thumb: var(--ods-segmented-thumb-bg);
+    --_ods-nx-tabs-thumb-text: var(--ods-tab-active-text);
+    --_ods-nx-tabs-thumb-shadow: var(--ods-shadow-sm);
+  }
+
+  /* Dark: the unchecked switch thumb is the foreground, as in shadcn. */
+  :where([data-ods-variant=shadcn][data-ods-scheme=dark]) {
+    --_ods-nx-switch-thumb: var(--ods-shadcn-foreground);
+  }
+
+  /* Role paint resolves on the part itself, where its role bindings (roles.ts) are set. */
+  :where([data-ods-variant=shadcn] [data-slot]) {
+    --_ods-nx-button-solid-text: var(--_ods-nx-role-on);
+    --_ods-nx-button-solid-fill: var(--_ods-nx-role-fill);
+    --_ods-nx-button-solid-hover: var(--_ods-nx-role-hover);
+    --_ods-nx-button-solid-pressed: var(--_ods-nx-role-pressed);
+    --_ods-nx-button-tint-text: var(--_ods-nx-role-fg);
+    --_ods-nx-button-soft-fill: var(--_ods-nx-role-soft);
+    --_ods-nx-button-soft-hover: color-mix(in srgb, var(--_ods-nx-role-soft), var(--_ods-nx-role-fill) 10%);
+    --_ods-nx-button-soft-pressed: color-mix(in srgb, var(--_ods-nx-role-soft), var(--_ods-nx-role-fill) 18%);
+    --_ods-nx-check-stroke-on: var(--_ods-nx-role-fill);
+    --_ods-nx-check-fill: var(--_ods-nx-role-fill);
+    --_ods-nx-check-on: var(--_ods-nx-role-on);
+    --_ods-nx-switch-fill: var(--_ods-nx-role-fill);
+    --_ods-nx-switch-thumb-on: var(--_ods-nx-role-on);
+    --_ods-nx-badge-fill: var(--_ods-nx-role-fill);
+    --_ods-nx-badge-on: var(--_ods-nx-role-on);
+    --_ods-nx-badge-soft: var(--_ods-nx-role-soft);
+    --_ods-nx-badge-tint: var(--_ods-nx-role-fg);
+    --_ods-nx-alert-fill: var(--_ods-nx-role-fill);
+    --_ods-nx-alert-on: var(--_ods-nx-role-on);
+    /* The subtle alert is the shadcn alert: card surface and edge, text in the role ink. */
+    --_ods-nx-alert-soft: var(--ods-card-bg);
+    --_ods-nx-alert-tint: var(--_ods-nx-role-fg);
+    --_ods-nx-alert-stroke: var(--ods-card-border);
+    /* Progress: the role fill on a track of the same colour at 20%. */
+    --_ods-nx-progress-fill: var(--_ods-nx-role-fill);
+    --_ods-nx-progress-track: color-mix(in srgb, var(--_ods-nx-role-fill) 20%, transparent);
+  }
+
+  /* A checked radio keeps the page fill inside its edge; the edge and the dot take the role fill. */
+  :where([data-ods-variant=shadcn] [role=radio] [data-slot=indicator]) {
+    --_ods-nx-check-fill: transparent;
+    --_ods-nx-check-on: var(--_ods-nx-role-fill);
   }
 }
