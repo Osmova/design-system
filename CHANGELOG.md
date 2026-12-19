@@ -4,11 +4,28 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## [Unreleased]
+## [0.12.2] — 2026-12-19
 
 ### Fixed
 
+- **shadcn dark error text with an accent on Zinc or Stone.** With `shadcnAccent: 'blue'` on the Zinc or Stone palette in dark, `--qds-fg-negative` resolved to the light destructive red (`#d70000`, 3.7:1 on the page, 2.8:1 on muted). The dark accent rule now re-emits every token its light twin sets, so the dark value (`#ff6467`) applies and reaches 4.5:1 on every palette surface.
 - **Role state tokens resolve in every variant.** `--qds-color-<role>-hover`, `--qds-color-<role>-pressed` and `--qds-text-on-<role>-pressed-mix` for all seven roles, plus `--qds-surface-secondary-soft`, were declared only by shadcn. Every variant now derives them from its own role colour and fill-state mix; shadcn keeps its tuned values.
+
+### Changed
+
+- **Osmova tertiary selection marks.** Checkbox, radio, toggle and slider marks with `color="tertiary"` use the 3:1 green foreground in light, like `secondary`.
+
+### Gallery
+
+- **The catalog page lists the whole Quasar catalog.** Every core component and visual plugin, grouped by family, with a filter, a pinned family bar, a link to its live sample on the page and a link to its Storybook playground. The samples that were missing are added.
+- The variant lab follows the `DESIGN_SYSTEM_VARIANTS` order.
+
+### Storybook
+
+- Introduction, Getting started, Theming and Accessibility guides.
+- A docs page for every component, with a one-line summary and a link to its Quasar API page.
+- New stories: `QPageScroller`, `QPage`, `QPageContainer`, `QToolbarTitle`, the Overlays overview and all 23 spinners. A `Components/<Family>/<QName>` story now counts as catalog coverage.
+- The accessibility addon, Osmova Design System branding, and labelled toolbar menus.
 
 ## [0.12.1] — 2026-12-06
 
