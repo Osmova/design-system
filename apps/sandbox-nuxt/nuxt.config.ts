@@ -22,7 +22,9 @@ export default defineNuxtConfig({
   // Same options and package version, same bootstrap string: a strict CSP can allow its hash.
   runtimeConfig: { odsBootstrapHash: `'sha256-${createHash('sha256').update(ODS_BOOTSTRAP).digest('base64')}'` },
   routeRules: { '/spa': { ssr: false } },
-  vite: { define: { __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'true' } },
+  // Mismatch details for the hydration gates; devtools hooks expose each node's owning component
+  // (__vueParentComponent) to the inventory's rendered-ownership walk.
+  vite: { define: { __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'true', __VUE_PROD_DEVTOOLS__: 'true' } },
   telemetry: false,
   devtools: { enabled: false },
   compatibilityDate: '2026-12-01',

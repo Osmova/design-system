@@ -1,0 +1,242 @@
+{
+  "library": "@nuxt/ui",
+  "version": "4.13.2",
+  "sourceHash": "sha256-Jwm/sod/r30HmSguZq2Mxy7Gd5gUT8mPGmM7C7nboP4=",
+  "fixture": "/tier1",
+  "components": {
+    "Alert": {
+      "slots": [
+        "description",
+        "root",
+        "title",
+        "wrapper"
+      ],
+      "unslotted": [],
+      "extraSlots": []
+    },
+    "Avatar": {
+      "slots": [
+        "fallback",
+        "root"
+      ],
+      "unslotted": [],
+      "extraSlots": []
+    },
+    "Badge": {
+      "slots": [
+        "base"
+      ],
+      "unslotted": [],
+      "extraSlots": []
+    },
+    "Button": {
+      "slots": [
+        "base",
+        "label",
+        "leadingIcon"
+      ],
+      "unslotted": [],
+      "extraSlots": []
+    },
+    "Card": {
+      "slots": [
+        "body",
+        "footer",
+        "header",
+        "root"
+      ],
+      "unslotted": [],
+      "extraSlots": []
+    },
+    "Checkbox": {
+      "slots": [
+        "base",
+        "container",
+        "icon",
+        "indicator",
+        "label",
+        "root",
+        "wrapper"
+      ],
+      "unslotted": [],
+      "extraSlots": []
+    },
+    "DropdownMenuContent": {
+      "slots": [
+        "content",
+        "group",
+        "item",
+        "itemLabel",
+        "itemTrailing",
+        "itemWrapper",
+        "viewport"
+      ],
+      "unslotted": [
+        {
+          "tag": "div",
+          "under": null
+        }
+      ],
+      "extraSlots": []
+    },
+    "FormField": {
+      "slots": [
+        "description",
+        "error",
+        "help",
+        "label",
+        "labelWrapper",
+        "root",
+        "wrapper"
+      ],
+      "unslotted": [
+        {
+          "tag": "div",
+          "under": "root"
+        }
+      ],
+      "extraSlots": []
+    },
+    "Input": {
+      "slots": [
+        "base",
+        "root"
+      ],
+      "unslotted": [],
+      "extraSlots": []
+    },
+    "Modal": {
+      "slots": [
+        "body",
+        "close",
+        "content",
+        "description",
+        "footer",
+        "header",
+        "overlay",
+        "title",
+        "wrapper"
+      ],
+      "unslotted": [],
+      "extraSlots": []
+    },
+    "Progress": {
+      "slots": [
+        "base",
+        "indicator",
+        "root"
+      ],
+      "unslotted": [],
+      "extraSlots": []
+    },
+    "RadioGroup": {
+      "slots": [
+        "base",
+        "container",
+        "fieldset",
+        "indicator",
+        "item",
+        "label",
+        "root",
+        "wrapper"
+      ],
+      "unslotted": [],
+      "extraSlots": []
+    },
+    "Select": {
+      "slots": [
+        "base",
+        "content",
+        "group",
+        "item",
+        "itemLabel",
+        "itemTrailing",
+        "itemTrailingIcon",
+        "itemWrapper",
+        "placeholder",
+        "trailing",
+        "trailingIcon",
+        "value",
+        "viewport"
+      ],
+      "unslotted": [
+        {
+          "tag": "div",
+          "under": null
+        }
+      ],
+      "extraSlots": []
+    },
+    "Separator": {
+      "slots": [
+        "border",
+        "container",
+        "label",
+        "root"
+      ],
+      "unslotted": [],
+      "extraSlots": []
+    },
+    "Switch": {
+      "slots": [
+        "base",
+        "container",
+        "label",
+        "root",
+        "thumb",
+        "wrapper"
+      ],
+      "unslotted": [],
+      "extraSlots": []
+    },
+    "Tabs": {
+      "slots": [
+        "content",
+        "indicator",
+        "label",
+        "list",
+        "root",
+        "trigger"
+      ],
+      "unslotted": [],
+      "extraSlots": []
+    },
+    "Textarea": {
+      "slots": [
+        "base",
+        "root"
+      ],
+      "unslotted": [],
+      "extraSlots": []
+    },
+    "Toaster": {
+      "slots": [
+        "viewport"
+      ],
+      "unslotted": [
+        {
+          "tag": "div",
+          "under": null
+        }
+      ],
+      "extraSlots": []
+    },
+    "Tooltip": {
+      "slots": [
+        "content",
+        "text"
+      ],
+      "unslotted": [
+        {
+          "tag": "div",
+          "under": null
+        },
+        {
+          "tag": "span",
+          "under": "content"
+        }
+      ],
+      "extraSlots": []
+    }
+  }
+}

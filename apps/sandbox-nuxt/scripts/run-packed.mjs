@@ -1,7 +1,7 @@
 // Packs core, installs the tarball with the pinned Nuxt stack in a fresh directory, builds the
 // fixture twice (ODS and control) and runs the Playwright gates against both servers. The install
 // is frozen to the committed lockfile unless --update-lock rewrites it.
-// Usage: run-packed.mjs [--update-lock] [--keep] [--evidence <dir>] [-- <playwright args>]
+// Usage: run-packed.mjs [--update-lock] [--update-inventory] [--keep] [--evidence <dir>] [-- <playwright args>]
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -17,6 +17,7 @@ const split = args.indexOf('--')
 const flags = split === -1 ? args : args.slice(0, split)
 const extra = split === -1 ? [] : args.slice(split + 1)
 const updateLock = flags.includes('--update-lock')
+const updateInventory = flags.includes('--update-inventory')
 const evidence = flags.includes('--evidence') ? resolve(flags[flags.indexOf('--evidence') + 1]) : null
 const pkg = JSON.parse(readFileSync(join(app, 'package.json'), 'utf8'))
 const releaseAge = readFileSync(join(core, '../../pnpm-workspace.yaml'), 'utf8').match(/^minimumReleaseAge:\s*(\d+)/m)?.[1]
@@ -27,7 +28,7 @@ try {
   assert.ok(releaseAge, 'minimumReleaseAge missing from the workspace settings')
   execFileSync('pnpm', ['pack', '--pack-destination', work], { cwd: core, stdio: ['ignore', 'ignore', 'inherit'] })
   renameSync(join(work, readdirSync(work).find((f) => f.endsWith('.tgz'))), join(work, 'core.tgz'))
-  for (const entry of ['app', 'public', 'server', 'tests', 'nuxt.config.ts', 'package.json', 'playwright.config.ts', 'tsconfig.json', 'pnpm-lock.yaml']) {
+  for (const entry of ['app', 'inventory', 'public', 'scripts', 'server', 'tests', 'nuxt.config.ts', 'package.json', 'playwright.config.ts', 'tsconfig.json', 'pnpm-lock.yaml']) {
     if (existsSync(join(app, entry))) cpSync(join(app, entry), join(work, entry), { recursive: true })
   }
   writeFileSync(join(work, 'pnpm-workspace.yaml'), [
@@ -51,7 +52,13 @@ try {
   run('pnpm', ['exec', 'nuxt', 'build'], { ODS_SANDBOX_CONTROL: '1' })
   renameSync(join(work, '.output'), join(work, '.output-control'))
   run('pnpm', ['exec', 'nuxt', 'build'])
-  run('pnpm', ['exec', 'playwright', 'test', ...extra], evidence ? { ODS_EVIDENCE: evidence } : {})
+  // Candidates from the installed sources (drift fails), then the browser gates (rendered ownership).
+  run('node', ['scripts/inventory.mjs', ...(updateInventory ? ['--write'] : [])])
+  run('pnpm', ['exec', 'playwright', 'test', ...extra], {
+    ...(evidence ? { ODS_EVIDENCE: evidence } : {}),
+    ...(updateInventory ? { ODS_INVENTORY_WRITE: '1' } : {}),
+  })
+  if (updateInventory) cpSync(join(work, 'inventory'), join(app, 'inventory'), { recursive: true })
 } finally {
   if (flags.includes('--keep')) console.log(`fixture kept in ${work}`)
   else rmSync(work, { recursive: true, force: true })
