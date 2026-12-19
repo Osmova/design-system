@@ -116,3 +116,19 @@ test('runtime and publish still require the structure, native and parity gates',
   }
   assert.match(scripts['verify:publish'], /\btest:runtime(?:\s|$)/)
 })
+
+// An unqualified Sass call (`qds-shadow(4)` without its module namespace) is emitted
+// verbatim and the custom property becomes invalid at computed-value time.
+test('no built bundle ships an unevaluated qds-* function in a custom property', () => {
+  const files = (dir) => readdirSync(new URL(dir, root), { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory() ? files(`${dir}${entry.name}/`) : entry.name.endsWith('.css') ? [`${dir}${entry.name}`] : [])
+  const bundles = files('dist/css/')
+  assert.ok(bundles.length >= 18, `found ${bundles.length} built bundles`)
+  const unevaluated = new Set()
+  for (const path of bundles) {
+    postcss.parse(read(path)).walkDecls(/^--_?qds-/, (decl) => {
+      if (/(?<![\w-])qds-[a-z0-9-]+\(/.test(decl.value)) unevaluated.add(`${path}: ${decl.prop}: ${decl.value}`)
+    })
+  }
+  assert.deepEqual([...unevaluated], [])
+})
