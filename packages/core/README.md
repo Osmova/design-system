@@ -50,6 +50,67 @@ remembers the choice in `localStorage` (`ods.theme`; records from the Quasar pac
 | `./tailwind/dark` | Opt-in: Tailwind's `dark:` follows `data-ods-scheme` |
 | `./daisyui` | daisyUI 5 `ods` theme for the plugin path (`themes: false`) |
 | `./daisyui/cdn.css` | The same theme for the CDN path, loaded after daisyUI's `themes.css` |
+| `./nuxt-ui/theme.css` | Nuxt UI 4 `--ui-*` colours, text, backgrounds, borders and radius from the ODS tokens |
+| `./nuxt-ui` | `mergeSkins()` and `odsTwMergeConfig` for Nuxt UI's `app.config.ts` |
+
+## Nuxt UI
+
+Tested with Nuxt 4.7.1, Nuxt UI 4.13.2 and Tailwind CSS 4.3.5, from the packed package, SSR and client-only routes.
+Every variant works at theme level: Nuxt UI components keep their own shapes and read the ODS colours, surfaces,
+borders and control radius through the `--ui-*` variables. Skinned variants, which also restyle component
+geometry, are not shipped yet.
+
+ODS owns colour mode. Turn off Nuxt UI's (do not install `@nuxtjs/color-mode`), put the bootstrap in the head and
+install the Vue plugin with the same options:
+
+```ts
+// nuxt.config.ts
+import { themeBootstrapSource } from '@osmova/design-system'
+
+const ODS_OPTIONS = { darkClass: 'dark' } // Nuxt UI's `dark:` variant reads `.dark` on <html>
+
+export default defineNuxtConfig({
+  modules: ['@nuxt/ui'],
+  css: ['~/assets/main.css'],
+  ui: { colorMode: false },
+  app: {
+    head: { script: [{ key: 'ods-bootstrap', innerHTML: themeBootstrapSource(ODS_OPTIONS), tagPriority: 'critical' }] },
+  },
+})
+```
+
+```ts
+// app/plugins/ods.ts: universal, so server and client render the same theme until hydration ends
+import { createDesignSystem } from '@osmova/design-system/vue'
+
+export default defineNuxtPlugin((nuxtApp) => {
+  nuxtApp.vueApp.use(createDesignSystem({ darkClass: 'dark' }))
+})
+```
+
+Import order matters: the bridge must come after Nuxt UI.
+
+```css
+/* app/assets/main.css */
+@import "tailwindcss";
+@import "@nuxt/ui";
+@import "@osmova/design-system/css";
+@import "@osmova/design-system/tailwind";
+@import "@osmova/design-system/nuxt-ui/theme.css";
+```
+
+`./tailwind` is optional; it adds the `ods`-namespaced utilities. If you use them in Nuxt UI's `ui` props or
+`app.config.ts`, register them with Nuxt UI's class merge so `text-ods-caption` is not taken for a colour:
+
+```ts
+// app.config.ts
+import { mergeSkins } from '@osmova/design-system/nuxt-ui'
+
+export default defineAppConfig({ ui: mergeSkins([], { /* your own ui config */ }) })
+```
+
+The bridge applies on `<html>` only: Nuxt UI's nested `.dark` / `.light` regions are not supported.
+On the `ink` variant every role but `error` uses its single ink, so Nuxt UI colour props do not tell them apart.
 
 ## Sass
 

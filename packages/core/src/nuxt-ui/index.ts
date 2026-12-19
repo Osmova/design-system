@@ -14,7 +14,7 @@ export interface NuxtUiComponentSkin {
   compoundVariants?: Array<Record<string, unknown>>
 }
 
-/** Plain `ui` data for one variant; its classes read variables its `.css` sets under that variant. */
+/** Plain `ui` data for one variant; its classes read variables its `.css` sets in that variant. */
 export interface NuxtUiSkin {
   variant: CanonicalVariantName
   ui: Record<string, NuxtUiComponentSkin>
