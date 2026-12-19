@@ -4,6 +4,7 @@ import { createRequire } from 'node:module'
 import { after, before, test } from 'node:test'
 import * as sass from 'sass'
 import { palettes, roles, emittedProfiles, parseRgb, contrast } from './shadcn-fixtures.mjs'
+import { SHADCN_ACCENT_COLORS } from '../../dist/themes/index.js'
 
 // Reuse the release gate's existing browser dependency, without changing any
 // gallery code or manifests. This is a standalone token fixture, not a catalog.
@@ -181,36 +182,62 @@ for (const entry of ['index.scss', 'index.layered.scss']) {
   })
 }
 
-// A same-element accent rule for one scheme must not leak into the other: every
-// role foreground on the body scope stays readable on the palette's own surfaces.
+// Same-element accent rules must not leak across schemes. A palette's dark delta
+// omits keys equal to Neutral, so a light accent rule on the same anchor could win
+// there. Oracle: the emitter's own palette-values for that palette/scheme/accent,
+// applied inline on a child (var() resolves the same way). Every key, every
+// combination; role foregrounds must also reach 4.5:1 on the palette surfaces.
+const accents = ['none', ...SHADCN_ACCENT_COLORS.map(({ name }) => name).filter((name) => name !== 'none')]
+const combos = accents.flatMap((accent) => palettes.flatMap((palette) => ['light', 'dark'].map((scheme) => ({ accent, palette, scheme }))))
+const comboClass = ({ accent, palette, scheme }) => `${accent}-${palette}-${scheme}`
+const oracleCss = sass.compileString(`@use 'src/themes/shadcn';
+  ${combos.map((c) => `.oracle-${comboClass(c)} { @each $k, $v in shadcn.palette-values('${c.palette}', ${c.scheme}, null, ${c.accent === 'none' ? 'null' : c.accent}) { #{$k}: #{$v}; } }`).join('\n')}
+  ${combos.filter((c) => c.accent !== 'none' && c.scheme === 'light').map((c) => `.light-keys-${c.accent}-${c.palette} { @each $k, $v in shadcn.accent-values('${c.palette}', light, ${c.accent}) { #{$k}: #{$v}; } }`).join('\n')}`, sassOptions).css
+const declarations = (selector) => {
+  const block = oracleCss.match(new RegExp(`\\.${selector} \\{([^}]+)\\}`))
+  return block ? [...block[1].matchAll(/(--[\w-]+): ([^;]+);/g)].map((m) => [m[1], m[2]]) : []
+}
+
 for (const entry of ['index.scss', 'index.layered.scss']) {
-  test(`${entry}: accent role foregrounds stay 4.5:1 on their surfaces in every palette and scheme`, async () => {
+  test(`${entry}: no accent key leaks across schemes, and role foregrounds stay 4.5:1, in every palette × accent × scheme`, async () => {
     const bundle = sass.compile(new URL(`src/css/${entry}`, root).pathname, sassOptions).css
     const page = await browser.newPage()
     try {
-      await page.setContent(`<style>${quasar}\n${bundle}</style><main id="probe"></main>`)
-      const failures = []
-      for (const accent of ['none', 'blue']) {
-        for (const palette of palettes) {
-          for (const scheme of ['light', 'dark']) {
-            const values = await page.evaluate(({ accent, palette, scheme, roles }) => {
-              document.body.className = `qds-ui qds-variant-shadcn qds-theme-${scheme}${scheme === 'dark' ? ' body--dark' : ''}`
-              Object.assign(document.body.dataset, { qdsResolved: scheme, qdsShadcnBaseColor: palette, qdsShadcnAccent: accent })
-              const probe = document.querySelector('#probe')
-              const resolve = (name) => { probe.style.color = `var(${name})`; return getComputedStyle(probe).color }
-              const surfaces = ['background', 'card', 'popover', 'muted', 'accent'].map((slot) => [slot, resolve(`--qds-shadcn-${slot}`)])
-              return { surfaces, foregrounds: roles.map((role) => [role, resolve(`--qds-fg-${role}`)]) }
-            }, { accent, palette, scheme, roles })
-            for (const [role, foreground] of values.foregrounds) {
-              for (const [slot, surface] of values.surfaces) {
-                const ratio = contrast(parseRgb(foreground), parseRgb(surface))
-                if (ratio < 4.5) failures.push(`${accent}/${palette}/${scheme} --qds-fg-${role} ${foreground} on ${slot} ${surface}: ${ratio.toFixed(2)}`)
-              }
-            }
+      await page.setContent(`<style>${quasar}\n${bundle}</style><div id="oracle"></div>`)
+      const leaks = []
+      const mismatches = []
+      const contrastFailures = []
+      for (const combo of combos) {
+        const oracle = declarations(`oracle-${comboClass(combo)}`)
+        assert.ok(oracle.length > 50, `${comboClass(combo)} oracle compiled`)
+        const lightKeys = new Set(combo.accent === 'none' ? [] : declarations(`light-keys-${combo.accent}-${combo.palette}`).map(([name]) => name))
+        const values = await page.evaluate(({ combo, oracle }) => {
+          document.body.className = `qds-ui qds-variant-shadcn qds-theme-${combo.scheme}${combo.scheme === 'dark' ? ' body--dark' : ''}`
+          Object.assign(document.body.dataset, { qdsResolved: combo.scheme, qdsShadcnBaseColor: combo.palette, qdsShadcnAccent: combo.accent })
+          const reference = document.querySelector('#oracle')
+          reference.setAttribute('style', oracle.map(([name, value]) => `${name}: ${value}`).join('; '))
+          const actual = getComputedStyle(document.body)
+          const expected = getComputedStyle(reference)
+          return oracle.map(([name]) => [name, actual.getPropertyValue(name).trim(), expected.getPropertyValue(name).trim()])
+        }, { combo, oracle })
+        const resolved = Object.fromEntries(values.map(([name, actual]) => [name, actual]))
+        for (const [name, actual, expected] of values) {
+          if (actual === expected) continue
+          const line = `${comboClass(combo)} ${name}: ${actual} (expected ${expected})`
+          if (combo.scheme === 'dark' && lightKeys.has(name)) leaks.push(line)
+          else mismatches.push(line)
+        }
+        const surfaces = ['background', 'card', 'popover', 'muted', 'accent'].map((slot) => [slot, resolved[`--qds-shadcn-${slot}`]])
+        for (const role of roles) {
+          for (const [slot, surface] of surfaces) {
+            const ratio = contrast(parseRgb(resolved[`--qds-fg-${role}`]), parseRgb(surface))
+            if (ratio < 4.5) contrastFailures.push(`${comboClass(combo)} --qds-fg-${role} on ${slot}: ${ratio.toFixed(2)}`)
           }
         }
       }
-      assert.deepEqual(failures, [], `${entry} role foreground contrast`)
+      assert.deepEqual(leaks, [], `${entry}: light accent keys leaking into dark`)
+      assert.deepEqual(mismatches, [], `${entry}: body tokens differ from the emitter oracle`)
+      assert.deepEqual(contrastFailures, [], `${entry}: role foreground contrast`)
     } finally { await page.close() }
   })
 }
