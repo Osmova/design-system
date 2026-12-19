@@ -180,3 +180,37 @@ for (const entry of ['index.scss', 'index.layered.scss']) {
     } finally { await page.close() }
   })
 }
+
+// A same-element accent rule for one scheme must not leak into the other: every
+// role foreground on the body scope stays readable on the palette's own surfaces.
+for (const entry of ['index.scss', 'index.layered.scss']) {
+  test(`${entry}: accent role foregrounds stay 4.5:1 on their surfaces in every palette and scheme`, async () => {
+    const bundle = sass.compile(new URL(`src/css/${entry}`, root).pathname, sassOptions).css
+    const page = await browser.newPage()
+    try {
+      await page.setContent(`<style>${quasar}\n${bundle}</style><main id="probe"></main>`)
+      const failures = []
+      for (const accent of ['none', 'blue']) {
+        for (const palette of palettes) {
+          for (const scheme of ['light', 'dark']) {
+            const values = await page.evaluate(({ accent, palette, scheme, roles }) => {
+              document.body.className = `qds-ui qds-variant-shadcn qds-theme-${scheme}${scheme === 'dark' ? ' body--dark' : ''}`
+              Object.assign(document.body.dataset, { qdsResolved: scheme, qdsShadcnBaseColor: palette, qdsShadcnAccent: accent })
+              const probe = document.querySelector('#probe')
+              const resolve = (name) => { probe.style.color = `var(${name})`; return getComputedStyle(probe).color }
+              const surfaces = ['background', 'card', 'popover', 'muted', 'accent'].map((slot) => [slot, resolve(`--qds-shadcn-${slot}`)])
+              return { surfaces, foregrounds: roles.map((role) => [role, resolve(`--qds-fg-${role}`)]) }
+            }, { accent, palette, scheme, roles })
+            for (const [role, foreground] of values.foregrounds) {
+              for (const [slot, surface] of values.surfaces) {
+                const ratio = contrast(parseRgb(foreground), parseRgb(surface))
+                if (ratio < 4.5) failures.push(`${accent}/${palette}/${scheme} --qds-fg-${role} ${foreground} on ${slot} ${surface}: ${ratio.toFixed(2)}`)
+              }
+            }
+          }
+        }
+      }
+      assert.deepEqual(failures, [], `${entry} role foreground contrast`)
+    } finally { await page.close() }
+  })
+}
