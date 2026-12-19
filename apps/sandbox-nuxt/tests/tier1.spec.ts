@@ -2,6 +2,10 @@
 import { expect, test } from '@playwright/test'
 import { ODS } from '../playwright.config'
 import { SCHEMES, VARIANTS, collect, evidence, installHelpers, seed, settle, switchTo } from './support'
+import { SKINS } from '../app/skins/merged'
+
+// A skinned variant paints its menu from the skin's menu token, not from the bridge's --ui-bg.
+const SKINNED: readonly string[] = SKINS.map((s) => s.variant)
 
 const TIER1 = ['button', 'spinner', 'field', 'choice', 'card', 'badge', 'separator', 'alert', 'progress', 'overlay', 'tabs']
 const PARTS = ['#input', '#textarea', '#select', '#checkbox', '#radio', '#switch', '#card', '#avatar', '#separator', '#alert', '#progress', '#tabs']
@@ -28,7 +32,8 @@ test('every Tier 1 component renders on 8 variants x 2 schemes; overlays paint f
       const menu = page.locator('[role=menu]')
       await expect(menu).toBeVisible()
       await settle(page)
-      expect(await menu.evaluate((el) => (window as any).ods.same(getComputedStyle(el).backgroundColor, (window as any).ods.resolve('var(--ui-bg)'))), `${state} menu bg`).toBe(true)
+      const menuBg = SKINNED.includes(variant) ? 'var(--ods-menu-bg)' : 'var(--ui-bg)'
+      expect(await menu.evaluate((el, bg) => (window as any).ods.same(getComputedStyle(el).backgroundColor, (window as any).ods.resolve(bg)), menuBg), `${state} menu bg`).toBe(true)
       await page.keyboard.press('Escape')
       await expect(menu).toBeHidden()
 
