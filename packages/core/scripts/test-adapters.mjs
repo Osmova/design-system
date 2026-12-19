@@ -1,4 +1,4 @@
-// Node checks of the Tailwind and daisyUI themes: freshness, names, compilation, collisions.
+// Node checks of the Tailwind, daisyUI and Nuxt UI themes: freshness, names, compilation, collisions.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs'
@@ -10,7 +10,7 @@ import { compile } from '@tailwindcss/node'
 import { parse, walk } from 'css-tree'
 import postcss from 'postcss'
 import { PALETTE_ATTRS, PINNED_CASES, paletteCases, scanPalettes } from '../../../apps/sandbox-daisyui/tests/cases.mjs'
-import { CDN_FONTS, DAISYUI, SHADCN_ERROR, TAILWIND_DEFAULTS, generate, isEntry, tailwindEntries, tokenSets } from './build-adapters.mjs'
+import { CDN_FONTS, DAISYUI, NUXT_UI, NUXT_UI_SCOPE, SHADCN_ERROR, TAILWIND_DEFAULTS, generate, isEntry, tailwindEntries, tokenSets } from './build-adapters.mjs'
 import { VARIANTS, compileTokens } from './build-tokens.mjs'
 
 const root = new URL('../', import.meta.url)
@@ -20,7 +20,7 @@ const pkg = JSON.parse(read('package.json'))
 const tokenCss = compileTokens()
 const sets = tokenSets(tokenCss)
 const names = sets.universal
-const FILES = ['tailwind/theme.css', 'tailwind/dark.css', 'daisyui/theme.css', 'daisyui/cdn.css']
+const FILES = ['tailwind/theme.css', 'tailwind/dark.css', 'daisyui/theme.css', 'daisyui/cdn.css', 'nuxt-ui/theme.css']
 
 async function build(css, candidates) {
   const compiler = await compile(css, { base, onDependency: () => {} })
@@ -37,7 +37,7 @@ test('every ODS name the adapter files read is a public manifest name declared i
   for (const path of FILES) {
     const used = [...read(path).matchAll(/var\((--_?ods-[\w-]+)\)/g)].map((m) => m[1])
     assert.ok(path === 'tailwind/dark.css' || used.length > 0, path)
-    const override = path.startsWith('daisyui/') ? read(path).slice(read(path).indexOf(SHADCN_ERROR.selector)) : ''
+    const override = /^(daisyui|nuxt-ui)\//.test(path) ? read(path).slice(read(path).indexOf(SHADCN_ERROR.selector)) : ''
     for (const name of used) {
       const token = name.slice('--ods-'.length)
       if (token === SHADCN_ERROR.declaration[1]) assert.ok(sets.shadcn.includes(token) && override.includes(name), `${path}: ${name} only inside the shadcn error override`)
@@ -53,6 +53,7 @@ test('a table name missing from the manifest or from one variant, or a rule matc
   assert.ok(!tailwindEntries(names).some(([, n]) => shadcnOnly.includes(n)))
   assert.throws(() => generate(names.filter((n) => n !== 'control-size-md'), sets.shadcn), /control-size-md/)
   assert.throws(() => generate(names.filter((n) => n !== 'fg-negative'), sets.shadcn), /fg-negative/)
+  assert.throws(() => generate(names.filter((n) => n !== 'radius-control'), sets.shadcn), /radius-control/)
   assert.throws(() => generate(names.filter((n) => !n.startsWith('radius-')), sets.shadcn), /radius rule .* matches no token/)
   assert.throws(() => generate(names, sets.shadcn.filter((n) => n !== 'shadcn-destructive')), /shadcn error override .*shadcn-destructive/)
 })
@@ -63,6 +64,8 @@ test('the Tailwind table maps the documented examples and skips channel and mix 
   assert.equal(entries['--radius-ods-field'], 'radius-field')
   assert.equal(entries['--spacing-ods-control-md'], 'control-size-md')
   assert.equal(entries['--spacing-ods-sm'], 'space-sm')
+  assert.equal(entries['--text-ods-body'], 'font-size-body')
+  assert.equal(entries['--shadow-ods-md'], 'shadow-md')
   assert.ok(!Object.values(entries).some((n) => /-rgb$|-mix$/.test(n)))
 })
 
@@ -77,9 +80,9 @@ test('the pinned Tailwind and daisyUI versions are the installed ones, and the d
 
 test('every theme name compiles through Tailwind to its ODS variable', async () => {
   const entries = tailwindEntries(names)
-  const prefix = { color: 'bg', radius: 'rounded', spacing: 'h' }
+  const prefix = { color: 'bg', radius: 'rounded', spacing: 'h', text: 'text', shadow: 'shadow' }
   const candidates = entries.map(([theme]) => {
-    const [, namespace, key] = theme.match(/^--(color|radius|spacing)-(ods-.+)$/)
+    const [, namespace, key] = theme.match(/^--(color|radius|spacing|text|shadow)-(ods-.+)$/)
     return `${prefix[namespace]}-${key}`
   })
   const css = minify(await build('@import "tailwindcss"; @import "./tailwind/theme.css";', candidates))
@@ -223,4 +226,28 @@ test('the browser gate cases match the palette attributes the compiled token CSS
   for (const css of [tokenCss, quoted]) assert.deepEqual(paletteCases(scanPalettes(css)).map((c) => c.label).sort(), expected(css))
   assert.ok(expected(quoted).includes('shadcn/zinc/ruby') && expected(quoted).includes('ink/sepia'))
   assert.deepEqual(expected(tokenCss), [...PINNED_CASES].sort(), 'derived cases differ from the pinned list')
+})
+
+test('the Nuxt UI bridge sets every --ui-* of the table once, in @layer theme, on a selector heavier than :root and .dark', () => {
+  const tree = postcss.parse(read('nuxt-ui/theme.css'))
+  const rules = []
+  tree.walkRules((rule) => rules.push(rule))
+  assert.deepEqual(rules.map((r) => r.selector), [NUXT_UI_SCOPE, `html${SHADCN_ERROR.selector}`])
+  for (const rule of rules) assert.equal(`${rule.parent.name} ${rule.parent.params}`, 'layer theme')
+  const [bridge, error] = rules
+  assert.deepEqual(bridge.nodes.map((d) => d.prop), NUXT_UI.map(([name]) => name))
+  assert.deepEqual(error.nodes.map((d) => `${d.prop}: ${d.value}`), ['--ui-error: var(--ods-shadcn-destructive)'])
+  assert.equal(bridge.nodes.find((d) => d.prop === '--ui-radius').value, 'calc(var(--ods-radius-control) / 1.5)')
+})
+
+test('the generated Tailwind keys list every ODS theme key by namespace', async () => {
+  const keys = read('src/nuxt-ui/theme-keys.ts')
+  for (const [theme] of tailwindEntries(names)) {
+    const [, namespace, key] = theme.match(/^--(\w+)-(ods-.+)$/)
+    const group = keys.slice(keys.indexOf(`'${namespace}': [`), keys.indexOf(']', keys.indexOf(`'${namespace}': [`)))
+    assert.ok(group.includes(`'${key}'`), `${namespace} ${key}`)
+  }
+  const sizes = tailwindEntries(names).filter(([t]) => t.startsWith('--text-')).map(([t]) => t.slice('--text-'.length))
+  const colours = tailwindEntries(names).filter(([t]) => t.startsWith('--color-')).map(([t]) => t.slice('--color-'.length))
+  assert.deepEqual(sizes.filter((k) => colours.includes(k)), [], 'text-<key> would be both a size and a colour')
 })

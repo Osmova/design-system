@@ -1,4 +1,4 @@
-// Builds the Tailwind v4 and daisyUI 5 `ods` themes from the tables below and the token manifest.
+// Builds the Tailwind v4, daisyUI 5 and Nuxt UI 4 themes from the tables below and the token manifest.
 // Tables read only public names that all 8 variants declare.
 // Usage: node scripts/build-adapters.mjs [--check]  (--check: fail on stale output, write nothing)
 import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
@@ -16,6 +16,8 @@ export const TAILWIND = [
   { namespace: 'radius', match: /^radius-([\w-]+)$/ },
   { namespace: 'spacing', match: /^space-([\w-]+)$/ },
   { namespace: 'spacing', match: /^control-size-(\w+)$/, key: (k) => `control-${k}` },
+  { namespace: 'text', match: /^font-size-([\w-]+)$/ },
+  { namespace: 'shadow', match: /^shadow-([\w-]+)$/ },
 ]
 
 // Tailwind defaults rebound to ODS on purpose (global effect).
@@ -61,6 +63,36 @@ export const DAISYUI = [
   ['--noise', { literal: '0' }],
 ]
 
+// Nuxt UI `--ui-*` <- ODS. Roles take the text-grade ink (outline/link text, focus) and the page as
+// inverted text, as the daisyUI table does; `--ui-radius` x 1.5 is Nuxt UI's `rounded-md`.
+export const NUXT_UI = [
+  ['--ui-primary', 'fg-primary'],
+  ['--ui-secondary', 'fg-secondary'],
+  ['--ui-success', 'fg-positive'],
+  ['--ui-info', 'fg-info'],
+  ['--ui-warning', 'fg-warning'],
+  ['--ui-error', 'fg-negative'],
+  ['--ui-text-dimmed', 'field-placeholder'],
+  ['--ui-text-muted', 'text-muted'],
+  ['--ui-text-toned', 'text'],
+  ['--ui-text', 'text'],
+  ['--ui-text-highlighted', 'text-strong'],
+  ['--ui-text-inverted', 'surface-0'],
+  ['--ui-bg', 'surface-0'],
+  ['--ui-bg-muted', 'surface-1'],
+  ['--ui-bg-elevated', 'surface-2'],
+  ['--ui-bg-accented', 'surface-3'],
+  ['--ui-bg-inverted', 'text-strong'],
+  ['--ui-border', 'border'],
+  ['--ui-border-muted', 'border-subtle'],
+  ['--ui-border-accented', 'field-border'],
+  ['--ui-border-inverted', 'text-strong'],
+  ['--ui-radius', { calc: 'radius-control', divide: 1.5 }],
+]
+
+// (0,1,1) outweighs the `:root`, `.light` and `.dark` blocks Nuxt UI injects in any order.
+export const NUXT_UI_SCOPE = 'html[data-ods-variant]'
+
 const SCHEMES = { dark: '[data-ods-scheme=dark]', light: ':root:not([data-ods-scheme=dark])' }
 const scope = (selector) => `(&:where(${selector}, ${selector} *))`
 
@@ -90,9 +122,21 @@ const daisyValue = (source) => {
   return source.literal
 }
 
+const tableNames = (table) => table.map(([, s]) => (typeof s === 'string' ? s : s.calc)).filter(Boolean)
+
+// Theme keys per Tailwind namespace, for the Nuxt UI twMerge config.
+function tailwindKeys(entries) {
+  const keys = {}
+  for (const [theme] of entries) {
+    const [, namespace, key] = theme.match(/^--(color|radius|spacing|text|shadow)-(ods-.+)$/)
+    ;(keys[namespace] ??= []).push(key)
+  }
+  return keys
+}
+
 export function generate(names, shadcn) {
   const tailwind = tailwindEntries(names)
-  requireNames(names, [...Object.values(TAILWIND_DEFAULTS), ...Object.values(CDN_FONTS), ...DAISYUI.map(([, s]) => (typeof s === 'string' ? s : s.calc)).filter(Boolean)], 'adapter table')
+  requireNames(names, [...Object.values(TAILWIND_DEFAULTS), ...Object.values(CDN_FONTS), ...tableNames(DAISYUI), ...tableNames(NUXT_UI)], 'adapter table')
   requireNames(shadcn ?? [], [SHADCN_ERROR.declaration[1]], 'shadcn error override')
   const errorOverride = `{\n  ${SHADCN_ERROR.declaration[0]}: var(--ods-${SHADCN_ERROR.declaration[1]});\n}`
   // Nested themes keep the override until an element rebinds fg-negative: a variant or dark scheme.
@@ -109,10 +153,15 @@ export function generate(names, shadcn) {
   ]
   const cdnFonts = Object.entries(CDN_FONTS).map(([name, token]) => `  ${name}: var(--ods-${token});`).join('\n')
   const daisy = (indent) => DAISYUI.map(([name, source]) => `${indent}${name}: ${daisyValue(source)};`).join('\n')
+  const nuxt = NUXT_UI.map(([name, source]) => `    ${name}: ${daisyValue(source)};`).join('\n')
+  const nuxtError = `{\n    --ui-error: var(--ods-${SHADCN_ERROR.declaration[1]});\n  }`
+  const keys = JSON.stringify(tailwindKeys(tailwind), null, 2).replaceAll('"', "'")
   return {
     'tailwind/theme.css': `${HEADER}@theme inline {\n${theme.join('\n')}\n}\n\n${variants.join('\n')}\n`,
     'tailwind/dark.css': `${HEADER}@custom-variant dark ${scope(SCHEMES.dark)};\n`,
     'daisyui/theme.css': `${HEADER}@layer base {\n  :where(:root), [data-theme=ods] {\n${daisy('    ')}\n  }\n\n  ${selector},\n  ${nested} ${errorOverride.replaceAll('\n', '\n  ')}\n}\n`,
+    'nuxt-ui/theme.css': `${HEADER}@layer theme {\n  ${NUXT_UI_SCOPE} {\n${nuxt}\n  }\n\n  html${selector} ${nuxtError}\n}\n`,
+    'src/nuxt-ui/theme-keys.ts': `${HEADER.replace('/*', '//').replace(' */', '')}export const ODS_TAILWIND_KEYS = ${keys} as const\n`,
     'daisyui/cdn.css': `${HEADER}/* Root-scoped: overrides the bundled themes on <html> only; nested data-theme is unsupported. */\n:root[data-ods-variant] {\n  color-scheme: light;\n${daisy('  ')}\n${cdnFonts}\n}\n\n:root[data-ods-variant]${SCHEMES.dark} {\n  color-scheme: dark;\n}\n\n:root${SHADCN_ERROR.selector} ${errorOverride}\n`,
   }
 }
