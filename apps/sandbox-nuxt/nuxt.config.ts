@@ -1,6 +1,9 @@
+import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { themeBootstrapSource } from '@osmova/design-system'
 import { ODS_OPTIONS } from './app/ods.config'
+
+const ODS_BOOTSTRAP = themeBootstrapSource(ODS_OPTIONS)
 
 // The control build drops the ODS Tailwind theme and the skin, to compare Nuxt UI's own output.
 const control = process.env.ODS_SANDBOX_CONTROL === '1'
@@ -13,9 +16,11 @@ export default defineNuxtConfig({
   ui: { colorMode: false, fonts: false },
   app: {
     head: {
-      script: [{ key: 'ods-bootstrap', innerHTML: themeBootstrapSource(ODS_OPTIONS), tagPriority: 'critical' }],
+      script: [{ key: 'ods-bootstrap', innerHTML: ODS_BOOTSTRAP, tagPriority: 'critical' }],
     },
   },
+  // Same options and package version, same bootstrap string: a strict CSP can allow its hash.
+  runtimeConfig: { odsBootstrapHash: `'sha256-${createHash('sha256').update(ODS_BOOTSTRAP).digest('base64')}'` },
   routeRules: { '/spa': { ssr: false } },
   vite: { define: { __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'true' } },
   telemetry: false,

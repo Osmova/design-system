@@ -2,7 +2,7 @@
 // Nuxt UI's injected colour styles (SSR and the temporary client one) never win over the bridge.
 import { expect, test } from '@playwright/test'
 import { ODS } from '../playwright.config'
-import { collect, seed } from './support'
+import { FIRST_FRAME, collect, seed } from './support'
 
 const CASES = [
   { name: 'stored shadcn dark on a light OS', record: { variant: 'shadcn', mode: 'dark' }, os: 'light', variant: 'shadcn', scheme: 'dark' },
@@ -11,38 +11,6 @@ const CASES = [
   { name: 'system mode follows a dark OS', record: { variant: 'glass' }, os: 'dark', variant: 'glass', scheme: 'dark' },
   { name: 'no record: defaults on a light OS', record: null, os: 'light', variant: 'default', scheme: 'light' },
 ] as const
-
-// Runs before any page script: what the first frame shows, and every injected Nuxt UI colour style.
-const FIRST_FRAME = () => {
-  const w = window as any
-  w.__colorsStyles = []
-  new MutationObserver((records) => {
-    for (const r of records) for (const n of r.addedNodes) {
-      if (n instanceof HTMLStyleElement && n.hasAttribute('data-nuxt-ui-colors')) {
-        const probe = document.createElement('i')
-        probe.style.color = 'var(--ui-primary)'
-        document.body?.append(probe)
-        const odsProbe = document.createElement('i')
-        odsProbe.style.color = 'var(--ods-fg-primary)'
-        document.body?.append(odsProbe)
-        w.__colorsStyles.push({ ui: getComputedStyle(probe).color, ods: getComputedStyle(odsProbe).color, last: n === document.head.lastElementChild })
-        probe.remove()
-        odsProbe.remove()
-      }
-    }
-  }).observe(document, { childList: true, subtree: true })
-  requestAnimationFrame(() => {
-    const html = document.documentElement
-    const cs = getComputedStyle(html)
-    w.__first = {
-      variant: html.dataset.odsVariant, scheme: html.dataset.odsScheme, palette: html.dataset.odsShadcnBaseColor ?? null,
-      dark: html.classList.contains('dark'), colorScheme: cs.colorScheme,
-      uiBg: cs.getPropertyValue('--ui-bg').trim(), surface: cs.getPropertyValue('--ods-surface-0').trim(),
-      uiPrimary: cs.getPropertyValue('--ui-primary').trim(), fgPrimary: cs.getPropertyValue('--ods-fg-primary').trim(),
-      body: document.body ? getComputedStyle(document.body).backgroundColor : null,
-    }
-  })
-}
 
 for (const c of CASES) {
   for (const path of ['/', '/suspense', '/skin']) {
