@@ -52,7 +52,7 @@ export function mergeSkins(skins: readonly NuxtUiSkin[], ui: Record<string, unkn
   for (const skin of skins) assertSafe(skin.ui, skin.variant)
   assertSafe(ui, 'ui')
   const sorted = [...skins].sort((a, b) => order.indexOf(a.variant) - order.indexOf(b.variant))
-  const result: Record<string, unknown> = {}
+  const result = dict<unknown>()
   for (const skin of sorted) {
     for (const [name, config] of Object.entries(skin.ui)) {
       if (config && 'defaultVariants' in config) {
@@ -74,33 +74,33 @@ function mergeComponent(into: NuxtUiComponentConfig | undefined, add: NuxtUiComp
   if (!add || typeof add !== 'object') throw new Error(`[osmova-design-system] ${at} is not a component config`)
   const unknown = Object.keys(add).filter((key) => !COMPONENT_KEYS.includes(key))
   if (unknown.length) throw new Error(`[osmova-design-system] ${at} has unknown keys: ${unknown.join(', ')}`)
-  const out: NuxtUiComponentConfig = { ...into }
+  const out = dict(into as Record<string, unknown>) as NuxtUiComponentConfig
   if (add.base !== undefined) out.base = join(out.base, add.base)
   if (add.slots) out.slots = concatSlots(out.slots, add.slots)
   if (add.variants) {
-    const variants = { ...out.variants }
+    const variants = dict(out.variants)
     for (const [key, values] of Object.entries(add.variants)) {
-      const merged = { ...own(variants, key) }
+      const merged = dict(own(variants, key))
       for (const [value, classes] of Object.entries(values)) merged[value] = concatValue(own(merged, value), classes)
       variants[key] = merged
     }
     out.variants = variants
   }
   if (add.compoundVariants) out.compoundVariants = [...(out.compoundVariants ?? []), ...add.compoundVariants]
-  if (add.defaultVariants) out.defaultVariants = { ...out.defaultVariants, ...add.defaultVariants }
+  if (add.defaultVariants) out.defaultVariants = Object.assign(dict(out.defaultVariants), add.defaultVariants)
   return out
 }
 
 // A string variant value applies to the `base` slot in tailwind-variants.
 function concatValue(into: Classes | Record<string, Classes> | undefined, add: Classes | Record<string, Classes>) {
-  if (into === undefined) return typeof add === 'object' && !Array.isArray(add) ? { ...add } : join(undefined, add)
+  if (into === undefined) return typeof add === 'object' && !Array.isArray(add) ? concatSlots(undefined, add) : join(undefined, add)
   const isSlots = (v: unknown): v is Record<string, Classes> => typeof v === 'object' && !Array.isArray(v)
   if (!isSlots(into) && !isSlots(add)) return join(into, add)
   return concatSlots(isSlots(into) ? into : { base: into }, isSlots(add) ? add : { base: add })
 }
 
 function concatSlots(into: Record<string, Classes> | undefined, add: Record<string, Classes>): Record<string, string> {
-  const out: Record<string, string> = {}
+  const out = dict<string>()
   for (const [slot, classes] of Object.entries(into ?? {})) out[slot] = join(undefined, classes)
   for (const [slot, classes] of Object.entries(add)) out[slot] = join(own(out, slot), classes)
   return out
@@ -112,9 +112,15 @@ function join(a: Classes | undefined, b: Classes): string {
 
 function withTwMerge(tv: Record<string, unknown> = {}): Record<string, unknown> {
   const config = (tv.twMergeConfig ?? {}) as { extend?: { theme?: Record<string, string[]> } }
-  const theme: Record<string, string[]> = { ...config.extend?.theme }
+  const theme = dict(config.extend?.theme)
   for (const [group, keys] of Object.entries(odsTwMergeConfig.extend.theme)) theme[group] = [...(own(theme, group) ?? []), ...keys]
-  return { ...tv, twMergeConfig: { ...config, extend: { ...config.extend, theme } } }
+  const extend = Object.assign(dict(config.extend), { theme })
+  return Object.assign(dict(tv), { twMergeConfig: Object.assign(dict(config as Record<string, unknown>), { extend }) })
+}
+
+// Null-prototype copy: whatever key it receives stays an own key, never a prototype.
+function dict<T>(source?: Record<string, T>): Record<string, T> {
+  return Object.assign(Object.create(null) as Record<string, T>, source)
 }
 
 function own<T>(record: Record<string, T> | undefined, key: string): T | undefined {

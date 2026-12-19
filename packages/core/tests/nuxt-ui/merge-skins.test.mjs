@@ -2,6 +2,9 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { ODS_TAILWIND_KEYS, mergeSkins, odsTwMergeConfig } from '@osmova/design-system/nuxt-ui'
 
+// mergeSkins builds null-prototype dictionaries; compare their content as plain data.
+const plain = (value) => JSON.parse(JSON.stringify(value))
+
 const shadcn = {
   variant: 'shadcn',
   ui: {
@@ -27,11 +30,11 @@ const base = {
 test('mergeSkins concatenates slots and variant values per slot in canonical order, whatever the argument order', () => {
   for (const skins of [[base, shadcn], [shadcn, base]]) {
     const ui = mergeSkins(skins)
-    assert.deepEqual(ui.button.slots, { base: 'd-base d-base-2 h-[var(--s-h)]', label: 's-label' })
-    assert.deepEqual(ui.button.variants.size.md, { base: 'd-md s-md', leadingIcon: 's-icon' })
-    assert.deepEqual(ui.button.variants.block.true, { base: 'd-block s-block' })
+    assert.deepEqual(plain(ui.button.slots), { base: 'd-base d-base-2 h-[var(--s-h)]', label: 's-label' })
+    assert.deepEqual(plain(ui.button.variants.size.md), { base: 'd-md s-md', leadingIcon: 's-icon' })
+    assert.deepEqual(plain(ui.button.variants.block.true), { base: 'd-block s-block' })
     assert.deepEqual(ui.button.compoundVariants.map((c) => c.class), ['d-compound', 's-compound'])
-    assert.deepEqual(ui.input, { slots: { base: 'd-input' } })
+    assert.deepEqual(plain(ui.input), { slots: { base: 'd-input' } })
     assert.equal('defaultVariants' in ui.button, false)
   }
 })
@@ -44,9 +47,9 @@ test('the app config merges last by the same rules and alone sets defaultVariant
   })
   assert.equal(ui.button.slots.base, 'd-base d-base-2 app-base')
   assert.deepEqual(ui.button.compoundVariants.map((c) => c.class), ['d-compound', 'app'])
-  assert.deepEqual(ui.button.defaultVariants, { size: 'lg' })
-  assert.deepEqual(ui.colors, { primary: 'blue' })
-  assert.deepEqual(ui.card, { slots: { root: 'app-card' } })
+  assert.deepEqual(plain(ui.button.defaultVariants), { size: 'lg' })
+  assert.deepEqual(plain(ui.colors), { primary: 'blue' })
+  assert.deepEqual(plain(ui.card), { slots: { root: 'app-card' } })
 })
 
 test('mergeSkins rejects skin defaultVariants, unknown keys, unknown and repeated variants', () => {
@@ -89,10 +92,25 @@ test('mergeSkins refuses __proto__, constructor and prototype keys from JSON inp
 
 test('mergeSkins reads only own properties: Object.prototype names are ordinary keys', () => {
   const ui = mergeSkins([], { toString: 'app value', hasOwnProperty: { slots: { base: 'a' } } })
-  assert.equal(Object.getPrototypeOf(ui), Object.prototype)
+  assert.equal(Object.getPrototypeOf(ui), null)
   assert.equal(ui.toString, 'app value')
-  assert.deepEqual(ui.hasOwnProperty, { slots: { base: 'a' } })
+  assert.deepEqual(plain(ui.hasOwnProperty), { slots: { base: 'a' } })
   const merged = mergeSkins([{ variant: 'default', ui: { button: { slots: { toString: 'b' }, variants: { valueOf: { constructorx: 'c' } } } } }])
-  assert.deepEqual(merged.button.slots, { toString: 'b' })
-  assert.deepEqual(merged.button.variants, { valueOf: { constructorx: 'c' } })
+  assert.deepEqual(plain(merged.button.slots), { toString: 'b' })
+  assert.deepEqual(plain(merged.button.variants), { valueOf: { constructorx: 'c' } })
+})
+
+test('every dictionary mergeSkins builds has a null prototype', () => {
+  const ui = mergeSkins([base, shadcn], { button: { defaultVariants: { size: 'lg' } }, tv: { twMergeConfig: { extend: { theme: { color: ['brand'] } } } } })
+  const built = [
+    ui, ui.button, ui.button.slots, ui.button.variants, ui.button.variants.size, ui.button.variants.size.md,
+    ui.button.variants.block.true, ui.button.defaultVariants, ui.input, ui.input.slots,
+    ui.tv, ui.tv.twMergeConfig, ui.tv.twMergeConfig.extend, ui.tv.twMergeConfig.extend.theme,
+  ]
+  for (const [i, value] of built.entries()) assert.equal(Object.getPrototypeOf(value), null, `dictionary ${i}`)
+  // With no prototype, even a stray "__proto__" assignment can only create an own key.
+  const slots = ui.button.slots
+  slots.__proto__ = { polluted: true }
+  assert.equal(Object.getPrototypeOf(slots), null)
+  assert.equal(slots.polluted, undefined)
 })
