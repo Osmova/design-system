@@ -186,13 +186,15 @@ for (const entry of ['index.scss', 'index.layered.scss']) {
 // omits keys equal to Neutral, so a light accent rule on the same anchor could win
 // there. Oracle: the emitter's own palette-values for that palette/scheme/accent,
 // applied inline on a child (var() resolves the same way). Every key, every
-// combination; role foregrounds must also reach 4.5:1 on the palette surfaces.
+// combination; a dark value that resolves to the light oracle's is a leak. The keys
+// the dark accent rule re-emits are asserted by name, and role foregrounds must
+// reach 4.5:1 on the palette surfaces.
 const accents = ['none', ...SHADCN_ACCENT_COLORS.map(({ name }) => name).filter((name) => name !== 'none')]
 const combos = accents.flatMap((accent) => palettes.flatMap((palette) => ['light', 'dark'].map((scheme) => ({ accent, palette, scheme }))))
 const comboClass = ({ accent, palette, scheme }) => `${accent}-${palette}-${scheme}`
+const reEmitted = ['--qds-fg-negative', '--qds-text-muted']
 const oracleCss = sass.compileString(`@use 'src/themes/shadcn';
-  ${combos.map((c) => `.oracle-${comboClass(c)} { @each $k, $v in shadcn.palette-values('${c.palette}', ${c.scheme}, null, ${c.accent === 'none' ? 'null' : c.accent}) { #{$k}: #{$v}; } }`).join('\n')}
-  ${combos.filter((c) => c.accent !== 'none' && c.scheme === 'light').map((c) => `.light-keys-${c.accent}-${c.palette} { @each $k, $v in shadcn.accent-values('${c.palette}', light, ${c.accent}) { #{$k}: #{$v}; } }`).join('\n')}`, sassOptions).css
+  ${combos.map((c) => `.oracle-${comboClass(c)} { @each $k, $v in shadcn.palette-values('${c.palette}', ${c.scheme}, null, ${c.accent === 'none' ? 'null' : c.accent}) { #{$k}: #{$v}; } }`).join('\n')}`, sassOptions).css
 const declarations = (selector) => {
   const block = oracleCss.match(new RegExp(`\\.${selector} \\{([^}]+)\\}`))
   return block ? [...block[1].matchAll(/(--[\w-]+): ([^;]+);/g)].map((m) => [m[1], m[2]]) : []
@@ -203,41 +205,42 @@ for (const entry of ['index.scss', 'index.layered.scss']) {
     const bundle = sass.compile(new URL(`src/css/${entry}`, root).pathname, sassOptions).css
     const page = await browser.newPage()
     try {
-      await page.setContent(`<style>${quasar}\n${bundle}</style><div id="oracle"></div>`)
-      const leaks = []
-      const mismatches = []
-      const contrastFailures = []
+      await page.setContent(`<style>${quasar}\n${bundle}</style><div id="oracle"></div><div id="light-oracle"></div>`)
+      const failures = { leaks: [], mismatches: [], contrast: [] }
       for (const combo of combos) {
         const oracle = declarations(`oracle-${comboClass(combo)}`)
+        const lightOracle = declarations(`oracle-${comboClass({ ...combo, scheme: 'light' })}`)
         assert.ok(oracle.length > 50, `${comboClass(combo)} oracle compiled`)
-        const lightKeys = new Set(combo.accent === 'none' ? [] : declarations(`light-keys-${combo.accent}-${combo.palette}`).map(([name]) => name))
-        const values = await page.evaluate(({ combo, oracle }) => {
+        for (const name of reEmitted) assert.ok(oracle.some(([key]) => key === name), `${comboClass(combo)} oracle covers ${name}`)
+        const values = await page.evaluate(({ combo, oracle, lightOracle }) => {
           document.body.className = `qds-ui qds-variant-shadcn qds-theme-${combo.scheme}${combo.scheme === 'dark' ? ' body--dark' : ''}`
           Object.assign(document.body.dataset, { qdsResolved: combo.scheme, qdsShadcnBaseColor: combo.palette, qdsShadcnAccent: combo.accent })
-          const reference = document.querySelector('#oracle')
-          reference.setAttribute('style', oracle.map(([name, value]) => `${name}: ${value}`).join('; '))
+          const inline = (selector, declarations) => {
+            const element = document.querySelector(selector)
+            element.setAttribute('style', declarations.map(([name, value]) => `${name}: ${value}`).join('; '))
+            return getComputedStyle(element)
+          }
+          const expected = inline('#oracle', oracle)
+          const light = inline('#light-oracle', lightOracle)
           const actual = getComputedStyle(document.body)
-          const expected = getComputedStyle(reference)
-          return oracle.map(([name]) => [name, actual.getPropertyValue(name).trim(), expected.getPropertyValue(name).trim()])
-        }, { combo, oracle })
+          return oracle.map(([name]) => [name, actual.getPropertyValue(name).trim(), expected.getPropertyValue(name).trim(), light.getPropertyValue(name).trim()])
+        }, { combo, oracle, lightOracle })
         const resolved = Object.fromEntries(values.map(([name, actual]) => [name, actual]))
-        for (const [name, actual, expected] of values) {
+        for (const [name, actual, expected, light] of values) {
           if (actual === expected) continue
           const line = `${comboClass(combo)} ${name}: ${actual} (expected ${expected})`
-          if (combo.scheme === 'dark' && lightKeys.has(name)) leaks.push(line)
-          else mismatches.push(line)
+          if (combo.scheme === 'dark' && actual === light) failures.leaks.push(line)
+          else failures.mismatches.push(line)
         }
         const surfaces = ['background', 'card', 'popover', 'muted', 'accent'].map((slot) => [slot, resolved[`--qds-shadcn-${slot}`]])
         for (const role of roles) {
           for (const [slot, surface] of surfaces) {
             const ratio = contrast(parseRgb(resolved[`--qds-fg-${role}`]), parseRgb(surface))
-            if (ratio < 4.5) contrastFailures.push(`${comboClass(combo)} --qds-fg-${role} on ${slot}: ${ratio.toFixed(2)}`)
+            if (ratio < 4.5) failures.contrast.push(`${comboClass(combo)} --qds-fg-${role} on ${slot}: ${ratio.toFixed(2)}`)
           }
         }
       }
-      assert.deepEqual(leaks, [], `${entry}: light accent keys leaking into dark`)
-      assert.deepEqual(mismatches, [], `${entry}: body tokens differ from the emitter oracle`)
-      assert.deepEqual(contrastFailures, [], `${entry}: role foreground contrast`)
+      assert.deepEqual(failures, { leaks: [], mismatches: [], contrast: [] }, `${entry}: light keys leaking into dark, tokens off the emitter oracle, or role foreground contrast`)
     } finally { await page.close() }
   })
 }
