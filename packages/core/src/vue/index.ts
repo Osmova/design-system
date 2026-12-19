@@ -86,8 +86,9 @@ export function useDesignSystem(): DesignSystemContext {
   const serverView = serverViews.get(context)
   // A component hydrating server markup (its DOM node is known before setup) can resolve after
   // app.mount() returns, under an async <Suspense>: it renders the server state until mounted.
+  // Once mounted (onMounted, onActivated, later calls) its node exists too, but it reads live state.
   const instance = getCurrentInstance()
-  if (!serverView || !instance?.vnode.el) return context
+  if (!serverView || !instance?.vnode.el || instance.isMounted) return context
   const view = serverView()
   const mounted = shallowRef(false)
   onMounted(() => { mounted.value = true })

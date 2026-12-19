@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
-import { createApp, createRenderer, createSSRApp, h, nextTick } from 'vue'
+import { KeepAlive, createApp, createRenderer, createSSRApp, h, nextTick, onActivated, onMounted, shallowRef } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { createDesignController } from '@osmova/design-system'
 import { createDesignSystem, useDesignSystem } from '@osmova/design-system/vue'
@@ -238,4 +238,42 @@ test('/vue: plugins leave no listener on a shared controller once discarded or u
   app.mount({ children: [] })
   app.unmount()
   assert.equal(active, 0)
+})
+
+test('/vue: useDesignSystem() called from onMounted follows the controller', async () => {
+  install(environment({ storage: { 'ods.theme': { mode: 'dark' } } }))
+  const plugin = createDesignSystem({ darkClass: 'dark' })
+  let ds
+  const app = renderer.createApp({ setup() { onMounted(() => { ds = useDesignSystem() }); return () => null } })
+  app.use(plugin)
+  app.mount({ children: [] })
+  await nextTick()
+  assert.equal(plugin.controller.get().scheme, 'dark')
+  assert.equal(ds.scheme.value, 'dark')
+  plugin.controller.set({ mode: 'light' })
+  await nextTick()
+  assert.equal(ds.scheme.value, 'light')
+  app.unmount()
+})
+
+test('/vue: useDesignSystem() called from onActivated in a KeepAlive follows the controller', async () => {
+  install(environment({ storage: { 'ods.theme': { mode: 'dark' } } }))
+  const plugin = createDesignSystem({ darkClass: 'dark' })
+  const seen = []
+  const Kept = { name: 'Kept', setup() { onActivated(() => { seen.push(useDesignSystem()) }); return () => null } }
+  const shown = shallowRef(true)
+  const app = renderer.createApp({ setup: () => () => h(KeepAlive, null, shown.value ? h(Kept) : null) })
+  app.use(plugin)
+  app.mount({ children: [] })
+  await nextTick()
+  shown.value = false
+  await nextTick()
+  shown.value = true
+  await nextTick()
+  assert.equal(seen.length, 2)
+  for (const ds of seen) assert.equal(ds.scheme.value, 'dark')
+  plugin.controller.set({ mode: 'light' })
+  await nextTick()
+  for (const ds of seen) assert.equal(ds.scheme.value, 'light')
+  app.unmount()
 })
