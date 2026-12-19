@@ -1,7 +1,7 @@
-import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import type { Meta, StoryObj } from '@storybook/vue3-vite'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Data display/QTable' } satisfies Meta
+export default { title: 'Components/Data display/QTable', tags: ['autodocs'], parameters: docs('The data table: sorting, selection, loading and custom rows.', 'vue-components/table') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-table',
@@ -16,3 +16,25 @@ const c = componentStories({
 
 export const Playground = c.Playground
 export const States = c.States
+
+export const CustomRows: StoryObj = {
+  render: () => ({
+    setup: () => ({
+      rows: [{ name: 'Alpha', status: 'Active', usage: 72 }, { name: 'Beta', status: 'Paused', usage: 18 }],
+      columns: [{ name: 'name', label: 'Name', field: 'name', align: 'left' }, { name: 'status', label: 'Status', field: 'status', align: 'left' }, { name: 'usage', label: 'Usage', field: 'usage', align: 'right' }],
+    }),
+    template: `
+      <q-table title="Custom rows" row-key="name" :rows="rows" :columns="columns" hide-pagination style="max-width: 32rem">
+        <template #header="props">
+          <q-tr :props="props">
+            <q-th v-for="col in props.cols" :key="col.name" :props="props">{{ col.label }}</q-th>
+          </q-tr>
+        </template>
+        <template #body="props">
+          <q-tr :props="props">
+            <q-td v-for="col in props.cols" :key="col.name" :props="props">{{ col.value }}</q-td>
+          </q-tr>
+        </template>
+      </q-table>`,
+  }),
+}

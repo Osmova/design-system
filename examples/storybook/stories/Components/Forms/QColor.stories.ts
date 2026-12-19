@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Forms/QColor' } satisfies Meta
+export default { title: 'Components/Forms/QColor', tags: ['autodocs'], parameters: docs('A colour picker with palette, spectrum and tune views.', 'vue-components/color-picker') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-color',

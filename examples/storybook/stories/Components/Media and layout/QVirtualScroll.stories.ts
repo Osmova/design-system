@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Media and layout/QVirtualScroll' } satisfies Meta
+export default { title: 'Components/Media and layout/QVirtualScroll', tags: ['autodocs'], parameters: docs('Renders only the visible rows of a long list.', 'vue-components/virtual-scroll') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-virtual-scroll',

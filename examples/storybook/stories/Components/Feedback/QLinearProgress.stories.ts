@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories, COLORS } from '../../component'
+import { componentStories, COLORS, docs } from '../../component'
 
-export default { title: 'Components/Feedback/QLinearProgress' } satisfies Meta
+export default { title: 'Components/Feedback/QLinearProgress', tags: ['autodocs'], parameters: docs('A horizontal determinate, indeterminate or buffered progress bar.', 'vue-components/linear-progress') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-linear-progress',

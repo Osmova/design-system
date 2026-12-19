@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Forms/QSlider' } satisfies Meta
+export default { title: 'Components/Forms/QSlider', tags: ['autodocs'], parameters: docs('A slider for one value in a range.', 'vue-components/slider') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-slider',

@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Data display/QTree' } satisfies Meta
+export default { title: 'Components/Data display/QTree', tags: ['autodocs'], parameters: docs('A hierarchical list with expandable nodes and selection.', 'vue-components/tree') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-tree',

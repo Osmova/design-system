@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { pluginStories } from '../../component'
+import { pluginStories, docs } from '../../component'
 
-export default { title: 'Components/Plugins/BottomSheet' } satisfies Meta
+export default { title: 'Components/Plugins/BottomSheet', tags: ['autodocs'], parameters: docs('The BottomSheet plugin: a list or grid of actions from the bottom.', 'quasar-plugins/bottom-sheet') } satisfies Meta
 
 const c = pluginStories({
   args: { message: 'Share with', grid: false },

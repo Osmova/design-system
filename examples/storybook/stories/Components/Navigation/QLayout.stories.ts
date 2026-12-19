@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Navigation/QLayout' } satisfies Meta
+export default { title: 'Components/Navigation/QLayout', tags: ['autodocs'], parameters: docs('The app shell: header, drawers, page container and footer.', 'layout/layout') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-layout',

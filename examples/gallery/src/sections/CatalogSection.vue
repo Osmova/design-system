@@ -1,20 +1,26 @@
 <script setup lang="ts">
 import CatalogActions from './catalog/CatalogActions.vue'
 import CatalogComplexMedia from './catalog/CatalogComplexMedia.vue'
+import CatalogEssentials from './catalog/CatalogEssentials.vue'
 import CatalogForms from './catalog/CatalogForms.vue'
 import CatalogIdentity from './catalog/CatalogIdentity.vue'
+import CatalogIndex from './catalog/CatalogIndex.vue'
 import CatalogIntro from './catalog/CatalogIntro.vue'
 import CatalogLoadingData from './catalog/CatalogLoadingData.vue'
+import CatalogShellOverlays from './catalog/CatalogShellOverlays.vue'
 </script>
 
 <template>
   <div class="catalog-section column no-wrap">
+    <CatalogIndex />
+    <CatalogEssentials />
     <CatalogIntro />
     <CatalogActions />
     <CatalogIdentity />
     <CatalogForms />
     <CatalogLoadingData />
     <CatalogComplexMedia />
+    <CatalogShellOverlays />
   </div>
 </template>
 
@@ -62,6 +68,15 @@ import CatalogLoadingData from './catalog/CatalogLoadingData.vue'
 
 .catalog-demo--wide {
   grid-column: span 2;
+}
+
+.q-panel:has(> .q-tab-panel > .catalog-section) {
+  overflow: visible;
+}
+
+.catalog-section [data-catalog-sample]:focus-visible {
+  outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus);
+  outline-offset: var(--qds-focus-ring-offset);
 }
 
 /* Glass frames a demo with a hairline and a radius concentric with its card, never a second fill. */

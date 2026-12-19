@@ -4,7 +4,7 @@ import path from 'node:path'
 import ts from 'typescript'
 import { parse, compileScript, compileTemplate } from 'vue/compiler-sfc'
 import {
-  REPO_ROOT, readQuasarSource, readQuasarVersion, countAtlasHooks,
+  REPO_ROOT, readQuasarSource, readQuasarVersion, countAtlasHooks, readStorySources,
   buildNativeInventory, buildFixtures, buildProofStatus, stableStringify,
 } from '../scripts/catalog-generate.mjs'
 
@@ -24,6 +24,7 @@ export function loadCatalogSources(root = REPO_ROOT) {
     load(path.posix.join('catalog', entry.fixtures))
   }
   load(manifest.hosts.storybook.adapter)
+  Object.assign(files, readStorySources(root))
   return { files, quasarSource: readQuasarSource(root), quasarVersion: readQuasarVersion(root), atlas: countAtlasHooks(root) }
 }
 
@@ -109,7 +110,7 @@ export function validateCatalog(snapshot, { complete = false } = {}) {
   }
   let expected
   try {
-    expected = buildNativeInventory(manifest, snapshot.quasarVersion, snapshot.quasarSource, snapshot.atlas)
+    expected = buildNativeInventory(manifest, snapshot.quasarVersion, snapshot.quasarSource, snapshot.atlas, files)
     check(files['catalog/native-inventory.json'] === stableStringify(expected), 'native-inventory.json is stale or claims unbacked coverage')
     check(files['catalog/proof-status.json'] === stableStringify(buildProofStatus(manifest, expected, snapshot.quasarVersion)), 'proof-status.json is stale')
   } catch (error) { errors.push(error.message) }
@@ -169,7 +170,7 @@ export function validateCatalog(snapshot, { complete = false } = {}) {
   }
   const planned = inventory.exports.filter((row) => row.proofStatus === 'planned')
   if (complete) {
-    for (const row of [...planned, ...inventory.visualPlugins.filter((r) => r.proofStatus === 'planned'), ...inventory.optionalModules.filter((r) => r.proofStatus === 'optional-separate')]) errors.push(`PLANNED ${row.name}: no implemented proof`)
+    for (const row of [...planned, ...inventory.visualPlugins.filter((r) => r.proofStatus === 'planned'), ...inventory.optionalModules.filter((r) => r.proofStatus === 'optional-separate')]) errors.push(`PLANNED ${row.name}: no implemented proof or rendering story`)
     for (const entry of manifest.cases.filter((c) => c.disposition === 'planned')) errors.push(`PLANNED case ${entry.id}`)
   }
   return { errors, caseCount: manifest.cases.length, exportCount: inventory.exports.length, plannedCount: planned.length }

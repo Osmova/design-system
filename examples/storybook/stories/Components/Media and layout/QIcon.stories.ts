@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories, ICONS } from '../../component'
+import { componentStories, ICONS, docs } from '../../component'
 
-export default { title: 'Components/Media and layout/QIcon' } satisfies Meta
+export default { title: 'Components/Media and layout/QIcon', tags: ['autodocs'], parameters: docs('An icon; QDS uses the Phosphor icon set.', 'vue-components/icon') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-icon',

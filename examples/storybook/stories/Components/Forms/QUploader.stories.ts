@@ -1,7 +1,7 @@
-import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import type { Meta, StoryObj } from '@storybook/vue3-vite'
+import { componentStories, ICONS, docs } from '../../component'
 
-export default { title: 'Components/Forms/QUploader' } satisfies Meta
+export default { title: 'Components/Forms/QUploader', tags: ['autodocs'], parameters: docs('A file uploader with a queue, thumbnails and a custom header slot.', 'vue-components/uploader') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-uploader',
@@ -14,3 +14,20 @@ const c = componentStories({
 
 export const Playground = c.Playground
 export const States = c.States
+
+export const CustomHeader: StoryObj = {
+  render: () => ({
+    setup: () => ({ icons: ICONS }),
+    template: `
+      <q-uploader url="http://127.0.0.1:1/upload" label="Custom header" color="primary" style="max-width: 20rem">
+        <template #header="scope">
+          <div class="row no-wrap items-center q-pa-sm q-gutter-xs">
+            <div class="col q-uploader__title">Custom header</div>
+            <q-btn v-if="scope.canAddFiles" type="a" round dense flat :icon="icons.plus" aria-label="Pick files">
+              <q-uploader-add-trigger />
+            </q-btn>
+          </div>
+        </template>
+      </q-uploader>`,
+  }),
+}

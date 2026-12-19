@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ppCaretRight, ppFolder, ppHouse, ppInfo, ppWarning, ppWifiSlash } from 'quasar-extras-svg-icons/phosphor-icons-v2'
 
-const breadcrumbItems = ['Gallery', 'Catalog', 'Quasar coverage']
+const breadcrumbItems = ['Gallery', 'Catalog', 'Breadcrumbs']
 const overflowItems = ['Workspace', 'Design library', 'Component catalog', 'Navigation patterns', 'Breadcrumb overflow']
 </script>
 
@@ -9,10 +9,10 @@ const overflowItems = ['Workspace', 'Design library', 'Component catalog', 'Navi
   <q-card class="catalog-card q-pa-lg">
     <div class="catalog-heading q-mb-md">
       <div>
-        <div class="text-overline qds-text-muted">Catalog extension</div>
-        <div class="text-h5 qds-display">Remaining Quasar components</div>
+        <div class="text-overline qds-text-muted">Wayfinding &amp; messages</div>
+        <div class="text-h6 qds-display">Breadcrumbs &amp; banners</div>
       </div>
-      <q-badge color="primary" label="static gallery" />
+      <q-badge color="primary" label="local state" />
     </div>
 
     <q-breadcrumbs class="q-mb-md">
@@ -20,11 +20,11 @@ const overflowItems = ['Workspace', 'Design library', 'Component catalog', 'Navi
     </q-breadcrumbs>
 
     <q-banner rounded class="catalog-banner q--avoid-card-border">
-      This section keeps examples lightweight: local state only, no uploads, no business-specific data.
+      Every sample on this page runs on local state: no network, no uploads, no business data.
     </q-banner>
 
     <div class="catalog-grid catalog-grid--two q-mt-md">
-      <div class="catalog-demo">
+      <div class="catalog-demo" data-catalog-sample="QBreadcrumbs">
         <div class="catalog-label">QBreadcrumbs states</div>
         <q-breadcrumbs data-test="qds-breadcrumbs">
           <template #separator><q-icon :name="ppCaretRight" size="0.875rem" /></template>
@@ -43,7 +43,7 @@ const overflowItems = ['Workspace', 'Design library', 'Component catalog', 'Navi
         </div>
       </div>
 
-      <div class="catalog-demo">
+      <div class="catalog-demo" data-catalog-sample="QBanner">
         <div class="catalog-label">QBanner with icon</div>
         <q-banner rounded class="catalog-banner" data-test="qds-banner">
           <template #avatar><q-icon :name="ppInfo" color="primary" size="1.5rem" /></template>

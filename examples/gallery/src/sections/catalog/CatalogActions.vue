@@ -26,7 +26,7 @@ const toggleOptions = [
   <q-card class="catalog-card q-pa-lg">
     <div class="text-h6 qds-display q-mb-md">Navigation, buttons &amp; app chrome</div>
     <div class="catalog-grid catalog-grid--three">
-      <div class="catalog-demo">
+      <div class="catalog-demo" data-catalog-sample="QBtnDropdown">
         <div class="catalog-label">QBtnDropdown</div>
         <q-btn-dropdown data-test="qds-btn-dropdown" unelevated color="primary" label="Actions" no-caps>
           <q-list dense style="min-width: 180px">
@@ -37,7 +37,7 @@ const toggleOptions = [
         </q-btn-dropdown>
       </div>
 
-      <div class="catalog-demo">
+      <div class="catalog-demo" data-catalog-sample="QBtnGroup">
         <div class="catalog-label">QBtnGroup</div>
         <q-btn-group data-test="qds-btn-group" unelevated spread>
           <q-btn color="primary" label="One" no-caps />
@@ -46,7 +46,7 @@ const toggleOptions = [
         </q-btn-group>
       </div>
 
-      <div class="catalog-demo">
+      <div class="catalog-demo" data-catalog-sample="QBtnToggle">
         <div class="catalog-label">QBtnToggle</div>
         <q-btn-toggle
           v-model="toggleChoice"
@@ -58,7 +58,7 @@ const toggleOptions = [
         />
       </div>
 
-      <div class="catalog-demo catalog-demo--wide">
+      <div class="catalog-demo catalog-demo--wide" data-catalog-sample="QRating">
         <div class="catalog-label">QRating states</div>
         <div class="catalog-rating-stack">
           <div class="catalog-rating-row">
@@ -115,7 +115,7 @@ const toggleOptions = [
         </div>
       </div>
 
-      <div class="catalog-demo catalog-demo--wide">
+      <div class="catalog-demo catalog-demo--wide" data-catalog-sample="QToolbar QToolbarTitle QBar QSeparator">
         <div class="catalog-label">QBar + QSeparator</div>
         <q-toolbar data-test="qds-toolbar-surface" class="qds-card q-mb-sm">
           <q-toolbar-title>Toolbar surface</q-toolbar-title>
@@ -165,7 +165,7 @@ const toggleOptions = [
         </q-bar>
       </div>
 
-      <div class="catalog-demo">
+      <div class="catalog-demo" data-catalog-sample="QAvatar">
         <div class="catalog-label">QAvatar</div>
         <div class="row items-center q-gutter-sm">
           <q-avatar data-test="qds-avatar" color="primary" text-color="white">QD</q-avatar>
@@ -174,7 +174,7 @@ const toggleOptions = [
         </div>
       </div>
 
-      <div class="catalog-demo catalog-demo--wide">
+      <div class="catalog-demo catalog-demo--wide" data-catalog-sample="QFab">
         <div class="catalog-label">QFab</div>
         <div class="catalog-fab-stage">
           <q-fab v-model="fabOpen" color="accent" direction="right" label="Create" no-caps>

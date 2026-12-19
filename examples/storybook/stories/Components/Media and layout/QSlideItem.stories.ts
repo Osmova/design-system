@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Media and layout/QSlideItem' } satisfies Meta
+export default { title: 'Components/Media and layout/QSlideItem', tags: ['autodocs'], parameters: docs('A list item that reveals actions when swiped.', 'vue-components/slide-item') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-slide-item',

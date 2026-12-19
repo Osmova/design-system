@@ -210,7 +210,7 @@ onBeforeUnmount(() => {
   <q-card class="catalog-card q-pa-lg">
     <div class="text-h6 qds-display q-mb-md">Flows, timelines &amp; rich content</div>
     <div class="catalog-grid catalog-grid--two">
-      <div class="catalog-demo">
+      <div class="catalog-demo" data-catalog-sample="QStepper">
         <div class="catalog-label">QStepper</div>
         <q-stepper
           v-model="step"
@@ -246,7 +246,7 @@ onBeforeUnmount(() => {
         </q-stepper>
       </div>
 
-      <div class="catalog-demo">
+      <div class="catalog-demo" data-catalog-sample="QTimeline">
         <div class="catalog-label">QTimeline</div>
         <q-timeline color="primary" layout="comfortable" data-test="qds-timeline">
           <q-timeline-entry title="Baseline" subtitle="Left alignment" side="left" :icon="ppPalette">
@@ -339,7 +339,7 @@ onBeforeUnmount(() => {
         </q-stepper>
       </div>
 
-      <div class="catalog-demo catalog-demo--wide">
+      <div class="catalog-demo catalog-demo--wide" data-catalog-sample="QChatMessage">
         <div class="catalog-label">QChatMessage</div>
         <q-chat-message
           data-test="qds-chat-sent"
@@ -363,7 +363,7 @@ onBeforeUnmount(() => {
   <q-card class="catalog-card q-pa-lg">
     <div class="text-h6 qds-display q-mb-md">Media</div>
     <div class="catalog-grid catalog-grid--two">
-      <div class="catalog-demo">
+      <div class="catalog-demo" data-catalog-sample="QCarousel QImg">
         <div class="catalog-label">QCarousel + QImg</div>
         <q-img :src="visualImage" alt="QDS gallery static media surface" ratio="16/9" class="catalog-image q-mb-md">
           <div class="absolute-bottom catalog-media-caption">Standalone image surface</div>
@@ -439,7 +439,7 @@ onBeforeUnmount(() => {
         </q-carousel>
       </div>
 
-      <div class="catalog-demo">
+      <div class="catalog-demo" data-catalog-sample="QParallax">
         <div class="catalog-label">QParallax</div>
         <q-parallax :src="visualImage" :height="220">
           <div class="catalog-parallax-caption text-h5 qds-display" data-test="qds-parallax-caption">Parallax surface</div>
@@ -457,7 +457,7 @@ onBeforeUnmount(() => {
         <q-btn flat dense no-caps label="Replay the reveal" class="q-mt-sm" data-test="qds-ink-media-replay" @click="revealKey++" />
       </div>
 
-      <div class="catalog-demo catalog-demo--wide">
+      <div class="catalog-demo catalog-demo--wide" data-catalog-sample="QVideo">
         <div class="catalog-label">QVideo</div>
         <div class="catalog-video"><q-video :src="videoSrc" :ratio="16 / 9" data-test="qds-video" /></div>
       </div>
@@ -467,14 +467,14 @@ onBeforeUnmount(() => {
   <q-card class="catalog-card q-pa-lg">
     <div class="text-h6 qds-display q-mb-md">Scrolling, split layouts &amp; gestures</div>
     <div class="catalog-grid catalog-grid--two">
-      <div class="catalog-demo">
+      <div class="catalog-demo" data-catalog-sample="QScrollArea">
         <div class="catalog-label">QScrollArea</div>
         <q-scroll-area style="height: 180px" class="catalog-scroll-box" data-test="qds-scroll-area">
           <div v-for="item in virtualItems" :key="`scroll-${item}`" class="q-pa-sm">{{ item }}</div>
         </q-scroll-area>
       </div>
 
-      <div class="catalog-demo">
+      <div class="catalog-demo" data-catalog-sample="QSplitter">
         <div class="catalog-label">QSplitter</div>
         <q-splitter v-model="splitter" style="height: 180px" class="catalog-splitter" data-test="qds-splitter">
           <template #before><div class="q-pa-md">Navigation</div></template>
@@ -482,7 +482,7 @@ onBeforeUnmount(() => {
         </q-splitter>
       </div>
 
-      <div class="catalog-demo">
+      <div class="catalog-demo" data-catalog-sample="QSlideItem">
         <div class="catalog-label">QSlideItem</div>
         <q-slide-item left-color="positive" right-color="negative" data-test="qds-slide-item">
           <template #left>Archive</template>
@@ -493,14 +493,14 @@ onBeforeUnmount(() => {
         </q-slide-item>
       </div>
 
-      <div class="catalog-demo">
+      <div class="catalog-demo" data-catalog-sample="QPullToRefresh">
         <div class="catalog-label">QPullToRefresh</div>
         <q-pull-to-refresh data-test="qds-pull-to-refresh" @refresh="refresh">
           <div class="catalog-pull-box">Pull area with a safe local refresh callback.</div>
         </q-pull-to-refresh>
       </div>
 
-      <div class="catalog-demo">
+      <div class="catalog-demo" data-catalog-sample="QKnob">
         <div class="catalog-label">QKnob</div>
         <q-knob
           v-model="knob"
@@ -514,7 +514,7 @@ onBeforeUnmount(() => {
         />
       </div>
 
-      <div class="catalog-demo">
+      <div class="catalog-demo" data-catalog-sample="QInfiniteScroll">
         <div class="catalog-label">QInfiniteScroll</div>
         <q-infinite-scroll disable :offset="120" data-test="qds-infinite-scroll">
           <q-item v-for="item in infiniteItems" :key="item" dense>
@@ -531,7 +531,7 @@ onBeforeUnmount(() => {
   <q-card class="catalog-card q-pa-lg">
     <div class="text-h6 qds-display q-mb-md">Rich text &amp; safe upload shell</div>
     <div class="catalog-grid catalog-grid--two">
-      <div class="catalog-demo">
+      <div class="catalog-demo" data-catalog-sample="QEditor">
         <div class="catalog-label">QEditor</div>
         <!-- Root class hook: Quasar 2.25+ routes $attrs to QEditor's content node and teleports
              the .q-editor root (which keeps `class`, the frame, and the `fullscreen` modifier)
@@ -541,7 +541,7 @@ onBeforeUnmount(() => {
         <q-editor v-model="readonlyEditor" readonly min-height="5rem" :toolbar="[]" class="qds-editor-proof-readonly" data-test="qds-editor-readonly" />
       </div>
 
-      <div class="catalog-demo">
+      <div class="catalog-demo" data-catalog-sample="QUploader">
         <div class="catalog-label">QUploader</div>
         <q-uploader
           ref="uploader"

@@ -1,0 +1,78 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Guides/Getting started" />
+
+# Getting started
+
+## Install
+
+```bash
+pnpm add @osmova/quasar-design-system
+```
+
+## Import the CSS after Quasar
+
+The default `./css` bundle is unlayered, like Quasar's own CSS, so it wins by coming **after** Quasar. Always import
+it after Quasar's CSS:
+
+```ts
+import 'quasar/src/css/index.sass'
+import '@osmova/quasar-design-system/css'
+```
+
+Each variant also ships as its own stylesheet. Import it **instead of** `./css`, never next to it:
+
+```ts
+import '@osmova/quasar-design-system/css/variants/zen'
+```
+
+If your app puts Quasar in a cascade layer on purpose, use the layered bundle and declare the layer order first:
+
+```css
+@layer qds-important, quasar, qds;
+@import 'quasar/dist/quasar.css' layer(quasar);
+```
+
+```ts
+import '@osmova/quasar-design-system/css/layered'
+```
+
+Pick one path: do not mix the layered and unlayered bundles.
+
+## Quasar Sass variables
+
+For deeper integration, forward the package variables from your app's `quasar.variables.scss`:
+
+```scss
+@use '@osmova/quasar-design-system/quasar-variables' as *;
+```
+
+## Set up the runtime
+
+Call `configureDesignSystem` when the app starts:
+
+```ts
+import { configureDesignSystem, qdsIconSet } from '@osmova/quasar-design-system'
+
+app.use(Quasar, { iconSet: qdsIconSet })
+configureDesignSystem(app, { mode: 'system', variant: 'win', persist: true })
+```
+
+It resolves light, dark or system mode, keeps Quasar's dark mode in sync, adds the `.qds-ui` scope class and the
+variant class to the body, and remembers the user's choice. In components, `useDesignSystem()` returns the same
+controller.
+
+## Fonts
+
+Fonts are optional, self-hosted and need no CDN. Without them you get a clean system font stack.
+
+```ts
+import '@osmova/quasar-design-system/fonts/inter.css'
+```
+
+## Next
+
+- [Theming](?path=/docs/guides-theming--docs): mode, variants, palettes and tokens.
+- [Accessibility](?path=/docs/guides-accessibility--docs): what the package handles for you.
+- The [guide](https://github.com/Osmova/quasar-design-system/blob/master/docs/guide.md) covers runtime variant
+  switching, theming scope and known limitations.

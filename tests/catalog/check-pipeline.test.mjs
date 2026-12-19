@@ -5,6 +5,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { loadCatalogSources, validateCatalog } from '../../catalog/validation.mjs'
+import { buildNativeInventory, buildProofStatus, stableStringify } from '../../scripts/catalog-generate.mjs'
 
 const baseline = loadCatalogSources()
 const checker = new URL('../../scripts/catalog-check.mjs', import.meta.url)
@@ -24,15 +25,48 @@ test('CLI and pure validator pass the actual proof tree', () => {
   assert.match(result.stdout, /4 proof cases/)
 })
 
-test('complete fails on actual planned rows, not a fixed case count', () => {
-  const errors = validateCatalog(baseline, { complete: true }).errors
-  assert.ok(errors.some((e) => e === 'PLANNED QRouteTab: no implemented proof'))
-  assert.ok(errors.some((e) => e === 'PLANNED Notify: no implemented proof'))
-  assert.ok(errors.some((e) => e === 'PLANNED QWindow: no implemented proof'))
+const STORIES = 'examples/storybook/stories'
+// Regenerates the inventory from the mutated snapshot so the complete gate reads honest rows.
+const regenerate = (snapshot) => {
+  const manifest = JSON.parse(snapshot.files['catalog/manifest.json'])
+  const inventory = buildNativeInventory(manifest, snapshot.quasarVersion, snapshot.quasarSource, snapshot.atlas, snapshot.files)
+  snapshot.files['catalog/native-inventory.json'] = stableStringify(inventory)
+  snapshot.files['catalog/proof-status.json'] = stableStringify(buildProofStatus(manifest, inventory, snapshot.quasarVersion))
+  return snapshot
+}
+
+test('complete passes on the actual tree and fails on actual planned rows once their story evidence goes', () => {
+  assert.deepEqual(validateCatalog(baseline, { complete: true }).errors, [])
+  const stripped = clone()
+  delete stripped.files[`${STORIES}/Components/Navigation/QRouteTab.stories.ts`]
+  stripped.files[`${STORIES}/Components/Plugins/Notify.stories.ts`] = stripped.files[`${STORIES}/Components/Plugins/Notify.stories.ts`].replace('$q.notify(', 'void (')
+  delete stripped.files['examples/gallery/src/sections/WindowSection.vue']
+  const errors = validateCatalog(regenerate(stripped), { complete: true }).errors
+  for (const name of ['QRouteTab', 'Notify', 'QWindow']) assert.ok(errors.includes(`PLANNED ${name}: no implemented proof or rendering story`), name)
+  assert.deepEqual(validate(stripped), [], 'proof mode stays green with planned rows')
   const expanded = clone()
   manifestEdit(expanded, (m) => m.cases.push({ ...m.cases[0], id: 'future/planned', order: 5, disposition: 'planned' }))
   assert.ok(!validateCatalog(expanded, { complete: true }).errors.some((e) => /four cases/.test(e)))
   assert.ok(validateCatalog(expanded, { complete: true }).errors.includes('PLANNED case future/planned'))
+})
+
+test('story coverage needs the tag rendered in the named or parent story, not a same-named file', () => {
+  const comment = regenerate((() => {
+    const s = clone()
+    const file = `${STORIES}/Components/Navigation/QToolbarTitle.stories.ts`
+    s.files[file] = s.files[file].replace("tag: 'q-toolbar-title'", "tag: 'div'")
+    return s
+  })())
+  const row = JSON.parse(comment.files['catalog/native-inventory.json']).exports.find((r) => r.name === 'QToolbarTitle')
+  assert.equal(row.proofStatus, 'planned')
+  const child = regenerate((() => {
+    const s = clone()
+    const file = `${STORIES}/Components/Data display/QList.stories.ts`
+    s.files[file] = s.files[file].replaceAll('q-item-label', 'div')
+    return s
+  })())
+  // QItem's own story still renders QItemLabel, but only the owning parent (QList) or a QItemLabel story counts.
+  assert.equal(JSON.parse(child.files['catalog/native-inventory.json']).exports.find((r) => r.name === 'QItemLabel').proofStatus, 'planned')
 })
 
 const faults = [
@@ -42,6 +76,7 @@ const faults = [
   ['unknown-case-export', (s) => manifestEdit(s, (m) => m.cases[0].nativeExports.push('QNotARealComponent')), /unknown quasar exports: QNotARealComponent/],
   ['missing-demo-file', (s) => { delete s.files['catalog/demos/QdsButtonDemo.vue'] }, /demo file missing: actions\/button/],
   ['drop-controlled-key', (s) => manifestEdit(s, (m) => m.cases[0].controls.shift()), /control rows mismatch: actions\/button/],
+  ['removed-story-still-claimed', (s) => { delete s.files['examples/storybook/stories/Components/Navigation/QPageScroller.stories.ts'] }, /native-inventory.json is stale or claims unbacked coverage/],
   ['planned-as-covered', (s) => jsonEdit(s, 'catalog/native-inventory.json', (i) => { i.exports.find((r) => r.name === 'QRouteTab').proofStatus = 'covered-via-parent' }), /native-inventory.json is stale or claims unbacked coverage/],
 ]
 

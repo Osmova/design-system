@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Feedback/QCircularProgress' } satisfies Meta
+export default { title: 'Components/Feedback/QCircularProgress', tags: ['autodocs'], parameters: docs('A circular determinate or indeterminate progress indicator.', 'vue-components/circular-progress') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-circular-progress',

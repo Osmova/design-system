@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Media and layout/QIntersection' } satisfies Meta
+export default { title: 'Components/Media and layout/QIntersection', tags: ['autodocs'], parameters: docs('Renders its content when it scrolls into view.', 'vue-components/intersection') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-intersection',

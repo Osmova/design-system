@@ -1,7 +1,7 @@
 {
   "completeGate": {
-    "expectedCurrentOutcome": "catalog-check --complete exits 1 while planned exports remain; passes only once every planned row gains a real case",
-    "plannedExports": 102
+    "expectedCurrentOutcome": "catalog-check --complete exits 1 while any export, plugin or optional module lacks a proof case or a rendering Storybook story",
+    "plannedExports": 0
   },
   "inventory": {
     "counts": {
@@ -29,6 +29,7 @@
       "QTabPanels",
       "QTabs"
     ],
+    "coveredByStories": 102,
     "sourceVersion": "2.35.0"
   },
   "proofCases": [

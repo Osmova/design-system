@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Feedback/QAjaxBar' } satisfies Meta
+export default { title: 'Components/Feedback/QAjaxBar', tags: ['autodocs'], parameters: docs('A thin progress bar for background requests.', 'vue-components/ajax-bar') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-ajax-bar',

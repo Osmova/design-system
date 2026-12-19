@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Navigation/QTabs' } satisfies Meta
+export default { title: 'Components/Navigation/QTabs', tags: ['autodocs'], parameters: docs('A row of tabs; .qds-tabs--ink and .qds-tabs--line change the active style.', 'vue-components/tabs') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-tabs',

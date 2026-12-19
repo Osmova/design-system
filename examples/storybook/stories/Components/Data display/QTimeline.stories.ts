@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Data display/QTimeline' } satisfies Meta
+export default { title: 'Components/Data display/QTimeline', tags: ['autodocs'], parameters: docs('A vertical sequence of dated entries.', 'vue-components/timeline') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-timeline',

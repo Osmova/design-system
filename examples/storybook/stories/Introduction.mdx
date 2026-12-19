@@ -1,6 +1,51 @@
-import { Meta, Markdown } from '@storybook/addon-docs/blocks'
-import readme from '../../../README.md?raw'
+import { Meta } from '@storybook/addon-docs/blocks'
 
 <Meta title="Introduction" />
 
-<Markdown>{readme}</Markdown>
+# Osmova Design System
+
+`@osmova/quasar-design-system` gives Quasar 2 apps a calm, modern look. It restyles Quasar's own components with
+design tokens, so you keep writing plain Quasar markup. It is purely visual: no business logic and no extra
+components to learn.
+
+This catalog shows every Quasar component the package styles, in every variant, light and dark.
+
+## Variants
+
+- **Osmova** (`default`) — the default look. Electric blue primary, green secondary, gold accent, flat cards, ink filter pills.
+- **Win** (`win`) — Windows 11: neutral greys, one blue for the main action, acrylic menus.
+- **Ink** (`ink`) — E-ink: one ink colour on flat paper, no colour except red for errors.
+- **One** (`one`) — Inspired by Samsung One UI: rounded blocks, pill controls, true-black dark mode.
+- **Term** (`term`) — Developer UI: amber on cream or near-black, monospace feel.
+- **Shadcn** (`shadcn`) — shadcn/ui New York look, with five base palettes. Needs Quasar 2.35+.
+- **Zen** (`zen`) — Soft reading surface: generous radii, soft depth, an opt-in `.qds-reading` mode.
+- **Glass** (`glass`) — Inspired by Apple: translucent bars and controls over opaque content, capsule buttons.
+
+## Using this catalog
+
+The toolbar at the top drives the package runtime (`configureDesignSystem`, nothing saved):
+
+- **QDS variant** switches between the eight variants.
+- **QDS mode** sets light, dark or system.
+- **Shadcn palette** picks Neutral, Gray, Zinc, Stone or Slate; it applies to Shadcn only.
+- **Ink colour** picks Charcoal, Black or Navy; it applies to Ink only.
+
+The sidebar is organised as:
+
+- **Guides**: [Getting started](?path=/docs/guides-getting-started--docs), [Theming](?path=/docs/guides-theming--docs),
+  [Accessibility](?path=/docs/guides-accessibility--docs) and [Design review](?path=/docs/guides-design-review--docs).
+- **Foundations**: colour roles, spacing and radius, elevation, motion, type, icons and fonts.
+- **Components**: one entry per Quasar component, grouped by family. Each has a Docs page, a `Playground` with
+  Controls and a `States` matrix; `Overview` entries show the family together.
+- **Patterns**: app screens, forms, scenes, the optional window module and a side-by-side variant compare.
+- **Conformance**: native anatomy checks.
+
+The Accessibility panel under each story runs axe against the rendered canvas.
+
+## Links
+
+- [Live gallery](https://qds.osmova.com/)
+- [Guide](https://github.com/Osmova/quasar-design-system/blob/master/docs/guide.md)
+- [Source on GitHub](https://github.com/Osmova/quasar-design-system)
+- [Package on npm](https://www.npmjs.com/package/@osmova/quasar-design-system)
+- [Quasar components](https://quasar.dev/vue-components)

@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories, ICONS } from '../../component'
+import { componentStories, ICONS, docs } from '../../component'
 
-export default { title: 'Components/Navigation/QRouteTab' } satisfies Meta
+export default { title: 'Components/Navigation/QRouteTab', tags: ['autodocs'], parameters: docs('A tab that navigates to a route or link.', 'vue-components/tabs') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-route-tab',

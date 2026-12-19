@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { pluginStories } from '../../component'
+import { pluginStories, docs } from '../../component'
 
-export default { title: 'Components/Plugins/LoadingBar' } satisfies Meta
+export default { title: 'Components/Plugins/LoadingBar', tags: ['autodocs'], parameters: docs('The LoadingBar plugin: a thin progress bar at the top of the page.', 'quasar-plugins/loading-bar') } satisfies Meta
 
 const c = pluginStories({
   args: { color: 'primary', size: '4px' },

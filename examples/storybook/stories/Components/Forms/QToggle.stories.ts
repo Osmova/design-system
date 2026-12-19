@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories, ICONS, COLORS, SIZES } from '../../component'
+import { componentStories, ICONS, COLORS, SIZES, docs } from '../../component'
 
-export default { title: 'Components/Forms/QToggle' } satisfies Meta
+export default { title: 'Components/Forms/QToggle', tags: ['autodocs'], parameters: docs('A switch for an on/off setting.', 'vue-components/toggle') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-toggle',

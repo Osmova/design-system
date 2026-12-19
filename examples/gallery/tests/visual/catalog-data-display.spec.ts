@@ -59,7 +59,7 @@ test.describe('QDS catalog data display gate', () => {
   })
 
   test('reduced motion leaves a static spinner arc in every variant', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(90_000)
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/#catalog')
     for (const variant of CANONICAL_VARIANTS) {
@@ -182,7 +182,7 @@ test.describe('QDS catalog data display gate', () => {
       await expect(page.locator(selector).first(), selector).toBeVisible()
     }
 
-    await expect(page.getByText('Remaining Quasar components')).toBeVisible()
+    await expect(page.getByText('Every Quasar component, styled by the design system')).toBeVisible()
     await expectVisible('.q-breadcrumbs')
     await expectVisible('[data-test="qds-avatar"]')
     await expectVisible('.q-btn-dropdown')

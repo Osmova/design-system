@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Media and layout/QInfiniteScroll' } satisfies Meta
+export default { title: 'Components/Media and layout/QInfiniteScroll', tags: ['autodocs'], parameters: docs('Loads more content as the user scrolls.', 'vue-components/infinite-scroll') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-infinite-scroll',

@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { pluginStories } from '../../component'
+import { pluginStories, docs } from '../../component'
 
-export default { title: 'Components/Plugins/Dialog' } satisfies Meta
+export default { title: 'Components/Plugins/Dialog', tags: ['autodocs'], parameters: docs('The Dialog plugin: alert, confirm and prompt dialogs from code.', 'quasar-plugins/dialog') } satisfies Meta
 
 const c = pluginStories({
   args: { title: 'Confirm', message: 'Continue with this change?', cancel: true, persistent: false, prompt: false },

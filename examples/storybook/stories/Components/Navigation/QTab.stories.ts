@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories, ICONS } from '../../component'
+import { componentStories, ICONS, docs } from '../../component'
 
-export default { title: 'Components/Navigation/QTab' } satisfies Meta
+export default { title: 'Components/Navigation/QTab', tags: ['autodocs'], parameters: docs('One tab inside QTabs.', 'vue-components/tabs') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-tab',

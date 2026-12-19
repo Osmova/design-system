@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Data display/QList' } satisfies Meta
+export default { title: 'Components/Data display/QList', tags: ['autodocs'], parameters: docs('A vertical list of items, optionally bordered or separated.', 'vue-components/list-and-list-items') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-list',
