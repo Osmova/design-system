@@ -58,10 +58,20 @@ const verify = (target: Locator, expected: Record<string, string>) => target.eva
   const { ods } = window as any
   const cs = getComputedStyle(el)
   const probe = document.createElement('div')
-  probe.style.cssText = 'position:absolute;visibility:hidden;display:block;border-style:solid'
+  probe.style.cssText = 'position:absolute;visibility:hidden;display:block;border-style:solid;outline-style:solid'
   document.body.append(probe)
   const failures: string[] = []
-  for (const [prop, expr] of Object.entries(want)) {
+  for (const [key, expr] of Object.entries(want)) {
+    // `prop~`: the computed value (a shadow list) must contain the colour `expr` resolves to.
+    if (key.endsWith('~')) {
+      probe.style.setProperty('color', expr)
+      const colour = getComputedStyle(probe).color
+      const got = cs.getPropertyValue(key.slice(0, -1))
+      if (!got.includes(colour)) failures.push(`${key} ${got} lacks ${colour} (${expr})`)
+      probe.style.removeProperty('color')
+      continue
+    }
+    const prop = key
     probe.style.setProperty(prop, expr)
     const wanted = getComputedStyle(probe).getPropertyValue(prop)
     const got = cs.getPropertyValue(prop)

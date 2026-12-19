@@ -10,10 +10,12 @@ const CASES = [
   { name: 'saved palette and accent, dark', record: { variant: 'shadcn', mode: 'dark', shadcnBaseColor: 'slate', shadcnAccent: 'blue' }, os: 'light', variant: 'shadcn', scheme: 'dark', palette: 'slate' },
   { name: 'system mode follows a dark OS', record: { variant: 'glass' }, os: 'dark', variant: 'glass', scheme: 'dark' },
   { name: 'no record: defaults on a light OS', record: null, os: 'light', variant: 'default', scheme: 'light' },
+  { name: 'stored default dark on a light OS', record: { variant: 'default', mode: 'dark' }, os: 'light', variant: 'default', scheme: 'dark' },
 ] as const
 
 for (const c of CASES) {
-  for (const path of ['/', '/suspense', '/skin']) {
+  // /tier1 renders every Tier 1 component with the merged skins.
+  for (const path of ['/', '/suspense', '/skin', '/tier1']) {
     test(`${c.name}: ${path} paints the stored theme first and hydrates without a warning`, async ({ page }) => {
       await seed(page, ODS, c.record, c.os)
       const messages = collect(page)

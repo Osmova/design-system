@@ -72,6 +72,30 @@ test('skins coexist: merging both keeps every class each skin keeps alone, slot 
   expect(checked).toBeGreaterThan(0)
 })
 
+test('every skinned component builds through tailwind-variants for every variant value a skin sets', async () => {
+  const nuxtUi = join(realpathSync('node_modules/@nuxt/ui'), 'package.json')
+  const { createTV } = await import(createRequire(nuxtUi).resolve('tailwind-variants'))
+  const { mergeSkins } = await import('@osmova/design-system/nuxt-ui')
+  const tv = createTV({ twMergeConfig: odsTwMergeConfig })
+  const ui = mergeSkins(SKINS) as Record<string, any>
+  let calls = 0
+  for (const [name, config] of Object.entries(ui)) {
+    if (name === 'tv') continue // the twMerge config, not a component
+    const theme = (await import(join(process.cwd(), `.nuxt/ui/${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}.ts`))).default
+    const component = tv({ extend: tv(theme), ...config })
+    const values = Object.entries(config.variants ?? {}).flatMap(([key, vs]) => Object.keys(vs as object).map((v) => ({ [key]: v })))
+    for (const props of [{}, ...values]) {
+      const slots = component({ ...theme.defaultVariants, ...props })
+      for (const [slot, fn] of Object.entries(slots)) {
+        const classes = (fn as () => string | undefined)() ?? ''
+        expect(classes, `${name}.${slot} ${JSON.stringify(props)}`).not.toMatch(/\[object |undefined/)
+        calls++
+      }
+    }
+  }
+  expect(calls).toBeGreaterThan(0)
+})
+
 test('built CSS holds the merged skins\' classes and no other skin class; the control build holds none', () => {
   const skins = new Set(SKINS.flatMap((s) => skinClasses(s.ui)))
   const app = new Set<string>()

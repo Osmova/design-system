@@ -1,10 +1,16 @@
 // Theme level: the --ui-* bridge on all 8 variants x light/dark, switched at runtime without reload.
 import { expect, test } from '@playwright/test'
 import { CONTROL, ODS } from '../playwright.config'
+import { defaultSkin } from '@osmova/design-system/nuxt-ui/skins/default'
+import { shadcnSkin } from '@osmova/design-system/nuxt-ui/skins/shadcn'
 import { ROLES, SCHEMES, VARIANTS, bridgePairs, collect, diff, evidence, installHelpers, seed, snapshot, switchTo } from './support'
 
 const pairs = bridgePairs()
-// Rendered Nuxt UI parts that read a bridged variable at theme level in every variant.
+// Rendered Nuxt UI parts that read a bridged variable at theme level: every variant whose skin does
+// not skin that component (the skin's own gates cover it there).
+const SKINS: Record<string, { ui: Record<string, unknown> }> = { default: defaultSkin, shadcn: shadcnSkin }
+const skinned = (variant: string, component: string) => Boolean(SKINS[variant]?.ui[component])
+const COMPONENT: Record<string, string> = { btn: 'button', badge: 'badge', card: 'card', alert: 'alert' }
 const PAINT = [
   ['body', 'background-color', '--ui-bg'],
   ['body', 'color', '--ui-text'],
@@ -29,7 +35,7 @@ test('the bridge computes every --ui-* from its ODS token on 8 variants x 2 sche
   for (const variant of VARIANTS) {
     for (const scheme of SCHEMES) {
       await switchTo(page, variant, scheme)
-      const result = await page.evaluate(([pairs, paint, roles, scheme]) => {
+      const result = await page.evaluate(([pairs, paint, roles, scheme, buttonSkinned]) => {
         const { ods } = window as any
         const html = getComputedStyle(document.documentElement)
         const failures: string[] = []
@@ -44,7 +50,7 @@ test('the bridge computes every --ui-* from its ODS token on 8 variants x 2 sche
           if (!ods.same(getComputedStyle(el).getPropertyValue(prop), ods.resolve(`var(${name})`))) failures.push(`${selector} ${prop}`)
         }
         const radius = parseFloat(getComputedStyle(document.querySelector('#btn-outline')!).borderTopLeftRadius)
-        if (Math.abs(radius - ods.length('var(--ods-radius-control)')) > 0.5) failures.push(`button radius ${radius}`)
+        if (!buttonSkinned && Math.abs(radius - ods.length('var(--ods-radius-control)')) > 0.5) failures.push(`button radius ${radius}`)
         if (html.colorScheme !== scheme || getComputedStyle(document.body).colorScheme !== scheme) failures.push('color-scheme')
         if (document.documentElement.classList.contains('dark') !== (scheme === 'dark')) failures.push('.dark')
         const contrast = {
@@ -56,7 +62,7 @@ test('the bridge computes every --ui-* from its ODS token on 8 variants x 2 sche
         }
         const fills = new Set(roles.map((r) => ods.resolve(`var(--ui-${r})`))).size
         return { failures, contrast, fills, bg: ods.resolve('var(--ui-bg)'), muted: ods.resolve('var(--ui-bg-muted)'), elevated: ods.resolve('var(--ui-bg-elevated)') }
-      }, [pairs, PAINT, ROLES, scheme] as const)
+      }, [pairs, PAINT.filter(([sel]) => !skinned(variant, COMPONENT[sel.slice(1).split('-')[0]] ?? '')), ROLES, scheme, skinned(variant, 'button')] as const)
       report[`${variant}/${scheme}`] = result
       expect(result.failures, `${variant}/${scheme}`).toEqual([])
       // ink is `none` on Nuxt UI (decision 15): measured and reported, not gated.
@@ -102,9 +108,10 @@ test('the bridge changes no computed value except through the bridged variables'
   }
 })
 
-test('the ODS Tailwind theme and the default skin change no Nuxt UI value on theme-level variants', async ({ browser }) => {
+test('the ODS Tailwind theme and the skins change no Nuxt UI value on theme-level variants', async ({ browser }) => {
   const [ods, control] = await Promise.all([browser.newPage(), browser.newPage()])
   const report: Record<string, string[]> = {}
+  const theme = (v: string) => !Object.keys(SKINS[v]?.ui ?? {}).length
   for (const variant of ['win', 'one', 'term', 'zen', 'glass', 'shadcn', 'default'] as const) {
     for (const scheme of SCHEMES) {
       const snaps = await Promise.all([[ods, ODS], [control, CONTROL]].map(async ([page, origin]) => {
@@ -118,12 +125,9 @@ test('the ODS Tailwind theme and the default skin change no Nuxt UI value on the
   }
   await Promise.all([ods.close(), control.close()])
   evidence('control-diff.json', JSON.stringify(report, null, 2))
-  for (const [state, lines] of Object.entries(report)) if (!state.startsWith('default/')) expect(lines, state).toEqual([])
-  // Positive control: the skinned variant differs, only on buttons, inputs, their contents, and the
-  // heights of their containers.
+  for (const [state, lines] of Object.entries(report)) if (theme(state.split('/')[0])) expect(lines, state).toEqual([])
+  // Positive control: a skinned variant differs (its own gates are the Tier 1 harness).
   for (const scheme of SCHEMES) {
-    const lines = report[`default/${scheme}`]
-    expect(lines.some((l) => />button:\d+ height: /.test(l)), `default/${scheme} skinned heights`).toBe(true)
-    expect(lines.filter((l) => !/>(button|input):\d+(>[^ ]+)? /.test(l) && !/ height: /.test(l)), `default/${scheme}`).toEqual([])
+    expect(report[`default/${scheme}`].some((l) => />button:\d+ height: /.test(l)), `default/${scheme} skinned heights`).toBe(true)
   }
 })
