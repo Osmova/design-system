@@ -1,4 +1,4 @@
-// N1 prototype (decision 13): variable-first default skin on Button and Input, merged by mergeSkins.
+// N1 (decision 13): the shipped variable-first default skin on Button and Input, merged by mergeSkins.
 import { realpathSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'

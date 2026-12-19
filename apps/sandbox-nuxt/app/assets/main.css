@@ -3,4 +3,5 @@
 @import "@osmova/design-system/css";
 @import "@osmova/design-system/tailwind";
 @import "@osmova/design-system/nuxt-ui/theme.css";
-@import "../skins/prototype-default.css";
+@import "@osmova/design-system/nuxt-ui/skins/default.css";
+@import "@osmova/design-system/nuxt-ui/skins/shadcn.css";
