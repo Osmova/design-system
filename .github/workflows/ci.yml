@@ -52,6 +52,19 @@ jobs:
       - run: pnpm check:packed-quasar-scss
       - run: pnpm test:consumer
 
+  adapters:
+    runs-on: ubuntu-latest
+    name: adapters (Tailwind, daisyUI)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          browser: 'true'
+      - run: pnpm core:build
+      # Installs the packed core next to the pinned Tailwind and daisyUI, then the daisyUI browser gate.
+      - run: pnpm -C packages/core test:adapters:pack
+      - run: pnpm -C packages/core test:adapters:browser
+
   sandbox-nuxt:
     runs-on: ubuntu-latest
     name: sandbox (Nuxt UI, packed core)
