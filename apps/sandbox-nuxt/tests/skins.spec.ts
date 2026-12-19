@@ -1,6 +1,6 @@
 // Skin layer gates on the packed build: both skins coexist through twMerge, the built CSS holds the
-// merged skins' classes and nothing else, and every var(--ods-*) the compiled skin rules read is a
-// manifest token (architecture 4.3).
+// merged skins' classes and nothing else, every var(--ods-*) the compiled skin rules read is a
+// manifest token, and private names are only the skins' --_ods-nx-* (architecture 4.3).
 import { readdirSync, readFileSync, realpathSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
@@ -112,7 +112,7 @@ test('built CSS holds the merged skins\' classes and no other skin class; the co
   expect(control).toEqual([])
 })
 
-test('every var(--ods-*) the compiled skin rules read is a manifest token', () => {
+test('the compiled skin rules read manifest --ods-* tokens and only --_ods-nx-* private names', () => {
   const manifest = new Set(JSON.parse(read('@osmova/design-system/tokens.json')).tokens.map((t: { name: string }) => t.name))
   const skins = new Set(SKINS.flatMap((s) => skinClasses(s.ui)))
   const css = builtCss('.output').replace(/\/\*[\s\S]*?\*\//g, '')
@@ -122,11 +122,16 @@ test('every var(--ods-*) the compiled skin rules read is a manifest token', () =
   for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     if (![...cssClasses(m[1])].some((c) => skins.has(c))) continue
     rules++
-    for (const v of m[2].matchAll(/var\((--ods-[\w-]+)/g)) reads.add(v[1])
+    for (const v of m[2].matchAll(/var\((--_?ods-[\w-]+)/g)) reads.add(v[1])
   }
   for (const file of ['default', 'shadcn']) {
-    for (const v of read(`@osmova/design-system/nuxt-ui/skins/${file}.css`).matchAll(/var\((--ods-[\w-]+)/g)) reads.add(v[1])
+    for (const v of read(`@osmova/design-system/nuxt-ui/skins/${file}.css`).matchAll(/var\((--_?ods-[\w-]+)/g)) reads.add(v[1])
   }
   expect(rules).toBeGreaterThan(0)
-  expect([...reads].filter((v) => !manifest.has(v)), 'reads outside the token manifest').toEqual([])
+  expect([...reads].filter((v) => v.startsWith('--ods-') && !manifest.has(v)), 'reads outside the token manifest').toEqual([])
+  expect([...reads].filter((v) => v.startsWith('--_ods-') && !v.startsWith('--_ods-nx-')), 'private reads outside --_ods-nx-*').toEqual([])
+  // Only the skins set --_ods-nx-*: no rule outside them in the built CSS declares one.
+  const declared = [...css.matchAll(/([^{}]+)\{([^{}]*--_ods-nx-[\w-]+\s*:[^{}]*)\}/g)]
+    .filter((m) => ![...cssClasses(m[1])].some((c) => skins.has(c)) && !/data-ods-variant=/.test(m[1]))
+  expect(declared.map((m) => m[1].trim()), 'rules outside the skins that set --_ods-nx-*').toEqual([])
 })
