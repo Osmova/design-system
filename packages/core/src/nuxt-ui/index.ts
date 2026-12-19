@@ -34,6 +34,7 @@ export const odsTwMergeConfig: OdsTwMergeConfig = {
 }
 
 const COMPONENT_KEYS = ['base', 'slots', 'variants', 'compoundVariants', 'defaultVariants']
+const UNSAFE_KEYS = ['__proto__', 'constructor', 'prototype']
 
 /**
  * Builds `appConfig.ui` from skins: slot and variant classes are concatenated in canonical variant
@@ -48,6 +49,8 @@ export function mergeSkins(skins: readonly NuxtUiSkin[], ui: Record<string, unkn
     if (seen.has(skin.variant)) throw new Error(`[osmova-design-system] skin "${skin.variant}" given twice`)
     seen.add(skin.variant)
   }
+  for (const skin of skins) assertSafe(skin.ui, skin.variant)
+  assertSafe(ui, 'ui')
   const sorted = [...skins].sort((a, b) => order.indexOf(a.variant) - order.indexOf(b.variant))
   const result: Record<string, unknown> = {}
   for (const skin of sorted) {
@@ -55,12 +58,13 @@ export function mergeSkins(skins: readonly NuxtUiSkin[], ui: Record<string, unkn
       if (config && 'defaultVariants' in config) {
         throw new Error(`[osmova-design-system] skin "${skin.variant}" sets ${name}.defaultVariants`)
       }
-      result[name] = mergeComponent(result[name] as NuxtUiComponentConfig | undefined, config, `${skin.variant}.${name}`)
+      result[name] = mergeComponent(own(result, name) as NuxtUiComponentConfig | undefined, config, `${skin.variant}.${name}`)
     }
   }
   for (const [name, value] of Object.entries(ui)) {
     if (name === 'tv') continue
-    result[name] = name in result ? mergeComponent(result[name] as NuxtUiComponentConfig, value as NuxtUiComponentConfig, name) : value
+    const skinned = own(result, name) as NuxtUiComponentConfig | undefined
+    result[name] = skinned ? mergeComponent(skinned, value as NuxtUiComponentConfig, name) : value
   }
   result.tv = withTwMerge(ui.tv as Record<string, unknown> | undefined)
   return result
@@ -76,8 +80,8 @@ function mergeComponent(into: NuxtUiComponentConfig | undefined, add: NuxtUiComp
   if (add.variants) {
     const variants = { ...out.variants }
     for (const [key, values] of Object.entries(add.variants)) {
-      const merged = { ...variants[key] }
-      for (const [value, classes] of Object.entries(values)) merged[value] = concatValue(merged[value], classes)
+      const merged = { ...own(variants, key) }
+      for (const [value, classes] of Object.entries(values)) merged[value] = concatValue(own(merged, value), classes)
       variants[key] = merged
     }
     out.variants = variants
@@ -98,7 +102,7 @@ function concatValue(into: Classes | Record<string, Classes> | undefined, add: C
 function concatSlots(into: Record<string, Classes> | undefined, add: Record<string, Classes>): Record<string, string> {
   const out: Record<string, string> = {}
   for (const [slot, classes] of Object.entries(into ?? {})) out[slot] = join(undefined, classes)
-  for (const [slot, classes] of Object.entries(add)) out[slot] = join(out[slot], classes)
+  for (const [slot, classes] of Object.entries(add)) out[slot] = join(own(out, slot), classes)
   return out
 }
 
@@ -109,6 +113,21 @@ function join(a: Classes | undefined, b: Classes): string {
 function withTwMerge(tv: Record<string, unknown> = {}): Record<string, unknown> {
   const config = (tv.twMergeConfig ?? {}) as { extend?: { theme?: Record<string, string[]> } }
   const theme: Record<string, string[]> = { ...config.extend?.theme }
-  for (const [group, keys] of Object.entries(odsTwMergeConfig.extend.theme)) theme[group] = [...(theme[group] ?? []), ...keys]
+  for (const [group, keys] of Object.entries(odsTwMergeConfig.extend.theme)) theme[group] = [...(own(theme, group) ?? []), ...keys]
   return { ...tv, twMergeConfig: { ...config, extend: { ...config.extend, theme } } }
+}
+
+function own<T>(record: Record<string, T> | undefined, key: string): T | undefined {
+  return record && Object.prototype.hasOwnProperty.call(record, key) ? record[key] : undefined
+}
+
+// JSON input can carry `__proto__` as an own key; with its kin it is refused at every depth, so
+// no assignment below can reach a prototype.
+function assertSafe(value: unknown, at: string, seen = new WeakSet<object>()): void {
+  if (!value || typeof value !== 'object' || seen.has(value)) return
+  seen.add(value)
+  for (const key of Object.keys(value)) {
+    if (UNSAFE_KEYS.includes(key)) throw new Error(`[osmova-design-system] ${at} has the unsafe key "${key}"`)
+    assertSafe((value as Record<string, unknown>)[key], `${at}.${key}`, seen)
+  }
 }

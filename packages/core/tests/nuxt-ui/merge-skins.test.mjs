@@ -67,3 +67,32 @@ test('the twMerge config registers every ODS key and keeps the app tv config', (
   }
   assert.ok(ODS_TAILWIND_KEYS.text.includes('ods-body') && ODS_TAILWIND_KEYS.color.includes('ods-primary'))
 })
+
+test('mergeSkins refuses __proto__, constructor and prototype keys from JSON input at every depth', () => {
+  const skin = (ui) => [{ variant: 'default', ui: JSON.parse(ui) }]
+  const cases = [
+    () => mergeSkins(skin('{"__proto__": {"slots": {"base": "x"}}}')),
+    () => mergeSkins(skin('{"constructor": {"slots": {"base": "x"}}}')),
+    () => mergeSkins(skin('{"button": {"slots": {"__proto__": "x"}}}')),
+    () => mergeSkins(skin('{"button": {"variants": {"__proto__": {"md": "x"}}}}')),
+    () => mergeSkins(skin('{"button": {"variants": {"size": {"prototype": "x"}}}}')),
+    () => mergeSkins(skin('{"button": {"variants": {"size": {"md": {"__proto__": "x"}}}}}')),
+    () => mergeSkins(skin('{"button": {"compoundVariants": [{"__proto__": {"class": "x"}}]}}')),
+    () => mergeSkins([], JSON.parse('{"__proto__": {"slots": {"base": "x"}}}')),
+    () => mergeSkins([], JSON.parse('{"button": {"defaultVariants": {"__proto__": {"size": "xl"}}}}')),
+    () => mergeSkins([], JSON.parse('{"tv": {"twMergeConfig": {"extend": {"theme": {"__proto__": ["x"]}}}}}')),
+  ]
+  for (const run of cases) assert.throws(run, /unsafe key/, run.toString())
+  assert.equal(Object.prototype.slots, undefined)
+  assert.equal({}.base, undefined)
+})
+
+test('mergeSkins reads only own properties: Object.prototype names are ordinary keys', () => {
+  const ui = mergeSkins([], { toString: 'app value', hasOwnProperty: { slots: { base: 'a' } } })
+  assert.equal(Object.getPrototypeOf(ui), Object.prototype)
+  assert.equal(ui.toString, 'app value')
+  assert.deepEqual(ui.hasOwnProperty, { slots: { base: 'a' } })
+  const merged = mergeSkins([{ variant: 'default', ui: { button: { slots: { toString: 'b' }, variants: { valueOf: { constructorx: 'c' } } } } }])
+  assert.deepEqual(merged.button.slots, { toString: 'b' })
+  assert.deepEqual(merged.button.variants, { valueOf: { constructorx: 'c' } })
+})
