@@ -3,13 +3,17 @@
 // (win) against the control build; default <-> shadcn <-> theme-only switched without reload.
 import { type Locator, type Page, expect, test } from '@playwright/test'
 import { CONTROL, ODS } from '../playwright.config'
-import { COMPARED, evidence, installHelpers, seed, settle, switchTo } from './support'
-import { CASES, STATE_CHECK, TIER1, type Tier1, type Tier1Case } from './tier1/cases'
+import { COMPARED, evidence, installHelpers, read, seed, settle, switchTo } from './support'
+import { CASES, STATE_CHECK, TIER1, type Tier1Case } from './tier1/cases'
+import { componentResult, problems, verify } from './tier1/check'
 import { expectations as defaultExpectations } from './tier1/expect/default'
 import { expectations as shadcnExpectations } from './tier1/expect/shadcn'
 import type { Expectations } from './tier1/expect/types'
 
 const SKINS: Record<string, Expectations> = { default: defaultExpectations, shadcn: shadcnExpectations }
+const manifest = new Set<string>(JSON.parse(read('@osmova/design-system/tokens.json')).tokens.map((t: { name: string }) => t.name))
+// Expectation problems per skin, checked before any browser work; a case with one fails.
+const PROBLEMS = Object.fromEntries(Object.entries(SKINS).map(([v, e]) => [v, problems(e, CASES, manifest)]))
 const SCHEMES = ['light', 'dark'] as const
 const OPEN = '[data-state=open], [data-state=delayed-open], [data-state=instant-open]'
 
@@ -53,39 +57,6 @@ const measure = (target: Locator) => target.evaluate((el, props) => {
   return Object.fromEntries(props.map((p) => [p, cs.getPropertyValue(p)]))
 }, COMPARED)
 
-/** Each expected CSS expression resolved on a probe in the same document, compared to the element. */
-const verify = (target: Locator, expected: Record<string, string>) => target.evaluate((el, want) => {
-  const { ods } = window as any
-  const cs = getComputedStyle(el)
-  const probe = document.createElement('div')
-  probe.style.cssText = 'position:absolute;visibility:hidden;display:block;border-style:solid;outline-style:solid'
-  document.body.append(probe)
-  const failures: string[] = []
-  for (const [key, expr] of Object.entries(want)) {
-    // `prop~`: the computed value (a shadow list) must contain the colour `expr` resolves to.
-    if (key.endsWith('~')) {
-      probe.style.setProperty('color', expr)
-      const colour = getComputedStyle(probe).color
-      const got = cs.getPropertyValue(key.slice(0, -1))
-      if (!got.includes(colour)) failures.push(`${key} ${got} lacks ${colour} (${expr})`)
-      probe.style.removeProperty('color')
-      continue
-    }
-    const prop = key
-    probe.style.setProperty(prop, expr)
-    const wanted = getComputedStyle(probe).getPropertyValue(prop)
-    const got = cs.getPropertyValue(prop)
-    const px = /^-?[\d.]+px$/
-    const ok = /color$|^fill$|^stroke$/.test(prop) ? ods.same(got, wanted)
-      : px.test(got) && px.test(wanted) ? Math.abs(parseFloat(got) - parseFloat(wanted)) <= 0.5
-        : got === wanted
-    if (!ok) failures.push(`${prop}: ${got} != ${wanted} (${expr})`)
-    probe.style.removeProperty(prop)
-  }
-  probe.remove()
-  return failures
-}, expected)
-
 const shotOf = (page: Page, c: Tier1Case, target: Locator) => (c.open ? target : page.locator(`[data-t1=${c.component}]`))
 const file = (id: string) => id.replace('/', '--')
 
@@ -110,14 +81,21 @@ for (const variant of Object.keys(SKINS)) {
           for (const c of cases) {
             const { target, probes } = await drive(page, c)
             const values = await measure(target)
-            const failures = expected[c.id] ? await verify(target, expected[c.id]) : null
-            rows.push({ id: c.id, state: c.state, probes, values, expected: expected[c.id] ?? null, failures })
+            const invalid = PROBLEMS[variant].filter((p) => p.startsWith(`${c.id}: `))
+            const checked = expected[c.id] && !invalid.length ? await verify(target, expected[c.id]) : null
+            const failures = expected[c.id] ? [...invalid, ...(checked?.failures ?? [])] : null
+            rows.push({ id: c.id, state: c.state, probes, values, expected: expected[c.id] ?? null, assertions: checked?.assertions ?? 0, failures })
             evidence(`tier1/${variant}-${scheme}/${file(c.id)}.png`, await shotOf(page, c, target).screenshot())
           }
           await reset(page)
-          const result = missing.length ? 'pending' : rows.every((r) => r.failures?.length === 0) ? 'pass' : 'fail'
-          evidence(`tier1/${variant}-${scheme}/${component}.receipt.json`, JSON.stringify({ component, variant, scheme, result, missing, cases: rows }, null, 2))
-          for (const r of rows) if (r.failures) expect(r.failures, `${variant}/${scheme} ${r.id}`).toEqual([])
+          const result = componentResult(missing, rows)
+          const assertions = rows.reduce((n, r) => n + r.assertions, 0)
+          evidence(`tier1/${variant}-${scheme}/${component}.receipt.json`, JSON.stringify({ component, variant, scheme, result, missing, assertions, cases: rows }, null, 2))
+          for (const r of rows) {
+            if (!r.failures) continue
+            expect(r.failures, `${variant}/${scheme} ${r.id}`).toEqual([])
+            expect(r.assertions, `${variant}/${scheme} ${r.id} compared nothing`).toBeGreaterThan(0)
+          }
           // Pending: the lane has not written every expectation yet. Never counted as evidence.
           test.skip(missing.length > 0, `pending ${variant}: ${missing.join(', ')}`)
         })
@@ -173,7 +151,9 @@ test('default <-> shadcn <-> theme-only switch without reload', async ({ page, b
         expect(await measure(target), `win ${c.id}`).toEqual(await measure(ref))
         checked[variant]++
       } else if (SKINS[variant][c.id]) {
-        expect(await verify(target, SKINS[variant][c.id]), `${variant} ${c.id}`).toEqual([])
+        const { failures, assertions } = await verify(target, SKINS[variant][c.id])
+        expect(failures, `${variant} ${c.id}`).toEqual([])
+        expect(assertions, `${variant} ${c.id}`).toBeGreaterThan(0)
         checked[variant]++
       }
     }
