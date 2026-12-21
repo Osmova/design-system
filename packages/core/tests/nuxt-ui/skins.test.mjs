@@ -25,7 +25,8 @@ function* strings(value, path) {
 const classes = (skin) => [...strings(skin.ui, skin.variant)].flatMap(([path, s]) => s.split(/\s+/).filter(Boolean).map((c) => [path, c]))
 const tokens = (s) => s.split(/\s+/).filter(Boolean)
 const defined = (text) => new Set([...text.matchAll(/(--_ods-[\w-]+)\s*:/g)].map((m) => m[1]))
-const reads = (text) => [...text.matchAll(/var\((--_?ods-[\w-]+)/g)].map((m) => m[1])
+// After `var(`: spaces, line breaks, comments, or `_` (a space in a Tailwind class) may precede the name.
+const reads = (text) => [...text.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/var\([\s_]*(--_?ods-[\w-]+)/g)].map((m) => m[1])
 
 test('each skin is the variant its file is named for, and ships its .css', () => {
   for (const [name, skin] of Object.entries(SKINS)) {
@@ -114,4 +115,9 @@ test('structural deltas only use the skin\'s own variant prefix (or ods-dark)', 
       }
     }
   }
+})
+
+test('the reads scanner sees names after spaces, class underscores, comments and line breaks', () => {
+  const text = 'a: var( --ods-a); b: var(/* x */--ods-b); c: var(\n  --_ods-nx-c); bg-[color:var(_--ods-d)]'
+  assert.deepEqual(reads(text), ['--ods-a', '--ods-b', '--_ods-nx-c', '--ods-d'])
 })
