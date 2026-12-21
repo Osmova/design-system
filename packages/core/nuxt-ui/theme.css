@@ -29,3 +29,13 @@
     --ui-error: var(--ods-shadcn-destructive);
   }
 }
+
+/* Focus: every Nuxt UI part draws its indicator from the ODS focus tokens (3:1 against the page). */
+@layer utilities {
+  html[data-ods-variant] [data-slot]:focus-visible {
+    outline-color: var(--ods-stroke-focus);
+    outline-width: var(--ods-focus-ring-width);
+    outline-offset: var(--ods-focus-ring-offset);
+    --tw-ring-color: var(--ods-stroke-focus);
+  }
+}

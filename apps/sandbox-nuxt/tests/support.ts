@@ -103,7 +103,7 @@ export async function switchTo(page: Page, variant: string, scheme: 'light' | 'd
 export const COMPARED = [
   'color', 'background-color', 'background-image', 'border-top-color', 'border-top-width', 'border-top-style',
   'border-bottom-color', 'border-left-color', 'border-right-color', 'border-radius', 'border-top-left-radius',
-  'box-shadow', 'outline-color', 'outline-width', 'outline-style', 'opacity', 'padding-top', 'padding-right',
+  'box-shadow', 'outline-color', 'outline-width', 'outline-style', 'outline-offset', 'opacity', 'padding-top', 'padding-right',
   'padding-bottom', 'padding-left', 'margin-top', 'margin-bottom', 'gap', 'font-size', 'font-weight',
   'line-height', 'letter-spacing', 'text-transform', 'height', 'display', 'color-scheme', 'fill', 'stroke',
 ]

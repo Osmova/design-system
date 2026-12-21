@@ -4,7 +4,7 @@
 // list contains that colour (rings and halos).
 import type { Expectations } from './types'
 
-const FOCUS = { 'outline-style': 'solid', 'outline-width': 'var(--ods-focus-ring-spread)', 'outline-color': 'var(--ods-focus-ring-paint)' }
+const FOCUS = { 'outline-style': 'solid', 'outline-width': 'var(--ods-focus-ring-width)', 'outline-color': 'var(--ods-stroke-focus)', 'outline-offset': 'var(--ods-focus-ring-offset)' }
 const FRAME = {
   'padding-left': 'var(--ods-field-padding-inline)',
   'border-top-left-radius': 'var(--ods-radius-field)',

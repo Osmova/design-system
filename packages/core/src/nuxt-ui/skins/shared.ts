@@ -3,7 +3,8 @@
 // Owned by the default lane: other skin lanes request additions here and never edit it.
 // Class strings stay literal: Tailwind scans the built file.
 
-// Focus halo: Nuxt UI's 3px outline at a quarter of the colour becomes the ODS ring spread and paint.
+// Focus outline: Nuxt UI's 3px outline at a quarter of the colour becomes the ODS focus stroke and width
+// (the bridge, nuxt-ui/theme.css, draws the same on every variant; these keep a skin right without it).
 export const FOCUS = 'outline-[color:var(--_ods-nx-focus-paint,color-mix(in_oklab,var(--_ods-nx-role-line)_25%,transparent))] focus-visible:outline-[length:var(--_ods-nx-focus-width,3px)]'
 export const FOCUS_EDGE = 'focus-visible:ring-[color:var(--_ods-nx-focus-edge,var(--_ods-nx-role-line))]'
 

@@ -93,6 +93,15 @@ export const NUXT_UI = [
 // (0,1,1) outweighs the `:root`, `.light` and `.dark` blocks Nuxt UI injects in any order.
 export const NUXT_UI_SCOPE = 'html[data-ods-variant]'
 
+// Focus indicator of every Nuxt UI part (each renders data-slot), from the ODS focus tokens. Nuxt UI
+// draws focus as a 25% role-colour outline or a role ring, often under 3:1 against the page. In
+// @layer utilities at (0,3,1), it outweighs Nuxt UI's `focus-visible:*` (0,2,0) and colour (0,1,0)
+// classes; the outline style and the ring width stay Nuxt UI's, so parts without either draw none.
+export const NUXT_UI_FOCUS = {
+  selector: `${NUXT_UI_SCOPE} [data-slot]:focus-visible`,
+  declarations: [['outline-color', 'stroke-focus'], ['outline-width', 'focus-ring-width'], ['outline-offset', 'focus-ring-offset'], ['--tw-ring-color', 'stroke-focus']],
+}
+
 const SCHEMES = { dark: '[data-ods-scheme=dark]', light: ':root:not([data-ods-scheme=dark])' }
 const scope = (selector) => `(&:where(${selector}, ${selector} *))`
 
@@ -155,12 +164,13 @@ export function generate(names, shadcn) {
   const daisy = (indent) => DAISYUI.map(([name, source]) => `${indent}${name}: ${daisyValue(source)};`).join('\n')
   const nuxt = NUXT_UI.map(([name, source]) => `    ${name}: ${daisyValue(source)};`).join('\n')
   const nuxtError = `{\n    --ui-error: var(--ods-${SHADCN_ERROR.declaration[1]});\n  }`
+  const nuxtFocus = NUXT_UI_FOCUS.declarations.map(([prop, token]) => `    ${prop}: var(--ods-${token});`).join('\n')
   const keys = JSON.stringify(tailwindKeys(tailwind), null, 2).replaceAll('"', "'")
   return {
     'tailwind/theme.css': `${HEADER}@theme inline {\n${theme.join('\n')}\n}\n\n${variants.join('\n')}\n`,
     'tailwind/dark.css': `${HEADER}@custom-variant dark ${scope(SCHEMES.dark)};\n`,
     'daisyui/theme.css': `${HEADER}@layer base {\n  :where(:root), [data-theme=ods] {\n${daisy('    ')}\n  }\n\n  ${selector},\n  ${nested} ${errorOverride.replaceAll('\n', '\n  ')}\n}\n`,
-    'nuxt-ui/theme.css': `${HEADER}@layer theme {\n  ${NUXT_UI_SCOPE} {\n${nuxt}\n  }\n\n  html${selector} ${nuxtError}\n}\n`,
+    'nuxt-ui/theme.css': `${HEADER}@layer theme {\n  ${NUXT_UI_SCOPE} {\n${nuxt}\n  }\n\n  html${selector} ${nuxtError}\n}\n\n/* Focus: every Nuxt UI part draws its indicator from the ODS focus tokens (3:1 against the page). */\n@layer utilities {\n  ${NUXT_UI_FOCUS.selector} {\n${nuxtFocus}\n  }\n}\n`,
     'src/nuxt-ui/theme-keys.ts': `${HEADER.replace('/*', '//').replace(' */', '')}export const ODS_TAILWIND_KEYS = ${keys} as const\n`,
     'daisyui/cdn.css': `${HEADER}/* Root-scoped: overrides the bundled themes on <html> only; nested data-theme is unsupported. */\n:root[data-ods-variant] {\n  color-scheme: light;\n${daisy('  ')}\n${cdnFonts}\n}\n\n:root[data-ods-variant]${SCHEMES.dark} {\n  color-scheme: dark;\n}\n\n:root${SHADCN_ERROR.selector} ${errorOverride}\n`,
   }

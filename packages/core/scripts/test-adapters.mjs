@@ -10,7 +10,7 @@ import { compile } from '@tailwindcss/node'
 import { parse, walk } from 'css-tree'
 import postcss from 'postcss'
 import { PALETTE_ATTRS, PINNED_CASES, paletteCases, scanPalettes } from '../../../apps/sandbox-daisyui/tests/cases.mjs'
-import { CDN_FONTS, DAISYUI, NUXT_UI, NUXT_UI_SCOPE, SHADCN_ERROR, TAILWIND_DEFAULTS, generate, isEntry, tailwindEntries, tokenSets } from './build-adapters.mjs'
+import { CDN_FONTS, DAISYUI, NUXT_UI, NUXT_UI_FOCUS, NUXT_UI_SCOPE, SHADCN_ERROR, TAILWIND_DEFAULTS, generate, isEntry, tailwindEntries, tokenSets } from './build-adapters.mjs'
 import { VARIANTS, compileTokens } from './build-tokens.mjs'
 
 const root = new URL('../', import.meta.url)
@@ -238,12 +238,29 @@ test('the Nuxt UI bridge sets every --ui-* of the table once, in @layer theme, o
   const tree = postcss.parse(read('nuxt-ui/theme.css'))
   const rules = []
   tree.walkRules((rule) => rules.push(rule))
-  assert.deepEqual(rules.map((r) => r.selector), [NUXT_UI_SCOPE, `html${SHADCN_ERROR.selector}`])
-  for (const rule of rules) assert.equal(`${rule.parent.name} ${rule.parent.params}`, 'layer theme')
+  assert.deepEqual(rules.map((r) => r.selector), [NUXT_UI_SCOPE, `html${SHADCN_ERROR.selector}`, NUXT_UI_FOCUS.selector])
+  for (const rule of rules.slice(0, 2)) assert.equal(`${rule.parent.name} ${rule.parent.params}`, 'layer theme')
   const [bridge, error] = rules
   assert.deepEqual(bridge.nodes.map((d) => d.prop), NUXT_UI.map(([name]) => name))
   assert.deepEqual(error.nodes.map((d) => `${d.prop}: ${d.value}`), ['--ui-error: var(--ods-shadcn-destructive)'])
   assert.equal(bridge.nodes.find((d) => d.prop === '--ui-radius').value, 'calc(var(--ods-radius-control) / 1.5)')
+})
+
+test('the Nuxt UI bridge draws the focus indicator of every Nuxt UI part from the ODS focus tokens, above the theme utilities', () => {
+  const tree = postcss.parse(read('nuxt-ui/theme.css'))
+  const rules = []
+  tree.walkRules((rule) => rules.push(rule))
+  const focus = rules.find((r) => r.selector === NUXT_UI_FOCUS.selector)
+  assert.ok(focus, 'no focus rule')
+  // Utilities layer, (0,3,1): outweighs Nuxt UI's `focus-visible:*` (0,2,0) and colour (0,1,0) classes.
+  assert.equal(`${focus.parent.name} ${focus.parent.params}`, 'layer utilities')
+  assert.equal(focus.selector, 'html[data-ods-variant] [data-slot]:focus-visible')
+  assert.deepEqual(focus.nodes.map((d) => `${d.prop}: ${d.value}`), [
+    'outline-color: var(--ods-stroke-focus)',
+    'outline-width: var(--ods-focus-ring-width)',
+    'outline-offset: var(--ods-focus-ring-offset)',
+    '--tw-ring-color: var(--ods-stroke-focus)',
+  ])
 })
 
 test('the generated Tailwind keys list every ODS theme key by namespace', async () => {

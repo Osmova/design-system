@@ -23,6 +23,8 @@ const tabs = [{ label: 'First', content: 'First panel' }, { label: 'Second', con
       <UButton id="t1-button-outline" variant="outline">Outline</UButton>
       <UButton id="t1-button-soft" variant="soft">Soft</UButton>
       <UButton id="t1-button-ghost" variant="ghost">Ghost</UButton>
+      <UButton id="t1-button-neutral-outline" color="neutral" variant="outline">Neutral outline</UButton>
+      <UButton id="t1-button-neutral-ghost" color="neutral" variant="ghost">Neutral ghost</UButton>
       <UButton id="t1-button-disabled" disabled>Disabled</UButton>
     </section>
     <section data-t1="spinner" class="flex gap-2">

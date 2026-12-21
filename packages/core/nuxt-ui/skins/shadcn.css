@@ -8,8 +8,8 @@
 
 @layer theme {
   :where([data-ods-variant=shadcn]) {
-    --_ods-nx-focus-paint: var(--ods-focus-ring-paint);
-    --_ods-nx-focus-width: var(--ods-focus-ring-spread);
+    --_ods-nx-focus-paint: var(--ods-stroke-focus);
+    --_ods-nx-focus-width: var(--ods-focus-ring-width);
     --_ods-nx-focus-edge: var(--ods-stroke-focus);
 
     --_ods-nx-button-radius: var(--ods-button-radius);

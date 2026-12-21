@@ -2,7 +2,7 @@
 // are token expressions; `prop~` means the shadow list contains that colour (rings and halos).
 import type { Expectations } from './types'
 
-const FOCUS = { 'outline-style': 'solid', 'outline-width': 'var(--ods-focus-ring-spread)', 'outline-color': 'var(--ods-focus-ring-paint)' }
+const FOCUS = { 'outline-style': 'solid', 'outline-width': 'var(--ods-focus-ring-width)', 'outline-color': 'var(--ods-stroke-focus)', 'outline-offset': 'var(--ods-focus-ring-offset)' }
 const FIELD = {
   'height': 'var(--ods-field-size-md)',
   'padding-left': 'var(--ods-field-padding-inline)',
