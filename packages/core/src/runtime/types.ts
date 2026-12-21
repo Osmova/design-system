@@ -23,9 +23,21 @@ export interface DesignOptions extends VariantOptions {
   storageKey?: string
   /** Class toggled on the target while the scheme is dark (e.g. `dark` for Nuxt UI). */
   darkClass?: string
+  /**
+   * Variants this app accepts. A stored or `set()` variant outside the list resolves to `variant`, or to the
+   * first entry when `variant` is not listed. Unset or without a usable entry: any variant (the default).
+   * The bootstrap applies it only from inline options, not from `data-ods-*` attributes.
+   */
+  allowedVariants?: readonly (VariantName | LegacyVariantName)[]
+  /**
+   * Read the fallback keys (`STORAGE_KEYS`) after `storageKey`. Default `true`; `false` reads `storageKey` only.
+   * The bootstrap applies it only from inline options, not from `data-ods-*` attributes.
+   */
+  storageFallbacks?: boolean
 }
 
-export type ResolvedOptions = Required<DesignOptions>
+/** Options as the kernel resolves them; `allowedVariants` and `storageFallbacks` are applied by the policy. */
+export type ResolvedOptions = Required<Omit<DesignOptions, 'allowedVariants' | 'storageFallbacks'>>
 
 export interface DesignState {
   mode: DesignMode
