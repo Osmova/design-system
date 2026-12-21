@@ -46,7 +46,8 @@ test('default variant: skinned sizes, fill and radius read ODS tokens; theme var
   // Theme-level variants render the merged classes with Nuxt UI's values (control has no skin).
   const control = await browser.newPage()
   await page.mouse.move(0, 0)
-  for (const variant of ['win', 'shadcn'] as const) {
+  // shadcn is skinned: the harness asserts it against tests/tier1/expect/shadcn.ts.
+  for (const variant of ['win'] as const) {
     await seed(page, ODS, { variant, mode: 'dark' })
     await seed(control, CONTROL, { variant, mode: 'dark' })
     await Promise.all([page.goto('/skin', { waitUntil: 'networkidle' }), control.goto(`${CONTROL}/skin`, { waitUntil: 'networkidle' })])
