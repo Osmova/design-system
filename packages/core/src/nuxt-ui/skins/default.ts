@@ -1,5 +1,5 @@
 import type { NuxtUiSkin } from '../index.js'
-import { ROLE_COLORS, roleVariants } from './roles.js'
+import { ROLE_COLORS, roleCompounds, roleVariants } from './roles.js'
 import { CHECK_BASE, CHECK_LABEL, DISABLED, DISABLED_ITEM, FIELD_FRAME, FIELD_INVALID, FIELD_READONLY, FOCUS, FOCUS_EDGE } from './shared.js'
 
 // Default variant skin (lane NX-default). Variable-first: unprefixed classes read
@@ -184,10 +184,15 @@ export const defaultSkin: NuxtUiSkin = {
       ],
     },
     card: {
-      slots: { root: 'rounded-[var(--_ods-nx-card-radius,calc(var(--ui-radius)*2))]' },
+      slots: {
+        root: 'rounded-[var(--_ods-nx-card-radius,calc(var(--ui-radius)*2))]',
+        header: 'p-[var(--_ods-nx-card-bar-padding,--spacing(4))] sm:px-[var(--_ods-nx-card-bar-padding,--spacing(6))]',
+        body: 'p-[var(--_ods-nx-card-padding,--spacing(4))] sm:p-[var(--_ods-nx-card-padding,--spacing(6))]',
+        footer: 'p-[var(--_ods-nx-card-bar-padding,--spacing(4))] sm:px-[var(--_ods-nx-card-bar-padding,--spacing(6))]',
+      },
       variants: {
         variant: {
-          outline: { root: 'bg-[color:var(--_ods-nx-card-bg,var(--ui-bg))] ring-[color:var(--_ods-nx-card-stroke,var(--ui-border))] divide-[color:var(--_ods-nx-card-divider,var(--ui-border))] shadow-[var(--_ods-nx-card-shadow,0_0_#0000)]' },
+          outline: { root: 'bg-[color:var(--_ods-nx-card-bg,var(--ui-bg))] ring-[color:var(--_ods-nx-card-stroke,var(--ui-border))] divide-[color:var(--_ods-nx-card-divider,var(--ui-border))]' },
         },
       },
     },
@@ -223,15 +228,16 @@ export const defaultSkin: NuxtUiSkin = {
       slots: { container: 'text-[color:var(--_ods-nx-separator-text,var(--ui-text))]' },
       variants: { color: { neutral: { border: 'border-[color:var(--_ods-nx-separator-stroke,var(--ui-border))]' } } },
     },
+    // Nuxt UI's Alert colours are strings but it has no base slot: bindings and paint go on root.
     alert: {
       slots: { root: 'rounded-[var(--_ods-nx-alert-radius,calc(var(--ui-radius)*2))]' },
-      variants: { color: roleVariants() },
       compoundVariants: [
-        { color: ROLES, variant: 'solid', class: 'bg-[color:var(--_ods-nx-alert-fill,var(--_ods-nx-role-ui))] text-[color:var(--_ods-nx-alert-on,var(--ui-text-inverted))]' },
+        ...roleCompounds('root'),
+        { color: ROLES, variant: 'solid', class: { root: 'bg-[color:var(--_ods-nx-alert-fill,var(--_ods-nx-role-ui))] text-[color:var(--_ods-nx-alert-on,var(--ui-text-inverted))]' } },
         {
           color: ROLES,
           variant: 'subtle',
-          class: 'bg-[color:var(--_ods-nx-alert-soft,color-mix(in_oklab,var(--_ods-nx-role-ui)_10%,transparent))] text-[color:var(--_ods-nx-alert-tint,var(--_ods-nx-role-ui))] ring-[color:var(--_ods-nx-alert-stroke,color-mix(in_oklab,var(--_ods-nx-role-ui)_25%,transparent))]',
+          class: { root: 'bg-[color:var(--_ods-nx-alert-soft,color-mix(in_oklab,var(--_ods-nx-role-ui)_10%,transparent))] text-[color:var(--_ods-nx-alert-tint,var(--_ods-nx-role-ui))] ring-[color:var(--_ods-nx-alert-stroke,color-mix(in_oklab,var(--_ods-nx-role-ui)_25%,transparent))]' },
         },
       ],
     },
@@ -253,7 +259,7 @@ export const defaultSkin: NuxtUiSkin = {
       },
       variants: {
         active: {
-          false: { item: 'text-[color:var(--_ods-nx-menu-item-text,var(--ui-text))] data-highlighted:before:bg-[color:var(--_ods-nx-menu-item-hover,color-mix(in_oklab,var(--ui-bg-elevated)_50%,transparent))]' },
+          false: { item: 'text-[color:var(--_ods-nx-menu-item-text,var(--ui-text))] data-highlighted:text-[color:var(--_ods-nx-menu-item-text-hover,var(--ui-text-highlighted))] data-highlighted:before:bg-[color:var(--_ods-nx-menu-item-hover,color-mix(in_oklab,var(--ui-bg-elevated)_50%,transparent))]' },
         },
         size: {
           md: { item: 'min-h-[var(--_ods-nx-menu-item-min-h,auto)] py-[var(--_ods-nx-menu-item-py,--spacing(1.5))] px-[var(--_ods-nx-menu-item-px,--spacing(1.5))]' },
@@ -264,6 +270,7 @@ export const defaultSkin: NuxtUiSkin = {
       slots: {
         content: 'bg-[color:var(--_ods-nx-dialog-bg,var(--ui-bg))] divide-[color:var(--_ods-nx-dialog-divider,var(--ui-border))]',
         title: 'text-[color:var(--_ods-nx-dialog-title,var(--ui-text-highlighted))]',
+        footer: 'gap-[var(--_ods-nx-dialog-actions-gap,--spacing(1.5))]',
       },
       variants: {
         overlay: { true: { overlay: 'bg-[color:var(--_ods-nx-dialog-overlay,color-mix(in_oklab,var(--ui-bg-elevated)_75%,transparent))]' } },
@@ -276,7 +283,7 @@ export const defaultSkin: NuxtUiSkin = {
     tabs: {
       slots: {
         list: 'p-[var(--_ods-nx-tabs-padding,--spacing(1))]',
-        trigger: 'rounded-[var(--_ods-nx-tabs-radius,calc(var(--ui-radius)*1.5))] min-h-[var(--_ods-nx-tabs-min-h,auto)] data-[state=inactive]:text-[color:var(--_ods-nx-tabs-text,var(--ui-text-muted))]',
+        trigger: 'rounded-[var(--_ods-nx-tabs-radius,calc(var(--ui-radius)*1.5))] min-h-[var(--_ods-nx-tabs-min-h,auto)] data-[state=inactive]:text-[color:var(--_ods-nx-tabs-text,var(--ui-text-muted))] hover:data-[state=inactive]:not-disabled:text-[color:var(--_ods-nx-tabs-text-hover,var(--ui-text))] hover:data-[state=inactive]:not-disabled:bg-[color:var(--_ods-nx-tabs-hover,transparent)]',
       },
       variants: {
         color: roleVariants('root'),

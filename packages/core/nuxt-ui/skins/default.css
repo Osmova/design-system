@@ -76,7 +76,8 @@
     --_ods-nx-card-bg: var(--ods-card-bg);
     --_ods-nx-card-stroke: var(--ods-card-border);
     --_ods-nx-card-divider: var(--ods-card-header-border);
-    --_ods-nx-card-shadow: var(--ods-card-shadow);
+    --_ods-nx-card-padding: var(--ods-space-lg);
+    --_ods-nx-card-bar-padding: var(--ods-space-md);
     --_ods-nx-badge-radius: var(--ods-badge-radius);
     --_ods-nx-badge-min-h: var(--ods-badge-min-height);
     --_ods-nx-badge-padding: var(--ods-badge-padding);
@@ -100,6 +101,7 @@
     --_ods-nx-menu-padding: var(--ods-space-xs);
     --_ods-nx-menu-item-radius: var(--ods-radius-item);
     --_ods-nx-menu-item-text: var(--ods-fg-default);
+    --_ods-nx-menu-item-text-hover: var(--ods-fg-strong);
     --_ods-nx-menu-item-hover: var(--ods-state-hover);
     --_ods-nx-menu-item-min-h: var(--ods-menu-item-min-height);
     --_ods-nx-menu-item-py: var(--ods-menu-item-padding-block);
@@ -107,6 +109,7 @@
     --_ods-nx-dialog-bg: var(--ods-bg-flyout);
     --_ods-nx-dialog-divider: var(--ods-stroke-divider);
     --_ods-nx-dialog-title: var(--ods-fg-strong);
+    --_ods-nx-dialog-actions-gap: var(--ods-space-sm);
     --_ods-nx-dialog-overlay: var(--ods-bg-overlay);
     --_ods-nx-dialog-radius: var(--ods-radius-box);
     --_ods-nx-dialog-stroke: var(--ods-material-stroke);
@@ -118,6 +121,8 @@
     --_ods-nx-tabs-track-radius: calc(var(--ods-tab-radius) + 0.1875rem);
     --_ods-nx-tabs-min-h: calc(var(--ods-tab-min-height) - 0.375rem);
     --_ods-nx-tabs-text: var(--ods-fg-default);
+    --_ods-nx-tabs-text-hover: var(--ods-fg-strong);
+    --_ods-nx-tabs-hover: var(--ods-tab-hover-bg);
     --_ods-nx-tabs-track: var(--ods-segmented-track-bg);
     --_ods-nx-tabs-thumb: var(--ods-segmented-thumb-bg);
     --_ods-nx-tabs-thumb-text: var(--ods-segmented-thumb-fg, var(--ods-fg-strong));

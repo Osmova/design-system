@@ -60,8 +60,8 @@ remembers the choice in `localStorage` (`ods.theme`; records from the Quasar pac
 Tested with Nuxt 4.7.1, Nuxt UI 4.13.2 and Tailwind CSS 4.3.5, from the packed package, SSR and client-only routes.
 `@nuxt/ui` is not a peer dependency: no ODS entry imports anything from Nuxt UI, they only produce CSS and config.
 Every variant works at theme level: Nuxt UI components keep their own shapes and read the ODS colours, surfaces,
-borders and control radius through the `--ui-*` variables. Skinned variants, which also restyle component
-geometry, are not shipped yet.
+borders and control radius through the `--ui-*` variables. A skin also restyles component geometry and states,
+only in its own variant; the `default` skin covers the 18 Tier 1 components, `shadcn` is in progress.
 The skins' `--_ods-nx-*` variables are private to the skin layer, not a consumer API: they may change in any release.
 
 ODS owns colour mode. Turn off Nuxt UI's (do not install `@nuxtjs/color-mode`), put the bootstrap in the head and
@@ -112,6 +112,27 @@ import { mergeSkins } from '@osmova/design-system/nuxt-ui'
 
 export default defineAppConfig({ ui: mergeSkins([], { /* your own ui config */ }) })
 ```
+
+To skin a variant, merge its skin and import its CSS (each skin you merge needs its CSS):
+
+```ts
+// app.config.ts
+import { mergeSkins } from '@osmova/design-system/nuxt-ui'
+import { defaultSkin } from '@osmova/design-system/nuxt-ui/skins/default'
+
+export default defineAppConfig({ ui: mergeSkins([defaultSkin], { /* your own ui config */ }) })
+```
+
+```css
+/* app/assets/main.css, after the lines above */
+@import "@osmova/design-system/nuxt-ui/skins/default.css";
+```
+
+Overriding a skinned part: change the ODS tokens (`--ods-*`), which the skins read, or pass ordinary utilities in
+`class`, `:ui` or your `ui` config. A skin class is unprefixed, so your utility for the same property replaces it
+through the class merge, in every variant. The skins add no CSS rules outside their classes and variables, and use at
+most 2 variant-prefixed classes per component (the `default` skin uses none).
+Nuxt UI has no Spinner component: the loading glyph is Nuxt UI's `loadingIcon`, sized and coloured by its host.
 
 Under a strict CSP, allow the bootstrap by its hash. It is the same string for the same options and package
 version, so compute the hash in `nuxt.config.ts` and it follows upgrades:

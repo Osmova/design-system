@@ -117,6 +117,28 @@ test('structural deltas only use the skin\'s own variant prefix (or ods-dark)', 
   }
 })
 
+// TODO(0.12.2 sync): the 0.x token source ships this token as the literal `ods-shadow(4)`. Once the
+// sync lands it resolves: this test then fails; give the default Button skin its elevated hover.
+test('tripwire: --ods-button-elevated-shadow-hover is still unresolved, and no skin reads it', () => {
+  const tokens = readFileSync(new URL('../../dist/css/tokens.css', import.meta.url), 'utf8')
+  const values = [...tokens.matchAll(/--ods-button-elevated-shadow-hover:\s*([^;}]+)/g)].map((m) => m[1].trim())
+  assert.ok(values.length > 0)
+  assert.ok(values.some((v) => v.includes('ods-shadow(')), 'the token now resolves: switch the default skin to it and drop this test')
+  for (const [name, skin] of Object.entries(SKINS)) {
+    const read = [...classes(skin).flatMap(([, c]) => reads(c)), ...reads(cssOf(name))]
+    assert.ok(!read.includes('--ods-button-elevated-shadow-hover'), `${name} reads the unresolved token`)
+  }
+})
+
+test('escape-hatch cap: at most 2 variant-prefixed (structural) classes per component and skin', () => {
+  for (const [name, skin] of Object.entries(SKINS)) {
+    for (const [component, config] of Object.entries(skin.ui)) {
+      const prefixed = new Set(classes({ variant: name, ui: { [component]: config } }).map(([, c]) => c).filter((c) => /(?:^|:)ods-[a-z]+:/.test(c)))
+      assert.ok(prefixed.size <= 2, `${name}.${component}: ${prefixed.size} prefixed classes (${[...prefixed].join(' ')})`)
+    }
+  }
+})
+
 test('the reads scanner sees names after spaces, class underscores, comments and line breaks', () => {
   const text = 'a: var( --ods-a); b: var(/* x */--ods-b); c: var(\n  --_ods-nx-c); bg-[color:var(_--ods-d)]'
   assert.deepEqual(reads(text), ['--ods-a', '--ods-b', '--_ods-nx-c', '--ods-d'])

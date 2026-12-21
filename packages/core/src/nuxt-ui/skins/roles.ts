@@ -23,3 +23,11 @@ export const ROLE_COLORS = ['primary', 'secondary', 'success', 'info', 'warning'
 export const roleVariants = (slot?: string) => Object.fromEntries(
   (Object.keys(ROLE) as NuxtUiColor[]).map((c) => [c, slot ? { [slot]: ROLE[c] } : ROLE[c]]),
 ) as Record<NuxtUiColor, string | Record<string, string>>
+
+/**
+ * The same bindings as compound variants on one slot, for a component whose Nuxt UI `color` values
+ * are strings but which has no `base` slot (a string variant only reaches `base`; an object one
+ * would not merge with Nuxt UI's strings).
+ */
+export const roleCompounds = (slot: string) =>
+  (Object.keys(ROLE) as NuxtUiColor[]).map((color) => ({ color, class: { [slot]: ROLE[color] } }))
