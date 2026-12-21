@@ -59,26 +59,39 @@ painted. Keep them in one module:
 ```ts
 import type { DesignOptions } from '@osmova/design-system'
 
-export const ODS_OPTIONS: DesignOptions = { variant: 'zen', darkClass: 'dark', storageKey: 'my-app.theme' }
+export const ODS_OPTIONS: DesignOptions = {
+  variant: 'zen', darkClass: 'dark', storageKey: 'my-app.theme',
+  allowedVariants: ['zen'],
+  storageFallbacks: false,
+}
 ```
 
-- `variant: 'zen'` is the default when no choice is stored. A stored choice wins (see below).
+- `variant: 'zen'` is the default when no choice is stored. A stored choice wins, within `allowedVariants`.
 - `darkClass: 'dark'`: Nuxt UI's `dark:` utilities read the `.dark` class on `<html>`; the runtime toggles it.
 - `mode` defaults to `'system'` (follows `prefers-color-scheme` until the user picks light or dark).
 - `storageKey`: the only key the runtime writes. Without it, the app writes `ods.theme`, which every ODS app on the same
   origin shares.
+- `allowedVariants`: the variants the app accepts. A stored or `set()` variant outside the list resolves to `variant`
+  (or to the first entry if `variant` is not listed); the rest of the stored record (`mode`…) still applies.
+- `storageFallbacks: false`: read `storageKey` only, never the fallback keys below.
 
-**Stored choices from other ODS apps.** The bootstrap and the runtime read `storageKey` first, then the fallback keys
-`ods.theme`, `osmova.ds.theme` and `bastvi.quasar-design-system.theme` (`STORAGE_KEYS`), and take the first valid
-record. A stored variant always wins over `options.variant`, and any non-empty string is accepted. So on a shared
-origin (`localhost:3000` during development, or a domain hosting another ODS app), a record left by another app, for
-example `ods.theme = {"variant":"shadcn","mode":"dark"}`, makes a zen-only app paint `data-ods-variant="shadcn"`: with
-only the zen CSS loaded, that is the `:root` fallback tokens, not zen. A custom `storageKey` does not prevent it while
-the app's own key is empty, because the fallback keys are still read. There is no option to restrict the variants yet.
-Until there is, a zen-only app puts the guard below in its plugin: it brings zen back after the first frame and writes
-the app's own key, so the next load paints zen from the start. The other app's record is left untouched. The first
-frame of that first load still shows the other variant, and the other app's `mode` is kept. The fixture asserts all of
-this (`a record left by another ODS app…`).
+**Stored choices from other ODS apps.** By default the bootstrap and the runtime read `storageKey` first, then the
+fallback keys `ods.theme`, `osmova.ds.theme` and `bastvi.quasar-design-system.theme` (`STORAGE_KEYS`), take the first
+valid record, and accept any stored variant. On a shared origin (`localhost:3000` during development, or a domain
+hosting another ODS app), a record left by another app, for example `ods.theme = {"variant":"shadcn","mode":"dark"}`,
+would make a zen-only app paint `data-ods-variant="shadcn"`, which with only the zen CSS loaded is the `:root` fallback
+tokens, not zen. A custom `storageKey` alone does not prevent it while the app's own key is empty.
+
+The two options above close it, and both apply in the inline bootstrap, so the first frame is already right:
+`storageFallbacks: false` never reads the other app's record (it stays untouched, and nothing is written until the user
+changes something), and `allowedVariants: ['zen']` rejects any other variant that reaches the app's own key. The fixture
+asserts both on the first frame, and its negative controls fail when either option is removed. An app that used to
+write `ods.theme` itself loses that saved choice once when it moves to its own key with `storageFallbacks: false`.
+
+Both options need inline options: the options-free `@osmova/design-system/bootstrap.js` (options as `data-ods-*`
+attributes on `<html>`) does not read them. Left unset, they change nothing, and the bootstrap string and its CSP hash
+are byte-identical to the previous build (pinned in the core tests). Set, they add the policy function to the bootstrap
+(about 2 KB).
 
 ### `nuxt.config.ts`
 
@@ -113,10 +126,7 @@ import { createDesignSystem } from '@osmova/design-system/vue'
 import { ODS_OPTIONS } from '../ods.config'
 
 export default defineNuxtPlugin((nuxtApp) => {
-  const ods = createDesignSystem(ODS_OPTIONS)
-  nuxtApp.vueApp.use(ods)
-  // Zen-only app: a record left by another ODS app on this origin can name another variant.
-  if (import.meta.client && ods.controller.get().variant !== ODS_OPTIONS.variant) ods.controller.set({ variant: ODS_OPTIONS.variant })
+  nuxtApp.vueApp.use(createDesignSystem(ODS_OPTIONS))
 })
 ```
 
@@ -263,12 +273,14 @@ document; the tokens are anchored to the literal zen values in the tarball's `to
 | `UCard` (outline) | background, ring, divider | `--ods-surface-0`, `--ods-border`, `--ods-border` |
 
 The spec also asserts: the prerendered HTML holds the light state (`zen/light`) and `lang="en"`; the first-frame
-`--ods-surface-0` equals the zen literal; a record left by another ODS app under `ods.theme` (section 2); and the
+`--ods-surface-0` equals the zen literal; a record left by another ODS app under `ods.theme` and a stale variant under
+the app key both paint zen on the first frame (section 2); and the
 token override order (section 12).
 
-Negative controls (`run-packed.mjs --controls`) rebuild the app without one import at a time and require the spec to
+Negative controls (`run-packed.mjs --controls`) rebuild the app without one line at a time and require the spec to
 fail on the matching assertion: without the bridge, `--ui-bg bridged on the first frame`; without the font import,
-`Figtree Variable loaded`; without `./tailwind`, `font-family stack`. The output of a run is in
+`Figtree Variable loaded`; without `./tailwind`, `font-family stack`; without `allowedVariants`, and separately without
+`storageFallbacks: false`, `the first frame is zen`. The output of a run is in
 [`apps/consumer-nuxt-zen/evidence/controls-run.txt`](../../../apps/consumer-nuxt-zen/evidence/controls-run.txt).
 
 ## 9. The `--ui-*` variables the bridge sets
@@ -300,8 +312,8 @@ Nuxt UI's green (observed), so utilities such as `text-primary-500` do not follo
 
 An app that copied the zen token CSS and mapped `--ui-*` by hand:
 
-1. Add the tarball (section 1) and the four files (section 2), with an app-specific `storageKey` and the plugin guard
-   if the app offers only zen.
+1. Add the tarball (section 1) and the four files (section 2), with an app-specific `storageKey`, and
+   `allowedVariants` / `storageFallbacks: false` if the app offers only zen.
 2. Delete the copied token CSS and the hand-written `--ui-*` mapping, and their imports.
 3. Remove `@nuxtjs/color-mode` and any `useColorMode()`, `UColorModeButton` / `UColorModeSelect` use; replace them
    with `useDesignSystem()`.
@@ -313,7 +325,6 @@ An app that copied the zen token CSS and mapped `--ui-*` by hand:
 - **Zen component geometry.** Zen is theme level on Nuxt UI: colours, surfaces, borders and the control radius
   follow ODS, while sizes, paddings and shapes stay Nuxt UI's. Component skins, which restyle geometry, cover only
   `default` and `shadcn`; there is none for zen.
-- **Restricting the variants an app accepts** (section 2): no option yet; use the plugin guard.
 - **Numbered palette shades** (section 9) and **nested light/dark regions** (section 5).
 - **Nuxt UI colour-mode components** (`UColorModeButton`…): not offered; ODS owns the mode.
 - **Installing from npm**: not published; use the tarball.

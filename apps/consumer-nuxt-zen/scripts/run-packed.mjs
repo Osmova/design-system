@@ -1,7 +1,7 @@
 // Packs core with its own pack script (prepack builds it), installs the tarball from vendor/ with the
 // pinned Nuxt stack in a fresh directory, runs `nuxt generate` and the Playwright spec against the
-// static output. --controls then rebuilds without each of three imports and requires the spec to fail
-// on the matching assertion. The install is frozen to the committed lockfile unless --update-lock.
+// static output. --controls then rebuilds without each of five lines (three imports, the two storage
+// options) and requires the spec to fail on the matching assertion. The install is frozen to the committed lockfile unless --update-lock.
 // Usage: run-packed.mjs [--update-lock] [--controls] [--keep] [-- <playwright args>]
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
@@ -25,11 +25,14 @@ const work = mkdtempSync(join(tmpdir(), 'ods-consumer-'))
 const env = { ...process.env, NUXT_TELEMETRY_DISABLED: '1' }
 const run = (cmd, argv) => execFileSync(cmd, argv, { cwd: work, stdio: 'inherit', env })
 
-// Removing each import must fail the spec on its own assertion, not on anything else.
+// Removing each line must fail the spec on its own assertion, not on anything else:
+// [file, line, tests to run (-g), expected assertion].
 const CONTROLS = [
-  ['@osmova/design-system/nuxt-ui/theme.css', '--ui-bg bridged on the first frame'],
-  ['@fontsource-variable/figtree', 'Figtree Variable loaded'],
-  ['@osmova/design-system/tailwind"', 'font-family stack'],
+  ['app/assets/main.css', '@osmova/design-system/nuxt-ui/theme.css', 'stored dark', '--ui-bg bridged on the first frame'],
+  ['app/assets/main.css', '@fontsource-variable/figtree', 'stored dark', 'Figtree Variable loaded'],
+  ['app/assets/main.css', '@osmova/design-system/tailwind"', 'stored dark', 'font-family stack'],
+  ['app/ods.config.ts', 'allowedVariants:', 'the first frame is zen', 'the first frame is zen'],
+  ['app/ods.config.ts', 'storageFallbacks:', 'the first frame is zen', 'the first frame is zen'],
 ]
 
 try {
@@ -64,19 +67,19 @@ try {
   run('pnpm', ['exec', 'nuxt', 'generate'])
   run('pnpm', ['exec', 'playwright', 'test', ...extra])
   if (flags.includes('--controls')) {
-    const css = join(work, 'app/assets/main.css')
-    const original = readFileSync(css, 'utf8')
-    for (const [line, expected] of CONTROLS) {
-      assert.ok(original.includes(line), `${line} not imported`)
-      writeFileSync(css, original.split('\n').filter((l) => !l.includes(line)).join('\n'))
+    for (const [file, line, grep, expected] of CONTROLS) {
+      const path = join(work, file)
+      const original = readFileSync(path, 'utf8')
+      assert.ok(original.includes(line), `${line} not in ${file}`)
+      writeFileSync(path, original.split('\n').filter((l) => !l.includes(line)).join('\n'))
       run('pnpm', ['exec', 'nuxt', 'generate'])
-      const res = spawnSync('pnpm', ['exec', 'playwright', 'test', '-g', 'stored dark'], { cwd: work, env, encoding: 'utf8' })
+      const res = spawnSync('pnpm', ['exec', 'playwright', 'test', '-g', grep], { cwd: work, env, encoding: 'utf8' })
       const out = `${res.stdout}${res.stderr}`
       assert.notEqual(res.status, 0, `control without ${line}: the spec still passes`)
       assert.ok(out.includes(expected), `control without ${line}: failed, but not on "${expected}"\n${out}`)
-      console.log(`control without ${line}: spec fails on "${expected}" as required`)
+      console.log(`control without ${line} (${file}): spec fails on "${expected}" as required`)
+      writeFileSync(path, original)
     }
-    writeFileSync(css, original)
   }
 } finally {
   if (flags.includes('--keep')) console.log(`fixture kept in ${work}`)

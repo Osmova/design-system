@@ -78,7 +78,7 @@ test('the generated HTML runs the bootstrap before any stylesheet, carries no OD
   const html = await (await request.get('/')).text()
   expect(html).toMatch(/<script data-hid="ods-bootstrap">/)
   expect(html.indexOf('data-hid="ods-bootstrap"')).toBeLessThan(html.indexOf('<link rel="stylesheet"'))
-  expect(html).toContain(`"variant":"zen","storageKey":"${KEY}","darkClass":"dark"`)
+  expect(html).toContain(`"variant":"zen","storageKey":"${KEY}","darkClass":"dark","allowedVariants":["zen"],"storageFallbacks":false}`)
   expect(html.match(/<html[^>]*>/)![0]).toMatch(/^<html\s+lang="en">$/)
   // Prerendered with the option defaults: content bound to useDesignSystem() shows light until hydration.
   expect(html).toMatch(/<output id="state"[^>]*data-scheme="light"[^>]*>zen\/light<\/output>/)
@@ -121,22 +121,33 @@ test('zen: switching light -> dark -> light at runtime with useDesignSystem().se
   expect(messages).toEqual([])
 })
 
-// Known limit (docs section 2): fallback keys are read after the app's own key, and a stored variant
-// always wins. The plugin guard brings zen back after the first frame and stores it under the app key.
-test('a record left by another ODS app under ods.theme: first frame shows its variant, the guard restores zen', async ({ page }) => {
+// Shared origin (docs section 2): `storageFallbacks: false` never reads another app's `ods.theme`, and
+// `allowedVariants: ['zen']` rejects a stored variant outside the list, both already in the bootstrap.
+test('a record left by another ODS app under ods.theme: the first frame is zen, the record is untouched', async ({ page }) => {
   const other = { variant: 'shadcn', mode: 'dark' }
   await seed(page, other, 'light', 'ods.theme')
   const messages = collect(page)
   await page.addInitScript(FIRST_FRAME)
   await page.goto('/', { waitUntil: 'networkidle' })
-  expect(await page.evaluate(() => (window as any).__first)).toMatchObject({ variant: 'shadcn', scheme: 'dark' })
+  expect(await page.evaluate(() => (window as any).__first), 'the first frame is zen').toMatchObject({ variant: 'zen', scheme: 'light' })
+  await expect(page.locator('#state')).toHaveText('zen/light')
+  await check(page, 'light')
+  const stored = await page.evaluate((key) => [localStorage.getItem(key), localStorage.getItem('ods.theme')], KEY)
+  expect(stored[0], 'nothing written under the app key').toBeNull()
+  expect(JSON.parse(stored[1]!), 'the other app\'s record is left alone').toEqual(other)
+  expect(messages).toEqual([])
+})
+
+test('a stale variant under the app key: the first frame is zen, the stored mode applies', async ({ page }) => {
+  const stale = { variant: 'glass', mode: 'dark' }
+  await seed(page, stale, 'light')
+  const messages = collect(page)
+  await page.addInitScript(FIRST_FRAME)
+  await page.goto('/', { waitUntil: 'networkidle' })
+  expect(await page.evaluate(() => (window as any).__first), 'the first frame is zen').toMatchObject({ variant: 'zen', scheme: 'dark' })
   await expect(page.locator('#state')).toHaveText('zen/dark')
   await check(page, 'dark')
-  const stored = await page.evaluate((key) => [localStorage.getItem(key), localStorage.getItem('ods.theme')], KEY)
-  expect(JSON.parse(stored[0]!)).toMatchObject({ variant: 'zen', mode: 'dark' })
-  expect(JSON.parse(stored[1]!), 'the other app\'s record is left alone').toEqual(other)
-  await page.goto('/', { waitUntil: 'networkidle' })
-  expect(await page.evaluate(() => (window as any).__first)).toMatchObject({ variant: 'zen', scheme: 'dark' })
+  expect(JSON.parse(await page.evaluate((key) => localStorage.getItem(key)!, KEY))).toEqual(stale)
   expect(messages).toEqual([])
 })
 
