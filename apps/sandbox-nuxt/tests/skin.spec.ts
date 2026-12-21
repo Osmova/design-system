@@ -60,7 +60,7 @@ test('default variant: skinned sizes, fill and radius read ODS tokens; theme var
   await control.close()
 })
 
-test('consumer overrides: unprefixed classes and the ui prop replace variable-first slot classes', async ({ page }) => {
+test('consumer overrides: unprefixed classes and the ui prop replace skin classes; token overrides reach them', async ({ page }) => {
   await seed(page, ODS, { variant: 'default', mode: 'light' })
   await page.goto('/skin', { waitUntil: 'networkidle' })
   await settle(page)
@@ -70,6 +70,14 @@ test('consumer overrides: unprefixed classes and the ui prop replace variable-fi
   expect((await page.$eval('#override-ui', box)).h).toBe(28)
   const input = await page.$eval('#override-input', box)
   expect([input.h, input.radius]).toEqual([48, 0])
+  // A token override reaches the skinned parts: the skins read --ods-* only through their variables.
+  await page.evaluate(() => {
+    document.documentElement.style.setProperty('--ods-button-size-md', '3.5rem')
+    document.documentElement.style.setProperty('--ods-color-primary', 'rgb(1, 2, 3)')
+  })
+  await settle(page) // Button transitions its colours
+  const md = await page.$eval('#skin-md', box)
+  expect([md.h, md.bg]).toEqual([56, 'rgb(1, 2, 3)'])
 })
 
 test('the twMerge config keeps text-ods-* sizes next to colours; without it the size is lost', async ({ page }) => {
