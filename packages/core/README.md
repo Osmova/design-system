@@ -50,7 +50,7 @@ remembers the choice in `localStorage` (`ods.theme`; records from the Quasar pac
 | `./tailwind/dark` | Opt-in: Tailwind's `dark:` follows `data-ods-scheme` |
 | `./daisyui` | daisyUI 5 `ods` theme for the plugin path (`themes: false`) |
 | `./daisyui/cdn.css` | The same theme for the CDN path, loaded after daisyUI's `themes.css` |
-| `./nuxt-ui/theme.css` | Nuxt UI 4 `--ui-*` colours, text, backgrounds, borders and radius from the ODS tokens |
+| `./nuxt-ui/theme.css` | Nuxt UI 4 `--ui-*` colours, text, backgrounds, borders and radius, and the focus indicator, from the ODS tokens |
 | `./nuxt-ui` | `mergeSkins()` and `odsTwMergeConfig` for Nuxt UI's `app.config.ts` |
 | `./nuxt-ui/skins/default`, `./nuxt-ui/skins/shadcn` | One variant's Nuxt UI skin (`ui` data) for `mergeSkins()`; Tier 1 components |
 | `./nuxt-ui/skins/default.css`, `./nuxt-ui/skins/shadcn.css` | That skin's variables, and the Tailwind `@source` for its classes |
@@ -151,6 +151,13 @@ script, with the options as `data-ods-*` attributes on `<html>`, works under `sc
 but is not tested in a Nuxt app.
 
 The bridge applies on `<html>` only: Nuxt UI's nested `.dark` / `.light` regions are not supported.
+It also draws the keyboard focus indicator of every Nuxt UI part (`[data-slot]:focus-visible`), on every variant and
+skin: outline colour and ring colour `--ods-stroke-focus`, outline width `--ods-focus-ring-width`, offset
+`--ods-focus-ring-offset` (at least 3:1 against the page on every variant and scheme, browser-tested). The rule sits in
+`@layer utilities` above Nuxt UI's `focus-visible:` classes, so change the indicator through those tokens, not `ui` classes.
+`--ui-text-dimmed` reads `--ods-field-placeholder`, which equals `--ods-text-muted` in every shipped variant, so dimmed
+and muted text look the same: intended, because ODS has no text grade below muted that keeps 4.5:1 against the page.
+A variant that sets a lighter placeholder changes dimmed text with it. `--ui-text-toned` equals `--ui-text` the same way.
 On the `ink` variant every role but `error` uses its single ink, so Nuxt UI colour props do not tell them apart.
 
 ## Sass

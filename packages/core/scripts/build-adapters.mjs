@@ -65,6 +65,8 @@ export const DAISYUI = [
 
 // Nuxt UI `--ui-*` <- ODS. Roles take the text-grade ink (outline/link text, focus) and the page as
 // inverted text, as the daisyUI table does; `--ui-radius` x 1.5 is Nuxt UI's `rounded-md`.
+// Dimmed text is the placeholder, equal to muted in every shipped variant (no grade below muted keeps
+// 4.5:1), and toned text is body text: both collapses are intended.
 export const NUXT_UI = [
   ['--ui-primary', 'fg-primary'],
   ['--ui-secondary', 'fg-secondary'],
