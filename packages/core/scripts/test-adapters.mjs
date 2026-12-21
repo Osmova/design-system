@@ -238,7 +238,7 @@ test('the Nuxt UI bridge sets every --ui-* of the table once, in @layer theme, o
   const tree = postcss.parse(read('nuxt-ui/theme.css'))
   const rules = []
   tree.walkRules((rule) => rules.push(rule))
-  assert.deepEqual(rules.map((r) => r.selector), [NUXT_UI_SCOPE, `html${SHADCN_ERROR.selector}`, NUXT_UI_FOCUS.selector])
+  assert.deepEqual(rules.map((r) => r.selector), [NUXT_UI_SCOPE, `html${SHADCN_ERROR.selector}`, ...NUXT_UI_FOCUS.map((r) => r.selector)])
   for (const rule of rules.slice(0, 2)) assert.equal(`${rule.parent.name} ${rule.parent.params}`, 'layer theme')
   const [bridge, error] = rules
   assert.deepEqual(bridge.nodes.map((d) => d.prop), NUXT_UI.map(([name]) => name))
@@ -250,16 +250,23 @@ test('the Nuxt UI bridge draws the focus indicator of every Nuxt UI part from th
   const tree = postcss.parse(read('nuxt-ui/theme.css'))
   const rules = []
   tree.walkRules((rule) => rules.push(rule))
-  const focus = rules.find((r) => r.selector === NUXT_UI_FOCUS.selector)
-  assert.ok(focus, 'no focus rule')
-  // Utilities layer, (0,3,1): outweighs Nuxt UI's `focus-visible:*` (0,2,0) and colour (0,1,0) classes.
-  assert.equal(`${focus.parent.name} ${focus.parent.params}`, 'layer utilities')
-  assert.equal(focus.selector, 'html[data-ods-variant] [data-slot]:focus-visible')
-  assert.deepEqual(focus.nodes.map((d) => `${d.prop}: ${d.value}`), [
-    'outline-color: var(--ods-stroke-focus)',
-    'outline-width: var(--ods-focus-ring-width)',
-    'outline-offset: var(--ods-focus-ring-offset)',
-    '--tw-ring-color: var(--ods-stroke-focus)',
+  // Utilities layer, (0,3,1) or more: outweighs Nuxt UI's `focus-visible:*` (0,2,0) and colour (0,1,0) classes.
+  const focus = rules.filter((r) => r.parent.params === 'utilities')
+  assert.deepEqual(focus.map((r) => [r.selector, r.nodes.map((d) => `${d.prop}: ${d.value}`)]), [
+    ['html[data-ods-variant] [data-slot]:focus-visible', [
+      'outline-color: var(--ods-stroke-focus)',
+      'outline-width: var(--ods-focus-ring-width)',
+      // At least a 1px gap: an outline that touches a solid fill of a near colour does not show.
+      'outline-offset: max(var(--ods-focus-ring-offset), 1px)',
+      '--tw-ring-color: var(--ods-stroke-focus)',
+    ]],
+    // An invalid field keeps the error colour on its edge; the outline stays the focus colour.
+    ['html[data-ods-variant] [data-slot][aria-invalid=true]:focus-visible', ['--tw-ring-color: var(--ods-stroke-error)']],
+    // Menu and listbox items: Nuxt UI resets their outline, and their popup clips anything outside them.
+    ['html[data-ods-variant] [data-slot=item]:is([role^=menuitem], [role=option]):not([data-disabled]):is(:focus-visible, [data-highlighted]:not(:focus, [data-state=open]))', [
+      'outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus)',
+      'outline-offset: calc(var(--ods-focus-ring-width) * -1)',
+    ]],
   ])
 })
 
