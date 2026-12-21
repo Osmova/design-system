@@ -96,6 +96,12 @@ test('every theme name compiles through Tailwind to its ODS variable', async () 
   assert.match(css, /code,kbd,samp,pre\{font-family:var\(--ods-font-family-mono,/)
 })
 
+test('the font-mono utility reads the ODS mono family, and the preflight defaults stay on ODS', async () => {
+  const css = minify(await build('@import "tailwindcss"; @import "./tailwind/theme.css";', ['font-mono']))
+  assert.match(css, /\.font-mono\{font-family:var\(--ods-font-family-mono\)\}/)
+  assert.match(css, /code,kbd,samp,pre\{font-family:var\(--ods-font-family-mono,/)
+})
+
 test('custom variants scope to the <html> attributes, and dark.css rebinds dark: away from the media query', async () => {
   const candidates = [...VARIANTS.map((v) => `ods-${v}:order-1`), 'ods-dark:order-2', 'ods-light:order-3', 'dark:order-4']
   const themed = minify(await build('@import "tailwindcss"; @import "./tailwind/theme.css"; @import "./tailwind/dark.css";', candidates))

@@ -123,6 +123,7 @@
   --shadow-ods-xs: var(--ods-shadow-xs);
   --default-font-family: var(--ods-font-family);
   --default-mono-font-family: var(--ods-font-family-mono);
+  --font-mono: var(--ods-font-family-mono);
 }
 
 @custom-variant ods-win (&:where([data-ods-variant=win], [data-ods-variant=win] *));

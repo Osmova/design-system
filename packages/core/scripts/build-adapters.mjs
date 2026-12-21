@@ -21,7 +21,7 @@ export const TAILWIND = [
 ]
 
 // Tailwind defaults rebound to ODS on purpose (global effect).
-export const TAILWIND_DEFAULTS = { '--default-font-family': 'font-family', '--default-mono-font-family': 'font-family-mono' }
+export const TAILWIND_DEFAULTS = { '--default-font-family': 'font-family', '--default-mono-font-family': 'font-family-mono', '--font-mono': 'font-family-mono' }
 
 // Font variables the precompiled daisyUI CSS reads (CDN path, no Tailwind).
 export const CDN_FONTS = { '--default-font-family': 'font-family', '--font-mono': 'font-family-mono' }
