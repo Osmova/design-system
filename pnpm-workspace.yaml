@@ -3,6 +3,7 @@ packages:
   - 'apps/*'
   # Installed from the packed core tarball by its own script, with its own lockfile.
   - '!apps/sandbox-nuxt'
+  - '!apps/consumer-nuxt-zen'
   - 'examples/*'
 
 # Keep the existing three-day dependency cooldown in local installs and CI.

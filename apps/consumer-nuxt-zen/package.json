@@ -1,0 +1,22 @@
+{
+  "name": "@osmova/ods-consumer-nuxt-zen",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Consumer fixture: a minimal Nuxt 4 + Nuxt UI 4 app that follows packages/core/docs/nuxt-ui-consumer.md on the packed core tarball (zen, nuxt generate). Outside the pnpm workspace.",
+  "scripts": {
+    "test": "node scripts/run-packed.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/figtree": "5.3.1",
+    "@nuxt/ui": "4.13.2",
+    "@osmova/design-system": "file:core.tgz",
+    "nuxt": "4.7.1",
+    "tailwindcss": "4.3.5",
+    "vue": "3.5.47"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.61.0",
+    "typescript": "5.9.3"
+  }
+}
