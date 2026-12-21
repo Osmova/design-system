@@ -1,13 +1,16 @@
 import type { Page } from '@playwright/test'
 
-/** Stores a preference on the origin (or none), then the next goto starts from it. */
-export async function seed(page: Page, record: object | null, os: 'light' | 'dark') {
+/** The fixture's own storage key (app/ods.config.ts). */
+export const KEY = 'consumer-zen.theme'
+
+/** Stores a preference on the origin (or none) under `key`, then the next goto starts from it. */
+export async function seed(page: Page, record: object | null, os: 'light' | 'dark', key = KEY) {
   await page.emulateMedia({ colorScheme: os })
   await page.goto('/blank.html')
-  await page.evaluate((value) => {
+  await page.evaluate(([value, key]) => {
     localStorage.clear()
-    if (value) localStorage.setItem('ods.theme', JSON.stringify(value))
-  }, record)
+    if (value) localStorage.setItem(key, JSON.stringify(value))
+  }, [record, key] as const)
 }
 
 /** Every console warning or error, any hydration message, and page errors. */

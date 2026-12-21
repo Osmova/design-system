@@ -56,7 +56,7 @@ remembers the choice in `localStorage` (`ods.theme`; records from the Quasar pac
 ## Nuxt UI
 
 Step-by-step consumer contract (tarball install, `nuxt generate`, fonts, what not to do), proven by a minimal
-fixture app: [`docs/nuxt-ui-consumer.md`](docs/nuxt-ui-consumer.md).
+fixture app: [`docs/nuxt-ui-consumer.md`](https://github.com/Osmova/design-system/blob/develop/packages/core/docs/nuxt-ui-consumer.md).
 
 Tested with Nuxt 4.7.1, Nuxt UI 4.13.2 and Tailwind CSS 4.3.5, from the packed package, SSR and client-only routes.
 `@nuxt/ui` is not a peer dependency: no ODS entry imports anything from Nuxt UI, they only produce CSS and config.

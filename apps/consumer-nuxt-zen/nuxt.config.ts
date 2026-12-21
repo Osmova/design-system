@@ -8,6 +8,7 @@ export default defineNuxtConfig({
   ui: { colorMode: false, fonts: false },
   app: {
     head: {
+      htmlAttrs: { lang: 'en' },
       script: [{ key: 'ods-bootstrap', innerHTML: themeBootstrapSource(ODS_OPTIONS), tagPriority: 'critical' }],
     },
   },

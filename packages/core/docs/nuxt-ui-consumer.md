@@ -11,6 +11,7 @@ which fixture covers it.
 
 ```bash
 node apps/consumer-nuxt-zen/scripts/run-packed.mjs     # this contract, zen x light/dark, nuxt generate
+node apps/consumer-nuxt-zen/scripts/run-packed.mjs --controls   # plus the negative controls (section 8)
 pnpm sandbox-nuxt:test                                 # SSR, 8 variants, CSP, hydration under <Suspense>
 ```
 
@@ -27,7 +28,8 @@ pnpm -C packages/core pack --pack-destination ../../.artifacts
 # -> .artifacts/osmova-design-system-1.0.0-alpha.0.tgz
 ```
 
-In the app, keep the file in the repository and add it by path:
+In the app, keep the file in the repository and add it by path (the fixture installs it from the same
+`vendor/` path):
 
 ```bash
 mkdir -p vendor && cp <path>/osmova-design-system-1.0.0-alpha.0.tgz vendor/
@@ -57,12 +59,26 @@ painted. Keep them in one module:
 ```ts
 import type { DesignOptions } from '@osmova/design-system'
 
-export const ODS_OPTIONS: DesignOptions = { variant: 'zen', darkClass: 'dark' }
+export const ODS_OPTIONS: DesignOptions = { variant: 'zen', darkClass: 'dark', storageKey: 'my-app.theme' }
 ```
 
-- `variant: 'zen'` is the default when no choice is stored. A stored choice (`localStorage['ods.theme']`) wins.
+- `variant: 'zen'` is the default when no choice is stored. A stored choice wins (see below).
 - `darkClass: 'dark'`: Nuxt UI's `dark:` utilities read the `.dark` class on `<html>`; the runtime toggles it.
 - `mode` defaults to `'system'` (follows `prefers-color-scheme` until the user picks light or dark).
+- `storageKey`: the only key the runtime writes. Without it, the app writes `ods.theme`, which every ODS app on the same
+  origin shares.
+
+**Stored choices from other ODS apps.** The bootstrap and the runtime read `storageKey` first, then the fallback keys
+`ods.theme`, `osmova.ds.theme` and `bastvi.quasar-design-system.theme` (`STORAGE_KEYS`), and take the first valid
+record. A stored variant always wins over `options.variant`, and any non-empty string is accepted. So on a shared
+origin (`localhost:3000` during development, or a domain hosting another ODS app), a record left by another app, for
+example `ods.theme = {"variant":"shadcn","mode":"dark"}`, makes a zen-only app paint `data-ods-variant="shadcn"`: with
+only the zen CSS loaded, that is the `:root` fallback tokens, not zen. A custom `storageKey` does not prevent it while
+the app's own key is empty, because the fallback keys are still read. There is no option to restrict the variants yet.
+Until there is, a zen-only app puts the guard below in its plugin: it brings zen back after the first frame and writes
+the app's own key, so the next load paints zen from the start. The other app's record is left untouched. The first
+frame of that first load still shows the other variant, and the other app's `mode` is kept. The fixture asserts all of
+this (`a record left by another ODS app…`).
 
 ### `nuxt.config.ts`
 
@@ -77,6 +93,7 @@ export default defineNuxtConfig({
   ui: { colorMode: false, fonts: false },
   app: {
     head: {
+      htmlAttrs: { lang: 'en' },
       script: [{ key: 'ods-bootstrap', innerHTML: themeBootstrapSource(ODS_OPTIONS), tagPriority: 'critical' }],
     },
   },
@@ -96,7 +113,10 @@ import { createDesignSystem } from '@osmova/design-system/vue'
 import { ODS_OPTIONS } from '../ods.config'
 
 export default defineNuxtPlugin((nuxtApp) => {
-  nuxtApp.vueApp.use(createDesignSystem(ODS_OPTIONS))
+  const ods = createDesignSystem(ODS_OPTIONS)
+  nuxtApp.vueApp.use(ods)
+  // Zen-only app: a record left by another ODS app on this origin can name another variant.
+  if (import.meta.client && ods.controller.get().variant !== ODS_OPTIONS.variant) ods.controller.set({ variant: ODS_OPTIONS.variant })
 })
 ```
 
@@ -138,11 +158,11 @@ The fixture does not need it and does not have it; `apps/sandbox-nuxt` tests it.
 
 ## 3. What the runtime writes on `<html>`
 
-Nothing is set by hand and nothing is in the generated HTML: the `<html>` tag of the `nuxt generate` output carries no
-`data-ods-*` attribute (asserted). Before first paint the bootstrap writes, for zen dark (observed in the fixture):
+Nothing is set by hand and nothing is in the generated HTML: the `<html>` tag of the `nuxt generate` output carries
+only the app's `lang="en"` (asserted). Before first paint the bootstrap adds, for zen dark (observed in the fixture):
 
 ```html
-<html data-ods-variant="zen" data-ods-scheme="dark" class="dark" style="color-scheme: dark;" data-ods-boot="…">
+<html lang="en" data-ods-variant="zen" data-ods-scheme="dark" class="dark" style="color-scheme: dark;" data-ods-boot="…">
 ```
 
 | Marker | Meaning |
@@ -171,8 +191,11 @@ button is that stack and that `Figtree Variable` is loaded (it fails without the
 - **Do not use Nuxt's colour mode.** Keep `ui.colorMode: false` and do not install `@nuxtjs/color-mode`. With it off,
   Nuxt UI registers no `UColorMode*` component and its `useColorMode()` returns `{ forced: true }` (no `value`, no
   `preference`). Read and change the scheme with `useDesignSystem()` (section 7).
-- **Do not set `data-ods-*`, `.dark` or `color-scheme` on `<html>` yourself** (no `app.head.htmlAttrs`, no
-  `useHead({ htmlAttrs })`): the runtime owns them.
+- **Do not set `data-ods-*`, `.dark` or `color-scheme` on `<html>` yourself** (not through `app.head.htmlAttrs` or
+  `useHead({ htmlAttrs })` either): the runtime owns them. Other attributes are fine: the fixture sets `lang` through
+  `app.head.htmlAttrs`, and the markers and `.dark` stay intact through hydration. The runtime writes only the
+  attributes of section 3, so `lang` and `dir` from `@nuxtjs/i18n`'s `useLocaleHead()` do not collide with it (that
+  module itself is not in the fixture).
 - **Do not inject the bootstrap from a plugin** (`useHead` in a plugin): it belongs in `nuxt.config.ts` `app.head`,
   first in `<head>`, so it runs before the stylesheet and its string, hence its CSP hash, is known at build time.
 - **Do not pass different options** to `themeBootstrapSource()` and `createDesignSystem()`.
@@ -216,7 +239,7 @@ const ds = useDesignSystem()
 ```
 
 - `set({ mode })` accepts `light`, `dark` or `system`; `set({ variant })` any variant whose CSS is loaded.
-- The change applies at once, without a reload, and is saved to `localStorage['ods.theme']` (`{ mode, variant, … }`).
+- The change applies at once, without a reload, and is saved to `localStorage[storageKey]` (`{ mode, variant, … }`).
 - **SSG (`nuxt generate`)**: the pages are prerendered with the option defaults (zen, light). On load the bootstrap
   paints the stored or system choice; components using `useDesignSystem()` render the prerendered state until
   hydration ends, then the live one. The fixture checks this for zen × light/dark, from the system preference and from
@@ -239,8 +262,14 @@ document; the tokens are anchored to the literal zen values in the tarball's `to
 | `UInput` (outline) | background, colour, ring, placeholder, radius | `--ods-surface-0`, `--ods-text-strong`, `--ods-field-border`, `--ods-field-placeholder`, `--ods-radius-control` |
 | `UCard` (outline) | background, ring, divider | `--ods-surface-0`, `--ods-border`, `--ods-border` |
 
-Negative controls run by hand on the kept fixture (`--keep`): removing the bridge import fails every paint row;
-removing the font import fails the font check; removing `./tailwind` fails the `font-family` check.
+The spec also asserts: the prerendered HTML holds the light state (`zen/light`) and `lang="en"`; the first-frame
+`--ods-surface-0` equals the zen literal; a record left by another ODS app under `ods.theme` (section 2); and the
+token override order (section 12).
+
+Negative controls (`run-packed.mjs --controls`) rebuild the app without one import at a time and require the spec to
+fail on the matching assertion: without the bridge, `--ui-bg bridged on the first frame`; without the font import,
+`Figtree Variable loaded`; without `./tailwind`, `font-family stack`. The output of a run is in
+[`apps/consumer-nuxt-zen/evidence/controls.log`](../../../apps/consumer-nuxt-zen/evidence/controls.log).
 
 ## 9. The `--ui-*` variables the bridge sets
 
@@ -271,7 +300,8 @@ Nuxt UI's green (observed), so utilities such as `text-primary-500` do not follo
 
 An app that copied the zen token CSS and mapped `--ui-*` by hand:
 
-1. Add the tarball (section 1) and the four files (section 2).
+1. Add the tarball (section 1) and the four files (section 2), with an app-specific `storageKey` and the plugin guard
+   if the app offers only zen.
 2. Delete the copied token CSS and the hand-written `--ui-*` mapping, and their imports.
 3. Remove `@nuxtjs/color-mode` and any `useColorMode()`, `UColorModeButton` / `UColorModeSelect` use; replace them
    with `useDesignSystem()`.
@@ -281,11 +311,37 @@ An app that copied the zen token CSS and mapped `--ui-*` by hand:
 ## 11. Not possible yet
 
 - **Zen component geometry.** Zen is theme level on Nuxt UI: colours, surfaces, borders and the control radius
-  follow ODS, while sizes, paddings and shapes stay Nuxt UI's. Skins that restyle component geometry are planned for
-  `default` and `shadcn` only (P5b); none exists for zen.
+  follow ODS, while sizes, paddings and shapes stay Nuxt UI's. Component skins, which restyle geometry, cover only
+  `default` and `shadcn`; there is none for zen.
+- **Restricting the variants an app accepts** (section 2): no option yet; use the plugin guard.
 - **Numbered palette shades** (section 9) and **nested light/dark regions** (section 5).
 - **Nuxt UI colour-mode components** (`UColorModeButton`…): not offered; ODS owns the mode.
 - **Installing from npm**: not published; use the tarball.
 - **`@osmova/design-system/bootstrap.js` as an external script** (for a `script-src 'self'` policy) works in the core
   tests but is not tested in a Nuxt app.
 - On `ink`, every role but `error` shares one ink, so Nuxt UI colour props do not tell them apart.
+
+## 12. Known limits for a statically generated app with a service worker and i18n
+
+- **Service worker and cached HTML.** The bootstrap is inline in each HTML page. A service worker that serves cached
+  HTML runs the bootstrap of the build that produced it, with the scripts and headers it serves next to it. After an
+  update that changes the options or the package version, the cached page and the new build can disagree; if the CSP
+  header carries the new bootstrap hash, the old inline bootstrap is blocked and the first frame has no ODS markers
+  until the plugin mounts (section 6). Keep the HTML and its CSP from the same build (for example, network-first for
+  navigations). Not tested; it follows from the inline bootstrap.
+- **PWA `theme-color`.** The runtime writes only the `<html>` attributes of section 3. It does not touch
+  `<meta name="theme-color">` or the web manifest, so the browser chrome does not follow a stored dark choice. Update
+  the meta from the app (for example in a `watch` on `useDesignSystem().scheme`). Not tested.
+- **Content driven by `ds.isDark` / `ds.scheme`.** Pages are prerendered in the option defaults (zen, light; the
+  fixture asserts `zen/light` in the generated HTML), and components render that state until hydration ends. Text,
+  icons or images chosen in script from `ds.isDark` therefore show the light version first and switch after
+  hydration for a dark user. Styling through `dark:` utilities or `[data-ods-scheme=dark]` CSS is right from the first
+  frame, because the bootstrap sets `.dark` and the markers before paint (asserted).
+- **`ui.fonts: false` applies to every font.** It removes `@nuxt/fonts` altogether, not only for Figtree. Fonts the
+  app took from `@nuxt/fonts` must then be provided another way (for example fontsource packages).
+- **Token overrides must be unlayered or inline.** The zen file declares its tokens in `@layer ods.tokens`, imported
+  after Tailwind's `theme, base, components, utilities` layers, so it outranks them all: an override of
+  `--ods-surface-0` inside `@layer base` or `@layer utilities` loses. Put overrides in unlayered CSS or an inline
+  `style`: unlayered rules beat every layer whatever their specificity. Scope them, for example
+  `html[data-ods-variant=zen] { … }` and `html[data-ods-variant=zen][data-ods-scheme=dark] { … }` for dark values.
+  The spec asserts both outcomes.

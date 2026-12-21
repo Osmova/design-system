@@ -1,11 +1,12 @@
-// Packs core with its own pack script (prepack builds it), installs the tarball with the pinned Nuxt
-// stack in a fresh directory, runs `nuxt generate` and the Playwright spec against the static output.
-// The install is frozen to the committed lockfile unless --update-lock rewrites it.
-// Usage: run-packed.mjs [--update-lock] [--keep] [-- <playwright args>]
+// Packs core with its own pack script (prepack builds it), installs the tarball from vendor/ with the
+// pinned Nuxt stack in a fresh directory, runs `nuxt generate` and the Playwright spec against the
+// static output. --controls then rebuilds without each of three imports and requires the spec to fail
+// on the matching assertion. The install is frozen to the committed lockfile unless --update-lock.
+// Usage: run-packed.mjs [--update-lock] [--controls] [--keep] [-- <playwright args>]
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -18,14 +19,25 @@ const flags = split === -1 ? args : args.slice(0, split)
 const extra = split === -1 ? [] : args.slice(split + 1)
 const updateLock = flags.includes('--update-lock')
 const pkg = JSON.parse(readFileSync(join(app, 'package.json'), 'utf8'))
+const spec = pkg.dependencies['@osmova/design-system']
 const releaseAge = readFileSync(join(core, '../../pnpm-workspace.yaml'), 'utf8').match(/^minimumReleaseAge:\s*(\d+)/m)?.[1]
 const work = mkdtempSync(join(tmpdir(), 'ods-consumer-'))
-const run = (cmd, argv) => execFileSync(cmd, argv, { cwd: work, stdio: 'inherit', env: { ...process.env, NUXT_TELEMETRY_DISABLED: '1' } })
+const env = { ...process.env, NUXT_TELEMETRY_DISABLED: '1' }
+const run = (cmd, argv) => execFileSync(cmd, argv, { cwd: work, stdio: 'inherit', env })
+
+// Removing each import must fail the spec on its own assertion, not on anything else.
+const CONTROLS = [
+  ['@osmova/design-system/nuxt-ui/theme.css', '--ui-bg bridged on the first frame'],
+  ['@fontsource-variable/figtree', 'Figtree Variable loaded'],
+  ['@osmova/design-system/tailwind"', 'font-family stack'],
+]
 
 try {
   assert.ok(releaseAge, 'minimumReleaseAge missing from the workspace settings')
-  execFileSync('pnpm', ['pack', '--pack-destination', work], { cwd: core, stdio: ['ignore', 'ignore', 'inherit'] })
-  renameSync(join(work, readdirSync(work).find((f) => f.endsWith('.tgz'))), join(work, 'core.tgz'))
+  const tarball = spec.replace(/^file:/, '')
+  mkdirSync(join(work, 'vendor'))
+  execFileSync('pnpm', ['pack', '--pack-destination', join(work, 'vendor')], { cwd: core, stdio: ['ignore', 'ignore', 'inherit'] })
+  assert.deepEqual(readdirSync(join(work, 'vendor')), [tarball.replace('vendor/', '')], `package.json expects ${spec}`)
   for (const entry of ['app', 'public', 'scripts', 'tests', 'nuxt.config.ts', 'package.json', 'playwright.config.ts', 'pnpm-lock.yaml']) {
     if (existsSync(join(app, entry))) cpSync(join(app, entry), join(work, entry), { recursive: true })
   }
@@ -35,9 +47,9 @@ try {
   ].join('\n'))
   // The lockfile pins every dependency; only the integrity of the freshly packed core changes.
   const lock = join(work, 'pnpm-lock.yaml')
-  if (existsSync(lock)) {
-    const integrity = `sha512-${createHash('sha512').update(readFileSync(join(work, 'core.tgz'))).digest('base64')}`
-    const entry = /('@osmova\/design-system@file:core\.tgz':\n {4}resolution: \{integrity: )sha512-[^,]+/
+  if (existsSync(lock) && !updateLock) {
+    const integrity = `sha512-${createHash('sha512').update(readFileSync(join(work, tarball))).digest('base64')}`
+    const entry = new RegExp(`('@osmova/design-system@${spec.replace(/[.+]/g, '\\$&')}':\\n {4}resolution: \\{integrity: )sha512-[^,]+`)
     assert.match(readFileSync(lock, 'utf8'), entry, 'core tarball entry missing from the fixture lockfile')
     writeFileSync(lock, readFileSync(lock, 'utf8').replace(entry, `$1${integrity}`))
   } else assert.ok(updateLock, 'no lockfile: run with --update-lock once')
@@ -51,6 +63,21 @@ try {
   if (updateLock) cpSync(lock, join(app, 'pnpm-lock.yaml'))
   run('pnpm', ['exec', 'nuxt', 'generate'])
   run('pnpm', ['exec', 'playwright', 'test', ...extra])
+  if (flags.includes('--controls')) {
+    const css = join(work, 'app/assets/main.css')
+    const original = readFileSync(css, 'utf8')
+    for (const [line, expected] of CONTROLS) {
+      assert.ok(original.includes(line), `${line} not imported`)
+      writeFileSync(css, original.split('\n').filter((l) => !l.includes(line)).join('\n'))
+      run('pnpm', ['exec', 'nuxt', 'generate'])
+      const res = spawnSync('pnpm', ['exec', 'playwright', 'test', '-g', 'stored dark'], { cwd: work, env, encoding: 'utf8' })
+      const out = `${res.stdout}${res.stderr}`
+      assert.notEqual(res.status, 0, `control without ${line}: the spec still passes`)
+      assert.ok(out.includes(expected), `control without ${line}: failed, but not on "${expected}"\n${out}`)
+      console.log(`control without ${line}: spec fails on "${expected}" as required`)
+    }
+    writeFileSync(css, original)
+  }
 } finally {
   if (flags.includes('--keep')) console.log(`fixture kept in ${work}`)
   else rmSync(work, { recursive: true, force: true })

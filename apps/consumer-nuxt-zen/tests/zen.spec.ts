@@ -2,7 +2,7 @@
 // zen x light/dark, first paint from the bootstrap, Nuxt UI parts painted with the zen tokens.
 import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
-import { FIRST_FRAME, collect, installHelpers, seed, settle } from './support'
+import { FIRST_FRAME, KEY, collect, installHelpers, seed, settle } from './support'
 
 type Scheme = 'light' | 'dark'
 const SCHEMES: Scheme[] = ['light', 'dark']
@@ -34,6 +34,7 @@ async function check(page: Page, scheme: Scheme) {
     const failures: string[] = []
     const html = document.documentElement
     if (html.dataset.odsVariant !== 'zen') failures.push(`data-ods-variant=${html.dataset.odsVariant}`)
+    if (html.lang !== 'en') failures.push(`lang=${html.lang}`)
     if (html.dataset.odsScheme !== scheme) failures.push(`data-ods-scheme=${html.dataset.odsScheme}`)
     if (html.classList.contains('dark') !== (scheme === 'dark')) failures.push(`.dark=${html.classList.contains('dark')}`)
     if (getComputedStyle(html).colorScheme !== scheme) failures.push(`color-scheme=${getComputedStyle(html).colorScheme}`)
@@ -62,23 +63,25 @@ async function check(page: Page, scheme: Scheme) {
     ['var(--ods-border)', zen[scheme].border.$value],
   ]] as const)
   expect(result.failures, scheme).toEqual([])
-  expect(ODS_FONT_NAMES(result.font)).toEqual(ODS_FONT_NAMES(ZEN_FONT))
+  expect(ODS_FONT_NAMES(result.font), 'font-family stack').toEqual(ODS_FONT_NAMES(ZEN_FONT))
   expect(await page.evaluate(() => Math.round(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ods-radius-control'))))).toBe(zen['radius-control'].$value.value)
   // Figtree is provided by the app (@fontsource-variable/figtree) and actually used.
   expect(await page.evaluate(async () => {
     await document.fonts.ready
     return [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'Figtree Variable' && f.status === 'loaded')
-  })).toBe(true)
+  }), 'Figtree Variable loaded').toBe(true)
 }
 
 const ODS_FONT_NAMES = (stack: string) => stack.split(',').map((s) => s.trim().replace(/^["']|["']$/g, ''))
 
-test('the generated HTML runs the bootstrap before any stylesheet and carries no ODS marker', async ({ request }) => {
+test('the generated HTML runs the bootstrap before any stylesheet, carries no ODS marker, and holds the light state', async ({ request }) => {
   const html = await (await request.get('/')).text()
   expect(html).toMatch(/<script data-hid="ods-bootstrap">/)
   expect(html.indexOf('data-hid="ods-bootstrap"')).toBeLessThan(html.indexOf('<link rel="stylesheet"'))
-  expect(html).toContain('"variant":"zen","darkClass":"dark"')
-  expect(html.match(/<html[^>]*>/)![0]).not.toContain('data-ods-')
+  expect(html).toContain(`"variant":"zen","storageKey":"${KEY}","darkClass":"dark"`)
+  expect(html.match(/<html[^>]*>/)![0]).toMatch(/^<html\s+lang="en">$/)
+  // Prerendered with the option defaults: content bound to useDesignSystem() shows light until hydration.
+  expect(html).toMatch(/<output id="state"[^>]*data-scheme="light"[^>]*>zen\/light<\/output>/)
 })
 
 for (const scheme of SCHEMES) {
@@ -94,7 +97,8 @@ for (const scheme of SCHEMES) {
       await page.goto('/', { waitUntil: 'networkidle' })
       const first = await page.evaluate(() => (window as any).__first)
       expect(first).toMatchObject({ variant: 'zen', scheme, dark: scheme === 'dark', colorScheme: scheme })
-      expect(first.uiBg).toBe(first.surface)
+      expect(first.surface).toBe(zen[scheme]['surface-0'].$value)
+      expect(first.uiBg, '--ui-bg bridged on the first frame').toBe(first.surface)
       await expect(page.locator('#state')).toHaveText(`zen/${scheme}`)
       await check(page, scheme)
       expect(messages).toEqual([])
@@ -111,8 +115,44 @@ test('zen: switching light -> dark -> light at runtime with useDesignSystem().se
     await page.click(`#m-${scheme}`)
     await expect(page.locator('#state')).toHaveText(`zen/${scheme}`)
     await check(page, scheme)
-    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ods.theme')!))).toMatchObject({ mode: scheme, variant: 'zen' })
+    expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), KEY)).toMatchObject({ mode: scheme, variant: 'zen' })
   }
   expect(await page.evaluate(() => performance.timeOrigin)).toBe(origin)
   expect(messages).toEqual([])
+})
+
+// Known limit (docs section 2): fallback keys are read after the app's own key, and a stored variant
+// always wins. The plugin guard brings zen back after the first frame and stores it under the app key.
+test('a record left by another ODS app under ods.theme: first frame shows its variant, the guard restores zen', async ({ page }) => {
+  const other = { variant: 'shadcn', mode: 'dark' }
+  await seed(page, other, 'light', 'ods.theme')
+  const messages = collect(page)
+  await page.addInitScript(FIRST_FRAME)
+  await page.goto('/', { waitUntil: 'networkidle' })
+  expect(await page.evaluate(() => (window as any).__first)).toMatchObject({ variant: 'shadcn', scheme: 'dark' })
+  await expect(page.locator('#state')).toHaveText('zen/dark')
+  await check(page, 'dark')
+  const stored = await page.evaluate((key) => [localStorage.getItem(key), localStorage.getItem('ods.theme')], KEY)
+  expect(JSON.parse(stored[0]!)).toMatchObject({ variant: 'zen', mode: 'dark' })
+  expect(JSON.parse(stored[1]!), 'the other app\'s record is left alone').toEqual(other)
+  await page.goto('/', { waitUntil: 'networkidle' })
+  expect(await page.evaluate(() => (window as any).__first)).toMatchObject({ variant: 'zen', scheme: 'dark' })
+  expect(messages).toEqual([])
+})
+
+// Known limit (docs section 12): the zen tokens sit in @layer ods.tokens, declared after Tailwind's
+// layers, so an app override in @layer base or utilities loses; an unlayered rule wins.
+test('app token overrides: @layer base and utilities lose to the zen tokens, an unlayered rule wins', async ({ page }) => {
+  await seed(page, null, 'light')
+  await page.goto('/', { waitUntil: 'networkidle' })
+  await page.addStyleTag({ content: [
+    '@layer base { html[data-ods-variant=zen] { --ods-surface-0: rgb(255, 0, 0); } }',
+    '@layer utilities { html[data-ods-variant=zen] { --ods-text-muted: rgb(0, 255, 0); } }',
+    'html[data-ods-variant=zen] { --ods-text: rgb(0, 0, 255); }',
+  ].join('\n') })
+  const values = await page.evaluate(() => {
+    const cs = getComputedStyle(document.documentElement)
+    return ['--ods-surface-0', '--ods-text-muted', '--ods-text'].map((n) => cs.getPropertyValue(n).trim())
+  })
+  expect(values).toEqual([zen.light['surface-0'].$value, zen.light['text-muted'].$value, 'rgb(0, 0, 255)'])
 })
