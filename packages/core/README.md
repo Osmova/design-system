@@ -38,13 +38,16 @@ The controller resolves the stored choice, the options and the system preference
 remembers the choice in `localStorage` (`ods.theme`; records from the Quasar package's `osmova.ds.theme` and the
 0.x key are read too, never deleted). It does nothing at import time and nothing on the server.
 
-An app that shares its origin with other ODS apps can limit what it adopts: `storageKey` gives it its own key,
-`storageFallbacks: false` stops it reading the other keys, and `allowedVariants: ['zen']` resolves any stored or `set()`
-variant outside the list to `variant`. Both apply in the inline bootstrap too, not in `bootstrap.js`.
+An app that shares its origin with other ODS apps can limit what it adopts. `storageKey` gives it its own key;
+`storageFallbacks: false` then stops it reading the other keys (it isolates the app only together with a custom
+`storageKey`: without one, the app's key is `ods.theme` itself, and the controller warns in development).
+`allowedVariants: ['zen']` resolves a stored variant outside the list to `variant`, and makes `set()` ignore one.
 
 - `@osmova/design-system/vue`: `createDesignSystem()` plugin and `useDesignSystem()` composable.
-- `themeBootstrap()` returns an inline head script that applies the same choice before first paint;
-  `@osmova/design-system/bootstrap.js` is the same script as a file, for a strict CSP.
+- `themeBootstrap()` returns an inline head script that applies the same choice before first paint, with every option
+  above. `@osmova/design-system/bootstrap.js` is the options-free form of that script as a file, for a strict CSP: it
+  reads its options from `data-ods-*` attributes on `<html>` and does not support `allowedVariants` or
+  `storageFallbacks`.
 
 ## Library themes
 

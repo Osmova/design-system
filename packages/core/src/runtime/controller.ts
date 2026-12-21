@@ -20,7 +20,8 @@ export function resolveOptions(options?: DesignOptions | null): ResolvedOptions 
 }
 
 export function resolveTheme(input: ResolveInput): DesignState {
-  return policy.restrict(kernel, kernel.resolveTheme(input), input.options)
+  const list = policy.allowed(kernel, input.options)
+  return policy.restrict(kernel.resolveTheme(input), list, list ? policy.fallback(kernel, input.options, list) : '')
 }
 
 export function readStoredTheme(storage: StorageReader | null, keys: string[]): unknown {
@@ -62,9 +63,14 @@ const targets = new WeakMap<object, TargetEntry>()
 export function createDesignController(input: ControllerOptions = {}): DesignController {
   const options = kernel.resolveOptions(input)
   const subscribers = new Set<(state: Readonly<DesignState>) => void>()
-  // A copy, so later changes to the caller's array do not change this controller.
-  const policyInput: ControllerOptions = { ...input, allowedVariants: Array.isArray(input.allowedVariants) ? input.allowedVariants.slice() : undefined }
-  const restrict = (value: DesignState) => policy.restrict(kernel, value, policyInput)
+  // Read once: later changes to the caller's array do not change this controller.
+  const allowed = policy.allowed(kernel, input)
+  const fallbackVariant = allowed ? policy.fallback(kernel, input, allowed) : ''
+  const storageKeys = policy.keys(kernel, input)
+  const restrict = (value: DesignState) => policy.restrict(value, allowed, fallbackVariant)
+  if (input.storageFallbacks === false && !input.storageKey && !isProduction()) {
+    console.warn('[osmova-design-system] storageFallbacks: false without a storageKey still reads and writes the shared "ods.theme" key. Set an app-specific storageKey to keep other ODS apps on this origin out.')
+  }
   let state = freeze(restrict(kernel.resolveTheme({ stored: null, prefersDark: false, options })))
   // The server view; updated before subscribers run, so a nested set() lands last.
   let requested = state
@@ -127,6 +133,9 @@ export function createDesignController(input: ControllerOptions = {}): DesignCon
     getRequested: () => requested,
     set(input) {
       const patch = readOnce(input)
+      // A variant outside the allowlist is dropped: the current one stays, the rest of the patch applies.
+      if (allowed && patch && patch.variant !== undefined && patch.variant !== null
+        && allowed.indexOf(kernel.resolveOptions({ variant: patch.variant }).variant) === -1) patch.variant = undefined
       requested = freeze(restrict(kernel.patch(requested, patch, false)))
       commit(restrict(kernel.patch(state, patch, state.prefersDark)))
       save()
@@ -152,7 +161,7 @@ export function createDesignController(input: ControllerOptions = {}): DesignCon
         }
         entry.owners.push(paint)
       }
-      const stored = options.persist ? kernel.readStoredTheme(kernel.getStorage(window), policy.keys(kernel, policyInput)) : null
+      const stored = options.persist ? kernel.readStoredTheme(kernel.getStorage(window), storageKeys) : null
       started = true
       commit(restrict(kernel.resolveTheme({ stored, prefersDark: kernel.systemPrefersDark(window), options })))
       // A subscriber may have destroyed (and restarted) this controller meanwhile.
@@ -191,4 +200,15 @@ function readOnce(patch: DesignPatch): DesignPatch {
 
 function freeze(state: DesignState): Readonly<DesignState> {
   return Object.freeze({ ...state })
+}
+
+declare const process: { env: Record<string, string | undefined> }
+
+function isProduction(): boolean {
+  try {
+    // Bundlers replace this exact expression; without one, a browser throws and counts as development.
+    return process.env.NODE_ENV === 'production'
+  } catch {
+    return false
+  }
 }

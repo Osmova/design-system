@@ -24,14 +24,17 @@ export interface DesignOptions extends VariantOptions {
   /** Class toggled on the target while the scheme is dark (e.g. `dark` for Nuxt UI). */
   darkClass?: string
   /**
-   * Variants this app accepts. A stored or `set()` variant outside the list resolves to `variant`, or to the
-   * first entry when `variant` is not listed. Unset or without a usable entry: any variant (the default).
-   * The bootstrap applies it only from inline options, not from `data-ods-*` attributes.
+   * Variants this app accepts (at most 64 are read). A stored variant outside the list resolves to `variant`, or
+   * to the first entry when `variant` is not listed; `set()` with one keeps the current variant. Unset or without
+   * a usable entry: any variant (the default). The bootstrap applies it only from inline options, not from
+   * `data-ods-*` attributes.
    */
   allowedVariants?: readonly (VariantName | LegacyVariantName)[]
   /**
    * Read the fallback keys (`STORAGE_KEYS`) after `storageKey`. Default `true`; `false` reads `storageKey` only.
-   * The bootstrap applies it only from inline options, not from `data-ods-*` attributes.
+   * It isolates the app only with a custom `storageKey`: the default key is `ods.theme`, shared by every ODS app on
+   * the origin (the controller warns in development). The bootstrap applies it only from inline options, not from
+   * `data-ods-*` attributes.
    */
   storageFallbacks?: boolean
 }

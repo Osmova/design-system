@@ -2,10 +2,12 @@ import type { OdsKernel } from './kernel.js'
 import type { DesignOptions, DesignState } from './types.js'
 
 export interface OdsPolicy {
-  /** Normalized allowlist, or `null` when `options.allowedVariants` has no usable entry (no restriction). */
+  /** Normalized, deduplicated allowlist (at most 64 entries), or `null` when there is no usable entry. */
   allowed(kernel: OdsKernel, options: DesignOptions | null | undefined): string[] | null
-  /** The state with a variant outside the allowlist replaced; the same object when nothing changes. */
-  restrict(kernel: OdsKernel, state: DesignState, options: DesignOptions | null | undefined): DesignState
+  /** Variant a rejected stored variant resolves to: `options.variant` if listed, else the first entry. */
+  fallback(kernel: OdsKernel, options: DesignOptions | null | undefined, list: string[]): string
+  /** The state with a variant outside `list` replaced by `fallback`; the same object when nothing changes. */
+  restrict(state: DesignState, list: string[] | null, fallback: string): DesignState
   /** Storage keys to read: `storageKey` only when `storageFallbacks` is `false`. */
   keys(kernel: OdsKernel, options: DesignOptions | null | undefined): string[]
   /** `kernel.boot` with the policy applied; needs inline options. */
@@ -16,25 +18,33 @@ export interface OdsPolicy {
 // byte-identical. Self-contained on purpose: the build serializes this function next to the kernel,
 // and the bootstrap includes it only when one of the two options is set.
 export function createOdsPolicy(): OdsPolicy {
+  var MAX_VARIANTS = 64
+
   function allowed(kernel: OdsKernel, options: DesignOptions | null | undefined): string[] | null {
     var list: any = options && options.allowedVariants
     if (!Array.isArray(list)) return null
     var out: string[] = []
-    for (var i = 0; i < list.length; i++) {
+    var seen: Record<string, boolean> = Object.create(null)
+    for (var i = 0; i < list.length && out.length < MAX_VARIANTS; i++) {
       if (typeof list[i] !== 'string' || list[i].length === 0) continue
       var name = kernel.resolveOptions({ variant: list[i] }).variant
-      if (out.indexOf(name) === -1) out.push(name)
+      if (seen[name] === true) continue
+      seen[name] = true
+      out.push(name)
     }
     return out.length > 0 ? out : null
   }
 
-  function restrict(kernel: OdsKernel, state: DesignState, options: DesignOptions | null | undefined): DesignState {
-    var list = allowed(kernel, options)
-    if (!list || list.indexOf(state.variant) !== -1) return state
+  function fallback(kernel: OdsKernel, options: DesignOptions | null | undefined, list: string[]): string {
     var preferred = kernel.resolveOptions(options).variant
+    return list.indexOf(preferred) !== -1 ? preferred : list[0]
+  }
+
+  function restrict(state: DesignState, list: string[] | null, fallbackVariant: string): DesignState {
+    if (!list || list.indexOf(state.variant) !== -1) return state
     var copy: any = {}
     for (var key in state) copy[key] = (state as any)[key]
-    copy.variant = list.indexOf(preferred) !== -1 ? preferred : list[0]
+    copy.variant = fallbackVariant
     return copy
   }
 
@@ -46,13 +56,15 @@ export function createOdsPolicy(): OdsPolicy {
   function boot(kernel: OdsKernel, options: DesignOptions, doc: { documentElement: any }, win: unknown): DesignState {
     var el = doc.documentElement
     var o = kernel.resolveOptions(options)
+    var list = allowed(kernel, options)
     var stored = o.persist ? kernel.readStoredTheme(kernel.getStorage(win), keys(kernel, options)) : null
-    var state = restrict(kernel, kernel.resolveTheme({ stored: stored, prefersDark: kernel.systemPrefersDark(win), options: o }), options)
+    var resolved = kernel.resolveTheme({ stored: stored, prefersDark: kernel.systemPrefersDark(win), options: o })
+    var state = restrict(resolved, list, list ? fallback(kernel, options, list) : '')
     var prior = kernel.baseline(el, o.darkClass).prior
     var wrote = kernel.applyMarkers(el, state, o.darkClass)
     el.setAttribute('data-ods-boot', JSON.stringify({ darkClass: o.darkClass, prior: prior, written: wrote }))
     return state
   }
 
-  return { allowed: allowed, restrict: restrict, keys: keys, boot: boot }
+  return { allowed: allowed, fallback: fallback, restrict: restrict, keys: keys, boot: boot }
 }

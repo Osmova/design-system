@@ -71,9 +71,12 @@ export const ODS_OPTIONS: DesignOptions = {
 - `mode` defaults to `'system'` (follows `prefers-color-scheme` until the user picks light or dark).
 - `storageKey`: the only key the runtime writes. Without it, the app writes `ods.theme`, which every ODS app on the same
   origin shares.
-- `allowedVariants`: the variants the app accepts. A stored or `set()` variant outside the list resolves to `variant`
-  (or to the first entry if `variant` is not listed); the rest of the stored record (`mode`…) still applies.
-- `storageFallbacks: false`: read `storageKey` only, never the fallback keys below.
+- `allowedVariants`: the variants the app accepts (at most 64 are read). A stored variant outside the list resolves to
+  `variant` (or to the first entry if `variant` is not listed), and the rest of the stored record (`mode`…) still
+  applies. `set()` with a variant outside the list keeps the current variant and applies the rest of the patch.
+- `storageFallbacks: false`: read `storageKey` only, never the fallback keys below. It isolates the app only together
+  with a custom `storageKey`: without one, the app's own key is `ods.theme`, the shared key itself, so the app still
+  reads other apps' records there and overwrites them on `set()`. The controller warns about that in development.
 
 **Stored choices from other ODS apps.** By default the bootstrap and the runtime read `storageKey` first, then the
 fallback keys `ods.theme`, `osmova.ds.theme` and `bastvi.quasar-design-system.theme` (`STORAGE_KEYS`), take the first
@@ -82,8 +85,8 @@ hosting another ODS app), a record left by another app, for example `ods.theme =
 would make a zen-only app paint `data-ods-variant="shadcn"`, which with only the zen CSS loaded is the `:root` fallback
 tokens, not zen. A custom `storageKey` alone does not prevent it while the app's own key is empty.
 
-The two options above close it, and both apply in the inline bootstrap, so the first frame is already right:
-`storageFallbacks: false` never reads the other app's record (it stays untouched, and nothing is written until the user
+The options above close it, and they apply in the inline bootstrap, so the first frame is already right: with its
+own `storageKey`, `storageFallbacks: false` never reads the other app's record (it stays untouched, and nothing is written until the user
 changes something), and `allowedVariants: ['zen']` rejects any other variant that reaches the app's own key. The fixture
 asserts both on the first frame, and its negative controls fail when either option is removed. An app that used to
 write `ods.theme` itself loses that saved choice once when it moves to its own key with `storageFallbacks: false`.

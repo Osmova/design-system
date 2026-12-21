@@ -6,8 +6,10 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import vm from 'node:vm'
 import { afterEach, test } from 'node:test'
-import { createDesignController, resolveTheme, themeBootstrap, themeBootstrapSource } from '@osmova/design-system'
-import { environment, install, markers, runBootstrap, uninstall } from './fake-dom.mjs'
+import { createDesignController, readStoredTheme, resolveTheme, STORAGE_KEYS, themeBootstrap, themeBootstrapSource } from '@osmova/design-system'
+import { createOdsKernel } from '../../dist/runtime/kernel.js'
+import { createOdsPolicy } from '../../dist/runtime/policy.js'
+import { domElement, environment, install, markers, runBootstrap, uninstall } from './fake-dom.mjs'
 
 afterEach(uninstall)
 
@@ -20,16 +22,19 @@ const GOLDEN = [
   [{ variant: 'zen', darkClass: 'dark', storageKey: 'consumer-zen.theme' }, '4mrr7PX7LTdCWtSKLWKwVlgzDTv7jBkq8V35wEhxyZw='],
   [{ mode: 'dark', variant: 'shadcn', shadcnBaseColor: 'slate', shadcnAccent: 'blue', inkColor: 'navy', syncWithSystem: false, persist: true, storageKey: 'x.theme', darkClass: 'dark' }, 'HwRKX+pElPWyx8UD5HKgfplyDo5JaeQmgHTqJccjOsY='],
   [null, 'XeC0i7okG7mB6QNeJx4QPEjWn8HY+z5p9pd2RF5KpiE='],
+  // ec44431 left U+2028/U+2029 raw in option strings; the no-policy path must keep doing so.
+  [{ darkClass: 'dark', storageKey: 'a\u2028b\u2029c' }, 'UWdVjNYiSWy16SJ5juchpODIQIbYqwkczC+AlnHTb+4='],
 ]
+const CHANGED = 'CSP hash changed (tsc emit or kernel source)'
 
 test('unset options: the bootstrap source and its CSP hash are byte-identical to ec44431', () => {
-  for (const [options, hash] of GOLDEN) assert.equal(sha(themeBootstrapSource(options)), hash, JSON.stringify(options))
+  for (const [options, hash] of GOLDEN) assert.equal(sha(themeBootstrapSource(options)), hash, `${CHANGED}: ${JSON.stringify(options)}`)
   // Values equivalent to "unset" are not serialized either.
   const [base, hash] = GOLDEN[1]
   for (const extra of [{ allowedVariants: [] }, { allowedVariants: undefined }, { storageFallbacks: true }, { allowedVariants: [''], storageFallbacks: undefined }]) {
-    assert.equal(sha(themeBootstrapSource({ ...base, ...extra })), hash, JSON.stringify(extra))
+    assert.equal(sha(themeBootstrapSource({ ...base, ...extra })), hash, `${CHANGED}: ${JSON.stringify(extra)}`)
   }
-  assert.equal(sha(readFileSync(new URL('../../dist/bootstrap.js', import.meta.url))), 'dqZvcr8m0sCBFC8xG4wnd7qRZyq/iLXcCjwTBi/e2iA=')
+  assert.equal(sha(readFileSync(new URL('../../dist/bootstrap.js', import.meta.url))), 'dqZvcr8m0sCBFC8xG4wnd7qRZyq/iLXcCjwTBi/e2iA=', `${CHANGED}: dist/bootstrap.js`)
 })
 
 const OTHER_APP = { 'ods.theme': { variant: 'shadcn', mode: 'dark', shadcnBaseColor: 'slate' } }
@@ -98,9 +103,11 @@ for (const c of cases) {
     // The first frame (bootstrap) is already what the controller resolves.
     assert.deepEqual(markers(booted.html), markers(controlled.html))
     assert.equal(booted.html.attrs.get('data-ods-variant'), c.expect.variant)
-    // The exported resolver applies the same policy.
-    const stored = c.options.storageFallbacks === false ? c.storage?.[c.options.storageKey] : Object.values(c.storage ?? {})[0]
-    assert.equal(resolveTheme({ stored: stored ?? null, prefersDark: false, options: c.options }).variant, c.expect.variant)
+    // The exported resolver applies the same policy to the record the runtime reads (its key order).
+    const own = c.options.storageKey ?? STORAGE_KEYS[0]
+    const keys = c.options.storageFallbacks === false ? [own] : [own, ...STORAGE_KEYS.filter((key) => key !== own)]
+    const stored = readStoredTheme({ getItem: (key) => controlled.map.get(key) ?? null }, keys)
+    assert.equal(resolveTheme({ stored, prefersDark: false, options: c.options }).variant, c.expect.variant)
     // Nothing read is written back or deleted.
     const initial = Object.entries(c.storage ?? {}).map(([key, value]) => [key, JSON.stringify(value)])
     for (const env of [booted, controlled]) assert.deepEqual([...env.map], initial)
@@ -108,18 +115,95 @@ for (const c of cases) {
   })
 }
 
-test('set() cannot leave the allowlist, and persists only allowed variants', () => {
+test('set() with a variant outside the list keeps the current variant and applies the rest', () => {
   const env = environment()
   install(env)
   const controller = createDesignController({ variant: 'zen', allowedVariants: ['zen', 'glass'], storageKey: 'app.theme' })
   controller.start()
-  assert.equal(controller.set({ variant: 'shadcn', mode: 'dark' }).variant, 'zen')
-  assert.equal(controller.get().mode, 'dark')
-  assert.equal(controller.getRequested().variant, 'zen')
   assert.equal(controller.set({ variant: 'glass' }).variant, 'glass')
+  const next = controller.set({ variant: 'shadcn', mode: 'dark' })
+  assert.equal(next.variant, 'glass')
+  assert.equal(next.mode, 'dark')
+  assert.equal(controller.getRequested().variant, 'glass')
+  assert.equal(controller.set({ variant: 'studio' }).variant, 'glass', 'an alias of a disallowed variant is rejected too')
   assert.equal(env.html.attrs.get('data-ods-variant'), 'glass')
   assert.deepEqual(JSON.parse(env.map.get('app.theme')), { mode: 'dark', variant: 'glass', shadcnBaseColor: 'neutral', shadcnAccent: 'none', inkColor: 'charcoal' })
   controller.destroy()
+})
+
+test('set() under storageFallbacks:false with its own key leaves another app\'s ods.theme untouched', () => {
+  const env = environment({ storage: OTHER_APP })
+  install(env)
+  const controller = createDesignController({ variant: 'zen', storageKey: 'app.theme', storageFallbacks: false })
+  controller.start()
+  controller.set({ mode: 'light' })
+  assert.equal(env.map.get('ods.theme'), JSON.stringify(OTHER_APP['ods.theme']))
+  assert.deepEqual(JSON.parse(env.map.get('app.theme')), { mode: 'light', variant: 'zen', shadcnBaseColor: 'neutral', shadcnAccent: 'none', inkColor: 'charcoal' })
+  controller.destroy()
+})
+
+test('storageFallbacks:false without storageKey shares ods.theme, and the controller warns in development', (t) => {
+  const warn = t.mock.method(console, 'warn', () => {})
+  const env = environment({ storage: OTHER_APP })
+  install(env)
+  const controller = createDesignController({ variant: 'zen', storageFallbacks: false })
+  assert.equal(warn.mock.callCount(), 1)
+  assert.match(String(warn.mock.calls[0].arguments[0]), /storageFallbacks: false.*storageKey/)
+  controller.start()
+  assert.equal(controller.get().variant, 'shadcn', 'the default key is ods.theme itself')
+  controller.destroy()
+  // With its own key, or in production, no warning.
+  createDesignController({ storageFallbacks: false, storageKey: 'app.theme' })
+  const env0 = process.env.NODE_ENV
+  process.env.NODE_ENV = 'production'
+  try {
+    createDesignController({ storageFallbacks: false })
+  } finally {
+    if (env0 === undefined) delete process.env.NODE_ENV
+    else process.env.NODE_ENV = env0
+  }
+  assert.equal(warn.mock.callCount(), 1)
+  // The bootstrap never warns: its source carries no console call.
+  assert.doesNotMatch(themeBootstrapSource({ storageFallbacks: false }), /console/)
+})
+
+test('the allowlist is normalized once, deduplicated and capped at 64 entries', () => {
+  const kernel = createOdsKernel()
+  const policy = createOdsPolicy()
+  const many = Array.from({ length: 200 }, (_, i) => `v${i}`)
+  const list = policy.allowed(kernel, { allowedVariants: ['zen', 'zen', 'fluent', 'win', '__proto__', ...many] })
+  assert.deepEqual(list.slice(0, 3), ['zen', 'win', '__proto__'])
+  assert.equal(list.length, 64)
+  // The bootstrap serializes the same capped list.
+  const source = themeBootstrapSource({ allowedVariants: ['zen', ...many] })
+  assert.match(source, /"v62"\]/)
+  assert.doesNotMatch(source, /"v63"/)
+  // The controller reads the caller's array once: later changes do not affect it.
+  const allowed = ['zen']
+  const controller = createDesignController({ variant: 'zen', allowedVariants: allowed, persist: false })
+  allowed.push('shadcn')
+  assert.equal(controller.set({ variant: 'shadcn' }).variant, 'zen')
+})
+
+test('policy.boot with a permissive list writes exactly what kernel.boot writes, data-ods-boot included', () => {
+  const kernel = createOdsKernel()
+  const policy = createOdsPolicy()
+  const all = ['default', 'win', 'ink', 'one', 'term', 'shadcn', 'zen', 'glass']
+  let compared = 0
+  for (const prefersDark of [false, true]) {
+    for (const pre of [{}, { class: 'x', style: 'color-scheme: light !important;' }, { 'data-ods-variant': 'zen' }]) {
+      for (const options of [{}, { darkClass: 'dark', variant: 'zen' }, { mode: 'dark', variant: 'shadcn', darkClass: 'dark', storageKey: 'a' }]) {
+        const storage = { 'ods.theme': { variant: 'zen', mode: 'light' } }
+        const a = environment({ storage, prefersDark, html: domElement(pre) })
+        const b = environment({ storage, prefersDark, html: domElement(pre) })
+        kernel.boot(options, a.doc, a.win)
+        policy.boot(kernel, { ...options, allowedVariants: all }, b.doc, b.win)
+        assert.deepEqual([...b.html.attrs].sort(), [...a.html.attrs].sort(), JSON.stringify({ prefersDark, pre, options }))
+        compared++
+      }
+    }
+  }
+  assert.equal(compared, 18)
 })
 
 test('the requested (server) view is restricted too, so SSR and the first client render agree', () => {
