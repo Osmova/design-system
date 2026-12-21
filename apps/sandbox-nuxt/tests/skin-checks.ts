@@ -92,14 +92,24 @@ export interface CoexistTools {
 const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
 const prop = (value: string) => (value === 'true' ? true : value === 'false' ? false : value)
 
-/** Every combination of the variant values the skins touch (set or use in a compound), others at their defaults. */
+/**
+ * Every combination of the variant values the skins touch (set or use in a compound), others at their
+ * defaults. A key without a default can also be absent, and a boolean defined only as `true` also
+ * renders `false` (Input's `highlight`): those states are renderings too.
+ */
 function combinations(theme: any, configs: any[]) {
   const keys = new Set(configs.flatMap((c) => [...Object.keys(c.variants ?? {}),
     ...(c.compoundVariants ?? []).flatMap((v: any) => Object.keys(v).filter((k) => k !== 'class' && k !== 'className'))]))
   let out: Array<Record<string, unknown>> = [{ ...theme.defaultVariants }]
   for (const key of keys) {
-    const values = new Set([...Object.keys(theme.variants?.[key] ?? {}), ...configs.flatMap((c) => Object.keys(c.variants?.[key] ?? {}))])
-    out = out.flatMap((p) => [...values].map((v) => ({ ...p, [key]: prop(v) })))
+    const values: unknown[] = [...new Set([...Object.keys(theme.variants?.[key] ?? {}), ...configs.flatMap((c) => Object.keys(c.variants?.[key] ?? {}))])].map(prop)
+    if (values.includes(true) && !values.includes(false)) values.push(false)
+    if (theme.defaultVariants?.[key] === undefined) values.push(undefined)
+    out = out.flatMap((p) => values.map((v) => {
+      const next = { ...p, [key]: v }
+      if (v === undefined) delete next[key]
+      return next
+    }))
   }
   return out
 }

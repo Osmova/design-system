@@ -1,5 +1,5 @@
 // Expectation checks of the Tier 1 harness: what makes a case evidence (shape before any browser
-// work, then each expected expression resolved in the page next to the measured element).
+// work, then each expected expression resolved on a probe appended to the page's body).
 import type { Locator } from '@playwright/test'
 import { COMPARED } from '../support'
 import type { Tier1Case } from './cases'
@@ -45,8 +45,9 @@ export const componentResult = (missing: readonly string[], rows: readonly Row[]
 
 /**
  * Each expected CSS expression resolved on a probe in the same document, compared to the element.
- * An expression the page does not parse, a token it does not set, or a property it does not compute
- * is a failure, never an empty-equals-empty pass. `assertions` counts the comparisons made.
+ * An expression the page does not parse, a token it does not set, one that is invalid once its var()
+ * references are substituted (the probe would then show its inherited or initial value), or a
+ * property the page does not compute is a failure, never a match. `assertions` counts comparisons.
  */
 export const verify = (target: Locator, expected: Record<string, string>) => target.evaluate((el, want) => {
   const { ods } = window as any
@@ -67,11 +68,25 @@ export const verify = (target: Locator, expected: Record<string, string>) => tar
       continue
     }
     const pcs = getComputedStyle(probe)
-    const unset = [...expr.matchAll(/var\(\s*(--[\w-]+)\s*(,)?/g)].filter((m) => !m[2] && !pcs.getPropertyValue(m[1]).trim()).map((m) => m[1])
+    // var() substituted innermost first, as the cascade does: a reference the page does not set and
+    // without fallback, or a substituted value the property rejects, is invalid at computed-value time.
+    let value: string | null = expr
+    while (value !== null && value.includes('var(')) {
+      const at = value.lastIndexOf('var(')
+      let depth = 0
+      let end = -1
+      for (let j = at + 3; j < value.length && end < 0; j++) if (value[j] === '(') depth++; else if (value[j] === ')' && --depth === 0) end = j
+      const inner = end < 0 ? '' : value.slice(at + 4, end)
+      const comma = inner.indexOf(',')
+      const set = pcs.getPropertyValue((comma < 0 ? inner : inner.slice(0, comma)).trim()).trim()
+      const sub = end < 0 ? null : set || (comma < 0 ? null : inner.slice(comma + 1).trim())
+      value = sub === null ? null : value.slice(0, at) + sub + value.slice(end + 1)
+    }
     const wanted = pcs.getPropertyValue(as)
     const got = cs.getPropertyValue(prop)
     probe.style.removeProperty(as)
-    if (unset.length) failures.push(`${key}: ${unset.join(', ')} not set in this page (${expr})`)
+    if (value === null) failures.push(`${key}: a var() without fallback is not set in this page (${expr})`)
+    else if (!CSS.supports(as, value)) failures.push(`${key}: invalid at computed-value time: ${as}: ${value} (${expr})`)
     else if (!wanted || !got) failures.push(`${key}: not computed (${got || '-'} / ${wanted || '-'})`)
     else {
       assertions++

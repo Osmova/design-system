@@ -59,6 +59,16 @@ test('verify refuses what the page cannot compute and counts what it compares', 
   ]) {
     expect.soft((await verify(button, bad)).failures.length, JSON.stringify(bad)).toBeGreaterThan(0)
   }
+  // Valid to the parser, invalid once var() is substituted: the probe computes its inherited or
+  // initial value. Each is aimed at an element that shows exactly that value, so only a validity
+  // check can fail it (review A-M1).
+  for (const [selector, bad] of [
+    ['#t1-button-ghost', { 'background-color': 'var(--ods-space-md)' }],
+    ['body', { 'color': 'var(--ods-color-primary) 1px' }],
+    ['#t1-button', { 'box-shadow': 'var(--ods-button-elevated-shadow-hover)' }],
+  ] as const) {
+    expect.soft((await verify(page.locator(selector).first(), bad)).failures.length, `${selector} ${JSON.stringify(bad)}`).toBeGreaterThan(0)
+  }
 })
 
 async function tools() {
@@ -80,6 +90,14 @@ test('coexistence sees a class erased through base or in one variant value only'
     { badge: { variants: { size: { sm: { base: 'h-[3px]' }, md: { base: 'h-[2px]' } } } } },
   ), t)
   expect.soft(sizes.erased.join('\n')).toMatch(/default badge\.base .*size.*sm.*: h-\[1px\]/)
+  // A boolean variant Nuxt UI defines only as `true` (Input's highlight): its absent state is a
+  // rendering too. Both skins share a highlight compound and collide on base (review A-M2).
+  const highlight = [{ highlight: true, class: { base: 'tracking-[5px]' } }]
+  const absent = await coexistence(pair(
+    { input: { slots: { base: 'tracking-[1px]' }, compoundVariants: highlight } },
+    { input: { slots: { base: 'tracking-[2px]' }, compoundVariants: highlight } },
+  ), t)
+  expect.soft(absent.erased.join('\n')).toMatch(/default input\.base .*: tracking-\[1px\]/)
 })
 
 test('the compiled scan reads var() with spaces, comments and nesting, and the skins\' variable scopes', () => {

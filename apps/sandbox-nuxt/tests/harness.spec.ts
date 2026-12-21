@@ -96,8 +96,8 @@ for (const variant of Object.keys(SKINS)) {
             expect(r.failures, `${variant}/${scheme} ${r.id}`).toEqual([])
             expect(r.assertions, `${variant}/${scheme} ${r.id} compared nothing`).toBeGreaterThan(0)
           }
-          // Pending: the lane has not written every expectation yet. Never counted as evidence.
-          test.skip(missing.length > 0, `pending ${variant}: ${missing.join(', ')}`)
+          // Every skin in SKINS ships: a case without an expectation fails the gate, it is never skipped.
+          expect(missing, `${variant}/${scheme} ${component}: cases without an expectation`).toEqual([])
         })
       }
     })
