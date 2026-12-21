@@ -154,16 +154,21 @@ The bridge applies on `<html>` only: Nuxt UI's nested `.dark` / `.light` regions
 It also draws the keyboard focus indicator of Nuxt UI parts (`[data-slot]:focus-visible`), on every variant and skin:
 outline colour and ring colour `--ods-stroke-focus`, outline width `--ods-focus-ring-width`, offset
 `--ods-focus-ring-offset` but at least 1px, so the outline never merges with a solid fill. A focused invalid field keeps
-`--ods-stroke-error` on its edge inside the outline. Menu and listbox items (dropdown and context menus, select, select
-menu, command palette) draw the same outline inside their edge, because their popup clips it, on the item the keyboard
-or a combobox highlights. The rules sit in `@layer utilities` above Nuxt UI's `focus-visible:` classes, so change the
+`--ods-stroke-error` on its edge inside the outline, also when `aria-invalid` is on its group (PinInput, RadioGroup).
+Menu and listbox items (dropdown and context menus, select, select and input menus, listbox, command palette) draw the
+same outline inside their edge, because their popup or list clips it, on the item that has keyboard focus or, while a
+text field drives the list, on its active option. Any other highlighted item, under the pointer or in a list without
+focus, draws none. The rules sit in `@layer utilities` above Nuxt UI's `focus-visible:` classes, so change the
 indicator through those tokens, not `ui` classes. The selector is any `[data-slot]` element: in an ODS-themed app it also
 restyles the focus outline of other components that use `data-slot`, such as shadcn-vue's.
 Browser-tested at 3:1 or more, on every variant, shadcn base colour and accent, ink colour and scheme: primary and
 neutral Button (solid, outline, ghost, and soft in primary), Input, Textarea, Select, Checkbox, RadioGroup, Switch and
-Tabs, an invalid Input and Select, and the items of DropdownMenu, Select and SelectMenu. On the `default` variant
-the tests also check the painted pixels, with and without forced colours. Other parts are not tested, and those that draw
-focus on a pseudo-element or a parent (such as NavigationMenu, Tree, Listbox and InputTags) keep Nuxt UI's own indicator.
+Tabs, an invalid Input, Select, PinInput and RadioGroup, and the items of DropdownMenu, Select and SelectMenu. For the
+same parts, on the `default` variant in the light scheme only, the tests also check the painted pixels at the middle of
+each side, with and without forced colours. Which item shows the outline is tested on DropdownMenu, SelectMenu,
+InputMenu, Listbox and CommandPalette, on `default` light. Other parts are not tested. Those that draw focus on a
+pseudo-element or a parent (such as NavigationMenu, Tree and InputTags) keep Nuxt UI's own indicator, and Listbox keeps
+Nuxt UI's outline on its root in addition to the item's.
 `--ui-text-dimmed` reads `--ods-field-placeholder`, which equals `--ods-text-muted` in every shipped variant, so dimmed
 and muted text look the same: intended, because ODS has no text grade below muted that keeps 4.5:1 against the page.
 A variant that sets a lighter placeholder changes dimmed text with it. `--ui-text-toned` equals `--ui-text` the same way.
