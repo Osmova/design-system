@@ -111,13 +111,16 @@ export const NUXT_UI_FOCUS = [
       ['--tw-ring-color', 'var(--ods-stroke-focus)'],
     ],
   },
-  // An invalid field keeps the error colour on its edge; the outline stays the focus colour.
-  { selector: `${NUXT_UI_SCOPE} [data-slot][aria-invalid=true]:focus-visible`, declarations: [['--tw-ring-color', 'var(--ods-stroke-error)']] },
+  // An invalid field keeps the error colour on its edge; the outline stays the focus colour. PinInput
+  // and RadioGroup set aria-invalid on a wrapper of the focused element.
+  { selector: `${NUXT_UI_SCOPE} [data-slot]:is([aria-invalid=true], [aria-invalid=true] *):focus-visible`, declarations: [['--tw-ring-color', 'var(--ods-stroke-error)']] },
   // Menu and listbox items: Nuxt UI resets their outline, and the popup clips what is drawn outside
   // them. A highlighted item without DOM focus is a combobox's active option; one with DOM focus but
-  // not :focus-visible is under the pointer, and an open submenu's trigger has handed focus on.
+  // not :focus-visible is under the pointer, and an open submenu's trigger has handed focus on. Reka's
+  // Listbox also highlights without focus, on mount and on hover: no indicator in a root whose text
+  // field does not have focus, nor in a list where another option has it.
   {
-    selector: `${NUXT_UI_SCOPE} [data-slot=item]:is([role^=menuitem], [role=option]):not([data-disabled]):is(:focus-visible, [data-highlighted]:not(:focus, [data-state=open]))`,
+    selector: `${NUXT_UI_SCOPE} [data-slot=item]:is([role^=menuitem], [role=option]):not([data-disabled]):is(:focus-visible, [data-highlighted]:not(:focus, [data-state=open], [data-slot=root]:not(:has(:is(input, textarea, [contenteditable]):focus)) *, [role=listbox]:has([role=option]:focus) *))`,
     declarations: [
       ['outline', 'var(--ods-focus-ring-width) solid var(--ods-stroke-focus)'],
       ['outline-offset', 'calc(var(--ods-focus-ring-width) * -1)'],

@@ -260,10 +260,10 @@ test('the Nuxt UI bridge draws the focus indicator of every Nuxt UI part from th
       'outline-offset: max(var(--ods-focus-ring-offset), 1px)',
       '--tw-ring-color: var(--ods-stroke-focus)',
     ]],
-    // An invalid field keeps the error colour on its edge; the outline stays the focus colour.
-    ['html[data-ods-variant] [data-slot][aria-invalid=true]:focus-visible', ['--tw-ring-color: var(--ods-stroke-error)']],
+    // An invalid field, or one in an invalid group, keeps the error colour on its edge; the outline stays the focus colour.
+    ['html[data-ods-variant] [data-slot]:is([aria-invalid=true], [aria-invalid=true] *):focus-visible', ['--tw-ring-color: var(--ods-stroke-error)']],
     // Menu and listbox items: Nuxt UI resets their outline, and their popup clips anything outside them.
-    ['html[data-ods-variant] [data-slot=item]:is([role^=menuitem], [role=option]):not([data-disabled]):is(:focus-visible, [data-highlighted]:not(:focus, [data-state=open]))', [
+    ['html[data-ods-variant] [data-slot=item]:is([role^=menuitem], [role=option]):not([data-disabled]):is(:focus-visible, [data-highlighted]:not(:focus, [data-state=open], [data-slot=root]:not(:has(:is(input, textarea, [contenteditable]):focus)) *, [role=listbox]:has([role=option]:focus) *))', [
       'outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus)',
       'outline-offset: calc(var(--ods-focus-ring-width) * -1)',
     ]],
