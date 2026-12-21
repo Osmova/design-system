@@ -47,7 +47,8 @@ export async function installHelpers(page: Page) {
   await page.evaluate(() => {
     const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
     const probe = document.createElement('i')
-    probe.style.cssText = 'position:absolute;visibility:hidden'
+    // Forced colours would replace the probe's colour with the system one.
+    probe.style.cssText = 'position:absolute;visibility:hidden;forced-color-adjust:none'
     document.body.append(probe)
     const rgba = (color: string) => {
       ctx.clearRect(0, 0, 1, 1)
