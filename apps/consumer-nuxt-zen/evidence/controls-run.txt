@@ -1,16 +1,16 @@
 # node apps/consumer-nuxt-zen/scripts/run-packed.mjs --controls
-# tree: a75f08c (fixture, spec and package as committed); core tarball sha256 d0f71b03fba84719b0d07df3adf44c4896775ff1aa2bead35cd8fbafd2bd04d6
+# tree: 192aecf (fixture, spec and package as committed); core tarball sha256 5dae150dd899be4ae835c5e06506c8c811523f873e9ab98a8a3f23e872773be0
 # 2026-12-21, node v24.22.3, pnpm 10.28.1, Chromium headless shell (Playwright 1.61.0); exit 0
 fixture versions: {"@fontsource-variable/figtree":"5.3.1","@nuxt/ui":"4.13.2","@osmova/design-system":"1.0.0-alpha.0","nuxt":"4.7.1","tailwindcss":"4.3.5","vue":"3.5.47","@playwright/test":"1.61.0","typescript":"5.9.3"}
-  ✓  1 tests/zen.spec.ts:77:1 › the generated HTML runs the bootstrap before any stylesheet, carries no ODS marker, and holds the light state (24ms)
-  ✓  2 tests/zen.spec.ts:93:5 › zen light: system mode follows the OS; first paint, paint and hydration (739ms)
-  ✓  3 tests/zen.spec.ts:93:5 › zen light: stored light on a dark OS; first paint, paint and hydration (723ms)
-  ✓  4 tests/zen.spec.ts:93:5 › zen dark: system mode follows the OS; first paint, paint and hydration (722ms)
-  ✓  5 tests/zen.spec.ts:93:5 › zen dark: stored dark on a light OS; first paint, paint and hydration (694ms)
+  ✓  1 tests/zen.spec.ts:77:1 › the generated HTML runs the bootstrap before any stylesheet, carries no ODS marker, and holds the light state (27ms)
+  ✓  2 tests/zen.spec.ts:93:5 › zen light: system mode follows the OS; first paint, paint and hydration (834ms)
+  ✓  3 tests/zen.spec.ts:93:5 › zen light: stored light on a dark OS; first paint, paint and hydration (732ms)
+  ✓  4 tests/zen.spec.ts:93:5 › zen dark: system mode follows the OS; first paint, paint and hydration (713ms)
+  ✓  5 tests/zen.spec.ts:93:5 › zen dark: stored dark on a light OS; first paint, paint and hydration (704ms)
   ✓  6 tests/zen.spec.ts:109:1 › zen: switching light -> dark -> light at runtime with useDesignSystem().set(), no reload (1.1s)
-  ✓  7 tests/zen.spec.ts:126:1 › a record left by another ODS app under ods.theme: the first frame is zen, the record is untouched (700ms)
-  ✓  8 tests/zen.spec.ts:141:1 › a stale variant under the app key: the first frame is zen, the stored mode applies (676ms)
-  ✓  9 tests/zen.spec.ts:156:1 › app token overrides: @layer base and utilities lose to the zen tokens, an unlayered rule wins (654ms)
+  ✓  7 tests/zen.spec.ts:126:1 › a record left by another ODS app under ods.theme: the first frame is zen, the record is untouched (725ms)
+  ✓  8 tests/zen.spec.ts:141:1 › a stale variant under the app key: the first frame is zen, the stored mode applies (705ms)
+  ✓  9 tests/zen.spec.ts:156:1 › app token overrides: @layer base and utilities lose to the zen tokens, an unlayered rule wins (706ms)
   9 passed (2.4m)
 control without @osmova/design-system/nuxt-ui/theme.css (app/assets/main.css): spec fails on "--ui-bg bridged on the first frame" as required
 control without @fontsource-variable/figtree (app/assets/main.css): spec fails on "Figtree Variable loaded" as required
