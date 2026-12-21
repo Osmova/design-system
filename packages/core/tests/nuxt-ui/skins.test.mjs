@@ -14,6 +14,12 @@ import * as SHARED from '../../dist/nuxt-ui/skins/shared.js'
 const SKINS = { default: defaultSkin, shadcn: shadcnSkin }
 const manifest = new Set(JSON.parse(readFileSync(new URL('../../dist/tokens/manifest.json', import.meta.url), 'utf8')).tokens.map((t) => t.name))
 const keys = new Set(Object.values(ODS_TAILWIND_KEYS).flat())
+// Private names a skin's classes read that its CSS leaves unset on purpose: the class fallback (Nuxt UI's
+// value) is that variant's design.
+const FALLBACK_BY_DESIGN = {
+  // shadcn draws a read-only field like an editable one (Nuxt UI's 1px ring, no dashed border).
+  shadcn: ['--_ods-nx-field-readonly-ring', '--_ods-nx-field-readonly-border', '--_ods-nx-field-readonly-style', '--_ods-nx-field-readonly-stroke'],
+}
 const cssOf = (v) => readFileSync(new URL(`../../nuxt-ui/skins/${v}.css`, import.meta.url), 'utf8')
 
 /** Every class string in a skin's `ui` data, with its path. */
@@ -25,8 +31,9 @@ function* strings(value, path) {
 const classes = (skin) => [...strings(skin.ui, skin.variant)].flatMap(([path, s]) => s.split(/\s+/).filter(Boolean).map((c) => [path, c]))
 const tokens = (s) => s.split(/\s+/).filter(Boolean)
 const defined = (text) => new Set([...text.matchAll(/(--_ods-[\w-]+)\s*:/g)].map((m) => m[1]))
-// After `var(`: spaces, line breaks, comments, or `_` (a space in a Tailwind class) may precede the name.
-const reads = (text) => [...text.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/var\([\s_]*(--_?ods-[\w-]+)/g)].map((m) => m[1])
+// After `var(`: spaces, line breaks, comments, or `_` (a space in a Tailwind class) may precede the name;
+// Tailwind v4's shorthand `utility-(--x)` / `utility-(type:--x)` reads it too.
+const reads = (text) => [...text.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/(?:var\([\s_]*|-\((?:[a-z-]+:)?)(--_?ods-[\w-]+)/g)].map((m) => m[1])
 
 test('each skin is the variant its file is named for, and ships its .css', () => {
   for (const [name, skin] of Object.entries(SKINS)) {
@@ -63,6 +70,13 @@ test('private variables: skin CSS sets only --_ods-nx-* names, roles.ts binds --
     assert.ok(all.includes(v), `${v} is read but no skin sets it`)
   }
   for (const v of all) assert.ok(read.has(v), `${v} is set but nothing reads it`)
+  // Per skin: what its classes read is set by its own CSS (or roles.ts), unless the Nuxt UI fallback
+  // in the class is the intended value for that variant, declared here.
+  for (const [name, skin] of Object.entries(SKINS)) {
+    const own = new Set([...defined(cssOf(name)), ...bound])
+    const unset = [...new Set(classes(skin).flatMap(([, c]) => reads(c)))].filter((v) => v.startsWith('--_ods-nx-') && !own.has(v))
+    assert.deepEqual(unset.sort(), [...(FALLBACK_BY_DESIGN[name] ?? [])].sort(), `${name} reads private names its CSS does not set`)
+  }
   // The skin CSS reads only the role bindings among private names; the rest is read by classes.
   for (const v of Object.keys(SKINS)) {
     for (const r of reads(cssOf(v)).filter((r) => r.startsWith('--_ods-'))) assert.match(r, /^--_ods-nx-role-/, `${v}.css reads ${r}`)
@@ -142,4 +156,6 @@ test('escape-hatch cap: at most 2 variant-prefixed (structural) classes per comp
 test('the reads scanner sees names after spaces, class underscores, comments and line breaks', () => {
   const text = 'a: var( --ods-a); b: var(/* x */--ods-b); c: var(\n  --_ods-nx-c); bg-[color:var(_--ods-d)]'
   assert.deepEqual(reads(text), ['--ods-a', '--ods-b', '--_ods-nx-c', '--ods-d'])
+  // Tailwind v4 shorthand: bg-(--x) and bg-(color:--x) read var(--x).
+  assert.deepEqual(reads('bg-(--ods-e) text-(color:--_ods-nx-f) hover:p-(--ods-g)'), ['--ods-e', '--_ods-nx-f', '--ods-g'])
 })
