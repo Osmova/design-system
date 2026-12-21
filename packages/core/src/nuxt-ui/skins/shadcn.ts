@@ -1,8 +1,8 @@
 import type { NuxtUiSkin } from '../index.js'
-import { ROLE, ROLE_COLORS, type NuxtUiColor, roleVariants } from './roles.js'
+import { ROLE_COLORS, roleCompounds, roleVariants } from './roles.js'
 import { CHECK_BASE, CHECK_LABEL, DISABLED, DISABLED_ITEM, FIELD_FRAME, FIELD_INVALID, FIELD_READONLY, FOCUS, FOCUS_EDGE } from './shared.js'
 
-// shadcn variant skin (lane NX-shadcn). Variable-first, as `default.ts`: unprefixed classes read
+// shadcn variant skin. Variable-first, as `default.ts`: unprefixed classes read
 // `--_ods-nx-<component>-<property>` with Nuxt UI's own value as fallback; `shadcn.css` sets the
 // variables under [data-ods-variant=shadcn]. Where both skins set a property, the class string is the
 // default skin's, character for character, so merging both keeps each (the coexistence rule).
@@ -230,7 +230,7 @@ export const shadcnSkin: NuxtUiSkin = {
     alert: {
       slots: { root: 'rounded-[var(--_ods-nx-alert-radius,calc(var(--ui-radius)*2))]' },
       compoundVariants: [
-        ...(Object.keys(ROLE) as NuxtUiColor[]).map((color) => ({ color, class: { root: ROLE[color] } })),
+        ...roleCompounds('root'),
         { color: ROLES, variant: 'solid', class: { root: 'bg-[color:var(--_ods-nx-alert-fill,var(--_ods-nx-role-ui))] text-[color:var(--_ods-nx-alert-on,var(--ui-text-inverted))]' } },
         {
           color: ROLES,

@@ -2,7 +2,7 @@ import type { NuxtUiSkin } from '../index.js'
 import { ROLE_COLORS, roleCompounds, roleVariants } from './roles.js'
 import { CHECK_BASE, CHECK_LABEL, DISABLED, DISABLED_ITEM, FIELD_FRAME, FIELD_INVALID, FIELD_READONLY, FOCUS, FOCUS_EDGE } from './shared.js'
 
-// Default variant skin (lane NX-default). Variable-first: unprefixed classes read
+// Default variant skin. Variable-first: unprefixed classes read
 // `--_ods-nx-<component>-<property>` with Nuxt UI's own value as fallback; `default.css` sets the
 // variables under [data-ods-variant=default]. Class strings stay literal: Tailwind scans this file.
 // Paint that depends on a part's colour reads the role bindings of `roles.ts`.

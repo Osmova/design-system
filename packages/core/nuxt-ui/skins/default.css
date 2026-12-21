@@ -1,4 +1,4 @@
-/* Default variant skin for Nuxt UI (lane NX-default). Import it with the skin you merge: it makes
+/* Default variant skin for Nuxt UI. Import it with the skin you merge: it makes
    Tailwind generate that skin's classes and sets the variables they read, only under its variant. */
 @source "../../dist/nuxt-ui/skins/default.js";
 @source "../../dist/nuxt-ui/skins/roles.js";
