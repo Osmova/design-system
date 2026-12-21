@@ -81,6 +81,10 @@ for (const palette of PALETTES) {
         expect(theme.failures.length, `${c.id} must differ at theme level (control build)`).toBeGreaterThan(0)
         if (!c.hover && c.expect.color) expect(got.contrast, `${c.id} contrast`).toBeGreaterThanOrEqual(4.5)
       }
+      // The hierarchy itself: the secondary fill is not the primary fill, on buttons and badges.
+      const fill = (id: string) => rows.find((r) => r.id === id)!.skin.bg
+      expect(fill('button-secondary'), 'secondary button fill differs from primary').not.toBe(fill('button-primary'))
+      expect(fill('badge-secondary'), 'secondary badge fill differs from primary').not.toBe(fill('badge-primary'))
       evidence(`shadcn-hierarchy/${palette.shadcnBaseColor}-${palette.shadcnAccent}-${mode}.json`, JSON.stringify(rows, null, 2))
       await Promise.all([skin.close(), control.close()])
     })

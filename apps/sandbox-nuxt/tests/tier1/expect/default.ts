@@ -1,4 +1,4 @@
-// Default skin expectations (lane NX-default). Every case has at least one real assertion. Values
+// Default skin expectations. Every case needs an entry with at least one assertion. Values
 // are token expressions; `prop~` means the shadow list contains that colour (rings and halos).
 import type { Expectations } from './types'
 

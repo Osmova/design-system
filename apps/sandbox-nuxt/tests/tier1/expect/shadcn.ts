@@ -1,5 +1,5 @@
-// shadcn skin expectations (lane NX-shadcn). A component is pending until every one of its cases
-// has an entry here; pending cases are reported, never counted as evidence. Values are token
+// shadcn skin expectations. Every case needs an entry with at least one assertion; a missing one
+// fails the harness. Values are token
 // expressions resolved in the measured document (light and dark alike); `prop~` means the shadow
 // list contains that colour (rings and halos).
 import type { Expectations } from './types'
