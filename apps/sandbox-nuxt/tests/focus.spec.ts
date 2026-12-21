@@ -29,6 +29,9 @@ const CONTROLS: Record<string, Control> = {
   'checkbox': t1('#t1-checkbox'),
   'radio': t1('#t1-radio [data-slot=base]'),
   'switch': t1('#t1-switch'),
+  // These set aria-invalid on their root or fieldset, not on the focused element.
+  'pin-input-invalid': { path: '/focus', target: '#focus-pin-invalid [data-slot=base]', invalid: true },
+  'radio-invalid': { path: '/focus', target: '#focus-radio-invalid [data-slot=base]', invalid: true },
   'tab': t1('#t1-tabs [data-slot=trigger]'),
   // `target` opens the popup; the measured element is the item the keyboard highlights in it.
   'dropdown-menu-item': t1('#t1-menu-trigger', { open: true }),
@@ -55,8 +58,8 @@ const PALETTES: Palette[] = VARIANTS.flatMap((variant): Palette[] => {
 // The runtime writes no marker for these defaults.
 const UNMARKED: Record<string, string> = { odsInk: 'charcoal', odsShadcnBaseColor: 'neutral', odsShadcnAccent: 'none' }
 
-const POPUP = '[role=menu], [role=listbox], [role=dialog]'
-const ITEM = '[data-slot=item]:not([data-disabled])'
+const POPUP = '[data-reka-popper-content-wrapper]'
+const ITEM = `${POPUP} [data-slot=item]:not([data-disabled])`
 
 async function open(page: Page, path: string, palette: Palette, mode: string) {
   await seed(page, ODS, { ...palette.record, mode })
@@ -121,7 +124,7 @@ async function focus<T>(page: Page, name: string, c: Control, rest: (el: Locator
     await trigger.focus()
     await settle(page)
     expect(await trigger.evaluate((el) => el.matches(':focus-visible')), `${name} focus-visible`).toBe(true)
-    if (c.invalid) await expect(trigger, `${name} invalid`).toHaveAttribute('aria-invalid', 'true')
+    if (c.invalid) expect(await trigger.evaluate((el) => !!el.closest('[aria-invalid=true]')), `${name} invalid`).toBe(true)
     return { target: trigger, rest: before }
   }
   await trigger.focus()
@@ -232,3 +235,109 @@ for (const forced of [false, true]) {
     evidence(`focus/pixels${forced ? '-forced' : ''}.json`, JSON.stringify(report, null, 2))
   })
 }
+
+// Which list items show the indicator: the one the keyboard is on, and nothing else.
+const outlined = async (page: Page) => {
+  await settle(page)
+  return page.locator('[data-slot=item]').evaluateAll((els) => els.filter((el) => {
+    const cs = getComputedStyle(el)
+    return cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0
+  }).map((el) => el.textContent!.trim()))
+}
+const active = (page: Page) => page.evaluate(() => document.activeElement?.textContent?.trim())
+const option = (page: Page, root: string, name: string) => page.locator(root).getByRole('option', { name, exact: true })
+const menuitem = (page: Page, name: string) => page.getByRole('menuitem', { name, exact: true })
+
+test.describe('list items show one indicator, only where the keyboard is', () => {
+  test.beforeEach(async ({ page }) => {
+    await open(page, '/focus', { label: 'default', record: { variant: 'default' }, markers: {} }, 'light')
+    await blur(page)
+  })
+
+  test('Listbox and CommandPalette without focus: none, at rest and under the pointer', async ({ page }) => {
+    // Reka highlights an item on mount, without focus: the state under test.
+    await expect(page.locator('#focus-listbox [data-highlighted]')).toHaveText('Two')
+    await expect(page.locator('#focus-palette [data-highlighted]')).toHaveText('One')
+    expect(await outlined(page), 'on load').toEqual([])
+    for (const root of ['#focus-listbox', '#focus-palette']) {
+      await option(page, root, 'Three').hover()
+      await expect(option(page, root, 'Three')).toHaveAttribute('data-highlighted', '')
+      expect(await outlined(page), `${root} hovered`).toEqual([])
+    }
+  })
+
+  test('Listbox: the focused item, also while the pointer is on another', async ({ page }) => {
+    await page.keyboard.press('Shift')
+    await option(page, '#focus-listbox', 'Two').focus()
+    expect(await outlined(page)).toEqual(['Two'])
+    await page.keyboard.press('ArrowDown')
+    expect(await outlined(page)).toEqual(['Three'])
+    await option(page, '#focus-listbox', 'One').hover()
+    await expect(option(page, '#focus-listbox', 'One')).toHaveAttribute('data-highlighted', '')
+    expect(await active(page)).toBe('Three')
+    expect(await outlined(page), 'One hovered').toEqual(['Three'])
+  })
+
+  test('CommandPalette: the active option while its input has focus, none from its close button', async ({ page }) => {
+    await page.locator('#focus-palette input').focus()
+    await page.keyboard.press('ArrowDown')
+    expect(await outlined(page)).toEqual(['Two'])
+    await page.keyboard.press('Tab')
+    expect(await page.evaluate(() => document.activeElement?.matches('#focus-palette button'))).toBe(true)
+    await expect(page.locator('#focus-palette [data-highlighted]')).toHaveCount(1)
+    expect(await outlined(page), 'close button focused').toEqual([])
+  })
+
+  test('InputMenu: the active option, although its input is outside the popup', async ({ page }) => {
+    await page.locator('#focus-input-menu').focus()
+    await page.keyboard.press('ArrowDown')
+    await expect(page.locator(`${ITEM}[data-highlighted]`)).toHaveCount(1)
+    await page.keyboard.press('ArrowDown')
+    expect(await outlined(page)).toEqual([await page.locator(`${ITEM}[data-highlighted]`).textContent()])
+  })
+
+  test('SelectMenu without a search input: the focused item, also while the pointer is on another', async ({ page }) => {
+    await page.locator('#focus-select-plain').focus()
+    await page.keyboard.press('Enter')
+    await expect(option(page, POPUP, 'Two')).toHaveAttribute('data-highlighted', '')
+    await page.keyboard.press('ArrowDown')
+    expect(await outlined(page)).toEqual(['Three'])
+    await option(page, POPUP, 'One').hover()
+    await expect(option(page, POPUP, 'One')).toHaveAttribute('data-highlighted', '')
+    expect(await outlined(page), 'One hovered').toEqual(['Three'])
+  })
+
+  test('DropdownMenu opened and hovered with the pointer: none', async ({ page }) => {
+    await page.locator('#focus-menu-trigger').click()
+    for (const name of ['Plain', 'Last']) {
+      await menuitem(page, name).hover()
+      await expect(menuitem(page, name)).toHaveAttribute('data-highlighted', '')
+      expect(await outlined(page), `${name} hovered`).toEqual([])
+    }
+  })
+
+  test('DropdownMenu from the keyboard: skips the disabled item, and an open submenu takes the indicator from its trigger', async ({ page }) => {
+    await page.locator('#focus-menu-trigger').focus()
+    await page.keyboard.press('Enter')
+    await expect(menuitem(page, 'Plain')).toBeFocused()
+    expect(await outlined(page)).toEqual(['Plain'])
+    await page.keyboard.press('ArrowDown')
+    await expect(menuitem(page, 'More')).toBeFocused()
+    expect(await outlined(page)).toEqual(['More'])
+    await page.keyboard.press('ArrowRight')
+    await expect(menuitem(page, 'Child')).toBeFocused()
+    // The trigger stays highlighted: only the open state tells it apart from an active item.
+    await expect(menuitem(page, 'More')).toHaveAttribute('data-state', 'open')
+    expect(await outlined(page), 'submenu open').toEqual(['Child'])
+  })
+
+  test('a disabled item shows none, even highlighted', async ({ page }) => {
+    await page.locator('#focus-menu-trigger').focus()
+    await page.keyboard.press('Enter')
+    const disabled = menuitem(page, 'Disabled')
+    await expect(disabled).toHaveAttribute('data-disabled', '')
+    // Reka never highlights one; an app or another library with the same markup can.
+    await disabled.evaluate((el) => el.setAttribute('data-highlighted', ''))
+    expect(await outlined(page)).toEqual(['Plain'])
+  })
+})
