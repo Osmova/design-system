@@ -1,0 +1,16 @@
+# node apps/consumer-nuxt-zen/scripts/run-packed.mjs --controls
+# tree: 211bd2a (fixture, spec and package as committed); core tarball sha256 19d4602a59dcfd69ae297eb89464f6f60581863f00340ec3ad0d59ba4d2ea967
+# 2026-12-21, node v24.22.3, pnpm 10.28.1, Chromium headless shell (Playwright 1.61.0); exit 0
+fixture versions: {"@fontsource-variable/figtree":"5.3.1","@nuxt/ui":"4.13.2","@osmova/design-system":"1.0.0-alpha.0","nuxt":"4.7.1","tailwindcss":"4.3.5","vue":"3.5.47","@playwright/test":"1.61.0","typescript":"5.9.3"}
+  ✓  1 tests/zen.spec.ts:77:1 › the generated HTML runs the bootstrap before any stylesheet, carries no ODS marker, and holds the light state (26ms)
+  ✓  2 tests/zen.spec.ts:93:5 › zen light: system mode follows the OS; first paint, paint and hydration (777ms)
+  ✓  3 tests/zen.spec.ts:93:5 › zen light: stored light on a dark OS; first paint, paint and hydration (749ms)
+  ✓  4 tests/zen.spec.ts:93:5 › zen dark: system mode follows the OS; first paint, paint and hydration (699ms)
+  ✓  5 tests/zen.spec.ts:93:5 › zen dark: stored dark on a light OS; first paint, paint and hydration (694ms)
+  ✓  6 tests/zen.spec.ts:109:1 › zen: switching light -> dark -> light at runtime with useDesignSystem().set(), no reload (1.1s)
+  ✓  7 tests/zen.spec.ts:126:1 › a record left by another ODS app under ods.theme: first frame shows its variant, the guard restores zen (1.4s)
+  ✓  8 tests/zen.spec.ts:145:1 › app token overrides: @layer base and utilities lose to the zen tokens, an unlayered rule wins (668ms)
+  8 passed (2.4m)
+control without @osmova/design-system/nuxt-ui/theme.css: spec fails on "--ui-bg bridged on the first frame" as required
+control without @fontsource-variable/figtree: spec fails on "Figtree Variable loaded" as required
+control without @osmova/design-system/tailwind": spec fails on "font-family stack" as required

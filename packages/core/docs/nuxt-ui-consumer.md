@@ -269,7 +269,7 @@ token override order (section 12).
 Negative controls (`run-packed.mjs --controls`) rebuild the app without one import at a time and require the spec to
 fail on the matching assertion: without the bridge, `--ui-bg bridged on the first frame`; without the font import,
 `Figtree Variable loaded`; without `./tailwind`, `font-family stack`. The output of a run is in
-[`apps/consumer-nuxt-zen/evidence/controls.log`](../../../apps/consumer-nuxt-zen/evidence/controls.log).
+[`apps/consumer-nuxt-zen/evidence/controls-run.txt`](../../../apps/consumer-nuxt-zen/evidence/controls-run.txt).
 
 ## 9. The `--ui-*` variables the bridge sets
 
