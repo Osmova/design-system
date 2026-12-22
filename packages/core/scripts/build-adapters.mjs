@@ -99,22 +99,26 @@ export const NUXT_UI_SCOPE = 'html[data-ods-variant]'
 // or a switch that is off could not be told from it. Nuxt UI reads both roles on the element that
 // paints them: rebinding them there leaves every other accented part (neutral buttons, badges, progress
 // tracks) as it is. The other variants keep their own edges.
-const ZEN = 'html[data-ods-variant=zen] [data-slot]'
-// Fields that hold tags: their text input is a direct child of the part with the edge.
-const TAGS_FIELD = `${ZEN}:has(> input:is([data-slot=input], [data-slot=tagsInput]))`
+const ZEN = 'html[data-ods-variant=zen]'
+// The last case is a field that holds tags: its text input is a direct child of the part with the edge.
+const FIELD = '[data-slot]:is(input, textarea, [role=combobox], [aria-haspopup=listbox], [role=checkbox], [role=radio], [role=group][data-slot=base], :has(> input:is([data-slot=input], [data-slot=tagsInput])))'
 export const NUXT_UI_EDGES = [
-  {
-    selector: `${ZEN}:is(input, textarea, [role=combobox], [aria-haspopup=listbox], [role=checkbox], [role=radio], [role=group][data-slot=base]),\n  ${TAGS_FIELD}`,
-    declarations: [['--ui-border-accented', 'var(--ods-stroke-strong)']],
-  },
-  // The tags inside inherit the rebound role: they are not fields.
-  { selector: `${TAGS_FIELD} > :not(input)`, declarations: [['--ui-border-accented', 'var(--ods-field-border)']] },
-  { selector: `${ZEN}[role=switch][data-state=unchecked]`, declarations: [['--ui-bg-accented', 'var(--ods-stroke-strong)']] },
+  { selector: `${ZEN} ${FIELD}`, declarations: [['--ui-border-accented', 'var(--ods-stroke-strong)']] },
+  // Tags, buttons and badges inside a field inherit the rebound role: they are not fields. `:where` keeps
+  // this under the rule above, for a text input that is itself such a child.
+  { selector: `${ZEN} :where(${FIELD}) > *`, declarations: [['--ui-border-accented', 'var(--ods-field-border)']] },
+  { selector: `${ZEN} [data-slot][role=switch][data-state=unchecked]`, declarations: [['--ui-bg-accented', 'var(--ods-stroke-strong)']] },
 ]
 
 // Parts that draw the focus of an element inside them (tags, date and time fields, rating, cards, linked
-// User...), found by the class Nuxt UI gives them; ChatPrompt names the focused element in its class.
-const FOCUS_WRAPPER = `${NUXT_UI_SCOPE} [data-slot]:is([class*="has-focus-visible:outline-"]:has(:focus-visible), [class*=":focus-visible]:outline-"]:has(:is(textarea, [contenteditable]):focus-visible))`
+// User...), found by the class Nuxt UI gives them. ChatPrompt and the linked cards name the focused
+// element in that class, so each class is paired with its own element. Prose cards render no data-slot.
+const marked = (state, focused) => `[class*="${state}:outline-"]:has(${focused})`
+const FOCUS_WRAPPER = `${NUXT_UI_SCOPE} :is([data-slot]:is(${[
+  marked('has-focus-visible', ':focus-visible'),
+  marked('has-[textarea:focus-visible]', 'textarea:focus-visible'),
+  marked('has-[[contenteditable]:focus-visible]', '[contenteditable]:focus-visible'),
+].join(', ')}), ${marked('has-[>a:focus-visible]', '> a:focus-visible')})`
 const FOCUS_OUTLINE = [
   ['outline-color', 'var(--ods-stroke-focus)'],
   ['outline-width', 'var(--ods-focus-ring-width)'],
@@ -137,7 +141,16 @@ export const NUXT_UI_FOCUS = [
   // and RadioGroup set aria-invalid on a wrapper of the focused element.
   { selector: `${NUXT_UI_SCOPE} [data-slot]:is([aria-invalid=true], [aria-invalid=true] *):focus-visible`, declarations: [['--tw-ring-color', 'var(--ods-stroke-error)']] },
   { selector: FOCUS_WRAPPER, declarations: FOCUS_OUTLINE },
-  { selector: `${FOCUS_WRAPPER}:is([aria-invalid=true], :has([aria-invalid=true]))`, declarations: [['--tw-ring-color', 'var(--ods-stroke-error)']] },
+  // The error edge only for the focused field: a wrapper can hold several.
+  { selector: `${FOCUS_WRAPPER}:is([aria-invalid=true], :has([aria-invalid=true]:focus-visible, [aria-invalid=true] :focus-visible))`, declarations: [['--tw-ring-color', 'var(--ods-stroke-error)']] },
+  // Banner is a solid fill across the page: Nuxt UI draws its outline inside the edge, in the page colour.
+  {
+    selector: `${FOCUS_WRAPPER}[class*="outline-(--ui-bg)/25"]`,
+    declarations: [
+      ['outline-color', 'var(--ods-surface-0)'],
+      ['outline-offset', 'calc(var(--ods-focus-ring-width) * -1)'],
+    ],
+  },
   // Menu and listbox items: Nuxt UI resets their outline, and the popup clips what is drawn outside
   // them. A highlighted item without DOM focus is a combobox's active option; one with DOM focus but
   // not :focus-visible is under the pointer, and an open submenu's trigger has handed focus on. Reka's

@@ -30,12 +30,11 @@
   }
 
   /* Zen: edges of fields and unchecked checks, and the track of a switch that is off, at 3:1 or more. */
-  html[data-ods-variant=zen] [data-slot]:is(input, textarea, [role=combobox], [aria-haspopup=listbox], [role=checkbox], [role=radio], [role=group][data-slot=base]),
-  html[data-ods-variant=zen] [data-slot]:has(> input:is([data-slot=input], [data-slot=tagsInput])) {
+  html[data-ods-variant=zen] [data-slot]:is(input, textarea, [role=combobox], [aria-haspopup=listbox], [role=checkbox], [role=radio], [role=group][data-slot=base], :has(> input:is([data-slot=input], [data-slot=tagsInput]))) {
     --ui-border-accented: var(--ods-stroke-strong);
   }
 
-  html[data-ods-variant=zen] [data-slot]:has(> input:is([data-slot=input], [data-slot=tagsInput])) > :not(input) {
+  html[data-ods-variant=zen] :where([data-slot]:is(input, textarea, [role=combobox], [aria-haspopup=listbox], [role=checkbox], [role=radio], [role=group][data-slot=base], :has(> input:is([data-slot=input], [data-slot=tagsInput])))) > * {
     --ui-border-accented: var(--ods-field-border);
   }
 
@@ -57,15 +56,20 @@
     --tw-ring-color: var(--ods-stroke-error);
   }
 
-  html[data-ods-variant] [data-slot]:is([class*="has-focus-visible:outline-"]:has(:focus-visible), [class*=":focus-visible]:outline-"]:has(:is(textarea, [contenteditable]):focus-visible)) {
+  html[data-ods-variant] :is([data-slot]:is([class*="has-focus-visible:outline-"]:has(:focus-visible), [class*="has-[textarea:focus-visible]:outline-"]:has(textarea:focus-visible), [class*="has-[[contenteditable]:focus-visible]:outline-"]:has([contenteditable]:focus-visible)), [class*="has-[>a:focus-visible]:outline-"]:has(> a:focus-visible)) {
     outline-color: var(--ods-stroke-focus);
     outline-width: var(--ods-focus-ring-width);
     outline-offset: max(var(--ods-focus-ring-offset), 1px);
     --tw-ring-color: var(--ods-stroke-focus);
   }
 
-  html[data-ods-variant] [data-slot]:is([class*="has-focus-visible:outline-"]:has(:focus-visible), [class*=":focus-visible]:outline-"]:has(:is(textarea, [contenteditable]):focus-visible)):is([aria-invalid=true], :has([aria-invalid=true])) {
+  html[data-ods-variant] :is([data-slot]:is([class*="has-focus-visible:outline-"]:has(:focus-visible), [class*="has-[textarea:focus-visible]:outline-"]:has(textarea:focus-visible), [class*="has-[[contenteditable]:focus-visible]:outline-"]:has([contenteditable]:focus-visible)), [class*="has-[>a:focus-visible]:outline-"]:has(> a:focus-visible)):is([aria-invalid=true], :has([aria-invalid=true]:focus-visible, [aria-invalid=true] :focus-visible)) {
     --tw-ring-color: var(--ods-stroke-error);
+  }
+
+  html[data-ods-variant] :is([data-slot]:is([class*="has-focus-visible:outline-"]:has(:focus-visible), [class*="has-[textarea:focus-visible]:outline-"]:has(textarea:focus-visible), [class*="has-[[contenteditable]:focus-visible]:outline-"]:has([contenteditable]:focus-visible)), [class*="has-[>a:focus-visible]:outline-"]:has(> a:focus-visible))[class*="outline-(--ui-bg)/25"] {
+    outline-color: var(--ods-surface-0);
+    outline-offset: calc(var(--ods-focus-ring-width) * -1);
   }
 
   html[data-ods-variant] [data-slot=item]:is([role^=menuitem], [role=option]):not([data-disabled]):is(:focus-visible, [data-highlighted]:not(:focus, [data-state=open], [data-slot=root]:not(:has(:is(input, textarea, [contenteditable]):focus)) *, [role=listbox]:has([role=option]:focus) *)) {

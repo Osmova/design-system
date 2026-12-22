@@ -13,7 +13,8 @@ export default defineNuxtConfig({
   css: [control ? '~/assets/control.css' : '~/assets/main.css'],
   alias: { '#ods-ui': fileURLToPath(new URL(control ? './app/skins/none.ts' : './app/skins/merged.ts', import.meta.url)) },
   // ODS owns colour mode: no @nuxtjs/color-mode, and no Nuxt UI font provider in the fixture.
-  ui: { colorMode: false, fonts: false },
+  // Prose components are registered for the linked prose Card and Callout of the focus gate.
+  ui: { colorMode: false, fonts: false, prose: true },
   app: {
     head: {
       script: [{ key: 'ods-bootstrap', innerHTML: ODS_BOOTSTRAP, tagPriority: 'critical' }],

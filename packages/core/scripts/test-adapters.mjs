@@ -249,7 +249,7 @@ test('the Nuxt UI bridge sets every --ui-* of the table once, in @layer theme, o
 test('the Nuxt UI bridge strengthens control edges and the off switch in zen only, on the control itself', () => {
   assert.ok(NUXT_UI_EDGES.length > 0)
   for (const { selector, declarations } of NUXT_UI_EDGES) {
-    assert.ok(selector.startsWith('html[data-ods-variant=zen] [data-slot]'), selector)
+    assert.match(selector, /^html\[data-ods-variant=zen\] (:where\()?\[data-slot\]/)
     for (const [prop] of declarations) assert.ok(['--ui-border-accented', '--ui-bg-accented'].includes(prop), prop)
   }
 })
@@ -260,6 +260,7 @@ test('the Nuxt UI bridge draws the focus indicator of every Nuxt UI part from th
   tree.walkRules((rule) => rules.push(rule))
   // Utilities layer, (0,3,1) or more: outweighs Nuxt UI's `focus-visible:*` (0,2,0) and colour (0,1,0) classes.
   const focus = rules.filter((r) => r.parent.params === 'utilities')
+  const wrapper = 'html[data-ods-variant] :is([data-slot]:is([class*="has-focus-visible:outline-"]:has(:focus-visible), [class*="has-[textarea:focus-visible]:outline-"]:has(textarea:focus-visible), [class*="has-[[contenteditable]:focus-visible]:outline-"]:has([contenteditable]:focus-visible)), [class*="has-[>a:focus-visible]:outline-"]:has(> a:focus-visible))'
   assert.deepEqual(focus.map((r) => [r.selector, r.nodes.map((d) => `${d.prop}: ${d.value}`)]), [
     ['html[data-ods-variant] [data-slot]:focus-visible', [
       'outline-color: var(--ods-stroke-focus)',
@@ -271,13 +272,15 @@ test('the Nuxt UI bridge draws the focus indicator of every Nuxt UI part from th
     // An invalid field, or one in an invalid group, keeps the error colour on its edge; the outline stays the focus colour.
     ['html[data-ods-variant] [data-slot]:is([aria-invalid=true], [aria-invalid=true] *):focus-visible', ['--tw-ring-color: var(--ods-stroke-error)']],
     // Parts that draw the focus of an element inside them, by the class Nuxt UI marks them with.
-    ['html[data-ods-variant] [data-slot]:is([class*="has-focus-visible:outline-"]:has(:focus-visible), [class*=":focus-visible]:outline-"]:has(:is(textarea, [contenteditable]):focus-visible))', [
+    [wrapper, [
       'outline-color: var(--ods-stroke-focus)',
       'outline-width: var(--ods-focus-ring-width)',
       'outline-offset: max(var(--ods-focus-ring-offset), 1px)',
       '--tw-ring-color: var(--ods-stroke-focus)',
     ]],
-    ['html[data-ods-variant] [data-slot]:is([class*="has-focus-visible:outline-"]:has(:focus-visible), [class*=":focus-visible]:outline-"]:has(:is(textarea, [contenteditable]):focus-visible)):is([aria-invalid=true], :has([aria-invalid=true]))', ['--tw-ring-color: var(--ods-stroke-error)']],
+    [`${wrapper}:is([aria-invalid=true], :has([aria-invalid=true]:focus-visible, [aria-invalid=true] :focus-visible))`, ['--tw-ring-color: var(--ods-stroke-error)']],
+    // Banner: inside the edge of its solid fill, in the page colour.
+    [`${wrapper}[class*="outline-(--ui-bg)/25"]`, ['outline-color: var(--ods-surface-0)', 'outline-offset: calc(var(--ods-focus-ring-width) * -1)']],
     // Menu and listbox items: Nuxt UI resets their outline, and their popup clips anything outside them.
     ['html[data-ods-variant] [data-slot=item]:is([role^=menuitem], [role=option]):not([data-disabled]):is(:focus-visible, [data-highlighted]:not(:focus, [data-state=open], [data-slot=root]:not(:has(:is(input, textarea, [contenteditable]):focus)) *, [role=listbox]:has([role=option]:focus) *))', [
       'outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus)',

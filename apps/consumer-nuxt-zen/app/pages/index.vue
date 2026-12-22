@@ -27,7 +27,23 @@ const items = ['One', 'Two']
       <div id="input-menu-multiple"><UInputMenu multiple :items="items" :default-value="['One']" aria-label="Several" /></div>
       <UInputNumber id="input-number" aria-label="Amount" />
       <UInputTags class="tags" :default-value="['One']" aria-label="Tags" />
-      <div id="date"><UInputDate aria-label="Date" /></div>
+      <div id="date">
+        <UInputDate aria-label="Date">
+          <template #trailing><UButton id="date-button" size="xs" color="neutral" variant="outline">Pick</UButton></template>
+        </UInputDate>
+      </div>
+      <div id="time"><UInputTime aria-label="Time" /></div>
+      <div id="pin"><UPinInput aria-label="Code" /></div>
+      <USelectMenu id="select-menu-badge" :items="items" aria-label="Status">
+        <UBadge id="badge-in-select-menu" color="neutral" variant="outline">New</UBadge>
+      </USelectMenu>
+      <USelect id="select-badge" :items="items" aria-label="Status">
+        <UBadge id="badge-in-select" color="neutral" variant="outline">New</UBadge>
+      </USelect>
+      <div style="--ui-border-accented: rgb(255, 0, 0)">
+        <UInput id="in-container" aria-label="In a container" />
+        <UInput id="ui-base" aria-label="With ui.base" :ui="{ base: '[--ui-border-accented:rgb(255,0,0)]' }" />
+      </div>
       <UCheckbox id="checkbox" label="Unchecked" />
       <URadioGroup id="radio" :items="items" legend="Choice" />
       <USwitch id="switch" label="Off" />

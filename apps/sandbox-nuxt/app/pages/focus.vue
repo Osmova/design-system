@@ -37,6 +37,27 @@ const menu = [{ label: 'Plain' }, { label: 'Disabled', disabled: true }, { label
     <div id="focus-filter"><UListbox :items="entries" value-key="label" filter class="w-48" /></div>
     <div id="focus-card"><UCheckbox variant="card" label="Card" class="w-48" /></div>
     <div id="focus-prompt"><UChatPrompt :autofocus="false" class="w-72" /></div>
+    <div id="focus-prompt-editor">
+      <UChatPrompt class="w-72"><template #body><div contenteditable="true" role="textbox" aria-label="Message" class="outline-none">Text</div></template></UChatPrompt>
+    </div>
+    <div id="focus-radio-card"><URadioGroup variant="card" :items="items" /></div>
+    <div id="focus-feature"><UPageFeature title="Feature" to="/blank.html" /></div>
+    <!-- Its ring follows the focused field: only the invalid one turns it to the error colour. -->
+    <div id="focus-tool">
+      <UChatTool text="Tool" variant="card" default-open class="w-72">
+        <UInput id="focus-tool-valid" aria-label="Valid" />
+        <UInput id="focus-tool-invalid" aria-label="Invalid" aria-invalid="true" />
+      </UChatTool>
+    </div>
+    <!-- Linked cards (`has-[>a:focus-visible]:`). -->
+    <div id="focus-page-card"><UPageCard title="Card" to="/blank.html" variant="soft" class="w-72" /></div>
+    <div id="focus-page-card-field">
+      <UPageCard title="Card" to="/blank.html" class="w-72"><UTextarea aria-label="Notes" class="relative z-1" /></UPageCard>
+    </div>
+    <div id="focus-blog-post"><UBlogPost title="Post" to="/blank.html" variant="naked" class="w-72" /></div>
+    <div id="focus-banner" class="w-72"><UBanner title="Banner" to="/blank.html" /></div>
+    <div id="focus-prose-card" class="w-72"><ProseCard title="Prose card" to="/blank.html" /></div>
+    <div id="focus-prose-callout" class="w-72"><ProseCallout to="/blank.html">Callout</ProseCallout></div>
     <!-- Not measured for focus: the other bordered fields, for the edge measurements. -->
     <div id="edge-number"><UInputNumber class="w-48" /></div>
   </main>

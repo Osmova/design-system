@@ -111,7 +111,10 @@ for (const scheme of SCHEMES) {
 const EDGES = {
   'text field': '#input', 'text area': '#textarea', 'select': '#select', 'select menu': '#select-menu', 'input menu': '#input-menu',
   'input menu, multiple': '#input-menu-multiple [data-slot=base]', 'number field': '#input-number', 'tags field': '.tags',
-  'date field': '#date [data-slot=base]', 'unchecked checkbox': '#checkbox', 'unchecked radio': '#radio [role=radio]',
+  'date field': '#date [data-slot=base]', 'time field': '#time [data-slot=base]', 'pin field': '#pin [data-slot=base]',
+  // A value set on a container does not reach the control (README).
+  'text field in a container with its own accented border': '#in-container',
+'unchecked checkbox': '#checkbox', 'unchecked radio': '#radio [role=radio]',
 }
 const SURFACES = ['surface-0', 'surface-1', 'surface-2', 'surface-3']
 
@@ -147,6 +150,10 @@ for (const scheme of SCHEMES) {
           'neutral outline button': ods.same(ring('#m-light'), ods.resolve('var(--ods-field-border)')),
           'tag in a tags field': ods.same(ring('.tags [data-slot=item]'), ods.resolve('var(--ods-field-border)')),
           'tag in an input menu': ods.same(ring('#input-menu-multiple [data-slot=tagsItem]'), ods.resolve('var(--ods-field-border)')),
+          'button in a date field': ods.same(ring('#date-button'), ods.resolve('var(--ods-field-border)')),
+          'badge in a select menu': ods.same(ring('#badge-in-select-menu'), ods.resolve('var(--ods-field-border)')),
+          'badge in a select': ods.same(ring('#badge-in-select'), ods.resolve('var(--ods-field-border)')),
+          'edge set through ui.base': ods.same(ring('#ui-base'), 'rgb(255, 0, 0)'),
           'progress track': ods.same(track('#progress [data-slot=base]'), ods.resolve('var(--ods-surface-3)')),
         },
       }
@@ -159,7 +166,7 @@ for (const scheme of SCHEMES) {
     for (const [name, ratios] of Object.entries(got.text)) {
       for (const [surface, ratio] of Object.entries(ratios)) expect.soft(ratio, `${name} on ${surface}`).toBeGreaterThanOrEqual(4.5)
     }
-    expect(got.unchanged).toEqual({ 'switch, on': true,'neutral outline button': true, 'tag in a tags field': true, 'tag in an input menu': true, 'progress track': true })
+    expect(Object.entries(got.unchanged).filter(([, same]) => !same).map(([name]) => name), 'parts that must keep their colour').toEqual([])
   })
 }
 

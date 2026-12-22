@@ -11,7 +11,8 @@ import { ODS } from '../playwright.config'
 import { SCHEMES, VARIANTS, evidence, installHelpers, seed, settle } from './support'
 
 // `inner`: the element that takes focus, for a part that draws the focus of an element inside it.
-interface Control { path: string, target: string, inner?: string, invalid?: boolean, open?: boolean }
+// `onFill`: a solid part whose outline is drawn inside its edge, in the page colour, and seen against its fill only.
+interface Control { path: string, target: string, inner?: string, invalid?: boolean, open?: boolean, onFill?: boolean }
 
 const t1 = (target: string, extra: Partial<Control> = {}): Control => ({ path: '/tier1', target, ...extra })
 const wrapper = (target: string, inner: string, extra: Partial<Control> = {}): Control => ({ path: '/focus', target, inner, ...extra })
@@ -51,6 +52,17 @@ const CONTROLS: Record<string, Control> = {
   'checkbox-card': wrapper('#focus-card > [data-slot=root]', '[role=checkbox]'),
   'user-link': wrapper('#focus-user > [data-slot=root]', 'a'),
   'chat-prompt': wrapper('#focus-prompt > [data-slot=root]', 'textarea'),
+  'chat-prompt-editor': wrapper('#focus-prompt-editor > [data-slot=root]', '[contenteditable]'),
+  'radio-card': wrapper('#focus-radio-card [data-slot=item]', '[role=radio]'),
+  'page-feature-link': wrapper('#focus-feature > [data-slot=root]', 'a'),
+  'chat-tool-card': wrapper('#focus-tool > [data-slot=root]', '[data-slot=trigger]'),
+  // Linked cards: Nuxt UI names the direct link in the class; the prose parts render no data-slot.
+  'page-card-link': wrapper('#focus-page-card > [data-slot=root]', 'a'),
+  'page-card-outline-link': wrapper('#focus-page-card-field > [data-slot=root]', 'a'),
+  'blog-post-link': wrapper('#focus-blog-post > [data-slot=root]', 'a'),
+  'prose-card-link': wrapper('#focus-prose-card > div', 'a'),
+  'prose-callout-link': wrapper('#focus-prose-callout > div', 'a'),
+  'banner-link': wrapper('#focus-banner > [data-slot=root]', 'a', { onFill: true }),
 }
 const PATHS = [...new Set(Object.values(CONTROLS).map((c) => c.path))]
 
@@ -181,16 +193,16 @@ for (const palette of PALETTES) {
         for (const [name, c] of Object.entries(CONTROLS).filter(([, x]) => x.path === path)) {
           const { target, rest } = await focus(page, name, c, paints)
           const focused = await paints(target)
-          const got = await indicator(page, rest, focused)
+          const got = await indicator(page, rest, c.onFill ? { ...focused, page: focused.own } : focused)
           report[name] = got
           expect.soft(got.ratio, `${name}: focus indicator ${got.added.map((a) => a.css).join(', ') || 'none'} on ${got.page}, fill ${got.own}`).toBeGreaterThanOrEqual(3)
           if (c.inner) {
             // Same outline as a field that takes focus itself, not only a passing ratio.
-            const outline = await target.evaluate((el) => {
+            const outline = await target.evaluate((el, colour) => {
               const { ods } = window as any
               const cs = getComputedStyle(el)
-              return { focusColour: ods.same(cs.outlineColor, ods.resolve('var(--ods-stroke-focus)')), width: parseFloat(cs.outlineWidth) === ods.length('var(--ods-focus-ring-width)'), style: cs.outlineStyle }
-            })
+              return { focusColour: ods.same(cs.outlineColor, ods.resolve(colour)), width: parseFloat(cs.outlineWidth) === ods.length('var(--ods-focus-ring-width)'), style: cs.outlineStyle }
+            }, c.onFill ? 'var(--ods-surface-0)' : 'var(--ods-stroke-focus)')
             expect.soft(outline, `${name}: outline from the ODS focus tokens`).toEqual({ focusColour: true, width: true, style: 'solid' })
           }
           if (!c.invalid) continue
@@ -259,6 +271,37 @@ for (const forced of [false, true]) {
     evidence(`focus/pixels${forced ? '-forced' : ''}.json`, JSON.stringify(report, null, 2))
   })
 }
+
+test.describe('a wrapper reacts to the focused element, not to another one inside it', () => {
+  test.beforeEach(async ({ page }) => {
+    await open(page, '/focus', { label: 'zen', record: { variant: 'zen' }, markers: {} }, 'light')
+    await blur(page)
+    await page.keyboard.press('Shift')
+  })
+  const ring = (target: Locator, token: string) => target.evaluate((el, name) => {
+    const { ods } = window as any
+    return ods.same(getComputedStyle(el).getPropertyValue('--tw-ring-color'), ods.resolve(`var(${name})`)) as boolean
+  }, token)
+
+  test('ChatTool card: the error ring only while its invalid field has focus', async ({ page }) => {
+    const card = page.locator('#focus-tool > [data-slot=root]')
+    await expect(page.locator('#focus-tool-invalid')).toHaveAttribute('aria-invalid', 'true')
+    await page.locator('#focus-tool-valid').focus()
+    await settle(page)
+    expect(await ring(card, '--ods-stroke-focus'), 'valid field focused').toBe(true)
+    await page.locator('#focus-tool-invalid').focus()
+    await settle(page)
+    expect(await ring(card, '--ods-stroke-error'), 'invalid field focused').toBe(true)
+  })
+
+  test('linked PageCard: unchanged while a field inside it has focus', async ({ page }) => {
+    const card = page.locator('#focus-page-card-field > [data-slot=root]')
+    const rest = (await paints(card)).paints
+    await card.locator('textarea').focus()
+    await settle(page)
+    expect((await paints(card)).paints).toEqual(rest)
+  })
+})
 
 // Which list items show the indicator: the one the keyboard is on, and nothing else.
 const outlined = async (page: Page) => {
