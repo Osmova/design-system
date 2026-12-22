@@ -65,8 +65,8 @@ export const DAISYUI = [
 
 // Nuxt UI `--ui-*` <- ODS. Roles take the text-grade ink (outline/link text, focus) and the page as
 // inverted text, as the daisyUI table does; `--ui-radius` x 1.5 is Nuxt UI's `rounded-md`.
-// Dimmed text is the placeholder, equal to muted in every shipped variant (no grade below muted keeps
-// 4.5:1), and toned text is body text: both collapses are intended.
+// Dimmed text is the placeholder, equal to muted in every shipped variant but zen (no grade below muted
+// keeps 4.5:1; see NUXT_UI_MUTED), and toned text is body text: both collapses are intended.
 export const NUXT_UI = [
   ['--ui-primary', 'fg-primary'],
   ['--ui-secondary', 'fg-secondary'],
@@ -95,11 +95,16 @@ export const NUXT_UI = [
 // (0,1,1) outweighs the `:root`, `.light` and `.dark` blocks Nuxt UI injects in any order.
 export const NUXT_UI_SCOPE = 'html[data-ods-variant]'
 
+const ZEN = 'html[data-ods-variant=zen]'
+
+// Zen's muted text is halfway between body and dimmed, so that the two quiet levels can be told apart.
+// Dimmed cannot be lighter instead: it would fall under 4.5:1 on the raised surfaces.
+export const NUXT_UI_MUTED = { selector: ZEN, declarations: [['--ui-text-muted', 'color-mix(in srgb, var(--ods-text), var(--ods-text-muted))']] }
+
 // Zen's field border and accented surface are under 3:1 against the page, so a field, an unchecked check
 // or a switch that is off could not be told from it. Nuxt UI reads both roles on the element that
 // paints them: rebinding them there leaves every other accented part (neutral buttons, badges, progress
 // tracks) as it is. The other variants keep their own edges.
-const ZEN = 'html[data-ods-variant=zen]'
 // The last case is a field that holds tags: its text input is a direct child of the part with the edge.
 const FIELD = '[data-slot]:is(input, textarea, [role=combobox], [aria-haspopup=listbox], [role=checkbox], [role=radio], [role=group][data-slot=base], :has(> input:is([data-slot=input], [data-slot=tagsInput])))'
 export const NUXT_UI_EDGES = [
@@ -210,7 +215,7 @@ function tailwindKeys(entries) {
 
 export function generate(names, shadcn) {
   const tailwind = tailwindEntries(names)
-  const ruleNames = [...NUXT_UI_EDGES, ...NUXT_UI_FOCUS].flatMap((r) => r.declarations).flatMap(([, value]) => [...value.matchAll(/var\(--ods-([\w-]+)\)/g)].map((m) => m[1]))
+  const ruleNames = [NUXT_UI_MUTED, ...NUXT_UI_EDGES, ...NUXT_UI_FOCUS].flatMap((r) => r.declarations).flatMap(([, value]) => [...value.matchAll(/var\(--ods-([\w-]+)\)/g)].map((m) => m[1]))
   requireNames(names, [...Object.values(TAILWIND_DEFAULTS), ...Object.values(CDN_FONTS), ...tableNames(DAISYUI), ...tableNames(NUXT_UI), ...ruleNames], 'adapter table')
   requireNames(shadcn ?? [], [SHADCN_ERROR.declaration[1]], 'shadcn error override')
   const errorOverride = `{\n  ${SHADCN_ERROR.declaration[0]}: var(--ods-${SHADCN_ERROR.declaration[1]});\n}`
@@ -236,7 +241,7 @@ export function generate(names, shadcn) {
     'tailwind/theme.css': `${HEADER}@theme inline {\n${theme.join('\n')}\n}\n\n${variants.join('\n')}\n`,
     'tailwind/dark.css': `${HEADER}@custom-variant dark ${scope(SCHEMES.dark)};\n`,
     'daisyui/theme.css': `${HEADER}@layer base {\n  :where(:root), [data-theme=ods] {\n${daisy('    ')}\n  }\n\n  ${selector},\n  ${nested} ${errorOverride.replaceAll('\n', '\n  ')}\n}\n`,
-    'nuxt-ui/theme.css': `${HEADER}@layer theme {\n  ${NUXT_UI_SCOPE} {\n${nuxt}\n  }\n\n  html${selector} ${nuxtError}\n\n  /* Zen: edges of fields and unchecked checks, and the track of a switch that is off, at 3:1 or more. */\n${cssRules(NUXT_UI_EDGES)}\n}\n\n/* Focus: every Nuxt UI part draws its indicator from the ODS focus tokens (3:1 against the page). */\n@layer utilities {\n${cssRules(NUXT_UI_FOCUS)}\n}\n`,
+    'nuxt-ui/theme.css': `${HEADER}@layer theme {\n  ${NUXT_UI_SCOPE} {\n${nuxt}\n  }\n\n  html${selector} ${nuxtError}\n\n  /* Zen: muted text halfway to body text, a step above dimmed. */\n${cssRules([NUXT_UI_MUTED])}\n\n  /* Zen: edges of fields and unchecked checks, and the track of a switch that is off, at 3:1 or more. */\n${cssRules(NUXT_UI_EDGES)}\n}\n\n/* Focus: every Nuxt UI part draws its indicator from the ODS focus tokens (3:1 against the page). */\n@layer utilities {\n${cssRules(NUXT_UI_FOCUS)}\n}\n`,
     'src/nuxt-ui/theme-keys.ts': `${HEADER.replace('/*', '//').replace(' */', '')}export const ODS_TAILWIND_KEYS = ${keys} as const\n`,
     'daisyui/cdn.css': `${HEADER}/* Root-scoped: overrides the bundled themes on <html> only; nested data-theme is unsupported. */\n:root[data-ods-variant] {\n  color-scheme: light;\n${daisy('  ')}\n${cdnFonts}\n}\n\n:root[data-ods-variant]${SCHEMES.dark} {\n  color-scheme: dark;\n}\n\n:root${SHADCN_ERROR.selector} ${errorOverride}\n`,
   }

@@ -29,6 +29,11 @@
     --ui-error: var(--ods-shadcn-destructive);
   }
 
+  /* Zen: muted text halfway to body text, a step above dimmed. */
+  html[data-ods-variant=zen] {
+    --ui-text-muted: color-mix(in srgb, var(--ods-text), var(--ods-text-muted));
+  }
+
   /* Zen: edges of fields and unchecked checks, and the track of a switch that is off, at 3:1 or more. */
   html[data-ods-variant=zen] [data-slot]:is(input, textarea, [role=combobox], [aria-haspopup=listbox], [role=checkbox], [role=radio], [role=group][data-slot=base], :has(> input:is([data-slot=input], [data-slot=tagsInput]))) {
     --ui-border-accented: var(--ods-stroke-strong);

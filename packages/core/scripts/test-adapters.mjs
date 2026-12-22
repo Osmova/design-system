@@ -10,7 +10,7 @@ import { compile } from '@tailwindcss/node'
 import { parse, walk } from 'css-tree'
 import postcss from 'postcss'
 import { PALETTE_ATTRS, PINNED_CASES, paletteCases, scanPalettes } from '../../../apps/sandbox-daisyui/tests/cases.mjs'
-import { CDN_FONTS, DAISYUI, NUXT_UI, NUXT_UI_EDGES, NUXT_UI_FOCUS, NUXT_UI_SCOPE, SHADCN_ERROR, TAILWIND_DEFAULTS, generate, isEntry, tailwindEntries, tokenSets } from './build-adapters.mjs'
+import { CDN_FONTS, DAISYUI, NUXT_UI, NUXT_UI_EDGES, NUXT_UI_FOCUS, NUXT_UI_MUTED, NUXT_UI_SCOPE, SHADCN_ERROR, TAILWIND_DEFAULTS, generate, isEntry, tailwindEntries, tokenSets } from './build-adapters.mjs'
 import { VARIANTS, compileTokens } from './build-tokens.mjs'
 
 const root = new URL('../', import.meta.url)
@@ -238,12 +238,13 @@ test('the Nuxt UI bridge sets every --ui-* of the table once, in @layer theme, o
   const tree = postcss.parse(read('nuxt-ui/theme.css'))
   const rules = []
   tree.walkRules((rule) => rules.push(rule))
-  assert.deepEqual(rules.map((r) => r.selector), [NUXT_UI_SCOPE, `html${SHADCN_ERROR.selector}`, ...NUXT_UI_EDGES.map((r) => r.selector), ...NUXT_UI_FOCUS.map((r) => r.selector)])
-  for (const rule of rules.slice(0, 2 + NUXT_UI_EDGES.length)) assert.equal(`${rule.parent.name} ${rule.parent.params}`, 'layer theme')
-  const [bridge, error] = rules
+  assert.deepEqual(rules.map((r) => r.selector), [NUXT_UI_SCOPE, `html${SHADCN_ERROR.selector}`, NUXT_UI_MUTED.selector, ...NUXT_UI_EDGES.map((r) => r.selector), ...NUXT_UI_FOCUS.map((r) => r.selector)])
+  for (const rule of rules.slice(0, 3 + NUXT_UI_EDGES.length)) assert.equal(`${rule.parent.name} ${rule.parent.params}`, 'layer theme')
+  const [bridge, error, muted] = rules
   assert.deepEqual(bridge.nodes.map((d) => d.prop), NUXT_UI.map(([name]) => name))
   assert.deepEqual(error.nodes.map((d) => `${d.prop}: ${d.value}`), ['--ui-error: var(--ods-shadcn-destructive)'])
   assert.equal(bridge.nodes.find((d) => d.prop === '--ui-radius').value, 'calc(var(--ods-radius-control) / 1.5)')
+  assert.deepEqual(muted.nodes.map((d) => `${d.prop}: ${d.value}`), ['--ui-text-muted: color-mix(in srgb, var(--ods-text), var(--ods-text-muted))'])
 })
 
 test('the Nuxt UI bridge strengthens control edges and the off switch in zen only, on the control itself', () => {

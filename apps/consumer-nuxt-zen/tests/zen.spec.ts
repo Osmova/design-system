@@ -145,6 +145,12 @@ for (const scheme of SCHEMES) {
           ['switch, off', ratios(track('#switch'))], ['switch, on', ratios(track('#switch-on'))]]),
         thumb: ods.contrast(track('#switch [data-slot=thumb]'), track('#switch')) as number,
         text: Object.fromEntries(['#muted', '#dimmed'].map((s) => [s, ratios(css(s).color)])),
+        // Muted sits halfway between body and dimmed text, so that the two quiet levels can be told apart.
+        levels: {
+          'muted is halfway to body text': ods.same(css('#muted').color, ods.resolve('color-mix(in srgb, var(--ods-text), var(--ods-text-muted))')),
+          'dimmed is the placeholder colour': ods.same(css('#dimmed').color, ods.resolve('var(--ods-field-placeholder)')),
+        },
+        step: ods.contrast(css('#muted').color, css('#dimmed').color) as number,
         unchanged: {
           'switch, on': ods.same(track('#switch-on'), ods.resolve('var(--ods-fg-primary)')),
           'neutral outline button': ods.same(ring('#m-light'), ods.resolve('var(--ods-field-border)')),
@@ -166,6 +172,8 @@ for (const scheme of SCHEMES) {
     for (const [name, ratios] of Object.entries(got.text)) {
       for (const [surface, ratio] of Object.entries(ratios)) expect.soft(ratio, `${name} on ${surface}`).toBeGreaterThanOrEqual(4.5)
     }
+    expect.soft(got.levels, 'quiet text levels').toEqual({ 'muted is halfway to body text': true, 'dimmed is the placeholder colour': true })
+    expect.soft(got.step, 'contrast between muted and dimmed text').toBeGreaterThanOrEqual(1.25)
     expect(Object.entries(got.unchanged).filter(([, same]) => !same).map(([name]) => name), 'parts that must keep their colour').toEqual([])
   })
 }

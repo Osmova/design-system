@@ -6,6 +6,9 @@ import { shadcnSkin } from '@osmova/design-system/nuxt-ui/skins/shadcn'
 import { ROLES, SCHEMES, VARIANTS, bridgePairs, collect, diff, evidence, installHelpers, seed, snapshot, switchTo } from './support'
 
 const pairs = bridgePairs()
+// Zen's own muted text, a step above dimmed (its edges are set on the controls, not here).
+const ZEN_MUTED = 'color-mix(in srgb, var(--ods-text), var(--ods-text-muted))'
+const pairsOf = (variant: string) => pairs.map(([name, expr]): [string, string] => [name, variant === 'zen' && name === '--ui-text-muted' ? ZEN_MUTED : expr])
 // Rendered Nuxt UI parts that read a bridged variable at theme level: every variant whose skin does
 // not skin that component (the skin's own gates cover it there).
 const SKINS: Record<string, { ui: Record<string, unknown> }> = { default: defaultSkin, shadcn: shadcnSkin }
@@ -62,7 +65,7 @@ test('the bridge computes every --ui-* from its ODS token on 8 variants x 2 sche
         }
         const fills = new Set(roles.map((r) => ods.resolve(`var(--ui-${r})`))).size
         return { failures, contrast, fills, bg: ods.resolve('var(--ui-bg)'), muted: ods.resolve('var(--ui-bg-muted)'), elevated: ods.resolve('var(--ui-bg-elevated)') }
-      }, [pairs, PAINT.filter(([sel]) => !skinned(variant, COMPONENT[sel.slice(1).split('-')[0]] ?? '')), ROLES, scheme, skinned(variant, 'button')] as const)
+      }, [pairsOf(variant), PAINT.filter(([sel]) => !skinned(variant, COMPONENT[sel.slice(1).split('-')[0]] ?? '')), ROLES, scheme, skinned(variant, 'button')] as const)
       report[`${variant}/${scheme}`] = result
       expect(result.failures, `${variant}/${scheme}`).toEqual([])
       // ink is `none` on Nuxt UI (decision 15): measured and reported, not gated.
