@@ -83,6 +83,17 @@ jobs:
           path: ${{ runner.temp }}/sandbox-nuxt-evidence/
           if-no-files-found: ignore
 
+  consumer-nuxt:
+    runs-on: ubuntu-latest
+    name: consumer (Nuxt UI, nuxt generate)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          browser: 'true'
+      # Packs core, installs it as a consumer app would, tests the generated site, then the negative controls.
+      - run: pnpm consumer-nuxt:test --controls
+
   runtime-browser:
     runs-on: ubuntu-latest
     strategy:
