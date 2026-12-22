@@ -56,18 +56,18 @@
     --tw-ring-color: var(--ods-stroke-error);
   }
 
-  html[data-ods-variant] :is([data-slot]:is([class*="has-focus-visible:outline-"]:has(:focus-visible), [class*="has-[textarea:focus-visible]:outline-"]:has(textarea:focus-visible), [class*="has-[[contenteditable]:focus-visible]:outline-"]:has([contenteditable]:focus-visible)), [class*="has-[>a:focus-visible]:outline-"]:has(> a:focus-visible)) {
+  html[data-ods-variant] :is([data-slot]:is([class*="has-focus-visible:outline-"]:has(:focus-visible), [class*="has-[textarea:focus-visible]:outline-"]:has(textarea:focus-visible), [class*="has-[[contenteditable]:focus-visible]:outline-"]:has([contenteditable]:focus-visible)), [class*="/25"][class*="has-[>a:focus-visible]:outline-"]:has(> a:focus-visible)) {
     outline-color: var(--ods-stroke-focus);
     outline-width: var(--ods-focus-ring-width);
     outline-offset: max(var(--ods-focus-ring-offset), 1px);
     --tw-ring-color: var(--ods-stroke-focus);
   }
 
-  html[data-ods-variant] :is([data-slot]:is([class*="has-focus-visible:outline-"]:has(:focus-visible), [class*="has-[textarea:focus-visible]:outline-"]:has(textarea:focus-visible), [class*="has-[[contenteditable]:focus-visible]:outline-"]:has([contenteditable]:focus-visible)), [class*="has-[>a:focus-visible]:outline-"]:has(> a:focus-visible)):is([aria-invalid=true], :has([aria-invalid=true]:focus-visible, [aria-invalid=true] :focus-visible)) {
+  html[data-ods-variant] :is([data-slot]:is([class*="has-focus-visible:outline-"]:has(:focus-visible), [class*="has-[textarea:focus-visible]:outline-"]:has(textarea:focus-visible), [class*="has-[[contenteditable]:focus-visible]:outline-"]:has([contenteditable]:focus-visible)), [class*="/25"][class*="has-[>a:focus-visible]:outline-"]:has(> a:focus-visible)):is([aria-invalid=true], :has(> [aria-invalid=true], [aria-invalid=true]:focus-visible, [aria-invalid=true] :focus-visible)) {
     --tw-ring-color: var(--ods-stroke-error);
   }
 
-  html[data-ods-variant] :is([data-slot]:is([class*="has-focus-visible:outline-"]:has(:focus-visible), [class*="has-[textarea:focus-visible]:outline-"]:has(textarea:focus-visible), [class*="has-[[contenteditable]:focus-visible]:outline-"]:has([contenteditable]:focus-visible)), [class*="has-[>a:focus-visible]:outline-"]:has(> a:focus-visible))[class*="outline-(--ui-bg)/25"] {
+  html[data-ods-variant] :is([data-slot]:is([class*="has-focus-visible:outline-"]:has(:focus-visible), [class*="has-[textarea:focus-visible]:outline-"]:has(textarea:focus-visible), [class*="has-[[contenteditable]:focus-visible]:outline-"]:has([contenteditable]:focus-visible)), [class*="/25"][class*="has-[>a:focus-visible]:outline-"]:has(> a:focus-visible))[class*="outline-(--ui-bg)/25"] {
     outline-color: var(--ods-surface-0);
     outline-offset: calc(var(--ods-focus-ring-width) * -1);
   }

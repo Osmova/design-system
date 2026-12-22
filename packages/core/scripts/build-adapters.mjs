@@ -112,13 +112,14 @@ export const NUXT_UI_EDGES = [
 
 // Parts that draw the focus of an element inside them (tags, date and time fields, rating, cards, linked
 // User...), found by the class Nuxt UI gives them. ChatPrompt and the linked cards name the focused
-// element in that class, so each class is paired with its own element. Prose cards render no data-slot.
+// element in that class, so each class is paired with its own element. Prose cards render no data-slot:
+// Nuxt UI's `outline-<colour>/25` tells the linked cards from an app's own element with the same state class.
 const marked = (state, focused) => `[class*="${state}:outline-"]:has(${focused})`
 const FOCUS_WRAPPER = `${NUXT_UI_SCOPE} :is([data-slot]:is(${[
   marked('has-focus-visible', ':focus-visible'),
   marked('has-[textarea:focus-visible]', 'textarea:focus-visible'),
   marked('has-[[contenteditable]:focus-visible]', '[contenteditable]:focus-visible'),
-].join(', ')}), ${marked('has-[>a:focus-visible]', '> a:focus-visible')})`
+].join(', ')}), [class*="/25"]${marked('has-[>a:focus-visible]', '> a:focus-visible')})`
 const FOCUS_OUTLINE = [
   ['outline-color', 'var(--ods-stroke-focus)'],
   ['outline-width', 'var(--ods-focus-ring-width)'],
@@ -141,8 +142,9 @@ export const NUXT_UI_FOCUS = [
   // and RadioGroup set aria-invalid on a wrapper of the focused element.
   { selector: `${NUXT_UI_SCOPE} [data-slot]:is([aria-invalid=true], [aria-invalid=true] *):focus-visible`, declarations: [['--tw-ring-color', 'var(--ods-stroke-error)']] },
   { selector: FOCUS_WRAPPER, declarations: FOCUS_OUTLINE },
-  // The error edge only for the focused field: a wrapper can hold several.
-  { selector: `${FOCUS_WRAPPER}:is([aria-invalid=true], :has([aria-invalid=true]:focus-visible, [aria-invalid=true] :focus-visible))`, declarations: [['--tw-ring-color', 'var(--ods-stroke-error)']] },
+  // The error edge for a wrapper that is itself the invalid field (its input is a direct child), also while
+  // a button in it has focus; for one that holds several fields, only while the invalid one has focus.
+  { selector: `${FOCUS_WRAPPER}:is([aria-invalid=true], :has(> [aria-invalid=true], [aria-invalid=true]:focus-visible, [aria-invalid=true] :focus-visible))`, declarations: [['--tw-ring-color', 'var(--ods-stroke-error)']] },
   // Banner is a solid fill across the page: Nuxt UI draws its outline inside the edge, in the page colour.
   {
     selector: `${FOCUS_WRAPPER}[class*="outline-(--ui-bg)/25"]`,

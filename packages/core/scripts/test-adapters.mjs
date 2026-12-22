@@ -260,7 +260,7 @@ test('the Nuxt UI bridge draws the focus indicator of every Nuxt UI part from th
   tree.walkRules((rule) => rules.push(rule))
   // Utilities layer, (0,3,1) or more: outweighs Nuxt UI's `focus-visible:*` (0,2,0) and colour (0,1,0) classes.
   const focus = rules.filter((r) => r.parent.params === 'utilities')
-  const wrapper = 'html[data-ods-variant] :is([data-slot]:is([class*="has-focus-visible:outline-"]:has(:focus-visible), [class*="has-[textarea:focus-visible]:outline-"]:has(textarea:focus-visible), [class*="has-[[contenteditable]:focus-visible]:outline-"]:has([contenteditable]:focus-visible)), [class*="has-[>a:focus-visible]:outline-"]:has(> a:focus-visible))'
+  const wrapper = 'html[data-ods-variant] :is([data-slot]:is([class*="has-focus-visible:outline-"]:has(:focus-visible), [class*="has-[textarea:focus-visible]:outline-"]:has(textarea:focus-visible), [class*="has-[[contenteditable]:focus-visible]:outline-"]:has([contenteditable]:focus-visible)), [class*="/25"][class*="has-[>a:focus-visible]:outline-"]:has(> a:focus-visible))'
   assert.deepEqual(focus.map((r) => [r.selector, r.nodes.map((d) => `${d.prop}: ${d.value}`)]), [
     ['html[data-ods-variant] [data-slot]:focus-visible', [
       'outline-color: var(--ods-stroke-focus)',
@@ -278,7 +278,7 @@ test('the Nuxt UI bridge draws the focus indicator of every Nuxt UI part from th
       'outline-offset: max(var(--ods-focus-ring-offset), 1px)',
       '--tw-ring-color: var(--ods-stroke-focus)',
     ]],
-    [`${wrapper}:is([aria-invalid=true], :has([aria-invalid=true]:focus-visible, [aria-invalid=true] :focus-visible))`, ['--tw-ring-color: var(--ods-stroke-error)']],
+    [`${wrapper}:is([aria-invalid=true], :has(> [aria-invalid=true], [aria-invalid=true]:focus-visible, [aria-invalid=true] :focus-visible))`, ['--tw-ring-color: var(--ods-stroke-error)']],
     // Banner: inside the edge of its solid fill, in the page colour.
     [`${wrapper}[class*="outline-(--ui-bg)/25"]`, ['outline-color: var(--ods-surface-0)', 'outline-offset: calc(var(--ods-focus-ring-width) * -1)']],
     // Menu and listbox items: Nuxt UI resets their outline, and their popup clips anything outside them.

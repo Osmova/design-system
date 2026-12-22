@@ -58,6 +58,17 @@ const menu = [{ label: 'Plain' }, { label: 'Disabled', disabled: true }, { label
     <div id="focus-banner" class="w-72"><UBanner title="Banner" to="/blank.html" /></div>
     <div id="focus-prose-card" class="w-72"><ProseCard title="Prose card" to="/blank.html" /></div>
     <div id="focus-prose-callout" class="w-72"><ProseCallout to="/blank.html">Callout</ProseCallout></div>
+    <!-- Invalid fields that hold another focusable part: the field stays in error while that part has focus. -->
+    <UFormField id="focus-tags-button" label="Tags" error="Add a tag">
+      <UInputTags class="w-48"><template #trailing><UButton size="xs" label="Clear" /></template></UInputTags>
+    </UFormField>
+    <UFormField id="focus-menu-button" label="Menu" error="Pick one">
+      <UInputMenu multiple :items="items" class="w-48" />
+    </UFormField>
+    <!-- The app's own element, with the state class of the linked cards: not a Nuxt UI part. -->
+    <ul>
+      <li id="focus-app-link" class="w-48 has-[>a:focus-visible]:outline-2 has-[>a:focus-visible]:outline-red-500 has-[>a:focus-visible]:ring-2 has-[>a:focus-visible]:ring-red-500"><a href="/blank.html">Own link</a></li>
+    </ul>
     <!-- Not measured for focus: the other bordered fields, for the edge measurements. -->
     <div id="edge-number"><UInputNumber class="w-48" /></div>
   </main>

@@ -303,6 +303,50 @@ test.describe('a wrapper reacts to the focused element, not to another one insid
   })
 })
 
+for (const scheme of SCHEMES) {
+  test.describe(`every variant, ${scheme}`, () => {
+    const each = async (page: Page, run: (variant: string) => Promise<void>) => {
+      for (const variant of VARIANTS) {
+        await open(page, '/focus', { label: variant, record: { variant }, markers: {} }, scheme)
+        await blur(page)
+        await page.keyboard.press('Shift')
+        await run(variant)
+      }
+    }
+
+    test('an invalid field keeps its error edge while a button inside it has focus', async ({ page }) => {
+      await each(page, async (variant) => {
+        for (const [root, part] of [['#focus-tags-button', '[data-slot=root]:has(> input)'], ['#focus-menu-button', '[data-slot=base]:has(> input, > * > input)']]) {
+          const field = page.locator(`${root} ${part}`).first()
+          await expect(field.locator('input')).toHaveAttribute('aria-invalid', 'true')
+          const button = field.locator('button').last()
+          await button.focus()
+          await settle(page)
+          expect(await button.evaluate((el) => el.matches(':focus-visible')), `${variant} ${root} button focused`).toBe(true)
+          const { paints: list, error } = await paints(field)
+          const edge = await page.evaluate(([layers, colour]) => layers.some((p) => p.css.startsWith('shadow') && p.css.includes('inset') && (window as any).ods.same(p.colour, colour)), [list, error] as const)
+          expect.soft(edge, `${variant} ${root}: error edge ${error} among ${list.map((p) => p.css).join(', ')}`).toBe(true)
+        }
+      })
+    })
+
+    test('an app element with the state class of the linked cards keeps its own outline and ring', async ({ page }) => {
+      await each(page, async (variant) => {
+        const item = page.locator('#focus-app-link')
+        await item.locator('a').focus()
+        await settle(page)
+        const list = (await paints(item)).paints
+        const own = await page.evaluate((layers) => {
+          const { ods } = window as any
+          return layers.map((p) => [p.css.split(' ')[0], ods.same(p.colour, ods.resolve('var(--color-red-500)'))])
+        }, list)
+        expect.soft(own, `${variant}: ${list.map((p) => p.css).join(', ')}`).toEqual([['outline', true], ['shadow', true]])
+        expect.soft(await item.evaluate((el) => getComputedStyle(el).outlineWidth), `${variant}: outline width`).toBe('2px')
+      })
+    })
+  })
+}
+
 // Which list items show the indicator: the one the keyboard is on, and nothing else.
 const outlined = async (page: Page) => {
   await settle(page)
