@@ -199,7 +199,8 @@ FileUpload, Listbox, ChatPrompt and a radio or checkbox card with `indicator="hi
 under 3:1.
 
 These two variables are set on the control itself, so a value set on `<html>` or on any container no longer reaches it, nor
-does one set through `class` where Nuxt UI puts `class` on a wrapper (Input, Textarea, Checkbox, Switch…). To change the
+does one set through `class` where Nuxt UI puts `class` on a wrapper (Input, Textarea, Checkbox, Switch…). The tags,
+buttons and badges inside a field ignore a container's `--ui-border-accented` too. To change the
 edge everywhere, set `--ods-stroke-strong`; for one control, use its base slot:
 `<UInput :ui="{ base: '[--ui-border-accented:red]' }" />`, or a `ring-*` class there.
 

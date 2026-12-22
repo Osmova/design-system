@@ -21,8 +21,8 @@ Changes to the Nuxt UI bridge of `@osmova/design-system` (`nuxt-ui/theme.css`). 
 ### Changed
 
 - **Your own edge colour in zen** — `--ui-border-accented` or `--ui-bg-accented` set on a container, or through the `class`
-  of a control that puts it on a wrapper, no longer reaches these controls. Use `:ui="{ base: '…' }"`, or set
-  `--ods-stroke-strong`.
+  of a control that puts it on a wrapper, no longer reaches these controls, nor the tags, buttons and badges inside a
+  field. Use `:ui="{ base: '…' }"`, or set `--ods-stroke-strong`.
 - **Your own focus colour on wrapping parts** — on every variant, a class such as `has-focus-visible:ring-red-500` is now
   overridden by the ODS focus colour, as on simple fields. `has-focus-visible:outline-none` still applies.
 
