@@ -10,12 +10,21 @@ Changes to the Nuxt UI bridge of `@osmova/design-system` (`nuxt-ui/theme.css`). 
 
 ### Fixed
 
-- **Zen control edges** — the edges of fields, unchecked checkboxes and radios, and the track of a switch that is off now
-  use `--ods-stroke-strong`: 4.16:1 against the page in light and 5.37:1 in dark, instead of 1.24:1 to 1.48:1. Other
-  accented parts (neutral buttons, badges, tags, progress tracks) and the other variants keep their colours.
+- **Zen control edges** — the edges of input and select fields, unchecked checkboxes and radios, and the track of a switch
+  that is off now use `--ods-stroke-strong`: 4.16:1 against the page in light and 5.37:1 in dark, instead of 1.24:1 to
+  1.48:1. Other accented parts (neutral buttons, badges, tags, progress tracks) and the other variants keep their colours.
+  FileUpload, Listbox, ChatPrompt and cards with a hidden indicator are not covered.
 - **Focus on wrapping parts** — tags, multiple input menu, date and time fields, rating, filtered listbox, card checkbox
-  and radio, linked user and page feature, and the chat prompt show the same focus outline as the other controls, on every
-  variant.
+  and radio, chat prompt and tool card, linked user, page feature, page card, blog post, banner, and prose card and
+  callout show an ODS focus outline of at least 3:1, on every variant.
+
+### Changed
+
+- **Your own edge colour in zen** — `--ui-border-accented` or `--ui-bg-accented` set on a container, or through the `class`
+  of a control that puts it on a wrapper, no longer reaches these controls. Use `:ui="{ base: '…' }"`, or set
+  `--ods-stroke-strong`.
+- **Your own focus colour on wrapping parts** — on every variant, a class such as `has-focus-visible:ring-red-500` is now
+  overridden by the ODS focus colour, as on simple fields. `has-focus-visible:outline-none` still applies.
 
 ## [1.0.0-alpha.1] — 2026-12-22
 

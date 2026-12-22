@@ -181,16 +181,27 @@ Tabs, an invalid Input, Select, PinInput and RadioGroup, and the items of Dropdo
 same parts, on the `default` variant in the light scheme only, the tests also check the painted pixels at the middle of
 each side, with and without forced colours. Which item shows the outline is tested on DropdownMenu, SelectMenu,
 InputMenu, Listbox and CommandPalette, on `default` light. Parts that draw the focus of an element inside them (Nuxt UI's
-`has-focus-visible:` classes) get the same outline on that wrapper, tested the same way: InputTags, InputMenu with
-`multiple`, InputDate, InputTime, InputRating, a filtered Listbox, a card Checkbox, a linked User and ChatPrompt. A
-Listbox and a card therefore show it in addition to the outline of the item or box inside them. Other parts are not
-tested, and those that draw focus on a pseudo-element (such as NavigationMenu and Tree) keep Nuxt UI's own indicator.
+`has-focus-visible:` and `has-[…:focus-visible]:` classes) get the same outline on that wrapper, tested the same way:
+InputTags, InputMenu with `multiple`, InputDate, InputTime, InputRating, a filtered Listbox, a card Checkbox or RadioGroup,
+ChatPrompt, a card ChatTool, and a linked User, PageFeature, PageCard, BlogPost, prose Card and prose Callout. A linked
+Banner draws it inside its edge, in the page colour, because it is a solid fill. A Listbox and a card therefore show the
+outline in addition to that of the item or box inside them. A focus colour class on such a wrapper (for example
+`has-focus-visible:ring-red-500`) no longer applies, as on simple fields; `has-focus-visible:outline-none` does. Other
+parts are not tested, and those that draw focus on a pseudo-element (such as NavigationMenu and Tree) keep Nuxt UI's own
+indicator.
 
-On `zen` the edges of fields, unchecked checkboxes and radios, and the track of a switch that is off, read
+On `zen` the edges of input and select fields, unchecked checkboxes and radios, and the track of a switch that is off, read
 `--ods-stroke-strong` (4.16:1 against the page in light, 5.37:1 in dark), because zen's `--ods-field-border` and
-`--ods-surface-3` are under 3:1. The bridge rebinds `--ui-border-accented` and `--ui-bg-accented` on those controls only:
-neutral buttons, badges, tags and progress tracks keep them as mapped. To change these edges, set `--ods-stroke-strong`,
-or `--ui-border-accented` on the control itself; setting `--ui-border-accented` on `<html>` does not reach them.
+`--ods-surface-3` are under 3:1. The bridge rebinds `--ui-border-accented` and `--ui-bg-accented` on those controls, and
+resets the first on what they contain: neutral buttons, badges and tags, inside a field or not, and progress tracks keep
+the mapped colours. A button that an app gives `aria-haspopup="listbox"` counts as a select and gets the strong edge.
+FileUpload, Listbox, ChatPrompt and a radio or checkbox card with `indicator="hidden"` read `--ui-border`, which stays
+under 3:1.
+
+These two variables are set on the control itself, so a value set on `<html>` or on any container no longer reaches it, nor
+does one set through `class` where Nuxt UI puts `class` on a wrapper (Input, Textarea, Checkbox, Switch…). To change the
+edge everywhere, set `--ods-stroke-strong`; for one control, use its base slot:
+`<UInput :ui="{ base: '[--ui-border-accented:red]' }" />`, or a `ring-*` class there.
 
 `--ui-text-dimmed` reads `--ods-field-placeholder`, which equals `--ods-text-muted` in every shipped variant, so dimmed
 and muted text look the same: intended, because ODS has no text grade below muted that keeps 4.5:1 against the page.
