@@ -1,6 +1,6 @@
 {
   "name": "@osmova/quasar-design-system",
-  "version": "1.0.0-alpha.0",
+  "version": "1.0.0-alpha.1",
   "description": "Osmova Design System for Quasar 2: tokens, Quasar skin and runtime theme controller.",
   "type": "module",
   "main": "dist/index.js",

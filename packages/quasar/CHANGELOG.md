@@ -4,6 +4,24 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.0.0-alpha.1] — Unreleased
+
+First 1.0 version meant for npm: `1.0.0-alpha.0` was never published, so its changes below apply too. Rendering is
+unchanged.
+
+### Added
+
+- **`@osmova/design-system` is now a dependency**, at the exact same version. It holds the design tokens, their Sass and
+  the framework-neutral theme controller, and serves Tailwind, daisyUI and Nuxt UI apps too. It installs with this
+  package, whose own imports stay the same.
+
+### Changed
+
+- **Theme controller** — `configureDesignSystem()` and `useDesignSystem()` keep their API and now run on the core
+  controller.
+- **Stored preference** — a 0.x preference (`bastvi.quasar-design-system.theme`) is now read when no newer one is
+  stored, and never deleted. This replaces the alpha.0 note that earlier preferences are not migrated.
+
 ## [1.0.0-alpha.0] — Unreleased
 
 First pre-release of the Osmova Design System 1.0 line. Rendering is unchanged: the built CSS equals 0.12.1 with

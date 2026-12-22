@@ -25,16 +25,16 @@ The package is not on npm yet. Build the tarball from a checkout of this reposit
 ```bash
 pnpm install
 pnpm -C packages/core pack --pack-destination ../../.artifacts
-# -> .artifacts/osmova-design-system-1.0.0-alpha.0.tgz
+# -> .artifacts/osmova-design-system-1.0.0-alpha.1.tgz
 ```
 
 In the app, keep the file in the repository and add it by path (the fixture installs it from the same
 `vendor/` path):
 
 ```bash
-mkdir -p vendor && cp <path>/osmova-design-system-1.0.0-alpha.0.tgz vendor/
-pnpm add ./vendor/osmova-design-system-1.0.0-alpha.0.tgz
-# package.json: "@osmova/design-system": "file:vendor/osmova-design-system-1.0.0-alpha.0.tgz"
+mkdir -p vendor && cp <path>/osmova-design-system-1.0.0-alpha.1.tgz vendor/
+pnpm add ./vendor/osmova-design-system-1.0.0-alpha.1.tgz
+# package.json: "@osmova/design-system": "file:vendor/osmova-design-system-1.0.0-alpha.1.tgz"
 pnpm add @fontsource-variable/figtree    # the zen font files, see section 4
 ```
 
@@ -43,10 +43,10 @@ Only pnpm is tested; the `file:` specifier is standard, but npm, yarn and bun we
 The package has no dependencies. Its peers are all optional: `vue` (for `/vue`), `tailwindcss` (for `./tailwind`) and
 `daisyui` (unused here); a Nuxt UI app has the first two already. `@nuxt/ui` is not a peer: nothing in the package imports Nuxt UI.
 
-**Updating the tarball.** Every build carries the same version, `1.0.0-alpha.0`. If you overwrite the file under the
+**Updating the tarball.** Every build carries the same version, `1.0.0-alpha.1`. If you overwrite the file under the
 same name, `pnpm install --frozen-lockfile` answers "Already up to date" and keeps the old content in `node_modules`;
 a plain `pnpm install` reads the new file and rewrites the lockfile integrity. Prefer a new file name per build (for
-example with the commit: `osmova-design-system-1.0.0-alpha.0-<sha>.tgz`) and `pnpm add` it again, so the change shows
+example with the commit: `osmova-design-system-1.0.0-alpha.1-<sha>.tgz`) and `pnpm add` it again, so the change shows
 in `package.json` and the lockfile.
 
 ## 2. The four files

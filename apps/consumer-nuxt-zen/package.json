@@ -10,7 +10,7 @@
   "dependencies": {
     "@fontsource-variable/figtree": "5.3.1",
     "@nuxt/ui": "4.13.2",
-    "@osmova/design-system": "file:vendor/osmova-design-system-1.0.0-alpha.0.tgz",
+    "@osmova/design-system": "file:vendor/osmova-design-system-1.0.0-alpha.1.tgz",
     "nuxt": "4.7.1",
     "tailwindcss": "4.3.5",
     "vue": "3.5.47"
