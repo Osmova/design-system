@@ -1,0 +1,6336 @@
+{
+  "library": "@nuxt/ui",
+  "version": "4.13.2",
+  "sourceHash": "sha256-Jwm/sod/r30HmSguZq2Mxy7Gd5gUT8mPGmM7C7nboP4=",
+  "components": {
+    "Accordion": {
+      "file": "Accordion.vue",
+      "theme": "accordion",
+      "themeGenerated": true,
+      "dataSlots": [
+        "body",
+        "content",
+        "header",
+        "item",
+        "label",
+        "leadingIcon",
+        "root",
+        "trailingIcon",
+        "trigger"
+      ],
+      "children": [
+        "Icon"
+      ],
+      "slots": [
+        "root",
+        "item",
+        "header",
+        "trigger",
+        "content",
+        "body",
+        "leadingIcon",
+        "trailingIcon",
+        "label"
+      ],
+      "variants": {
+        "disabled": [
+          "true"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "Alert": {
+      "file": "Alert.vue",
+      "theme": "alert",
+      "themeGenerated": true,
+      "dataSlots": [
+        "actions",
+        "avatar",
+        "close",
+        "description",
+        "icon",
+        "root",
+        "title",
+        "wrapper"
+      ],
+      "children": [
+        "Avatar",
+        "Button",
+        "Icon"
+      ],
+      "slots": [
+        "root",
+        "wrapper",
+        "title",
+        "description",
+        "icon",
+        "avatar",
+        "avatarSize",
+        "actions",
+        "close"
+      ],
+      "variants": {
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "variant": [
+          "solid",
+          "outline",
+          "soft",
+          "subtle"
+        ],
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "title": [
+          "true"
+        ]
+      },
+      "compoundVariants": 28
+    },
+    "App": {
+      "file": "App.vue",
+      "theme": null,
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [
+        "OverlayProvider",
+        "Toaster"
+      ],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "AuthForm": {
+      "file": "AuthForm.vue",
+      "theme": "auth-form",
+      "themeGenerated": true,
+      "dataSlots": [
+        "body",
+        "checkbox",
+        "description",
+        "footer",
+        "form",
+        "header",
+        "input",
+        "leading",
+        "leadingIcon",
+        "otp",
+        "password",
+        "providers",
+        "root",
+        "select",
+        "separator",
+        "title"
+      ],
+      "children": [
+        "Button",
+        "Checkbox",
+        "Form",
+        "FormField",
+        "Icon",
+        "Input",
+        "PinInput",
+        "SelectMenu",
+        "Separator"
+      ],
+      "slots": [
+        "root",
+        "header",
+        "leading",
+        "leadingIcon",
+        "title",
+        "description",
+        "body",
+        "providers",
+        "checkbox",
+        "select",
+        "password",
+        "otp",
+        "input",
+        "separator",
+        "form",
+        "footer"
+      ],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "Avatar": {
+      "file": "Avatar.vue",
+      "theme": "avatar",
+      "themeGenerated": true,
+      "dataSlots": [
+        "fallback",
+        "icon",
+        "image",
+        "root"
+      ],
+      "children": [
+        "Chip",
+        "Icon"
+      ],
+      "slots": [
+        "root",
+        "image",
+        "fallback",
+        "icon"
+      ],
+      "variants": {
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "size": [
+          "3xs",
+          "2xs",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl",
+          "2xl",
+          "3xl"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "AvatarGroup": {
+      "file": "AvatarGroup.vue",
+      "theme": "avatar-group",
+      "themeGenerated": true,
+      "dataSlots": [
+        "base",
+        "root"
+      ],
+      "children": [
+        "Avatar"
+      ],
+      "slots": [
+        "root",
+        "base"
+      ],
+      "variants": {
+        "size": [
+          "3xs",
+          "2xs",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl",
+          "2xl",
+          "3xl"
+        ],
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "Badge": {
+      "file": "Badge.vue",
+      "theme": "badge",
+      "themeGenerated": true,
+      "dataSlots": [
+        "base",
+        "label",
+        "leadingAvatar",
+        "leadingIcon",
+        "trailingIcon"
+      ],
+      "children": [
+        "Avatar",
+        "Icon"
+      ],
+      "slots": [
+        "base",
+        "label",
+        "leadingIcon",
+        "leadingAvatar",
+        "leadingAvatarSize",
+        "trailingIcon"
+      ],
+      "variants": {
+        "fieldGroup": [
+          "horizontal",
+          "vertical"
+        ],
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "variant": [
+          "solid",
+          "outline",
+          "soft",
+          "subtle"
+        ],
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "square": [
+          "true"
+        ]
+      },
+      "compoundVariants": 33
+    },
+    "Banner": {
+      "file": "Banner.vue",
+      "theme": "banner",
+      "themeGenerated": true,
+      "dataSlots": [
+        "actions",
+        "center",
+        "close",
+        "container",
+        "icon",
+        "left",
+        "right",
+        "root",
+        "title"
+      ],
+      "children": [
+        "Button",
+        "Container",
+        "Icon",
+        "Link"
+      ],
+      "slots": [
+        "root",
+        "container",
+        "left",
+        "center",
+        "right",
+        "icon",
+        "title",
+        "actions",
+        "close"
+      ],
+      "variants": {
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "to": [
+          "true"
+        ]
+      },
+      "compoundVariants": 7
+    },
+    "BlogPost": {
+      "file": "BlogPost.vue",
+      "theme": "blog-post",
+      "themeGenerated": true,
+      "dataSlots": [
+        "authors",
+        "avatar",
+        "badge",
+        "body",
+        "date",
+        "description",
+        "footer",
+        "header",
+        "image",
+        "meta",
+        "root",
+        "title"
+      ],
+      "children": [
+        "Avatar",
+        "AvatarGroup",
+        "Badge",
+        "Link",
+        "User"
+      ],
+      "slots": [
+        "root",
+        "header",
+        "body",
+        "footer",
+        "image",
+        "title",
+        "description",
+        "authors",
+        "avatar",
+        "meta",
+        "date",
+        "badge"
+      ],
+      "variants": {
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "variant": [
+          "outline",
+          "soft",
+          "subtle",
+          "ghost",
+          "naked"
+        ],
+        "to": [
+          "true"
+        ],
+        "image": [
+          "true"
+        ]
+      },
+      "compoundVariants": 8
+    },
+    "BlogPosts": {
+      "file": "BlogPosts.vue",
+      "theme": "blog-posts",
+      "themeGenerated": true,
+      "dataSlots": [],
+      "children": [
+        "BlogPost"
+      ],
+      "slots": [
+        "base"
+      ],
+      "variants": {
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "Breadcrumb": {
+      "file": "Breadcrumb.vue",
+      "theme": "breadcrumb",
+      "themeGenerated": true,
+      "dataSlots": [
+        "item",
+        "link",
+        "linkLabel",
+        "linkLeadingAvatar",
+        "linkLeadingIcon",
+        "list",
+        "root",
+        "separator",
+        "separatorIcon"
+      ],
+      "children": [
+        "Avatar",
+        "Icon",
+        "Link",
+        "LinkBase"
+      ],
+      "slots": [
+        "root",
+        "list",
+        "item",
+        "link",
+        "linkLeadingIcon",
+        "linkLeadingAvatar",
+        "linkLeadingAvatarSize",
+        "linkLabel",
+        "separator",
+        "separatorIcon"
+      ],
+      "variants": {
+        "active": [
+          "true",
+          "false"
+        ],
+        "disabled": [
+          "true"
+        ],
+        "to": [
+          "true"
+        ],
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ]
+      },
+      "compoundVariants": 8
+    },
+    "Button": {
+      "file": "Button.vue",
+      "theme": "button",
+      "themeGenerated": true,
+      "dataSlots": [
+        "base",
+        "label",
+        "leadingAvatar",
+        "leadingIcon",
+        "trailingIcon"
+      ],
+      "children": [
+        "Avatar",
+        "Icon",
+        "Link",
+        "LinkBase"
+      ],
+      "slots": [
+        "base",
+        "label",
+        "leadingIcon",
+        "leadingAvatar",
+        "leadingAvatarSize",
+        "trailingIcon"
+      ],
+      "variants": {
+        "fieldGroup": [
+          "horizontal",
+          "vertical"
+        ],
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "variant": [
+          "solid",
+          "outline",
+          "soft",
+          "subtle",
+          "ghost",
+          "link"
+        ],
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "block": [
+          "true"
+        ],
+        "square": [
+          "true"
+        ],
+        "leading": [
+          "true"
+        ],
+        "trailing": [
+          "true"
+        ],
+        "loading": [
+          "true"
+        ],
+        "active": [
+          "true",
+          "false"
+        ]
+      },
+      "compoundVariants": 49
+    },
+    "Calendar": {
+      "file": "Calendar.vue",
+      "theme": "calendar",
+      "themeGenerated": true,
+      "dataSlots": [
+        "body",
+        "cell",
+        "cellTrigger",
+        "cellWeek",
+        "grid",
+        "gridBody",
+        "gridRow",
+        "gridWeekDaysRow",
+        "headCell",
+        "header",
+        "heading",
+        "headingLabel",
+        "root"
+      ],
+      "children": [
+        "Button"
+      ],
+      "slots": [
+        "root",
+        "header",
+        "body",
+        "heading",
+        "headingLabel",
+        "grid",
+        "gridRow",
+        "gridWeekDaysRow",
+        "gridBody",
+        "headCell",
+        "headCellWeek",
+        "cell",
+        "cellTrigger",
+        "cellWeek"
+      ],
+      "variants": {
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "variant": [
+          "solid",
+          "outline",
+          "soft",
+          "subtle"
+        ],
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "view": [
+          "day",
+          "month",
+          "year"
+        ],
+        "weekNumbers": [
+          "true"
+        ]
+      },
+      "compoundVariants": 39
+    },
+    "Card": {
+      "file": "Card.vue",
+      "theme": "card",
+      "themeGenerated": true,
+      "dataSlots": [
+        "body",
+        "description",
+        "footer",
+        "header",
+        "root",
+        "title"
+      ],
+      "children": [],
+      "slots": [
+        "root",
+        "header",
+        "title",
+        "description",
+        "body",
+        "footer"
+      ],
+      "variants": {
+        "variant": [
+          "solid",
+          "outline",
+          "soft",
+          "subtle"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "Carousel": {
+      "file": "Carousel.vue",
+      "theme": "carousel",
+      "themeGenerated": true,
+      "dataSlots": [
+        "arrows",
+        "container",
+        "controls",
+        "dot",
+        "dots",
+        "item",
+        "next",
+        "prev",
+        "root",
+        "viewport"
+      ],
+      "children": [
+        "Button"
+      ],
+      "slots": [
+        "root",
+        "viewport",
+        "container",
+        "item",
+        "controls",
+        "arrows",
+        "prev",
+        "next",
+        "dots",
+        "dot"
+      ],
+      "variants": {
+        "orientation": [
+          "vertical",
+          "horizontal"
+        ],
+        "active": [
+          "true"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "ChangelogVersion": {
+      "file": "ChangelogVersion.vue",
+      "theme": "changelog-version",
+      "themeGenerated": true,
+      "dataSlots": [
+        "authors",
+        "badge",
+        "container",
+        "date",
+        "description",
+        "dot",
+        "dotInner",
+        "footer",
+        "header",
+        "image",
+        "imageWrapper",
+        "indicator",
+        "meta",
+        "root",
+        "title"
+      ],
+      "children": [
+        "Badge",
+        "Link",
+        "User"
+      ],
+      "slots": [
+        "root",
+        "container",
+        "header",
+        "meta",
+        "date",
+        "badge",
+        "title",
+        "description",
+        "imageWrapper",
+        "image",
+        "authors",
+        "footer",
+        "indicator",
+        "dot",
+        "dotInner"
+      ],
+      "variants": {
+        "body": [
+          "false"
+        ],
+        "badge": [
+          "false"
+        ],
+        "to": [
+          "true"
+        ],
+        "hidden": [
+          "true"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "ChangelogVersions": {
+      "file": "ChangelogVersions.vue",
+      "theme": "changelog-versions",
+      "themeGenerated": true,
+      "dataSlots": [
+        "beam",
+        "container",
+        "indicator",
+        "root"
+      ],
+      "children": [
+        "ChangelogVersion"
+      ],
+      "slots": [
+        "root",
+        "container",
+        "indicator",
+        "beam"
+      ],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "Chart": {
+      "file": "Chart.vue",
+      "theme": "chart",
+      "themeGenerated": true,
+      "dataSlots": [
+        "center",
+        "root",
+        "tooltipIndicator",
+        "tooltipLabel",
+        "tooltipRow",
+        "tooltipTitle",
+        "tooltipValue"
+      ],
+      "children": [
+        "Tooltip"
+      ],
+      "slots": [
+        "root",
+        "base",
+        "tooltip",
+        "tooltipTitle",
+        "tooltipRow",
+        "tooltipIndicator",
+        "tooltipLabel",
+        "tooltipValue",
+        "center"
+      ],
+      "variants": {
+        "type": [
+          "line",
+          "area",
+          "bar",
+          "donut"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "ChatAttachment": {
+      "file": "ChatAttachment.vue",
+      "theme": "chat-attachment",
+      "themeGenerated": true,
+      "dataSlots": [
+        "description",
+        "image",
+        "leading",
+        "leadingIcon",
+        "name",
+        "remove",
+        "root",
+        "wrapper"
+      ],
+      "children": [
+        "Button",
+        "ChatShimmer",
+        "Icon"
+      ],
+      "slots": [
+        "root",
+        "leading",
+        "leadingIcon",
+        "image",
+        "wrapper",
+        "name",
+        "description",
+        "remove"
+      ],
+      "variants": {
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "variant": [
+          "card",
+          "thumbnail"
+        ],
+        "status": [
+          "idle",
+          "uploading",
+          "error"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "ChatMessage": {
+      "file": "ChatMessage.vue",
+      "theme": "chat-message",
+      "themeGenerated": true,
+      "dataSlots": [
+        "actions",
+        "body",
+        "container",
+        "content",
+        "files",
+        "header",
+        "leading",
+        "leadingAvatar",
+        "leadingIcon",
+        "root",
+        "text"
+      ],
+      "children": [
+        "Avatar",
+        "Button",
+        "Icon",
+        "Tooltip"
+      ],
+      "slots": [
+        "root",
+        "header",
+        "container",
+        "body",
+        "leading",
+        "leadingIcon",
+        "leadingAvatar",
+        "leadingAvatarSize",
+        "files",
+        "content",
+        "text",
+        "actions"
+      ],
+      "variants": {
+        "variant": [
+          "solid",
+          "outline",
+          "soft",
+          "subtle",
+          "naked"
+        ],
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "side": [
+          "left",
+          "right"
+        ],
+        "leading": [
+          "true"
+        ],
+        "actions": [
+          "true"
+        ],
+        "compact": [
+          "true",
+          "false"
+        ]
+      },
+      "compoundVariants": 38
+    },
+    "ChatMessages": {
+      "file": "ChatMessages.vue",
+      "theme": "chat-messages",
+      "themeGenerated": true,
+      "dataSlots": [
+        "autoScroll",
+        "footer",
+        "indicator",
+        "root",
+        "viewport"
+      ],
+      "children": [
+        "Button",
+        "ChatMessage"
+      ],
+      "slots": [
+        "root",
+        "indicator",
+        "viewport",
+        "autoScroll",
+        "footer"
+      ],
+      "variants": {
+        "compact": [
+          "true",
+          "false"
+        ],
+        "footer": [
+          "true"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "ChatPalette": {
+      "file": "ChatPalette.vue",
+      "theme": "chat-palette",
+      "themeGenerated": true,
+      "dataSlots": [
+        "content",
+        "prompt",
+        "root"
+      ],
+      "children": [],
+      "slots": [
+        "root",
+        "prompt",
+        "close",
+        "content"
+      ],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "ChatPrompt": {
+      "file": "ChatPrompt.vue",
+      "theme": "chat-prompt",
+      "themeGenerated": true,
+      "dataSlots": [
+        "body",
+        "files",
+        "footer",
+        "header",
+        "queue",
+        "queueCount",
+        "queueItem",
+        "queueItemActions",
+        "queueItemLabel",
+        "queueItemLeading",
+        "queueList",
+        "queueTrigger",
+        "queueTriggerIcon",
+        "root"
+      ],
+      "children": [
+        "Button",
+        "ChatAttachment",
+        "Icon",
+        "Textarea"
+      ],
+      "slots": [
+        "root",
+        "header",
+        "files",
+        "queue",
+        "queueTrigger",
+        "queueTriggerIcon",
+        "queueCount",
+        "queueList",
+        "queueItem",
+        "queueItemLeading",
+        "queueItemLabel",
+        "queueItemActions",
+        "body",
+        "footer",
+        "base"
+      ],
+      "variants": {
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "variant": [
+          "outline",
+          "soft",
+          "subtle",
+          "naked"
+        ]
+      },
+      "compoundVariants": 14
+    },
+    "ChatPromptSubmit": {
+      "file": "ChatPromptSubmit.vue",
+      "theme": "chat-prompt-submit",
+      "themeGenerated": true,
+      "dataSlots": [],
+      "children": [
+        "Button"
+      ],
+      "slots": [
+        "base"
+      ],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "ChatReasoning": {
+      "file": "ChatReasoning.vue",
+      "theme": "chat-reasoning",
+      "themeGenerated": true,
+      "dataSlots": [
+        "body",
+        "chevronIcon",
+        "content",
+        "label",
+        "leading",
+        "leadingIcon",
+        "root",
+        "trailingIcon",
+        "trigger"
+      ],
+      "children": [
+        "ChatShimmer",
+        "Icon"
+      ],
+      "slots": [
+        "root",
+        "trigger",
+        "leading",
+        "leadingIcon",
+        "chevronIcon",
+        "label",
+        "trailingIcon",
+        "content",
+        "body"
+      ],
+      "variants": {
+        "chevron": [
+          "leading",
+          "trailing"
+        ],
+        "alone": [
+          "false"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "ChatShimmer": {
+      "file": "ChatShimmer.vue",
+      "theme": "chat-shimmer",
+      "themeGenerated": true,
+      "dataSlots": [
+        "base"
+      ],
+      "children": [],
+      "slots": [
+        "base"
+      ],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "ChatTool": {
+      "file": "ChatTool.vue",
+      "theme": "chat-tool",
+      "themeGenerated": true,
+      "dataSlots": [
+        "actions",
+        "body",
+        "chevronIcon",
+        "content",
+        "label",
+        "leading",
+        "leadingIcon",
+        "root",
+        "suffix",
+        "trailingIcon",
+        "trigger"
+      ],
+      "children": [
+        "Button",
+        "ChatShimmer",
+        "Icon"
+      ],
+      "slots": [
+        "root",
+        "trigger",
+        "leading",
+        "leadingIcon",
+        "chevronIcon",
+        "label",
+        "suffix",
+        "trailingIcon",
+        "content",
+        "body",
+        "actions"
+      ],
+      "variants": {
+        "variant": [
+          "inline",
+          "card"
+        ],
+        "chevron": [
+          "leading",
+          "trailing"
+        ],
+        "loading": [
+          "true"
+        ],
+        "error": [
+          "true"
+        ],
+        "alone": [
+          "false"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "Checkbox": {
+      "file": "Checkbox.vue",
+      "theme": "checkbox",
+      "themeGenerated": true,
+      "dataSlots": [
+        "base",
+        "container",
+        "description",
+        "icon",
+        "indicator",
+        "label",
+        "root",
+        "wrapper"
+      ],
+      "children": [
+        "Icon"
+      ],
+      "slots": [
+        "root",
+        "container",
+        "base",
+        "indicator",
+        "icon",
+        "wrapper",
+        "label",
+        "description"
+      ],
+      "variants": {
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "variant": [
+          "list",
+          "card"
+        ],
+        "indicator": [
+          "start",
+          "end",
+          "hidden"
+        ],
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "required": [
+          "true"
+        ],
+        "disabled": [
+          "true"
+        ],
+        "highlight": [
+          "true",
+          "false"
+        ],
+        "checked": [
+          "true"
+        ]
+      },
+      "compoundVariants": 55
+    },
+    "CheckboxGroup": {
+      "file": "CheckboxGroup.vue",
+      "theme": "checkbox-group",
+      "themeGenerated": true,
+      "dataSlots": [
+        "fieldset",
+        "item",
+        "legend",
+        "root"
+      ],
+      "children": [
+        "Checkbox"
+      ],
+      "slots": [
+        "root",
+        "fieldset",
+        "legend",
+        "item"
+      ],
+      "variants": {
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "variant": [
+          "list",
+          "card",
+          "table"
+        ],
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "required": [
+          "true"
+        ],
+        "highlight": [
+          "true",
+          "false"
+        ],
+        "disabled": [
+          "true"
+        ]
+      },
+      "compoundVariants": 23
+    },
+    "Chip": {
+      "file": "Chip.vue",
+      "theme": "chip",
+      "themeGenerated": true,
+      "dataSlots": [
+        "base",
+        "root"
+      ],
+      "children": [],
+      "slots": [
+        "root",
+        "base"
+      ],
+      "variants": {
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "size": [
+          "3xs",
+          "2xs",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl",
+          "2xl",
+          "3xl"
+        ],
+        "position": [
+          "top-right",
+          "bottom-right",
+          "top-left",
+          "bottom-left"
+        ],
+        "inset": [
+          "false"
+        ],
+        "standalone": [
+          "false"
+        ]
+      },
+      "compoundVariants": 4
+    },
+    "Collapsible": {
+      "file": "Collapsible.vue",
+      "theme": "collapsible",
+      "themeGenerated": true,
+      "dataSlots": [
+        "content",
+        "root"
+      ],
+      "children": [],
+      "slots": [
+        "root",
+        "content"
+      ],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "ColorPicker": {
+      "file": "ColorPicker.vue",
+      "theme": "color-picker",
+      "themeGenerated": true,
+      "dataSlots": [
+        "picker",
+        "root",
+        "selector",
+        "selectorBackground",
+        "selectorThumb",
+        "track",
+        "trackThumb"
+      ],
+      "children": [],
+      "slots": [
+        "root",
+        "picker",
+        "selector",
+        "selectorBackground",
+        "selectorThumb",
+        "track",
+        "trackThumb"
+      ],
+      "variants": {
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "CommandPalette": {
+      "file": "CommandPalette.vue",
+      "theme": "command-palette",
+      "themeGenerated": true,
+      "dataSlots": [
+        "back",
+        "close",
+        "content",
+        "empty",
+        "footer",
+        "group",
+        "input",
+        "item",
+        "itemDescription",
+        "itemLabel",
+        "itemLabelBase",
+        "itemLabelPrefix",
+        "itemLabelSuffix",
+        "itemLeadingAvatar",
+        "itemLeadingChip",
+        "itemLeadingIcon",
+        "itemTrailing",
+        "itemTrailingHighlightedIcon",
+        "itemTrailingIcon",
+        "itemTrailingKbds",
+        "itemWrapper",
+        "label",
+        "root",
+        "viewport"
+      ],
+      "children": [
+        "Avatar",
+        "Button",
+        "Chip",
+        "Icon",
+        "Input",
+        "Kbd",
+        "Link",
+        "LinkBase"
+      ],
+      "slots": [
+        "root",
+        "input",
+        "close",
+        "back",
+        "content",
+        "footer",
+        "viewport",
+        "group",
+        "empty",
+        "label",
+        "item",
+        "itemLeadingIcon",
+        "itemLeadingAvatar",
+        "itemLeadingAvatarSize",
+        "itemLeadingChip",
+        "itemLeadingChipSize",
+        "itemTrailing",
+        "itemTrailingIcon",
+        "itemTrailingHighlightedIcon",
+        "itemTrailingKbds",
+        "itemTrailingKbdsSize",
+        "itemWrapper",
+        "itemLabel",
+        "itemLabelBase",
+        "itemLabelPrefix",
+        "itemLabelSuffix",
+        "itemDescription"
+      ],
+      "variants": {
+        "virtualize": [
+          "true",
+          "false"
+        ],
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "active": [
+          "true",
+          "false"
+        ],
+        "loading": [
+          "true"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "Container": {
+      "file": "Container.vue",
+      "theme": "container",
+      "themeGenerated": true,
+      "dataSlots": [],
+      "children": [],
+      "slots": [
+        "base"
+      ],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "ContextMenu": {
+      "file": "ContextMenu.vue",
+      "theme": "context-menu",
+      "themeGenerated": true,
+      "dataSlots": [],
+      "children": [
+        "ContextMenuContent"
+      ],
+      "slots": [
+        "content",
+        "viewport",
+        "group",
+        "label",
+        "separator",
+        "item",
+        "itemLeadingIcon",
+        "itemLeadingAvatar",
+        "itemLeadingAvatarSize",
+        "itemTrailing",
+        "itemTrailingIcon",
+        "itemTrailingKbds",
+        "itemTrailingKbdsSize",
+        "itemWrapper",
+        "itemLabel",
+        "itemDescription",
+        "itemLabelExternalIcon"
+      ],
+      "variants": {
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "active": [
+          "true",
+          "false"
+        ],
+        "loading": [
+          "true"
+        ],
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ]
+      },
+      "compoundVariants": 12
+    },
+    "ContextMenuContent": {
+      "file": "ContextMenuContent.vue",
+      "theme": null,
+      "themeGenerated": false,
+      "dataSlots": [
+        "content",
+        "group",
+        "item",
+        "itemDescription",
+        "itemLabel",
+        "itemLabelExternalIcon",
+        "itemLeadingAvatar",
+        "itemLeadingIcon",
+        "itemTrailing",
+        "itemTrailingIcon",
+        "itemTrailingKbds",
+        "itemWrapper",
+        "label",
+        "separator",
+        "viewport"
+      ],
+      "children": [
+        "Avatar",
+        "ContextMenuContent",
+        "Icon",
+        "Kbd",
+        "Link",
+        "LinkBase"
+      ],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "DashboardGroup": {
+      "file": "DashboardGroup.vue",
+      "theme": "dashboard-group",
+      "themeGenerated": true,
+      "dataSlots": [],
+      "children": [],
+      "slots": [
+        "base"
+      ],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "DashboardNavbar": {
+      "file": "DashboardNavbar.vue",
+      "theme": "dashboard-navbar",
+      "themeGenerated": true,
+      "dataSlots": [
+        "center",
+        "icon",
+        "left",
+        "right",
+        "root",
+        "title",
+        "toggle"
+      ],
+      "children": [
+        "DashboardSidebarToggle",
+        "Icon"
+      ],
+      "slots": [
+        "root",
+        "left",
+        "icon",
+        "title",
+        "center",
+        "right",
+        "toggle"
+      ],
+      "variants": {
+        "toggleSide": [
+          "left",
+          "right"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "DashboardPanel": {
+      "file": "DashboardPanel.vue",
+      "theme": "dashboard-panel",
+      "themeGenerated": true,
+      "dataSlots": [
+        "body",
+        "handle",
+        "root"
+      ],
+      "children": [
+        "DashboardResizeHandle"
+      ],
+      "slots": [
+        "root",
+        "body",
+        "handle"
+      ],
+      "variants": {
+        "size": [
+          "true",
+          "false"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "DashboardResizeHandle": {
+      "file": "DashboardResizeHandle.vue",
+      "theme": "dashboard-resize-handle",
+      "themeGenerated": true,
+      "dataSlots": [],
+      "children": [],
+      "slots": [
+        "base"
+      ],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "DashboardSearch": {
+      "file": "DashboardSearch.vue",
+      "theme": "dashboard-search",
+      "themeGenerated": true,
+      "dataSlots": [
+        "modal"
+      ],
+      "children": [],
+      "slots": [
+        "modal",
+        "input"
+      ],
+      "variants": {
+        "fullscreen": [
+          "false"
+        ],
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "DashboardSearchButton": {
+      "file": "DashboardSearchButton.vue",
+      "theme": "dashboard-search-button",
+      "themeGenerated": true,
+      "dataSlots": [
+        "trailing"
+      ],
+      "children": [
+        "Button",
+        "Kbd",
+        "Tooltip"
+      ],
+      "slots": [
+        "base",
+        "label",
+        "trailing"
+      ],
+      "variants": {
+        "collapsed": [
+          "true"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "DashboardSidebar": {
+      "file": "DashboardSidebar.vue",
+      "theme": "dashboard-sidebar",
+      "themeGenerated": true,
+      "dataSlots": [
+        "body",
+        "footer",
+        "handle",
+        "header",
+        "root",
+        "toggle"
+      ],
+      "children": [
+        "DashboardResizeHandle",
+        "DashboardSidebarToggle"
+      ],
+      "slots": [
+        "root",
+        "header",
+        "body",
+        "footer",
+        "toggle",
+        "handle",
+        "content",
+        "overlay"
+      ],
+      "variants": {
+        "menu": [
+          "true"
+        ],
+        "side": [
+          "left",
+          "right"
+        ],
+        "toggleSide": [
+          "left",
+          "right"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "DashboardSidebarCollapse": {
+      "file": "DashboardSidebarCollapse.vue",
+      "theme": "dashboard-sidebar-collapse",
+      "themeGenerated": true,
+      "dataSlots": [],
+      "children": [
+        "Button"
+      ],
+      "slots": [
+        "base"
+      ],
+      "variants": {
+        "side": [
+          "left",
+          "right"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "DashboardSidebarToggle": {
+      "file": "DashboardSidebarToggle.vue",
+      "theme": "dashboard-sidebar-toggle",
+      "themeGenerated": true,
+      "dataSlots": [],
+      "children": [
+        "Button"
+      ],
+      "slots": [
+        "base"
+      ],
+      "variants": {
+        "side": [
+          "left",
+          "right"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "DashboardToolbar": {
+      "file": "DashboardToolbar.vue",
+      "theme": "dashboard-toolbar",
+      "themeGenerated": true,
+      "dataSlots": [
+        "left",
+        "right",
+        "root"
+      ],
+      "children": [],
+      "slots": [
+        "root",
+        "left",
+        "right"
+      ],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "Drawer": {
+      "file": "Drawer.vue",
+      "theme": "drawer",
+      "themeGenerated": true,
+      "dataSlots": [
+        "actions",
+        "body",
+        "close",
+        "container",
+        "content",
+        "description",
+        "footer",
+        "handle",
+        "header",
+        "overlay",
+        "title",
+        "wrapper"
+      ],
+      "children": [
+        "Button"
+      ],
+      "slots": [
+        "overlay",
+        "content",
+        "handle",
+        "container",
+        "header",
+        "wrapper",
+        "title",
+        "description",
+        "actions",
+        "body",
+        "footer",
+        "close"
+      ],
+      "variants": {
+        "direction": [
+          "top",
+          "right",
+          "bottom",
+          "left"
+        ],
+        "inset": [
+          "true"
+        ],
+        "snapPoints": [
+          "true"
+        ]
+      },
+      "compoundVariants": 12
+    },
+    "DropdownMenu": {
+      "file": "DropdownMenu.vue",
+      "theme": "dropdown-menu",
+      "themeGenerated": true,
+      "dataSlots": [
+        "arrow"
+      ],
+      "children": [
+        "DropdownMenuContent"
+      ],
+      "slots": [
+        "content",
+        "input",
+        "empty",
+        "viewport",
+        "arrow",
+        "group",
+        "label",
+        "separator",
+        "item",
+        "itemLeadingIcon",
+        "itemLeadingAvatar",
+        "itemLeadingAvatarSize",
+        "itemTrailing",
+        "itemTrailingIcon",
+        "itemTrailingKbds",
+        "itemTrailingKbdsSize",
+        "itemWrapper",
+        "itemLabel",
+        "itemDescription",
+        "itemLabelExternalIcon"
+      ],
+      "variants": {
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "active": [
+          "true",
+          "false"
+        ],
+        "loading": [
+          "true"
+        ],
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ]
+      },
+      "compoundVariants": 12
+    },
+    "DropdownMenuContent": {
+      "file": "DropdownMenuContent.vue",
+      "theme": null,
+      "themeGenerated": false,
+      "dataSlots": [
+        "content",
+        "empty",
+        "group",
+        "input",
+        "item",
+        "itemDescription",
+        "itemLabel",
+        "itemLabelExternalIcon",
+        "itemLeadingAvatar",
+        "itemLeadingIcon",
+        "itemTrailing",
+        "itemTrailingIcon",
+        "itemTrailingKbds",
+        "itemWrapper",
+        "label",
+        "separator",
+        "viewport"
+      ],
+      "children": [
+        "Avatar",
+        "DropdownMenuContent",
+        "Icon",
+        "Input",
+        "Kbd",
+        "Link",
+        "LinkBase"
+      ],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "Editor": {
+      "file": "Editor.vue",
+      "theme": "editor",
+      "themeGenerated": true,
+      "dataSlots": [
+        "content",
+        "root"
+      ],
+      "children": [],
+      "slots": [
+        "root",
+        "content",
+        "base"
+      ],
+      "variants": {
+        "placeholderMode": [
+          "firstLine",
+          "everyLine"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "EditorDragHandle": {
+      "file": "EditorDragHandle.vue",
+      "theme": "editor-drag-handle",
+      "themeGenerated": true,
+      "dataSlots": [
+        "handle",
+        "root"
+      ],
+      "children": [
+        "Button"
+      ],
+      "slots": [
+        "root",
+        "handle"
+      ],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "EditorEmojiMenu": {
+      "file": "EditorEmojiMenu.vue",
+      "theme": "editor-emoji-menu",
+      "themeGenerated": true,
+      "dataSlots": [],
+      "children": [],
+      "slots": [
+        "content",
+        "viewport",
+        "group",
+        "label",
+        "separator",
+        "item",
+        "itemLeadingIcon",
+        "itemLeadingAvatar",
+        "itemLeadingAvatarSize",
+        "itemWrapper",
+        "itemLabel",
+        "itemDescription",
+        "itemLabelExternalIcon"
+      ],
+      "variants": {
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "active": [
+          "true",
+          "false"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "EditorMentionMenu": {
+      "file": "EditorMentionMenu.vue",
+      "theme": "editor-mention-menu",
+      "themeGenerated": true,
+      "dataSlots": [],
+      "children": [
+        "Avatar",
+        "Icon"
+      ],
+      "slots": [
+        "content",
+        "viewport",
+        "group",
+        "label",
+        "separator",
+        "item",
+        "itemLeadingIcon",
+        "itemLeadingAvatar",
+        "itemLeadingAvatarSize",
+        "itemWrapper",
+        "itemLabel",
+        "itemDescription",
+        "itemLabelExternalIcon"
+      ],
+      "variants": {
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "active": [
+          "true",
+          "false"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "EditorSuggestionMenu": {
+      "file": "EditorSuggestionMenu.vue",
+      "theme": "editor-suggestion-menu",
+      "themeGenerated": true,
+      "dataSlots": [],
+      "children": [
+        "Icon"
+      ],
+      "slots": [
+        "content",
+        "viewport",
+        "group",
+        "label",
+        "separator",
+        "item",
+        "itemLeadingIcon",
+        "itemLeadingAvatar",
+        "itemLeadingAvatarSize",
+        "itemWrapper",
+        "itemLabel",
+        "itemDescription",
+        "itemLabelExternalIcon"
+      ],
+      "variants": {
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "active": [
+          "true",
+          "false"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "EditorToolbar": {
+      "file": "EditorToolbar.vue",
+      "theme": "editor-toolbar",
+      "themeGenerated": true,
+      "dataSlots": [
+        "base",
+        "group",
+        "separator"
+      ],
+      "children": [
+        "Button",
+        "DropdownMenu",
+        "Tooltip"
+      ],
+      "slots": [
+        "root",
+        "base",
+        "group",
+        "separator"
+      ],
+      "variants": {
+        "layout": [
+          "bubble",
+          "floating",
+          "fixed"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "Empty": {
+      "file": "Empty.vue",
+      "theme": "empty",
+      "themeGenerated": true,
+      "dataSlots": [
+        "actions",
+        "avatar",
+        "body",
+        "description",
+        "footer",
+        "header",
+        "root",
+        "title"
+      ],
+      "children": [
+        "Avatar",
+        "Button"
+      ],
+      "slots": [
+        "root",
+        "header",
+        "avatar",
+        "title",
+        "description",
+        "body",
+        "actions",
+        "footer"
+      ],
+      "variants": {
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "variant": [
+          "solid",
+          "outline",
+          "soft",
+          "subtle",
+          "naked"
+        ],
+        "loading": [
+          "true"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "Error": {
+      "file": "Error.vue",
+      "theme": "error",
+      "themeGenerated": true,
+      "dataSlots": [
+        "leading",
+        "leadingIcon",
+        "links",
+        "message",
+        "root",
+        "statusCode",
+        "statusMessage"
+      ],
+      "children": [
+        "Button",
+        "Icon"
+      ],
+      "slots": [
+        "root",
+        "leading",
+        "leadingIcon",
+        "statusCode",
+        "statusMessage",
+        "message",
+        "links"
+      ],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "FieldGroup": {
+      "file": "FieldGroup.vue",
+      "theme": "field-group",
+      "themeGenerated": true,
+      "dataSlots": [],
+      "children": [],
+      "slots": [
+        "base"
+      ],
+      "variants": {
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "FileUpload": {
+      "file": "FileUpload.vue",
+      "theme": "file-upload",
+      "themeGenerated": true,
+      "dataSlots": [
+        "actions",
+        "avatar",
+        "base",
+        "description",
+        "file",
+        "fileLeadingAvatar",
+        "fileName",
+        "fileSize",
+        "fileTrailingButton",
+        "fileWrapper",
+        "files",
+        "icon",
+        "label",
+        "root",
+        "wrapper"
+      ],
+      "children": [
+        "Avatar",
+        "Button",
+        "Icon"
+      ],
+      "slots": [
+        "root",
+        "base",
+        "wrapper",
+        "icon",
+        "avatar",
+        "label",
+        "description",
+        "actions",
+        "files",
+        "file",
+        "fileLeadingAvatar",
+        "fileWrapper",
+        "fileName",
+        "fileSize",
+        "fileTrailingButton"
+      ],
+      "variants": {
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "variant": [
+          "area",
+          "button"
+        ],
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "layout": [
+          "list",
+          "grid"
+        ],
+        "position": [
+          "inside",
+          "outside"
+        ],
+        "dropzone": [
+          "true"
+        ],
+        "interactive": [
+          "true"
+        ],
+        "highlight": [
+          "true"
+        ],
+        "multiple": [
+          "true"
+        ],
+        "disabled": [
+          "true"
+        ]
+      },
+      "compoundVariants": 27
+    },
+    "Footer": {
+      "file": "Footer.vue",
+      "theme": "footer",
+      "themeGenerated": true,
+      "dataSlots": [
+        "bottom",
+        "center",
+        "container",
+        "left",
+        "right",
+        "root",
+        "top"
+      ],
+      "children": [
+        "Container"
+      ],
+      "slots": [
+        "root",
+        "top",
+        "bottom",
+        "container",
+        "left",
+        "center",
+        "right"
+      ],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "FooterColumns": {
+      "file": "FooterColumns.vue",
+      "theme": "footer-columns",
+      "themeGenerated": true,
+      "dataSlots": [
+        "center",
+        "item",
+        "label",
+        "left",
+        "link",
+        "linkLabel",
+        "linkLabelExternalIcon",
+        "linkLeadingIcon",
+        "list",
+        "right",
+        "root"
+      ],
+      "children": [
+        "Icon",
+        "Link",
+        "LinkBase"
+      ],
+      "slots": [
+        "root",
+        "left",
+        "center",
+        "right",
+        "label",
+        "list",
+        "item",
+        "link",
+        "linkLeadingIcon",
+        "linkLabel",
+        "linkLabelExternalIcon"
+      ],
+      "variants": {
+        "active": [
+          "true",
+          "false"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "Form": {
+      "file": "Form.vue",
+      "theme": "form",
+      "themeGenerated": true,
+      "dataSlots": [],
+      "children": [],
+      "slots": [
+        "base"
+      ],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "FormField": {
+      "file": "FormField.vue",
+      "theme": "form-field",
+      "themeGenerated": true,
+      "dataSlots": [
+        "description",
+        "error",
+        "help",
+        "hint",
+        "label",
+        "labelWrapper",
+        "root",
+        "wrapper"
+      ],
+      "children": [],
+      "slots": [
+        "root",
+        "wrapper",
+        "labelWrapper",
+        "label",
+        "container",
+        "description",
+        "error",
+        "hint",
+        "help"
+      ],
+      "variants": {
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "required": [
+          "true"
+        ],
+        "orientation": [
+          "vertical",
+          "horizontal"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "Header": {
+      "file": "Header.vue",
+      "theme": "header",
+      "themeGenerated": true,
+      "dataSlots": [
+        "body",
+        "center",
+        "container",
+        "header",
+        "left",
+        "right",
+        "root",
+        "title",
+        "toggle"
+      ],
+      "children": [
+        "Button",
+        "Container",
+        "Link"
+      ],
+      "slots": [
+        "root",
+        "container",
+        "left",
+        "center",
+        "right",
+        "title",
+        "toggle",
+        "content",
+        "overlay",
+        "header",
+        "body"
+      ],
+      "variants": {
+        "toggleSide": [
+          "left",
+          "right"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "Icon": {
+      "file": "Icon.vue",
+      "theme": null,
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "Input": {
+      "file": "Input.vue",
+      "theme": "input",
+      "themeGenerated": true,
+      "dataSlots": [
+        "base",
+        "leading",
+        "leadingAvatar",
+        "leadingIcon",
+        "root",
+        "trailing",
+        "trailingIcon"
+      ],
+      "children": [
+        "Avatar",
+        "Icon"
+      ],
+      "slots": [
+        "root",
+        "base",
+        "leading",
+        "leadingIcon",
+        "leadingAvatar",
+        "leadingAvatarSize",
+        "trailing",
+        "trailingIcon"
+      ],
+      "variants": {
+        "fieldGroup": [
+          "horizontal",
+          "vertical"
+        ],
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "variant": [
+          "outline",
+          "soft",
+          "subtle",
+          "ghost",
+          "none"
+        ],
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "leading": [
+          "true"
+        ],
+        "trailing": [
+          "true"
+        ],
+        "loading": [
+          "true"
+        ],
+        "highlight": [
+          "true"
+        ],
+        "fixed": [
+          "false"
+        ],
+        "type": [
+          "file"
+        ]
+      },
+      "compoundVariants": 37
+    },
+    "InputDate": {
+      "file": "InputDate.vue",
+      "theme": "input-date",
+      "themeGenerated": true,
+      "dataSlots": [
+        "base",
+        "leading",
+        "leadingAvatar",
+        "leadingIcon",
+        "segment",
+        "separatorIcon",
+        "trailing",
+        "trailingIcon"
+      ],
+      "children": [
+        "Avatar",
+        "Icon"
+      ],
+      "slots": [
+        "base",
+        "leading",
+        "leadingIcon",
+        "leadingAvatar",
+        "leadingAvatarSize",
+        "trailing",
+        "trailingIcon",
+        "segment",
+        "separatorIcon"
+      ],
+      "variants": {
+        "fieldGroup": [
+          "horizontal",
+          "vertical"
+        ],
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "variant": [
+          "outline",
+          "soft",
+          "subtle",
+          "ghost",
+          "none"
+        ],
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "leading": [
+          "true"
+        ],
+        "trailing": [
+          "true"
+        ],
+        "loading": [
+          "true"
+        ],
+        "highlight": [
+          "true"
+        ],
+        "fixed": [
+          "false"
+        ],
+        "type": [
+          "file"
+        ]
+      },
+      "compoundVariants": 42
+    },
+    "InputMenu": {
+      "file": "InputMenu.vue",
+      "theme": "input-menu",
+      "themeGenerated": true,
+      "dataSlots": [
+        "arrow",
+        "base",
+        "baseDataSlot",
+        "content",
+        "empty",
+        "group",
+        "item",
+        "itemDescription",
+        "itemLabel",
+        "itemLeadingAvatar",
+        "itemLeadingChip",
+        "itemLeadingIcon",
+        "itemTrailing",
+        "itemTrailingIcon",
+        "itemWrapper",
+        "label",
+        "leading",
+        "leadingIcon",
+        "root",
+        "separator",
+        "tagsInput",
+        "tagsItem",
+        "tagsItemDelete",
+        "tagsItemDeleteIcon",
+        "tagsItemText",
+        "trailing",
+        "trailingClear",
+        "trailingIcon",
+        "viewport"
+      ],
+      "children": [
+        "Avatar",
+        "Button",
+        "Chip",
+        "Icon"
+      ],
+      "slots": [
+        "root",
+        "base",
+        "leading",
+        "leadingIcon",
+        "leadingAvatar",
+        "leadingAvatarSize",
+        "trailing",
+        "trailingIcon",
+        "trailingClear",
+        "arrow",
+        "content",
+        "viewport",
+        "group",
+        "empty",
+        "label",
+        "separator",
+        "item",
+        "itemLeadingIcon",
+        "itemLeadingAvatar",
+        "itemLeadingAvatarSize",
+        "itemLeadingChip",
+        "itemLeadingChipSize",
+        "itemTrailing",
+        "itemTrailingIcon",
+        "itemWrapper",
+        "itemLabel",
+        "itemDescription",
+        "tagsItem",
+        "tagsItemText",
+        "tagsItemDelete",
+        "tagsItemDeleteIcon",
+        "tagsInput"
+      ],
+      "variants": {
+        "fieldGroup": [
+          "horizontal",
+          "vertical"
+        ],
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "variant": [
+          "outline",
+          "soft",
+          "subtle",
+          "ghost",
+          "none"
+        ],
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "leading": [
+          "true"
+        ],
+        "trailing": [
+          "true"
+        ],
+        "loading": [
+          "true"
+        ],
+        "highlight": [
+          "true"
+        ],
+        "fixed": [
+          "false"
+        ],
+        "type": [
+          "file"
+        ],
+        "virtualize": [
+          "true",
+          "false"
+        ],
+        "multiple": [
+          "true",
+          "false"
+        ]
+      },
+      "compoundVariants": 50
+    },
+    "InputNumber": {
+      "file": "InputNumber.vue",
+      "theme": "input-number",
+      "themeGenerated": true,
+      "dataSlots": [
+        "base",
+        "decrement",
+        "increment",
+        "root"
+      ],
+      "children": [
+        "Button"
+      ],
+      "slots": [
+        "root",
+        "base",
+        "increment",
+        "decrement"
+      ],
+      "variants": {
+        "fieldGroup": [
+          "horizontal",
+          "vertical"
+        ],
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "variant": [
+          "outline",
+          "soft",
+          "subtle",
+          "ghost",
+          "none"
+        ],
+        "disabled": [
+          "true"
+        ],
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "highlight": [
+          "true"
+        ],
+        "fixed": [
+          "false"
+        ],
+        "increment": [
+          "false"
+        ],
+        "decrement": [
+          "false"
+        ]
+      },
+      "compoundVariants": 36
+    },
+    "InputRating": {
+      "file": "InputRating.vue",
+      "theme": "input-rating",
+      "themeGenerated": true,
+      "dataSlots": [
+        "emptyIcon",
+        "icon",
+        "indicator",
+        "item",
+        "root"
+      ],
+      "children": [
+        "Icon"
+      ],
+      "slots": [
+        "root",
+        "item",
+        "indicator",
+        "icon",
+        "emptyIcon"
+      ],
+      "variants": {
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "readonly": [
+          "true",
+          "false"
+        ],
+        "disabled": [
+          "true",
+          "false"
+        ]
+      },
+      "compoundVariants": 1
+    },
+    "InputTags": {
+      "file": "InputTags.vue",
+      "theme": "input-tags",
+      "themeGenerated": true,
+      "dataSlots": [
+        "input",
+        "item",
+        "itemDelete",
+        "itemDeleteIcon",
+        "itemText",
+        "leading",
+        "leadingAvatar",
+        "leadingIcon",
+        "root",
+        "trailing",
+        "trailingIcon"
+      ],
+      "children": [
+        "Avatar",
+        "Icon"
+      ],
+      "slots": [
+        "root",
+        "base",
+        "leading",
+        "leadingIcon",
+        "leadingAvatar",
+        "leadingAvatarSize",
+        "trailing",
+        "trailingIcon",
+        "item",
+        "itemText",
+        "itemDelete",
+        "itemDeleteIcon",
+        "input"
+      ],
+      "variants": {
+        "fieldGroup": [
+          "horizontal",
+          "vertical"
+        ],
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "variant": [
+          "outline",
+          "soft",
+          "subtle",
+          "ghost",
+          "none"
+        ],
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "leading": [
+          "true"
+        ],
+        "trailing": [
+          "true"
+        ],
+        "loading": [
+          "true"
+        ],
+        "highlight": [
+          "true"
+        ],
+        "fixed": [
+          "false"
+        ],
+        "type": [
+          "file"
+        ]
+      },
+      "compoundVariants": 37
+    },
+    "InputTime": {
+      "file": "InputTime.vue",
+      "theme": "input-time",
+      "themeGenerated": true,
+      "dataSlots": [
+        "base",
+        "leading",
+        "leadingAvatar",
+        "leadingIcon",
+        "segment",
+        "separatorIcon",
+        "trailing",
+        "trailingIcon"
+      ],
+      "children": [
+        "Avatar",
+        "Icon"
+      ],
+      "slots": [
+        "base",
+        "leading",
+        "leadingIcon",
+        "leadingAvatar",
+        "leadingAvatarSize",
+        "trailing",
+        "trailingIcon",
+        "segment",
+        "separatorIcon"
+      ],
+      "variants": {
+        "fieldGroup": [
+          "horizontal",
+          "vertical"
+        ],
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "variant": [
+          "outline",
+          "soft",
+          "subtle",
+          "ghost",
+          "none"
+        ],
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "leading": [
+          "true"
+        ],
+        "trailing": [
+          "true"
+        ],
+        "loading": [
+          "true"
+        ],
+        "highlight": [
+          "true"
+        ],
+        "fixed": [
+          "false"
+        ],
+        "type": [
+          "file"
+        ]
+      },
+      "compoundVariants": 42
+    },
+    "Kbd": {
+      "file": "Kbd.vue",
+      "theme": "kbd",
+      "themeGenerated": true,
+      "dataSlots": [],
+      "children": [],
+      "slots": [
+        "base"
+      ],
+      "variants": {
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "variant": [
+          "solid",
+          "outline",
+          "soft",
+          "subtle"
+        ],
+        "size": [
+          "sm",
+          "md",
+          "lg"
+        ]
+      },
+      "compoundVariants": 28
+    },
+    "Link": {
+      "file": "Link.vue",
+      "theme": "link",
+      "themeGenerated": true,
+      "dataSlots": [],
+      "children": [
+        "LinkBase"
+      ],
+      "slots": [
+        "base"
+      ],
+      "variants": {
+        "active": [
+          "true",
+          "false"
+        ],
+        "disabled": [
+          "true"
+        ]
+      },
+      "compoundVariants": 1
+    },
+    "LinkBase": {
+      "file": "LinkBase.vue",
+      "theme": null,
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "Listbox": {
+      "file": "Listbox.vue",
+      "theme": "listbox",
+      "themeGenerated": true,
+      "dataSlots": [
+        "content",
+        "empty",
+        "group",
+        "input",
+        "item",
+        "itemDescription",
+        "itemLabel",
+        "itemLeadingAvatar",
+        "itemLeadingChip",
+        "itemLeadingIcon",
+        "itemTrailing",
+        "itemTrailingIcon",
+        "itemWrapper",
+        "label",
+        "loading",
+        "loadingIcon",
+        "root",
+        "separator"
+      ],
+      "children": [
+        "Avatar",
+        "Chip",
+        "Icon",
+        "Input"
+      ],
+      "slots": [
+        "root",
+        "input",
+        "content",
+        "group",
+        "label",
+        "separator",
+        "empty",
+        "loading",
+        "loadingIcon",
+        "item",
+        "itemLeadingIcon",
+        "itemLeadingAvatar",
+        "itemLeadingAvatarSize",
+        "itemLeadingChip",
+        "itemLeadingChipSize",
+        "itemWrapper",
+        "itemLabel",
+        "itemDescription",
+        "itemTrailing",
+        "itemTrailingIcon"
+      ],
+      "variants": {
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "virtualize": [
+          "true",
+          "false"
+        ],
+        "disabled": [
+          "true"
+        ],
+        "highlight": [
+          "true"
+        ]
+      },
+      "compoundVariants": 7
+    },
+    "Main": {
+      "file": "Main.vue",
+      "theme": "main",
+      "themeGenerated": true,
+      "dataSlots": [],
+      "children": [],
+      "slots": [
+        "base"
+      ],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "Marquee": {
+      "file": "Marquee.vue",
+      "theme": "marquee",
+      "themeGenerated": true,
+      "dataSlots": [
+        "content",
+        "root"
+      ],
+      "children": [],
+      "slots": [
+        "root",
+        "content"
+      ],
+      "variants": {
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "pauseOnHover": [
+          "true"
+        ],
+        "reverse": [
+          "true"
+        ],
+        "overlay": [
+          "true"
+        ]
+      },
+      "compoundVariants": 4
+    },
+    "Modal": {
+      "file": "Modal.vue",
+      "theme": "modal",
+      "themeGenerated": true,
+      "dataSlots": [
+        "body",
+        "close",
+        "content",
+        "description",
+        "footer",
+        "header",
+        "overlay",
+        "title",
+        "wrapper"
+      ],
+      "children": [
+        "Button"
+      ],
+      "slots": [
+        "overlay",
+        "content",
+        "header",
+        "wrapper",
+        "body",
+        "footer",
+        "title",
+        "description",
+        "close"
+      ],
+      "variants": {
+        "transition": [
+          "true"
+        ],
+        "fullscreen": [
+          "true",
+          "false"
+        ],
+        "overlay": [
+          "true"
+        ],
+        "scrollable": [
+          "true",
+          "false"
+        ]
+      },
+      "compoundVariants": 2
+    },
+    "NavigationMenu": {
+      "file": "NavigationMenu.vue",
+      "theme": "navigation-menu",
+      "themeGenerated": true,
+      "dataSlots": [
+        "arrow",
+        "childItem",
+        "childLabel",
+        "childLink",
+        "childLinkDescription",
+        "childLinkIcon",
+        "childLinkLabel",
+        "childLinkLabelExternalIcon",
+        "childLinkWrapper",
+        "childList",
+        "content",
+        "indicator",
+        "item",
+        "label",
+        "link",
+        "linkLabel",
+        "linkLabelExternalIcon",
+        "linkLeadingAvatar",
+        "linkLeadingChip",
+        "linkLeadingIcon",
+        "linkTrailing",
+        "linkTrailingBadge",
+        "linkTrailingIcon",
+        "list",
+        "root",
+        "separator",
+        "viewport",
+        "viewportWrapper"
+      ],
+      "children": [
+        "Avatar",
+        "Badge",
+        "Chip",
+        "Icon",
+        "Link",
+        "LinkBase",
+        "Popover",
+        "Tooltip"
+      ],
+      "slots": [
+        "root",
+        "list",
+        "label",
+        "item",
+        "link",
+        "linkLeadingIcon",
+        "linkLeadingAvatar",
+        "linkLeadingAvatarSize",
+        "linkLeadingChipSize",
+        "linkTrailing",
+        "linkTrailingBadge",
+        "linkTrailingBadgeSize",
+        "linkTrailingIcon",
+        "linkLabel",
+        "linkLabelExternalIcon",
+        "childList",
+        "childLabel",
+        "childItem",
+        "childLink",
+        "childLinkWrapper",
+        "childLinkIcon",
+        "childLinkLabel",
+        "childLinkLabelExternalIcon",
+        "childLinkDescription",
+        "separator",
+        "viewportWrapper",
+        "viewport",
+        "content",
+        "indicator",
+        "arrow"
+      ],
+      "variants": {
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "highlightColor": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "variant": [
+          "pill",
+          "link"
+        ],
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "contentOrientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "active": [
+          "true",
+          "false"
+        ],
+        "disabled": [
+          "true"
+        ],
+        "highlight": [
+          "true"
+        ],
+        "level": [
+          "true"
+        ],
+        "collapsed": [
+          "true"
+        ]
+      },
+      "compoundVariants": 35
+    },
+    "OverlayProvider": {
+      "file": "OverlayProvider.vue",
+      "theme": null,
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "Page": {
+      "file": "Page.vue",
+      "theme": "page",
+      "themeGenerated": true,
+      "dataSlots": [
+        "center",
+        "left",
+        "right",
+        "root"
+      ],
+      "children": [],
+      "slots": [
+        "root",
+        "left",
+        "center",
+        "right"
+      ],
+      "variants": {
+        "left": [
+          "true"
+        ],
+        "right": [
+          "true"
+        ]
+      },
+      "compoundVariants": 2
+    },
+    "PageAnchors": {
+      "file": "PageAnchors.vue",
+      "theme": "page-anchors",
+      "themeGenerated": true,
+      "dataSlots": [
+        "item",
+        "link",
+        "linkLabel",
+        "linkLabelExternalIcon",
+        "linkLeading",
+        "linkLeadingIcon",
+        "list",
+        "root"
+      ],
+      "children": [
+        "Icon",
+        "Link",
+        "LinkBase"
+      ],
+      "slots": [
+        "root",
+        "list",
+        "item",
+        "link",
+        "linkLeading",
+        "linkLeadingIcon",
+        "linkLabel",
+        "linkLabelExternalIcon"
+      ],
+      "variants": {
+        "active": [
+          "true",
+          "false"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "PageAside": {
+      "file": "PageAside.vue",
+      "theme": "page-aside",
+      "themeGenerated": true,
+      "dataSlots": [
+        "container",
+        "root",
+        "top",
+        "topBody",
+        "topFooter",
+        "topHeader"
+      ],
+      "children": [],
+      "slots": [
+        "root",
+        "container",
+        "top",
+        "topHeader",
+        "topBody",
+        "topFooter"
+      ],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "PageBody": {
+      "file": "PageBody.vue",
+      "theme": "page-body",
+      "themeGenerated": true,
+      "dataSlots": [],
+      "children": [],
+      "slots": [
+        "base"
+      ],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "PageCTA": {
+      "file": "PageCTA.vue",
+      "theme": "page-cta",
+      "themeGenerated": true,
+      "dataSlots": [
+        "body",
+        "container",
+        "description",
+        "footer",
+        "header",
+        "links",
+        "root",
+        "title",
+        "wrapper"
+      ],
+      "children": [
+        "Button",
+        "Container"
+      ],
+      "slots": [
+        "root",
+        "container",
+        "wrapper",
+        "header",
+        "title",
+        "description",
+        "body",
+        "footer",
+        "links"
+      ],
+      "variants": {
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "reverse": [
+          "true"
+        ],
+        "variant": [
+          "solid",
+          "outline",
+          "soft",
+          "subtle",
+          "naked"
+        ],
+        "title": [
+          "true"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "PageCard": {
+      "file": "PageCard.vue",
+      "theme": "page-card",
+      "themeGenerated": true,
+      "dataSlots": [
+        "body",
+        "container",
+        "description",
+        "footer",
+        "header",
+        "leading",
+        "leadingIcon",
+        "root",
+        "spotlight",
+        "title",
+        "wrapper"
+      ],
+      "children": [
+        "Icon",
+        "Link"
+      ],
+      "slots": [
+        "root",
+        "spotlight",
+        "container",
+        "wrapper",
+        "header",
+        "body",
+        "footer",
+        "leading",
+        "leadingIcon",
+        "title",
+        "description"
+      ],
+      "variants": {
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "reverse": [
+          "true"
+        ],
+        "variant": [
+          "solid",
+          "outline",
+          "soft",
+          "subtle",
+          "ghost",
+          "naked"
+        ],
+        "to": [
+          "true"
+        ],
+        "title": [
+          "true"
+        ],
+        "highlight": [
+          "true"
+        ],
+        "highlightColor": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "spotlight": [
+          "true"
+        ],
+        "spotlightColor": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ]
+      },
+      "compoundVariants": 21
+    },
+    "PageColumns": {
+      "file": "PageColumns.vue",
+      "theme": "page-columns",
+      "themeGenerated": true,
+      "dataSlots": [],
+      "children": [],
+      "slots": [
+        "base"
+      ],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "PageFeature": {
+      "file": "PageFeature.vue",
+      "theme": "page-feature",
+      "themeGenerated": true,
+      "dataSlots": [
+        "description",
+        "leading",
+        "leadingIcon",
+        "root",
+        "title",
+        "wrapper"
+      ],
+      "children": [
+        "Icon",
+        "Link"
+      ],
+      "slots": [
+        "root",
+        "wrapper",
+        "leading",
+        "leadingIcon",
+        "title",
+        "description"
+      ],
+      "variants": {
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "to": [
+          "true"
+        ],
+        "title": [
+          "true"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "PageGrid": {
+      "file": "PageGrid.vue",
+      "theme": "page-grid",
+      "themeGenerated": true,
+      "dataSlots": [],
+      "children": [],
+      "slots": [
+        "base"
+      ],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "PageHeader": {
+      "file": "PageHeader.vue",
+      "theme": "page-header",
+      "themeGenerated": true,
+      "dataSlots": [
+        "container",
+        "description",
+        "headline",
+        "links",
+        "root",
+        "title",
+        "wrapper"
+      ],
+      "children": [
+        "Button"
+      ],
+      "slots": [
+        "root",
+        "container",
+        "wrapper",
+        "headline",
+        "title",
+        "description",
+        "links"
+      ],
+      "variants": {
+        "title": [
+          "true"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "PageHero": {
+      "file": "PageHero.vue",
+      "theme": "page-hero",
+      "themeGenerated": true,
+      "dataSlots": [
+        "body",
+        "container",
+        "description",
+        "footer",
+        "header",
+        "headline",
+        "links",
+        "root",
+        "title",
+        "wrapper"
+      ],
+      "children": [
+        "Button",
+        "Container"
+      ],
+      "slots": [
+        "root",
+        "container",
+        "wrapper",
+        "header",
+        "headline",
+        "title",
+        "description",
+        "body",
+        "footer",
+        "links"
+      ],
+      "variants": {
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "reverse": [
+          "true"
+        ],
+        "headline": [
+          "true"
+        ],
+        "title": [
+          "true"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "PageLinks": {
+      "file": "PageLinks.vue",
+      "theme": "page-links",
+      "themeGenerated": true,
+      "dataSlots": [
+        "item",
+        "link",
+        "linkLabel",
+        "linkLabelExternalIcon",
+        "linkLeadingIcon",
+        "list",
+        "root",
+        "title"
+      ],
+      "children": [
+        "Icon",
+        "Link",
+        "LinkBase"
+      ],
+      "slots": [
+        "root",
+        "title",
+        "list",
+        "item",
+        "link",
+        "linkLeadingIcon",
+        "linkLabel",
+        "linkLabelExternalIcon"
+      ],
+      "variants": {
+        "active": [
+          "true",
+          "false"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "PageList": {
+      "file": "PageList.vue",
+      "theme": "page-list",
+      "themeGenerated": true,
+      "dataSlots": [],
+      "children": [],
+      "slots": [
+        "base"
+      ],
+      "variants": {
+        "divide": [
+          "true"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "PageLogos": {
+      "file": "PageLogos.vue",
+      "theme": "page-logos",
+      "themeGenerated": true,
+      "dataSlots": [
+        "logo",
+        "logos",
+        "root",
+        "title"
+      ],
+      "children": [
+        "Avatar",
+        "Icon",
+        "Marquee"
+      ],
+      "slots": [
+        "root",
+        "title",
+        "logos",
+        "logo"
+      ],
+      "variants": {
+        "marquee": [
+          "false"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "PageSection": {
+      "file": "PageSection.vue",
+      "theme": "page-section",
+      "themeGenerated": true,
+      "dataSlots": [
+        "body",
+        "container",
+        "description",
+        "features",
+        "footer",
+        "header",
+        "headline",
+        "leading",
+        "leadingIcon",
+        "links",
+        "root",
+        "title",
+        "wrapper"
+      ],
+      "children": [
+        "Button",
+        "Container",
+        "Icon",
+        "PageFeature"
+      ],
+      "slots": [
+        "root",
+        "container",
+        "wrapper",
+        "header",
+        "leading",
+        "leadingIcon",
+        "headline",
+        "title",
+        "description",
+        "body",
+        "features",
+        "footer",
+        "links"
+      ],
+      "variants": {
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "reverse": [
+          "true"
+        ],
+        "headline": [
+          "true"
+        ],
+        "title": [
+          "true"
+        ],
+        "description": [
+          "true"
+        ],
+        "body": [
+          "true"
+        ]
+      },
+      "compoundVariants": 3
+    },
+    "Pagination": {
+      "file": "Pagination.vue",
+      "theme": "pagination",
+      "themeGenerated": true,
+      "dataSlots": [
+        "ellipsis",
+        "first",
+        "item",
+        "last",
+        "list",
+        "next",
+        "prev",
+        "root"
+      ],
+      "children": [
+        "Button"
+      ],
+      "slots": [
+        "root",
+        "list",
+        "ellipsis",
+        "label",
+        "first",
+        "prev",
+        "item",
+        "next",
+        "last"
+      ],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "PinInput": {
+      "file": "PinInput.vue",
+      "theme": "pin-input",
+      "themeGenerated": true,
+      "dataSlots": [
+        "base",
+        "root",
+        "separator"
+      ],
+      "children": [],
+      "slots": [
+        "root",
+        "base",
+        "separator"
+      ],
+      "variants": {
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "variant": [
+          "outline",
+          "soft",
+          "subtle",
+          "ghost",
+          "none"
+        ],
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "highlight": [
+          "true"
+        ],
+        "fixed": [
+          "false"
+        ]
+      },
+      "compoundVariants": 25
+    },
+    "Popover": {
+      "file": "Popover.vue",
+      "theme": "popover",
+      "themeGenerated": true,
+      "dataSlots": [
+        "arrow",
+        "content"
+      ],
+      "children": [],
+      "slots": [
+        "content",
+        "arrow"
+      ],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "PricingPlan": {
+      "file": "PricingPlan.vue",
+      "theme": "pricing-plan",
+      "themeGenerated": true,
+      "dataSlots": [
+        "badge",
+        "billing",
+        "billingCycle",
+        "billingPeriod",
+        "body",
+        "button",
+        "description",
+        "discount",
+        "feature",
+        "featureIcon",
+        "featureTitle",
+        "features",
+        "footer",
+        "header",
+        "price",
+        "priceWrapper",
+        "root",
+        "tagline",
+        "terms",
+        "title",
+        "titleWrapper"
+      ],
+      "children": [
+        "Badge",
+        "Button",
+        "Icon"
+      ],
+      "slots": [
+        "root",
+        "header",
+        "body",
+        "footer",
+        "titleWrapper",
+        "title",
+        "description",
+        "priceWrapper",
+        "price",
+        "discount",
+        "billing",
+        "billingPeriod",
+        "billingCycle",
+        "features",
+        "feature",
+        "featureIcon",
+        "featureTitle",
+        "badge",
+        "button",
+        "tagline",
+        "terms"
+      ],
+      "variants": {
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "variant": [
+          "solid",
+          "outline",
+          "soft",
+          "subtle"
+        ],
+        "highlight": [
+          "true"
+        ],
+        "scale": [
+          "true"
+        ]
+      },
+      "compoundVariants": 2
+    },
+    "PricingPlans": {
+      "file": "PricingPlans.vue",
+      "theme": "pricing-plans",
+      "themeGenerated": true,
+      "dataSlots": [],
+      "children": [
+        "PricingPlan"
+      ],
+      "slots": [
+        "base"
+      ],
+      "variants": {
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "compact": [
+          "false"
+        ],
+        "scale": [
+          "true"
+        ]
+      },
+      "compoundVariants": 1
+    },
+    "PricingTable": {
+      "file": "PricingTable.vue",
+      "theme": "pricing-table",
+      "themeGenerated": true,
+      "dataSlots": [
+        "caption",
+        "feature",
+        "featureTitle",
+        "featureValue",
+        "item",
+        "list",
+        "root",
+        "section",
+        "sectionTitle",
+        "table",
+        "tbody",
+        "td",
+        "th",
+        "thead",
+        "tier",
+        "tierBadge",
+        "tierBilling",
+        "tierBillingCycle",
+        "tierBillingPeriod",
+        "tierButton",
+        "tierDescription",
+        "tierDiscount",
+        "tierFeatureIcon",
+        "tierPrice",
+        "tierPriceWrapper",
+        "tierTitle",
+        "tierTitleWrapper",
+        "tierWrapper",
+        "tr"
+      ],
+      "children": [
+        "Badge",
+        "Button",
+        "Icon"
+      ],
+      "slots": [
+        "root",
+        "table",
+        "list",
+        "item",
+        "caption",
+        "thead",
+        "tbody",
+        "tr",
+        "th",
+        "td",
+        "tier",
+        "tierWrapper",
+        "tierTitleWrapper",
+        "tierTitle",
+        "tierDescription",
+        "tierBadge",
+        "tierPriceWrapper",
+        "tierPrice",
+        "tierDiscount",
+        "tierBilling",
+        "tierBillingPeriod",
+        "tierBillingCycle",
+        "tierButton",
+        "tierFeatureIcon",
+        "section",
+        "sectionTitle",
+        "feature",
+        "featureTitle",
+        "featureValue"
+      ],
+      "variants": {
+        "section": [
+          "true"
+        ],
+        "active": [
+          "true"
+        ],
+        "highlight": [
+          "true"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "Progress": {
+      "file": "Progress.vue",
+      "theme": "progress",
+      "themeGenerated": true,
+      "dataSlots": [
+        "base",
+        "indicator",
+        "root",
+        "status",
+        "step",
+        "steps"
+      ],
+      "children": [],
+      "slots": [
+        "root",
+        "base",
+        "indicator",
+        "status",
+        "steps",
+        "step"
+      ],
+      "variants": {
+        "animation": [
+          "carousel",
+          "carousel-inverse",
+          "swing",
+          "elastic"
+        ],
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "size": [
+          "2xs",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl",
+          "2xl"
+        ],
+        "step": [
+          "active",
+          "first",
+          "other",
+          "last"
+        ],
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "inverted": [
+          "true"
+        ]
+      },
+      "compoundVariants": 24
+    },
+    "ProgressGroup": {
+      "file": "ProgressGroup.vue",
+      "theme": "progress-group",
+      "themeGenerated": true,
+      "dataSlots": [
+        "base",
+        "indicator",
+        "item",
+        "itemLabel",
+        "itemLeadingDot",
+        "itemLeadingIcon",
+        "itemTrailing",
+        "list",
+        "root",
+        "segment",
+        "status"
+      ],
+      "children": [
+        "Icon"
+      ],
+      "slots": [
+        "root",
+        "base",
+        "segment",
+        "indicator",
+        "status",
+        "list",
+        "item",
+        "itemLeadingIcon",
+        "itemLeadingDot",
+        "itemLabel",
+        "itemTrailing"
+      ],
+      "variants": {
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "size": [
+          "2xs",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl",
+          "2xl"
+        ],
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ]
+      },
+      "compoundVariants": 14
+    },
+    "RadioGroup": {
+      "file": "RadioGroup.vue",
+      "theme": "radio-group",
+      "themeGenerated": true,
+      "dataSlots": [
+        "base",
+        "container",
+        "description",
+        "fieldset",
+        "icon",
+        "indicator",
+        "item",
+        "label",
+        "legend",
+        "root",
+        "wrapper"
+      ],
+      "children": [
+        "Icon"
+      ],
+      "slots": [
+        "root",
+        "fieldset",
+        "legend",
+        "item",
+        "container",
+        "base",
+        "indicator",
+        "wrapper",
+        "label",
+        "icon",
+        "description"
+      ],
+      "variants": {
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "variant": [
+          "list",
+          "card",
+          "table"
+        ],
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "indicator": [
+          "start",
+          "end",
+          "hidden"
+        ],
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "highlight": [
+          "true",
+          "false"
+        ],
+        "disabled": [
+          "true"
+        ],
+        "required": [
+          "true"
+        ]
+      },
+      "compoundVariants": 64
+    },
+    "ScrollArea": {
+      "file": "ScrollArea.vue",
+      "theme": "scroll-area",
+      "themeGenerated": true,
+      "dataSlots": [
+        "item",
+        "root",
+        "viewport"
+      ],
+      "children": [],
+      "slots": [
+        "root",
+        "viewport",
+        "item"
+      ],
+      "variants": {
+        "orientation": [
+          "vertical",
+          "horizontal"
+        ],
+        "externalScroll": [
+          "true"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "Select": {
+      "file": "Select.vue",
+      "theme": "select",
+      "themeGenerated": true,
+      "dataSlots": [
+        "arrow",
+        "base",
+        "content",
+        "group",
+        "item",
+        "itemDescription",
+        "itemLabel",
+        "itemLeadingAvatar",
+        "itemLeadingChip",
+        "itemLeadingIcon",
+        "itemTrailing",
+        "itemTrailingIcon",
+        "itemWrapper",
+        "label",
+        "leading",
+        "leadingIcon",
+        "placeholder",
+        "separator",
+        "trailing",
+        "trailingIcon",
+        "viewport"
+      ],
+      "children": [
+        "Avatar",
+        "Chip",
+        "Icon"
+      ],
+      "slots": [
+        "base",
+        "leading",
+        "leadingIcon",
+        "leadingAvatar",
+        "leadingAvatarSize",
+        "trailing",
+        "trailingIcon",
+        "value",
+        "placeholder",
+        "arrow",
+        "content",
+        "viewport",
+        "group",
+        "empty",
+        "label",
+        "separator",
+        "item",
+        "itemLeadingIcon",
+        "itemLeadingAvatar",
+        "itemLeadingAvatarSize",
+        "itemLeadingChip",
+        "itemLeadingChipSize",
+        "itemTrailing",
+        "itemTrailingIcon",
+        "itemWrapper",
+        "itemLabel",
+        "itemDescription"
+      ],
+      "variants": {
+        "fieldGroup": [
+          "horizontal",
+          "vertical"
+        ],
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "variant": [
+          "outline",
+          "soft",
+          "subtle",
+          "ghost",
+          "none"
+        ],
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "leading": [
+          "true"
+        ],
+        "trailing": [
+          "true"
+        ],
+        "loading": [
+          "true"
+        ],
+        "highlight": [
+          "true"
+        ],
+        "fixed": [
+          "false"
+        ],
+        "type": [
+          "file"
+        ],
+        "position": [
+          "popper",
+          "item-aligned"
+        ],
+        "multiple": [
+          "true"
+        ]
+      },
+      "compoundVariants": 37
+    },
+    "SelectMenu": {
+      "file": "SelectMenu.vue",
+      "theme": "select-menu",
+      "themeGenerated": true,
+      "dataSlots": [
+        "arrow",
+        "base",
+        "content",
+        "empty",
+        "focusScope",
+        "group",
+        "input",
+        "item",
+        "itemDescription",
+        "itemLabel",
+        "itemLeadingAvatar",
+        "itemLeadingChip",
+        "itemLeadingIcon",
+        "itemTrailing",
+        "itemTrailingIcon",
+        "itemWrapper",
+        "label",
+        "leading",
+        "leadingIcon",
+        "placeholder",
+        "separator",
+        "trailing",
+        "trailingClear",
+        "trailingIcon",
+        "value",
+        "viewport"
+      ],
+      "children": [
+        "Avatar",
+        "Button",
+        "Chip",
+        "Icon",
+        "Input"
+      ],
+      "slots": [
+        "base",
+        "leading",
+        "leadingIcon",
+        "leadingAvatar",
+        "leadingAvatarSize",
+        "trailing",
+        "trailingIcon",
+        "value",
+        "placeholder",
+        "arrow",
+        "content",
+        "viewport",
+        "group",
+        "empty",
+        "label",
+        "separator",
+        "item",
+        "itemLeadingIcon",
+        "itemLeadingAvatar",
+        "itemLeadingAvatarSize",
+        "itemLeadingChip",
+        "itemLeadingChipSize",
+        "itemTrailing",
+        "itemTrailingIcon",
+        "itemWrapper",
+        "itemLabel",
+        "itemDescription",
+        "input",
+        "focusScope",
+        "trailingClear"
+      ],
+      "variants": {
+        "fieldGroup": [
+          "horizontal",
+          "vertical"
+        ],
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "variant": [
+          "outline",
+          "soft",
+          "subtle",
+          "ghost",
+          "none"
+        ],
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "leading": [
+          "true"
+        ],
+        "trailing": [
+          "true"
+        ],
+        "loading": [
+          "true"
+        ],
+        "highlight": [
+          "true"
+        ],
+        "fixed": [
+          "false"
+        ],
+        "type": [
+          "file"
+        ],
+        "position": [
+          "popper",
+          "item-aligned"
+        ],
+        "multiple": [
+          "true"
+        ],
+        "virtualize": [
+          "true",
+          "false"
+        ]
+      },
+      "compoundVariants": 37
+    },
+    "Separator": {
+      "file": "Separator.vue",
+      "theme": "separator",
+      "themeGenerated": true,
+      "dataSlots": [
+        "avatar",
+        "border",
+        "container",
+        "icon",
+        "label",
+        "root"
+      ],
+      "children": [
+        "Avatar",
+        "Icon"
+      ],
+      "slots": [
+        "root",
+        "border",
+        "container",
+        "icon",
+        "avatar",
+        "avatarSize",
+        "label"
+      ],
+      "variants": {
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "position": [
+          "start",
+          "center",
+          "end"
+        ],
+        "type": [
+          "solid",
+          "dashed",
+          "dotted"
+        ]
+      },
+      "compoundVariants": 16
+    },
+    "Sidebar": {
+      "file": "Sidebar.vue",
+      "theme": "sidebar",
+      "themeGenerated": true,
+      "dataSlots": [
+        "actions",
+        "body",
+        "close",
+        "container",
+        "description",
+        "footer",
+        "gap",
+        "header",
+        "inner",
+        "rail",
+        "root",
+        "title",
+        "wrapper"
+      ],
+      "children": [
+        "Button"
+      ],
+      "slots": [
+        "root",
+        "gap",
+        "container",
+        "inner",
+        "header",
+        "wrapper",
+        "title",
+        "description",
+        "actions",
+        "close",
+        "body",
+        "footer",
+        "rail"
+      ],
+      "variants": {
+        "transition": [
+          "true"
+        ],
+        "breakpoint": [
+          "sm",
+          "md",
+          "lg",
+          "xl",
+          "2xl"
+        ],
+        "side": [
+          "left",
+          "right"
+        ],
+        "collapsible": [
+          "offcanvas",
+          "icon",
+          "none"
+        ],
+        "variant": [
+          "sidebar",
+          "floating",
+          "inset"
+        ]
+      },
+      "compoundVariants": 16
+    },
+    "Skeleton": {
+      "file": "Skeleton.vue",
+      "theme": "skeleton",
+      "themeGenerated": true,
+      "dataSlots": [],
+      "children": [],
+      "slots": [
+        "base"
+      ],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "Slideover": {
+      "file": "Slideover.vue",
+      "theme": "slideover",
+      "themeGenerated": true,
+      "dataSlots": [
+        "body",
+        "close",
+        "content",
+        "description",
+        "footer",
+        "header",
+        "overlay",
+        "title",
+        "wrapper"
+      ],
+      "children": [
+        "Button"
+      ],
+      "slots": [
+        "overlay",
+        "content",
+        "header",
+        "wrapper",
+        "body",
+        "footer",
+        "title",
+        "description",
+        "close"
+      ],
+      "variants": {
+        "side": [
+          "top",
+          "right",
+          "bottom",
+          "left"
+        ],
+        "inset": [
+          "true"
+        ],
+        "transition": [
+          "true"
+        ]
+      },
+      "compoundVariants": 12
+    },
+    "Slider": {
+      "file": "Slider.vue",
+      "theme": "slider",
+      "themeGenerated": true,
+      "dataSlots": [
+        "range",
+        "root",
+        "thumb",
+        "track"
+      ],
+      "children": [
+        "Tooltip"
+      ],
+      "slots": [
+        "root",
+        "track",
+        "range",
+        "thumb"
+      ],
+      "variants": {
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "disabled": [
+          "true"
+        ]
+      },
+      "compoundVariants": 10
+    },
+    "Splitter": {
+      "file": "Splitter.vue",
+      "theme": "splitter",
+      "themeGenerated": true,
+      "dataSlots": [
+        "handle",
+        "panel",
+        "root"
+      ],
+      "children": [],
+      "slots": [
+        "root",
+        "panel",
+        "handle"
+      ],
+      "variants": {
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "Stepper": {
+      "file": "Stepper.vue",
+      "theme": "stepper",
+      "themeGenerated": true,
+      "dataSlots": [
+        "container",
+        "content",
+        "description",
+        "header",
+        "icon",
+        "indicator",
+        "item",
+        "root",
+        "separator",
+        "title",
+        "trigger",
+        "wrapper"
+      ],
+      "children": [
+        "Icon"
+      ],
+      "slots": [
+        "root",
+        "header",
+        "item",
+        "container",
+        "trigger",
+        "indicator",
+        "icon",
+        "separator",
+        "wrapper",
+        "title",
+        "description",
+        "content"
+      ],
+      "variants": {
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ]
+      },
+      "compoundVariants": 10
+    },
+    "Switch": {
+      "file": "Switch.vue",
+      "theme": "switch",
+      "themeGenerated": true,
+      "dataSlots": [
+        "base",
+        "container",
+        "description",
+        "icon",
+        "label",
+        "root",
+        "thumb",
+        "wrapper"
+      ],
+      "children": [
+        "Icon"
+      ],
+      "slots": [
+        "root",
+        "base",
+        "container",
+        "thumb",
+        "icon",
+        "wrapper",
+        "label",
+        "description"
+      ],
+      "variants": {
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "checked": [
+          "true"
+        ],
+        "unchecked": [
+          "true"
+        ],
+        "loading": [
+          "true"
+        ],
+        "highlight": [
+          "true"
+        ],
+        "required": [
+          "true"
+        ],
+        "disabled": [
+          "true"
+        ]
+      },
+      "compoundVariants": 7
+    },
+    "Table": {
+      "file": "Table.vue",
+      "theme": "table",
+      "themeGenerated": true,
+      "dataSlots": [
+        "base",
+        "caption",
+        "empty",
+        "loading",
+        "root",
+        "separator",
+        "tbody",
+        "td",
+        "tfoot",
+        "th",
+        "thead",
+        "tr"
+      ],
+      "children": [],
+      "slots": [
+        "root",
+        "base",
+        "caption",
+        "thead",
+        "tbody",
+        "tfoot",
+        "tr",
+        "th",
+        "td",
+        "separator",
+        "empty",
+        "loading"
+      ],
+      "variants": {
+        "pinned": [
+          "true"
+        ],
+        "sticky": [
+          "true",
+          "header",
+          "footer"
+        ],
+        "loading": [
+          "true"
+        ],
+        "externalScroll": [
+          "true"
+        ],
+        "loadingAnimation": [
+          "carousel",
+          "carousel-inverse",
+          "swing",
+          "elastic"
+        ],
+        "loadingColor": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ]
+      },
+      "compoundVariants": 11
+    },
+    "Tabs": {
+      "file": "Tabs.vue",
+      "theme": "tabs",
+      "themeGenerated": true,
+      "dataSlots": [
+        "content",
+        "indicator",
+        "label",
+        "leadingAvatar",
+        "leadingIcon",
+        "list",
+        "root",
+        "trailingBadge",
+        "trigger"
+      ],
+      "children": [
+        "Avatar",
+        "Badge",
+        "Icon"
+      ],
+      "slots": [
+        "root",
+        "list",
+        "indicator",
+        "trigger",
+        "leadingIcon",
+        "leadingAvatar",
+        "leadingAvatarSize",
+        "label",
+        "trailingBadge",
+        "trailingBadgeSize",
+        "content"
+      ],
+      "variants": {
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "variant": [
+          "pill",
+          "link"
+        ],
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ]
+      },
+      "compoundVariants": 18
+    },
+    "Textarea": {
+      "file": "Textarea.vue",
+      "theme": "textarea",
+      "themeGenerated": true,
+      "dataSlots": [
+        "base",
+        "leading",
+        "leadingAvatar",
+        "leadingIcon",
+        "root",
+        "trailing",
+        "trailingIcon"
+      ],
+      "children": [
+        "Avatar",
+        "Icon"
+      ],
+      "slots": [
+        "root",
+        "base",
+        "leading",
+        "leadingIcon",
+        "leadingAvatar",
+        "leadingAvatarSize",
+        "trailing",
+        "trailingIcon"
+      ],
+      "variants": {
+        "fieldGroup": [
+          "horizontal",
+          "vertical"
+        ],
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "variant": [
+          "outline",
+          "soft",
+          "subtle",
+          "ghost",
+          "none"
+        ],
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "leading": [
+          "true"
+        ],
+        "trailing": [
+          "true"
+        ],
+        "loading": [
+          "true"
+        ],
+        "highlight": [
+          "true"
+        ],
+        "fixed": [
+          "false"
+        ],
+        "type": [
+          "file"
+        ],
+        "autoresize": [
+          "true"
+        ]
+      },
+      "compoundVariants": 37
+    },
+    "Theme": {
+      "file": "Theme.vue",
+      "theme": null,
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "Timeline": {
+      "file": "Timeline.vue",
+      "theme": "timeline",
+      "themeGenerated": true,
+      "dataSlots": [
+        "container",
+        "date",
+        "description",
+        "indicator",
+        "item",
+        "root",
+        "separator",
+        "title",
+        "wrapper"
+      ],
+      "children": [
+        "Avatar"
+      ],
+      "slots": [
+        "root",
+        "item",
+        "container",
+        "indicator",
+        "separator",
+        "wrapper",
+        "date",
+        "title",
+        "description"
+      ],
+      "variants": {
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "size": [
+          "3xs",
+          "2xs",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl",
+          "2xl",
+          "3xl"
+        ],
+        "reverse": [
+          "true"
+        ]
+      },
+      "compoundVariants": 32
+    },
+    "Toast": {
+      "file": "Toast.vue",
+      "theme": "toast",
+      "themeGenerated": true,
+      "dataSlots": [
+        "actions",
+        "avatar",
+        "close",
+        "description",
+        "icon",
+        "progress",
+        "root",
+        "title",
+        "wrapper"
+      ],
+      "children": [
+        "Avatar",
+        "Button",
+        "Icon",
+        "Progress"
+      ],
+      "slots": [
+        "root",
+        "wrapper",
+        "title",
+        "description",
+        "icon",
+        "avatar",
+        "avatarSize",
+        "actions",
+        "progress",
+        "close"
+      ],
+      "variants": {
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "title": [
+          "true"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "Toaster": {
+      "file": "Toaster.vue",
+      "theme": "toaster",
+      "themeGenerated": true,
+      "dataSlots": [
+        "base",
+        "viewport"
+      ],
+      "children": [],
+      "slots": [
+        "viewport",
+        "base"
+      ],
+      "variants": {
+        "position": [
+          "top-left",
+          "top-center",
+          "top-right",
+          "bottom-left",
+          "bottom-center",
+          "bottom-right"
+        ],
+        "swipeDirection": [
+          "up",
+          "right",
+          "down",
+          "left"
+        ]
+      },
+      "compoundVariants": 4
+    },
+    "Toggle": {
+      "file": "Toggle.vue",
+      "theme": "toggle",
+      "themeGenerated": true,
+      "dataSlots": [],
+      "children": [
+        "Button"
+      ],
+      "slots": [
+        "base"
+      ],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "ToggleGroup": {
+      "file": "ToggleGroup.vue",
+      "theme": "toggle-group",
+      "themeGenerated": true,
+      "dataSlots": [
+        "item",
+        "root"
+      ],
+      "children": [
+        "Button"
+      ],
+      "slots": [
+        "root",
+        "item"
+      ],
+      "variants": {
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "fieldGroup": [
+          "horizontal",
+          "vertical"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "Tooltip": {
+      "file": "Tooltip.vue",
+      "theme": "tooltip",
+      "themeGenerated": true,
+      "dataSlots": [
+        "arrow",
+        "content",
+        "kbds",
+        "text"
+      ],
+      "children": [
+        "Kbd"
+      ],
+      "slots": [
+        "content",
+        "arrow",
+        "text",
+        "kbds",
+        "kbdsSize"
+      ],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "Tree": {
+      "file": "Tree.vue",
+      "theme": "tree",
+      "themeGenerated": true,
+      "dataSlots": [
+        "link",
+        "linkLabel",
+        "linkLeadingIcon",
+        "linkTrailing",
+        "linkTrailingIcon",
+        "listWithChildren",
+        "root"
+      ],
+      "children": [
+        "Icon"
+      ],
+      "slots": [
+        "root",
+        "item",
+        "listWithChildren",
+        "itemWithChildren",
+        "link",
+        "linkLeadingIcon",
+        "linkLabel",
+        "linkTrailing",
+        "linkTrailingIcon"
+      ],
+      "variants": {
+        "virtualize": [
+          "true"
+        ],
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "size": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "selected": [
+          "true"
+        ],
+        "disabled": [
+          "true"
+        ]
+      },
+      "compoundVariants": 8
+    },
+    "User": {
+      "file": "User.vue",
+      "theme": "user",
+      "themeGenerated": true,
+      "dataSlots": [
+        "avatar",
+        "description",
+        "name",
+        "root",
+        "wrapper"
+      ],
+      "children": [
+        "Avatar",
+        "Chip",
+        "Link"
+      ],
+      "slots": [
+        "root",
+        "wrapper",
+        "name",
+        "description",
+        "avatar"
+      ],
+      "variants": {
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "to": [
+          "true",
+          "false"
+        ],
+        "size": [
+          "3xs",
+          "2xs",
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl",
+          "2xl",
+          "3xl"
+        ]
+      },
+      "compoundVariants": 0
+    },
+    "color-mode/ColorModeAvatar": {
+      "file": "color-mode/ColorModeAvatar.vue",
+      "theme": null,
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [
+        "Avatar"
+      ],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "color-mode/ColorModeButton": {
+      "file": "color-mode/ColorModeButton.vue",
+      "theme": null,
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [
+        "Button",
+        "Icon"
+      ],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "color-mode/ColorModeImage": {
+      "file": "color-mode/ColorModeImage.vue",
+      "theme": null,
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "color-mode/ColorModeSelect": {
+      "file": "color-mode/ColorModeSelect.vue",
+      "theme": null,
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [
+        "SelectMenu"
+      ],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "color-mode/ColorModeSwitch": {
+      "file": "color-mode/ColorModeSwitch.vue",
+      "theme": null,
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [
+        "Switch"
+      ],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "content/ContentNavigation": {
+      "file": "content/ContentNavigation.vue",
+      "theme": "content/content-navigation",
+      "themeGenerated": false,
+      "dataSlots": [
+        "content",
+        "item",
+        "itemWithChildren",
+        "link",
+        "linkLeadingIcon",
+        "linkTitle",
+        "linkTitleExternalIcon",
+        "linkTrailing",
+        "linkTrailingBadge",
+        "linkTrailingIcon",
+        "root"
+      ],
+      "children": [
+        "Badge",
+        "Icon",
+        "Link",
+        "LinkBase",
+        "content/ContentNavigation"
+      ],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "content/ContentSearch": {
+      "file": "content/ContentSearch.vue",
+      "theme": "content/content-search",
+      "themeGenerated": false,
+      "dataSlots": [
+        "modal"
+      ],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "content/ContentSearchButton": {
+      "file": "content/ContentSearchButton.vue",
+      "theme": "content/content-search-button",
+      "themeGenerated": false,
+      "dataSlots": [
+        "trailing"
+      ],
+      "children": [
+        "Button",
+        "Kbd",
+        "Tooltip"
+      ],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "content/ContentSurround": {
+      "file": "content/ContentSurround.vue",
+      "theme": "content/content-surround",
+      "themeGenerated": false,
+      "dataSlots": [
+        "link",
+        "linkDescription",
+        "linkLeading",
+        "linkLeadingIcon",
+        "linkTitle",
+        "root"
+      ],
+      "children": [
+        "Icon",
+        "Link"
+      ],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "content/ContentToc": {
+      "file": "content/ContentToc.vue",
+      "theme": "content/content-toc",
+      "themeGenerated": false,
+      "dataSlots": [
+        "bottom",
+        "container",
+        "content",
+        "indicator",
+        "indicatorActive",
+        "indicatorLine",
+        "link",
+        "linkText",
+        "root",
+        "title",
+        "top",
+        "trailing",
+        "trailingIcon",
+        "trigger"
+      ],
+      "children": [
+        "Icon"
+      ],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "locale/LocaleSelect": {
+      "file": "locale/LocaleSelect.vue",
+      "theme": null,
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [
+        "SelectMenu"
+      ],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/A": {
+      "file": "prose/A.vue",
+      "theme": "prose/a",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [
+        "Link"
+      ],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/Accordion": {
+      "file": "prose/Accordion.vue",
+      "theme": "prose/accordion",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [
+        "Accordion"
+      ],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/AccordionItem": {
+      "file": "prose/AccordionItem.vue",
+      "theme": "prose/accordion-item",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/Badge": {
+      "file": "prose/Badge.vue",
+      "theme": "prose/badge",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [
+        "Badge"
+      ],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/Blockquote": {
+      "file": "prose/Blockquote.vue",
+      "theme": "prose/blockquote",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/Callout": {
+      "file": "prose/Callout.vue",
+      "theme": "prose/callout",
+      "themeGenerated": false,
+      "dataSlots": [
+        "externalIcon",
+        "icon"
+      ],
+      "children": [
+        "Icon",
+        "Link"
+      ],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/Card": {
+      "file": "prose/Card.vue",
+      "theme": "prose/card",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [
+        "Icon",
+        "Link"
+      ],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/CardGroup": {
+      "file": "prose/CardGroup.vue",
+      "theme": "prose/card-group",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/Code": {
+      "file": "prose/Code.vue",
+      "theme": "prose/code",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/CodeCollapse": {
+      "file": "prose/CodeCollapse.vue",
+      "theme": "prose/code-collapse",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [
+        "Button"
+      ],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/CodeGroup": {
+      "file": "prose/CodeGroup.vue",
+      "theme": "prose/code-group",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [
+        "prose/CodeIcon"
+      ],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/CodeIcon": {
+      "file": "prose/CodeIcon.vue",
+      "theme": "prose/code-icon",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [
+        "Icon"
+      ],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/CodePreview": {
+      "file": "prose/CodePreview.vue",
+      "theme": "prose/code-preview",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/CodeTree": {
+      "file": "prose/CodeTree.vue",
+      "theme": "prose/code-tree",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [
+        "Icon",
+        "prose/CodeIcon"
+      ],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/Collapsible": {
+      "file": "prose/Collapsible.vue",
+      "theme": "prose/collapsible",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [
+        "Collapsible",
+        "Icon"
+      ],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/Em": {
+      "file": "prose/Em.vue",
+      "theme": "prose/em",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/Field": {
+      "file": "prose/Field.vue",
+      "theme": "prose/field",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/FieldGroup": {
+      "file": "prose/FieldGroup.vue",
+      "theme": "prose/field-group",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/H1": {
+      "file": "prose/H1.vue",
+      "theme": "prose/h1",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/H2": {
+      "file": "prose/H2.vue",
+      "theme": "prose/h2",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [
+        "Icon"
+      ],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/H3": {
+      "file": "prose/H3.vue",
+      "theme": "prose/h3",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [
+        "Icon"
+      ],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/H4": {
+      "file": "prose/H4.vue",
+      "theme": "prose/h4",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/Hr": {
+      "file": "prose/Hr.vue",
+      "theme": "prose/hr",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/Icon": {
+      "file": "prose/Icon.vue",
+      "theme": "prose/icon",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [
+        "Icon"
+      ],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/Img": {
+      "file": "prose/Img.vue",
+      "theme": "prose/img",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/Kbd": {
+      "file": "prose/Kbd.vue",
+      "theme": "prose/kbd",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [
+        "Kbd"
+      ],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/Li": {
+      "file": "prose/Li.vue",
+      "theme": "prose/li",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/Ol": {
+      "file": "prose/Ol.vue",
+      "theme": "prose/ol",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/P": {
+      "file": "prose/P.vue",
+      "theme": "prose/p",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/Pre": {
+      "file": "prose/Pre.vue",
+      "theme": "prose/pre",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [
+        "Button",
+        "prose/CodeIcon"
+      ],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/Prompt": {
+      "file": "prose/Prompt.vue",
+      "theme": "prose/prompt",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [
+        "Button",
+        "Icon"
+      ],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/Script": {
+      "file": "prose/Script.vue",
+      "theme": null,
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/Steps": {
+      "file": "prose/Steps.vue",
+      "theme": "prose/steps",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/Strong": {
+      "file": "prose/Strong.vue",
+      "theme": "prose/strong",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/Table": {
+      "file": "prose/Table.vue",
+      "theme": "prose/table",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/Tabs": {
+      "file": "prose/Tabs.vue",
+      "theme": "prose/tabs",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [
+        "Tabs"
+      ],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/TabsItem": {
+      "file": "prose/TabsItem.vue",
+      "theme": "prose/tabs-item",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/Tbody": {
+      "file": "prose/Tbody.vue",
+      "theme": "prose/tbody",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/Td": {
+      "file": "prose/Td.vue",
+      "theme": "prose/td",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/Th": {
+      "file": "prose/Th.vue",
+      "theme": "prose/th",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/Thead": {
+      "file": "prose/Thead.vue",
+      "theme": "prose/thead",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/Tr": {
+      "file": "prose/Tr.vue",
+      "theme": "prose/tr",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/Ul": {
+      "file": "prose/Ul.vue",
+      "theme": "prose/ul",
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/callout/Caution": {
+      "file": "prose/callout/Caution.vue",
+      "theme": null,
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/callout/Note": {
+      "file": "prose/callout/Note.vue",
+      "theme": null,
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/callout/Tip": {
+      "file": "prose/callout/Tip.vue",
+      "theme": null,
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    },
+    "prose/callout/Warning": {
+      "file": "prose/callout/Warning.vue",
+      "theme": null,
+      "themeGenerated": false,
+      "dataSlots": [],
+      "children": [],
+      "slots": [],
+      "variants": {},
+      "compoundVariants": 0
+    }
+  }
+}

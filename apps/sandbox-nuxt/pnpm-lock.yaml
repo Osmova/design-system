@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@iconify-json/lucide':
+        specifier: 1.2.166
+        version: 1.2.166
       '@nuxt/ui':
         specifier: 4.13.2
         version: 4.13.2(18683276895c32d32f334a7fc5e68723)
@@ -381,6 +384,9 @@ packages:
     peerDependencies:
       vue: '>=3.3.0'
 
+  '@iconify-json/lucide@1.2.166':
+    resolution: {integrity: sha512-PTGV6/FqmU+9aNHZJpsSnoNqFgOa65B3q2M4zdjWMyoVKi0FhxPev268OeK2jpWDLYM2cfdxIEsAVBYRDIt6Qg==}
+
   '@iconify/collections@1.0.777':
     resolution: {integrity: sha512-01qRawicMH2S01TM4Pb7lvl3Mie0SKJGfZfNTGK2jkD2OVBs2GErxMP/TwU4cCCcstq17PSN4Q0VfHxJZgeSPA==}
 
@@ -679,7 +685,7 @@ packages:
     resolution: {integrity: sha512-qKu/AkVM3+44ty9ieylsvSN6soeJRV/l7LXXXVjrq6NkPFQGhNnTU4K/h0/bGkd1VsiP42ZpWYfKXrNyCGcmaA==}
 
   '@osmova/design-system@file:core.tgz':
-    resolution: {integrity: sha512-alhspOiANjdZD1hqgw8ev1QK9GYTwQI/9BN+UoKCODt0NV9T5Ue574mbqMZC+ys6ZC0Nw//6NHl0pAjjEB7FRA==, tarball: file:core.tgz}
+    resolution: {integrity: sha512-D8UoF9VMourgzbzB88nKqMgLGKqh7S8X320ohEwBn4my0taY7gNuayyOX9TdqJIlkwGUK8QXUX1tKoIkaD616A==, tarball: file:core.tgz}
     version: 1.0.0-alpha.0
     engines: {node: '>=20.19 <27'}
     peerDependencies:
@@ -4070,6 +4076,10 @@ snapshots:
       '@floating-ui/dom': 1.8.0
       '@floating-ui/utils': 0.2.12
       vue: 3.5.47(typescript@5.9.3)
+
+  '@iconify-json/lucide@1.2.166':
+    dependencies:
+      '@iconify/types': 2.0.0
 
   '@iconify/collections@1.0.777':
     dependencies:

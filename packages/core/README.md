@@ -50,16 +50,19 @@ remembers the choice in `localStorage` (`ods.theme`; records from the Quasar pac
 | `./tailwind/dark` | Opt-in: Tailwind's `dark:` follows `data-ods-scheme` |
 | `./daisyui` | daisyUI 5 `ods` theme for the plugin path (`themes: false`) |
 | `./daisyui/cdn.css` | The same theme for the CDN path, loaded after daisyUI's `themes.css` |
-| `./nuxt-ui/theme.css` | Nuxt UI 4 `--ui-*` colours, text, backgrounds, borders and radius from the ODS tokens |
+| `./nuxt-ui/theme.css` | Nuxt UI 4 `--ui-*` colours, text, backgrounds, borders and radius, and the focus indicator, from the ODS tokens |
 | `./nuxt-ui` | `mergeSkins()` and `odsTwMergeConfig` for Nuxt UI's `app.config.ts` |
+| `./nuxt-ui/skins/default`, `./nuxt-ui/skins/shadcn` | One variant's Nuxt UI skin (`ui` data) for `mergeSkins()`; Tier 1 components |
+| `./nuxt-ui/skins/default.css`, `./nuxt-ui/skins/shadcn.css` | That skin's variables, and the Tailwind `@source` for its classes |
 
 ## Nuxt UI
 
 Tested with Nuxt 4.7.1, Nuxt UI 4.13.2 and Tailwind CSS 4.3.5, from the packed package, SSR and client-only routes.
 `@nuxt/ui` is not a peer dependency: no ODS entry imports anything from Nuxt UI, they only produce CSS and config.
 Every variant works at theme level: Nuxt UI components keep their own shapes and read the ODS colours, surfaces,
-borders and control radius through the `--ui-*` variables. Skinned variants, which also restyle component
-geometry, are not shipped yet.
+borders and control radius through the `--ui-*` variables. A skin also restyles component geometry and states,
+only in its own variant; the `default` and `shadcn` skins cover the 18 Tier 1 components.
+The skins' `--_ods-nx-*` variables are private to the skin layer, not a consumer API: they may change in any release.
 
 ODS owns colour mode. Turn off Nuxt UI's (do not install `@nuxtjs/color-mode`), put the bootstrap in the head and
 install the Vue plugin with the same options:
@@ -110,6 +113,27 @@ import { mergeSkins } from '@osmova/design-system/nuxt-ui'
 export default defineAppConfig({ ui: mergeSkins([], { /* your own ui config */ }) })
 ```
 
+To skin a variant, merge its skin and import its CSS (each skin you merge needs its CSS):
+
+```ts
+// app.config.ts
+import { mergeSkins } from '@osmova/design-system/nuxt-ui'
+import { defaultSkin } from '@osmova/design-system/nuxt-ui/skins/default'
+
+export default defineAppConfig({ ui: mergeSkins([defaultSkin], { /* your own ui config */ }) })
+```
+
+```css
+/* app/assets/main.css, after the lines above */
+@import "@osmova/design-system/nuxt-ui/skins/default.css";
+```
+
+Overriding a skinned part: change the ODS tokens (`--ods-*`), which the skins read, or pass ordinary utilities in
+`class`, `:ui` or your `ui` config. A skin class is unprefixed, so your utility for the same property replaces it
+through the class merge, in every variant. The skins add no CSS rules outside their classes and variables, and use at
+most 2 variant-prefixed classes per component (the `default` and `shadcn` skins use none).
+Nuxt UI has no Spinner component: the loading glyph is Nuxt UI's `loadingIcon`, sized and coloured by its host.
+
 Under a strict CSP, allow the bootstrap by its hash. It is the same string for the same options and package
 version, so compute the hash in `nuxt.config.ts` and it follows upgrades:
 
@@ -127,6 +151,27 @@ script, with the options as `data-ods-*` attributes on `<html>`, works under `sc
 but is not tested in a Nuxt app.
 
 The bridge applies on `<html>` only: Nuxt UI's nested `.dark` / `.light` regions are not supported.
+It also draws the keyboard focus indicator of Nuxt UI parts (`[data-slot]:focus-visible`), on every variant and skin:
+outline colour and ring colour `--ods-stroke-focus`, outline width `--ods-focus-ring-width`, offset
+`--ods-focus-ring-offset` but at least 1px, so the outline never merges with a solid fill. A focused invalid field keeps
+`--ods-stroke-error` on its edge inside the outline, also when `aria-invalid` is on its group (PinInput, RadioGroup).
+Menu and listbox items (dropdown and context menus, select, select and input menus, listbox, command palette) draw the
+same outline inside their edge, because their popup or list clips it, on the item that has keyboard focus or, while a
+text field drives the list, on its active option. Any other highlighted item, under the pointer or in a list without
+focus, draws none. The rules sit in `@layer utilities` above Nuxt UI's `focus-visible:` classes, so change the
+indicator through those tokens, not `ui` classes. The selector is any `[data-slot]` element: in an ODS-themed app it also
+restyles the focus outline of other components that use `data-slot`, such as shadcn-vue's.
+Browser-tested at 3:1 or more, on every variant, shadcn base colour and accent, ink colour and scheme: primary and
+neutral Button (solid, outline, ghost, and soft in primary), Input, Textarea, Select, Checkbox, RadioGroup, Switch and
+Tabs, an invalid Input, Select, PinInput and RadioGroup, and the items of DropdownMenu, Select and SelectMenu. For the
+same parts, on the `default` variant in the light scheme only, the tests also check the painted pixels at the middle of
+each side, with and without forced colours. Which item shows the outline is tested on DropdownMenu, SelectMenu,
+InputMenu, Listbox and CommandPalette, on `default` light. Other parts are not tested. Those that draw focus on a
+pseudo-element or a parent (such as NavigationMenu, Tree and InputTags) keep Nuxt UI's own indicator, and Listbox keeps
+Nuxt UI's outline on its root in addition to the item's.
+`--ui-text-dimmed` reads `--ods-field-placeholder`, which equals `--ods-text-muted` in every shipped variant, so dimmed
+and muted text look the same: intended, because ODS has no text grade below muted that keeps 4.5:1 against the page.
+A variant that sets a lighter placeholder changes dimmed text with it. `--ui-text-toned` equals `--ui-text` the same way.
 On the `ink` variant every role but `error` uses its single ink, so Nuxt UI colour props do not tell them apart.
 
 ## Sass

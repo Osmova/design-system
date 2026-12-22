@@ -1,4 +1,4 @@
-// N1 prototype (decision 13): variable-first default skin on Button and Input, merged by mergeSkins.
+// N1 (decision 13): the shipped variable-first default skin on Button and Input, merged by mergeSkins.
 import { realpathSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
@@ -20,19 +20,18 @@ test('default variant: skinned sizes, fill and radius read ODS tokens; theme var
     const { ods } = window as any
     return {
       sm: ods.length('var(--ods-button-size-sm)'), md: ods.length('var(--ods-button-size-md)'), lg: ods.length('var(--ods-button-size-lg)'),
-      px: ods.length('var(--ods-button-padding-inline)'), field: ods.length('var(--ods-field-size-md)'), radius: ods.length('var(--ods-radius-field)'),
+      px: ods.length('var(--ods-button-padding-inline)'), pxDense: ods.length('var(--ods-button-dense-padding-inline)'), field: ods.length('var(--ods-field-size-md)'), radius: ods.length('var(--ods-radius-field)'),
       fill: ods.resolve('var(--ods-color-primary)'), hover: ods.resolve('var(--ods-color-primary-hover)'), text: ods.resolve('var(--ods-text-on-primary)'),
     }
   })
   for (const size of ['sm', 'md', 'lg'] as const) {
     const b = await page.$eval(`#skin-${size}`, box)
     expect(b.h, size).toBeCloseTo(tokens[size], 1)
-    expect(b.px, size).toBeCloseTo(tokens.px, 1)
+    expect(b.px, size).toBeCloseTo(size === 'sm' ? tokens.pxDense : tokens.px, 1)
   }
   const md = await page.$eval('#skin-md', box)
   expect(md.bg).toBe(tokens.fill)
   expect(md.color).toBe(tokens.text)
-  expect(md.shadow).not.toBe('none')
   // Compound precedence: the skin's compound replaced Nuxt UI's primary/solid classes through twMerge.
   expect(md.cls).not.toMatch(/(^| )(bg-primary|text-inverted|hover:bg-primary\/75)( |$)/)
   expect(md.cls.indexOf('px-2.5')).toBe(-1)
@@ -47,7 +46,8 @@ test('default variant: skinned sizes, fill and radius read ODS tokens; theme var
   // Theme-level variants render the merged classes with Nuxt UI's values (control has no skin).
   const control = await browser.newPage()
   await page.mouse.move(0, 0)
-  for (const variant of ['win', 'shadcn'] as const) {
+  // shadcn is skinned: the harness asserts it against tests/tier1/expect/shadcn.ts.
+  for (const variant of ['win'] as const) {
     await seed(page, ODS, { variant, mode: 'dark' })
     await seed(control, CONTROL, { variant, mode: 'dark' })
     await Promise.all([page.goto('/skin', { waitUntil: 'networkidle' }), control.goto(`${CONTROL}/skin`, { waitUntil: 'networkidle' })])
@@ -61,7 +61,7 @@ test('default variant: skinned sizes, fill and radius read ODS tokens; theme var
   await control.close()
 })
 
-test('consumer overrides: unprefixed classes replace variable-first slot classes; prefixed ones need the prefix', async ({ page }) => {
+test('consumer overrides: unprefixed classes and the ui prop replace skin classes; token overrides reach them', async ({ page }) => {
   await seed(page, ODS, { variant: 'default', mode: 'light' })
   await page.goto('/skin', { waitUntil: 'networkidle' })
   await settle(page)
@@ -71,9 +71,14 @@ test('consumer overrides: unprefixed classes replace variable-first slot classes
   expect((await page.$eval('#override-ui', box)).h).toBe(28)
   const input = await page.$eval('#override-input', box)
   expect([input.h, input.radius]).toEqual([48, 0])
-  // Prefixed (structural) skin class: unprefixed overrides lose in the variant, prefixed ones win.
-  expect((await page.$eval('#override-shadow', box)).shadow).not.toBe('none')
-  expect((await page.$eval('#override-shadow-prefixed', box)).shadow).toMatch(/^(none|rgba\(0, 0, 0, 0\) 0px 0px 0px 0px(, rgba\(0, 0, 0, 0\) 0px 0px 0px 0px)*)$/)
+  // A token override reaches the skinned parts: the skins read --ods-* only through their variables.
+  await page.evaluate(() => {
+    document.documentElement.style.setProperty('--ods-button-size-md', '3.5rem')
+    document.documentElement.style.setProperty('--ods-color-primary', 'rgb(1, 2, 3)')
+  })
+  await settle(page) // Button transitions its colours
+  const md = await page.$eval('#skin-md', box)
+  expect([md.h, md.bg]).toEqual([56, 'rgb(1, 2, 3)'])
 })
 
 test('the twMerge config keeps text-ods-* sizes next to colours; without it the size is lost', async ({ page }) => {

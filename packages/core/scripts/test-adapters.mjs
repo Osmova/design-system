@@ -10,7 +10,7 @@ import { compile } from '@tailwindcss/node'
 import { parse, walk } from 'css-tree'
 import postcss from 'postcss'
 import { PALETTE_ATTRS, PINNED_CASES, paletteCases, scanPalettes } from '../../../apps/sandbox-daisyui/tests/cases.mjs'
-import { CDN_FONTS, DAISYUI, NUXT_UI, NUXT_UI_SCOPE, SHADCN_ERROR, TAILWIND_DEFAULTS, generate, isEntry, tailwindEntries, tokenSets } from './build-adapters.mjs'
+import { CDN_FONTS, DAISYUI, NUXT_UI, NUXT_UI_FOCUS, NUXT_UI_SCOPE, SHADCN_ERROR, TAILWIND_DEFAULTS, generate, isEntry, tailwindEntries, tokenSets } from './build-adapters.mjs'
 import { VARIANTS, compileTokens } from './build-tokens.mjs'
 
 const root = new URL('../', import.meta.url)
@@ -93,6 +93,12 @@ test('every theme name compiles through Tailwind to its ODS variable', async () 
     assert.match(rule, new RegExp(`var\\(--ods-${name}\\)`), candidates[i])
   })
   assert.match(css, /html,:host\{[^}]*font-family:var\(--ods-font-family,/)
+  assert.match(css, /code,kbd,samp,pre\{font-family:var\(--ods-font-family-mono,/)
+})
+
+test('the font-mono utility reads the ODS mono family, and the preflight defaults stay on ODS', async () => {
+  const css = minify(await build('@import "tailwindcss"; @import "./tailwind/theme.css";', ['font-mono']))
+  assert.match(css, /\.font-mono\{font-family:var\(--ods-font-family-mono\)\}/)
   assert.match(css, /code,kbd,samp,pre\{font-family:var\(--ods-font-family-mono,/)
 })
 
@@ -232,12 +238,36 @@ test('the Nuxt UI bridge sets every --ui-* of the table once, in @layer theme, o
   const tree = postcss.parse(read('nuxt-ui/theme.css'))
   const rules = []
   tree.walkRules((rule) => rules.push(rule))
-  assert.deepEqual(rules.map((r) => r.selector), [NUXT_UI_SCOPE, `html${SHADCN_ERROR.selector}`])
-  for (const rule of rules) assert.equal(`${rule.parent.name} ${rule.parent.params}`, 'layer theme')
+  assert.deepEqual(rules.map((r) => r.selector), [NUXT_UI_SCOPE, `html${SHADCN_ERROR.selector}`, ...NUXT_UI_FOCUS.map((r) => r.selector)])
+  for (const rule of rules.slice(0, 2)) assert.equal(`${rule.parent.name} ${rule.parent.params}`, 'layer theme')
   const [bridge, error] = rules
   assert.deepEqual(bridge.nodes.map((d) => d.prop), NUXT_UI.map(([name]) => name))
   assert.deepEqual(error.nodes.map((d) => `${d.prop}: ${d.value}`), ['--ui-error: var(--ods-shadcn-destructive)'])
   assert.equal(bridge.nodes.find((d) => d.prop === '--ui-radius').value, 'calc(var(--ods-radius-control) / 1.5)')
+})
+
+test('the Nuxt UI bridge draws the focus indicator of every Nuxt UI part from the ODS focus tokens, above the theme utilities', () => {
+  const tree = postcss.parse(read('nuxt-ui/theme.css'))
+  const rules = []
+  tree.walkRules((rule) => rules.push(rule))
+  // Utilities layer, (0,3,1) or more: outweighs Nuxt UI's `focus-visible:*` (0,2,0) and colour (0,1,0) classes.
+  const focus = rules.filter((r) => r.parent.params === 'utilities')
+  assert.deepEqual(focus.map((r) => [r.selector, r.nodes.map((d) => `${d.prop}: ${d.value}`)]), [
+    ['html[data-ods-variant] [data-slot]:focus-visible', [
+      'outline-color: var(--ods-stroke-focus)',
+      'outline-width: var(--ods-focus-ring-width)',
+      // At least a 1px gap: an outline that touches a solid fill of a near colour does not show.
+      'outline-offset: max(var(--ods-focus-ring-offset), 1px)',
+      '--tw-ring-color: var(--ods-stroke-focus)',
+    ]],
+    // An invalid field, or one in an invalid group, keeps the error colour on its edge; the outline stays the focus colour.
+    ['html[data-ods-variant] [data-slot]:is([aria-invalid=true], [aria-invalid=true] *):focus-visible', ['--tw-ring-color: var(--ods-stroke-error)']],
+    // Menu and listbox items: Nuxt UI resets their outline, and their popup clips anything outside them.
+    ['html[data-ods-variant] [data-slot=item]:is([role^=menuitem], [role=option]):not([data-disabled]):is(:focus-visible, [data-highlighted]:not(:focus, [data-state=open], [data-slot=root]:not(:has(:is(input, textarea, [contenteditable]):focus)) *, [role=listbox]:has([role=option]:focus) *))', [
+      'outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus)',
+      'outline-offset: calc(var(--ods-focus-ring-width) * -1)',
+    ]],
+  ])
 })
 
 test('the generated Tailwind keys list every ODS theme key by namespace', async () => {

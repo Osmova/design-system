@@ -29,3 +29,22 @@
     --ui-error: var(--ods-shadcn-destructive);
   }
 }
+
+/* Focus: every Nuxt UI part draws its indicator from the ODS focus tokens (3:1 against the page). */
+@layer utilities {
+  html[data-ods-variant] [data-slot]:focus-visible {
+    outline-color: var(--ods-stroke-focus);
+    outline-width: var(--ods-focus-ring-width);
+    outline-offset: max(var(--ods-focus-ring-offset), 1px);
+    --tw-ring-color: var(--ods-stroke-focus);
+  }
+
+  html[data-ods-variant] [data-slot]:is([aria-invalid=true], [aria-invalid=true] *):focus-visible {
+    --tw-ring-color: var(--ods-stroke-error);
+  }
+
+  html[data-ods-variant] [data-slot=item]:is([role^=menuitem], [role=option]):not([data-disabled]):is(:focus-visible, [data-highlighted]:not(:focus, [data-state=open], [data-slot=root]:not(:has(:is(input, textarea, [contenteditable]):focus)) *, [role=listbox]:has([role=option]:focus) *)) {
+    outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus);
+    outline-offset: calc(var(--ods-focus-ring-width) * -1);
+  }
+}

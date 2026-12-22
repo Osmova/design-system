@@ -21,7 +21,7 @@ export const TAILWIND = [
 ]
 
 // Tailwind defaults rebound to ODS on purpose (global effect).
-export const TAILWIND_DEFAULTS = { '--default-font-family': 'font-family', '--default-mono-font-family': 'font-family-mono' }
+export const TAILWIND_DEFAULTS = { '--default-font-family': 'font-family', '--default-mono-font-family': 'font-family-mono', '--font-mono': 'font-family-mono' }
 
 // Font variables the precompiled daisyUI CSS reads (CDN path, no Tailwind).
 export const CDN_FONTS = { '--default-font-family': 'font-family', '--font-mono': 'font-family-mono' }
@@ -65,6 +65,8 @@ export const DAISYUI = [
 
 // Nuxt UI `--ui-*` <- ODS. Roles take the text-grade ink (outline/link text, focus) and the page as
 // inverted text, as the daisyUI table does; `--ui-radius` x 1.5 is Nuxt UI's `rounded-md`.
+// Dimmed text is the placeholder, equal to muted in every shipped variant (no grade below muted keeps
+// 4.5:1), and toned text is body text: both collapses are intended.
 export const NUXT_UI = [
   ['--ui-primary', 'fg-primary'],
   ['--ui-secondary', 'fg-secondary'],
@@ -92,6 +94,39 @@ export const NUXT_UI = [
 
 // (0,1,1) outweighs the `:root`, `.light` and `.dark` blocks Nuxt UI injects in any order.
 export const NUXT_UI_SCOPE = 'html[data-ods-variant]'
+
+// Focus indicator of every Nuxt UI part (each renders data-slot), from the ODS focus tokens. Nuxt UI
+// draws focus as a 25% role-colour outline or a role ring, often under 3:1 against the page. In
+// @layer utilities at (0,3,1) or more, these rules outweigh Nuxt UI's `focus-visible:*` (0,2,0) and
+// colour (0,1,0) classes. The first leaves the outline style and the ring width to Nuxt UI, so parts
+// without either draw none.
+export const NUXT_UI_FOCUS = [
+  {
+    selector: `${NUXT_UI_SCOPE} [data-slot]:focus-visible`,
+    declarations: [
+      ['outline-color', 'var(--ods-stroke-focus)'],
+      ['outline-width', 'var(--ods-focus-ring-width)'],
+      // shadcn's offset is 0: the outline would merge with a solid fill close to the focus colour.
+      ['outline-offset', 'max(var(--ods-focus-ring-offset), 1px)'],
+      ['--tw-ring-color', 'var(--ods-stroke-focus)'],
+    ],
+  },
+  // An invalid field keeps the error colour on its edge; the outline stays the focus colour. PinInput
+  // and RadioGroup set aria-invalid on a wrapper of the focused element.
+  { selector: `${NUXT_UI_SCOPE} [data-slot]:is([aria-invalid=true], [aria-invalid=true] *):focus-visible`, declarations: [['--tw-ring-color', 'var(--ods-stroke-error)']] },
+  // Menu and listbox items: Nuxt UI resets their outline, and the popup clips what is drawn outside
+  // them. A highlighted item without DOM focus is a combobox's active option; one with DOM focus but
+  // not :focus-visible is under the pointer, and an open submenu's trigger has handed focus on. Reka's
+  // Listbox also highlights without focus, on mount and on hover: no indicator in a root whose text
+  // field does not have focus, nor in a list where another option has it.
+  {
+    selector: `${NUXT_UI_SCOPE} [data-slot=item]:is([role^=menuitem], [role=option]):not([data-disabled]):is(:focus-visible, [data-highlighted]:not(:focus, [data-state=open], [data-slot=root]:not(:has(:is(input, textarea, [contenteditable]):focus)) *, [role=listbox]:has([role=option]:focus) *))`,
+    declarations: [
+      ['outline', 'var(--ods-focus-ring-width) solid var(--ods-stroke-focus)'],
+      ['outline-offset', 'calc(var(--ods-focus-ring-width) * -1)'],
+    ],
+  },
+]
 
 const SCHEMES = { dark: '[data-ods-scheme=dark]', light: ':root:not([data-ods-scheme=dark])' }
 const scope = (selector) => `(&:where(${selector}, ${selector} *))`
@@ -136,7 +171,8 @@ function tailwindKeys(entries) {
 
 export function generate(names, shadcn) {
   const tailwind = tailwindEntries(names)
-  requireNames(names, [...Object.values(TAILWIND_DEFAULTS), ...Object.values(CDN_FONTS), ...tableNames(DAISYUI), ...tableNames(NUXT_UI)], 'adapter table')
+  const focusNames = NUXT_UI_FOCUS.flatMap((r) => r.declarations).flatMap(([, value]) => [...value.matchAll(/var\(--ods-([\w-]+)\)/g)].map((m) => m[1]))
+  requireNames(names, [...Object.values(TAILWIND_DEFAULTS), ...Object.values(CDN_FONTS), ...tableNames(DAISYUI), ...tableNames(NUXT_UI), ...focusNames], 'adapter table')
   requireNames(shadcn ?? [], [SHADCN_ERROR.declaration[1]], 'shadcn error override')
   const errorOverride = `{\n  ${SHADCN_ERROR.declaration[0]}: var(--ods-${SHADCN_ERROR.declaration[1]});\n}`
   // Nested themes keep the override until an element rebinds fg-negative: a variant or dark scheme.
@@ -155,12 +191,13 @@ export function generate(names, shadcn) {
   const daisy = (indent) => DAISYUI.map(([name, source]) => `${indent}${name}: ${daisyValue(source)};`).join('\n')
   const nuxt = NUXT_UI.map(([name, source]) => `    ${name}: ${daisyValue(source)};`).join('\n')
   const nuxtError = `{\n    --ui-error: var(--ods-${SHADCN_ERROR.declaration[1]});\n  }`
+  const nuxtFocus = NUXT_UI_FOCUS.map((r) => `  ${r.selector} {\n${r.declarations.map(([prop, value]) => `    ${prop}: ${value};`).join('\n')}\n  }`).join('\n\n')
   const keys = JSON.stringify(tailwindKeys(tailwind), null, 2).replaceAll('"', "'")
   return {
     'tailwind/theme.css': `${HEADER}@theme inline {\n${theme.join('\n')}\n}\n\n${variants.join('\n')}\n`,
     'tailwind/dark.css': `${HEADER}@custom-variant dark ${scope(SCHEMES.dark)};\n`,
     'daisyui/theme.css': `${HEADER}@layer base {\n  :where(:root), [data-theme=ods] {\n${daisy('    ')}\n  }\n\n  ${selector},\n  ${nested} ${errorOverride.replaceAll('\n', '\n  ')}\n}\n`,
-    'nuxt-ui/theme.css': `${HEADER}@layer theme {\n  ${NUXT_UI_SCOPE} {\n${nuxt}\n  }\n\n  html${selector} ${nuxtError}\n}\n`,
+    'nuxt-ui/theme.css': `${HEADER}@layer theme {\n  ${NUXT_UI_SCOPE} {\n${nuxt}\n  }\n\n  html${selector} ${nuxtError}\n}\n\n/* Focus: every Nuxt UI part draws its indicator from the ODS focus tokens (3:1 against the page). */\n@layer utilities {\n${nuxtFocus}\n}\n`,
     'src/nuxt-ui/theme-keys.ts': `${HEADER.replace('/*', '//').replace(' */', '')}export const ODS_TAILWIND_KEYS = ${keys} as const\n`,
     'daisyui/cdn.css': `${HEADER}/* Root-scoped: overrides the bundled themes on <html> only; nested data-theme is unsupported. */\n:root[data-ods-variant] {\n  color-scheme: light;\n${daisy('  ')}\n${cdnFonts}\n}\n\n:root[data-ods-variant]${SCHEMES.dark} {\n  color-scheme: dark;\n}\n\n:root${SHADCN_ERROR.selector} ${errorOverride}\n`,
   }

@@ -1,0 +1,23 @@
+// Class strings every Nuxt UI skin uses for the properties skins share. Two skins that set one
+// property must spell it identically, or twMerge erases the earlier skin's class when they merge.
+// Owned by the default lane: other skin lanes request additions here and never edit it.
+// Class strings stay literal: Tailwind scans the built file.
+
+// Focus outline: Nuxt UI's 3px outline at a quarter of the colour becomes the ODS focus stroke and width
+// (the bridge, nuxt-ui/theme.css, draws the same on every variant; these keep a skin right without it).
+export const FOCUS = 'outline-[color:var(--_ods-nx-focus-paint,color-mix(in_oklab,var(--_ods-nx-role-line)_25%,transparent))] focus-visible:outline-[length:var(--_ods-nx-focus-width,3px)]'
+export const FOCUS_EDGE = 'focus-visible:ring-[color:var(--_ods-nx-focus-edge,var(--_ods-nx-role-line))]'
+
+// Outlined field frame shared by Input, Textarea and the Select trigger.
+export const FIELD_FRAME = 'bg-[color:var(--_ods-nx-field-bg,var(--ui-bg))] ring-[color:var(--_ods-nx-field-stroke,var(--ui-border-accented))] shadow-[var(--_ods-nx-field-shadow,0_0_#0000)] disabled:bg-[color:var(--_ods-nx-field-bg-disabled,var(--ui-bg))]'
+// Read-only text fields swap the ring for a dashed edge (a disabled field is read-only too: excluded).
+export const FIELD_READONLY = 'read-only:not-disabled:ring-[length:var(--_ods-nx-field-readonly-ring,1px)] read-only:not-disabled:border-[length:var(--_ods-nx-field-readonly-border,0px)] read-only:not-disabled:[border-style:var(--_ods-nx-field-readonly-style,solid)] read-only:not-disabled:border-[color:var(--_ods-nx-field-readonly-stroke,currentColor)]'
+export const FIELD_INVALID = 'ring-[color:var(--_ods-nx-field-invalid-stroke,var(--ui-error))] shadow-[var(--_ods-nx-field-invalid-halo,0_0_#0000)]'
+
+// Disabled dimming: on the part itself, or on a Reka item marked data-disabled.
+export const DISABLED = 'opacity-[var(--_ods-nx-disabled-opacity,0.75)]'
+export const DISABLED_ITEM = 'data-disabled:opacity-[var(--_ods-nx-disabled-opacity,0.75)]'
+
+// Checkbox and radio box: control stroke, the role stroke once checked (focus keeps its ring).
+export const CHECK_BASE = 'ring-[color:var(--_ods-nx-check-stroke,var(--ui-border-accented))] not-focus-visible:data-[state=checked]:ring-[color:var(--_ods-nx-check-stroke-on,var(--ui-border-accented))]'
+export const CHECK_LABEL = 'font-[number:var(--_ods-nx-check-label-weight,500)] text-[color:var(--_ods-nx-check-label-text,var(--ui-text))]'

@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import type { Page } from '@playwright/test'
 
 export const VARIANTS = ['default', 'win', 'ink', 'one', 'term', 'shadcn', 'zen', 'glass'] as const
@@ -13,7 +13,7 @@ export const read = (specifier: string) => readFileSync(require.resolve(specifie
 /** Writes a report or screenshot for review (`ODS_EVIDENCE` dir, else test-results/evidence). */
 export function evidence(name: string, body: string | Buffer) {
   const dir = process.env.ODS_EVIDENCE ?? 'test-results/evidence'
-  mkdirSync(dir, { recursive: true })
+  mkdirSync(dirname(join(dir, name)), { recursive: true })
   writeFileSync(join(dir, name), body)
 }
 
@@ -47,7 +47,8 @@ export async function installHelpers(page: Page) {
   await page.evaluate(() => {
     const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
     const probe = document.createElement('i')
-    probe.style.cssText = 'position:absolute;visibility:hidden'
+    // Forced colours would replace the probe's colour with the system one.
+    probe.style.cssText = 'position:absolute;visibility:hidden;forced-color-adjust:none'
     document.body.append(probe)
     const rgba = (color: string) => {
       ctx.clearRect(0, 0, 1, 1)
@@ -82,9 +83,10 @@ export async function installHelpers(page: Page) {
   })
 }
 
-/** Waits until no CSS transition runs (Nuxt UI parts use `transition-colors`). */
+/** Waits until no CSS transition or finite animation runs (transitions, overlay enter animations). */
 export async function settle(page: Page) {
-  await page.waitForFunction(() => document.getAnimations().every((a) => !(a instanceof CSSTransition) || a.playState !== 'running'))
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'
+    || (a instanceof CSSAnimation && a.effect?.getComputedTiming().iterations === Infinity)))
 }
 
 /** Clicks the switcher like a user; resolves once the runtime has written both markers. */
@@ -102,7 +104,7 @@ export async function switchTo(page: Page, variant: string, scheme: 'light' | 'd
 export const COMPARED = [
   'color', 'background-color', 'background-image', 'border-top-color', 'border-top-width', 'border-top-style',
   'border-bottom-color', 'border-left-color', 'border-right-color', 'border-radius', 'border-top-left-radius',
-  'box-shadow', 'outline-color', 'outline-width', 'outline-style', 'opacity', 'padding-top', 'padding-right',
+  'box-shadow', 'outline-color', 'outline-width', 'outline-style', 'outline-offset', 'opacity', 'padding-top', 'padding-right',
   'padding-bottom', 'padding-left', 'margin-top', 'margin-bottom', 'gap', 'font-size', 'font-weight',
   'line-height', 'letter-spacing', 'text-transform', 'height', 'display', 'color-scheme', 'fill', 'stroke',
 ]

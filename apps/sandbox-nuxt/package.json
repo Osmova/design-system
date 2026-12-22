@@ -8,6 +8,7 @@
     "test": "node scripts/run-packed.mjs"
   },
   "dependencies": {
+    "@iconify-json/lucide": "1.2.166",
     "@nuxt/ui": "4.13.2",
     "@osmova/design-system": "file:core.tgz",
     "nuxt": "4.7.1",
