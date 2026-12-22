@@ -1,7 +1,7 @@
 {
   "library": "@nuxt/ui",
   "version": "4.13.2",
-  "sourceHash": "sha256-Jwm/sod/r30HmSguZq2Mxy7Gd5gUT8mPGmM7C7nboP4=",
+  "sourceHash": "sha256-2KgB1QjRLEYHz6nAwFzFvMWH7kb1l4qpWSIsbDeVb7Y=",
   "fixture": "/tier1",
   "components": {
     "Alert": {

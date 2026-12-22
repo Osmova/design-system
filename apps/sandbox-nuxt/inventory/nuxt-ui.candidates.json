@@ -1,7 +1,7 @@
 {
   "library": "@nuxt/ui",
   "version": "4.13.2",
-  "sourceHash": "sha256-Jwm/sod/r30HmSguZq2Mxy7Gd5gUT8mPGmM7C7nboP4=",
+  "sourceHash": "sha256-2KgB1QjRLEYHz6nAwFzFvMWH7kb1l4qpWSIsbDeVb7Y=",
   "components": {
     "Accordion": {
       "file": "Accordion.vue",
@@ -5822,63 +5822,74 @@
     "prose/A": {
       "file": "prose/A.vue",
       "theme": "prose/a",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [
         "Link"
       ],
-      "slots": [],
+      "slots": [
+        "base"
+      ],
       "variants": {},
       "compoundVariants": 0
     },
     "prose/Accordion": {
       "file": "prose/Accordion.vue",
       "theme": "prose/accordion",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [
         "Accordion"
       ],
-      "slots": [],
+      "slots": [
+        "root",
+        "trigger"
+      ],
       "variants": {},
       "compoundVariants": 0
     },
     "prose/AccordionItem": {
       "file": "prose/AccordionItem.vue",
       "theme": "prose/accordion-item",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [],
-      "slots": [],
+      "slots": [
+        "base"
+      ],
       "variants": {},
       "compoundVariants": 0
     },
     "prose/Badge": {
       "file": "prose/Badge.vue",
       "theme": "prose/badge",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [
         "Badge"
       ],
-      "slots": [],
+      "slots": [
+        "base"
+      ],
       "variants": {},
       "compoundVariants": 0
     },
     "prose/Blockquote": {
       "file": "prose/Blockquote.vue",
       "theme": "prose/blockquote",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [],
-      "slots": [],
+      "slots": [
+        "base"
+      ],
       "variants": {},
       "compoundVariants": 0
     },
     "prose/Callout": {
       "file": "prose/Callout.vue",
       "theme": "prose/callout",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [
         "externalIcon",
         "icon"
@@ -5887,71 +5898,141 @@
         "Icon",
         "Link"
       ],
-      "slots": [],
-      "variants": {},
-      "compoundVariants": 0
+      "slots": [
+        "base",
+        "icon",
+        "externalIcon"
+      ],
+      "variants": {
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "to": [
+          "true"
+        ]
+      },
+      "compoundVariants": 7
     },
     "prose/Card": {
       "file": "prose/Card.vue",
       "theme": "prose/card",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [
         "Icon",
         "Link"
       ],
-      "slots": [],
-      "variants": {},
-      "compoundVariants": 0
+      "slots": [
+        "base",
+        "icon",
+        "title",
+        "description",
+        "externalIcon"
+      ],
+      "variants": {
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ],
+        "to": [
+          "true"
+        ],
+        "title": [
+          "true"
+        ]
+      },
+      "compoundVariants": 7
     },
     "prose/CardGroup": {
       "file": "prose/CardGroup.vue",
       "theme": "prose/card-group",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [],
-      "slots": [],
+      "slots": [
+        "base"
+      ],
       "variants": {},
       "compoundVariants": 0
     },
     "prose/Code": {
       "file": "prose/Code.vue",
       "theme": "prose/code",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [],
-      "slots": [],
-      "variants": {},
+      "slots": [
+        "base"
+      ],
+      "variants": {
+        "color": [
+          "primary",
+          "secondary",
+          "success",
+          "info",
+          "warning",
+          "error",
+          "neutral"
+        ]
+      },
       "compoundVariants": 0
     },
     "prose/CodeCollapse": {
       "file": "prose/CodeCollapse.vue",
       "theme": "prose/code-collapse",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [
         "Button"
       ],
-      "slots": [],
-      "variants": {},
+      "slots": [
+        "root",
+        "footer",
+        "trigger",
+        "triggerIcon"
+      ],
+      "variants": {
+        "open": [
+          "true",
+          "false"
+        ]
+      },
       "compoundVariants": 0
     },
     "prose/CodeGroup": {
       "file": "prose/CodeGroup.vue",
       "theme": "prose/code-group",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [
         "prose/CodeIcon"
       ],
-      "slots": [],
+      "slots": [
+        "root",
+        "list",
+        "indicator",
+        "trigger",
+        "triggerIcon",
+        "triggerLabel"
+      ],
       "variants": {},
       "compoundVariants": 0
     },
     "prose/CodeIcon": {
       "file": "prose/CodeIcon.vue",
       "theme": "prose/code-icon",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [
         "Icon"
@@ -5963,210 +6044,313 @@
     "prose/CodePreview": {
       "file": "prose/CodePreview.vue",
       "theme": "prose/code-preview",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [],
-      "slots": [],
-      "variants": {},
+      "slots": [
+        "root",
+        "preview",
+        "code"
+      ],
+      "variants": {
+        "code": [
+          "true"
+        ]
+      },
       "compoundVariants": 0
     },
     "prose/CodeTree": {
       "file": "prose/CodeTree.vue",
       "theme": "prose/code-tree",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [
         "Icon",
         "prose/CodeIcon"
       ],
-      "slots": [],
-      "variants": {},
+      "slots": [
+        "root",
+        "list",
+        "item",
+        "listWithChildren",
+        "itemWithChildren",
+        "link",
+        "linkLeadingIcon",
+        "linkLabel",
+        "linkTrailing",
+        "linkTrailingIcon",
+        "content"
+      ],
+      "variants": {
+        "active": [
+          "true",
+          "false"
+        ]
+      },
       "compoundVariants": 0
     },
     "prose/Collapsible": {
       "file": "prose/Collapsible.vue",
       "theme": "prose/collapsible",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [
         "Collapsible",
         "Icon"
       ],
-      "slots": [],
+      "slots": [
+        "root",
+        "trigger",
+        "triggerIcon",
+        "triggerLabel",
+        "content"
+      ],
       "variants": {},
       "compoundVariants": 0
     },
     "prose/Em": {
       "file": "prose/Em.vue",
       "theme": "prose/em",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [],
-      "slots": [],
+      "slots": [
+        "base"
+      ],
       "variants": {},
       "compoundVariants": 0
     },
     "prose/Field": {
       "file": "prose/Field.vue",
       "theme": "prose/field",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [],
-      "slots": [],
+      "slots": [
+        "root",
+        "container",
+        "name",
+        "wrapper",
+        "required",
+        "type",
+        "description"
+      ],
       "variants": {},
       "compoundVariants": 0
     },
     "prose/FieldGroup": {
       "file": "prose/FieldGroup.vue",
       "theme": "prose/field-group",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [],
-      "slots": [],
+      "slots": [
+        "base"
+      ],
       "variants": {},
       "compoundVariants": 0
     },
     "prose/H1": {
       "file": "prose/H1.vue",
       "theme": "prose/h1",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [],
-      "slots": [],
+      "slots": [
+        "base",
+        "link"
+      ],
       "variants": {},
       "compoundVariants": 0
     },
     "prose/H2": {
       "file": "prose/H2.vue",
       "theme": "prose/h2",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [
         "Icon"
       ],
-      "slots": [],
+      "slots": [
+        "base",
+        "leading",
+        "leadingIcon",
+        "link"
+      ],
       "variants": {},
       "compoundVariants": 0
     },
     "prose/H3": {
       "file": "prose/H3.vue",
       "theme": "prose/h3",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [
         "Icon"
       ],
-      "slots": [],
+      "slots": [
+        "base",
+        "leading",
+        "leadingIcon",
+        "link"
+      ],
       "variants": {},
       "compoundVariants": 0
     },
     "prose/H4": {
       "file": "prose/H4.vue",
       "theme": "prose/h4",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [],
-      "slots": [],
+      "slots": [
+        "base",
+        "link"
+      ],
       "variants": {},
       "compoundVariants": 0
     },
     "prose/Hr": {
       "file": "prose/Hr.vue",
       "theme": "prose/hr",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [],
-      "slots": [],
+      "slots": [
+        "base"
+      ],
       "variants": {},
       "compoundVariants": 0
     },
     "prose/Icon": {
       "file": "prose/Icon.vue",
       "theme": "prose/icon",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [
         "Icon"
       ],
-      "slots": [],
+      "slots": [
+        "base"
+      ],
       "variants": {},
       "compoundVariants": 0
     },
     "prose/Img": {
       "file": "prose/Img.vue",
       "theme": "prose/img",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [],
-      "slots": [],
-      "variants": {},
-      "compoundVariants": 0
+      "slots": [
+        "base",
+        "overlay",
+        "content",
+        "zoomedImage"
+      ],
+      "variants": {
+        "zoom": [
+          "true"
+        ],
+        "open": [
+          "true"
+        ],
+        "width": [
+          "false"
+        ]
+      },
+      "compoundVariants": 1
     },
     "prose/Kbd": {
       "file": "prose/Kbd.vue",
       "theme": "prose/kbd",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [
         "Kbd"
       ],
-      "slots": [],
+      "slots": [
+        "base"
+      ],
       "variants": {},
       "compoundVariants": 0
     },
     "prose/Li": {
       "file": "prose/Li.vue",
       "theme": "prose/li",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [],
-      "slots": [],
+      "slots": [
+        "base"
+      ],
       "variants": {},
       "compoundVariants": 0
     },
     "prose/Ol": {
       "file": "prose/Ol.vue",
       "theme": "prose/ol",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [],
-      "slots": [],
+      "slots": [
+        "base"
+      ],
       "variants": {},
       "compoundVariants": 0
     },
     "prose/P": {
       "file": "prose/P.vue",
       "theme": "prose/p",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [],
-      "slots": [],
+      "slots": [
+        "base"
+      ],
       "variants": {},
       "compoundVariants": 0
     },
     "prose/Pre": {
       "file": "prose/Pre.vue",
       "theme": "prose/pre",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [
         "Button",
         "prose/CodeIcon"
       ],
-      "slots": [],
-      "variants": {},
+      "slots": [
+        "root",
+        "header",
+        "filename",
+        "icon",
+        "copy",
+        "base"
+      ],
+      "variants": {
+        "filename": [
+          "true"
+        ]
+      },
       "compoundVariants": 0
     },
     "prose/Prompt": {
       "file": "prose/Prompt.vue",
       "theme": "prose/prompt",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [
         "Button",
         "Icon"
       ],
-      "slots": [],
+      "slots": [
+        "root",
+        "icon",
+        "content",
+        "description",
+        "actions"
+      ],
       "variants": {},
       "compoundVariants": 0
     },
@@ -6183,112 +6367,153 @@
     "prose/Steps": {
       "file": "prose/Steps.vue",
       "theme": "prose/steps",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [],
-      "slots": [],
-      "variants": {},
+      "slots": [
+        "base"
+      ],
+      "variants": {
+        "level": [
+          "2",
+          "3",
+          "4"
+        ]
+      },
       "compoundVariants": 0
     },
     "prose/Strong": {
       "file": "prose/Strong.vue",
       "theme": "prose/strong",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [],
-      "slots": [],
+      "slots": [
+        "base"
+      ],
       "variants": {},
       "compoundVariants": 0
     },
     "prose/Table": {
       "file": "prose/Table.vue",
       "theme": "prose/table",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [],
-      "slots": [],
+      "slots": [
+        "root",
+        "base"
+      ],
       "variants": {},
       "compoundVariants": 0
     },
     "prose/Tabs": {
       "file": "prose/Tabs.vue",
       "theme": "prose/tabs",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [
         "Tabs"
       ],
-      "slots": [],
+      "slots": [
+        "root"
+      ],
       "variants": {},
       "compoundVariants": 0
     },
     "prose/TabsItem": {
       "file": "prose/TabsItem.vue",
       "theme": "prose/tabs-item",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [],
-      "slots": [],
+      "slots": [
+        "base"
+      ],
       "variants": {},
       "compoundVariants": 0
     },
     "prose/Tbody": {
       "file": "prose/Tbody.vue",
       "theme": "prose/tbody",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [],
-      "slots": [],
+      "slots": [
+        "base"
+      ],
       "variants": {},
       "compoundVariants": 0
     },
     "prose/Td": {
       "file": "prose/Td.vue",
       "theme": "prose/td",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [],
-      "slots": [],
-      "variants": {},
+      "slots": [
+        "base"
+      ],
+      "variants": {
+        "align": [
+          "left",
+          "center",
+          "right"
+        ]
+      },
       "compoundVariants": 0
     },
     "prose/Th": {
       "file": "prose/Th.vue",
       "theme": "prose/th",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [],
-      "slots": [],
-      "variants": {},
+      "slots": [
+        "base"
+      ],
+      "variants": {
+        "align": [
+          "left",
+          "center",
+          "right"
+        ]
+      },
       "compoundVariants": 0
     },
     "prose/Thead": {
       "file": "prose/Thead.vue",
       "theme": "prose/thead",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [],
-      "slots": [],
+      "slots": [
+        "base"
+      ],
       "variants": {},
       "compoundVariants": 0
     },
     "prose/Tr": {
       "file": "prose/Tr.vue",
       "theme": "prose/tr",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [],
-      "slots": [],
+      "slots": [
+        "base"
+      ],
       "variants": {},
       "compoundVariants": 0
     },
     "prose/Ul": {
       "file": "prose/Ul.vue",
       "theme": "prose/ul",
-      "themeGenerated": false,
+      "themeGenerated": true,
       "dataSlots": [],
       "children": [],
-      "slots": [],
+      "slots": [
+        "base"
+      ],
       "variants": {},
       "compoundVariants": 0
     },
