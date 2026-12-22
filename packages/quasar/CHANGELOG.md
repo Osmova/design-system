@@ -6,7 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [1.0.0-alpha.2] — Unreleased
 
-Changes to the Nuxt UI bridge of `@osmova/design-system` (`nuxt-ui/theme.css`). Quasar rendering is unchanged.
+Changes to `@osmova/design-system`: its Nuxt UI bridge (`nuxt-ui/theme.css`) and its head bootstrap. Quasar rendering is
+unchanged.
 
 ### Fixed
 
@@ -20,6 +21,15 @@ Changes to the Nuxt UI bridge of `@osmova/design-system` (`nuxt-ui/theme.css`). 
 
 ### Changed
 
+- **The bootstrap's CSP hash changes, for every app.** The script from `themeBootstrapSource()`, `themeBootstrap()` and
+  `bootstrap.js` is now minified: about 7.2 kB instead of 15.2 kB (2.4 kB gzipped instead of 3.7 kB). It behaves the same.
+  If your CSP allows it by a hard-coded `'sha256-…'`, or you load `bootstrap.js` with an `integrity` attribute, update
+  that value with this upgrade, or the browser blocks the script and the first paint has no theme. An app that computes
+  the hash at build time, as in the README, or uses a nonce has nothing to do, but must serve the HTML and the CSP header
+  of the same build.
+- **Darker muted text in zen** — `--ui-text-muted` is now halfway between body and dimmed text: about 8.1:1 against the page
+  in light and 8.8:1 in dark, instead of 6.12:1 and 6.94:1. Muted and dimmed text were the same colour before; dimmed
+  text and the `--ods-text-muted` token are unchanged.
 - **Your own edge colour in zen** — `--ui-border-accented` or `--ui-bg-accented` set on a container, or through the `class`
   of a control that puts it on a wrapper, no longer reaches these controls, nor the tags, buttons and badges inside a
   field. Use `:ui="{ base: '…' }"`, or set `--ods-stroke-strong`.

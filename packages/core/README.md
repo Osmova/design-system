@@ -145,7 +145,8 @@ most 2 variant-prefixed classes per component (the `default` and `shadcn` skins 
 Nuxt UI has no Spinner component: the loading glyph is Nuxt UI's `loadingIcon`, sized and coloured by its host.
 
 Under a strict CSP, allow the bootstrap by its hash. It is the same string for the same options and package
-version, so compute the hash in `nuxt.config.ts` and it follows upgrades:
+version, so compute the hash in `nuxt.config.ts` and it follows upgrades. Do not hard-code it: it can change with any
+release, as in `1.0.0-alpha.2`, where the script became minified.
 
 ```ts
 import { createHash } from 'node:crypto'
@@ -206,6 +207,9 @@ edge everywhere, set `--ods-stroke-strong`; for one control, use its base slot:
 
 `--ui-text-dimmed` reads `--ods-field-placeholder`, which equals `--ods-text-muted` in every shipped variant, so dimmed
 and muted text look the same: intended, because ODS has no text grade below muted that keeps 4.5:1 against the page.
+On `zen` the bridge separates them the other way: `--ui-text-muted` is halfway between `--ods-text` and
+`--ods-text-muted` (about 8.1:1 against the page in light, 8.8:1 in dark), so there it is stronger than `--ods-text-muted`.
+To go back, set `--ui-text-muted: var(--ods-text-muted)` in an unlayered `html[data-ods-variant=zen]` rule.
 A variant that sets a lighter placeholder changes dimmed text with it. `--ui-text-toned` equals `--ui-text` the same way.
 On the `ink` variant every role but `error` uses its single ink, so Nuxt UI colour props do not tell them apart.
 

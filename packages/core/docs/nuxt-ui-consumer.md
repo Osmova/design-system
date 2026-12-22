@@ -101,9 +101,8 @@ asserts both on the first frame, and its negative controls fail when either opti
 write `ods.theme` itself loses that saved choice once when it moves to its own key with `storageFallbacks: false`.
 
 Both options need inline options: the options-free `@osmova/design-system/bootstrap.js` (options as `data-ods-*`
-attributes on `<html>`) does not read them. Left unset, they change nothing, and the bootstrap string and its CSP hash
-are byte-identical to the previous build (pinned in the core tests). Set, they add the policy function to the bootstrap
-(about 2 KB).
+attributes on `<html>`) does not read them. Left unset, they add nothing to the bootstrap (about 7.2 kB, 2.4 kB gzipped).
+Set, they add the policy function (about 1.1 kB, 0.4 kB gzipped).
 
 ### `nuxt.config.ts`
 
@@ -229,7 +228,8 @@ button is that stack and that `Figtree Variable` is loaded (it fails without the
 ## 6. Strict CSP
 
 The bootstrap string depends only on the options and the package version, so its hash can be computed in
-`nuxt.config.ts`:
+`nuxt.config.ts`. Do not hard-code it: it can change with any release. It changed for every app in `1.0.0-alpha.2`,
+where the script became minified; the core tests pin it, so that it never changes unnoticed.
 
 ```ts
 import { createHash } from 'node:crypto'
@@ -288,7 +288,8 @@ The spec also asserts: the prerendered HTML holds the light state (`zen/light`) 
 `--ods-surface-0` equals the zen literal; a record left by another ODS app under `ods.theme` and a stale variant under
 the app key both paint zen on the first frame (section 2); the
 token override order (section 12); and, on `--ods-surface-0` to `--ods-surface-3`, at least 3:1 for the edges of fields,
-unchecked checkboxes and radios and for switch tracks, and 4.5:1 for `text-muted` and `text-dimmed`.
+unchecked checkboxes and radios and for switch tracks, and 4.5:1 for `text-muted` and `text-dimmed`,
+with a contrast of at least 1.25 between those two.
 
 Negative controls (`run-packed.mjs --controls`) rebuild the app without one line at a time and require the spec to
 fail on the matching assertion: without the bridge, `--ui-bg bridged on the first frame`; without the font import,
@@ -315,7 +316,8 @@ Nuxt UI's injected `:root` / `.dark` colour rules wherever they load):
 | `--ui-text` | `--ods-text` | | `--ui-border-inverted` | `--ods-text-strong` |
 | `--ui-text-highlighted` | `--ods-text-strong` | | `--ui-radius` | `calc(var(--ods-radius-control) / 1.5)` |
 
-Two exceptions. In zen, fields, checkboxes and radios read `--ui-border-accented`, and a switch that is off reads
+Three exceptions. In zen, `--ui-text-muted` is halfway between `--ods-text` and `--ods-text-muted`, so that muted and
+dimmed text can be told apart. In zen, fields, checkboxes and radios read `--ui-border-accented`, and a switch that is off reads
 `--ui-bg-accented`, as `--ods-stroke-strong`, set on those controls only, so that their edges reach 3:1. In shadcn
 Zinc/Stone with the blue accent in dark, `--ui-error` is `--ods-shadcn-destructive`.
 
