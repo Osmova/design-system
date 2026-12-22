@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.0.0-alpha.2] — Unreleased
+
+Changes to the Nuxt UI bridge of `@osmova/design-system` (`nuxt-ui/theme.css`). Quasar rendering is unchanged.
+
+### Fixed
+
+- **Zen control edges** — the edges of fields, unchecked checkboxes and radios, and the track of a switch that is off now
+  use `--ods-stroke-strong`: 4.16:1 against the page in light and 5.37:1 in dark, instead of 1.24:1 to 1.48:1. Other
+  accented parts (neutral buttons, badges, tags, progress tracks) and the other variants keep their colours.
+
 ## [1.0.0-alpha.1] — 2026-12-22
 
 First 1.0 version meant for npm: `1.0.0-alpha.0` was never published, so its changes below apply too. Rendering is

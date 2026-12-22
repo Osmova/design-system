@@ -19,7 +19,7 @@ const PAINT = [
   ['#button', 'color', 'var(--ods-surface-0)'],
   ['#input', 'background-color', 'var(--ods-surface-0)'],
   ['#input', 'color', 'var(--ods-text-strong)'],
-  ['#input', 'box-shadow', 'var(--ods-field-border)'],
+  ['#input', 'box-shadow', 'var(--ods-stroke-strong)'],
   ['#input::placeholder', 'color', 'var(--ods-field-placeholder)'],
   ['#card', 'background-color', 'var(--ods-surface-0)'],
   ['#card', 'box-shadow', 'var(--ods-border)'],
@@ -104,6 +104,63 @@ for (const scheme of SCHEMES) {
       expect(messages).toEqual([])
     })
   }
+}
+
+// WCAG 2.2 SC 1.4.11 (3:1 for what shows a control) and SC 1.4.3 (4.5:1 for text), on the page and on
+// the raised surfaces a control can sit on.
+const EDGES = {
+  'text field': '#input', 'text area': '#textarea', 'select': '#select', 'select menu': '#select-menu', 'input menu': '#input-menu',
+  'input menu, multiple': '#input-menu-multiple [data-slot=base]', 'number field': '#input-number', 'tags field': '.tags',
+  'date field': '#date [data-slot=base]', 'unchecked checkbox': '#checkbox', 'unchecked radio': '#radio [role=radio]',
+}
+const SURFACES = ['surface-0', 'surface-1', 'surface-2', 'surface-3']
+
+for (const scheme of SCHEMES) {
+  test(`zen ${scheme}: control edges and switch tracks reach 3:1, quiet text 4.5:1, and other accented parts keep their colour`, async ({ page }) => {
+    await seed(page, { mode: scheme }, scheme)
+    await page.goto('/', { waitUntil: 'networkidle' })
+    await settle(page)
+    await installHelpers(page)
+    const got = await page.evaluate(([edges, surfaces]) => {
+      const { ods } = window as any
+      const css = (selector: string) => {
+        const found = document.querySelectorAll(selector)
+        if (!found.length) throw new Error(`${selector} missing`)
+        return getComputedStyle(found[0])
+      }
+      // The inset 1px ring, the only visible layer of the field's box-shadow.
+      const ring = (selector: string) => {
+        const layers = css(selector).boxShadow.match(/(?:rgba?|color|oklab|oklch|lab|lch)\([^)]*\)[^,]*/g) ?? []
+        const visible = layers.filter((l) => /\b1px inset$/.test(l.trim()))
+        if (visible.length !== 1) throw new Error(`${selector}: ${visible.length} edges in ${css(selector).boxShadow}`)
+        return visible[0].match(/^[a-z]+\([^)]*\)/)![0]
+      }
+      const track = (selector: string) => css(selector).backgroundColor
+      const ratios = (colour: string) => Object.fromEntries(surfaces.map((s) => [s, ods.contrast(colour, ods.resolve(`var(--ods-${s})`)) as number]))
+      return {
+        controls: Object.fromEntries([...Object.entries(edges).map(([name, s]) => [name, ratios(ring(s))]),
+          ['switch, off', ratios(track('#switch'))], ['switch, on', ratios(track('#switch-on'))]]),
+        thumb: ods.contrast(track('#switch [data-slot=thumb]'), track('#switch')) as number,
+        text: Object.fromEntries(['#muted', '#dimmed'].map((s) => [s, ratios(css(s).color)])),
+        unchanged: {
+          'switch, on': ods.same(track('#switch-on'), ods.resolve('var(--ods-fg-primary)')),
+          'neutral outline button': ods.same(ring('#m-light'), ods.resolve('var(--ods-field-border)')),
+          'tag in a tags field': ods.same(ring('.tags [data-slot=item]'), ods.resolve('var(--ods-field-border)')),
+          'tag in an input menu': ods.same(ring('#input-menu-multiple [data-slot=tagsItem]'), ods.resolve('var(--ods-field-border)')),
+          'progress track': ods.same(track('#progress [data-slot=base]'), ods.resolve('var(--ods-surface-3)')),
+        },
+      }
+    }, [EDGES, SURFACES] as const)
+    console.log(`zen ${scheme} ratios: ${JSON.stringify(got)}`)
+    for (const [name, ratios] of Object.entries(got.controls)) {
+      for (const [surface, ratio] of Object.entries(ratios)) expect.soft(ratio, `${name} on ${surface}`).toBeGreaterThanOrEqual(3)
+    }
+    expect.soft(got.thumb, 'thumb of a switch that is off, on its track').toBeGreaterThanOrEqual(3)
+    for (const [name, ratios] of Object.entries(got.text)) {
+      for (const [surface, ratio] of Object.entries(ratios)) expect.soft(ratio, `${name} on ${surface}`).toBeGreaterThanOrEqual(4.5)
+    }
+    expect(got.unchanged).toEqual({ 'switch, on': true,'neutral outline button': true, 'tag in a tags field': true, 'tag in an input menu': true, 'progress track': true })
+  })
 }
 
 test('zen: switching light -> dark -> light at runtime with useDesignSystem().set(), no reload', async ({ page }) => {

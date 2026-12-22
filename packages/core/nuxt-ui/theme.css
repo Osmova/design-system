@@ -28,6 +28,20 @@
   html[data-ods-variant=shadcn]:is([data-ods-shadcn-base-color=zinc], [data-ods-shadcn-base-color=stone])[data-ods-shadcn-accent=blue][data-ods-scheme=dark] {
     --ui-error: var(--ods-shadcn-destructive);
   }
+
+  /* Zen: edges of fields and unchecked checks, and the track of a switch that is off, at 3:1 or more. */
+  html[data-ods-variant=zen] [data-slot]:is(input, textarea, [role=combobox], [aria-haspopup=listbox], [role=checkbox], [role=radio], [role=group][data-slot=base]),
+  html[data-ods-variant=zen] [data-slot]:has(> input:is([data-slot=input], [data-slot=tagsInput])) {
+    --ui-border-accented: var(--ods-stroke-strong);
+  }
+
+  html[data-ods-variant=zen] [data-slot]:has(> input:is([data-slot=input], [data-slot=tagsInput])) > :not(input) {
+    --ui-border-accented: var(--ods-field-border);
+  }
+
+  html[data-ods-variant=zen] [data-slot][role=switch][data-state=unchecked] {
+    --ui-bg-accented: var(--ods-stroke-strong);
+  }
 }
 
 /* Focus: every Nuxt UI part draws its indicator from the ODS focus tokens (3:1 against the page). */

@@ -95,6 +95,31 @@ export const NUXT_UI = [
 // (0,1,1) outweighs the `:root`, `.light` and `.dark` blocks Nuxt UI injects in any order.
 export const NUXT_UI_SCOPE = 'html[data-ods-variant]'
 
+// Zen's field border and accented surface are under 3:1 against the page, so a field, an unchecked check
+// or a switch that is off could not be told from it. Nuxt UI reads both roles on the element that
+// paints them: rebinding them there leaves every other accented part (neutral buttons, badges, progress
+// tracks) as it is. The other variants keep their own edges.
+const ZEN = 'html[data-ods-variant=zen] [data-slot]'
+// Fields that hold tags: their text input is a direct child of the part with the edge.
+const TAGS_FIELD = `${ZEN}:has(> input:is([data-slot=input], [data-slot=tagsInput]))`
+export const NUXT_UI_EDGES = [
+  {
+    selector: `${ZEN}:is(input, textarea, [role=combobox], [aria-haspopup=listbox], [role=checkbox], [role=radio], [role=group][data-slot=base]),\n  ${TAGS_FIELD}`,
+    declarations: [['--ui-border-accented', 'var(--ods-stroke-strong)']],
+  },
+  // The tags inside inherit the rebound role: they are not fields.
+  { selector: `${TAGS_FIELD} > :not(input)`, declarations: [['--ui-border-accented', 'var(--ods-field-border)']] },
+  { selector: `${ZEN}[role=switch][data-state=unchecked]`, declarations: [['--ui-bg-accented', 'var(--ods-stroke-strong)']] },
+]
+
+const FOCUS_OUTLINE = [
+  ['outline-color', 'var(--ods-stroke-focus)'],
+  ['outline-width', 'var(--ods-focus-ring-width)'],
+  // shadcn's offset is 0: the outline would merge with a solid fill close to the focus colour.
+  ['outline-offset', 'max(var(--ods-focus-ring-offset), 1px)'],
+  ['--tw-ring-color', 'var(--ods-stroke-focus)'],
+]
+
 // Focus indicator of every Nuxt UI part (each renders data-slot), from the ODS focus tokens. Nuxt UI
 // draws focus as a 25% role-colour outline or a role ring, often under 3:1 against the page. In
 // @layer utilities at (0,3,1) or more, these rules outweigh Nuxt UI's `focus-visible:*` (0,2,0) and
@@ -103,13 +128,7 @@ export const NUXT_UI_SCOPE = 'html[data-ods-variant]'
 export const NUXT_UI_FOCUS = [
   {
     selector: `${NUXT_UI_SCOPE} [data-slot]:focus-visible`,
-    declarations: [
-      ['outline-color', 'var(--ods-stroke-focus)'],
-      ['outline-width', 'var(--ods-focus-ring-width)'],
-      // shadcn's offset is 0: the outline would merge with a solid fill close to the focus colour.
-      ['outline-offset', 'max(var(--ods-focus-ring-offset), 1px)'],
-      ['--tw-ring-color', 'var(--ods-stroke-focus)'],
-    ],
+    declarations: FOCUS_OUTLINE,
   },
   // An invalid field keeps the error colour on its edge; the outline stays the focus colour. PinInput
   // and RadioGroup set aria-invalid on a wrapper of the focused element.
@@ -171,8 +190,8 @@ function tailwindKeys(entries) {
 
 export function generate(names, shadcn) {
   const tailwind = tailwindEntries(names)
-  const focusNames = NUXT_UI_FOCUS.flatMap((r) => r.declarations).flatMap(([, value]) => [...value.matchAll(/var\(--ods-([\w-]+)\)/g)].map((m) => m[1]))
-  requireNames(names, [...Object.values(TAILWIND_DEFAULTS), ...Object.values(CDN_FONTS), ...tableNames(DAISYUI), ...tableNames(NUXT_UI), ...focusNames], 'adapter table')
+  const ruleNames = [...NUXT_UI_EDGES, ...NUXT_UI_FOCUS].flatMap((r) => r.declarations).flatMap(([, value]) => [...value.matchAll(/var\(--ods-([\w-]+)\)/g)].map((m) => m[1]))
+  requireNames(names, [...Object.values(TAILWIND_DEFAULTS), ...Object.values(CDN_FONTS), ...tableNames(DAISYUI), ...tableNames(NUXT_UI), ...ruleNames], 'adapter table')
   requireNames(shadcn ?? [], [SHADCN_ERROR.declaration[1]], 'shadcn error override')
   const errorOverride = `{\n  ${SHADCN_ERROR.declaration[0]}: var(--ods-${SHADCN_ERROR.declaration[1]});\n}`
   // Nested themes keep the override until an element rebinds fg-negative: a variant or dark scheme.
@@ -191,13 +210,13 @@ export function generate(names, shadcn) {
   const daisy = (indent) => DAISYUI.map(([name, source]) => `${indent}${name}: ${daisyValue(source)};`).join('\n')
   const nuxt = NUXT_UI.map(([name, source]) => `    ${name}: ${daisyValue(source)};`).join('\n')
   const nuxtError = `{\n    --ui-error: var(--ods-${SHADCN_ERROR.declaration[1]});\n  }`
-  const nuxtFocus = NUXT_UI_FOCUS.map((r) => `  ${r.selector} {\n${r.declarations.map(([prop, value]) => `    ${prop}: ${value};`).join('\n')}\n  }`).join('\n\n')
+  const cssRules = (rules) => rules.map((r) => `  ${r.selector} {\n${r.declarations.map(([prop, value]) => `    ${prop}: ${value};`).join('\n')}\n  }`).join('\n\n')
   const keys = JSON.stringify(tailwindKeys(tailwind), null, 2).replaceAll('"', "'")
   return {
     'tailwind/theme.css': `${HEADER}@theme inline {\n${theme.join('\n')}\n}\n\n${variants.join('\n')}\n`,
     'tailwind/dark.css': `${HEADER}@custom-variant dark ${scope(SCHEMES.dark)};\n`,
     'daisyui/theme.css': `${HEADER}@layer base {\n  :where(:root), [data-theme=ods] {\n${daisy('    ')}\n  }\n\n  ${selector},\n  ${nested} ${errorOverride.replaceAll('\n', '\n  ')}\n}\n`,
-    'nuxt-ui/theme.css': `${HEADER}@layer theme {\n  ${NUXT_UI_SCOPE} {\n${nuxt}\n  }\n\n  html${selector} ${nuxtError}\n}\n\n/* Focus: every Nuxt UI part draws its indicator from the ODS focus tokens (3:1 against the page). */\n@layer utilities {\n${nuxtFocus}\n}\n`,
+    'nuxt-ui/theme.css': `${HEADER}@layer theme {\n  ${NUXT_UI_SCOPE} {\n${nuxt}\n  }\n\n  html${selector} ${nuxtError}\n\n  /* Zen: edges of fields and unchecked checks, and the track of a switch that is off, at 3:1 or more. */\n${cssRules(NUXT_UI_EDGES)}\n}\n\n/* Focus: every Nuxt UI part draws its indicator from the ODS focus tokens (3:1 against the page). */\n@layer utilities {\n${cssRules(NUXT_UI_FOCUS)}\n}\n`,
     'src/nuxt-ui/theme-keys.ts': `${HEADER.replace('/*', '//').replace(' */', '')}export const ODS_TAILWIND_KEYS = ${keys} as const\n`,
     'daisyui/cdn.css': `${HEADER}/* Root-scoped: overrides the bundled themes on <html> only; nested data-theme is unsupported. */\n:root[data-ods-variant] {\n  color-scheme: light;\n${daisy('  ')}\n${cdnFonts}\n}\n\n:root[data-ods-variant]${SCHEMES.dark} {\n  color-scheme: dark;\n}\n\n:root${SHADCN_ERROR.selector} ${errorOverride}\n`,
   }

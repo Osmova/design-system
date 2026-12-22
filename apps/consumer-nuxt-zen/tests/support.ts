@@ -33,7 +33,7 @@ export const FIRST_FRAME = () => {
   })
 }
 
-/** Installs `window.ods`: resolve a CSS colour/length expression on a probe, compare colours as sRGB. */
+/** Installs `window.ods`: resolve a CSS colour/length expression on a probe, compare colours as sRGB, WCAG contrast. */
 export async function installHelpers(page: Page) {
   await page.evaluate(() => {
     const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
@@ -58,7 +58,18 @@ export async function installHelpers(page: Page) {
       probe.style.width = expr
       return parseFloat(getComputedStyle(probe).width)
     }
-    Object.assign(window, { ods: { rgba, resolve, same, length } })
+    const lum = ([r, g, b]: number[]) => {
+      const c = [r, g, b].map((v) => { const s = v / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4 })
+      return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+    }
+    // Opaque colours only: the measured zen edges and tracks have no alpha.
+    const contrast = (a: string, b: string) => {
+      const [x, y] = [a, b].map(rgba)
+      if (x[3] !== 255 || y[3] !== 255) throw new Error(`contrast needs opaque colours: ${a}, ${b}`)
+      const [hi, lo] = [lum(x), lum(y)].sort((m, n) => n - m)
+      return Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100
+    }
+    Object.assign(window, { ods: { rgba, resolve, same, length, contrast } })
   })
 }
 

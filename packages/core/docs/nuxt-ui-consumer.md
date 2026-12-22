@@ -281,13 +281,14 @@ document; the tokens are anchored to the literal zen values in the tarball's `to
 | --- | --- | --- |
 | `<body>` | background, colour | `--ods-surface-0`, `--ods-text` |
 | `UButton` (solid primary) | background, colour, radius | `--ods-fg-primary`, `--ods-surface-0`, `--ods-radius-control` |
-| `UInput` (outline) | background, colour, ring, placeholder, radius | `--ods-surface-0`, `--ods-text-strong`, `--ods-field-border`, `--ods-field-placeholder`, `--ods-radius-control` |
+| `UInput` (outline) | background, colour, ring, placeholder, radius | `--ods-surface-0`, `--ods-text-strong`, `--ods-stroke-strong`, `--ods-field-placeholder`, `--ods-radius-control` |
 | `UCard` (outline) | background, ring, divider | `--ods-surface-0`, `--ods-border`, `--ods-border` |
 
 The spec also asserts: the prerendered HTML holds the light state (`zen/light`) and `lang="en"`; the first-frame
 `--ods-surface-0` equals the zen literal; a record left by another ODS app under `ods.theme` and a stale variant under
-the app key both paint zen on the first frame (section 2); and the
-token override order (section 12).
+the app key both paint zen on the first frame (section 2); the
+token override order (section 12); and, on `--ods-surface-0` to `--ods-surface-3`, at least 3:1 for the edges of fields,
+unchecked checkboxes and radios and for switch tracks, and 4.5:1 for `text-muted` and `text-dimmed`.
 
 Negative controls (`run-packed.mjs --controls`) rebuild the app without one line at a time and require the spec to
 fail on the matching assertion: without the bridge, `--ui-bg bridged on the first frame`; without the font import,
@@ -314,7 +315,9 @@ Nuxt UI's injected `:root` / `.dark` colour rules wherever they load):
 | `--ui-text` | `--ods-text` | | `--ui-border-inverted` | `--ods-text-strong` |
 | `--ui-text-highlighted` | `--ods-text-strong` | | `--ui-radius` | `calc(var(--ods-radius-control) / 1.5)` |
 
-One more rule applies only to shadcn Zinc/Stone with the blue accent in dark (`--ui-error` ← `--ods-shadcn-destructive`).
+Two exceptions. In zen, fields, checkboxes and radios read `--ui-border-accented`, and a switch that is off reads
+`--ui-bg-accented`, as `--ods-stroke-strong`, set on those controls only, so that their edges reach 3:1. In shadcn
+Zinc/Stone with the blue accent in dark, `--ui-error` is `--ods-shadcn-destructive`.
 
 Not bridged: the numbered palettes `--ui-color-<colour>-50` … `-950`. In zen dark, `--ui-color-primary-500` is still
 Nuxt UI's green (observed), so utilities such as `text-primary-500` do not follow ODS. Use the role utilities
