@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## [1.0.0-alpha.1] — Unreleased
+## [1.0.0-alpha.1] — 2026-12-22
 
 First 1.0 version meant for npm: `1.0.0-alpha.0` was never published, so its changes below apply too. Rendering is
 unchanged.
