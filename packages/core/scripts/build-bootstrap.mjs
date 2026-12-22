@@ -1,9 +1,18 @@
 import { copyFileSync, writeFileSync } from 'node:fs'
+import { transformSync } from 'esbuild'
 import { createOdsKernel } from '../dist/runtime/kernel.js'
 import { createOdsPolicy } from '../dist/runtime/policy.js'
 
 const dist = new URL('../dist/', import.meta.url)
-const sources = { KERNEL_SOURCE: createOdsKernel.toString(), POLICY_SOURCE: createOdsPolicy.toString() }
+// Inlined in every HTML page, so minified. The assignment keeps esbuild from dropping an unused function.
+// ES5 target: the minifier adds no newer syntax. Its output is part of the CSP hash apps allow: esbuild is
+// pinned to an exact version, and the hashes are pinned in tests/runtime/variant-policy.test.mjs.
+const minified = (fn) => {
+  const code = transformSync(`x=${fn.toString()}`, { minify: true, target: 'es5' }).code.trim()
+  if (!/^x=function\b.*\};$/.test(code)) throw new Error(`unexpected minified form of ${fn.name}`)
+  return code.slice(2, -1)
+}
+const sources = { KERNEL_SOURCE: minified(createOdsKernel), POLICY_SOURCE: minified(createOdsPolicy) }
 for (const [name, source] of Object.entries(sources)) {
   if (/<\/script|<!--/i.test(source)) throw new Error(`${name} contains "</script" or "<!--"; it cannot be inlined in a <script> tag`)
 }

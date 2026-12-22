@@ -1,11 +1,12 @@
 // `allowedVariants` and `storageFallbacks`: the inline bootstrap and the controller resolve the
-// same state, a rejected stored variant never reaches the first frame, and unset options leave the
-// bootstrap byte-identical to the release before these options existed.
+// same state, a rejected stored variant never reaches the first frame, and unset options add nothing to the
+// bootstrap. The hashes of the bootstrap are pinned: apps allow them in their CSP.
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import vm from 'node:vm'
 import { afterEach, test } from 'node:test'
+import { transformSync } from 'esbuild'
 import { createDesignController, readStoredTheme, resolveTheme, STORAGE_KEYS, themeBootstrap, themeBootstrapSource } from '@osmova/design-system'
 import { createOdsKernel } from '../../dist/runtime/kernel.js'
 import { createOdsPolicy } from '../../dist/runtime/policy.js'
@@ -15,26 +16,40 @@ afterEach(uninstall)
 
 const sha = (text) => createHash('sha256').update(text).digest('base64')
 
-// sha256 of themeBootstrapSource() at ec44431 (develop, before `allowedVariants` / `storageFallbacks`).
+// sha256 of themeBootstrapSource(), without `allowedVariants` / `storageFallbacks`. Last changed on purpose in
+// 1.0.0-alpha.2 (minified). A change here breaks apps with a hard-coded hash: it needs a changelog line.
 const GOLDEN = [
-  [{}, 'KYwm35cqNds+Gf4pwZwYSRJidnEzDRJRzIBVYycYMJk='],
-  [{ darkClass: 'dark' }, 'S/78IqsvQ8+d0XWtvZRnxZMTNLt6jDwkmbp4+zPrsYA='],
-  [{ variant: 'zen', darkClass: 'dark', storageKey: 'consumer-zen.theme' }, '4mrr7PX7LTdCWtSKLWKwVlgzDTv7jBkq8V35wEhxyZw='],
-  [{ mode: 'dark', variant: 'shadcn', shadcnBaseColor: 'slate', shadcnAccent: 'blue', inkColor: 'navy', syncWithSystem: false, persist: true, storageKey: 'x.theme', darkClass: 'dark' }, 'HwRKX+pElPWyx8UD5HKgfplyDo5JaeQmgHTqJccjOsY='],
-  [null, 'XeC0i7okG7mB6QNeJx4QPEjWn8HY+z5p9pd2RF5KpiE='],
-  // ec44431 left U+2028/U+2029 raw in option strings; the no-policy path must keep doing so.
-  [{ darkClass: 'dark', storageKey: 'a\u2028b\u2029c' }, 'UWdVjNYiSWy16SJ5juchpODIQIbYqwkczC+AlnHTb+4='],
+  [{}, '2LYVANyjfYSKcRCi6kMBPoBQUHcQPrcajhv7JcmOrCA='],
+  [{ darkClass: 'dark' }, '+41tLlaXB8C330jlHxeftaQ3dFmTHdkfNyCbPiIcXyY='],
+  [{ variant: 'zen', darkClass: 'dark', storageKey: 'consumer-zen.theme' }, 'Z9iPjTj+QoQKXlvqPxof0HgNSGT9wXNNDARJvX6rRXs='],
+  [{ mode: 'dark', variant: 'shadcn', shadcnBaseColor: 'slate', shadcnAccent: 'blue', inkColor: 'navy', syncWithSystem: false, persist: true, storageKey: 'x.theme', darkClass: 'dark' }, 'lqw0ZBZyshixuj5T7vBQWUTp22UmiWo/US+Q88p7kVc='],
+  [null, 'LN98EyHx7YOKpZo6tiIm8o92yu5Jan169K/K+uEH7Y0='],
+  // U+2028/U+2029 stay raw in option strings on this path.
+  [{ darkClass: 'dark', storageKey: 'a\u2028b\u2029c' }, '5ZhZH740ssbBA/W0zUWvZQiTbJDZUiuUH6suedPcP8E='],
 ]
-const CHANGED = 'CSP hash changed (tsc emit or kernel source)'
+const CHANGED = 'CSP hash changed (tsc emit, esbuild or kernel source)'
 
-test('unset options: the bootstrap source and its CSP hash are byte-identical to ec44431', () => {
+test('unset options: the bootstrap source keeps its pinned CSP hash', () => {
   for (const [options, hash] of GOLDEN) assert.equal(sha(themeBootstrapSource(options)), hash, `${CHANGED}: ${JSON.stringify(options)}`)
   // Values equivalent to "unset" are not serialized either.
   const [base, hash] = GOLDEN[1]
   for (const extra of [{ allowedVariants: [] }, { allowedVariants: undefined }, { storageFallbacks: true }, { allowedVariants: [''], storageFallbacks: undefined }]) {
     assert.equal(sha(themeBootstrapSource({ ...base, ...extra })), hash, `${CHANGED}: ${JSON.stringify(extra)}`)
   }
-  assert.equal(sha(readFileSync(new URL('../../dist/bootstrap.js', import.meta.url))), 'dqZvcr8m0sCBFC8xG4wnd7qRZyq/iLXcCjwTBi/e2iA=', `${CHANGED}: dist/bootstrap.js`)
+  assert.equal(sha(readFileSync(new URL('../../dist/bootstrap.js', import.meta.url))), 'qxGWI2h/+gi+ETyABnjK+l1rcQH+Py4Z17NIEoTrRoQ=', `${CHANGED}: dist/bootstrap.js`)
+})
+
+test('the inline bootstrap is minified, and still ES5 syntax', () => {
+  // A budget, not a target: the readable form was 15.2 kB without the policy and 17.6 kB with it.
+  const policy = { variant: 'zen', storageKey: 'app.theme', darkClass: 'dark', allowedVariants: ['zen'], storageFallbacks: false }
+  for (const [options, limit] of [[{ darkClass: 'dark' }, 7600], [null, 7600], [policy, 8800]]) {
+    const source = themeBootstrapSource(options)
+    assert.ok(source.length <= limit, `${source.length} characters for ${JSON.stringify(options)}`)
+    assert.doesNotMatch(source, /\n|\/\*/, 'no line break and no comment')
+    // esbuild refuses `let`, `const` and classes for ES5, and would silently lower the forms below.
+    assert.doesNotThrow(() => transformSync(source, { target: 'es5' }))
+    assert.doesNotMatch(source, /=>|`|\?\?|\?\./, 'no newer syntax')
+  }
 })
 
 const OTHER_APP = { 'ods.theme': { variant: 'shadcn', mode: 'dark', shadcnBaseColor: 'slate' } }

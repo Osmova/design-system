@@ -14,8 +14,8 @@ export interface OdsPolicy {
   boot(kernel: OdsKernel, options: DesignOptions, doc: { documentElement: any }, win: unknown): DesignState
 }
 
-// `allowedVariants` and `storageFallbacks`, kept out of the kernel so that a bootstrap without them stays
-// byte-identical. Self-contained on purpose: the build serializes this function next to the kernel,
+// `allowedVariants` and `storageFallbacks`, kept out of the kernel so that a bootstrap without them does
+// not carry their code. Self-contained on purpose: the build serializes this function next to the kernel,
 // and the bootstrap includes it only when one of the two options is set.
 export function createOdsPolicy(): OdsPolicy {
   var MAX_VARIANTS = 64

@@ -39,7 +39,7 @@ function policyOptions(options: DesignOptions): { allowedVariants?: string[], st
 }
 
 // JSON as a script literal: no `<`, so no `</script` and no `<!--`. U+2028/U+2029 are escaped on the
-// policy path only, so a bootstrap without the policy stays byte-identical to earlier releases.
+// policy path only; the other path keeps them raw, as it always did.
 function json(value: unknown): string {
   return JSON.stringify(value).replace(/</g, '\\u003c')
 }
