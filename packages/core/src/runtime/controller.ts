@@ -1,9 +1,11 @@
 import { createOdsKernel, type MarkerSnapshot } from './kernel.js'
+import { createOdsPolicy } from './policy.js'
 import type {
   DesignOptions, DesignPatch, DesignState, MarkerTarget, ResolveInput, ResolvedOptions, StorageReader,
 } from './types.js'
 
 const kernel = /* @__PURE__ */ createOdsKernel()
+const policy = /* @__PURE__ */ createOdsPolicy()
 
 export const VARIANTS = kernel.VARIANTS as readonly ['default', 'win', 'ink', 'one', 'term', 'shadcn', 'zen', 'glass']
 export const SHADCN_BASE_COLORS = kernel.SHADCN_BASE_COLORS as readonly ['neutral', 'gray', 'zinc', 'stone', 'slate']
@@ -18,7 +20,8 @@ export function resolveOptions(options?: DesignOptions | null): ResolvedOptions 
 }
 
 export function resolveTheme(input: ResolveInput): DesignState {
-  return kernel.resolveTheme(input)
+  const list = policy.allowed(kernel, input.options)
+  return policy.restrict(kernel.resolveTheme(input), list, list ? policy.fallback(kernel, input.options, list) : '')
 }
 
 export function readStoredTheme(storage: StorageReader | null, keys: string[]): unknown {
@@ -60,7 +63,15 @@ const targets = new WeakMap<object, TargetEntry>()
 export function createDesignController(input: ControllerOptions = {}): DesignController {
   const options = kernel.resolveOptions(input)
   const subscribers = new Set<(state: Readonly<DesignState>) => void>()
-  let state = freeze(kernel.resolveTheme({ stored: null, prefersDark: false, options }))
+  // Read once: later changes to the caller's array do not change this controller.
+  const allowed = policy.allowed(kernel, input)
+  const fallbackVariant = allowed ? policy.fallback(kernel, input, allowed) : ''
+  const storageKeys = policy.keys(kernel, input)
+  const restrict = (value: DesignState) => policy.restrict(value, allowed, fallbackVariant)
+  if (input.storageFallbacks === false && !input.storageKey && !isProduction()) {
+    console.warn('[osmova-design-system] storageFallbacks: false without a storageKey still reads and writes the shared "ods.theme" key. Set an app-specific storageKey to keep other ODS apps on this origin out.')
+  }
+  let state = freeze(restrict(kernel.resolveTheme({ stored: null, prefersDark: false, options })))
   // The server view; updated before subscribers run, so a nested set() lands last.
   let requested = state
   let started = false
@@ -94,7 +105,7 @@ export function createDesignController(input: ControllerOptions = {}): DesignCon
     try {
       if (typeof window.matchMedia !== 'function') return
       const query = window.matchMedia('(prefers-color-scheme: dark)') as unknown as MediaLike
-      const listener = (event: { matches: boolean }) => commit(kernel.patch(state, null, event.matches))
+      const listener = (event: { matches: boolean }) => commit(restrict(kernel.patch(state, null, event.matches)))
       if (query.addEventListener) query.addEventListener('change', listener)
       else if (query.addListener) query.addListener(listener)
       else return
@@ -122,8 +133,11 @@ export function createDesignController(input: ControllerOptions = {}): DesignCon
     getRequested: () => requested,
     set(input) {
       const patch = readOnce(input)
-      requested = freeze(kernel.patch(requested, patch, false))
-      commit(kernel.patch(state, patch, state.prefersDark))
+      // A variant outside the allowlist is dropped: the current one stays, the rest of the patch applies.
+      if (allowed && patch && patch.variant !== undefined && patch.variant !== null
+        && allowed.indexOf(kernel.resolveOptions({ variant: patch.variant }).variant) === -1) patch.variant = undefined
+      requested = freeze(restrict(kernel.patch(requested, patch, false)))
+      commit(restrict(kernel.patch(state, patch, state.prefersDark)))
       save()
       return state
     },
@@ -147,9 +161,9 @@ export function createDesignController(input: ControllerOptions = {}): DesignCon
         }
         entry.owners.push(paint)
       }
-      const stored = options.persist ? kernel.readStoredTheme(kernel.getStorage(window), kernel.storageKeys(options)) : null
+      const stored = options.persist ? kernel.readStoredTheme(kernel.getStorage(window), storageKeys) : null
       started = true
-      commit(kernel.resolveTheme({ stored, prefersDark: kernel.systemPrefersDark(window), options }))
+      commit(restrict(kernel.resolveTheme({ stored, prefersDark: kernel.systemPrefersDark(window), options })))
       // A subscriber may have destroyed (and restarted) this controller meanwhile.
       if (started) attach()
     },
@@ -186,4 +200,15 @@ function readOnce(patch: DesignPatch): DesignPatch {
 
 function freeze(state: DesignState): Readonly<DesignState> {
   return Object.freeze({ ...state })
+}
+
+declare const process: { env: Record<string, string | undefined> }
+
+function isProduction(): boolean {
+  try {
+    // Bundlers replace this exact expression; without one, a browser throws and counts as development.
+    return process.env.NODE_ENV === 'production'
+  } catch {
+    return false
+  }
 }
