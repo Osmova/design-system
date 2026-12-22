@@ -168,7 +168,10 @@ outline colour and ring colour `--ods-stroke-focus`, outline width `--ods-focus-
 Menu and listbox items (dropdown and context menus, select, select and input menus, listbox, command palette) draw the
 same outline inside their edge, because their popup or list clips it, on the item that has keyboard focus or, while a
 text field drives the list, on its active option. Any other highlighted item, under the pointer or in a list without
-focus, draws none. The rules sit in `@layer utilities` above Nuxt UI's `focus-visible:` classes, so change the
+focus, draws none, with one exception: in a menu opened from the keyboard, moving the pointer onto a disabled item leaves
+the outline on the previous item, because Reka UI moves focus to the menu and keeps that item highlighted.
+An InputMenu whose `portal` targets an element inside another component's `data-slot="root"`, away from its input, draws
+no outline on its active option; the default portal and `:portal="false"` are fine. The rules sit in `@layer utilities` above Nuxt UI's `focus-visible:` classes, so change the
 indicator through those tokens, not `ui` classes. The selector is any `[data-slot]` element: in an ODS-themed app it also
 restyles the focus outline of other components that use `data-slot`, such as shadcn-vue's.
 Browser-tested at 3:1 or more, on every variant, shadcn base colour and accent, ink colour and scheme: primary and
