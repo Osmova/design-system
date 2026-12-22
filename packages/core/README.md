@@ -180,9 +180,18 @@ neutral Button (solid, outline, ghost, and soft in primary), Input, Textarea, Se
 Tabs, an invalid Input, Select, PinInput and RadioGroup, and the items of DropdownMenu, Select and SelectMenu. For the
 same parts, on the `default` variant in the light scheme only, the tests also check the painted pixels at the middle of
 each side, with and without forced colours. Which item shows the outline is tested on DropdownMenu, SelectMenu,
-InputMenu, Listbox and CommandPalette, on `default` light. Other parts are not tested. Those that draw focus on a
-pseudo-element or a parent (such as NavigationMenu, Tree and InputTags) keep Nuxt UI's own indicator, and Listbox keeps
-Nuxt UI's outline on its root in addition to the item's.
+InputMenu, Listbox and CommandPalette, on `default` light. Parts that draw the focus of an element inside them (Nuxt UI's
+`has-focus-visible:` classes) get the same outline on that wrapper, tested the same way: InputTags, InputMenu with
+`multiple`, InputDate, InputTime, InputRating, a filtered Listbox, a card Checkbox, a linked User and ChatPrompt. A
+Listbox and a card therefore show it in addition to the outline of the item or box inside them. Other parts are not
+tested, and those that draw focus on a pseudo-element (such as NavigationMenu and Tree) keep Nuxt UI's own indicator.
+
+On `zen` the edges of fields, unchecked checkboxes and radios, and the track of a switch that is off, read
+`--ods-stroke-strong` (4.16:1 against the page in light, 5.37:1 in dark), because zen's `--ods-field-border` and
+`--ods-surface-3` are under 3:1. The bridge rebinds `--ui-border-accented` and `--ui-bg-accented` on those controls only:
+neutral buttons, badges, tags and progress tracks keep them as mapped. To change these edges, set `--ods-stroke-strong`,
+or `--ui-border-accented` on the control itself; setting `--ui-border-accented` on `<html>` does not reach them.
+
 `--ui-text-dimmed` reads `--ods-field-placeholder`, which equals `--ods-text-muted` in every shipped variant, so dimmed
 and muted text look the same: intended, because ODS has no text grade below muted that keeps 4.5:1 against the page.
 A variant that sets a lighter placeholder changes dimmed text with it. `--ui-text-toned` equals `--ui-text` the same way.
