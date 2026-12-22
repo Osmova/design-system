@@ -13,6 +13,9 @@ Changes to the Nuxt UI bridge of `@osmova/design-system` (`nuxt-ui/theme.css`). 
 - **Zen control edges** — the edges of fields, unchecked checkboxes and radios, and the track of a switch that is off now
   use `--ods-stroke-strong`: 4.16:1 against the page in light and 5.37:1 in dark, instead of 1.24:1 to 1.48:1. Other
   accented parts (neutral buttons, badges, tags, progress tracks) and the other variants keep their colours.
+- **Focus on wrapping parts** — tags, multiple input menu, date and time fields, rating, filtered listbox, card checkbox
+  and radio, linked user and page feature, and the chat prompt show the same focus outline as the other controls, on every
+  variant.
 
 ## [1.0.0-alpha.1] — 2026-12-22
 

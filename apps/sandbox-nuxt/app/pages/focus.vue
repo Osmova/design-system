@@ -23,5 +23,21 @@ const menu = [{ label: 'Plain' }, { label: 'Disabled', disabled: true }, { label
     <UFormField id="focus-radio-invalid" label="Radio" error="Pick one">
       <URadioGroup :items="items" />
     </UFormField>
+    <!-- Parts that draw the focus of an element inside them (`has-focus-visible:`). -->
+    <div id="focus-tags"><UInputTags :default-value="['One']" class="w-48" /></div>
+    <div id="focus-tags-soft"><UInputTags :default-value="['One']" variant="soft" class="w-48" /></div>
+    <UFormField id="focus-tags-invalid" label="Tags" error="Add a tag">
+      <UInputTags class="w-48" />
+    </UFormField>
+    <div id="focus-menu-multiple"><UInputMenu multiple :items="items" :default-value="['One']" class="w-48" /></div>
+    <div id="focus-date"><UInputDate class="w-48" /></div>
+    <div id="focus-time"><UInputTime class="w-48" /></div>
+    <div id="focus-rating"><UInputRating :default-value="2" /></div>
+    <div id="focus-user"><UUser name="Ada" description="Author" to="/blank.html" /></div>
+    <div id="focus-filter"><UListbox :items="entries" value-key="label" filter class="w-48" /></div>
+    <div id="focus-card"><UCheckbox variant="card" label="Card" class="w-48" /></div>
+    <div id="focus-prompt"><UChatPrompt :autofocus="false" class="w-72" /></div>
+    <!-- Not measured for focus: the other bordered fields, for the edge measurements. -->
+    <div id="edge-number"><UInputNumber class="w-48" /></div>
   </main>
 </template>

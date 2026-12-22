@@ -10,9 +10,11 @@ import { type Locator, type Page, expect, test } from '@playwright/test'
 import { ODS } from '../playwright.config'
 import { SCHEMES, VARIANTS, evidence, installHelpers, seed, settle } from './support'
 
-interface Control { path: string, target: string, invalid?: boolean, open?: boolean }
+// `inner`: the element that takes focus, for a part that draws the focus of an element inside it.
+interface Control { path: string, target: string, inner?: string, invalid?: boolean, open?: boolean }
 
 const t1 = (target: string, extra: Partial<Control> = {}): Control => ({ path: '/tier1', target, ...extra })
+const wrapper = (target: string, inner: string, extra: Partial<Control> = {}): Control => ({ path: '/focus', target, inner, ...extra })
 const CONTROLS: Record<string, Control> = {
   'button-primary': t1('#t1-button'),
   'button-neutral': t1('#t1-button-neutral'),
@@ -37,6 +39,18 @@ const CONTROLS: Record<string, Control> = {
   'dropdown-menu-item': t1('#t1-menu-trigger', { open: true }),
   'select-item': t1('#t1-select', { open: true }),
   'select-menu-item': { path: '/focus', target: '#focus-select-menu', open: true },
+  // Nuxt UI marks these with `has-focus-visible:`: the measured element is the wrapper.
+  'input-tags': wrapper('#focus-tags [data-slot=root]', 'input'),
+  'input-tags-soft': wrapper('#focus-tags-soft [data-slot=root]', 'input'),
+  'input-tags-invalid': wrapper('#focus-tags-invalid [data-slot=root]:has(> input)', 'input', { invalid: true }),
+  'input-menu-multiple': wrapper('#focus-menu-multiple [data-slot=base]', 'input'),
+  'input-date': wrapper('#focus-date [data-slot=base]', '[data-slot=segment][tabindex="0"]'),
+  'input-time': wrapper('#focus-time [data-slot=base]', '[data-slot=segment][tabindex="0"]'),
+  'input-rating': wrapper('#focus-rating [data-slot=item]', '[data-slot=indicator]'),
+  'listbox-filter': wrapper('#focus-filter > [data-slot=root]', 'input'),
+  'checkbox-card': wrapper('#focus-card > [data-slot=root]', '[role=checkbox]'),
+  'user-link': wrapper('#focus-user > [data-slot=root]', 'a'),
+  'chat-prompt': wrapper('#focus-prompt > [data-slot=root]', 'textarea'),
 }
 const PATHS = [...new Set(Object.values(CONTROLS).map((c) => c.path))]
 
@@ -121,10 +135,11 @@ async function focus<T>(page: Page, name: string, c: Control, rest: (el: Locator
   if (!c.open) {
     const before = await rest(trigger)
     await page.keyboard.press('Shift')
-    await trigger.focus()
+    const inner = c.inner ? trigger.locator(c.inner).first() : trigger
+    await inner.focus()
     await settle(page)
-    expect(await trigger.evaluate((el) => el.matches(':focus-visible')), `${name} focus-visible`).toBe(true)
-    if (c.invalid) expect(await trigger.evaluate((el) => !!el.closest('[aria-invalid=true]')), `${name} invalid`).toBe(true)
+    expect(await inner.evaluate((el) => el.matches(':focus-visible')), `${name} focus-visible`).toBe(true)
+    if (c.invalid) expect(await inner.evaluate((el) => !!el.closest('[aria-invalid=true]')), `${name} invalid`).toBe(true)
     return { target: trigger, rest: before }
   }
   await trigger.focus()
@@ -169,6 +184,15 @@ for (const palette of PALETTES) {
           const got = await indicator(page, rest, focused)
           report[name] = got
           expect.soft(got.ratio, `${name}: focus indicator ${got.added.map((a) => a.css).join(', ') || 'none'} on ${got.page}, fill ${got.own}`).toBeGreaterThanOrEqual(3)
+          if (c.inner) {
+            // Same outline as a field that takes focus itself, not only a passing ratio.
+            const outline = await target.evaluate((el) => {
+              const { ods } = window as any
+              const cs = getComputedStyle(el)
+              return { focusColour: ods.same(cs.outlineColor, ods.resolve('var(--ods-stroke-focus)')), width: parseFloat(cs.outlineWidth) === ods.length('var(--ods-focus-ring-width)'), style: cs.outlineStyle }
+            })
+            expect.soft(outline, `${name}: outline from the ODS focus tokens`).toEqual({ focusColour: true, width: true, style: 'solid' })
+          }
           if (!c.invalid) continue
           // A focused invalid field still shows the error colour, on its edge.
           const edges = await page.evaluate(([list, error, own]) => {

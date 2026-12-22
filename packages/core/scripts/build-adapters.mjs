@@ -112,6 +112,9 @@ export const NUXT_UI_EDGES = [
   { selector: `${ZEN}[role=switch][data-state=unchecked]`, declarations: [['--ui-bg-accented', 'var(--ods-stroke-strong)']] },
 ]
 
+// Parts that draw the focus of an element inside them (tags, date and time fields, rating, cards, linked
+// User...), found by the class Nuxt UI gives them; ChatPrompt names the focused element in its class.
+const FOCUS_WRAPPER = `${NUXT_UI_SCOPE} [data-slot]:is([class*="has-focus-visible:outline-"]:has(:focus-visible), [class*=":focus-visible]:outline-"]:has(:is(textarea, [contenteditable]):focus-visible))`
 const FOCUS_OUTLINE = [
   ['outline-color', 'var(--ods-stroke-focus)'],
   ['outline-width', 'var(--ods-focus-ring-width)'],
@@ -133,6 +136,8 @@ export const NUXT_UI_FOCUS = [
   // An invalid field keeps the error colour on its edge; the outline stays the focus colour. PinInput
   // and RadioGroup set aria-invalid on a wrapper of the focused element.
   { selector: `${NUXT_UI_SCOPE} [data-slot]:is([aria-invalid=true], [aria-invalid=true] *):focus-visible`, declarations: [['--tw-ring-color', 'var(--ods-stroke-error)']] },
+  { selector: FOCUS_WRAPPER, declarations: FOCUS_OUTLINE },
+  { selector: `${FOCUS_WRAPPER}:is([aria-invalid=true], :has([aria-invalid=true]))`, declarations: [['--tw-ring-color', 'var(--ods-stroke-error)']] },
   // Menu and listbox items: Nuxt UI resets their outline, and the popup clips what is drawn outside
   // them. A highlighted item without DOM focus is a combobox's active option; one with DOM focus but
   // not :focus-visible is under the pointer, and an open submenu's trigger has handed focus on. Reka's
