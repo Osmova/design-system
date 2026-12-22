@@ -1,6 +1,6 @@
 # Nuxt UI consumer contract
 
-How a Nuxt 4 + Nuxt UI 4 app uses `@osmova/design-system` today: install from a packed tarball, one variant
+How a Nuxt 4 + Nuxt UI 4 app uses `@osmova/design-system` today: install from npm or a packed tarball, one variant
 (`zen` in the examples), light and dark, static generation (`nuxt generate`) or SSR.
 
 Every step below is what [`apps/consumer-nuxt-zen`](../../../apps/consumer-nuxt-zen) does, file for file. That fixture
@@ -18,9 +18,19 @@ pnpm sandbox-nuxt:test                                 # SSR, 8 variants, CSP, h
 Tested with: `nuxt` 4.7.1, `@nuxt/ui` 4.13.2, `tailwindcss` 4.3.5, `vue` 3.5.47, `@fontsource-variable/figtree` 5.3.1,
 Node 24, pnpm 10.28.1, Chromium (Playwright 1.61.0).
 
-## 1. Install from a tarball
+## 1. Install
 
-The package is not on npm yet. Build the tarball from a checkout of this repository (`prepack` runs the build):
+The package is on npm, as a prerelease under the `alpha` tag:
+
+```bash
+pnpm add @osmova/design-system@alpha
+pnpm add @fontsource-variable/figtree    # the zen font files, see section 4
+```
+
+If pnpm answers `ERR_PNPM_NO_MATCHING_VERSION` just after a release, the app probably sets `minimumReleaseAge`: wait it
+out, or list `@osmova/design-system` under `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`.
+
+To test an unpublished commit, build the tarball from a checkout of this repository (`prepack` runs the build):
 
 ```bash
 pnpm install
@@ -35,7 +45,6 @@ In the app, keep the file in the repository and add it by path (the fixture inst
 mkdir -p vendor && cp <path>/osmova-design-system-1.0.0-alpha.1.tgz vendor/
 pnpm add ./vendor/osmova-design-system-1.0.0-alpha.1.tgz
 # package.json: "@osmova/design-system": "file:vendor/osmova-design-system-1.0.0-alpha.1.tgz"
-pnpm add @fontsource-variable/figtree    # the zen font files, see section 4
 ```
 
 Only pnpm is tested; the `file:` specifier is standard, but npm, yarn and bun were not run.
@@ -43,7 +52,7 @@ Only pnpm is tested; the `file:` specifier is standard, but npm, yarn and bun we
 The package has no dependencies. Its peers are all optional: `vue` (for `/vue`), `tailwindcss` (for `./tailwind`) and
 `daisyui` (unused here); a Nuxt UI app has the first two already. `@nuxt/ui` is not a peer: nothing in the package imports Nuxt UI.
 
-**Updating the tarball.** Every build carries the same version, `1.0.0-alpha.1`. If you overwrite the file under the
+**Updating the tarball.** Every build between two releases carries the same version. If you overwrite the file under the
 same name, `pnpm install --frozen-lockfile` answers "Already up to date" and keeps the old content in `node_modules`;
 a plain `pnpm install` reads the new file and rewrites the lockfile integrity. Prefer a new file name per build (for
 example with the commit: `osmova-design-system-1.0.0-alpha.1-<sha>.tgz`) and `pnpm add` it again, so the change shows
@@ -315,7 +324,7 @@ Nuxt UI's green (observed), so utilities such as `text-primary-500` do not follo
 
 An app that copied the zen token CSS and mapped `--ui-*` by hand:
 
-1. Add the tarball (section 1) and the four files (section 2), with an app-specific `storageKey`, and
+1. Add the package (section 1) and the four files (section 2), with an app-specific `storageKey`, and
    `allowedVariants` / `storageFallbacks: false` if the app offers only zen.
 2. Delete the copied token CSS and the hand-written `--ui-*` mapping, and their imports.
 3. Remove `@nuxtjs/color-mode` and any `useColorMode()`, `UColorModeButton` / `UColorModeSelect` use; replace them
@@ -330,7 +339,8 @@ An app that copied the zen token CSS and mapped `--ui-*` by hand:
   `default` and `shadcn`; there is none for zen.
 - **Numbered palette shades** (section 9) and **nested light/dark regions** (section 5).
 - **Nuxt UI colour-mode components** (`UColorModeButton`…): not offered; ODS owns the mode.
-- **Installing from npm**: not published; use the tarball.
+- **Installing from npm in CI**: the fixture installs the packed tarball. The npm copy of `1.0.0-alpha.1` passed the same
+  spec and negative controls once, by hand, on 2026-12-22.
 - **`@osmova/design-system/bootstrap.js` as an external script** (for a `script-src 'self'` policy) works in the core
   tests but is not tested in a Nuxt app.
 - On `ink`, every role but `error` shares one ink, so Nuxt UI colour props do not tell them apart.
