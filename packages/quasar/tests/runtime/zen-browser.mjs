@@ -332,13 +332,18 @@ async function mount(browser, bodyClass) {
         h('div', { id: `sticky-${id}`, class: `q-page-sticky row q-page-sticky--${id === 'expand' ? 'expand' : 'shrink'}` }, id === 'expand' ? [content] : [h('div', {}, [content])])),
       h('div', { style: 'width:300px' }, [h(QCard, { id: 'local-dark', dark: true }, () => [h(QBtn, { label: 'In' }), h(QBar, { dark: true }, () => 'Bar')])]),
       h(QBtn, { label: 'Dark menu' }, () => h(QMenu, { id: 'menu-dark', dark: true, noParentEvent: true, modelValue: state.menuDark, 'onUpdate:modelValue': (v) => { state.menuDark = v }, transitionDuration: 0 },
-        () => h(QItem, { clickable: true, dark: true }, () => h(QItemSection, {}, () => 'Dark item')))),
+        () => [h(QItem, { clickable: true, dark: true }, () => h(QItemSection, {}, () => 'Dark item')), h(QList, { id: 'menu-dark-list', dark: true }, () => h(QItem, { clickable: true }, () => 'Listed')), h(QToggle, { id: 'menu-dark-switch', modelValue: true }), h(QCard, { id: 'menu-dark-card', class: 'bg-primary' }, () => h(QToggle, { modelValue: true }))])),
       h('footer', { id: 'accent-dock', class: 'q-footer' }, [tabs({ activeColor: 'accent', indicatorColor: 'info' }, true)]),
       tabs({ id: 'ink-tabs', class: 'ods-tabs--ink' }),
       tabs({ id: 'icon-tabs' }, true),
+      h(QTabs, { id: 'slot-tabs', modelValue: 'a' }, () => ['a', 'b'].map((name) => h(QTab, { name, 'aria-label': name }, () => h('i', {}, '•')))),
+      h(QCard, { class: 'bg-primary' }, () => h(Quasar.QCardSection, { id: 'soft-header', class: 'ods-card__header--accent' }, () => [h(QToggle, { modelValue: true, label: 'On' }), h(QLinearProgress, { value: 0.6 })])),
+      h(QCard, {}, () => h(Quasar.QCardSection, { id: 'role-header', class: 'ods-card__header--accent bg-primary' }, () => 'Header')),
+      h(QCard, {}, () => h(QTable, { id: 'dark-table', dark: true, rows, columns, rowKey: 'name' })),
       ...dataTables(),
-      h('div', { style: 'display:grid;gap:8px' }, ['page', 'brand', 'info', 'positive', 'warning', 'negative'].map((wash) => {
+      h('div', { style: 'display:grid;gap:8px' }, ['page', 'brand', 'header', 'info', 'positive', 'warning', 'negative'].map((wash) => {
         const marks = () => h(QItem, { 'data-marks': wash }, () => h(QItemSection, {}, () => [h(QToggle, { modelValue: true, label: 'On' }), h(QSlider, { modelValue: 40 })]))
+        if (wash === 'header') return h(QCard, {}, () => h(Quasar.QCardSection, { class: 'ods-card__header--accent' }, marks))
         return ['page', 'brand'].includes(wash) ? h('div', { class: wash === 'brand' ? 'ods-surface-brand' : undefined }, [marks()]) : h(QBanner, { class: `bg-${wash}` }, marks)
       })),
       h('div', { style: 'display:flex;gap:40px' }, ['accent', undefined].map((textColor) => h(QBtn, { label: 'Badge' }, () => h(QBadge, { id: `badge-${textColor ?? 'auto'}`, floating: true, textColor }, () => '3')))),
@@ -1040,10 +1045,11 @@ function verifyFrost(paint, scheme, frosted) {
 async function verifyPaneInks(page, scheme) {
   await page.evaluate(() => window.zen.set({ menu: true, menuDark: true }))
   await page.waitForSelector('#menu-dark', { state: 'visible' })
-  for (const [name, selector] of [['menu', '.q-menu:not(.q-menu--dark)'], ['dark menu', '#menu-dark'], ['dock', '#footer-tabs'], ['bar', '#sticky-shrink .q-toolbar']]) {
+  for (const [name, selector] of [['menu', '.q-menu:not(.q-menu--dark)'], ['dark menu', '#menu-dark'], ['dark list', '#menu-dark-list'], ['dock', '#footer-tabs'], ['bar', '#sticky-shrink .q-toolbar']]) {
     const { pane, hover, inks } = await page.evaluate(([selector, roles]) => {
-      const pane = document.querySelector(selector)
-      const probe = pane.appendChild(document.createElement('span'))
+      const host = document.querySelector(selector)
+      const pane = host.closest('.q-menu') ?? host
+      const probe = host.appendChild(document.createElement('span'))
       const inks = ['q-item__label--caption', 'ods-text-muted', ...roles.map((role) => `text-${role}`)].map((ink) => {
         probe.className = ink
         if (ink === 'q-item__label--caption') probe.style.color = 'var(--ods-fg-muted)'
@@ -1063,6 +1069,24 @@ async function verifyPaneInks(page, scheme) {
         record(scheme, `${name} ${ink} over ${backdrop}, hovered`, paintContrast(color, mix(tint, seen, tint[3])), 4.5)
       }
     }
+  }
+  const edge = await read(page, '#menu-dark-switch .q-toggle__track', ['background-color', 'border-top-color'])
+  const face = await read(page, '#menu-dark', ['background-color', 'color'])
+  for (const behind of [[0, 0, 0], [255, 255, 255]]) {
+    const pane = rgb(face['background-color']), seen = mix(pane, behind, pane[3])
+    record(scheme, `switch edge on the dark menu over ${behind[0]}`, paintContrast(edge['border-top-color'], mix(rgb(face.color), seen, 0.06)), 3)
+  }
+  const card = await read(page, '#menu-dark-card .q-toggle__track', ['border-top-color'])
+  record(scheme, 'switch edge on a primary card in the dark menu', paintContrast(card['border-top-color'], opaque((await read(page, '#menu-dark-card', ['background-color']))['background-color'], 'menu card')), 3)
+  const light = await page.evaluate(() => {
+    const pane = document.querySelector('.q-menu:not(.q-menu--dark)'), copy = pane.appendChild(document.querySelector('#toggle-on').cloneNode(true))
+    const paint = [getComputedStyle(pane).backgroundColor, getComputedStyle(pane).color, getComputedStyle(copy.querySelector('.q-toggle__track')).borderTopColor]
+    copy.remove()
+    return paint.slice()
+  })
+  for (const behind of [[0, 0, 0], [255, 255, 255]]) {
+    const pane = rgb(light[0]), seen = mix(pane, behind, pane[3])
+    record(scheme, `switch edge on the menu over ${behind[0]}`, paintContrast(light[2], mix(rgb(light[1]), seen, 0.06)), 3)
   }
   await page.evaluate(() => window.zen.set({ menu: false, menuDark: false }))
   await page.waitForSelector('.q-menu', { state: 'detached' })
@@ -1085,7 +1109,11 @@ async function verifyPageLight(page, scheme, plain) {
     return light
   }, roles)
   if (plain) return assert.equal(image, 'none', `${scheme} page is plain`)
+  const slider = await page.locator('#slider .q-slider__selection').evaluate((el) => getComputedStyle(el).backgroundImage)
   const halo = rgb(image.match(/radial-gradient\([^r]*(rgba?\([^)]*\))/)[1])
+  // The light is centred 4rem above the window, on a 29rem radius.
+  const lit = mix(halo, opaque(washed, 'light corner'), halo[3] * (1 - 4 / 29))
+  for (const [index, stop] of slider.match(/\w+\([^()]*\)/g).map(rgb).entries()) record(scheme, `slider stop ${index} on the light corner`, contrast(stop, lit), 3)
   for (const [name, base] of [['page', plainPage], ['light corner', washed]])
     for (const [ink, color] of inks) record(scheme, `${ink} text on the ${name}`, paintContrast(color, mix(halo, opaque(base, name), halo[3])), 4.5)
 }
@@ -1104,7 +1132,7 @@ async function verifyCoral(page, scheme, flat) {
   const page_ = await surface(page, 'body')
   const card = opaque(await resolve('var(--ods-bg-card)'), `${scheme} card`)
   const track = opaque((await read(page, '#toggle-on .q-toggle__track', ['background-color']))['background-color'], `${scheme} coral switch`)
-  const warm = (base) => scheme.includes('dark') ? { coral: base, honey: [base[0] - 21, base[1] + 16, base[2] - 30, 1] } : { coral: [base[0] + 22, base[1] + 19, base[2] + 17, 1], honey: [base[0] - 6, base[1] + 45, base[2] - 9, 1] }
+  const warm = (base) => scheme.includes('dark') ? { coral: base, honey: [base[0] - 21, base[1] + 16, base[2] - 30, 1] } : { coral: [base[0] + 22, base[1] + 19, base[2] + 17, 1], honey: [base[0] - 6, base[1] + 38, base[2] - 9, 1] }
   const near = (actual, expected, label) => actual.forEach((channel, index) => assert.ok(Math.abs(channel - expected[index]) < 1, `${scheme} ${label}: ${actual} vs ${expected}`))
   near(track, coral, 'switch coral')
   // An app's accent set on any container reaches every mark and gradient stop inside it.
@@ -1159,6 +1187,14 @@ async function verifyTables(page, scheme) {
       record(scheme, `${role} card ${cell}`, paintContrast(await locator.evaluate((el) => getComputedStyle(el).color), await locatorSurface(locator)), 4.5)
     }
   }
+  for (const cell of ['thead th', 'tbody td']) {
+    const locator = page.locator(`#dark-table ${cell}`).first()
+    record(scheme, `dark table on a card ${cell}`, paintContrast(await locator.evaluate((el) => getComputedStyle(el).color), await locatorSurface(locator)), 4.5)
+  }
+  record(scheme, 'label on an accent header in a primary card', paintContrast((await read(page, '#soft-header .q-toggle__label', ['color'])).color, await surface(page, '#soft-header')), 4.5)
+  record(scheme, 'progress on an accent header in a primary card', paintContrast((await read(page, '#soft-header .q-linear-progress', ['color'])).color, await surface(page, '#soft-header')), 3)
+  record(scheme, 'accent header on a primary fill', paintContrast((await read(page, '#role-header', ['color'])).color, await surface(page, '#role-header')), 4.5)
+  assert.notEqual((await read(page, '#slot-tabs .q-tab--active .q-tab__indicator', ['display'])).display, 'none', `${scheme} a tab without a label draws its mark`)
   const row = page.locator('#data-table tbody tr.selected')
   const wash = () => locatorSurface(row.locator('td').nth(1))
   const rest = await wash()

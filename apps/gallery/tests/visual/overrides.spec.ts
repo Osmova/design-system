@@ -651,7 +651,11 @@ test.describe('ODS override gate', () => {
         if (variant === 'term') expect.soft(field, `${cell} dense controls inherit the base sm size`).toBe((await coarsePointer(page)) ? 40 : 32)
         const chip = '[data-test="qds-chip-grey"]'
         expect.soft(await renderedContrast(page, chip, '.q-card'), `${cell} grey chip text contrasts with its fill`).toBeGreaterThanOrEqual(4.5)
-        expect.soft(await computed(page, chip, 'background-color'), `${cell} grey chip is the neutral layer`).toBe(await resolvedColor(page, '--ods-bg-layer'))
+        if (variant === 'ink') {
+          const wash = await page.locator(chip).evaluate((el) => getComputedStyle(el, '::before').backgroundColor)
+          expect.soft(wash, `${cell} grey chip is a dab of wash`).toBe(await resolvedColor(page, '--_ods-ink-wash'))
+        }
+        else expect.soft(await computed(page, chip, 'background-color'), `${cell} grey chip is the neutral layer`).toBe(await resolvedColor(page, '--ods-bg-layer'))
 
         await page.goto('/#typography')
         await applyTheme(page, mode, variant)

@@ -365,7 +365,7 @@ test.describe('ODS catalog form picker gate', () => {
             expect.soft(await computed(page, selector, 'border-radius'), `${mode}/${variant} QColor ${name} input uses the control radius`).toBe(`${controlRadius}px`)
             expect.soft(await computed(page, selector, 'background-color'), `${mode}/${variant} QColor ${name} input uses the field fill`).toBe(fill)
           } else if (variant !== 'glass') {
-            expect.soft(await computed(page, selector, 'border-radius'), `${mode}/${variant} QColor ${name} input uses the field radius`).toBe(`${fieldRadius}px`)
+            expect.soft(await computed(page, selector, 'border-radius'), `${mode}/${variant} QColor ${name} input uses the field radius`).toBe(variant === 'ink' && name === 'header' ? '0px' : `${fieldRadius}px`)
           }
         }
       }
