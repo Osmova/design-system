@@ -12,7 +12,7 @@ not published on its own and ships in this version.
 ### Added
 
 - **Zen icon set** — `@osmova/quasar-design-system/icons/zen-icon-set` (`qdsZenIconSet`): the default glyphs in Phosphor
-  Light. Optional; `qdsIconSet` stays the default.
+  Light; the three stepper marks stay bold. Optional; `qdsIconSet` stays the default.
 - **Ink icon set** — `@osmova/quasar-design-system/icons/ink-icon-set` (`qdsInkIconSet`): Phosphor Light glyphs redrawn
   with a slight pen waver. Optional; `qdsIconSet` stays the default.
 

@@ -41,7 +41,7 @@ $chrome: ':is(.q-header, .q-footer, .q-toolbar, .q-bar)';
 $role-fill: ':is(.bg-primary, .bg-secondary, .bg-accent, .bg-positive, .bg-negative, .bg-warning, .bg-info, .bg-dark)';
 $surface: ':is(#{$role-fill}, .q-bar--dark)';
 // Notify and soft banners are repainted as neutral washes by the shared layer.
-$soft-wash: '.q-notification, .q-banner:where(.bg-positive, .bg-negative, .bg-warning, .bg-info)';
+$soft-wash: '.q-notification, .qds-card__header--accent, .qds-card-header--accent, .q-banner:where(.bg-positive, .bg-negative, .bg-warning, .bg-info)';
 $painted-surface: '#{$surface}:not(.q-btn, .q-chip, .q-badge, .q-toggle__track, .q-slider__selection, #{$soft-wash})';
 $surface-ink: var(--_qds-zen-surface-ink, var(--qds-fg-default));
 $surface-edge: var(--_qds-zen-surface-ink, var(--qds-stroke-strong));
@@ -55,7 +55,7 @@ $coral-mark: ':is(.q-toggle .q-toggle__inner--truthy, .q-slider .q-slider__track
 $honey-fill: '.q-slider .q-slider__selection:not([class*="text-"])';
 // Offsets from the accent at the painted element, so an app's own accent carries over.
 $coral: rgb(from var(--qds-color-accent) calc(r + 22 * var(--_qds-zen-lit)) calc(g + 19 * var(--_qds-zen-lit)) calc(b + 17 * var(--_qds-zen-lit)));
-$honey: rgb(from var(--qds-color-accent) calc(r - 21 + 15 * var(--_qds-zen-lit)) calc(g + 16 + 29 * var(--_qds-zen-lit)) calc(b - 30 + 21 * var(--_qds-zen-lit)));
+$honey: rgb(from var(--qds-color-accent) calc(r - 21 + 15 * var(--_qds-zen-lit)) calc(g + 16 + 22 * var(--_qds-zen-lit)) calc(b - 30 + 21 * var(--_qds-zen-lit)));
 $key-radius: var(--qds-tab-radius);
 $push: inset 0 -2px 0 color-mix(in srgb, var(--qds-fg-strong) 22%, transparent);
 // Quasar `size` sets an inline font-size; the height and padding follow it along zen's ramp.
@@ -63,6 +63,7 @@ $btn-height: clamp(var(--qds-button-size-sm), calc(var(--qds-button-min-height) 
 $btn-pad: clamp(0.75rem, calc(1.125rem + 1em - 0.875rem), 1.5rem);
 $filled-group: '.q-btn-group:not(.q-btn-toggle, :has(> .q-btn:not([class*="bg-"])))';
 $row-end: var(--_qds-zen-row-end, var(--qds-tab-radius));
+$clear-table: '.q-table__container:not(.q-card:not(.q-card--dark) > .q-table--dark)';
 $row-list: ':is(.q-list--separator, .q-list--separator > .q-virtual-scroll__content)';
 $ease: var(--qds-motion-fast);
 
@@ -209,9 +210,9 @@ $ease: var(--qds-motion-fast);
   #{$zen} .q-tab__label { font-size: 0.875rem; font-weight: var(--qds-font-weight-medium); text-transform: none; letter-spacing: 0; }
   #{$zen} .q-tab.q-tab--active { background: var(--_qds-zen-tab-tray, #{$face}); box-shadow: var(--_qds-zen-tab-key, #{$key}); color: var(--_qds-zen-surface-ink, var(--qds-fg-strong)); }
   #{$zen} .q-tab--active .q-tab__label { font-weight: var(--qds-font-weight-semibold); }
-  // A light key cannot sit on a role fill, and an icon has no weight to show: there, and in contrast modes, an underline marks the tab.
+  // A light key cannot sit on a role fill, and a tab without a label has no weight to show: there, and in contrast modes, an underline marks the tab.
   #{$zen} .q-tab:not(.q-color-picker *) .q-tab__indicator { display: var(--_qds-zen-tab-mark, none); }
-  #{$zen} .q-tab:has(.q-tab__icon):not(:has(.q-tab__label), .q-color-picker *) .q-tab__indicator { display: block; }
+  #{$zen} .q-tab:not(:has(.q-tab__label), .q-color-picker *) .q-tab__indicator { display: block; }
   #{$zen} .q-tab .q-tab__indicator { height: 3px; border-radius: var(--qds-radius-full); color: var(--_qds-zen-surface-ink, var(--qds-fg-brand)); }
   #{$zen} #{$painted-surface} :is(.q-tab:not(.disabled), .q-tab__indicator, .q-tabs__arrow) {
     @include importance.declarations { color: var(--_qds-zen-surface-ink, var(--qds-fg-brand)) !important; }
@@ -474,8 +475,9 @@ $ease: var(--qds-motion-fast);
   #{$zen} .q-table__container.q-table--grid { border: 0; background: transparent; box-shadow: none; overflow: visible; }
   #{$zen} .q-table__grid-item-card { border: 1px solid #{$rest-edge}; border-radius: var(--qds-radius-lg); background: #{$face}; color: var(--qds-fg-default); box-shadow: #{$lift-1}, #{$edge}; }
   #{$zen} .q-card > .q-table__container { border: 0; box-shadow: none; }
-  #{$zen} .q-card:not([class*='bg-']) > .q-table__container { border-radius: 0; background: transparent; }
-  #{$zen} .q-card:not([class*='bg-']) > .q-table__container thead th { background: transparent; }
+  // A dark table on a light card keeps its own sheet.
+  #{$zen} .q-card:not([class*='bg-']) > #{$clear-table} { border-radius: 0; background: transparent; }
+  #{$zen} .q-card:not([class*='bg-']) > #{$clear-table} thead th { background: transparent; }
   #{$zen} .q-table__bottom--nodata { margin: var(--qds-space-sm); border: 1px dashed var(--qds-stroke-strong); border-radius: var(--qds-radius-md); color: var(--qds-fg-muted); }
   // Quasar inlines a 2em min-width; an explicit width sizes the pebble while it can still shrink.
   #{$zen} .q-pagination .q-btn { width: var(--qds-button-min-height); }
@@ -636,13 +638,15 @@ $ease: var(--qds-motion-fast);
   @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
     // Muted and role inks would fall under 4.5:1 over a strong backdrop, so they move toward the default and strong ink there.
     #{$panes} { background: var(--_qds-zen-frost); -webkit-backdrop-filter: blur(20px) saturate(1.35); backdrop-filter: blur(20px) saturate(1.35); }
-    // The dark menu needs the weight of the local-dark palette it corrects.
-    #{$panes}, #{$zen} .q-menu.q-menu--dark {
+    // Dark menus, and dark lists inside a pane, need the weight of the local-dark palette they correct.
+    #{$panes}, #{$zen} .q-menu.q-menu--dark, #{$zen} .q-menu--dark :is(.q-list--dark, .q-tree--dark) {
       --qds-text-muted: var(--qds-text);
       --qds-fg-muted: var(--qds-fg-default);
       @each $role in $roles { --qds-fg-#{$role}: color-mix(in srgb, var(--qds-color-#{$role}) 40%, var(--qds-text-strong)); }
       --qds-fg-brand: var(--qds-fg-primary);
     }
+    // Coral alone falls under 3:1 over a strong backdrop.
+    #{$zen} :is(.q-menu, #{$page-bar}) .q-toggle .q-toggle__inner--truthy .q-toggle__track { border-color: color-mix(in srgb, currentColor 60%, var(--qds-fg-strong)); }
   }
   @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
     #{$panes} { background: #{$raised}; -webkit-backdrop-filter: none; backdrop-filter: none; }

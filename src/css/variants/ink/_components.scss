@@ -226,7 +226,7 @@ $role-fill: (
   #{$ink} .q-badge.qds-tonal { --qds-text-on-primary: #{$i}; }
   // A role fill owns its text over Quasar's important `text-white`, up to the next painted fill.
   @each $role in roles.$names {
-    #{$ink} .bg-#{$role}.text-white:not(.q-btn, .q-chip, .q-avatar, .q-notification), #{$ink} .bg-#{$role} .text-white:not([class*='bg-'], .bg-#{$role} :is([class*='bg-'], .q-img, .q-parallax) *) { @include importance.declarations { color: var(--qds-text-on-#{$role}) !important; } }
+    #{$ink} .bg-#{$role}.text-white:not(.q-btn, .q-chip, .q-avatar, .q-notification), #{$ink} .bg-#{$role} .text-white:not([class*='bg-'], .bg-#{$role} :is([class*='bg-']:not(.bg-#{$role}), .q-img, .q-parallax) *) { @include importance.declarations { color: var(--qds-text-on-#{$role}) !important; } }
   }
   // Ink-filled areas draw role-coloured text and icons in their own paper.
   #{$ink} :is(.q-chip.bg-primary, .q-chip.qds-solid, .q-btn.bg-primary:not(.qds-tonal, .disabled), .q-btn.qds-active) > * {
@@ -246,7 +246,7 @@ $role-fill: (
   #{$ink} .q-chip--square { border-radius: var(--qds-radius-sm); }
   // Room for the descenders inside Quasar's ellipsis box.
   #{$ink} .q-chip .q-chip__content { line-height: 1.5; }
-  #{$ink} :is(.q-field--filled, .q-field--standout, .q-banner:is(#{$fills}, #{$roles})) .q-chip::before { background: #{$wash-strong}; }
+  #{$ink} :is(.q-field--filled, .q-field--standout, .q-banner:is(#{$fills}, #{$roles})) .q-chip:not(.q-chip--selected)::before { background: #{$wash-strong}; }
   #{$ink} .q-chip.bg-grey:not(.qds-solid, .q-chip--outline) { --qds-bg-layer: var(--qds-chip-fill-rest, transparent); }
   #{$ink} .q-chip > .q-focus-helper { display: none; }
   #{$ink} .q-chip:focus-visible { outline: #{$focus}; outline-offset: var(--qds-focus-ring-offset); }
@@ -667,6 +667,8 @@ $role-fill: (
     #{$ink} .q-slider--v .q-slider__selection { forced-color-adjust: none; background-image: linear-gradient(CanvasText, CanvasText); }
     #{$ink} :is(.q-skeleton, .q-drawer__backdrop, .q-dialog__backdrop) { background: Canvas; }
     #{$ink} :is(.q-item:is(.q-item--active, .q-router-link--exact-active), .q-tree__node-header.q-tree__node--selected, .q-tabs--vertical .q-tab.q-tab--active, .q-time__header-ampm .q-time__link--active, .q-chip.q-chip--selected), #{$ink} .q-table tbody tr.selected > td { --_qds-ink-system: HighlightText; color: HighlightText; background: Highlight; forced-color-adjust: none; }
+    // A coloured chip keeps the system sheet; its fill would beat the highlight.
+    #{$ink} .q-chip.q-chip--selected[class*='bg-'] { border: 2px solid Highlight; color: CanvasText; forced-color-adjust: auto; }
     #{$ink} :is(.q-btn-toggle > .q-btn.q-btn-item:is([aria-pressed='true'], .q-btn--active, .qds-active), .q-pagination .q-btn[aria-current='page'], .q-date .q-btn.bg-primary:not(.q-btn--flat, .q-btn--outline)) {
       --qds-segmented-thumb-bg: Highlight;
       --qds-segmented-thumb-fg: HighlightText;

@@ -284,6 +284,8 @@ const collisions = (page, dark) => page.evaluate(([palette, columns, globalDark]
     h('div', { id: 'f-positive', class: 'bg-positive' }, h('span', { id: 'f-role-white', class: 'text-white' }, 'Saved')),
     ...palette.map((name) => h('div', { class: `${name} f-palette` }, h(QBtn, { flat: true, label: name }))),
     group('f-group'), group('f-group-vertical', { vertical: true }), h(QBtnToggle, { id: 'f-toggle-vertical', vertical: true, modelValue: 1, options: [{ label: 'One', value: 1 }, { label: 'Two', value: 2 }] }),
+    h('div', { id: 'f-banner', class: 'q-banner bg-accent' }, ['grey', 'white', undefined].map((color) => h(QChip, { id: `f-picked-${color ?? 'plain'}`, color, selected: true, label: 'Picked' }))),
+    h('div', { class: 'bg-primary' }, h('div', { class: 'q-banner bg-primary' }, h('span', { id: 'f-white-twice', class: 'text-white' }, 'White'))),
     h(QChip, { id: 'f-chip-white', color: 'white', label: 'White' }), h(QChip, { id: 'f-chip', label: 'Neutral' }),
     ...disabled.flatMap(([id, component]) => [1, 0].map((on) => h(component, { id: `f-off-${id}-${on}`, modelValue: component === QRadio ? on : !!on, val: 1, label: 'Off', disable: true }))),
     h(QCircularProgress, { id: 'f-ring', value: 64, size: '96px', thickness: 0.22, trackColor: 'grey-3' }), h(QCircularProgress, { id: 'f-ring-small', value: 64, size: '24px' }),
@@ -313,7 +315,7 @@ async function sheets(page, at, dark) {
   for (const [label, selector] of [
     ['nested card', '#f-nested'], ['nested dark card', '#f-nested-dark'], ['flat dark date', '#f-date-dark .q-date__calendar-item--in .q-btn'], ['flat dark time', '#f-time-dark .q-time__clock-position'],
     ['flat date on white paper', '#f-paper-date .q-date__calendar-item--in .q-btn'], ['flat dark table', '#f-flat-table-dark td'],
-    ['text-white in an ink area', '#f-white'], ['qds-text-strong in an ink area', '#f-strong'], ['qds-text-muted in an ink area', '#f-muted'], ['flat white button in an ink area', '#f-flat-white'],
+    ['text-white in an ink area', '#f-white'], ['text-white in a nested ink area', '#f-white-twice'], ['qds-text-strong in an ink area', '#f-strong'], ['qds-text-muted in an ink area', '#f-muted'], ['flat white button in an ink area', '#f-flat-white'],
     ['text-white in a role area', '#f-role-white'], ['ink tab in an ink area', '#f-ink-tabs .q-tab--active'], ['white chip', '#f-chip-white'],
     ['colour input', '#f-color .q-color-picker__header input'], ['dark colour input', '#f-color-dark .q-color-picker__header input'], ['dark colour channel', '#f-color-dark .q-color-picker__tune-tab input'],
   ]) await reads(label, selector)
@@ -344,6 +346,7 @@ async function sheets(page, at, dark) {
   assert.equal(await get('#f-color .q-color-picker__header input', 'border-top-left-radius'), '0px', `${at} the colour input covers its corners`)
   assert.equal(await get('#f-chip-white', 'content', '::before'), 'none', `${at} a painted chip keeps its own fill`)
   assert.equal(await get('#f-chip', 'content', '::before'), '""', `${at} a plain chip lies on a wash`)
+  for (const id of ['f-picked-grey', 'f-picked-plain']) record(at, `${id} loop on a tinted banner`, contrast(rgb(await get(`#${id}`, 'background-color', '::before')), await under('#f-banner')), 3)
   for (const id of ['f-failed', 'f-uploaded']) assert.equal(rgb(await get(`#${id}`, 'background-color'))[3], 0, `${at} ${id} row is told by its frame`)
   assert.equal(await get('#f-loading', 'background-image'), 'none', `${at} the loading page carries no role pattern`)
   assert.equal(await get('#f-loading', 'box-shadow'), 'none', `${at} the loading page carries no role edge`)
@@ -723,6 +726,8 @@ try {
       for (const selector of ['#f-chip', '#f-chip-white', '#f-card', '#f-expansion-1', '.q-badge']) {
         assert.deepEqual([await get(selector, 'border-top-style'), await get(selector, 'border-top-width'), await get(selector, 'border-top-color')], ['solid', '1px', system.CanvasText], `forced ${colorScheme}: ${selector} has a system border`)
       }
+      for (const id of ['f-picked-grey', 'f-picked-white']) assert.deepEqual([await get(`#${id}`, 'color'), await get(`#${id}`, 'border-top-color'), await get(`#${id}`, 'border-top-width')], [system.CanvasText, system.Highlight, '2px'], `forced ${colorScheme}: ${id} is framed by the highlight`)
+      assert.equal(await get('#f-picked-plain', 'background-color'), system.Highlight, `forced ${colorScheme}: a plain picked chip is highlighted`)
       for (const selector of ['#c-link', '#c-chip', '#f-chip']) assert.equal(await get(selector, 'content', '::before'), 'none', `forced ${colorScheme}: ${selector} drops its wash`)
       assert.equal(await get('#c-lines tr.selected .q-checkbox__bg', 'background-color', '::before'), system.HighlightText, `forced ${colorScheme}: marks follow a highlighted row`)
       assert.equal(await get('#c-lines-row td', 'border-bottom-width'), '1px', `forced ${colorScheme}: rows keep a real rule`)
