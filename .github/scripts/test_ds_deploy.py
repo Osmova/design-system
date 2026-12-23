@@ -322,17 +322,17 @@ class DsSmokeTests(unittest.TestCase):
                     self.assertRaisesRegex(RuntimeError, re.escape(suffix) + r"(\?sha=a+)? is served as text/plain|/ is served as text/plain"):
                 self.smoke()
 
-    def test_every_file_is_requested_with_the_release_sha(self):
+    def test_every_file_is_requested_with_and_without_the_release_sha(self):
         requested = set()
         with self.serving(lambda handler, path: requested.add(handler.path)):
             self.smoke()
-        files = {"/%s?sha=%s" % (path.relative_to(self.site).as_posix(), SHA) for path in self.site.rglob("*") if path.is_file()}
-        self.assertLessEqual(files, requested)
-        self.assertEqual({path for path in requested if "?" not in path},
-                         {"/", "/storybook/", *smoke.PAGES, "/assets/new-abc123.js", "/storybook/assets/manager.js"})
+        files = {"/" + path.relative_to(self.site).as_posix() for path in self.site.rglob("*") if path.is_file()}
+        self.assertLessEqual({path + "?sha=" + SHA for path in files}, requested)
+        self.assertEqual({path for path in requested if "?" not in path}, {"/", "/storybook/", "/storybook", *files})
 
     def test_canonical_urls_must_work_without_the_cache_buster(self):
-        for broken in ("/", "/storybook/", *smoke.PAGES, "/assets/new-abc123.js", "/storybook/assets/manager.js"):
+        files = ["/" + path.relative_to(self.site).as_posix() for path in self.site.rglob("*") if path.is_file()]
+        for broken in ("/", "/storybook/", *files):
             def unavailable(handler, path):
                 if handler.path == broken:
                     handler.send_error(503)
@@ -340,6 +340,14 @@ class DsSmokeTests(unittest.TestCase):
             with self.subTest(broken=broken), self.serving(unavailable), \
                     self.assertRaisesRegex(RuntimeError, "^" + re.escape(broken) + " returned HTTP 503"):
                 self.smoke()
+
+    def test_the_storybook_redirect_must_work_without_the_cache_buster(self):
+        def unavailable(handler, path):
+            if handler.path == "/storybook":
+                handler.send_error(503)
+                return True
+        with self.serving(unavailable), self.assertRaisesRegex(RuntimeError, "^/storybook must redirect"):
+            self.smoke()
 
     def test_linked_assets_keep_their_own_query(self):
         page = self.site / "index.html"

@@ -104,8 +104,8 @@ def verify(base, site, sha, run_id, repository, patience=0):
         types = TYPES.get(local.suffix)
         check(types is None or headers.get_content_type() in types, "%s is served as %s" % (path, headers["Content-Type"]))
 
-    def redirects(path):
-        code, headers, _ = fetch(fresh(path))
+    def redirects(path, query=""):
+        code, headers, _ = fetch(path + query)
         target = urlsplit(urljoin(base + path, headers["Location"] or ""))._replace(query="").geturl()
         check(code in (301, 302, 307, 308) and target == base + path + "/",
               "%s must redirect to %s/, got %s %s" % (path, path, code, headers["Location"]))
@@ -127,12 +127,12 @@ def verify(base, site, sha, run_id, repository, patience=0):
     files = sorted(path for path in site.rglob("*") if path.is_file())
     tests = [(matches, fresh("/" + path.relative_to(site).as_posix()), path) for path in files]
     # The URLs visitors use, without the cache-buster.
-    canonical = {**linked, **{page: site / page[1:] for page in PAGES},
+    canonical = {**linked, **{quote("/" + path.relative_to(site).as_posix()): path for path in files},
                  **{directory: site / directory[1:] / "index.html" for directory in ("/", "/storybook/")}}
     tests += [(matches, path, local) for path, local in canonical.items()]
     tests += [(is_missing, fresh("/%sods-missing-%s%s" % (directory, sha, suffix)))
               for directory, suffix in (("", ""), ("assets/", ".js"), ("storybook/assets/", ".js"))]
-    tests.append((redirects, "/storybook"))
+    tests += [(redirects, "/storybook"), (redirects, "/storybook", "?sha=" + sha)]
     with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
         try:
             for done in concurrent.futures.as_completed([pool.submit(settled, *test) for test in tests]):
