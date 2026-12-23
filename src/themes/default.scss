@@ -168,15 +168,14 @@
   @each $step in 1, 2, 3 {
     $d: map.set($d, '--qds-surface-#{$step}', '#{$paper}');
   }
-  $wash: if(sass($scheme == light): color.mix($ink, $paper, 7%); else: color.mix($ink, map.get($c, sheet), 11%));
   @each $token in surface-brand-soft, surface-accent-soft, surface-positive-soft, surface-warning-soft, surface-negative-soft, surface-info-soft, surface-focus-block, surface-transient {
-    $d: map.set($d, '--qds-#{$token}', '#{$wash}');
+    $d: map.set($d, '--qds-#{$token}', '#{variants.ink-wash($c, $scheme)}');
   }
   @each $token in text, text-strong, stroke-strong {
     $d: map.set($d, '--qds-#{$token}', '#{$ink}');
   }
   @each $token in border, border-subtle {
-    $d: map.set($d, '--qds-#{$token}', '#{color.mix($ink, $paper, 34%)}');
+    $d: map.set($d, '--qds-#{$token}', '#{variants.ink-hair($c)}');
   }
   $d: map.set($d, '--qds-text-muted', '#{map.get($c, muted)}');
   $d: map.set($d, '--qds-fg-disabled', '#{map.get($c, disabled)}');
@@ -188,6 +187,7 @@
   $d: map.set($d, '--qds-color-negative-rgb', '#{emitter.channels($danger)}');
   $d: map.set($d, '--qds-fg-negative', '#{$danger}');
   $d: map.set($d, '--qds-stroke-error', '#{$danger}');
+  $d: map.set($d, '--_qds-danger', '#{$danger}');
   $d: map.set($d, '--_qds-danger-inverse', '#{map.get(variants.$inks, $name, if(sass($scheme == light): dark; else: light), danger)}');
   @return $d;
 }

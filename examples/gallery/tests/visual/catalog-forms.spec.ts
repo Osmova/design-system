@@ -491,7 +491,7 @@ test.describe('QDS catalog form picker gate', () => {
         if (variant === 'ink') {
           // Ink tells field states apart by the line: a pencil line when read-only, dashes when disabled.
           const line = (id: string, prop: string) => computedPseudo(page, `[data-test="qds-catalog-${id}"] .q-field__control`, '::before', prop)
-          expect.soft(await line('file-readonly', 'background-color'), `${mode}/ink QFile readonly line is pencil`).not.toBe(await resolvedColor(page, '--qds-fg-strong'))
+          expect.soft(await line('file-readonly', 'background-color'), `${mode}/ink QFile readonly line is pencil`).toBe(await resolvedColor(page, '--qds-border'))
           expect.soft(await line('file-disabled', 'mask-image'), `${mode}/ink QFile disabled line is dashed`).not.toBe(await line('file-readonly', 'mask-image'))
         } else {
           expect.soft(await computedPseudo(page, '[data-test="qds-catalog-file-readonly"] .q-field__control', '::before', 'border-top-style'), `${mode}/${variant} QFile readonly outline is distinct`).toBe('dashed')

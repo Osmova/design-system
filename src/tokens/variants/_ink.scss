@@ -1,3 +1,6 @@
+@use 'sass:color';
+@use 'sass:map';
+
 // Ink: one charcoal ink on paper; sheets lie one tone above the page.
 $values: (
   font-family: ('Literata Variable', Literata, 'Bookerly', 'Iowan Old Style', Georgia, 'Times New Roman', serif),
@@ -26,3 +29,10 @@ $inks: (
   'black': (light: (ink: #141414, paper: #f5f5f2, sheet: #fdfdfb, muted: #454544, disabled: #838381, danger: #b3261e), dark: (ink: #ecebe6, paper: #0b0b0b, sheet: #161616, muted: #bbbab6, disabled: #7c7b79, danger: #f59a90)),
   'navy': (light: (ink: #1f3391, paper: #f3efe7, sheet: #faf8f3, muted: #4d5ba3, disabled: #727db2, danger: #b3261e), dark: (ink: #ebe5d8, paper: #0f1730, sheet: #18213f, muted: #bbb8b3, disabled: #7d7e84, danger: #f59a90)),
 ) !default;
+
+// Pencil lines and diluted washes, derived from one ink scheme.
+@function ink-hair($colors) { @return color.mix(map.get($colors, ink), map.get($colors, paper), 34%); }
+@function ink-wash($colors, $scheme) {
+  $dark: $scheme == dark;
+  @return color.mix(map.get($colors, ink), map.get($colors, if(sass($dark): sheet; else: paper)), if(sass($dark): 11%; else: 7%));
+}

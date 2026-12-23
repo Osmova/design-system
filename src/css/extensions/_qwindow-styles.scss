@@ -3,6 +3,7 @@
 
 $shadcn: ':is(.qds-ui.qds-variant-shadcn, .qds-ui .qds-variant-shadcn)';
 $zen: '.qds-variant-zen:is(.qds-ui, .qds-ui *)';
+$ink: '.qds-variant-ink:is(.qds-ui, .qds-ui *)';
 
 @mixin styles {
   // This optional extension intentionally targets only the QWindow BEM contract.
@@ -100,9 +101,9 @@ $zen: '.qds-variant-zen:is(.qds-ui, .qds-ui *)';
   @media (prefers-contrast: more), (forced-colors: active) { .qds-variant-win:is(.qds-ui,.qds-ui *) .qds-window { border-color: var(--qds-stroke-strong); } }
   @media (forced-colors: active) { :is(.qds-variant-shadcn,.qds-variant-term,.qds-variant-one):is(.qds-ui,.qds-ui *) .qds-window__action--close { --_qds-window-close-ring: Highlight; } }
   // Ink: the active window is a drawn sheet with a hatched shadow; the others lie flat in pencil.
-  .qds-variant-ink .qds-window { background: var(--qds-bg-card); border: 3px solid transparent; border-image: var(--_qds-ink-frame-soft) 14 / 14px / 1px; border-radius: 14px; box-shadow: none; backdrop-filter: none; }
-  .qds-variant-ink .qds-window--active { border-image: var(--_qds-ink-dialog) 26 39 39 26 / 26px 39px 39px 26px / 0 13px 13px 0 round; border-radius: 20px; }
-  .qds-variant-ink .qds-window .qds-window__titlebar { background: var(--_qds-ink-row-soft) 0 100% / 100% 5px no-repeat; border: 0; }
-  .qds-variant-ink .qds-window:is(.qds-window--maximized, .qds-window--fullscreen) { border: 0; border-radius: 0; }
-  @media (prefers-contrast: more), (forced-colors: active) { .qds-variant-ink .qds-window { border-color: var(--qds-fg-strong); border-image: none; } }
+  #{$ink} .qds-window { background: var(--qds-bg-card); border: 3px solid transparent; border-image: var(--_qds-ink-frame-soft) 14 / 14px / 1px; border-radius: 14px; box-shadow: none; backdrop-filter: none; }
+  #{$ink} .qds-window--active { border-image: var(--_qds-ink-dialog) 26 39 39 26 / auto / 0 13px 13px 0 round; border-radius: 20px; }
+  #{$ink} .qds-window__titlebar { background: var(--_qds-ink-row-soft) 0 100% / 100% 5px no-repeat; border: 0; }
+  #{$ink} :is(.qds-window--maximized, .qds-window--fullscreen) { border: 0; border-radius: 0; }
+  @media (prefers-contrast: more) { #{$ink} .qds-window { border-color: var(--qds-fg-strong); border-image: none; } }
 }

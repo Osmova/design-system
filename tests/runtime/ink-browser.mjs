@@ -1,13 +1,15 @@
 // Computed-paint proof for Ink: real Quasar controls, the real compiled QDS bundle,
 // every selectable ink in light and dark, measured contrast and the e-ink promises
 // (one ink plus one danger red, no blur, pen-drawn edges at 3:1, washed or circled selection, print face by default).
-// INK_SHOTS=<dir> also writes a review board per ink and scheme there.
+// QDS_INK_SCHEME=light|dark runs one scheme. INK_SHOTS=<dir> also writes a review board per ink and scheme there.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { compileEntry } from '../../scripts/css-partition.mjs'
 import { inlineBundleBrowser, root } from './inline-bundle-browser.mjs'
 import { contrast } from './shadcn-fixtures.mjs'
 
 const { chromium, assets } = inlineBundleBrowser('Ink')
+const layered = compileEntry(new URL('src/css/index.layered.scss', root).pathname).replace(/^\uFEFF/, '').replace(/^@charset "[^"]*";/, '')
 
 const fontsDir = new URL('src/fonts/', root)
 const fontFaces = readFileSync(new URL('ink.css', fontsDir), 'utf8')
@@ -26,7 +28,7 @@ const PATTERNED = ['positive', 'warning', 'info']
 
 async function mount(browser, bodyClass, ink, options = {}) {
   const page = await browser.newPage({ viewport: { width: 964, height: 1100 }, reducedMotion: options.reducedMotion ?? 'reduce', forcedColors: options.forcedColors ?? 'none', contrast: options.contrast ?? 'no-preference', colorScheme: options.colorScheme ?? 'light' })
-  await page.setContent(`<style>${fontFaces}</style><style>${assets.quasarCss}</style><style>${assets.qds}</style><style>${fixture}</style>`
+  await page.setContent(`<style>${fontFaces}</style>${options.layered ? `<style>@layer qds-important, quasar, qds; @layer quasar { ${assets.quasarCss} }</style><style>${layered}</style>` : `<style>${assets.quasarCss}</style><style>${assets.qds}</style>`}<style>${fixture}</style>`
     + `<body class="${bodyClass}" data-qds-ink="${ink}"><div id="app"></div></body>`)
   await page.addScriptTag({ content: assets.vue })
   await page.addScriptTag({ content: assets.quasar })
@@ -191,33 +193,233 @@ const cases = (page) => page.evaluate((html) => document.querySelector('#app').i
 // Quasar's own markup for states that depend on its classes.
 const extras = (page) => page.evaluate(async () => {
   const { createApp, h, nextTick } = Vue
-  const { QBtn, QBtnToggle, QBtnGroup, QBadge, QAvatar, QCard, QPagination, QLinearProgress, QEditor, QTime, QDate } = Quasar
+  const { QBtn, QBtnToggle, QBtnGroup, QBadge, QAvatar, QChip, QInput, QCard, QPagination, QLinearProgress, QSlider, QEditor, QTime, QDate } = Quasar
   const options = [{ label: 'One', value: 1 }, { label: 'Two', value: 2 }]
-  const nested = (id) => [h(QBadge, { id: `${id}-badge`, color: 'primary', label: '3' }), h(QAvatar, { id: `${id}-avatar`, color: 'primary' }, () => 'A'), h(QBtn, { id: `${id}-off`, label: 'Off', color: 'primary', disable: true })]
+  const nested = (id) => [h(QBadge, { id: `${id}-badge`, color: 'primary', label: '3' }), h(QAvatar, { id: `${id}-avatar`, color: 'primary' }, () => 'A'), h(QBtn, { id: `${id}-off`, label: 'Off', color: 'primary', disable: true }),
+    h(QChip, { id: `${id}-chip`, class: 'qds-solid', color: 'primary', label: 'Solid' }), h(QBadge, { id: `${id}-white-text`, color: 'primary', textColor: 'white', label: '3' }),
+    h('div', { id: `${id}-on-primary`, class: 'bg-primary qds-text-on-primary' }, 'Utility'), h('div', { id: `${id}-area`, class: 'bg-primary' }, 'Area'), h('div', { id: `${id}-area-white`, class: 'bg-primary text-white' }, 'Area'),
+    h('div', { id: `${id}-role`, class: 'bg-negative text-white' }, 'Failed'), h('div', { id: `${id}-pattern`, class: 'bg-positive text-white' }, 'Saved'),
+    ...[['white-btn', QBtn, 'white'], ['pale-btn', QBtn, 'grey-3'], ['white-badge', QBadge, 'white'], ['white-chip', QChip, 'white']].map(([name, component, color]) => h(component, { id: `${id}-${name}`, color, textColor: 'primary', label: 'New' })),
+    h(QAvatar, { id: `${id}-white-avatar`, color: 'white', textColor: 'primary' }, () => 'A'), h(QBadge, { id: `${id}-pale-badge`, color: 'yellow-2', label: '3' }),
+    h('div', { id: `${id}-field` }, h(QInput, { modelValue: 'Typed', label: 'Label', filled: true, bgColor: 'white' })),
+    h('div', { id: `${id}-paper`, class: 'bg-white' }, [h(QBtn, { id: `${id}-paper-default`, label: 'Default' }), h(QBtn, { id: `${id}-paper-primary`, label: 'Primary', color: 'primary' }), h('span', { id: `${id}-paper-danger`, class: 'text-negative' }, 'Failed')])]
   const host = document.querySelector('#app').appendChild(document.createElement('div'))
   createApp({ render: () => h('div', [
     h(QCard, { id: 'x-solid', class: 'bg-primary text-white' }, () => nested('x-solid')),
     h(QCard, { id: 'x-dark', dark: true }, () => nested('x-dark')),
+    h(QCard, { id: 'x-white', class: 'bg-white' }, () => nested('x-white')),
     h('div', { id: 'x-sheet' }, nested('x-sheet')),
     h(QBtn, { id: 'x-off', label: 'Off', disable: true }), h(QBtn, { id: 'x-off-outline', label: 'Off', outline: true, color: 'primary', disable: true }),
     h(QBtn, { id: 'x-off-flat', label: 'Off', flat: true, disable: true }), h(QBtn, { id: 'x-off-round', label: '+', round: true, disable: true }),
     h(QBtn, { id: 'x-off-role', label: 'Off', color: 'positive', disable: true }), h(QBtn, { id: 'x-off-literal', label: 'Off', outline: true, color: 'orange', disable: true }),
+    h(QBtn, { id: 'x-off-fill', label: 'Off', color: 'orange', disable: true }), h(QBtn, { id: 'x-off-fill-round', label: '+', round: true, color: 'orange', disable: true }), h(QBtn, { id: 'x-off-literal-bold', class: 'text-weight-bold', label: 'Off', outline: true, color: 'orange', disable: true }),
+    h(QBtn, { id: 'x-off-active', class: 'qds-active', label: 'Off', disable: true }), h(QBtn, { id: 'x-literal-bold', class: 'text-weight-bold', label: 'Bold', outline: true, color: 'orange' }),
+    h(QSlider, { id: 'x-vertical', modelValue: 40, vertical: true, style: 'height:120px' }),
     h(QBtnToggle, { id: 'x-toggle', modelValue: 1, options, disable: true }), h(QBtnToggle, { id: 'x-toggle-live', modelValue: 1, options }),
     h(QBtn, { id: 'x-bold', class: 'text-weight-bold', label: 'Bold', outline: true }),
     h(QBtnGroup, { outline: true }, () => [h(QBtn, { id: 'x-grouped', label: 'Go', outline: true, color: 'orange' })]),
     h(QPagination, { id: 'x-pages', modelValue: 1, max: 5, directionLinks: true }),
     h(QLinearProgress, { id: 'x-size', value: 0.5, size: '20px' }), h(QLinearProgress, { id: 'x-query', query: true }),
     h(QEditor, { id: 'x-editor', modelValue: '', flat: true }),
-    h(QTime, { id: 'x-time', modelValue: '10:30', color: 'primary' }), h(QDate, { id: 'x-date', modelValue: '2030/01/15' }),
+    h(QTime, { id: 'x-time', modelValue: '10:30', color: 'primary' }), h(QTime, { id: 'x-time-dark', modelValue: '10:30', dark: true, color: 'primary', textColor: 'white' }), h(QDate, { id: 'x-date', modelValue: '2030/01/15' }),
   ]) }).use(Quasar).mount(host)
   await nextTick()
 })
 
+// Every sheet a control can lie on, and every fill it can carry there.
+async function surfaces(page, at) {
+  const get = async (selector, property, pseudo) => (await read(page, selector, [property], pseudo))[property]
+  const pageFill = rgb(await get('body', 'background-color'))
+  const text = async (label, selector, fill = selector) => record(at, label, contrast(rgb(await get(selector, 'color')), opaque(await get(fill, 'background-color'), `${at} ${label}`)), 4.5)
+  record(at, 'text-white on an ink header', contrast(rgb(await get('#x-solid', 'color')), opaque(await get('#x-solid', 'background-color'), `${at} x-solid`)), 4.5)
+  for (const place of ['x-solid', 'x-dark', 'x-white', 'x-sheet']) {
+    const around = place === 'x-sheet' ? pageFill : opaque(await get(`#${place}`, 'background-color'), `${at} ${place}`)
+    for (const part of ['badge', 'avatar', 'chip', 'white-text']) {
+      await text(`${place} primary ${part} text`, `#${place}-${part}`)
+      record(at, `${place} primary ${part} shape`, contrast(rgb(await get(`#${place}-${part}`, 'background-color')), around), 3)
+    }
+    for (const part of ['on-primary', 'area', 'area-white', 'role', 'pattern', 'white-btn', 'pale-btn', 'white-badge', 'white-chip', 'white-avatar', 'pale-badge', 'paper', 'paper-default', 'paper-primary']) await text(`${place} ${part} text`, `#${place}-${part}`)
+    await text(`${place} danger on paper`, `#${place}-paper-danger`, `#${place}-paper`)
+    for (const part of ['native', 'label']) await text(`${place} white field ${part}`, `#${place}-field .q-field__${part}`, `#${place}-field .q-field__control`)
+    record(at, `${place} white field line`, contrast(rgb(await get(`#${place}-field .q-field__control`, 'background-color', '::before')), opaque(await get(`#${place}-field .q-field__control`, 'background-color'), `${at} white field`)), 3)
+    record(at, `${place} paper button frame`, contrast(strokes(await get(`#${place}-paper-default`, 'border-image-source'), `${at} ${place} paper button`)[0], opaque(await get(`#${place}-paper`, 'background-color'), `${at} paper`)), 3)
+    record(at, `${place} disabled label`, contrast(rgb(await get(`#${place}-off`, 'color')), around), 3)
+  }
+  for (const [label, selector] of [['active number', '#x-time-dark .q-time__clock-position--active'], ['header', '#x-time-dark .q-time__header']]) await text(`dark clock ${label}`, selector)
+  await text('dark clock number', '#x-time-dark .q-time__clock-position:not(.q-time__clock-position--active)', '#x-time-dark .q-time__container-child')
+  const muted = hex((await get('body', '--qds-fg-disabled')).trim())
+  for (const id of ['x-off', 'x-off-outline', 'x-off-flat', 'x-off-round', 'x-off-role', 'x-off-active', 'x-toggle .q-btn:last-child', 'x-toggle [aria-pressed="true"]', 'x-pages .q-btn.disabled']) assert.deepEqual(rgb(await get(`#${id}`, 'color')).slice(0, 3), muted.slice(0, 3), `${at} #${id} reads as disabled`)
+  for (const id of ['x-off-literal', 'x-off-literal-bold', 'x-off-fill', 'x-off-fill-round']) assert.equal(await get(`#${id}`, 'opacity'), '0.45', `${at} #${id} fades`)
+  assert.equal(rgb2hex(rgb(await get('#x-off-active', 'background-color'))), rgb2hex(rgb(await get('body', '--_qds-ink-wash'))), `${at} a disabled active button lies on a wash`)
+  assert.equal(await get('#x-literal-bold', 'border-top-color'), await get('#x-literal-bold', 'color'), `${at} a literal outline keeps its colour next to a type class`)
+}
+
+// Native components in the places where a drawn sheet, a palette fill or a shared rule used to collide.
+const PALETTE = [...assets.quasarCss.matchAll(/\.(bg-[a-z-]+(?:-\d+)?)\{background:(#[0-9a-f]{3,8})!important\}/g)].map(([, name]) => name).filter((name) => !name.includes('separator'))
+const TEXT_COLUMNS = [{ name: 'a', label: 'A', field: 'a' }]
+const collisions = (page, dark) => page.evaluate(([palette, columns, globalDark]) => {
+  const { createApp, h, nextTick } = Vue
+  const { QBtn, QBtnGroup, QBtnToggle, QCard, QCheckbox, QChip, QCircularProgress, QColor, QDate, QExpansionItem, QInput, QList, QRadio, QSlider, QStep, QStepper, QTab, QTable, QTabs, QTime, QToggle } = Quasar
+  const input = (id) => h('div', { id }, h(QInput, { modelValue: 'Typed', outlined: true }))
+  const group = (id, props) => h(QBtnGroup, { id, ...props }, () => ['A', 'B', 'C'].map((label) => h(QBtn, { label })))
+  const table = (id, props) => h('div', { id }, h(QTable, { rows: [{ a: 1 }], columns, flat: true, hideBottom: true, ...props }))
+  const steps = (id, props) => h('div', { id }, h(QStepper, { modelValue: 2, ...props }, () => [1, 2, 3].map((name) => h(QStep, { name, title: `Step ${name}`, done: name < 2 }, () => 'Body'))))
+  const disabled = [['checkbox', QCheckbox], ['radio', QRadio], ['toggle', QToggle]]
+  const host = document.querySelector('#app').appendChild(document.createElement('div'))
+  const app = createApp({ render: () => h('div', { style: 'display:grid;gap:16px;justify-items:start' }, [
+    h(QCard, { id: 'f-card', style: 'padding:16px;display:grid;gap:12px' }, () => [
+      h(QCard, { id: 'f-nested' }, () => 'Nested'), h(QCard, { id: 'f-nested-dark', dark: true }, () => 'Nested dark'), input('f-card-field'),
+      h(QTable, { id: 'f-card-table', rows: [{ a: 1 }], columns, bordered: true, hideBottom: true }),
+    ]),
+    h(QCard, { id: 'f-card-white', class: 'bg-white', dark: false }, () => h(QDate, { id: 'f-paper-date', flat: true, dark: false, modelValue: '2030/01/15' })),
+    input('f-page-field'), table('f-flat-table'), table('f-flat-table-dark', { dark: true }), steps('f-steps', { flat: true }), steps('f-steps-dark', { dark: true }),
+    h(QDate, { id: 'f-date-dark', dark: true, flat: true, modelValue: '2030/01/15' }), h(QTime, { id: 'f-time-dark', dark: true, flat: true, modelValue: '10:30' }),
+    h(QDate, { id: 'f-years', defaultView: 'Years', modelValue: `${new Date().getFullYear() + 1}/01/15` }),
+    h(QColor, { id: 'f-color', modelValue: '#6366f1' }), h(QColor, { id: 'f-color-dark', dark: true, defaultView: 'tune', modelValue: '#6366f1' }),
+    h('div', { id: 'f-primary', class: 'bg-primary' }, [
+      h('span', { id: 'f-white', class: 'text-white' }, 'White'), h('span', { id: 'f-strong', class: 'qds-text-strong' }, 'Strong'), h('span', { id: 'f-muted', class: 'qds-text-muted' }, 'Muted'),
+      h(QBtn, { id: 'f-flat-white', flat: true, color: 'white', label: 'Flat' }), h('div', { class: 'bg-black' }, h('span', { id: 'f-painted', class: 'text-white' }, 'Painted')),
+      h(QTabs, { id: 'f-ink-tabs', class: 'qds-tabs--ink', modelValue: 'one' }, () => ['one', 'two'].map((name) => h(QTab, { name, label: name }))),
+    ]),
+    h('div', { id: 'f-positive', class: 'bg-positive' }, h('span', { id: 'f-role-white', class: 'text-white' }, 'Saved')),
+    ...palette.map((name) => h('div', { class: `${name} f-palette` }, h(QBtn, { flat: true, label: name }))),
+    group('f-group'), group('f-group-vertical', { vertical: true }), h(QBtnToggle, { id: 'f-toggle-vertical', vertical: true, modelValue: 1, options: [{ label: 'One', value: 1 }, { label: 'Two', value: 2 }] }),
+    h(QChip, { id: 'f-chip-white', color: 'white', label: 'White' }), h(QChip, { id: 'f-chip', label: 'Neutral' }),
+    ...disabled.flatMap(([id, component]) => [1, 0].map((on) => h(component, { id: `f-off-${id}-${on}`, modelValue: component === QRadio ? on : !!on, val: 1, label: 'Off', disable: true }))),
+    h(QCircularProgress, { id: 'f-ring', value: 64, size: '96px', thickness: 0.22, trackColor: 'grey-3' }), h(QCircularProgress, { id: 'f-ring-small', value: 64, size: '24px' }),
+    h(QSlider, { id: 'f-slider', modelValue: 40, markers: 10, min: 0, max: 100, style: 'width:240px' }),
+    h(QList, { separator: true, style: 'width:240px' }, () => [1, 2].map((n) => h(QExpansionItem, { id: `f-expansion-${n}`, class: 'qds-card', label: `Item ${n}` }))),
+    h('div', { style: 'width:240px' }, [h('div', { id: 'f-title', class: 'text-h1' }, 'Calm surfaces of paper'), h('div', { id: 'f-title-next', class: 'text-h2' }, 'Half')]),
+    h('div', { style: 'position:relative;width:200px;height:60px;transform:translate(0)', innerHTML: '<div class="q-loading"><div id="f-loading" class="q-loading__backdrop bg-positive"></div></div>' }),
+    h('div', { id: 'f-scrim', class: 'q-drawer__backdrop', style: 'background-color:rgba(0,0,0,.4)' }),
+    h('div', { innerHTML: '<div class="q-carousel"><div class="q-carousel__control"><button id="f-carousel" class="q-btn q-btn-item q-btn--round q-btn--unelevated bg-white text-dark">x</button></div></div><div class="q-uploader"><div class="q-uploader__list"><div class="q-uploader__file q-uploader__file--failed"><div id="f-failed" class="q-uploader__file-header">a</div></div><div class="q-uploader__file q-uploader__file--uploaded"><div id="f-uploaded" class="q-uploader__file-header">b</div></div></div></div>' }),
+  ]) })
+  app.use(Quasar)
+  Quasar.Dark.set(globalDark)
+  app.mount(host)
+  return nextTick()
+}, [PALETTE, TEXT_COLUMNS, dark])
+
+async function sheets(page, at, dark) {
+  const get = async (selector, property, pseudo) => (await read(page, selector, [property], pseudo))[property]
+  // The paint under an element, found the way it is composited.
+  const under = async (selector) => rgb(await page.evaluate((target) => {
+    for (let node = document.querySelector(target); node; node = node.parentElement) {
+      const paint = getComputedStyle(node).backgroundColor
+      if (!/, 0\)$|\/ 0\)$|^transparent$/.test(paint)) return paint
+    }
+  }, selector))
+  const reads = async (label, selector, minimum = 4.5) => record(at, label, contrast(rgb(await get(selector, 'color')), await under(selector)), minimum)
+  for (const [label, selector] of [
+    ['nested card', '#f-nested'], ['nested dark card', '#f-nested-dark'], ['flat dark date', '#f-date-dark .q-date__calendar-item--in .q-btn'], ['flat dark time', '#f-time-dark .q-time__clock-position'],
+    ['flat date on white paper', '#f-paper-date .q-date__calendar-item--in .q-btn'], ['flat dark table', '#f-flat-table-dark td'],
+    ['text-white in an ink area', '#f-white'], ['qds-text-strong in an ink area', '#f-strong'], ['qds-text-muted in an ink area', '#f-muted'], ['flat white button in an ink area', '#f-flat-white'],
+    ['text-white in a role area', '#f-role-white'], ['ink tab in an ink area', '#f-ink-tabs .q-tab--active'], ['white chip', '#f-chip-white'],
+    ['colour input', '#f-color .q-color-picker__header input'], ['dark colour input', '#f-color-dark .q-color-picker__header input'], ['dark colour channel', '#f-color-dark .q-color-picker__tune-tab input'],
+  ]) await reads(label, selector)
+  assert.equal(await get('#f-painted', 'color'), 'rgb(255, 255, 255)', `${at} text-white stays native on its own painted fill`)
+
+  // Every ink and scheme shares one split of the palette, so a fill takes the pen whose worst case is the better one.
+  const pens = await page.evaluate((inks) => {
+    const { className } = document.body, ink = document.body.dataset.qdsInk
+    const found = ['light', 'dark'].flatMap((scheme) => inks.map((name) => {
+      document.body.className = className.replace(/qds-theme-(light|dark)/, `qds-theme-${scheme}`)
+      document.body.dataset.qdsInk = name
+      const style = getComputedStyle(document.body), pair = ['--qds-text-strong', '--qds-surface-0'].map((token) => style.getPropertyValue(token).trim())
+      return scheme === 'dark' ? pair.reverse() : pair
+    }))
+    document.body.className = className
+    if (ink) document.body.dataset.qdsInk = ink
+    else delete document.body.dataset.qdsInk
+    return found
+  }, INKS)
+  const fills = await page.evaluate(() => [...document.querySelectorAll('.f-palette')].map((node) => [node.className, getComputedStyle(node).backgroundColor, getComputedStyle(node.querySelector('.q-btn')).color]))
+  assert.ok(fills.length > 250, `${at} covers Quasar's palette, got ${fills.length}`)
+  for (const [name, fill, color] of fills) {
+    const best = Math.max(...[0, 1].map((side) => Math.min(...pens.map((pair) => contrast(hex(pair[side]), rgb(fill))))))
+    record(at, `flat button on ${name}`, contrast(rgb(color), rgb(fill)), Math.min(4.5, best - 0.01))
+  }
+
+  assert.equal(await get('#f-color .q-color-picker__footer .q-tab--active', 'content', '::after'), '""', `${at} the current colour view is underlined`)
+  assert.equal(await get('#f-color .q-color-picker__header input', 'border-top-left-radius'), '0px', `${at} the colour input covers its corners`)
+  assert.equal(await get('#f-chip-white', 'content', '::before'), 'none', `${at} a painted chip keeps its own fill`)
+  assert.equal(await get('#f-chip', 'content', '::before'), '""', `${at} a plain chip lies on a wash`)
+  for (const id of ['f-failed', 'f-uploaded']) assert.equal(rgb(await get(`#${id}`, 'background-color'))[3], 0, `${at} ${id} row is told by its frame`)
+  assert.equal(await get('#f-loading', 'background-image'), 'none', `${at} the loading page carries no role pattern`)
+  assert.equal(await get('#f-loading', 'box-shadow'), 'none', `${at} the loading page carries no role edge`)
+  assert.ok(rgb(await get('#f-loading', 'background-color'))[3] < 1, `${at} the loading page stays visible`)
+  assert.equal(rgb(await get('#f-carousel', 'border-top-color'))[3], 0, `${at} carousel controls draw one ring`)
+  assert.equal(await get('#f-expansion-2', 'background-image').then((image) => image.includes('300')), false, `${at} separated cards draw no second edge`)
+  assert.equal(await get('#f-scrim', 'filter') === 'none', dark, `${at} the drawer scrim fades the page to its own paper`)
+
+  // Quasar marks every component dark in global dark: only an island on a light page is one.
+  if (dark) {
+    for (const selector of ['#f-card', '#f-years', '#f-color']) assert.notEqual(await get(selector, 'background-image'), 'none', `${at} ${selector} keeps the paper grain`)
+    assert.equal(rgb(await get('#f-steps .q-stepper', 'background-color'))[3], 0, `${at} flat steppers have no panel`)
+    assert.equal(await get('#f-flat-table .q-table__container', 'border-top-left-radius'), '0px', `${at} flat tables have no box`)
+  } else assert.equal(await get('#f-nested-dark', 'background-image'), 'none', `${at} a dark island carries no light grain`)
+
+  const casts = async (selector) => (await get(selector, 'box-shadow')).match(/-?[\d.]+px/g)?.slice(0, 2).join(' ')
+  assert.equal(await casts('#f-page-field .q-field__control'), '2px 3px', `${at} a field on the page casts a corner shade`)
+  assert.equal(await casts('#f-card-field .q-field__control'), '0px 3px', `${at} a field on its own paper casts no side bar`)
+  assert.equal(await get('#f-card-table', 'border-image-source'), 'none', `${at} the card frames its table`)
+
+  const rails = await page.evaluate(() => ['#f-steps', '#f-steps-dark'].map((id) => [...new Set([...document.querySelectorAll(`${id} .q-stepper__line`)].flatMap((line) => ['::before', '::after'].map((pseudo) => getComputedStyle(line, pseudo).backgroundColor)))]))
+  for (const rail of rails) assert.equal(rail.length, 1, `${at} a connector is one line, got ${rail}`)
+  assert.ok(contrast(rgb(rails[1][0]), await under('#f-steps-dark .q-stepper')) > 1.5, `${at} connectors show on a dark stepper`)
+
+  const corners = (id) => page.evaluate((target) => [...document.querySelectorAll(`#${target} > .q-btn`)].map((node) => {
+    const style = getComputedStyle(node)
+    return ['border-top-left-radius', 'border-top-right-radius', 'border-bottom-left-radius', 'border-bottom-right-radius'].map((name) => parseFloat(style.getPropertyValue(name)) > 0 ? 1 : 0).join('') + (parseFloat(style.borderTopWidth) > 0 ? 't' : '') + (parseFloat(style.borderLeftWidth) > 0 ? 'l' : '')
+  }), id)
+  assert.deepEqual(await corners('f-group'), ['1010', '0000l', '0101l'], `${at} horizontal groups are parted by upright lines`)
+  assert.deepEqual(await corners('f-group-vertical'), ['1100', '0000t', '0011t'], `${at} vertical groups are parted by level lines`)
+  assert.ok((await corners('f-toggle-vertical')).every((corner) => corner.startsWith('1111')), `${at} vertical toggles keep their round segments`)
+
+  // Quasar fades the whole disabled control, so its contrast is measured after compositing.
+  const fade = (paint, ground, opacity) => paint.slice(0, 3).map((channel, i) => channel * opacity + ground[i] * (1 - opacity)).concat(1)
+  for (const on of [1, 0]) for (const [kind, mark, pseudo] of [['checkbox', '.q-checkbox__bg', '::before'], ['radio', '.q-radio__bg'], ['toggle', '.q-toggle__track']]) {
+    const id = `#f-off-${kind}-${on}`, ground = await under(id), opacity = Number(await get(id, 'opacity'))
+    record(at, `disabled ${kind} ${on ? 'on' : 'off'} as painted`, contrast(fade(rgb(await get(`${id} ${mark}`, 'background-color', pseudo)), ground, opacity), ground), 3)
+    record(at, `disabled ${kind} label as painted`, contrast(fade(rgb(await get(`${id} .q-${kind}__label`, 'color')), ground, opacity), ground), 3)
+  }
+
+  const [ring, track, small] = await Promise.all(['#f-ring .q-circular-progress__circle', '#f-ring .q-circular-progress__track', '#f-ring-small .q-circular-progress__circle'].map(async (selector) => parseFloat(await get(selector, 'stroke-width'))))
+  assert.ok(ring <= 5 && track < ring, `${at} progress is a pen line over a hair line, got ${ring} over ${track}`)
+  assert.ok(small * 24 / 120 >= 1.4, `${at} a small ring keeps a visible line`)
+  assert.match(await get('#f-slider .q-slider__thumb', 'background-image'), /^radial-gradient/, `${at} the slider knob is an ink dot in its ring`)
+  const ruler = await page.evaluate(() => {
+    const [line, ticks] = ['.q-slider__selection', '.q-slider__markers'].map((name) => document.querySelector(`#f-slider ${name}`).getBoundingClientRect())
+    return ticks.top - (line.top + line.bottom) / 2
+  })
+  assert.ok(ruler >= 3, `${at} slider ticks stand below the line, got ${ruler}`)
+
+  const titles = await page.evaluate(() => [document.querySelector('#f-title'), document.querySelector('#f-title-next')].map((node) => ({ box: node.getBoundingClientRect().toJSON(), pad: parseFloat(getComputedStyle(node).paddingBottom), size: parseFloat(getComputedStyle(node).fontSize), line: parseFloat(getComputedStyle(node).lineHeight) })))
+  assert.ok(titles[0].pad >= titles[0].size * 0.15 && titles[0].line >= titles[0].size * 1.25, `${at} signed titles leave room for their descenders`)
+  assert.match(await get('#f-years .q-date__today', 'mask-image', '::after'), /preserveAspectRatio='none'/, `${at} the current year is looped, not cut by a round mark`)
+}
+
+// Keyboard focus: one ring per control.
+async function focusRings(page, at) {
+  const get = async (selector, property) => (await read(page, selector, [property]))[property]
+  await page.focus('#f-slider')
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('Tab')
+  assert.deepEqual([await get('#f-slider', 'outline-width'), await get('#f-slider', 'box-shadow')], ['0px', 'none'], `${at} the slider track adds no box to the knob ring`)
+  assert.equal(await get('#f-slider .q-slider__focus-ring', 'outline-style'), 'solid', `${at} the focused knob is ringed`)
+  await page.focus('#check')
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('Tab')
+  assert.deepEqual([await get('#check .q-checkbox__bg', 'outline-style'), await get('#check .q-checkbox__bg', 'box-shadow')], ['solid', 'none'], `${at} the focused checkbox draws one ring`)
+}
+
 const INKS = ['charcoal', 'black', 'navy']
+const SCHEMES = [['light', 'qds-ui qds-variant-ink qds-theme-light'], ['dark', 'qds-ui qds-variant-ink qds-theme-dark body--dark']]
+  .filter(([scheme]) => !process.env.QDS_INK_SCHEME || process.env.QDS_INK_SCHEME === scheme)
 const shots = process.env.INK_SHOTS
 const browser = await chromium.launch()
 try {
-  for (const ink of INKS) for (const [scheme, bodyClass] of [['light', 'qds-ui qds-variant-ink qds-theme-light'], ['dark', 'qds-ui qds-variant-ink qds-theme-dark body--dark']]) {
+  for (const ink of INKS) for (const [scheme, bodyClass] of SCHEMES) {
     const at = `${ink}/${scheme}`
     const page = await mount(browser, bodyClass, ink)
     try {
@@ -403,7 +605,7 @@ try {
     } finally { await page.close() }
   }
 
-  for (const ink of INKS) for (const [scheme, bodyClass] of [['light', 'qds-ui qds-variant-ink qds-theme-light'], ['dark', 'qds-ui qds-variant-ink qds-theme-dark body--dark']]) {
+  for (const ink of INKS) for (const [scheme, bodyClass] of SCHEMES) {
     const at = `${ink}/${scheme}`
     const page = await mount(browser, bodyClass, ink)
     try {
@@ -424,7 +626,7 @@ try {
       const fill = opaque(await get('#c-primary', 'background-color'), `${at} ink header`)
       assert.deepEqual(fill.slice(0, 3), inkPaint.slice(0, 3), `${at} ink header is solid ink`)
       for (const id of ['c-flat', 'c-danger']) record(at, `${id} on an ink header`, contrast(rgb(await get(`#${id}`, 'color')), fill), 4.5)
-      if (scheme === 'light') record(at, 'text-white on an ink header', contrast(rgb(await get('#c-text', 'color')), fill), 4.5)
+      record(at, 'header text-white on an ink header', contrast(rgb(await get('#c-text', 'color')), fill), 4.5)
       record(at, 'current item on an ink header', contrast(rgb(await get('#c-item', 'color')), rgb(await get('#c-item', 'background-color', '::before'))), 4.5)
       for (const id of ['c-default', 'c-inner']) {
         const face = opaque(await get(`#${id}`, 'background-color'), `${at} ${id}`)
@@ -450,18 +652,7 @@ try {
       record(at, 'outline badge edge', contrast(rgb(await get('#c-badge', 'border-top-color')), opaque(await get('#c-badge', 'background-color'), `${at} outline badge`)), 3)
 
       await extras(page)
-      const muted = hex((await get('body', '--qds-fg-disabled')).trim())
-      for (const place of ['x-solid', 'x-dark', 'x-sheet']) {
-        const around = place === 'x-sheet' ? rgb(await get('body', 'background-color')) : opaque(await get(`#${place}`, 'background-color'), `${at} ${place}`)
-        for (const part of ['badge', 'avatar']) {
-          const face = opaque(await get(`#${place}-${part}`, 'background-color'), `${at} ${place} ${part}`)
-          record(at, `${place} primary ${part} text`, contrast(rgb(await get(`#${place}-${part}`, 'color')), face), 4.5)
-          record(at, `${place} primary ${part} shape`, contrast(face, around), 3)
-        }
-        record(at, `${place} disabled label`, contrast(rgb(await get(`#${place}-off`, 'color')), around), 3)
-      }
-      for (const id of ['x-off', 'x-off-outline', 'x-off-flat', 'x-off-round', 'x-off-role', 'x-toggle .q-btn:last-child', 'x-toggle [aria-pressed="true"]', 'x-pages .q-btn.disabled']) assert.deepEqual(rgb(await get(`#${id}`, 'color')).slice(0, 3), muted.slice(0, 3), `${at} #${id} reads as disabled`)
-      assert.equal(await get('#x-off-literal', 'opacity'), '0.45', `${at} a disabled literal outline fades`)
+      await surfaces(page, at)
       for (const [label, selector] of [['clock number', '#x-time .q-time__clock-position--active'], ['current page', '#x-pages [aria-current="page"]'], ['chosen day', '#x-date .q-date__calendar-item .bg-primary']]) record(at, `${label} without its drawing`, contrast(rgb(await get(selector, 'color')), opaque(await get(selector, 'background-color'), `${at} ${label}`)), 4.5)
       assert.match(await get('#x-bold', 'border-image-source'), /^url/, `${at} type classes keep the pen frame`)
       assert.equal(await get('#x-grouped', 'border-top-width'), '0px', `${at} a literal outline adds no second frame in a group`)
@@ -474,6 +665,21 @@ try {
       await page.waitForSelector('#error-field .q-field--focused')
       assert.notEqual(await get('#error-field .q-field__control', 'mask-position', '::before'), wave, `${at} a focused error doubles its wave`)
     } finally { await page.close() }
+
+    for (const layered of ink === 'charcoal' ? [false, true] : [false]) {
+      const placed = await mount(browser, bodyClass, ink, { layered })
+      try {
+        await collisions(placed, scheme === 'dark')
+        await sheets(placed, layered ? `${at}/layered` : at, scheme === 'dark')
+        await focusRings(placed, layered ? `${at}/layered` : at)
+      } finally { await placed.close() }
+    }
+
+    const stacked = await mount(browser, bodyClass, ink, { layered: true })
+    try {
+      await extras(stacked)
+      await surfaces(stacked, `${at}/layered`)
+    } finally { await stacked.close() }
 
     const crisp = await mount(browser, bodyClass, ink, { contrast: 'more' })
     try {
@@ -510,9 +716,14 @@ try {
       assert.equal(await get('#c-progress', 'border-top-width'), '1px', `forced ${colorScheme}: progress keeps its frame`)
       assert.equal(await get('#c-progress .q-linear-progress__model', 'background-color'), system.CanvasText, `forced ${colorScheme}: progress is system ink`)
       await extras(page)
+      for (const part of ['inner', 'selection']) assert.ok((await get(`#x-vertical .q-slider__${part}`, 'background-image')).includes(system.CanvasText), `forced ${colorScheme}: the vertical slider ${part} is system ink`)
       for (const id of ['c-off-round', 'x-off-round']) assert.deepEqual([await get(`#${id}`, 'border-top-color'), await get(`#${id}`, 'content', '::after')], [system.GrayText, 'none'], `forced ${colorScheme}: ${id} has one grey ring`)
       for (const selector of ['#x-toggle-live [aria-pressed="true"]', '#x-pages [aria-current="page"]', '#x-date .q-date__calendar-item .bg-primary']) assert.deepEqual([await get(selector, 'background-color'), await get(selector, 'color')], [system.Highlight, system.HighlightText], `forced ${colorScheme}: ${selector} is highlighted`)
-      for (const selector of ['#c-link', '#c-chip']) assert.equal(await get(selector, 'content', '::before'), 'none', `forced ${colorScheme}: ${selector} drops its wash`)
+      await collisions(page, false)
+      for (const selector of ['#f-chip', '#f-chip-white', '#f-card', '#f-expansion-1', '.q-badge']) {
+        assert.deepEqual([await get(selector, 'border-top-style'), await get(selector, 'border-top-width'), await get(selector, 'border-top-color')], ['solid', '1px', system.CanvasText], `forced ${colorScheme}: ${selector} has a system border`)
+      }
+      for (const selector of ['#c-link', '#c-chip', '#f-chip']) assert.equal(await get(selector, 'content', '::before'), 'none', `forced ${colorScheme}: ${selector} drops its wash`)
       assert.equal(await get('#c-lines tr.selected .q-checkbox__bg', 'background-color', '::before'), system.HighlightText, `forced ${colorScheme}: marks follow a highlighted row`)
       assert.equal(await get('#c-lines-row td', 'border-bottom-width'), '1px', `forced ${colorScheme}: rows keep a real rule`)
       assert.equal(await get('#c-lines thead th', 'border-bottom-width'), '1px', `forced ${colorScheme}: headers keep a real rule`)
@@ -543,7 +754,16 @@ try {
       assert.ok(property === 'none' || duration === '0s', `reduced motion stills ${selector}${pseudo ?? ''}`)
     }
   } finally { await still.close() }
+
+  // Windows are painted on the same scopes as every other ink component: the controller's root, or a themed root inside it.
+  const windows = await browser.newPage()
+  try {
+    await windows.setContent(`<style>${compileEntry(new URL('src/css/extensions/qwindow.scss', root).pathname)}</style>`
+      + '<div class="qds-ui qds-variant-ink"><div class="qds-window" id="w-themed"></div></div><div class="qds-variant-ink"><div class="qds-window" id="w-bare"></div></div>')
+    assert.equal((await read(windows, '#w-themed', ['border-top-width']))['border-top-width'], '3px', 'ink draws the frame of a window')
+    assert.equal((await read(windows, '#w-bare', ['border-top-width']))['border-top-width'], '0px', 'ink leaves a window outside the design system alone')
+  } finally { await windows.close() }
 } finally { await browser.close() }
 
 console.log(JSON.stringify({ observations: results.length, minimum: Math.min(...results.map((r) => r.contrast)), lowest: [...results].sort((a, b) => a.contrast - b.contrast).slice(0, 6) }, null, 2))
-console.log(`Ink browser proof PASS: ${results.length} computed contrast observations across ${INKS.length} inks × light/dark, plus single-ink, pen-edge, shape, type-scope, focus, contrast, forced-colour and motion checks.`)
+console.log(`Ink browser proof PASS: ${results.length} computed contrast observations across ${INKS.length} inks × ${SCHEMES.map(([scheme]) => scheme).join('/')}, plus single-ink, pen-edge, shape, type-scope, focus, contrast, forced-colour and motion checks.`)

@@ -165,12 +165,12 @@ test.describe('cross-variant paint', () => {
     }
   })
 
-  // Zen and glass resolve role-filled chrome to the role's on-fill ink by design.
+  // Zen, glass and ink resolve role-filled chrome to the role's on-fill ink by design.
   test('toolbars inside author-painted headers keep the author ink', async ({ page }) => {
     for (const mode of MODES) for (const variant of CANONICAL_VARIANTS) {
       await applyTheme(page, mode, variant)
       await mount(page, HEADER)
-      if (variant === 'zen' || variant === 'glass') {
+      if (variant === 'zen' || variant === 'glass' || variant === 'ink') {
         const title = await paint(page, '[data-cv="header-toolbar"] .q-toolbar__title', 'color')
         expect.soft(ratio(title.luminance, title.backdropLuminance), `${mode}/${variant} header toolbar text`).toBeGreaterThanOrEqual(4.5)
         continue

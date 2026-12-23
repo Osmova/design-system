@@ -131,6 +131,9 @@ Ink shows media in greyscale. Add `qds-media-color`, `qds-media-color-hover` or 
 colour. `text-h1` and `text-h2` are set in a signature script; other handwriting is opt-in with `.qds-hand`. Load the
 faces with `fonts/ink.css`.
 
+Ink draws its lines, check marks and tab underlines with `data:` images. Under a Content-Security-Policy, allow them with
+`img-src data:`; without it those marks disappear and only the labels remain.
+
 A hand-drawn icon set is optional. Map it to ink and the other variants keep their own icons:
 
 ```ts

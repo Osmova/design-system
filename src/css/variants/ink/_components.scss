@@ -1,5 +1,6 @@
 // Ink: a notebook page. Drawings come from _pen.scss (generated) through _marks.scss.
 @use '../../../tokens/roles';
+@use 'sass:list';
 @use 'sass:map';
 @use '../../importance';
 @use '../../selectors';
@@ -16,6 +17,8 @@ $wash: var(--_qds-ink-wash);
 $wash-strong: var(--_qds-ink-wash-strong);
 $grain: var(--_qds-ink-grain);
 $shade: 3px 4px 0 var(--_qds-ink-shade);
+// Fields cast sideways only where their paper differs from the ground.
+$cast: var(--_qds-ink-cast, 2px 3px 0);
 $round: 999px;
 $box: 14px;
 $print: var(--qds-font-family);
@@ -23,11 +26,33 @@ $signature: 'Mrs Saint Delafield', 'Snell Roundhand', 'Segoe Script', cursive;
 $hand: 'Caveat Variable', Caveat, 'Segoe Print', 'Bradley Hand', cursive;
 $focus: var(--qds-focus-ring-width) solid var(--qds-stroke-focus);
 $draw: 0.28s cubic-bezier(0.3, 0.1, 0.2, 1);
-$local-dark: selectors.$local-dark;
-$inverted: '.bg-primary:not(.q-btn, .q-chip, .q-badge, .q-avatar, .q-notification, .q-time__clock-position--active)';
+$local-dark: ':is(#{selectors.$local-dark}, .q-color-picker--dark, .q-bar--dark)';
+$on-light: '#{$ink}:where(.qds-theme-light, .qds-theme-light *)';
+// A sheet lying on another one is clear, unless it is dark on a light page.
+$flush: var(--_qds-ink-flush, transparent);
+$blots: '.q-btn, .q-chip, .q-badge, .q-avatar, .q-time__clock-position--active';
+$plain-chip: '.q-chip:not([class*="bg-"]:not(.bg-grey), .qds-solid, .q-chip--outline)';
+$inverted: '.bg-primary:not(#{$blots}, .q-notification)';
 $fills: '.bg-secondary, .bg-accent, .bg-positive, .bg-negative, .bg-warning, .bg-info';
 $roles: '.text-primary, .text-secondary, .text-accent, .text-positive, .text-negative, .text-warning, .text-info';
 $type-classes: '[class*=text-weight-], [class*=text-h], [class*=text-subtitle], [class*=text-body], .text-caption, .text-overline, .text-uppercase, .text-lowercase, .text-capitalize, .text-bold, .text-italic, .text-strike, .text-left, .text-center, .text-right, .text-justify, .text-no-wrap';
+
+// A literal palette colour, even next to a type class.
+$literal: ':is([class*=text-red], [class*=text-pink], [class*=text-purple], [class*=text-deep-], [class*=text-indigo], [class*=text-blue], [class*=text-light-], [class*=text-cyan], [class*=text-teal], [class*=text-green], [class*=text-lime], [class*=text-yellow], [class*=text-amber], [class*=text-orange], [class*=text-brown], [class*=text-grey], [class*=text-white], [class*=text-black], [class*=text-dark], [class*=text-]:not(#{$roles}, #{$type-classes}))';
+// Last light shade and last light accent of each Quasar hue, split by the pen that reads better across the three inks.
+$light-shades: (
+  red: 6 12, pink: 4 12, purple: 4 12, deep-purple: 4 11, indigo: 4 11, blue: 7 12, light-blue: 7 14, cyan: 8 14, teal: 6 14, green: 7 14,
+  light-green: 8 14, lime: 9 14, yellow: 10 14, amber: 10 14, orange: 9 14, deep-orange: 7 13, brown: 4 12, grey: 6 13, blue-grey: 5 13,
+);
+// Plain grey chips and badges are neutral ones, not grey fills.
+$light: '.bg-white, .bg-grey:where(:not(.q-chip, .q-badge))';
+@each $hue, $last in $light-shades {
+  @if list.nth($last, 1) > 5 and $hue != grey { $light: '#{$light}, .bg-#{$hue}'; }
+  @for $shade from 1 through list.nth($last, 2) {
+    @if $shade <= list.nth($last, 1) or $shade > 10 { $light: '#{$light}, .bg-#{$hue}-#{$shade}'; }
+  }
+}
+$deep: ':is(.bg-black, .bg-dark, [class*=bg-red], [class*=bg-pink], [class*=bg-purple], [class*=bg-deep-], [class*=bg-indigo], [class*=bg-blue], [class*=bg-light-], [class*=bg-cyan], [class*=bg-teal], [class*=bg-green], [class*=bg-lime], [class*=bg-orange], [class*=bg-brown], [class*=bg-grey]):not(#{$light}, .bg-grey, .q-btn)';
 
 // Pen techniques stand in for hue; they fill both ends of the shape and leave clean paper under the text.
 @function tone($weight, $color: currentColor) { @return color-mix(in srgb, #{$color} #{$weight}, transparent); }
@@ -54,18 +79,46 @@ $role-fill: (
 // A brush wash behind the content; the element isolates so the wash stays above its own surface.
 @mixin washed($color: $wash) { content: ''; position: absolute; inset: 0; z-index: -1; display: block; width: auto; height: auto; border: 0; border-radius: 0; opacity: 1; transform: none; pointer-events: none; @include mark(wash, $color); }
 
+// Everything that depends on the sheet under a control: its pen, its paper and its drawings.
+@mixin sheet($set, $pen, $paper, $danger) {
+  @include marks.draw($set);
+  @each $token in fg-default, fg-strong, fg-muted, fg-brand, fg-primary, fg-secondary, fg-accent, fg-positive, fg-warning, fg-info, stroke-strong, stroke-focus, control-stroke-default, control-stroke-strong, control-stroke-secondary, tab-active-rail {
+    --qds-#{$token}: #{$pen};
+  }
+  @each $token in border, stroke-default, stroke-subtle, stroke-divider, separator-color, card-stroke, material-stroke {
+    --qds-#{$token}: #{$hair};
+  }
+  @each $token in bg-canvas, bg-flyout, bg-card, bg-surface-1, bg-surface-2, bg-layer, bg-card-hover, surface-muted, control-fill-default, control-fill-hover, control-fill-pressed, control-fill-input-active, surface-brand-soft, surface-accent-soft, surface-positive-soft, surface-negative-soft, surface-warning-soft, surface-info-soft, segmented-track-bg, surface-focus-block {
+    --qds-#{$token}: #{$paper};
+  }
+  @each $token in state-hover, state-pressed, state-selected {
+    --qds-#{$token}: transparent;
+  }
+  @each $token in color-negative, fg-negative, stroke-error {
+    --qds-#{$token}: #{$danger};
+  }
+  --_qds-ink-on: #{$paper};
+  --_qds-ink-cast: 0 3px 0;
+  --qds-fg-disabled: color-mix(in srgb, #{$pen} 55%, #{$paper});
+  color: var(--qds-fg-default);
+}
+
 @mixin type {
+  #{$ink} { --_qds-ink-on: var(--qds-text-on-primary); }
   body#{$ink} { --qds-backdrop: #{$grain} #{$page}; }
   #{$ink} :is(h1, h2, h3, h4, h5, h6, .text-h3, .text-h4, .text-h5, .text-h6) { font-family: #{$print}; }
   // The signature face has a very small x-height; the adjustment sets it at the optical size of the print face.
   #{$ink} .qds-display { font-style: italic; }
-  #{$ink} :is(.text-h1, .text-h2) { font-family: #{$signature}; font-weight: 400; font-size-adjust: 0.27; font-style: normal; letter-spacing: 0; }
+  #{$ink} :is(.text-h1, .text-h2) { font-family: #{$signature}; font-weight: 400; font-size-adjust: 0.27; font-style: normal; letter-spacing: 0; line-height: 1.3; padding-block-end: 0.2em; }
   #{$ink} :is(.qds-hand, .text-hand) { font-family: #{$hand}; font-size-adjust: 0.5; letter-spacing: 0.01em; }
   #{$ink} a:not([class*='q-']) { color: inherit; text-decoration: underline 1px; text-underline-offset: 0.2em; }
   #{$ink} a:not([class*='q-']):hover { text-decoration-thickness: 2px; }
   #{$ink} ::selection { color: #{$p}; background: #{$i}; }
   #{$ink} .q-separator { background: #{$hair}; opacity: 1; }
   #{$ink} .q-icon { color: inherit; }
+  // The shared utilities read page tokens; here they follow the sheet they lie on.
+  #{$ink} .qds-text-strong { color: #{$i}; }
+  #{$ink} .qds-text-muted { color: var(--qds-fg-muted); }
 }
 
 @mixin button {
@@ -87,30 +140,22 @@ $role-fill: (
   }
   // Quasar's own layer carries state; hovering leans on the pen, nothing moves.
   #{$ink} .q-btn::before { display: block; inset: 0; border: 0; border-radius: inherit; background: var(--_qds-ink-state); box-shadow: none; }
-  #{$ink} .q-btn::after { content: none; }
-  #{$ink} .q-btn > .q-focus-helper { display: none; }
-  // QBtn carries Quasar's important `no-outline` clear, so the ring must be important too.
-  #{$ink} .q-btn:focus-visible { @include importance.declarations { outline: var(--qds-focus-ring-width) solid var(--_qds-clear-ring, var(--qds-stroke-focus)) !important; } outline-offset: var(--qds-focus-ring-offset); }
+  #{$ink} .q-btn:focus-visible { @include importance.focus-outline; outline-offset: var(--qds-focus-ring-offset); }
   #{$ink} .q-btn:not(.disabled):hover { border-image-source: var(--_qds-ink-edge-bold); }
   #{$ink} .q-btn:not(.disabled):active { --_qds-ink-state: #{tone(9%)}; transform: none; }
   #{$ink} .q-btn:is(.q-btn--flat, .q-btn--outline) { background: transparent; }
   #{$ink} .q-btn:is(.q-btn--push, .q-btn--glossy) { background-image: none; }
   // Solid ink is painted flat under its drawn shape, so the label stays readable without the image.
-  #{$ink} .q-btn.bg-primary:not(.q-btn--flat, .q-btn--outline) {
-    --qds-color-primary: #{$i};
-    --qds-color-primary-hover: #{$i};
-    --qds-color-primary-pressed: #{$i};
-    background-clip: padding-box;
-    @include solid;
-  }
+  #{$ink} .q-btn.bg-primary:not(.q-btn--flat, .q-btn--outline) { @include solid; }
+  #{$ink} .q-btn.bg-primary::before { inset: -1px; border-radius: 9px; }
   #{$ink} .q-btn.bg-primary:not(.q-btn--flat, .q-btn--outline, .disabled):hover { --_qds-ink-state: #{tone(12%, $p)}; }
   #{$ink} .q-btn.bg-primary:not(.q-btn--flat, .q-btn--outline, .disabled):active { --_qds-ink-state: #{tone(20%, $p)}; }
   #{$ink} .q-btn.bg-primary.qds-tonal:not(.q-btn--flat, .q-btn--outline) { --qds-button-fill: #{$wash}; --qds-fg-primary: #{$i}; border-image-source: var(--_qds-ink-edge); }
   #{$ink} .q-btn.bg-primary.qds-tonal:not(.q-btn--flat, .q-btn--outline, .disabled):hover { --_qds-ink-state: none; --qds-button-fill: #{$wash-strong}; }
   #{$ink} .q-btn:where(.bg-negative, .q-btn--outline.text-negative) { @include edge(var(--_qds-ink-frame-red), var(--_qds-ink-frame-red-bold)); }
   // An outline in a literal palette colour keeps that colour.
-  #{$ink} .q-btn--outline[class*='text-']:not(#{$roles}, #{$type-classes}) { --_qds-ink-shape: currentColor; @include edge(none); }
-  #{$ink} .q-btn--outline[class*='text-']:not(#{$roles}, #{$type-classes}, .q-btn--round):where(:not(.q-btn-group > *)) { border: 1px solid currentColor; }
+  #{$ink} .q-btn--outline#{$literal} { --_qds-ink-shape: currentColor; @include edge(none); }
+  #{$ink} .q-btn--outline#{$literal}:not(.q-btn--round):where(:not(.q-btn-group > *)) { border: 1px solid currentColor; }
   // Flat buttons are plain words; the pen underlines them.
   #{$ink} .q-btn.q-btn--flat { @include edge(none); }
   #{$ink} .q-btn--flat::before { inset: auto 0.625rem 0.125rem; height: 7px; border-radius: 0; @include mark(stroke); transform: scaleX(0); transform-origin: 0 50%; transition: transform #{$draw}; }
@@ -129,7 +174,7 @@ $role-fill: (
   }
   #{$ink} .q-btn.disabled:not(.q-btn--flat, .q-btn--outline) { --qds-button-on-fill: var(--qds-fg-disabled); }
   // Literal colours are Quasar's own !important text, so they fade instead.
-  #{$ink} .q-btn.disabled[class*='text-']:not([class*='bg-'], #{$roles}, #{$type-classes}) { --_qds-ink-shape: currentColor; --qds-button-disabled-opacity: 0.45; }
+  #{$ink} .q-btn.disabled#{$literal}:not(.bg-primary, #{$fills}) { --qds-button-disabled-opacity: 0.45; }
   #{$ink} .q-btn--square { border-radius: var(--qds-radius-xs); }
   #{$ink} .q-btn--rounded { border-radius: #{$round}; }
   #{$ink} .q-btn:is(.q-btn--round, .q-btn--fab, .q-btn--fab-mini) { @include edge(none); border-radius: #{$round}; }
@@ -140,23 +185,24 @@ $role-fill: (
   #{$ink} .q-btn:is(.q-btn--fab, .q-btn--fab-mini) { box-shadow: #{$shade}; }
   #{$ink} .q-btn:is(.q-btn--fab, .q-btn--fab-mini):not(.bg-primary, .q-btn--flat, .q-btn--round) { border: 1.25px solid var(--_qds-ink-shape, #{$i}); border-image: none; }
   #{$ink} .q-btn__content { gap: 0.5rem; }
-  #{$ink} .q-btn.qds-active { @include solid; color: #{$p}; background: #{$i} padding-box; }
-  #{$ink} .q-btn.q-btn--round.qds-active { border-image: none; background: #{$i}; }
+  #{$ink} .q-btn.qds-active:not(.disabled) { @include solid; color: #{$p}; background: #{$i} padding-box; }
+  #{$ink} .q-btn.q-btn--round.qds-active:not(.disabled) { border-image: none; background: #{$i}; }
+  #{$ink} .q-btn.qds-active.disabled { background: #{$wash}; }
   // Groups share one frame; their segments are parted by a pencil line.
-  #{$ink} .q-btn-group { gap: 0; @include frame; border-radius: #{$box}; box-shadow: none; }
+  #{$ink} .q-btn-group { --_qds-ink-corner: 9px; gap: 0; @include frame; border-radius: #{$box}; box-shadow: none; }
   #{$ink} .q-btn-group > .q-btn { @include edge(none); border: 0; border-radius: 0; }
   #{$ink} .q-btn-group > .q-btn:not(.q-btn--flat, .bg-primary):not(.disabled):hover { --_qds-ink-state: #{tone(6%)}; }
   #{$ink} .q-btn-group > .q-btn:not(:first-child) { margin-inline-start: 0; border-inline-start: 1px solid #{$hair}; }
-  #{$ink} .q-btn-group > .q-btn:first-child { border-start-start-radius: 9px; border-end-start-radius: 9px; }
-  #{$ink} .q-btn-group > .q-btn:last-child { border-start-end-radius: 9px; border-end-end-radius: 9px; }
+  #{$ink} .q-btn-group > .q-btn:first-child { border-start-start-radius: var(--_qds-ink-corner); border-end-start-radius: var(--_qds-ink-corner); }
+  #{$ink} .q-btn-group > .q-btn:last-child { border-start-end-radius: var(--_qds-ink-corner); border-end-end-radius: var(--_qds-ink-corner); }
+  #{$ink} .q-btn-group--vertical > .q-btn:not(:first-child) { border-inline-start: 0; border-block-start: 1px solid #{$hair}; }
+  #{$ink} .q-btn-group--vertical > .q-btn:first-child:where(:not(:last-child)) { border-start-end-radius: var(--_qds-ink-corner); border-end-start-radius: 0; }
+  #{$ink} .q-btn-group--vertical > .q-btn:last-child:where(:not(:first-child)) { border-start-end-radius: 0; border-end-start-radius: var(--_qds-ink-corner); }
   #{$ink} .q-btn-group > .q-btn.bg-primary:not(.q-btn--flat, .q-btn--outline) { border-image: none; border-inline-end-width: 0; }
   #{$ink} .q-btn-group--flat, #{$ink} .q-btn-group:not(.q-btn-toggle):has(> .bg-primary) { border-image: none; }
   #{$ink} .q-btn-group:is(.q-btn-group--rounded, .q-btn-group--square) { border: 1.25px solid #{$i}; border-image: none; }
-  #{$ink} .q-btn-group--rounded { border-radius: #{$round}; }
-  #{$ink} .q-btn-group--rounded:not(.q-btn-toggle) > .q-btn:first-child { border-start-start-radius: #{$round}; border-end-start-radius: #{$round}; }
-  #{$ink} .q-btn-group--rounded:not(.q-btn-toggle) > .q-btn:last-child { border-start-end-radius: #{$round}; border-end-end-radius: #{$round}; }
-  #{$ink} .q-btn-group--square { border-radius: var(--qds-radius-xs); }
-  #{$ink} .q-btn-group--square > .q-btn:is(:first-child, :last-child) { border-radius: 0; }
+  #{$ink} .q-btn-group--rounded { --_qds-ink-corner: #{$round}; border-radius: #{$round}; }
+  #{$ink} .q-btn-group--square { --_qds-ink-corner: 0; border-radius: var(--qds-radius-xs); }
   #{$ink} .q-btn-toggle { gap: 2px; padding: 3px; background: transparent; }
   #{$ink} .q-btn-toggle > .q-btn.q-btn-item { min-height: calc(var(--qds-button-min-height) - 8px); border: 1px solid transparent; border-radius: 9px; box-shadow: none; }
   #{$ink} .q-btn-toggle > .q-btn.q-btn-item:is([aria-pressed='true'], .q-btn--active, .qds-active) { --qds-segmented-thumb-bg: #{$i}; --qds-segmented-thumb-fg: #{$p}; background-clip: padding-box; @include solid; box-shadow: none; }
@@ -172,11 +218,16 @@ $role-fill: (
     @if $role == negative { $pen: $r; }
     #{$ink} .bg-#{$role} { --qds-color-#{$role}: #{$fill}; --qds-text-on-#{$role}: #{$pen}; --qds-color-#{$role}-hover: #{$p}; --qds-color-#{$role}-pressed: #{$p}; }
     #{$ink} .q-btn.bg-#{$role}:not(.qds-tonal, .disabled):is(:hover, :active) { --qds-button-fill: #{$fill}; --qds-button-on-fill: #{$pen}; }
-    #{$ink} .bg-#{$role}:not(.q-btn, .q-chip, .q-badge, .q-field, .q-banner, .q-notification) { box-shadow: inset 0 0 0 1px #{$pen}; }
+    #{$ink} .bg-#{$role}:not(.q-btn, .q-chip, .q-badge, .q-field, .q-banner, .q-notification, .q-loading__backdrop) { box-shadow: inset 0 0 0 1px #{$pen}; }
   }
   #{$ink} .bg-primary:not(.q-btn) { --qds-color-primary-hover: var(--qds-text-strong); --qds-color-primary-pressed: var(--qds-text-strong); }
   // Small primary fills follow the pen around them, so they turn to paper on an ink area.
-  #{$ink} :is(.q-badge, .q-avatar, .q-time__clock-position--active).bg-primary { --qds-color-primary: #{$i}; --qds-text-on-primary: #{$p}; }
+  #{$ink} :is(#{$blots}).bg-primary { --qds-color-primary: #{$i}; --qds-color-primary-hover: #{$i}; --qds-color-primary-pressed: #{$i}; --qds-text-on-primary: var(--_qds-ink-on); }
+  #{$ink} .q-badge.qds-tonal { --qds-text-on-primary: #{$i}; }
+  // A role fill owns its text over Quasar's important `text-white`, up to the next painted fill.
+  @each $role in roles.$names {
+    #{$ink} .bg-#{$role}.text-white:not(.q-btn, .q-chip, .q-avatar, .q-notification), #{$ink} .bg-#{$role} .text-white:not([class*='bg-'], .bg-#{$role} :is([class*='bg-'], .q-img, .q-parallax) *) { @include importance.declarations { color: var(--qds-text-on-#{$role}) !important; } }
+  }
   // Ink-filled areas draw role-coloured text and icons in their own paper.
   #{$ink} :is(.q-chip.bg-primary, .q-chip.qds-solid, .q-btn.bg-primary:not(.qds-tonal, .disabled), .q-btn.qds-active) > * {
     @each $role in roles.$names { --qds-fg-#{$role}: currentColor; }
@@ -186,8 +237,8 @@ $role-fill: (
 @mixin chips {
   // A chip is a dab of wash; choosing it draws a loop around the word.
   #{$ink} .q-chip { isolation: isolate; border: 0; border-radius: #{$round}; background: var(--qds-chip-fill-rest, transparent); box-shadow: none; color: #{$i}; font-weight: var(--qds-font-weight-medium); }
-  #{$ink} .q-chip:not(.bg-primary, .qds-solid, .q-chip--outline, #{$fills})::before { @include washed; }
-  #{$ink} .q-chip--clickable:not(.q-chip--selected, .bg-primary, .qds-solid, .q-chip--outline, #{$fills}):hover::before { background: #{$wash-strong}; }
+  #{$ink} #{$plain-chip}::before { @include washed; }
+  #{$ink} .q-chip--clickable:not(.q-chip--selected, [class*='bg-']:not(.bg-grey), .qds-solid, .q-chip--outline):hover::before { background: #{$wash-strong}; }
   #{$ink} .q-chip.q-chip--selected:not(.bg-primary, .qds-solid)::before { @include washed; @include mark(loop, $i); }
   #{$ink} .q-chip:is(.bg-primary, .qds-solid:not(#{$fills})) { color: #{$p}; background: #{$i}; }
   // QDS chips are tonal by default; in ink the primary tone is the solid ink itself.
@@ -237,8 +288,10 @@ $role-fill: (
   // Every field is written on a ruled line; the line is the 3:1 boundary and carries all states.
   #{$ink} .q-field .q-field__control::before { inset: auto 0 -2px; width: auto; height: 5px; border: 0; border-radius: 0; opacity: 1; transition: none; @include mark(rule, var(--qds-field-stroke)); }
   #{$ink} .q-field .q-field__control::after { content: none; }
-  #{$ink} .q-field--outlined .q-field__control { background: #{$p}; box-shadow: 2px 3px 0 var(--_qds-ink-shade); }
-  #{$ink} .q-field--outlined:not(.q-field--disabled, .q-field--readonly) .q-field__control:hover { box-shadow: 2px 3px 0 var(--_qds-ink-shade-strong); }
+  #{$ink} .q-field .q-field__control[class*='bg-'] { --qds-field-stroke: var(--qds-stroke-strong); --qds-field-focus-stroke: var(--qds-stroke-focus); }
+  #{$ink} .q-field--outlined .q-field__control { background: #{$p}; box-shadow: #{$cast} var(--_qds-ink-shade); }
+  #{$ink} :is(.q-card, .qds-card, .q-menu, .q-stepper, .q-table__container, .q-uploader, .q-notification) { --_qds-ink-cast: 0 3px 0; }
+  #{$ink} .q-field--outlined:not(.q-field--disabled, .q-field--readonly) .q-field__control:hover { box-shadow: #{$cast} var(--_qds-ink-shade-strong); }
   #{$ink} .q-field:is(.q-field--filled, .q-field--standout) .q-field__control { background: var(--qds-field-fill); }
   #{$ink} .q-field--rounded .q-field__control { border-radius: #{$round}; }
   #{$ink} .q-field--rounded .q-field__control::before { inset-inline: 1.25rem; }
@@ -266,7 +319,9 @@ $role-fill: (
 
 @mixin selection {
   #{$ink} :is(.q-checkbox, .q-radio, .q-toggle) { --qds-selection-fill: #{$i}; --qds-selection-on: #{$p}; --_qds-ink-pen: #{$i}; }
-  #{$ink} :is(.q-checkbox, .q-radio, .q-toggle).disabled { --_qds-ink-pen: var(--qds-fg-disabled); opacity: 1; color: var(--qds-fg-disabled); }
+  // Quasar fades the whole control, so its own ink starts darker to end at the disabled tone.
+  #{$ink} :is(.q-checkbox, .q-radio, .q-toggle).disabled { --_qds-ink-pen: color-mix(in srgb, var(--qds-fg-disabled), #{$i}); }
+  #{$ink} :is(.q-checkbox, .q-radio, .q-toggle).disabled :is(.q-checkbox__label, .q-radio__label, .q-toggle__label) { color: var(--_qds-ink-pen); }
   // The tick overshoots its box, as it does on paper.
   #{$ink} .q-checkbox .q-checkbox__bg { overflow: visible; border: 0; border-radius: 0; background: none; }
   #{$ink} .q-checkbox .q-checkbox__svg { opacity: 0; }
@@ -286,7 +341,7 @@ $role-fill: (
   #{$ink} .q-toggle .q-toggle__inner--truthy .q-toggle__thumb::after { background: var(--_qds-ink-pen); mask-image: #{marks.mask(blot)}; }
   #{$ink} .q-toggle .q-toggle__thumb .q-icon { color: #{$i}; }
   #{$ink} .q-toggle .q-toggle__inner--truthy .q-toggle__thumb .q-icon { color: #{$p}; }
-  #{$ink} .q-checkbox:focus-visible .q-checkbox__bg { outline: #{$focus}; outline-offset: 3px; border-radius: 2px; }
+  #{$ink} .q-checkbox:focus-visible .q-checkbox__bg { outline: #{$focus}; outline-offset: 3px; border-radius: 2px; box-shadow: none; }
   // The ring is drawn through a mask, which would clip an outline on the same box.
   #{$ink} .q-radio:focus-visible .q-radio__inner, #{$ink} .q-toggle:focus-visible .q-toggle__inner { outline: #{$focus}; outline-offset: -2px; border-radius: #{$round}; }
   // Slider: a pencil track, the inked part and a dot.
@@ -297,10 +352,15 @@ $role-fill: (
   #{$ink} .q-slider--h .q-slider__selection::before { background: #{$i}; mask-image: #{marks.mask(rule-bold)}; }
   #{$ink} .q-slider--v .q-slider__inner { background: linear-gradient(#{$hair}, #{$hair}) 50% 0 / 1.5px 100% no-repeat; }
   #{$ink} .q-slider--v .q-slider__selection { background: linear-gradient(#{$i}, #{$i}) 50% 0 / 3px 100% no-repeat; }
+  // Ticks stand beside the line, like a ruler.
   #{$ink} .q-slider .q-slider__markers { color: #{$hair}; }
+  #{$ink} .q-slider .q-slider__markers--h { inset-block: calc(50% + 5px) auto; height: 4px; }
+  #{$ink} .q-slider .q-slider__markers--v { inset-inline: calc(50% + 5px) auto; width: 4px; }
+  #{$ink} .q-slider .q-slider__thumb { color: #{$i}; background: radial-gradient(closest-side, currentColor calc(100% - 3.5px), #{$p} calc(100% - 3px)); }
   // Ink draws its own ring around the knob, so the base thumb outline steps aside.
   #{$ink} .q-slider .q-slider__focus-ring { display: block; background: none; box-shadow: none; opacity: 1; }
   #{$ink} .q-slider .q-slider__thumb.q-slider--focus { outline: 0; box-shadow: none; }
+  #{$ink} .q-slider .q-slider__track-container:has(.q-slider--focus) { outline: 0; box-shadow: none; }
   #{$ink} .q-slider--focus .q-slider__focus-ring { outline: #{$focus}; outline-offset: 1px; border-radius: 50%; }
   #{$ink} .q-slider__marker-labels { color: var(--qds-fg-default); }
   #{$ink} .q-rating__icon { text-shadow: none; }
@@ -308,7 +368,6 @@ $role-fill: (
 }
 
 @mixin tabs {
-  #{$ink} .q-tabs { color: var(--qds-fg-default); }
   // Tabs sit on the page; the shared segmented track inside them steps aside (QColor keeps its own).
   #{$ink} .q-tabs__content:not(.q-color-picker *) { padding: 0; background: none; border-radius: 0; }
   #{$ink} .q-tab {
@@ -323,7 +382,7 @@ $role-fill: (
   }
   @media (max-width: 30rem) { #{$ink} .q-tabs--horizontal .q-tab { padding-inline: 0.5rem; } }
   #{$ink} .q-tab__label { font-family: #{$print}; font-weight: var(--qds-font-weight-medium); letter-spacing: 0; text-transform: none; }
-  #{$ink} .q-tab > .q-focus-helper, #{$ink} .q-tab .q-tab__indicator { display: none; }
+  #{$ink} .q-tab .q-tab__indicator { display: none; }
   // The active tab is underlined by hand; vertical tabs are washed like a list.
   #{$ink} .q-tab { isolation: isolate; }
   #{$ink} .q-tab::after { content: ''; position: absolute; inset: auto 0.375rem 0; height: 6px; pointer-events: none; @include mark(stroke); transform: scaleX(0); transform-origin: 0 50%; transition: transform #{$draw}; }
@@ -333,21 +392,19 @@ $role-fill: (
   #{$ink} .q-tabs--vertical .q-tab::after { @include washed(transparent); }
   #{$ink} .q-tabs--vertical .q-tab:not(.disabled, .q-tab--active):hover::after { background: color-mix(in srgb, #{$wash} 55%, transparent); }
   #{$ink} .q-tabs--vertical .q-tab.q-tab--active::after { background: #{$wash}; }
-  #{$ink} :is(.q-color-picker, .q-tabs.qds-tabs--ink, .q-tabs.qds-tabs--line) .q-tab::after { content: none; }
+  #{$ink} .q-tabs:is(.qds-tabs--ink, .qds-tabs--line) .q-tab::after { content: none; }
   #{$ink} .q-tab--active .q-tab__label { font-weight: var(--qds-font-weight-semibold); }
   #{$ink} .q-tab:focus-visible { outline: #{$focus}; outline-offset: -2px; }
   #{$ink} .q-tab.disabled { color: var(--qds-fg-disabled); opacity: 1; }
   #{$ink} .q-tab .q-badge { box-shadow: 0 0 0 1.5px #{$p}; }
-  #{$ink} .q-tabs__arrow { color: inherit; text-shadow: none; }
+  #{$ink} .q-tabs__arrow { color: inherit; }
   #{$ink} .q-tabs--horizontal.qds-tabs--underline, #{$ink} .q-tabs--horizontal:has(+ .q-separator) { border-block-end: 0; }
-  #{$ink} .q-tab-panels { background: transparent; }
 }
 
 @mixin lists {
   #{$ink} .q-item { isolation: isolate; border-radius: var(--qds-radius-sm); }
   #{$ink} .q-item:not(.disabled) { color: var(--qds-fg-default); }
   #{$ink} .q-item::before { content: none; }
-  #{$ink} .q-item > .q-focus-helper { display: none; }
   // The current row lies on a wash of diluted ink; hovering lays a lighter one.
   #{$ink} :is(.q-item.q-item--clickable:not(.q-item--active, .disabled):hover, .q-expansion-item__container > .q-item:not(.disabled):hover) { color: #{$i}; background: none; }
   #{$ink} .q-item.q-item--clickable:not(.q-item--active, .disabled):hover::before,
@@ -357,17 +414,15 @@ $role-fill: (
   #{$ink} .q-item:is(.q-item--active, .q-router-link--exact-active) :is(.q-item__label, .q-icon) { color: inherit; }
   #{$ink} .q-item:not(.disabled).text-negative { color: #{$r}; }
   #{$ink} .q-item:is(:focus-visible, .q-manual-focusable--focused), #{$ink} .q-tree__node-header:focus-visible { outline: #{$focus}; outline-offset: -2px; }
-  #{$ink} .q-item .q-item__label--caption { color: var(--qds-fg-muted); }
   #{$ink} .q-item__label--header { color: var(--qds-fg-muted); font-size: 0.875rem; font-style: italic; font-weight: var(--qds-font-weight-regular); letter-spacing: 0; text-transform: none; }
   #{$ink} .q-list--bordered { @include frame(frame-soft); border-radius: #{$box}; }
-  #{$ink} .q-list--separator > .q-item-type + .q-item-type:not(.q-expansion-item--popup), #{$ink} .q-list--separator > .q-virtual-scroll__content > .q-item-type + .q-item-type { border-top: 0; @include row-line(row-soft, 0); }
+  #{$ink} .q-list--separator > .q-item-type + .q-item-type:not(.q-expansion-item--popup, .qds-card), #{$ink} .q-list--separator > .q-virtual-scroll__content > .q-item-type + .q-item-type { border-top: 0; @include row-line(row-soft, 0); }
   #{$ink} .q-expansion-item { border-radius: #{$box}; }
   #{$ink} .q-expansion-item:is(.qds-card, .q-expansion-item--popup) + .q-expansion-item:is(.qds-card, .q-expansion-item--popup) { margin-block-start: var(--qds-space-sm); }
   #{$ink} .q-expansion-item--popup > .q-expansion-item__container { @include frame(frame-soft); border-radius: #{$box}; box-shadow: none; }
   #{$ink} .q-expansion-item--popup.q-expansion-item--expanded > .q-expansion-item__container { @include frame; }
   #{$ink} .q-expansion-item__toggle-icon { color: #{$i}; }
   // Tree and virtual rows: pencil connectors and rules.
-  #{$ink} .q-tree { color: var(--qds-fg-default); }
   #{$ink} .q-tree__node-header { border-radius: var(--qds-radius-sm); }
   #{$ink} .q-tree__node-header::before, #{$ink} .q-tree__node::after, #{$ink} .q-tree__children::before { border-color: #{$hair}; }
   #{$ink} .q-tree__node-header:not(.q-tree__node--selected, .q-tree__node--disabled):hover { background: color-mix(in srgb, #{$wash} 55%, transparent); }
@@ -381,7 +436,7 @@ $role-fill: (
 @mixin surfaces {
   // Resting sheets have no outline: a tone above the page and a flat pencil shade.
   #{$ink} :is(.q-card, .qds-card) { border: 0; border-radius: #{$box}; @include paper; box-shadow: #{$shade}; color: var(--qds-fg-default); backdrop-filter: none; }
-  #{$ink} :is(.q-card, .qds-card) :is(.q-card, .qds-card, .qds-tile) { @include frame(frame-soft); background: transparent; box-shadow: none; }
+  #{$ink} :is(.q-card, .qds-card) :is(.q-card, .qds-card, .qds-tile) { @include frame(frame-soft); background: #{$flush}; box-shadow: none; }
   #{$ink} .q-card--flat { box-shadow: none; }
   #{$ink} :is(.q-card, .qds-card) .qds-tile { background: #{$p}; }
   #{$ink} .qds-tile:is(.qds-tile--alert, .qds-tile--warning, .qds-tile--positive) { @include frame; outline: 0; }
@@ -389,27 +444,16 @@ $role-fill: (
   #{$ink} .q-card--bordered { @include frame(frame-soft); }
   #{$ink} .q-card > .q-separator, #{$ink} .q-card__actions:not(:first-child) { border-top: 0; }
   #{$ink} .qds-glass { @include frame(frame-soft); border-radius: #{$box}; background: #{$p}; backdrop-filter: none; }
-  #{$ink} :is(.q-card--dark, .q-card.bg-primary) { background-image: none; }
-  // Ink-filled areas and dark sheets on a light page are the same ink inverted: paper text and strokes, no tints.
-  .qds-theme-light.qds-variant-ink :is(#{$local-dark}, .q-bar--dark), .qds-theme-light .qds-variant-ink :is(#{$local-dark}, .q-bar--dark), #{$ink} :is(#{$inverted}) {
-    @each $token in fg-default, fg-strong, fg-muted, fg-brand, fg-primary, fg-secondary, fg-accent, fg-positive, fg-warning, fg-info, stroke-strong, stroke-focus, control-stroke-default, control-stroke-strong, control-stroke-secondary, tab-active-rail {
-      --qds-#{$token}: var(--qds-surface-0);
-    }
-    @each $token in border, stroke-default, stroke-subtle, stroke-divider, separator-color, card-stroke, material-stroke {
-      --qds-#{$token}: #{$hair};
-    }
-    @each $token in bg-card, bg-surface-1, bg-surface-2, bg-layer, bg-card-hover, control-fill-hover, control-fill-pressed, control-fill-input-active, surface-brand-soft, surface-accent-soft, surface-positive-soft, surface-negative-soft, surface-warning-soft, surface-info-soft, segmented-track-bg, surface-focus-block {
-      --qds-#{$token}: var(--qds-text-strong);
-    }
-    @each $token in state-hover, state-pressed, state-selected {
-      --qds-#{$token}: transparent;
-    }
-    --qds-text-on-primary: var(--qds-text-strong);
-    --qds-fg-disabled: color-mix(in srgb, var(--qds-surface-0) 55%, var(--qds-text-strong));
-    --qds-color-negative: var(--_qds-danger-inverse);
-    --qds-fg-negative: var(--_qds-danger-inverse);
-    --qds-stroke-error: var(--_qds-danger-inverse);
+  // Every fill takes the pen that reads on it: light and deep palette fills, ink areas, dark sheets on a light page.
+  #{$ink} :is(#{$light}), #{$ink}:where(#{selectors.dark(ink)}) #{$deep} {
+    @include sheet(own, var(--qds-text-strong), var(--qds-surface-0), var(--_qds-danger));
+    --_qds-ink-flush: transparent;
   }
+  #{$ink}:where(#{selectors.dark(ink)}) :is(#{$light}), #{$on-light} #{$local-dark}, #{$on-light} #{$deep}, #{$ink} :is(#{$inverted}) {
+    @include sheet(inverse, var(--qds-surface-0), var(--qds-text-strong), var(--_qds-danger-inverse));
+    --_qds-ink-grain: none;
+  }
+  #{$on-light} #{$local-dark} { --_qds-ink-flush: #{$p}; }
   // App chrome is the page itself, ruled off by one pen line.
   #{$ink} :is(.q-header, .q-footer, .q-toolbar) { color: var(--qds-fg-default); background-color: #{$page}; box-shadow: none; backdrop-filter: none; }
   #{$ink} .q-header { border-bottom-color: transparent; @include row-line; }
@@ -424,12 +468,13 @@ $role-fill: (
   #{$ink} .q-drawer--right.q-drawer--bordered { border-width: 0 0 0 1px; }
   #{$ink} .q-layout__shadow::after { box-shadow: none; }
   #{$ink} .q-drawer .q-item { margin-block: 1px; }
+  // Quasar animates an inline black scrim; inverted, it veils the page in paper.
+  #{$on-light} .q-drawer__backdrop { filter: invert(0.955); }
   // The page behind a dialog fades like paper under tracing film.
   #{$ink} .q-dialog__backdrop { background: #{tone(74%, $page)}; backdrop-filter: none; }
   #{$ink} .q-breadcrumbs, #{$ink} .q-breadcrumbs__el { color: var(--qds-fg-default); }
   #{$ink} .q-breadcrumbs a.q-breadcrumbs__el { text-decoration: underline 1px #{$hair}; text-underline-offset: 0.25em; background: none; }
   #{$ink} .q-breadcrumbs a.q-breadcrumbs__el:hover { text-decoration-color: currentColor; background: none; }
-  #{$ink} .q-breadcrumbs__separator { color: var(--qds-fg-muted); }
   // A plain banner is a margin note; roles frame it.
   #{$ink} .q-banner { border: 0; border-inline-start: 2px solid #{$i}; border-radius: 0; background: transparent; box-shadow: none; color: var(--qds-fg-default); }
   #{$ink} .q-banner:is(.bg-primary, #{$fills}, #{$roles}) { @include frame; border-radius: #{$box}; }
@@ -444,7 +489,6 @@ $role-fill: (
 
 @mixin overlays {
   #{$ink} .q-menu { padding: 0.375rem; @include sheet-menu; @include paper; color: var(--qds-fg-default); backdrop-filter: none; }
-  #{$ink} .q-menu.q-menu--dark { background-image: none; }
   #{$ink} .q-menu .q-item { min-height: var(--qds-menu-item-min-height); }
   #{$ink} .q-menu .q-item__label--header { padding-block: 0.5rem 0.25rem; }
   #{$ink} .q-menu .q-separator { margin-block: 0.25rem; }
@@ -468,23 +512,27 @@ $role-fill: (
   #{$ink} .q-notification.bg-negative :is(.q-notification__message, .q-notification__caption, .q-notification__icon, .q-btn) { color: #{$r}; }
   #{$ink} .q-notification__badge { color: #{$p}; background: #{$i}; box-shadow: none; }
   #{$ink} .q-loading { color: #{$i}; }
-  #{$ink} .q-loading .q-loading__backdrop { background: #{tone(86%, $page)}; opacity: 1; }
+  #{$ink} .q-loading .q-loading__backdrop:is(:not([class*='bg-']), .bg-primary, #{$fills}) {
+    @each $role in roles.$names { --qds-color-#{$role}: #{tone(86%, $page)}; }
+    background: #{tone(86%, $page)};
+    opacity: 1;
+  }
   #{$ink} .q-loading__box { @include sheet-dialog; color: var(--qds-text-strong); background: var(--qds-surface-0); }
   #{$ink} .q-bottom-sheet__item:hover { background: #{$wash}; }
 }
 
 @mixin data {
   #{$ink} .q-table__container { --qds-table-divider: #{$hair}; --qds-table-header-bg: transparent; border: 0; border-radius: #{$box}; @include paper; box-shadow: #{$shade}; }
-  #{$ink} .q-table__container.q-table--flat { box-shadow: none; }
-  #{$ink} .q-table__container.q-table--flat:not(.q-table--dark) { border-radius: 0; background: transparent; }
+  #{$ink} .q-table__container.q-table--flat { border-radius: 0; background: #{$flush}; box-shadow: none; }
+  #{$on-light} .q-table--dark.q-table--flat { border-radius: #{$box}; }
   #{$ink} .q-table__container.q-table--bordered { @include frame(frame-soft); border-radius: #{$box}; }
-  #{$ink} .q-table__container.q-table--dark { background-image: none; }
+  // The card owns the frame of a table placed directly in it.
+  #{$ink} .q-card > .q-table__container { border: 0; border-image: none; border-radius: 0; background: #{$flush}; box-shadow: none; }
   #{$ink} .q-table thead tr th { border-bottom: 0; color: var(--qds-fg-muted); font-style: italic; font-weight: var(--qds-font-weight-regular); }
   #{$ink} .q-table thead tr:last-child th { @include row-line; }
   #{$ink} .q-table tbody td { border-bottom: 0; }
   #{$ink} :is(.q-table--horizontal-separator, .q-table--cell-separator) .q-table tbody tr:not(:last-child) > td { @include row-line(row-soft); }
   #{$ink} .q-table tbody tr:not(.selected):hover > td { background-color: color-mix(in srgb, #{$wash} 55%, transparent); }
-  #{$ink} .q-table tbody tr > td::before, #{$ink} .q-table tbody tr > td::after { content: none; }
   #{$ink} .q-table tbody tr.selected > td { color: #{$i}; background-color: #{$wash}; box-shadow: none; }
   #{$ink} .q-table__bottom { border-top: 0; color: var(--qds-fg-default); }
   #{$ink} .q-table__top { color: var(--qds-fg-default); }
@@ -497,20 +545,20 @@ $role-fill: (
   #{$ink} .q-linear-progress__track { background: #{$wash-strong}; opacity: 1; }
   #{$ink} .q-linear-progress__model { border-radius: #{$round}; }
   #{$ink} :is(.q-circular-progress, .q-knob) { color: #{$i}; }
-  #{$ink} .q-circular-progress__track { stroke: #{$hair}; opacity: 1; }
+  // Lengths are viewBox units and `em` is the drawn size, so small rings keep a visible line.
+  #{$ink} .q-circular-progress__circle { stroke-width: clamp(3px, 9.5px - 0.08em, 8px); translate: -0.9px -0.9px; filter: drop-shadow(0.9px 0.9px 0) drop-shadow(0.9px 0.9px 0); }
+  #{$ink} .q-circular-progress__track { stroke: #{$hair}; stroke-width: clamp(1.25px, 4px - 0.03em, 4px); opacity: 1; }
   #{$ink} .q-skeleton { background: #{$wash}; color: var(--qds-text-strong); border-radius: var(--qds-radius-md); animation: none; }
   #{$ink} .q-skeleton::before, #{$ink} .q-skeleton::after { content: none; }
   #{$ink} .q-skeleton--type-circle, #{$ink} .q-skeleton--type-QAvatar, #{$ink} .q-skeleton--type-QRadio { border-radius: 50%; }
   #{$ink} .q-skeleton--bordered { border: 1px solid #{$hair}; }
-  #{$ink} .q-spinner { color: inherit; }
   #{$ink} .q-inner-loading { background: #{tone(86%, $p)}; backdrop-filter: none; }
   #{$ink} .q-inner-loading .q-spinner { color: #{$i}; }
 }
 
 @mixin pickers {
   #{$ink} :is(.q-date, .q-time, .q-color-picker) { border: 0; border-radius: #{$box}; @include paper; box-shadow: #{$shade}; }
-  #{$ink} :is(.q-date--dark, .q-time--dark, .q-color-picker--dark) { background-image: none; }
-  #{$ink} :is(.q-date--flat, .q-time--flat, .q-color-picker--flat), #{$ink} .q-menu :is(.q-date, .q-time, .q-color-picker) { background: transparent; box-shadow: none; }
+  #{$ink} :is(.q-date--flat, .q-time--flat, .q-color-picker--flat), #{$ink} .q-menu :is(.q-date, .q-time, .q-color-picker) { background: #{$flush}; box-shadow: none; }
   #{$ink} :is(.q-date__header, .q-time__header) { border-bottom: 0; border-radius: 0; color: #{$i}; background-color: transparent; @include row-line(row-soft); }
   #{$ink} :is(.q-date--landscape .q-date__header, .q-time--landscape .q-time__header) { border-inline-end: 1px solid #{$hair}; background-image: none; }
   #{$ink} .q-time__header-ampm { background: transparent; }
@@ -523,16 +571,17 @@ $role-fill: (
   #{$ink} .q-date .q-btn.bg-primary:not(.q-btn--flat, .q-btn--outline) { border-image: none; }
   #{$ink} .q-date .q-btn.q-date__today { background: transparent; box-shadow: none; }
   #{$ink} .q-date .q-btn.q-date__today::after { content: ''; position: absolute; inset: -2px; border: 0; opacity: 1; pointer-events: none; @include mark(enso, $i); }
+  #{$ink} .q-date :is(.q-date__months-item, .q-date__years-item) > .q-btn.q-date__today::after { inset: 0; mask-image: #{marks.mask(loop)}; }
   #{$ink} .q-date__range::before, #{$ink} :is(.q-date__range-from, .q-date__range-to)::before { background: #{$wash-strong}; }
   #{$ink} .q-date__edit-range::after { border-color: #{$i}; }
   #{$ink} .q-time__clock { border: 0; background: transparent; }
   #{$ink} .q-time__container-child { box-shadow: inset 0 0 0 1px #{$hair}; }
   #{$ink} .q-time__clock-pointer { color: #{$i}; background: #{$i}; }
   #{$ink} .q-time__clock-pointer::before, #{$ink} .q-time__clock-pointer::after { background: #{$i}; }
-  #{$ink} .q-time__clock-position--active { transition: none; color: var(--qds-text-on-primary); background: #{$i}; }
-  #{$ink} .q-time__clock-position--disable { opacity: 0.5; }
+  #{$ink} .q-time__clock-position--active { transition: none; color: var(--_qds-ink-on); background: #{$i}; }
   #{$ink} .q-time__header-label .q-time__link--active { text-decoration: underline 1.5px; text-underline-offset: 0.15em; }
-  #{$ink} .q-color-picker__header-tabs .q-tab--active { color: #{$i}; }
+  #{$ink} .q-color-picker .q-tab--active { color: #{$i}; }
+  #{$ink} .q-color-picker__header input { border-width: 0 0 1px; border-radius: 0; }
   #{$ink} .q-editor { @include frame; border-radius: #{$box}; background: #{$p}; }
   #{$ink} .q-editor__toolbar { border-bottom: 0; background-color: transparent; @include row-line(row-soft); }
   #{$ink} .q-editor__toolbar-group + .q-editor__toolbar-group::before { background: #{$hair}; }
@@ -545,7 +594,7 @@ $role-fill: (
 @mixin flows {
   #{$ink} :is(.q-stepper, .q-uploader, .q-carousel) { border: 0; border-radius: #{$box}; background: #{$p}; box-shadow: #{$shade}; }
   #{$ink} :is(.q-stepper--flat, .q-uploader--flat) { box-shadow: none; }
-  #{$ink} .q-stepper--flat:not(.q-stepper--dark) { background: transparent; }
+  #{$ink} .q-stepper--flat { background: #{$flush}; }
   #{$ink} :is(.q-stepper--bordered, .q-uploader--bordered) { @include frame(frame-soft); }
   #{$ink} .q-stepper__header--border { border-bottom: 0; @include row-line(row-soft); }
   #{$ink} .q-stepper__tab { color: var(--qds-fg-default); }
@@ -558,30 +607,27 @@ $role-fill: (
   #{$ink} .q-stepper__title:has(+ .q-stepper__caption) { padding-block-end: var(--qds-space-xs); }
   #{$ink} .q-stepper__tab--disabled { color: var(--qds-fg-disabled); }
   #{$ink} .q-stepper__tab--disabled .q-stepper__dot { border-color: var(--qds-fg-disabled); color: var(--qds-fg-disabled); }
-  #{$ink} .q-stepper__line::before, #{$ink} .q-stepper__line::after, #{$ink} .q-stepper--vertical .q-stepper__dot::before, #{$ink} .q-stepper--vertical .q-stepper__dot::after { background: #{$hair}; }
+  #{$ink} .q-stepper { --qds-stepper-rail: #{$hair}; --qds-stepper-rail-done: #{$hair}; }
+  #{$ink} .q-stepper--vertical .q-stepper__dot::before, #{$ink} .q-stepper--vertical .q-stepper__dot::after { background: #{$hair}; }
   #{$ink} .q-stepper__tab .q-focus-helper { display: none; }
   #{$ink} .q-stepper__tab--navigation:hover { background: #{$wash}; }
-  #{$ink} .q-timeline { color: var(--qds-fg-default); }
   #{$ink} .q-timeline__dot::after { width: 1px; background: #{$hair}; opacity: 1; }
   #{$ink} .q-timeline__dot::before { border: 1.25px solid #{$i}; border-radius: 50%; background: #{$p}; box-shadow: none; }
   #{$ink} .q-timeline__dot .q-icon { color: #{$i}; }
   #{$ink} .q-timeline__subtitle { color: var(--qds-fg-muted); opacity: 1; }
-  #{$ink} .q-timeline__title { font-weight: var(--qds-font-weight-medium); }
   #{$ink} .q-uploader__header { border-bottom: 0; color: var(--qds-fg-default); background-color: transparent; @include row-line(row-soft); }
   #{$ink} .q-uploader__file { @include frame(frame-soft); border-radius: #{$box}; background: #{$p}; box-shadow: none; }
   #{$ink} .q-uploader__file--failed { @include frame(frame-red); color: #{$r}; }
   #{$ink} .q-uploader__file--uploaded { @include frame; }
+  #{$ink} .q-uploader__file .q-uploader__file-header { background: none; }
   #{$ink} .q-uploader__file::before { border-radius: 11px; background: #{$wash}; }
   #{$ink} .q-uploader__file--failed::before { background: none; }
-  #{$ink} .q-carousel__navigation .q-btn { border-image: none; }
-  #{$ink} .q-carousel__navigation .q-btn::after { content: none; }
-  #{$ink} .q-carousel .q-btn--round::after { content: none; }
   #{$ink} .q-carousel__control .q-btn, #{$ink} .q-carousel__arrow .q-btn { color: #{$i}; background: #{$p}; }
+  #{$ink} .q-carousel .q-btn--round { border-color: transparent; }
   #{$ink} .q-carousel__navigation-icon--active { color: #{$i}; }
   #{$ink} .q-message-text { border: 0; border-radius: #{$box}; }
   #{$ink} .q-message-text--received { color: #{$i}; background: #{$p}; box-shadow: 2px 3px 0 var(--_qds-ink-shade); }
   #{$ink} .q-message-sent .q-message-text { --qds-chat-bubble-bg: #{$wash-strong}; --qds-chat-bubble-fg: #{$i}; }
-  #{$ink} .q-message-text::before { display: none; }
   #{$ink} :is(.q-message-text-content--received, .q-message-text-content--sent) { color: #{$i}; }
   #{$ink} .q-message-name, #{$ink} .q-message-stamp { color: inherit; opacity: 0.85; }
   #{$ink} .q-slide-item__left, #{$ink} .q-slide-item__right { color: #{$p}; background: #{$i}; }
@@ -601,6 +647,7 @@ $role-fill: (
   // Forced colours keep real borders and paint the pen marks in the system ink.
   @media (forced-colors: active) {
     #{$ink} :is(.q-btn:not(.q-btn--flat), .q-menu, .q-notification, .q-card, .q-banner, .q-table__container, .q-uploader__file) { border-color: CanvasText; }
+    #{$ink} :is(.q-chip, .q-badge, .q-card, .qds-card) { border: 1px solid CanvasText; }
     #{$ink} .q-btn.disabled:not(.q-btn--flat) { border-color: GrayText; }
     #{$ink} :is(.q-menu, .q-notification, .q-card, .q-table__container, .q-field__control) { background-image: none; box-shadow: none; }
     // Marks take the colour of the text they sit with: system ink, greyed when disabled, highlighted on a current row.
@@ -611,7 +658,7 @@ $role-fill: (
     }
     #{$ink} :is(.q-header, .q-table thead tr:last-child th, .q-date__header, .q-time__header, .q-editor__toolbar, .q-stepper__header--border, .q-uploader__header) { border-block-end: 1px solid CanvasText; }
     #{$ink} :is(.q-table--horizontal-separator, .q-table--cell-separator) .q-table tbody tr:not(:last-child) > td { border-block-end: 1px solid CanvasText; }
-    #{$ink} :is(.q-footer, .q-dialog__inner > .q-bottom-sheet, .q-list--separator > .q-item-type + .q-item-type, .q-virtual-scroll__content > .q-item + .q-item, .qds-virtual-row + .qds-virtual-row) { border-block-start: 1px solid CanvasText; }
+    #{$ink} :is(.q-footer, .q-dialog__inner > .q-bottom-sheet, .q-list--separator > .q-item-type + .q-item-type:not(.q-expansion-item--popup, .qds-card), .q-virtual-scroll__content > .q-item + .q-item, .qds-virtual-row + .qds-virtual-row) { border-block-start: 1px solid CanvasText; }
     #{$ink} .q-btn--round:not(.q-btn--flat, .bg-primary:not(.disabled))::after { content: none; }
     #{$ink} .q-separator { background: CanvasText; }
     #{$ink} .q-linear-progress { border: 1px solid CanvasText; }
@@ -628,7 +675,7 @@ $role-fill: (
       --qds-button-on-fill: HighlightText;
       forced-color-adjust: none;
     }
-    #{$ink} .q-item:is(.q-item--active, .q-router-link--exact-active)::before, #{$ink} .q-tabs--vertical .q-tab.q-tab--active::after, #{$ink} .q-chip.q-chip--selected:not(.bg-primary, .qds-solid)::before { content: none; }
+    #{$ink} .q-item:is(.q-item--active, .q-router-link--exact-active)::before, #{$ink} .q-tabs--vertical .q-tab.q-tab--active::after, #{$ink} #{$plain-chip}::before, #{$ink} .q-chip.q-chip--selected:not(.bg-primary, .qds-solid)::before { content: none; }
   }
   @media (prefers-reduced-motion: reduce) {
     #{$ink} .q-btn--flat::before, #{$ink} .q-tab::after, #{$ink} .q-checkbox .q-checkbox__bg::after { transition: none; }
