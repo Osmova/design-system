@@ -158,8 +158,7 @@ test('the token, sync and rename commands run from a path with a space and a #',
   const core = link('./', 'core dir #1'), repo = link('../../', 'repo dir #1')
   const run = (script, ...args) => spawnSync(process.execPath, [script, ...args], { encoding: 'utf8' })
   assert.match(run(join(core, 'scripts/build-tokens.mjs'), '--check').stdout, /DTCG leaves checked/)
-  const { tokenReference } = JSON.parse(read('scripts/frozen-quasar-artifacts.json'))
-  assert.match(run(join(core, 'scripts/extract-012.mjs'), '--diff', '--ref', tokenReference, '--src', 'src/tokens', '--rename').stdout, /^0 differences/m)
+  assert.match(run(join(core, 'scripts/extract-012.mjs'), '--diff', ...RELEASE).stdout, /^0 differences/m)
   assert.match(run(join(repo, 'scripts/rename-prefix.mjs'), '--check').stdout, /occurrence\(s\) left/)
 })
 
@@ -194,11 +193,14 @@ test('the frozen list must equal the CSS a reference build publishes, so it cann
   assert.deepEqual(errors, ['published by the reference build but missing from the frozen list: layered/variants/glass.css, variants/glass.css'])
   assert.match(inventoryErrors([...files, 'index.css'], publishedArtifacts(pkg))[0], /duplicated in the frozen list: index\.css/)
 })
-const upstream = (path) => execFileSync('git', ['show', `89da8b0:packages/quasar/src/tokens/${path}`], { cwd: fileURLToPath(new URL('../../', root)), encoding: 'utf8' })
+const gitShow = (spec) => execFileSync('git', ['show', spec], { cwd: fileURLToPath(new URL('../../', root)), encoding: 'utf8' })
+const upstream = (path) => gitShow(`89da8b0:packages/quasar/src/tokens/${path}`)
+const { tokenReference } = JSON.parse(read('scripts/frozen-quasar-artifacts.json'))
+const RELEASE = ['--ref', tokenReference, '--src', 'src/tokens', '--rename']
 function extractWith(path, edit) {
   const file = join(fixtures, path.replaceAll('/', '-'))
-  writeFileSync(file, edit(upstream(path)))
-  return spawnSync('node', ['scripts/extract-012.mjs', '--diff', '--overlay', `${path}=${file}`], { cwd: fileURLToPath(root), encoding: 'utf8' })
+  writeFileSync(file, edit(renameText(gitShow(`${tokenReference}:src/tokens/${path}`))))
+  return spawnSync('node', ['scripts/extract-012.mjs', '--diff', ...RELEASE, '--overlay', `${path}=${file}`], { cwd: fileURLToPath(root), encoding: 'utf8' })
 }
 
 test('an overlay applies on top of the current JSON and reports only its own changes', () => {
