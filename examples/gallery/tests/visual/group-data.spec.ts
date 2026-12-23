@@ -76,6 +76,14 @@ test.describe('apps', () => {
           expect.soft(distance(await style(icon, 'background-color'), soft), `${tone} icon sits on --qds-surface-${roles[tone]}-soft`).toBeLessThanOrEqual(2)
           expect.soft(distance(await style(tile.locator('.qds-tile__meta'), 'color'), fg), `${tone} meta text carries the role colour`).toBeLessThanOrEqual(2)
           const role = await resolvedColor(page, `--qds-color-${roles[tone]}`)
+          if (variant === 'ink') {
+            // Ink frames are drawn: the tone is the pen colour, and only the alert leaves the ink.
+            const [red, green, blue] = parseColor(await resolvedColor(page, `--qds-fg-${roles[tone]}`))
+            const pen = [red, green, blue].map((channel) => Math.round(channel).toString(16).padStart(2, '0')).join('')
+            expect.soft(await style(tile, 'border-image-source'), `${tone} tile is framed by its pen`).toContain(`%23${pen}`)
+            await expect(tile.locator('.qds-tile__meta'), `${tone} meaning is spelled out in text`).toHaveText(/^(Critical|Warning|On track):/)
+            continue
+          }
           const ring = await tile.evaluate((element) => {
             const s = getComputedStyle(element)
             return { style: s.outlineStyle, width: Number.parseFloat(s.outlineWidth), offset: s.outlineOffset, color: s.outlineColor }

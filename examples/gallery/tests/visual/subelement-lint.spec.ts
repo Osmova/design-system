@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { qdsIconSet } from '../../../../src/icons/quasar-icon-set'
+import { qdsInkIconSet } from '../../../../src/icons/ink-icon-set'
 import { FAMILIES, type Section } from './atlas-families'
 import { applyTheme, LEGACY_VARIANTS, resolvedColor, type LegacyVariant, type Mode } from './helpers'
 
@@ -77,7 +78,7 @@ test.describe('sub-element lint', () => {
         }
       }
 
-      const [paths, viewBox] = qdsIconSet.tree.icon.split('|')
+      const [paths, viewBox] = (variant === 'ink' ? qdsInkIconSet : qdsIconSet).tree.icon.split('|')
       const caretPath = paths.split('&&')[0].split('@@')[0]
       const arrows = await page.locator(trees.map((tree) => `${tree} .q-tree__arrow`).join(', ')).evaluateAll((elements) =>
         elements.map((element) => ({

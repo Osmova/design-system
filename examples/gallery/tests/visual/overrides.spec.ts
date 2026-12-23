@@ -65,18 +65,17 @@ async function renderedBoundaryContrast(page: Parameters<typeof computed>[0], se
   return contrast(composite(parseColor(border), parsedBackdrop), parsedBackdrop)
 }
 
-// Ink draws hand-cut frames: one deterministic eight-value radius instead of a token.
-const INK_HAND_MD = '12px 5.6px 10.4px 4.8px / 5.6px 11.2px 4.8px 12px'
+const INK_SHADE = /^rgb\([^)]*\) 3px 4px 0px 0px$/
 const EXPECTED: Record<Mode, Record<Variant, { surface: string; primary: string; controlRadius: string; cardRadius: string }>> = {
   light: {
     win: { surface: '#ffffff', primary: 'rgb(0, 95, 184)', controlRadius: '4px', cardRadius: '8px' },
-    ink: { surface: '#ebeae6', primary: 'rgb(51, 54, 60)', controlRadius: '6px', cardRadius: INK_HAND_MD },
+    ink: { surface: '#fbfaf7', primary: 'rgb(42, 43, 45)', controlRadius: '10px', cardRadius: '14px' },
     one: { surface: '#ffffff', primary: 'rgb(27, 95, 207)', controlRadius: '14px', cardRadius: '24px' },
     term: { surface: '#f8f6f0', primary: 'rgb(252, 196, 13)', controlRadius: '6px', cardRadius: '10px' },
   },
   dark: {
     win: { surface: '#292929', primary: 'rgb(96, 205, 255)', controlRadius: '4px', cardRadius: '8px' },
-    ink: { surface: '#1e2023', primary: 'rgb(228, 226, 221)', controlRadius: '6px', cardRadius: INK_HAND_MD },
+    ink: { surface: '#232322', primary: 'rgb(230, 228, 222)', controlRadius: '10px', cardRadius: '14px' },
     one: { surface: '#1a1a1a', primary: 'rgb(47, 111, 220)', controlRadius: '14px', cardRadius: '24px' },
     term: { surface: '#141412', primary: 'rgb(252, 196, 13)', controlRadius: '6px', cardRadius: '10px' },
   },
@@ -95,11 +94,12 @@ test.describe('QDS override gate', () => {
         expect.soft(await resolvedColor(page, '--qds-color-primary'), 'primary color resolves from source tokens').toBe(expected.primary)
         expect.soft(await customProperty(page, '--qds-radius-control'), 'control radius token tracks the variant').toBe(expected.controlRadius)
         expect.soft(await computed(page, `${panel} .q-card`, 'border-radius'), 'QCard consumes the resolved card radius').toBe(expected.cardRadius)
-        expect.soft(await computed(page, `${panel} .q-field--outlined .q-field__control`, 'border-radius'), 'QField consumes the resolved control geometry').toBe(variant === 'one' ? '18px' : variant === 'ink' ? INK_HAND_MD : expected.controlRadius)
+        expect.soft(await computed(page, `${panel} .q-field--outlined .q-field__control`, 'border-radius'), 'QField consumes the resolved control geometry').toBe(variant === 'one' ? '18px' : variant === 'ink' ? '8px 8px 2px 2px' : expected.controlRadius)
         expect.soft(await computed(page, `${panel} .q-card`, 'background-color'), 'QCard has a rendered surface').not.toBe('rgba(0, 0, 0, 0)')
+        // Ink sheets have no outline: tone and a hard pencil shade part them from the page.
         const cardBorderStyle = await computed(page, `${panel} .q-card`, 'border-top-style')
-        expect.soft(cardBorderStyle, `${variant} card renders a solid boundary`).toBe('solid')
-        expect.soft(await computed(page, `${panel} .q-card`, 'border-top-width'), `${variant} card boundary is 1px`).toBe('1px')
+        expect.soft(cardBorderStyle, `${variant} card boundary style`).toBe(variant === 'ink' ? 'none' : 'solid')
+        expect.soft(await computed(page, `${panel} .q-card`, 'border-top-width'), `${variant} card boundary width`).toBe(variant === 'ink' ? '0px' : '1px')
         const cardBorderColor = await computed(page, `${panel} .q-card`, 'border-top-color')
         if (variant === 'one') expect.soft(cardBorderColor, 'One blocks separate by tone and roundness, not a stroke').toBe('rgba(0, 0, 0, 0)')
         else expect.soft(cardBorderColor, `${variant} card boundary has a non-transparent color`).not.toBe('rgba(0, 0, 0, 0)')
@@ -110,12 +110,11 @@ test.describe('QDS override gate', () => {
           expect.soft(await computed(page, `${panel} .q-card`, 'border-top-color'), 'Fluent card stroke is the card stroke token').toBe(await resolvedColor(page, '--qds-card-stroke'))
         }
         if (variant === 'ink') {
-          expect.soft(await customProperty(page, '--qds-surface-negative-soft'), 'Ink has no tinted wash: the soft surface is the paper').toBe(expected.surface)
+          expect.soft(await resolvedColor(page, '--qds-surface-negative-soft'), 'Ink role washes are one neutral tint').toBe(mode === 'light' ? 'rgb(230, 229, 224)' : 'rgb(56, 56, 55)')
           expect.soft(await computed(page, `${panel} .q-card`, 'backdrop-filter'), 'Ink content has no blur').toBe('none')
-          expect.soft(await computed(page, `${panel} .q-card`, 'box-shadow'), 'Ink content stays flat').toBe('none')
+          expect.soft(await computed(page, `${panel} .q-card`, 'box-shadow'), 'Ink sheets sit on a hard, unblurred shade').toMatch(INK_SHADE)
           expect.soft(await computed(page, `${panel} .q-card`, 'background-color'), 'Ink card is a paper sheet').toBe(await resolvedColor(page, '--qds-surface-0'))
-          expect.soft(await computed(page, `${panel} .q-card`, 'border-top-color'), 'Ink card hairline is the card stroke token').toBe(await resolvedColor(page, '--qds-card-stroke'))
-          expect.soft(await computed(page, `${panel} .qds-display`, 'font-family'), 'Ink display titles are handwritten').toMatch(/Caveat/)
+          expect.soft(await computed(page, `${panel} .qds-display`, 'font-family'), 'Ink display titles use the print face').toMatch(/^"?Literata/)
         }
         if (variant === 'one') {
           expect.soft(await customProperty(page, '--qds-surface-focus-block'), 'One focus-block token differs by mode').toBe(mode === 'light' ? '#efefef' : '#242424')
@@ -385,13 +384,13 @@ test.describe('QDS override gate', () => {
     }
   })
 
-  test('ink paper stays matte with one control hairline, crisp overlay rules and touch rows', async ({ page }) => {
+  test('ink paper stays matte with one control hairline, drawn menus and touch rows', async ({ page }) => {
     for (const mode of ['light', 'dark'] as const) {
       await page.goto('/#catalog')
       await applyTheme(page, mode, 'ink')
       expect.soft(await resolvedShadow(page, '--qds-elevation-card'), `${mode}/ink card elevation is matte`).toBe('none')
       await page.locator('[data-test="qds-catalog-color"]').scrollIntoViewIfNeeded()
-      expect.soft(await computed(page, '[data-test="qds-catalog-color"]', 'box-shadow'), `${mode}/ink QColor has no shadow`).toBe('none')
+      expect.soft(await computed(page, '[data-test="qds-catalog-color"]', 'box-shadow'), `${mode}/ink QColor sits on a hard, unblurred shade`).toMatch(INK_SHADE)
       expect.soft(await resolvedColor(page, '--qds-control-stroke-top'), `${mode}/ink control edge is one hairline`).toBe(await resolvedColor(page, '--qds-control-stroke-bottom'))
       const rowHeight = await page.locator('body').evaluate((body) => {
         const probe = document.createElement('div')
@@ -409,7 +408,7 @@ test.describe('QDS override gate', () => {
       await trigger.click()
       const menu = page.locator('.q-menu').first()
       await expect(menu).toBeVisible()
-      expect.soft(await menu.evaluate((el) => getComputedStyle(el).borderTopColor), `${mode}/ink menu takes the crisp overlay rule`).toBe(await resolvedColor(page, '--qds-stroke-strong'))
+      expect.soft(await menu.evaluate((el) => getComputedStyle(el).borderImageSource), `${mode}/ink menu is framed by the pen`).toMatch(/^url\("data:image\/svg/)
       await page.keyboard.press('Escape')
     }
   })

@@ -42,8 +42,14 @@ test.describe('QDS variant distinctiveness lab', () => {
 
     const ink = page.locator('[data-test="qds-variant-card-ink"]')
     const inkTitleFont = await computed(page, '[data-test="qds-variant-card-ink"] .variant-card__title', 'font-family')
-    expect.soft(inkTitleFont, 'Ink display titles are handwritten').toMatch(/Caveat/)
-    expect.soft(await ink.evaluate((el) => getComputedStyle(el).getPropertyValue('--qds-surface-positive-soft').trim()), 'Ink role surfaces are the paper itself').toBe('#ebeae6')
+    expect.soft(inkTitleFont, 'Ink display titles use the print face').toMatch(/^"?Literata/)
+    expect.soft(await ink.evaluate((el) => {
+      const probe = el.appendChild(document.createElement('i'))
+      probe.style.setProperty('background-color', 'var(--qds-surface-positive-soft)', 'important')
+      const painted = getComputedStyle(probe).backgroundColor
+      probe.remove()
+      return painted
+    }), 'Ink role surfaces are one neutral wash').toBe('rgb(230, 229, 224)')
     expect.soft(await ink.locator('.variant-role--positive').evaluate((el) => getComputedStyle(el).boxShadow), 'Ink role fixture is outlined in ink').not.toBe('none')
     expect.soft(await computed(page, '[data-test="qds-variant-card-ink"] .variant-card__nested', 'backdrop-filter'), 'Ink is flat, not blurred').toBe('none')
     expect.soft(await computed(page, '[data-test="qds-variant-card-ink"] .variant-card__nested', 'box-shadow'), 'Ink content is matte').toBe('none')

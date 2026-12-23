@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { applyTheme, CANONICAL_VARIANTS, waitForThemePaint, type Mode } from './helpers'
+import { applyTheme, CANONICAL_VARIANTS, resolvedColor, waitForThemePaint, type Mode } from './helpers'
 
 const MODES: Mode[] = ['light', 'dark']
 
@@ -95,6 +95,16 @@ test.describe('cross-variant paint', () => {
       await applyTheme(page, mode, variant)
       await mount(page, TABLE)
       const surface = await paint(page, '[data-cv-fixture]', 'background-color')
+      if (variant === 'ink') {
+        // Ink draws the box and its tick over a hidden glyph.
+        for (const pseudo of ['::before', '::after']) {
+          const pen = await page.locator('[data-cv="checkbox"] .q-checkbox__bg').evaluate((el, pseudo) => getComputedStyle(el, pseudo).backgroundColor, pseudo)
+          expect.soft(pen, `${mode}/ink checkbox ${pseudo} is drawn in ink`).toBe(await resolvedColor(page, '--qds-fg-strong'))
+        }
+        const icon = await paint(page, '[data-cv="page-btn"] .q-icon', 'color')
+        expect.soft(ratio(icon.luminance, surface.luminance), `${mode}/ink pagination icon vs table`).toBeGreaterThanOrEqual(3)
+        continue
+      }
       const fill = await paint(page, '[data-cv="checkbox"] .q-checkbox__bg', 'background-color')
       const edge = await paint(page, '[data-cv="checkbox"] .q-checkbox__bg', 'border-top-color')
       const icon = await paint(page, '[data-cv="page-btn"] .q-icon', 'color')

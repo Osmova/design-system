@@ -236,15 +236,15 @@ test.describe('QDS accessibility, motion, and RTL evidence', () => {
         return {
           background: style.backgroundColor,
           color: style.color,
-          expectedBackground: resolve(variant === 'ink' ? '--qds-fg-strong' : '--qds-state-selected'),
-          paper: resolve('--qds-bg-card'),
+          expectedBackground: resolve(variant === 'ink' ? '--_qds-ink-wash' : '--qds-state-selected'),
+          ink: resolve('--qds-fg-strong'),
           afterContent: after.content,
           afterDisplay: after.display,
         }
       }, variant)
       expect(row.background, `${variant} selected row reads through its fill in RTL`).toBe(row.expectedBackground)
       if (variant === 'ink') {
-        expect(row.color, 'ink selected row inverts to paper ink').toBe(row.paper)
+        expect(row.color, 'ink selected row keeps its ink over the wash').toBe(row.ink)
         expect(row.afterContent, 'ink selected row draws no rail').toBe('none')
       } else {
         expect(row.afterDisplay, 'one selected row hides the rail').toBe('none')
