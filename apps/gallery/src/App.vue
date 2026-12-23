@@ -449,7 +449,7 @@ watch(tab, closeOverlayDrawer)
         </q-tab-panels>
       </q-page>
     </q-page-container>
-    <a v-if="isPreview" class="gallery-preview" href="/" data-test="ods-preview-banner">
+    <a v-if="isPreview" class="gallery-preview" href="https://qds.osmova.com/" data-test="ods-preview-banner">
       Alpha preview — v1.0.0-alpha · stable site
     </a>
   </q-layout>

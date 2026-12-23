@@ -5,7 +5,7 @@ addons.setConfig({
   theme: create({
     base: 'light',
     brandTitle: 'Osmova Design System',
-    brandUrl: 'https://qds.osmova.com',
+    brandUrl: 'https://ds.osmova.com',
     brandTarget: '_self',
   }),
 })

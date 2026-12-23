@@ -12,7 +12,7 @@ other moods.
 
 It is purely visual: no business logic, no extra components to learn.
 
-[Live gallery](https://qds.osmova.com/) · [Component catalog](https://qds.osmova.com/storybook/) ·
+[Live gallery](https://ds.osmova.com/) · [Component catalog](https://ds.osmova.com/storybook/) ·
 [Guide](https://github.com/Osmova/design-system/blob/develop/packages/quasar/docs/guide.md)
 
 ## Install
