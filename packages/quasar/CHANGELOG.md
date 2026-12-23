@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## [1.0.0-alpha.2] — Unreleased
+## [1.0.0-alpha.2] — 2026-12-23
 
 A new look for `zen` and `ink` in both packages, from 0.13.0 and with its 0.12.2 fixes: the entries below use the 0.x names
 (`qds`), which are `ods` here. The rest of this entry is about `@osmova/design-system`: its zen and ink tokens, its Nuxt UI
