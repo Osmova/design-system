@@ -26,7 +26,7 @@ export const TAILWIND_DEFAULTS = { '--default-font-family': 'font-family', '--de
 // Font variables the precompiled daisyUI CSS reads (CDN path, no Tailwind).
 export const CDN_FONTS = { '--default-font-family': 'font-family', '--font-mono': 'font-family-mono' }
 
-// Until the shadcn accent token is emitted per scheme, these keep the light fg-negative in dark.
+// Zinc and stone with the blue accent read the destructive token for their dark error colour.
 export const SHADCN_ERROR = {
   selector: '[data-ods-variant=shadcn]:is([data-ods-shadcn-base-color=zinc], [data-ods-shadcn-base-color=stone])[data-ods-shadcn-accent=blue][data-ods-scheme=dark]',
   declaration: ['--color-error', 'shadcn-destructive'],
@@ -113,6 +113,11 @@ export const NUXT_UI_EDGES = [
   // this under the rule above, for a text input that is itself such a child.
   { selector: `${ZEN} :where(${FIELD}) > *`, declarations: [['--ui-border-accented', 'var(--ods-field-border)']] },
   { selector: `${ZEN} [data-slot][role=switch][data-state=unchecked]`, declarations: [['--ui-bg-accented', 'var(--ods-stroke-strong)']] },
+]
+
+// Forced colours drop the box-shadow these edges are drawn with; an outline replaces it until focus draws its own.
+export const NUXT_UI_FORCED = [
+  { selector: `${ZEN} ${FIELD}:not(:focus-visible, :has(:focus-visible))`, declarations: [['outline', '1px solid'], ['outline-offset', '-1px']] },
 ]
 
 // Parts that draw the focus of an element inside them (tags, date and time fields, rating, cards, linked
@@ -241,7 +246,7 @@ export function generate(names, shadcn) {
     'tailwind/theme.css': `${HEADER}@theme inline {\n${theme.join('\n')}\n}\n\n${variants.join('\n')}\n`,
     'tailwind/dark.css': `${HEADER}@custom-variant dark ${scope(SCHEMES.dark)};\n`,
     'daisyui/theme.css': `${HEADER}@layer base {\n  :where(:root), [data-theme=ods] {\n${daisy('    ')}\n  }\n\n  ${selector},\n  ${nested} ${errorOverride.replaceAll('\n', '\n  ')}\n}\n`,
-    'nuxt-ui/theme.css': `${HEADER}@layer theme {\n  ${NUXT_UI_SCOPE} {\n${nuxt}\n  }\n\n  html${selector} ${nuxtError}\n\n  /* Zen: muted text halfway to body text, a step above dimmed. */\n${cssRules([NUXT_UI_MUTED])}\n\n  /* Zen: edges of fields and unchecked checks, and the track of a switch that is off, at 3:1 or more. */\n${cssRules(NUXT_UI_EDGES)}\n}\n\n/* Focus: every Nuxt UI part draws its indicator from the ODS focus tokens (3:1 against the page). */\n@layer utilities {\n${cssRules(NUXT_UI_FOCUS)}\n}\n`,
+    'nuxt-ui/theme.css': `${HEADER}@layer theme {\n  ${NUXT_UI_SCOPE} {\n${nuxt}\n  }\n\n  html${selector} ${nuxtError}\n\n  /* Zen: muted text halfway to body text, a step above dimmed. */\n${cssRules([NUXT_UI_MUTED])}\n\n  /* Zen: edges of fields and unchecked checks, and the track of a switch that is off, at 3:1 or more. */\n${cssRules(NUXT_UI_EDGES)}\n}\n\n/* Focus: every Nuxt UI part draws its indicator from the ODS focus tokens (3:1 against the page). */\n@layer utilities {\n${cssRules(NUXT_UI_FOCUS)}\n\n  /* Zen: forced colours drop the shadow that draws these edges. */\n  @media (forced-colors: active) {\n${cssRules(NUXT_UI_FORCED).replace(/^(?=.)/gm, '  ')}\n  }\n}\n`,
     'src/nuxt-ui/theme-keys.ts': `${HEADER.replace('/*', '//').replace(' */', '')}export const ODS_TAILWIND_KEYS = ${keys} as const\n`,
     'daisyui/cdn.css': `${HEADER}/* Root-scoped: overrides the bundled themes on <html> only; nested data-theme is unsupported. */\n:root[data-ods-variant] {\n  color-scheme: light;\n${daisy('  ')}\n${cdnFonts}\n}\n\n:root[data-ods-variant]${SCHEMES.dark} {\n  color-scheme: dark;\n}\n\n:root${SHADCN_ERROR.selector} ${errorOverride}\n`,
   }

@@ -186,8 +186,7 @@ test.describe('ODS catalog lightweight primitives gate', () => {
     )
 
     await applyTheme(page, 'light', 'ink')
-    const surface0 = await resolvedColor(page, '--ods-surface-0')
-    expect(await computed(page, '[data-test="qds-bar-standard"]', 'background-color')).toBe(surface0)
+    expect(await computed(page, '[data-test="qds-bar-standard"]', 'background-color')).toBe(await resolvedColor(page, '--ods-surface-1'))
 
     await applyTheme(page, 'light', 'term')
     expect(await computed(page, '[data-test="qds-bar-standard"]', 'border-top-style')).toBe('solid')
@@ -268,7 +267,7 @@ test.describe('ODS catalog lightweight primitives gate', () => {
     for (const variant of ['ink', 'one'] as const) {
       await applyTheme(page, 'light', variant)
       const expectedStandardSurface = variant === 'ink'
-        ? await resolvedColor(page, '--ods-surface-0')
+        ? await resolvedColor(page, '--ods-surface-1')
         : await resolvedColor(page, '--ods-bg-canvas')
 
       expect(await computed(page, '[data-test="qds-bar-standard"]', 'background-color')).toBe(expectedStandardSurface)

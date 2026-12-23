@@ -33,19 +33,6 @@
   padding-block: var(--ods-space-sm);
 }
 
-.ods-ui.ods-variant-ink .catalog-expansion-list.catalog-expansion-list,
-.ods-ui .ods-variant-ink .catalog-expansion-list.catalog-expansion-list {
-  gap: 0;
-  background: var(--ods-bg-card);
-  border: var(--ods-border-width-control) solid var(--ods-separator-color);
-  border-radius: var(--ods-card-radius);
-}
-
-.ods-ui.ods-variant-ink .catalog-expansion-list.catalog-expansion-list .q-expansion-item + .q-expansion-item,
-.ods-ui .ods-variant-ink .catalog-expansion-list.catalog-expansion-list .q-expansion-item + .q-expansion-item {
-  border-top: var(--ods-border-width-control) solid var(--ods-separator-color);
-}
-
 /* From src/css/components/_catalog-complex-media.scss */
 .ods-ui .q-carousel.q-carousel .catalog-carousel-slide,
 .ods-ui .q-carousel.q-carousel .catalog-carousel-image.q-img {

@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Navigation/QPageSticky' } satisfies Meta
+export default { title: 'Components/Navigation/QPageSticky', tags: ['autodocs'], parameters: docs('Pins content, such as a floating button, to a corner of the page.', 'layout/page-sticky') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-page-sticky',

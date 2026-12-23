@@ -6,13 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [1.0.0-alpha.2] — Unreleased
 
-Changes to `@osmova/design-system`: its Nuxt UI bridge (`nuxt-ui/theme.css`) and its head bootstrap. Quasar rendering is
-unchanged.
+A new look for `zen` and `ink` in both packages, from 0.13.0 and with its 0.12.2 fixes: the entries below use the 0.x names
+(`qds`), which are `ods` here. The rest of this entry is about `@osmova/design-system`: its zen and ink tokens, its Nuxt UI
+bridge (`nuxt-ui/theme.css`) and its head bootstrap.
+
+### Added
+
+- **Icon sets** — `@osmova/quasar-design-system/icons/zen-icon-set` (`odsZenIconSet`) and `icons/ink-icon-set`
+  (`odsInkIconSet`). Both are optional; `odsIconSet` stays the default.
+- **Tailwind utilities** — the hover and pressed role colours (`bg-ods-accent-hover`, `bg-ods-info-pressed`…) and
+  `ods-surface-secondary-soft` are in `tailwind/theme.css`, because every variant now defines them.
+- **Zen edges in forced colours, on Nuxt UI** — fields, checkboxes and radios draw an outline there, because forced colours
+  drop the shadow that draws their edge.
 
 ### Fixed
 
 - **Zen control edges** — the edges of input and select fields, unchecked checkboxes and radios, and the track of a switch
-  that is off now use `--ods-stroke-strong`: 4.16:1 against the page in light and 5.37:1 in dark, instead of 1.24:1 to
+  that is off now use `--ods-stroke-strong`: 4.83:1 against the page in light and 5.05:1 in dark, instead of 1.24:1 to
   1.48:1. Other accented parts (neutral buttons, badges, tags, progress tracks) and the other variants keep their colours.
   FileUpload, Listbox, ChatPrompt and cards with a hidden indicator are not covered.
 - **Focus on wrapping parts** — tags, multiple input menu, date and time fields, rating, filtered listbox, card checkbox
@@ -21,15 +31,26 @@ unchanged.
 
 ### Changed
 
+- **Zen and ink tokens** — every app on these variants changes colours, also with Tailwind, daisyUI or Nuxt UI. Zen is warm
+  ivory and charcoal with a charcoal primary; ink sheets are one tone lighter than the page, with pencil-light dividers
+  (`--ods-border`) and full-ink control edges. On Nuxt UI, zen fields keep the strong edge described above; on Quasar they
+  are softer at rest.
+- **Zen and ink fonts** — zen's `--ods-font-family` starts with Albert Sans instead of Figtree, and ink's with Literata
+  instead of Atkinson Hyperlegible Next. The Quasar package ships them in `fonts/zen.css` and `fonts/ink.css`, with Mrs Saint
+  Delafield for large ink titles. `@osmova/design-system` ships no font files: provide them yourself (for zen, `@fontsource-variable/albert-sans`), or the
+  text falls back to the next family.
+- **`--ods-backdrop` in zen is now a gradient**, no longer a plain colour. Use it with `background`, not
+  `background-color`. The Quasar package paints it on the page; elsewhere your app decides. Set it to
+  `var(--ods-surface-1)` for a plain page.
 - **The bootstrap's CSP hash changes, for every app.** The script from `themeBootstrapSource()`, `themeBootstrap()` and
   `bootstrap.js` is now minified: about 7.2 kB instead of 15.2 kB (2.4 kB gzipped instead of 3.7 kB). It behaves the same.
   If your CSP allows it by a hard-coded `'sha256-…'`, or you load `bootstrap.js` with an `integrity` attribute, update
   that value with this upgrade, or the browser blocks the script and the first paint has no theme. An app that computes
   the hash at build time, as in the README, or uses a nonce has nothing to do, but must serve the HTML and the CSP header
   of the same build.
-- **Darker muted text in zen** — `--ui-text-muted` is now halfway between body and dimmed text: about 8.1:1 against the page
-  in light and 8.8:1 in dark, instead of 6.12:1 and 6.94:1. Muted and dimmed text were the same colour before; dimmed
-  text and the `--ods-text-muted` token are unchanged.
+- **Darker muted text in zen** — `--ui-text-muted` is now halfway between body and dimmed text: about 8.4:1 against the page
+  in light and 9.1:1 in dark, instead of 6.12:1 and 6.94:1. Muted and dimmed text were the same colour before; dimmed
+  text keeps `--ods-text-muted`.
 - **Your own edge colour in zen** — `--ui-border-accented` or `--ui-bg-accented` set on a container, or through the `class`
   of a control that puts it on a wrapper, no longer reaches these controls, nor the tags, buttons and badges inside a
   field. Use `:ui="{ base: '…' }"`, or set `--ods-stroke-strong`.
@@ -77,6 +98,87 @@ the rename map applied.
   - the `OdsWindow` titlebar icon group `$q.iconSet.qds` → `$q.iconSet.ods`, also in `odsLucideIconSet`;
   - stored preference key `bastvi.quasar-design-system.theme` → `osmova.ds.theme` (earlier preferences are not
     migrated; pass `storageKey` to keep the old one).
+
+## [0.13.0] — 2026-12-23
+
+A new look for the `zen` and `ink` variants. The other variants change only through the 0.12.2 fixes below: 0.12.2 was
+not published on its own and ships in this version.
+
+### Added
+
+- **Zen icon set** — `@osmova/quasar-design-system/icons/zen-icon-set` (`qdsZenIconSet`): the default glyphs in Phosphor
+  Light. Optional; `qdsIconSet` stays the default.
+- **Ink icon set** — `@osmova/quasar-design-system/icons/ink-icon-set` (`qdsInkIconSet`): Phosphor Light glyphs redrawn
+  with a slight pen waver. Optional; `qdsIconSet` stays the default.
+
+### Changed
+
+- **Zen is warmer and raised** — ivory and sand surfaces with neutral dark shadows, a charcoal primary button (cream in
+  dark), a slate-blue focus ring, and coral on switches, sliders and small badges only. A slider without a `color` fills
+  from honey to coral; increased contrast and forced colours use one flat colour.
+- **Zen page light** — `--qds-backdrop` carries a faint honey light in the top corner of the window. It is plain under
+  increased contrast, forced colours and `.qds-reading`; set the token to `var(--qds-surface-1)` to remove it.
+- **Zen switches and sliders follow `--qds-color-accent`** instead of `--qds-color-primary` when they have no `color`.
+  In light, that colour is drawn slightly lighter where it carries no text.
+- **Zen tabs and segmented controls** are sunken tracks whose active item is a raised key instead of an underline or dash
+  (an icon-only item keeps the mark), and buttons are rounded rectangles instead of pills. Selected table rows are soft sand blocks.
+- **Zen `QLinearProgress` without a `color`** takes the text colour of a role-filled card or toolbar, so its value stays visible there.
+- **Zen menus and floating toolbars are frosted**, and opaque without `backdrop-filter`, under reduced transparency,
+  increased contrast, forced colours and `.qds-reading`. Muted and role text is darker on them (lighter in dark), so it
+  stays at least 4.5:1 over any backdrop.
+- **Zen field edges are softer at rest** (about 1.4:1 against the page) and at least 3:1 under increased contrast and forced colours.
+- **Zen reads in Albert Sans** instead of Figtree. `fonts/zen.css` loads it; an app that provides its own font files must
+  replace Figtree with Albert Sans, or the text falls back to Inter. The Figtree files stay in the package for direct use.
+- **Ink redrawn as a paper notebook** — controls have a pen line that swells and thins, fields sit on a ruled line (a
+  red wave on error), selection is a wash or a circled mark instead of an inverted block, and menus and dialogs carry a
+  hatched pencil shadow. Sheets are now one tone lighter than the page. Dividers and cards are pencil-light;
+  `prefers-contrast: more` and forced colours restore solid edges.
+- **Ink fonts** — `fonts/ink.css` now ships Literata for reading and UI, and Mrs Saint Delafield for `text-h1`/`text-h2`.
+  Atkinson Hyperlegible Next is no longer declared there; its files stay in the package for direct use. `qds-display`,
+  `text-h3` and `em` are no longer handwritten; Caveat stays available through `qds-hand`.
+- **Ink on filled areas** — flat, outlined and default controls inside a `bg-primary` header, toolbar or banner now draw in
+  paper on ink, in light and dark. On Quasar palette fills, content without a colour of its own takes the ink that reads
+  better: dark on white and light shades, light on deep ones. Mid shades can stay under 4.5:1. A role fill keeps its own
+  text colour over `text-white`; on any other fill Quasar's text utilities stay as written, including the white label
+  Quasar gives a filled `QBtn`.
+- **Ink drawings are `data:` images** — a strict Content-Security-Policy needs `img-src data:`. Without them labels stay
+  readable, but checkbox, radio and switch marks, field lines and tab underlines disappear.
+- **Ink tables** — `separator="none"` and `"vertical"` no longer draw row lines, and wide `QMarkupTable`s scroll again.
+- **Ink button sizes** — the `size` prop works again: Small, Medium and Large no longer share one height.
+- **Ink progress and editor** — `QLinearProgress` follows `size` and shows its indeterminate movement again, circular
+  progress is a pen line over a hairline, and `QEditor flat` has no frame.
+- **Ink disabled marks** — disabled checkboxes, radios, switches and their labels stay at 3:1 after Quasar's fade.
+- **Ink forced colours** — the selected toggle segment, the current page and the chosen day use the system highlight.
+
+### Fixed
+
+- **Zen `.qds-reading` removes every decorative shadow**, including bars, switch thumbs and picker tabs, and keeps slider thumbs on their value.
+- **Zen forced colours**: radio rings and `QLinearProgress` use system colours on every surface.
+- **Zen tables in a role-filled card** keep an opaque sheet, so header and cell text stays at least 4.5:1.
+
+## [0.12.2] — 2026-12-19
+
+### Fixed
+
+- **shadcn dark error text with an accent on Zinc or Stone.** With `shadcnAccent: 'blue'` on the Zinc or Stone palette in dark, `--qds-fg-negative` (and the error edge `--qds-stroke-error`, which follows it) resolved to the light destructive red (`#d70000`, 3.7:1 on the page, 2.8:1 on muted). The dark accent rule now re-emits every token its light twin sets, so the dark value (`#ff6467`) applies and reaches 4.5:1 on every palette surface.
+- **`--qds-button-elevated-shadow-hover` is a valid shadow outside Win.** The shared button tokens called the shadow helper without its module namespace, so every bundle shipped the literal `qds-shadow(4)` (`qds-shadow(4, dark)` in dark), which is invalid at computed-value time. It now resolves to the Fluent 4 shadow (Ink, Term and shadcn keep `none`). No built-in rule reads this token, so only consumer styles that use it change.
+- **Role state tokens resolve in every variant.** `QDS_TOKENS` lists `--qds-color-<role>-hover` and `--qds-color-<role>-pressed` for every role, `--qds-text-on-<role>-pressed-mix` and `--qds-surface-secondary-soft`, but outside shadcn only the primary hover and pressed pair had a root value. `themes/fallbacks` now derives the hover and pressed pairs for secondary, accent, positive, negative, warning and info from each role colour and the variant's fill-state mix, points the seven `--qds-text-on-<role>-pressed-mix` aliases at `--qds-text-on-fill-pressed-mix`, and sets `--qds-surface-secondary-soft` to a 10% secondary tint. shadcn keeps its tuned values.
+
+### Changed
+
+- **Osmova tertiary selection marks.** Checkbox, radio, toggle and slider marks with `color="tertiary"` use the 3:1 green foreground in light, like `secondary` (new since 0.12.1).
+
+### Gallery
+
+- **The catalog page lists the whole Quasar catalog.** Every core component and visual plugin, grouped by family, with a filter, a pinned family bar, a link to its live sample on the page and a link to its Storybook playground. The samples that were missing are added.
+- The variant lab follows the `DESIGN_SYSTEM_VARIANTS` order instead of its own list, so Shadcn now comes before Zen.
+
+### Storybook
+
+- Introduction, Getting started, Theming and Accessibility guides.
+- A docs page for every component, with a one-line summary and a link to its Quasar API page.
+- New stories: `QPageScroller`, `QPage`, `QPageContainer`, `QToolbarTitle`, the Overlays overview, all 23 spinners, a QTable `CustomRows` story (header and body slots) and a QUploader `CustomHeader` story (header slot). A `Components/<Family>/<QName>` story now counts as catalog coverage.
+- The accessibility addon, Osmova Design System branding, and labelled toolbar menus.
 
 ## [0.12.1] — 2026-12-06
 

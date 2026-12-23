@@ -10,7 +10,7 @@ import { compile } from '@tailwindcss/node'
 import { parse, walk } from 'css-tree'
 import postcss from 'postcss'
 import { PALETTE_ATTRS, PINNED_CASES, paletteCases, scanPalettes } from '../../../apps/sandbox-daisyui/tests/cases.mjs'
-import { CDN_FONTS, DAISYUI, NUXT_UI, NUXT_UI_EDGES, NUXT_UI_FOCUS, NUXT_UI_MUTED, NUXT_UI_SCOPE, SHADCN_ERROR, TAILWIND_DEFAULTS, generate, isEntry, tailwindEntries, tokenSets } from './build-adapters.mjs'
+import { CDN_FONTS, DAISYUI, NUXT_UI, NUXT_UI_EDGES, NUXT_UI_FOCUS, NUXT_UI_FORCED, NUXT_UI_MUTED, NUXT_UI_SCOPE, SHADCN_ERROR, TAILWIND_DEFAULTS, generate, isEntry, tailwindEntries, tokenSets } from './build-adapters.mjs'
 import { VARIANTS, compileTokens } from './build-tokens.mjs'
 
 const root = new URL('../', import.meta.url)
@@ -49,7 +49,7 @@ test('every ODS name the adapter files read is a public manifest name declared i
 
 test('a table name missing from the manifest or from one variant, or a rule matching nothing, fails generation', () => {
   const shadcnOnly = sets.manifest.filter((n) => !names.includes(n))
-  assert.ok(shadcnOnly.includes('color-accent-hover') && shadcnOnly.includes('surface-secondary-soft'))
+  assert.ok(shadcnOnly.includes('color-accent-hover-rgb') && shadcnOnly.includes('shadcn-destructive'))
   assert.ok(!tailwindEntries(names).some(([, n]) => shadcnOnly.includes(n)))
   assert.throws(() => generate(names.filter((n) => n !== 'control-size-md'), sets.shadcn), /control-size-md/)
   assert.throws(() => generate(names.filter((n) => n !== 'fg-negative'), sets.shadcn), /fg-negative/)
@@ -238,8 +238,13 @@ test('the Nuxt UI bridge sets every --ui-* of the table once, in @layer theme, o
   const tree = postcss.parse(read('nuxt-ui/theme.css'))
   const rules = []
   tree.walkRules((rule) => rules.push(rule))
-  assert.deepEqual(rules.map((r) => r.selector), [NUXT_UI_SCOPE, `html${SHADCN_ERROR.selector}`, NUXT_UI_MUTED.selector, ...NUXT_UI_EDGES.map((r) => r.selector), ...NUXT_UI_FOCUS.map((r) => r.selector)])
+  assert.deepEqual(rules.map((r) => r.selector), [NUXT_UI_SCOPE, `html${SHADCN_ERROR.selector}`, NUXT_UI_MUTED.selector, ...NUXT_UI_EDGES.map((r) => r.selector), ...NUXT_UI_FOCUS.map((r) => r.selector), ...NUXT_UI_FORCED.map((r) => r.selector)])
   for (const rule of rules.slice(0, 3 + NUXT_UI_EDGES.length)) assert.equal(`${rule.parent.name} ${rule.parent.params}`, 'layer theme')
+  for (const rule of rules.slice(-NUXT_UI_FORCED.length)) {
+    assert.equal(rule.parent.params, '(forced-colors: active)')
+    assert.equal(`${rule.parent.parent.name} ${rule.parent.parent.params}`, 'layer utilities')
+    assert.ok(rule.selector.endsWith(':not(:focus-visible, :has(:focus-visible))'), 'the focus outline is never replaced')
+  }
   const [bridge, error, muted] = rules
   assert.deepEqual(bridge.nodes.map((d) => d.prop), NUXT_UI.map(([name]) => name))
   assert.deepEqual(error.nodes.map((d) => `${d.prop}: ${d.value}`), ['--ui-error: var(--ods-shadcn-destructive)'])

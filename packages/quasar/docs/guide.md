@@ -128,9 +128,28 @@ theme.setInkColor('black')
 ```
 
 Ink shows media in greyscale. Add `ods-media-color`, `ods-media-color-hover` or `ods-media-color-reveal` to keep
-colour. Handwriting is opt-in with `.ods-hand`; load its faces with `fonts/ink.css`.
+colour. `text-h1` and `text-h2` are set in a signature script; other handwriting is opt-in with `.ods-hand`. Load the
+faces with `fonts/ink.css`.
 
-**zen** has an opt-in `.ods-reading` class that removes decorative depth and motion.
+Ink draws its lines, check marks and tab underlines with `data:` images. Under a Content-Security-Policy, allow them with
+`img-src data:`; without it those marks disappear and only the labels remain.
+
+A hand-drawn icon set is optional. Map it to ink and the other variants keep their own icons:
+
+```ts
+import { configureDesignSystem, odsIconSet, odsInkIconSet } from '@osmova/quasar-design-system'
+
+configureDesignSystem(app, { variant: 'ink', iconSet: odsIconSet, iconSets: { ink: odsInkIconSet } })
+```
+
+**zen** has an opt-in `.ods-reading` class that removes decorative depth and motion. It reads in Albert Sans when
+`fonts/zen.css` is loaded. A lighter icon set is optional; map it to zen and the other variants keep their own icons:
+
+```ts
+import { configureDesignSystem, odsIconSet, odsZenIconSet } from '@osmova/quasar-design-system'
+
+configureDesignSystem(app, { variant: 'zen', iconSet: odsIconSet, iconSets: { zen: odsZenIconSet } })
+```
 
 **glass** keeps toolbars inside content plain; add `ods-glass-bar` to a `QToolbar` to float it.
 

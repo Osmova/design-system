@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Overlays/QMenu' } satisfies Meta
+export default { title: 'Components/Overlays/QMenu', tags: ['autodocs'], parameters: docs('A popup menu anchored to its trigger.', 'vue-components/menu') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-menu',

@@ -81,4 +81,12 @@
     outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus);
     outline-offset: calc(var(--ods-focus-ring-width) * -1);
   }
+
+  /* Zen: forced colours drop the shadow that draws these edges. */
+  @media (forced-colors: active) {
+    html[data-ods-variant=zen] [data-slot]:is(input, textarea, [role=combobox], [aria-haspopup=listbox], [role=checkbox], [role=radio], [role=group][data-slot=base], :has(> input:is([data-slot=input], [data-slot=tagsInput]))):not(:focus-visible, :has(:focus-visible)) {
+      outline: 1px solid;
+      outline-offset: -1px;
+    }
+  }
 }

@@ -17,8 +17,9 @@ async function applyTheme(page: Page, mode: Mode, variant: Variant) {
   await expect(page.locator('body')).toHaveClass(
     new RegExp(mode === 'dark' ? 'ods-theme-dark' : 'ods-theme-light'),
   )
-  // Class flips are instant but token-driven color transitions need ~150ms to settle.
-  await page.waitForTimeout(150)
+  // A variant flip starts native transitions (e.g. the Osmova error bar grows from scaleX(0) to
+  // full width in win); wait for them to finish instead of a fixed delay.
+  await waitForThemePaint(page)
 }
 
 async function computed(page: Page, selector: string, prop: string): Promise<string> {
@@ -484,13 +485,22 @@ test.describe('ODS catalog form picker gate', () => {
         await expect(page.locator('[data-test="qds-catalog-date"] .q-date__header')).toBeVisible()
         await expect(page.locator('[data-test="qds-catalog-time"] .q-time__container-child')).toBeVisible()
         expect.soft(await computed(page, '[data-test="qds-catalog-input-error"] .q-field__control', 'border-radius'), `${mode}/${variant} field radius`).not.toBe('0px')
-        expect.soft(await computedPseudo(page, '[data-test="qds-catalog-input-error"] .q-field__control', '::after', 'border-bottom-color'), `${mode}/${variant} error bar is semantic`).toBe(await resolvedColor(page, '--ods-stroke-error'))
-        expect.soft(await computedPseudo(page, '[data-test="qds-catalog-file-readonly"] .q-field__control', '::before', 'border-top-style'), `${mode}/${variant} QFile readonly outline is distinct`).toBe('dashed')
-        expect.soft(await computed(page, '[data-test="qds-catalog-file-disabled"] .q-field__control', 'background-color'), `${mode}/${variant} QFile disabled surface remains visible`).not.toBe('rgba(0, 0, 0, 0)')
+        // Ink draws its error line as a filled mask on ::before.
+        const [errorPseudo, errorPaint] = variant === 'ink' ? ['::before', 'background-color'] : ['::after', 'border-bottom-color']
+        expect.soft(await computedPseudo(page, '[data-test="qds-catalog-input-error"] .q-field__control', errorPseudo, errorPaint), `${mode}/${variant} error bar is semantic`).toBe(await resolvedColor(page, '--ods-stroke-error'))
+        if (variant === 'ink') {
+          // Ink tells field states apart by the line: a pencil line when read-only, dashes when disabled.
+          const line = (id: string, prop: string) => computedPseudo(page, `[data-test="qds-catalog-${id}"] .q-field__control`, '::before', prop)
+          expect.soft(await line('file-readonly', 'background-color'), `${mode}/ink QFile readonly line is pencil`).toBe(await resolvedColor(page, '--ods-border'))
+          expect.soft(await line('file-disabled', 'mask-image'), `${mode}/ink QFile disabled line is dashed`).not.toBe(await line('file-readonly', 'mask-image'))
+        } else {
+          expect.soft(await computedPseudo(page, '[data-test="qds-catalog-file-readonly"] .q-field__control', '::before', 'border-top-style'), `${mode}/${variant} QFile readonly outline is distinct`).toBe('dashed')
+          expect.soft(await computed(page, '[data-test="qds-catalog-file-disabled"] .q-field__control', 'background-color'), `${mode}/${variant} QFile disabled surface remains visible`).not.toBe('rgba(0, 0, 0, 0)')
+        }
         expect.soft(await page.locator('[data-test="qds-catalog-date"]').getByRole('button', { name: '17 August 2029', exact: true }).evaluate((el) => getComputedStyle(el).backgroundColor), `${mode}/${variant} selected date uses the active primary`).toBe(primary)
         expect.soft(await computed(page, '[data-test="qds-catalog-time"] .q-time__clock-position--active', 'background-color'), `${mode}/${variant} active time uses the active primary`).toBe(primary)
         if (variant === 'ink') {
-          expect.soft(await page.locator('body').evaluate((el) => getComputedStyle(el).getPropertyValue('--ods-surface-positive-soft').trim()), `${mode}/ink role surfaces are the paper itself`).toBe(mode === 'light' ? '#ebeae6' : '#1e2023')
+          expect.soft(await resolvedColor(page, '--ods-surface-positive-soft'), `${mode}/ink role washes are one neutral tint`).toBe(mode === 'light' ? 'rgb(230, 229, 224)' : 'rgb(56, 56, 55)')
         }
         if (variant === 'one') {
           expect.soft(await computed(page, '[data-test="qds-catalog-input-error"] .q-field__control', 'min-height'), `${mode}/One label-above fields keep the 48px One UI field height`).toBe('48px')
@@ -560,14 +570,14 @@ test.describe('ODS catalog form picker gate', () => {
         const inactive = tray.locator('.q-time__link:not(.q-time__link--active)')
         const inkColor = await resolvedColor(page, '--ods-fg-strong')
         const paper = await resolvedColor(page, '--ods-bg-card')
-        await expect(header).toHaveCSS('background-color', inkColor)
+        await expect(header).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
         await expect(tray).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
         for (const period of ['PM', 'AM']) {
           await tray.getByText(period, { exact: true }).click()
           await expect(active).toHaveText(period)
-          await expect(active).toHaveCSS('color', inkColor)
-          await expect(active).toHaveCSS('background-color', paper)
-          await expect(inactive).toHaveCSS('color', paper)
+          await expect(active).toHaveCSS('color', paper)
+          await expect(active).toHaveCSS('background-color', inkColor)
+          await expect(inactive).toHaveCSS('color', await resolvedColor(page, '--ods-fg-muted'))
           const ratio = await active.evaluate(el => {
             const lum = (rgb: string) => rgb.match(/\d+/g)!.slice(0, 3).map((channel, index) => {
               const n = Number(channel) / 255
@@ -577,7 +587,7 @@ test.describe('ODS catalog form picker gate', () => {
             const a = lum(style.color), b = lum(style.backgroundColor)
             return Math.max(a, b) / Math.min(a, b)
           })
-          expect(ratio, `${ink} ${period} contrast (same pair, inverted for inactive)`).toBeGreaterThanOrEqual(4.5)
+          expect(ratio, `${ink} ${period} contrast`).toBeGreaterThanOrEqual(4.5)
         }
       }
     })

@@ -5,15 +5,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## What this is
 
 Osmova Design System (1.0.0-alpha). `@osmova/quasar-design-system` is an opinionated **visual layer** for Quasar 2. Microsoft Fluent 2 is the
-primary direction, now with tonal/acrylic defaults; the `ink` variant is a single-ink e-ink
-interface (charcoal, black or navy ink on flat paper, roles as fill patterns, one red for errors), and the `one` variant references Samsung One UI
+primary direction, now with tonal/acrylic defaults; the `ink` variant is a paper notebook on an e-reader
+(pen-drawn edges in charcoal, black or navy, washed selection, roles as fill patterns, one red for errors), and the `one` variant references Samsung One UI
 (neutral grey or true-black pages, rounded blocks, pill controls, a calm blue accent). It provides design tokens, surfaces, shape, motion, typography,
 Quasar component overrides, and a runtime light/dark/system + variant controller.
 The fifth variant, `shadcn`, provides opaque New York-inspired native Quasar styling with
 Neutral/Gray/Zinc/Stone/Slate palettes. It requires Quasar >=2.35; the existing ^2.0.0 peer range
 remains for existing variants. No mandatory Tailwind/Reka dependency is introduced. The sixth,
-`zen`, is the soft reading surface: cool mist and slate, sage and sunset accents, generous radii, and soft diffuse depth.
-Increased contrast restores strong control edges, and `.ods-reading` removes decorative depth and motion. The seventh,
+`zen`, is the calm reading surface: warm ivory and charcoal, rare coral accents, generous radii, soft neutral depth, and frost
+on floating panes only (opaque without `backdrop-filter` and in every calmer mode). Increased contrast restores strong control edges, and `.ods-reading` removes decorative depth and motion. The seventh,
 `glass`, is inspired by Apple's design language: controls and bars float on a translucent functional
 layer above opaque content, prominent controls are capsules, nested shapes are concentric (private
 `--_ods-glass-*` geometry tokens), and tint is reserved for role fills and selection. Translucency is
@@ -154,7 +154,7 @@ notice for the adaptation; the development-only reference application is exclude
 
 `src/index.ts` re-exports the runtime controller, theme metadata/types, `ODS_TOKENS` (+ token types),
 and `odsIconSet`. `package.json#exports` exposes `.`, `./runtime`, `./tokens`, `./themes`,
-`./icons/quasar-icon-set`, `./qwindow`, `./css`, `./css/layered`, `./css/variants/*`, `./css/layered/variants/*`,
+`./icons/quasar-icon-set`, `./icons/ink-icon-set`, `./icons/zen-icon-set`, `./qwindow`, `./css`, `./css/layered`, `./css/variants/*`, `./css/layered/variants/*`,
 `./css/all`, `./css/all/layered`, `./css/extensions/*` (`qwindow`, `qwindow/layered`), `./quasar-variables`,
 `./tokens/default`, `./themes/default`, `./themes/fallbacks`, and `./fonts/*`. Update both when changing the public surface.
 

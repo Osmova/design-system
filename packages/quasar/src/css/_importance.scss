@@ -7,3 +7,8 @@ $layered: false !default;
     }
   } @else { @content; }
 }
+
+// The ring that beats Quasar's important `no-outline` clear on buttons.
+@mixin focus-outline {
+  @include declarations { outline: var(--ods-focus-ring-width) solid var(--_ods-clear-ring, var(--ods-stroke-focus)) !important; }
+}

@@ -26,19 +26,25 @@ reference `catalog/`, and `npm pack` never ships it.
   `.q-*` class in Quasar's `dist/quasar.css` and every class named in its component render functions, with its BEM
   block, sources and owning components. All are `planned` on every variant until rendered evidence classifies them.
 
-Coverage requires a named export rendered in an implemented demo; a parent's presence
-does not cover invisible/unrendered children. QRouteTab and QItemLabel stay planned.
-QResponsive is a native aspect-ratio layout helper without an independent skin;
-QInfiniteScroll has visible loading-slot states and remains a planned visual case.
+Coverage requires a named export rendered in an implemented demo or in a Storybook story
+(`apps/storybook/stories`). The generator reads the stories' template strings, the `tag` factory option,
+`$q.<plugin>` calls and the templates of directly imported SFCs:
+
+- a core export counts when `Components/<Family>/<Name>` renders it;
+- a composite child counts when its own story or its parent's story renders it (QItemLabel needs QList, not QItem);
+- a spinner counts when its own story or `Components/Feedback/Spinners` renders it;
+- a visual plugin counts when `Components/Plugins/<Name>` calls it; QWindow when `Patterns/Window` renders `OdsWindow`.
+
+Rows record the rendering story titles in `stories` and the status `covered-story`. A parent's presence never
+covers an unrendered child. QResponsive, QSpace, QIntersection and the other helpers stay `helper-no-op`.
 Unknown native names (including new spinner names) fail classification explicitly.
 
 ## Commands
 
 - `pnpm catalog:generate` — regenerate `native-inventory.json`, `fixtures/*.fixture.json` and `proof-status.json` (deterministic; no timestamps).
 - `pnpm catalog:check` — proof-mode check (the four cases + every inventory entry explicit).
-- `pnpm catalog:check:complete` — full-catalog gate: **fails** while any inventory entry is only `planned`
-  (expected to fail until the full catalog ports cases; do not fake-complete). Also fails on literally
-  any unexplained export. Intended: the gate turns green when every planned row gains a real case.
+- `pnpm catalog:check:complete` — full-catalog gate: **fails** while any export, plugin or optional module is
+  `planned` (no proof case and no rendering story), or on any unexplained export. Add a story; never relabel.
 - `pnpm catalog:test` — dedicated `node --test` suite: generation determinism, live inventory parity,
   adapter parity, package boundary). Also `--complete`, negative controls, host-dep hygiene.
   Negative controls mutate cloned sources and real temporary fixtures and assert specific

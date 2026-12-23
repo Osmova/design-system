@@ -18,6 +18,8 @@
     "catalog:check": "pnpm -C packages/quasar catalog:check",
     "icons:lucide": "pnpm -C packages/quasar icons:lucide",
     "icons:lucide:check": "pnpm -C packages/quasar icons:lucide:check",
+    "icons:ink": "pnpm -C packages/quasar icons:ink",
+    "icons:ink:check": "pnpm -C packages/quasar icons:ink:check",
     "catalog:check:complete": "pnpm -C packages/quasar catalog:check:complete",
     "catalog:parts": "pnpm -C packages/quasar catalog:parts",
     "catalog:parts:check": "pnpm -C packages/quasar catalog:parts:check",

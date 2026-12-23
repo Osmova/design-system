@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories, ICONS } from '../../component'
+import { componentStories, ICONS, docs } from '../../component'
 
-export default { title: 'Components/Actions/QFab' } satisfies Meta
+export default { title: 'Components/Actions/QFab', tags: ['autodocs'], parameters: docs('A floating action button that expands into related actions.', 'vue-components/floating-action-button') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-fab',

@@ -24,69 +24,194 @@
     "QTabPanels",
     "QTabs"
   ],
+  "coveredByStories": [
+    "QAjaxBar",
+    "QAvatar",
+    "QBadge",
+    "QBanner",
+    "QBar",
+    "QBreadcrumbs",
+    "QBreadcrumbsEl",
+    "QBtnGroup",
+    "QBtnToggle",
+    "QCard",
+    "QCardActions",
+    "QCardSection",
+    "QCarousel",
+    "QCarouselControl",
+    "QCarouselSlide",
+    "QChatMessage",
+    "QCheckbox",
+    "QChip",
+    "QCircularProgress",
+    "QColor",
+    "QDate",
+    "QDialog",
+    "QDrawer",
+    "QEditor",
+    "QExpansionItem",
+    "QFab",
+    "QFabAction",
+    "QFile",
+    "QFooter",
+    "QForm",
+    "QHeader",
+    "QImg",
+    "QInfiniteScroll",
+    "QInnerLoading",
+    "QInput",
+    "QItemLabel",
+    "QKnob",
+    "QLayout",
+    "QLinearProgress",
+    "QMarkupTable",
+    "QOptionGroup",
+    "QPage",
+    "QPageContainer",
+    "QPageScroller",
+    "QPageSticky",
+    "QPagination",
+    "QParallax",
+    "QPopupEdit",
+    "QPopupProxy",
+    "QPullToRefresh",
+    "QRadio",
+    "QRange",
+    "QRating",
+    "QRouteTab",
+    "QScrollArea",
+    "QSelect",
+    "QSkeleton",
+    "QSlideItem",
+    "QSlider",
+    "QSpinner",
+    "QSpinnerAudio",
+    "QSpinnerBall",
+    "QSpinnerBars",
+    "QSpinnerBox",
+    "QSpinnerClock",
+    "QSpinnerComment",
+    "QSpinnerCube",
+    "QSpinnerDots",
+    "QSpinnerFacebook",
+    "QSpinnerGears",
+    "QSpinnerGrid",
+    "QSpinnerHearts",
+    "QSpinnerHourglass",
+    "QSpinnerInfinity",
+    "QSpinnerIos",
+    "QSpinnerOrbit",
+    "QSpinnerOval",
+    "QSpinnerPie",
+    "QSpinnerPuff",
+    "QSpinnerRadio",
+    "QSpinnerRings",
+    "QSpinnerTail",
+    "QSplitter",
+    "QStep",
+    "QStepper",
+    "QStepperNavigation",
+    "QTable",
+    "QTd",
+    "QTh",
+    "QTime",
+    "QTimeline",
+    "QTimelineEntry",
+    "QToggle",
+    "QToolbar",
+    "QToolbarTitle",
+    "QTooltip",
+    "QTr",
+    "QTree",
+    "QUploader",
+    "QUploaderAddTrigger",
+    "QVideo",
+    "QVirtualScroll"
+  ],
   "exports": [
     {
       "disposition": "core",
       "name": "QAjaxBar",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/ajax-bar/QAjaxBar.js"
+      "sourcePath": "./components/ajax-bar/QAjaxBar.js",
+      "stories": [
+        "Components/Feedback/QAjaxBar"
+      ]
     },
     {
       "disposition": "core",
       "name": "QAvatar",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/avatar/QAvatar.js"
+      "sourcePath": "./components/avatar/QAvatar.js",
+      "stories": [
+        "Components/Data display/QAvatar"
+      ]
     },
     {
       "disposition": "core",
       "name": "QBadge",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/badge/QBadge.js"
+      "sourcePath": "./components/badge/QBadge.js",
+      "stories": [
+        "Components/Data display/QBadge"
+      ]
     },
     {
       "disposition": "core",
       "name": "QBanner",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/banner/QBanner.js"
+      "sourcePath": "./components/banner/QBanner.js",
+      "stories": [
+        "Components/Data display/QBanner"
+      ]
     },
     {
       "disposition": "core",
       "name": "QBar",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/bar/QBar.js"
+      "sourcePath": "./components/bar/QBar.js",
+      "stories": [
+        "Components/Navigation/QBar"
+      ]
     },
     {
       "disposition": "core",
       "name": "QBreadcrumbs",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/breadcrumbs/QBreadcrumbs.js"
+      "sourcePath": "./components/breadcrumbs/QBreadcrumbs.js",
+      "stories": [
+        "Components/Navigation/QBreadcrumbs"
+      ]
     },
     {
       "disposition": "composite-child",
       "name": "QBreadcrumbsEl",
       "parent": "QBreadcrumbs",
-      "proofStatus": "planned",
-      "reason": "Composite child of QBreadcrumbs; requires an explicit rendered export in an implemented case, not inferred parent coverage.",
+      "proofStatus": "covered-story",
+      "reason": "Composite child of QBreadcrumbs; requires an explicit rendered export in an implemented case, not inferred parent coverage. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/breadcrumbs/QBreadcrumbsEl.js"
+      "sourcePath": "./components/breadcrumbs/QBreadcrumbsEl.js",
+      "stories": [
+        "Components/Navigation/QBreadcrumbs"
+      ]
     },
     {
       "disposition": "core",
@@ -95,7 +220,10 @@
       "proofStatus": "covered",
       "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Covered directly by an implemented proof case.",
       "role": "component",
-      "sourcePath": "./components/btn/QBtn.js"
+      "sourcePath": "./components/btn/QBtn.js",
+      "stories": [
+        "Components/Actions/QBtn"
+      ]
     },
     {
       "disposition": "core",
@@ -104,187 +232,250 @@
       "proofStatus": "covered",
       "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Covered directly by an implemented proof case.",
       "role": "component",
-      "sourcePath": "./components/btn-dropdown/QBtnDropdown.js"
+      "sourcePath": "./components/btn-dropdown/QBtnDropdown.js",
+      "stories": [
+        "Components/Actions/QBtnDropdown"
+      ]
     },
     {
       "disposition": "core",
       "name": "QBtnGroup",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/btn-group/QBtnGroup.js"
+      "sourcePath": "./components/btn-group/QBtnGroup.js",
+      "stories": [
+        "Components/Actions/QBtnGroup"
+      ]
     },
     {
       "disposition": "core",
       "name": "QBtnToggle",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/btn-toggle/QBtnToggle.js"
+      "sourcePath": "./components/btn-toggle/QBtnToggle.js",
+      "stories": [
+        "Components/Actions/QBtnToggle"
+      ]
     },
     {
       "disposition": "core",
       "name": "QCard",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/card/QCard.js"
+      "sourcePath": "./components/card/QCard.js",
+      "stories": [
+        "Components/Data display/QCard"
+      ]
     },
     {
       "disposition": "composite-child",
       "name": "QCardActions",
       "parent": "QCard",
-      "proofStatus": "planned",
-      "reason": "Composite child of QCard; requires an explicit rendered export in an implemented case, not inferred parent coverage.",
+      "proofStatus": "covered-story",
+      "reason": "Composite child of QCard; requires an explicit rendered export in an implemented case, not inferred parent coverage. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/card/QCardActions.js"
+      "sourcePath": "./components/card/QCardActions.js",
+      "stories": [
+        "Components/Data display/QCard"
+      ]
     },
     {
       "disposition": "composite-child",
       "name": "QCardSection",
       "parent": "QCard",
-      "proofStatus": "planned",
-      "reason": "Composite child of QCard; requires an explicit rendered export in an implemented case, not inferred parent coverage.",
+      "proofStatus": "covered-story",
+      "reason": "Composite child of QCard; requires an explicit rendered export in an implemented case, not inferred parent coverage. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/card/QCardSection.js"
+      "sourcePath": "./components/card/QCardSection.js",
+      "stories": [
+        "Components/Data display/QCard"
+      ]
     },
     {
       "disposition": "core",
       "name": "QCarousel",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/carousel/QCarousel.js"
+      "sourcePath": "./components/carousel/QCarousel.js",
+      "stories": [
+        "Components/Media and layout/QCarousel"
+      ]
     },
     {
       "disposition": "composite-child",
       "name": "QCarouselControl",
       "parent": "QCarousel",
-      "proofStatus": "planned",
-      "reason": "Composite child of QCarousel; requires an explicit rendered export in an implemented case, not inferred parent coverage.",
+      "proofStatus": "covered-story",
+      "reason": "Composite child of QCarousel; requires an explicit rendered export in an implemented case, not inferred parent coverage. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/carousel/QCarouselControl.js"
+      "sourcePath": "./components/carousel/QCarouselControl.js",
+      "stories": [
+        "Components/Media and layout/QCarousel"
+      ]
     },
     {
       "disposition": "composite-child",
       "name": "QCarouselSlide",
       "parent": "QCarousel",
-      "proofStatus": "planned",
-      "reason": "Composite child of QCarousel; requires an explicit rendered export in an implemented case, not inferred parent coverage.",
+      "proofStatus": "covered-story",
+      "reason": "Composite child of QCarousel; requires an explicit rendered export in an implemented case, not inferred parent coverage. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/carousel/QCarouselSlide.js"
+      "sourcePath": "./components/carousel/QCarouselSlide.js",
+      "stories": [
+        "Components/Media and layout/QCarousel"
+      ]
     },
     {
       "disposition": "core",
       "name": "QChatMessage",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/chat/QChatMessage.js"
+      "sourcePath": "./components/chat/QChatMessage.js",
+      "stories": [
+        "Components/Data display/QChatMessage"
+      ]
     },
     {
       "disposition": "core",
       "name": "QCheckbox",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/checkbox/QCheckbox.js"
+      "sourcePath": "./components/checkbox/QCheckbox.js",
+      "stories": [
+        "Components/Forms/QCheckbox"
+      ]
     },
     {
       "disposition": "core",
       "name": "QChip",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/chip/QChip.js"
+      "sourcePath": "./components/chip/QChip.js",
+      "stories": [
+        "Components/Data display/QChip"
+      ]
     },
     {
       "disposition": "core",
       "name": "QCircularProgress",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/circular-progress/QCircularProgress.js"
+      "sourcePath": "./components/circular-progress/QCircularProgress.js",
+      "stories": [
+        "Components/Feedback/QCircularProgress"
+      ]
     },
     {
       "disposition": "core",
       "name": "QColor",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/color/QColor.js"
+      "sourcePath": "./components/color/QColor.js",
+      "stories": [
+        "Components/Forms/QColor"
+      ]
     },
     {
       "disposition": "core",
       "name": "QDate",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/date/QDate.js"
+      "sourcePath": "./components/date/QDate.js",
+      "stories": [
+        "Components/Forms/QDate"
+      ]
     },
     {
       "disposition": "core",
       "name": "QDialog",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/dialog/QDialog.js"
+      "sourcePath": "./components/dialog/QDialog.js",
+      "stories": [
+        "Components/Overlays/QDialog"
+      ]
     },
     {
       "disposition": "core",
       "name": "QDrawer",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/drawer/QDrawer.js"
+      "sourcePath": "./components/drawer/QDrawer.js",
+      "stories": [
+        "Components/Navigation/QDrawer"
+      ]
     },
     {
       "disposition": "core",
       "name": "QEditor",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/editor/QEditor.js"
+      "sourcePath": "./components/editor/QEditor.js",
+      "stories": [
+        "Components/Forms/QEditor"
+      ]
     },
     {
       "disposition": "core",
       "name": "QExpansionItem",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/expansion-item/QExpansionItem.js"
+      "sourcePath": "./components/expansion-item/QExpansionItem.js",
+      "stories": [
+        "Components/Data display/QExpansionItem"
+      ]
     },
     {
       "disposition": "core",
       "name": "QFab",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/fab/QFab.js"
+      "sourcePath": "./components/fab/QFab.js",
+      "stories": [
+        "Components/Actions/QFab"
+      ]
     },
     {
       "disposition": "composite-child",
       "name": "QFabAction",
       "parent": "QFab",
-      "proofStatus": "planned",
-      "reason": "Composite child of QFab; requires an explicit rendered export in an implemented case, not inferred parent coverage.",
+      "proofStatus": "covered-story",
+      "reason": "Composite child of QFab; requires an explicit rendered export in an implemented case, not inferred parent coverage. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/fab/QFabAction.js"
+      "sourcePath": "./components/fab/QFabAction.js",
+      "stories": [
+        "Components/Actions/QFab"
+      ]
     },
     {
       "disposition": "core",
@@ -293,34 +484,46 @@
       "proofStatus": "covered",
       "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Covered directly by an implemented proof case.",
       "role": "component",
-      "sourcePath": "./components/field/QField.js"
+      "sourcePath": "./components/field/QField.js",
+      "stories": [
+        "Components/Forms/QField"
+      ]
     },
     {
       "disposition": "core",
       "name": "QFile",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/file/QFile.js"
+      "sourcePath": "./components/file/QFile.js",
+      "stories": [
+        "Components/Forms/QFile"
+      ]
     },
     {
       "disposition": "core",
       "name": "QFooter",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/footer/QFooter.js"
+      "sourcePath": "./components/footer/QFooter.js",
+      "stories": [
+        "Components/Navigation/QFooter"
+      ]
     },
     {
       "disposition": "core",
       "name": "QForm",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/form/QForm.js"
+      "sourcePath": "./components/form/QForm.js",
+      "stories": [
+        "Components/Forms/QForm"
+      ]
     },
     {
       "disposition": "mixin",
@@ -329,16 +532,20 @@
       "proofStatus": "helper-no-op",
       "reason": "Quasar internal form child mixin; consumes native QForm semantics, no visual surface.",
       "role": "mixin",
-      "sourcePath": "./components/form/QFormChildMixin.js"
+      "sourcePath": "./components/form/QFormChildMixin.js",
+      "stories": []
     },
     {
       "disposition": "core",
       "name": "QHeader",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/header/QHeader.js"
+      "sourcePath": "./components/header/QHeader.js",
+      "stories": [
+        "Components/Navigation/QHeader"
+      ]
     },
     {
       "disposition": "core",
@@ -347,43 +554,58 @@
       "proofStatus": "covered",
       "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Covered directly by an implemented proof case.",
       "role": "component",
-      "sourcePath": "./components/icon/QIcon.js"
+      "sourcePath": "./components/icon/QIcon.js",
+      "stories": [
+        "Components/Media and layout/QIcon"
+      ]
     },
     {
       "disposition": "core",
       "name": "QImg",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/img/QImg.js"
+      "sourcePath": "./components/img/QImg.js",
+      "stories": [
+        "Components/Media and layout/QImg"
+      ]
     },
     {
       "disposition": "core",
       "name": "QInfiniteScroll",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/infinite-scroll/QInfiniteScroll.js"
+      "sourcePath": "./components/infinite-scroll/QInfiniteScroll.js",
+      "stories": [
+        "Components/Media and layout/QInfiniteScroll"
+      ]
     },
     {
       "disposition": "core",
       "name": "QInnerLoading",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/inner-loading/QInnerLoading.js"
+      "sourcePath": "./components/inner-loading/QInnerLoading.js",
+      "stories": [
+        "Components/Feedback/QInnerLoading"
+      ]
     },
     {
       "disposition": "core",
       "name": "QInput",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/input/QInput.js"
+      "sourcePath": "./components/input/QInput.js",
+      "stories": [
+        "Components/Forms/QInput"
+      ]
     },
     {
       "disposition": "helper",
@@ -392,7 +614,8 @@
       "proofStatus": "helper-no-op",
       "reason": "Structural/behavior helper with no independent visual skin; QResponsive owns aspect-ratio layout, QIntersection visibility, transitions/observers/spacing retain native behavior. Not visual coverage.",
       "role": "component",
-      "sourcePath": "./components/intersection/QIntersection.js"
+      "sourcePath": "./components/intersection/QIntersection.js",
+      "stories": []
     },
     {
       "disposition": "composite-child",
@@ -401,16 +624,23 @@
       "proofStatus": "covered",
       "reason": "Composite child of QList; requires an explicit rendered export in an implemented case, not inferred parent coverage. Covered directly by an implemented proof case.",
       "role": "component",
-      "sourcePath": "./components/item/QItem.js"
+      "sourcePath": "./components/item/QItem.js",
+      "stories": [
+        "Components/Data display/QItem",
+        "Components/Data display/QList"
+      ]
     },
     {
       "disposition": "composite-child",
       "name": "QItemLabel",
       "parent": "QList",
-      "proofStatus": "planned",
-      "reason": "Composite child of QList; requires an explicit rendered export in an implemented case, not inferred parent coverage.",
+      "proofStatus": "covered-story",
+      "reason": "Composite child of QList; requires an explicit rendered export in an implemented case, not inferred parent coverage. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/item/QItemLabel.js"
+      "sourcePath": "./components/item/QItemLabel.js",
+      "stories": [
+        "Components/Data display/QList"
+      ]
     },
     {
       "disposition": "composite-child",
@@ -419,34 +649,46 @@
       "proofStatus": "covered",
       "reason": "Composite child of QItem; requires an explicit rendered export in an implemented case, not inferred parent coverage. Covered directly by an implemented proof case.",
       "role": "component",
-      "sourcePath": "./components/item/QItemSection.js"
+      "sourcePath": "./components/item/QItemSection.js",
+      "stories": [
+        "Components/Data display/QItem"
+      ]
     },
     {
       "disposition": "core",
       "name": "QKnob",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/knob/QKnob.js"
+      "sourcePath": "./components/knob/QKnob.js",
+      "stories": [
+        "Components/Forms/QKnob"
+      ]
     },
     {
       "disposition": "core",
       "name": "QLayout",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/layout/QLayout.js"
+      "sourcePath": "./components/layout/QLayout.js",
+      "stories": [
+        "Components/Navigation/QLayout"
+      ]
     },
     {
       "disposition": "core",
       "name": "QLinearProgress",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/linear-progress/QLinearProgress.js"
+      "sourcePath": "./components/linear-progress/QLinearProgress.js",
+      "stories": [
+        "Components/Feedback/QLinearProgress"
+      ]
     },
     {
       "disposition": "core",
@@ -455,16 +697,22 @@
       "proofStatus": "covered",
       "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Covered directly by an implemented proof case.",
       "role": "component",
-      "sourcePath": "./components/item/QList.js"
+      "sourcePath": "./components/item/QList.js",
+      "stories": [
+        "Components/Data display/QList"
+      ]
     },
     {
       "disposition": "core",
       "name": "QMarkupTable",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/markup-table/QMarkupTable.js"
+      "sourcePath": "./components/markup-table/QMarkupTable.js",
+      "stories": [
+        "Components/Data display/QMarkupTable"
+      ]
     },
     {
       "disposition": "core",
@@ -473,7 +721,10 @@
       "proofStatus": "covered",
       "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Covered directly by an implemented proof case.",
       "role": "component",
-      "sourcePath": "./components/menu/QMenu.js"
+      "sourcePath": "./components/menu/QMenu.js",
+      "stories": [
+        "Components/Overlays/QMenu"
+      ]
     },
     {
       "disposition": "helper",
@@ -482,124 +733,164 @@
       "proofStatus": "helper-no-op",
       "reason": "Structural/behavior helper with no independent visual skin; QResponsive owns aspect-ratio layout, QIntersection visibility, transitions/observers/spacing retain native behavior. Not visual coverage.",
       "role": "component",
-      "sourcePath": "./components/no-ssr/QNoSsr.js"
+      "sourcePath": "./components/no-ssr/QNoSsr.js",
+      "stories": []
     },
     {
       "disposition": "core",
       "name": "QOptionGroup",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/option-group/QOptionGroup.js"
+      "sourcePath": "./components/option-group/QOptionGroup.js",
+      "stories": [
+        "Components/Forms/QOptionGroup"
+      ]
     },
     {
       "disposition": "core",
       "name": "QPage",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/page/QPage.js"
+      "sourcePath": "./components/page/QPage.js",
+      "stories": [
+        "Components/Navigation/QPage"
+      ]
     },
     {
       "disposition": "core",
       "name": "QPageContainer",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/page/QPageContainer.js"
+      "sourcePath": "./components/page/QPageContainer.js",
+      "stories": [
+        "Components/Navigation/QPageContainer"
+      ]
     },
     {
       "disposition": "core",
       "name": "QPageScroller",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/page-scroller/QPageScroller.js"
+      "sourcePath": "./components/page-scroller/QPageScroller.js",
+      "stories": [
+        "Components/Navigation/QPageScroller"
+      ]
     },
     {
       "disposition": "core",
       "name": "QPageSticky",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/page-sticky/QPageSticky.js"
+      "sourcePath": "./components/page-sticky/QPageSticky.js",
+      "stories": [
+        "Components/Navigation/QPageSticky"
+      ]
     },
     {
       "disposition": "core",
       "name": "QPagination",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/pagination/QPagination.js"
+      "sourcePath": "./components/pagination/QPagination.js",
+      "stories": [
+        "Components/Navigation/QPagination"
+      ]
     },
     {
       "disposition": "core",
       "name": "QParallax",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/parallax/QParallax.js"
+      "sourcePath": "./components/parallax/QParallax.js",
+      "stories": [
+        "Components/Media and layout/QParallax"
+      ]
     },
     {
       "disposition": "core",
       "name": "QPopupEdit",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/popup-edit/QPopupEdit.js"
+      "sourcePath": "./components/popup-edit/QPopupEdit.js",
+      "stories": [
+        "Components/Forms/QPopupEdit"
+      ]
     },
     {
       "disposition": "core",
       "name": "QPopupProxy",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/popup-proxy/QPopupProxy.js"
+      "sourcePath": "./components/popup-proxy/QPopupProxy.js",
+      "stories": [
+        "Components/Overlays/QPopupProxy"
+      ]
     },
     {
       "disposition": "core",
       "name": "QPullToRefresh",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/pull-to-refresh/QPullToRefresh.js"
+      "sourcePath": "./components/pull-to-refresh/QPullToRefresh.js",
+      "stories": [
+        "Components/Media and layout/QPullToRefresh"
+      ]
     },
     {
       "disposition": "core",
       "name": "QRadio",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/radio/QRadio.js"
+      "sourcePath": "./components/radio/QRadio.js",
+      "stories": [
+        "Components/Forms/QRadio"
+      ]
     },
     {
       "disposition": "core",
       "name": "QRange",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/range/QRange.js"
+      "sourcePath": "./components/range/QRange.js",
+      "stories": [
+        "Components/Forms/QRange"
+      ]
     },
     {
       "disposition": "core",
       "name": "QRating",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/rating/QRating.js"
+      "sourcePath": "./components/rating/QRating.js",
+      "stories": [
+        "Components/Forms/QRating"
+      ]
     },
     {
       "disposition": "helper",
@@ -608,7 +899,8 @@
       "proofStatus": "helper-no-op",
       "reason": "Structural/behavior helper with no independent visual skin; QResponsive owns aspect-ratio layout, QIntersection visibility, transitions/observers/spacing retain native behavior. Not visual coverage.",
       "role": "component",
-      "sourcePath": "./components/resize-observer/QResizeObserver.js"
+      "sourcePath": "./components/resize-observer/QResizeObserver.js",
+      "stories": []
     },
     {
       "disposition": "helper",
@@ -617,25 +909,32 @@
       "proofStatus": "helper-no-op",
       "reason": "Structural/behavior helper with no independent visual skin; QResponsive owns aspect-ratio layout, QIntersection visibility, transitions/observers/spacing retain native behavior. Not visual coverage.",
       "role": "component",
-      "sourcePath": "./components/responsive/QResponsive.js"
+      "sourcePath": "./components/responsive/QResponsive.js",
+      "stories": []
     },
     {
       "disposition": "composite-child",
       "name": "QRouteTab",
       "parent": "QTabs",
-      "proofStatus": "planned",
-      "reason": "Composite child of QTabs; requires an explicit rendered export in an implemented case, not inferred parent coverage.",
+      "proofStatus": "covered-story",
+      "reason": "Composite child of QTabs; requires an explicit rendered export in an implemented case, not inferred parent coverage. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/tabs/QRouteTab.js"
+      "sourcePath": "./components/tabs/QRouteTab.js",
+      "stories": [
+        "Components/Navigation/QRouteTab"
+      ]
     },
     {
       "disposition": "core",
       "name": "QScrollArea",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/scroll-area/QScrollArea.js"
+      "sourcePath": "./components/scroll-area/QScrollArea.js",
+      "stories": [
+        "Components/Media and layout/QScrollArea"
+      ]
     },
     {
       "disposition": "helper",
@@ -644,16 +943,20 @@
       "proofStatus": "helper-no-op",
       "reason": "Structural/behavior helper with no independent visual skin; QResponsive owns aspect-ratio layout, QIntersection visibility, transitions/observers/spacing retain native behavior. Not visual coverage.",
       "role": "component",
-      "sourcePath": "./components/scroll-observer/QScrollObserver.js"
+      "sourcePath": "./components/scroll-observer/QScrollObserver.js",
+      "stories": []
     },
     {
       "disposition": "core",
       "name": "QSelect",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/select/QSelect.js"
+      "sourcePath": "./components/select/QSelect.js",
+      "stories": [
+        "Components/Forms/QSelect"
+      ]
     },
     {
       "disposition": "core",
@@ -662,34 +965,46 @@
       "proofStatus": "covered",
       "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Covered directly by an implemented proof case.",
       "role": "component",
-      "sourcePath": "./components/separator/QSeparator.js"
+      "sourcePath": "./components/separator/QSeparator.js",
+      "stories": [
+        "Components/Data display/QSeparator"
+      ]
     },
     {
       "disposition": "core",
       "name": "QSkeleton",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/skeleton/QSkeleton.js"
+      "sourcePath": "./components/skeleton/QSkeleton.js",
+      "stories": [
+        "Components/Feedback/QSkeleton"
+      ]
     },
     {
       "disposition": "core",
       "name": "QSlideItem",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/slide-item/QSlideItem.js"
+      "sourcePath": "./components/slide-item/QSlideItem.js",
+      "stories": [
+        "Components/Media and layout/QSlideItem"
+      ]
     },
     {
       "disposition": "core",
       "name": "QSlider",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/slider/QSlider.js"
+      "sourcePath": "./components/slider/QSlider.js",
+      "stories": [
+        "Components/Forms/QSlider"
+      ]
     },
     {
       "disposition": "helper",
@@ -698,7 +1013,8 @@
       "proofStatus": "helper-no-op",
       "reason": "Structural/behavior helper with no independent visual skin; QResponsive owns aspect-ratio layout, QIntersection visibility, transitions/observers/spacing retain native behavior. Not visual coverage.",
       "role": "component",
-      "sourcePath": "./components/slide-transition/QSlideTransition.js"
+      "sourcePath": "./components/slide-transition/QSlideTransition.js",
+      "stories": []
     },
     {
       "disposition": "helper",
@@ -707,250 +1023,332 @@
       "proofStatus": "helper-no-op",
       "reason": "Structural/behavior helper with no independent visual skin; QResponsive owns aspect-ratio layout, QIntersection visibility, transitions/observers/spacing retain native behavior. Not visual coverage.",
       "role": "component",
-      "sourcePath": "./components/space/QSpace.js"
+      "sourcePath": "./components/space/QSpace.js",
+      "stories": []
     },
     {
       "disposition": "spinner",
       "name": "QSpinner",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case).",
+      "proofStatus": "covered-story",
+      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case). Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/spinner/QSpinner.js"
+      "sourcePath": "./components/spinner/QSpinner.js",
+      "stories": [
+        "Components/Feedback/Spinners"
+      ]
     },
     {
       "disposition": "spinner",
       "name": "QSpinnerAudio",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case).",
+      "proofStatus": "covered-story",
+      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case). Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/spinner/QSpinnerAudio.js"
+      "sourcePath": "./components/spinner/QSpinnerAudio.js",
+      "stories": [
+        "Components/Feedback/Spinners"
+      ]
     },
     {
       "disposition": "spinner",
       "name": "QSpinnerBall",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case).",
+      "proofStatus": "covered-story",
+      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case). Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/spinner/QSpinnerBall.js"
+      "sourcePath": "./components/spinner/QSpinnerBall.js",
+      "stories": [
+        "Components/Feedback/Spinners"
+      ]
     },
     {
       "disposition": "spinner",
       "name": "QSpinnerBars",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case).",
+      "proofStatus": "covered-story",
+      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case). Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/spinner/QSpinnerBars.js"
+      "sourcePath": "./components/spinner/QSpinnerBars.js",
+      "stories": [
+        "Components/Feedback/Spinners"
+      ]
     },
     {
       "disposition": "spinner",
       "name": "QSpinnerBox",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case).",
+      "proofStatus": "covered-story",
+      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case). Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/spinner/QSpinnerBox.js"
+      "sourcePath": "./components/spinner/QSpinnerBox.js",
+      "stories": [
+        "Components/Feedback/Spinners"
+      ]
     },
     {
       "disposition": "spinner",
       "name": "QSpinnerClock",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case).",
+      "proofStatus": "covered-story",
+      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case). Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/spinner/QSpinnerClock.js"
+      "sourcePath": "./components/spinner/QSpinnerClock.js",
+      "stories": [
+        "Components/Feedback/Spinners"
+      ]
     },
     {
       "disposition": "spinner",
       "name": "QSpinnerComment",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case).",
+      "proofStatus": "covered-story",
+      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case). Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/spinner/QSpinnerComment.js"
+      "sourcePath": "./components/spinner/QSpinnerComment.js",
+      "stories": [
+        "Components/Feedback/Spinners"
+      ]
     },
     {
       "disposition": "spinner",
       "name": "QSpinnerCube",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case).",
+      "proofStatus": "covered-story",
+      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case). Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/spinner/QSpinnerCube.js"
+      "sourcePath": "./components/spinner/QSpinnerCube.js",
+      "stories": [
+        "Components/Feedback/Spinners"
+      ]
     },
     {
       "disposition": "spinner",
       "name": "QSpinnerDots",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case).",
+      "proofStatus": "covered-story",
+      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case). Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/spinner/QSpinnerDots.js"
+      "sourcePath": "./components/spinner/QSpinnerDots.js",
+      "stories": [
+        "Components/Feedback/Spinners"
+      ]
     },
     {
       "disposition": "spinner",
       "name": "QSpinnerFacebook",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case).",
+      "proofStatus": "covered-story",
+      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case). Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/spinner/QSpinnerFacebook.js"
+      "sourcePath": "./components/spinner/QSpinnerFacebook.js",
+      "stories": [
+        "Components/Feedback/Spinners"
+      ]
     },
     {
       "disposition": "spinner",
       "name": "QSpinnerGears",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case).",
+      "proofStatus": "covered-story",
+      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case). Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/spinner/QSpinnerGears.js"
+      "sourcePath": "./components/spinner/QSpinnerGears.js",
+      "stories": [
+        "Components/Feedback/Spinners"
+      ]
     },
     {
       "disposition": "spinner",
       "name": "QSpinnerGrid",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case).",
+      "proofStatus": "covered-story",
+      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case). Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/spinner/QSpinnerGrid.js"
+      "sourcePath": "./components/spinner/QSpinnerGrid.js",
+      "stories": [
+        "Components/Feedback/Spinners"
+      ]
     },
     {
       "disposition": "spinner",
       "name": "QSpinnerHearts",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case).",
+      "proofStatus": "covered-story",
+      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case). Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/spinner/QSpinnerHearts.js"
+      "sourcePath": "./components/spinner/QSpinnerHearts.js",
+      "stories": [
+        "Components/Feedback/Spinners"
+      ]
     },
     {
       "disposition": "spinner",
       "name": "QSpinnerHourglass",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case).",
+      "proofStatus": "covered-story",
+      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case). Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/spinner/QSpinnerHourglass.js"
+      "sourcePath": "./components/spinner/QSpinnerHourglass.js",
+      "stories": [
+        "Components/Feedback/Spinners"
+      ]
     },
     {
       "disposition": "spinner",
       "name": "QSpinnerInfinity",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case).",
+      "proofStatus": "covered-story",
+      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case). Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/spinner/QSpinnerInfinity.js"
+      "sourcePath": "./components/spinner/QSpinnerInfinity.js",
+      "stories": [
+        "Components/Feedback/Spinners"
+      ]
     },
     {
       "disposition": "spinner",
       "name": "QSpinnerIos",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case).",
+      "proofStatus": "covered-story",
+      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case). Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/spinner/QSpinnerIos.js"
+      "sourcePath": "./components/spinner/QSpinnerIos.js",
+      "stories": [
+        "Components/Feedback/Spinners"
+      ]
     },
     {
       "disposition": "spinner",
       "name": "QSpinnerOrbit",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case).",
+      "proofStatus": "covered-story",
+      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case). Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/spinner/QSpinnerOrbit.js"
+      "sourcePath": "./components/spinner/QSpinnerOrbit.js",
+      "stories": [
+        "Components/Feedback/Spinners"
+      ]
     },
     {
       "disposition": "spinner",
       "name": "QSpinnerOval",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case).",
+      "proofStatus": "covered-story",
+      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case). Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/spinner/QSpinnerOval.js"
+      "sourcePath": "./components/spinner/QSpinnerOval.js",
+      "stories": [
+        "Components/Feedback/Spinners"
+      ]
     },
     {
       "disposition": "spinner",
       "name": "QSpinnerPie",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case).",
+      "proofStatus": "covered-story",
+      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case). Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/spinner/QSpinnerPie.js"
+      "sourcePath": "./components/spinner/QSpinnerPie.js",
+      "stories": [
+        "Components/Feedback/Spinners"
+      ]
     },
     {
       "disposition": "spinner",
       "name": "QSpinnerPuff",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case).",
+      "proofStatus": "covered-story",
+      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case). Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/spinner/QSpinnerPuff.js"
+      "sourcePath": "./components/spinner/QSpinnerPuff.js",
+      "stories": [
+        "Components/Feedback/Spinners"
+      ]
     },
     {
       "disposition": "spinner",
       "name": "QSpinnerRadio",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case).",
+      "proofStatus": "covered-story",
+      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case). Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/spinner/QSpinnerRadio.js"
+      "sourcePath": "./components/spinner/QSpinnerRadio.js",
+      "stories": [
+        "Components/Feedback/Spinners"
+      ]
     },
     {
       "disposition": "spinner",
       "name": "QSpinnerRings",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case).",
+      "proofStatus": "covered-story",
+      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case). Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/spinner/QSpinnerRings.js"
+      "sourcePath": "./components/spinner/QSpinnerRings.js",
+      "stories": [
+        "Components/Feedback/Spinners"
+      ]
     },
     {
       "disposition": "spinner",
       "name": "QSpinnerTail",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case).",
+      "proofStatus": "covered-story",
+      "reason": "Member of the QSpinner family grid (deliberate single-grid disposition; one family case). Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/spinner/QSpinnerTail.js"
+      "sourcePath": "./components/spinner/QSpinnerTail.js",
+      "stories": [
+        "Components/Feedback/Spinners"
+      ]
     },
     {
       "disposition": "core",
       "name": "QSplitter",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/splitter/QSplitter.js"
+      "sourcePath": "./components/splitter/QSplitter.js",
+      "stories": [
+        "Components/Media and layout/QSplitter"
+      ]
     },
     {
       "disposition": "composite-child",
       "name": "QStep",
       "parent": "QStepper",
-      "proofStatus": "planned",
-      "reason": "Composite child of QStepper; requires an explicit rendered export in an implemented case, not inferred parent coverage.",
+      "proofStatus": "covered-story",
+      "reason": "Composite child of QStepper; requires an explicit rendered export in an implemented case, not inferred parent coverage. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/stepper/QStep.js"
+      "sourcePath": "./components/stepper/QStep.js",
+      "stories": [
+        "Components/Navigation/QStepper"
+      ]
     },
     {
       "disposition": "core",
       "name": "QStepper",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/stepper/QStepper.js"
+      "sourcePath": "./components/stepper/QStepper.js",
+      "stories": [
+        "Components/Navigation/QStepper"
+      ]
     },
     {
       "disposition": "composite-child",
       "name": "QStepperNavigation",
       "parent": "QStepper",
-      "proofStatus": "planned",
-      "reason": "Composite child of QStepper; requires an explicit rendered export in an implemented case, not inferred parent coverage.",
+      "proofStatus": "covered-story",
+      "reason": "Composite child of QStepper; requires an explicit rendered export in an implemented case, not inferred parent coverage. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/stepper/QStepperNavigation.js"
+      "sourcePath": "./components/stepper/QStepperNavigation.js",
+      "stories": [
+        "Components/Navigation/QStepper"
+      ]
     },
     {
       "disposition": "composite-child",
@@ -959,16 +1357,23 @@
       "proofStatus": "covered",
       "reason": "Composite child of QTabs; requires an explicit rendered export in an implemented case, not inferred parent coverage. Covered directly by an implemented proof case.",
       "role": "component",
-      "sourcePath": "./components/tabs/QTab.js"
+      "sourcePath": "./components/tabs/QTab.js",
+      "stories": [
+        "Components/Navigation/QTab",
+        "Components/Navigation/QTabs"
+      ]
     },
     {
       "disposition": "core",
       "name": "QTable",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/table/QTable.js"
+      "sourcePath": "./components/table/QTable.js",
+      "stories": [
+        "Components/Data display/QTable"
+      ]
     },
     {
       "disposition": "composite-child",
@@ -977,7 +1382,10 @@
       "proofStatus": "covered",
       "reason": "Composite child of QTabPanels; requires an explicit rendered export in an implemented case, not inferred parent coverage. Covered directly by an implemented proof case.",
       "role": "component",
-      "sourcePath": "./components/tab-panels/QTabPanel.js"
+      "sourcePath": "./components/tab-panels/QTabPanel.js",
+      "stories": [
+        "Components/Navigation/QTabPanels"
+      ]
     },
     {
       "disposition": "core",
@@ -986,7 +1394,10 @@
       "proofStatus": "covered",
       "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Covered directly by an implemented proof case.",
       "role": "component",
-      "sourcePath": "./components/tab-panels/QTabPanels.js"
+      "sourcePath": "./components/tab-panels/QTabPanels.js",
+      "stories": [
+        "Components/Navigation/QTabPanels"
+      ]
     },
     {
       "disposition": "core",
@@ -995,283 +1406,207 @@
       "proofStatus": "covered",
       "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Covered directly by an implemented proof case.",
       "role": "component",
-      "sourcePath": "./components/tabs/QTabs.js"
+      "sourcePath": "./components/tabs/QTabs.js",
+      "stories": [
+        "Components/Navigation/QTabs"
+      ]
     },
     {
       "disposition": "composite-child",
       "name": "QTd",
       "parent": "QTable",
-      "proofStatus": "planned",
-      "reason": "Composite child of QTable; requires an explicit rendered export in an implemented case, not inferred parent coverage.",
+      "proofStatus": "covered-story",
+      "reason": "Composite child of QTable; requires an explicit rendered export in an implemented case, not inferred parent coverage. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/table/QTd.js"
+      "sourcePath": "./components/table/QTd.js",
+      "stories": [
+        "Components/Data display/QTable"
+      ]
     },
     {
       "disposition": "composite-child",
       "name": "QTh",
       "parent": "QTable",
-      "proofStatus": "planned",
-      "reason": "Composite child of QTable; requires an explicit rendered export in an implemented case, not inferred parent coverage.",
+      "proofStatus": "covered-story",
+      "reason": "Composite child of QTable; requires an explicit rendered export in an implemented case, not inferred parent coverage. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/table/QTh.js"
+      "sourcePath": "./components/table/QTh.js",
+      "stories": [
+        "Components/Data display/QTable"
+      ]
     },
     {
       "disposition": "core",
       "name": "QTime",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/time/QTime.js"
+      "sourcePath": "./components/time/QTime.js",
+      "stories": [
+        "Components/Forms/QTime"
+      ]
     },
     {
       "disposition": "core",
       "name": "QTimeline",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/timeline/QTimeline.js"
+      "sourcePath": "./components/timeline/QTimeline.js",
+      "stories": [
+        "Components/Data display/QTimeline"
+      ]
     },
     {
       "disposition": "composite-child",
       "name": "QTimelineEntry",
       "parent": "QTimeline",
-      "proofStatus": "planned",
-      "reason": "Composite child of QTimeline; requires an explicit rendered export in an implemented case, not inferred parent coverage.",
+      "proofStatus": "covered-story",
+      "reason": "Composite child of QTimeline; requires an explicit rendered export in an implemented case, not inferred parent coverage. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/timeline/QTimelineEntry.js"
+      "sourcePath": "./components/timeline/QTimelineEntry.js",
+      "stories": [
+        "Components/Data display/QTimeline"
+      ]
     },
     {
       "disposition": "core",
       "name": "QToggle",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/toggle/QToggle.js"
+      "sourcePath": "./components/toggle/QToggle.js",
+      "stories": [
+        "Components/Forms/QToggle"
+      ]
     },
     {
       "disposition": "core",
       "name": "QToolbar",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/toolbar/QToolbar.js"
+      "sourcePath": "./components/toolbar/QToolbar.js",
+      "stories": [
+        "Components/Navigation/QToolbar"
+      ]
     },
     {
       "disposition": "core",
       "name": "QToolbarTitle",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/toolbar/QToolbarTitle.js"
+      "sourcePath": "./components/toolbar/QToolbarTitle.js",
+      "stories": [
+        "Components/Navigation/QToolbarTitle"
+      ]
     },
     {
       "disposition": "core",
       "name": "QTooltip",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/tooltip/QTooltip.js"
+      "sourcePath": "./components/tooltip/QTooltip.js",
+      "stories": [
+        "Components/Overlays/QTooltip"
+      ]
     },
     {
       "disposition": "composite-child",
       "name": "QTr",
       "parent": "QTable",
-      "proofStatus": "planned",
-      "reason": "Composite child of QTable; requires an explicit rendered export in an implemented case, not inferred parent coverage.",
+      "proofStatus": "covered-story",
+      "reason": "Composite child of QTable; requires an explicit rendered export in an implemented case, not inferred parent coverage. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/table/QTr.js"
+      "sourcePath": "./components/table/QTr.js",
+      "stories": [
+        "Components/Data display/QTable"
+      ]
     },
     {
       "disposition": "core",
       "name": "QTree",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/tree/QTree.js"
+      "sourcePath": "./components/tree/QTree.js",
+      "stories": [
+        "Components/Data display/QTree"
+      ]
     },
     {
       "disposition": "core",
       "name": "QUploader",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/uploader/QUploader.js"
+      "sourcePath": "./components/uploader/QUploader.js",
+      "stories": [
+        "Components/Forms/QUploader"
+      ]
     },
     {
       "disposition": "composite-child",
       "name": "QUploaderAddTrigger",
       "parent": "QUploader",
-      "proofStatus": "planned",
-      "reason": "Composite child of QUploader; requires an explicit rendered export in an implemented case, not inferred parent coverage.",
+      "proofStatus": "covered-story",
+      "reason": "Composite child of QUploader; requires an explicit rendered export in an implemented case, not inferred parent coverage. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/uploader/QUploaderAddTrigger.js"
+      "sourcePath": "./components/uploader/QUploaderAddTrigger.js",
+      "stories": [
+        "Components/Forms/QUploader"
+      ]
     },
     {
       "disposition": "core",
       "name": "QVideo",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/video/QVideo.js"
+      "sourcePath": "./components/video/QVideo.js",
+      "stories": [
+        "Components/Media and layout/QVideo"
+      ]
     },
     {
       "disposition": "core",
       "name": "QVirtualScroll",
       "parent": null,
-      "proofStatus": "planned",
-      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered.",
+      "proofStatus": "covered-story",
+      "reason": "Core visual component awaiting its named case; honestly planned, not pretended covered. Rendered by a Storybook component story.",
       "role": "component",
-      "sourcePath": "./components/virtual-scroll/QVirtualScroll.js"
+      "sourcePath": "./components/virtual-scroll/QVirtualScroll.js",
+      "stories": [
+        "Components/Media and layout/QVirtualScroll"
+      ]
     }
   ],
   "optionalModules": [
     {
       "name": "QWindow",
       "package": "@quasar/quasar-ui-qwindow",
-      "proofStatus": "optional-separate",
-      "reason": "Optional opt-in module shipped through the ./qwindow export; intentionally excluded from the native export count and proven separately."
+      "proofStatus": "covered-story",
+      "reason": "Optional opt-in module shipped through the ./qwindow export; excluded from the native export count, rendered as OdsWindow by Patterns/Window.",
+      "stories": [
+        "Patterns/Window"
+      ]
     }
   ],
   "pendingClassificationNotes": [
     "Non-visual directives/plugins (Ripple, AppFullscreen, LocalStorage, Screen, ...) are outside the bounded proof and NOT presented as covered."
   ],
-  "plannedByFamily": {
-    "composite-children-of:QBreadcrumbs": [
-      "QBreadcrumbsEl"
-    ],
-    "composite-children-of:QCard": [
-      "QCardActions",
-      "QCardSection"
-    ],
-    "composite-children-of:QCarousel": [
-      "QCarouselControl",
-      "QCarouselSlide"
-    ],
-    "composite-children-of:QFab": [
-      "QFabAction"
-    ],
-    "composite-children-of:QList": [
-      "QItemLabel"
-    ],
-    "composite-children-of:QStepper": [
-      "QStep",
-      "QStepperNavigation"
-    ],
-    "composite-children-of:QTable": [
-      "QTd",
-      "QTh",
-      "QTr"
-    ],
-    "composite-children-of:QTabs": [
-      "QRouteTab"
-    ],
-    "composite-children-of:QTimeline": [
-      "QTimelineEntry"
-    ],
-    "composite-children-of:QUploader": [
-      "QUploaderAddTrigger"
-    ],
-    "core-components": [
-      "QAjaxBar",
-      "QAvatar",
-      "QBadge",
-      "QBanner",
-      "QBar",
-      "QBreadcrumbs",
-      "QBtnGroup",
-      "QBtnToggle",
-      "QCard",
-      "QCarousel",
-      "QChatMessage",
-      "QCheckbox",
-      "QChip",
-      "QCircularProgress",
-      "QColor",
-      "QDate",
-      "QDialog",
-      "QDrawer",
-      "QEditor",
-      "QExpansionItem",
-      "QFab",
-      "QFile",
-      "QFooter",
-      "QForm",
-      "QHeader",
-      "QImg",
-      "QInfiniteScroll",
-      "QInnerLoading",
-      "QInput",
-      "QKnob",
-      "QLayout",
-      "QLinearProgress",
-      "QMarkupTable",
-      "QOptionGroup",
-      "QPage",
-      "QPageContainer",
-      "QPageScroller",
-      "QPageSticky",
-      "QPagination",
-      "QParallax",
-      "QPopupEdit",
-      "QPopupProxy",
-      "QPullToRefresh",
-      "QRadio",
-      "QRange",
-      "QRating",
-      "QScrollArea",
-      "QSelect",
-      "QSkeleton",
-      "QSlideItem",
-      "QSlider",
-      "QSplitter",
-      "QStepper",
-      "QTable",
-      "QTime",
-      "QTimeline",
-      "QToggle",
-      "QToolbar",
-      "QToolbarTitle",
-      "QTooltip",
-      "QTree",
-      "QUploader",
-      "QVideo",
-      "QVirtualScroll"
-    ],
-    "spinner-family-grid": [
-      "QSpinner",
-      "QSpinnerAudio",
-      "QSpinnerBall",
-      "QSpinnerBars",
-      "QSpinnerBox",
-      "QSpinnerClock",
-      "QSpinnerComment",
-      "QSpinnerCube",
-      "QSpinnerDots",
-      "QSpinnerFacebook",
-      "QSpinnerGears",
-      "QSpinnerGrid",
-      "QSpinnerHearts",
-      "QSpinnerHourglass",
-      "QSpinnerInfinity",
-      "QSpinnerIos",
-      "QSpinnerOrbit",
-      "QSpinnerOval",
-      "QSpinnerPie",
-      "QSpinnerPuff",
-      "QSpinnerRadio",
-      "QSpinnerRings",
-      "QSpinnerTail"
-    ]
-  },
+  "plannedByFamily": {},
   "proofCases": [
     {
       "disposition": "implemented",
@@ -1335,32 +1670,47 @@
     {
       "disposition": "visual-plugin",
       "name": "Dialog",
-      "proofStatus": "planned",
-      "reason": "Visual plugin outside the native component exports; portal/plugin families require explicit cases in the full catalog, not in this proof."
+      "proofStatus": "covered-story",
+      "reason": "Visual plugin outside the native component exports; its Storybook story calls $q.dialog.",
+      "stories": [
+        "Components/Plugins/Dialog"
+      ]
     },
     {
       "disposition": "visual-plugin",
       "name": "Notify",
-      "proofStatus": "planned",
-      "reason": "Visual plugin outside the native component exports; portal/plugin families require explicit cases in the full catalog, not in this proof."
+      "proofStatus": "covered-story",
+      "reason": "Visual plugin outside the native component exports; its Storybook story calls $q.notify.",
+      "stories": [
+        "Components/Plugins/Notify"
+      ]
     },
     {
       "disposition": "visual-plugin",
       "name": "BottomSheet",
-      "proofStatus": "planned",
-      "reason": "Visual plugin outside the native component exports; portal/plugin families require explicit cases in the full catalog, not in this proof."
+      "proofStatus": "covered-story",
+      "reason": "Visual plugin outside the native component exports; its Storybook story calls $q.bottomSheet.",
+      "stories": [
+        "Components/Plugins/BottomSheet"
+      ]
     },
     {
       "disposition": "visual-plugin",
       "name": "Loading",
-      "proofStatus": "planned",
-      "reason": "Visual plugin outside the native component exports; portal/plugin families require explicit cases in the full catalog, not in this proof."
+      "proofStatus": "covered-story",
+      "reason": "Visual plugin outside the native component exports; its Storybook story calls $q.loading.",
+      "stories": [
+        "Components/Plugins/Loading"
+      ]
     },
     {
       "disposition": "visual-plugin",
       "name": "LoadingBar",
-      "proofStatus": "planned",
-      "reason": "Visual plugin outside the native component exports; portal/plugin families require explicit cases in the full catalog, not in this proof."
+      "proofStatus": "covered-story",
+      "reason": "Visual plugin outside the native component exports; its Storybook story calls $q.loadingBar.",
+      "stories": [
+        "Components/Plugins/LoadingBar"
+      ]
     }
   ]
 }

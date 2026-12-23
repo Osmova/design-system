@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { pluginStories } from '../../component'
+import { pluginStories, docs } from '../../component'
 
-export default { title: 'Components/Plugins/Notify' } satisfies Meta
+export default { title: 'Components/Plugins/Notify', tags: ['autodocs'], parameters: docs('The Notify plugin: toast notifications.', 'quasar-plugins/notify') } satisfies Meta
 
 const c = pluginStories({
   args: { message: 'Saved successfully', caption: 'Notify plugin', type: 'positive', position: 'bottom', timeout: 3000, multiLine: false, progress: false },

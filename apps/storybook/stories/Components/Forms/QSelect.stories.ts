@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Forms/QSelect' } satisfies Meta
+export default { title: 'Components/Forms/QSelect', tags: ['autodocs'], parameters: docs('A select with single, multiple, chips and filtering.', 'vue-components/select') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-select',

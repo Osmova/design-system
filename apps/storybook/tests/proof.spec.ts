@@ -40,7 +40,7 @@ async function selectArg(page: Page, key: string, value: string) {
 async function theme(page: Page, axis: 'mode' | 'variant' | 'shadcn palette', value: string) {
   const prefix = axis === 'mode' ? 'Design-system color mode' : axis === 'variant' ? 'Design-system variant' : 'Shadcn palette axis'
   await page.getByRole('button', { name: new RegExp(`^${prefix}`) }).click()
-  const title = axis === 'mode' ? value[0].toUpperCase() + value.slice(1) : value
+  const title = value[0].toUpperCase() + value.slice(1)
   await page.getByText(title, { exact: true }).last().click()
 }
 

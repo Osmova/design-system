@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories, COLORS } from '../../component'
+import { componentStories, COLORS, docs } from '../../component'
 
-export default { title: 'Components/Forms/QOptionGroup' } satisfies Meta
+export default { title: 'Components/Forms/QOptionGroup', tags: ['autodocs'], parameters: docs('A group of radios, checkboxes or toggles from one options list.', 'vue-components/option-group') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-option-group',

@@ -192,12 +192,13 @@ parts are not tested, and those that draw focus on a pseudo-element (such as Nav
 indicator.
 
 On `zen` the edges of input and select fields, unchecked checkboxes and radios, and the track of a switch that is off, read
-`--ods-stroke-strong` (4.16:1 against the page in light, 5.37:1 in dark), because zen's `--ods-field-border` and
+`--ods-stroke-strong` (4.83:1 against the page in light, 5.05:1 in dark), because zen's `--ods-field-border` and
 `--ods-surface-3` are under 3:1. The bridge rebinds `--ui-border-accented` and `--ui-bg-accented` on those controls, and
 resets the first on what they contain: neutral buttons, badges and tags, inside a field or not, and progress tracks keep
 the mapped colours. A button that an app gives `aria-haspopup="listbox"` counts as a select and gets the strong edge.
 FileUpload, Listbox, ChatPrompt and a radio or checkbox card with `indicator="hidden"` read `--ui-border`, which stays
-under 3:1.
+under 3:1. Under forced colours, which drop the shadow these edges are drawn with, zen fields, checkboxes and radios draw
+an outline instead.
 
 These two variables are set on the control itself, so a value set on `<html>` or on any container no longer reaches it, nor
 does one set through `class` where Nuxt UI puts `class` on a wrapper (Input, Textarea, Checkbox, Switch…). The tags,
@@ -208,7 +209,7 @@ edge everywhere, set `--ods-stroke-strong`; for one control, use its base slot:
 `--ui-text-dimmed` reads `--ods-field-placeholder`, which equals `--ods-text-muted` in every shipped variant, so dimmed
 and muted text look the same: intended, because ODS has no text grade below muted that keeps 4.5:1 against the page.
 On `zen` the bridge separates them the other way: `--ui-text-muted` is halfway between `--ods-text` and
-`--ods-text-muted` (about 8.1:1 against the page in light, 8.8:1 in dark), so there it is stronger than `--ods-text-muted`.
+`--ods-text-muted` (about 8.4:1 against the page in light, 9.1:1 in dark), so there it is stronger than `--ods-text-muted`.
 To go back, set `--ui-text-muted: var(--ods-text-muted)` in an unlayered `html[data-ods-variant=zen]` rule.
 A variant that sets a lighter placeholder changes dimmed text with it. `--ui-text-toned` equals `--ui-text` the same way.
 On the `ink` variant every role but `error` uses its single ink, so Nuxt UI colour props do not tell them apart.

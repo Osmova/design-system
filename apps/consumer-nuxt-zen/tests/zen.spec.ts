@@ -65,11 +65,11 @@ async function check(page: Page, scheme: Scheme) {
   expect(result.failures, scheme).toEqual([])
   expect(ODS_FONT_NAMES(result.font), 'font-family stack').toEqual(ODS_FONT_NAMES(ZEN_FONT))
   expect(await page.evaluate(() => Math.round(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ods-radius-control'))))).toBe(zen['radius-control'].$value.value)
-  // Figtree is provided by the app (@fontsource-variable/figtree) and actually used.
+  // Albert Sans is provided by the app (@fontsource-variable/albert-sans) and actually used.
   expect(await page.evaluate(async () => {
     await document.fonts.ready
-    return [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'Figtree Variable' && f.status === 'loaded')
-  }), 'Figtree Variable loaded').toBe(true)
+    return [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'Albert Sans Variable' && f.status === 'loaded')
+  }), 'Albert Sans Variable loaded').toBe(true)
 }
 
 const ODS_FONT_NAMES = (stack: string) => stack.split(',').map((s) => s.trim().replace(/^["']|["']$/g, ''))
@@ -177,6 +177,22 @@ for (const scheme of SCHEMES) {
     expect(Object.entries(got.unchanged).filter(([, same]) => !same).map(([name]) => name), 'parts that must keep their colour').toEqual([])
   })
 }
+
+test('zen, forced colours: fields and checks draw an edge that is not a shadow, and focus keeps its own', async ({ page }) => {
+  await seed(page, null, 'light')
+  await page.emulateMedia({ forcedColors: 'active' })
+  await page.goto('/', { waitUntil: 'networkidle' })
+  await settle(page)
+  const outline = (selector: string) => page.locator(selector).first().evaluate((el) => {
+    const { outlineStyle, outlineWidth, outlineOffset } = getComputedStyle(el)
+    return { style: outlineStyle, width: parseFloat(outlineWidth), offset: parseFloat(outlineOffset) }
+  })
+  for (const [name, selector] of Object.entries(EDGES)) expect.soft(await outline(selector), name).toEqual({ style: 'solid', width: 1, offset: -1 })
+  await page.focus('#input')
+  const focused = await outline('#input')
+  expect(focused.style).toBe('solid')
+  expect(focused.width, 'the focus outline is thicker than the resting edge').toBeGreaterThan(1)
+})
 
 test('zen: switching light -> dark -> light at runtime with useDesignSystem().set(), no reload', async ({ page }) => {
   await seed(page, null, 'light')

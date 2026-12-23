@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Forms/QRange' } satisfies Meta
+export default { title: 'Components/Forms/QRange', tags: ['autodocs'], parameters: docs('A slider with two handles for a range.', 'vue-components/range') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-range',

@@ -83,7 +83,18 @@ $icon-size: gen.$icon-size !default;
 $control: gen.$control !default;
 $inline: gen.$inline !default;
 $focus-ring: gen.$focus-ring !default;
-$components: gen.$components !default;
+$components: (
+  button: (padding-inline: 1rem, dense-padding-inline: 0.75rem, dense-radius: 6px, dense-font-size: 0.75rem, fab-size: 3rem, fab-mini-size: 2.5rem, elevated-shadow: none, elevated-shadow-hover: shadows.ods-shadow(4), dark-elevated-shadow: none, dark-elevated-shadow-hover: shadows.ods-shadow(4, dark)),
+  card: (acrylic-tint-rgb: '255, 255, 255', dark-acrylic-tint-rgb: '255, 255, 255', tonal-opacity: 0, fallback-tonal-opacity: 0, readable-tonal-opacity: 0, readable-surface-mix: 100%, header-tonal-opacity: 0, header-surface-mix: 100%, border-mix: 22%, backdrop-blur: 0, backdrop-saturate: 1),
+  badge: (min-height: 1.375rem, padding: 0.125rem 0.5rem),
+  avatar: (initials-scale: 0.4375em),
+  spinner: (static-arc: 89 200, static-offset: 0),
+  chip: (min-height: 1.75rem, padding: 0 0.625rem, dense-min-height: 1.5rem, dense-padding: 0 0.5rem),
+  field: (padding-inline: 0.75rem, label-size: 0.8125rem, focus-border-width: 2px, min-height: 3rem, dense-min-height: 2.5rem, focus-stroke-mix: 20%, halo-mix: 24%),
+  tab: (min-height: 2.25rem),
+  toolbar: (dense-min-height: 2.5rem),
+  tile: (min-width: 11rem, spark-height: 2rem),
+) !default;
 $chrome: gen.$chrome !default;
 $effects: gen.$effects !default;
 // Win11 acrylic/Mica + SwiftUI materials; mixes keep 4.5:1 body text over black or white content.

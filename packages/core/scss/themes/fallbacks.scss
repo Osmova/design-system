@@ -158,6 +158,13 @@
   $d: map.set($d, '--ods-text-on-fill-pressed-mix', '#{map.get($fill, on-pressed-mix)}');
   $d: map.set($d, '--ods-color-primary-hover', 'color-mix(in srgb, var(--ods-color-primary) var(--ods-fill-hover-mix), var(--ods-fill-state-base))');
   $d: map.set($d, '--ods-color-primary-pressed', 'color-mix(in srgb, var(--ods-color-primary) var(--ods-fill-pressed-mix), var(--ods-fill-state-base))');
+  $d: map.set($d, '--ods-text-on-primary-pressed-mix', 'var(--ods-text-on-fill-pressed-mix)');
+  $d: map.set($d, '--ods-surface-secondary-soft', 'rgba(var(--ods-color-secondary-rgb), 0.10)');
+  @each $role in secondary, accent, positive, negative, warning, info {
+    $d: map.set($d, '--ods-color-#{$role}-hover', 'color-mix(in srgb, var(--ods-color-#{$role}) var(--ods-fill-hover-mix), var(--ods-fill-state-base))');
+    $d: map.set($d, '--ods-color-#{$role}-pressed', 'color-mix(in srgb, var(--ods-color-#{$role}) var(--ods-fill-pressed-mix), var(--ods-fill-state-base))');
+    $d: map.set($d, '--ods-text-on-#{$role}-pressed-mix', 'var(--ods-text-on-fill-pressed-mix)');
+  }
   $d: map.set($d, '--ods-fg-primary', 'var(--ods-fg-brand)');
   @each $role in secondary, accent, positive, negative, warning, info {
     $d: map.set($d, '--ods-fg-#{$role}', 'color-mix(in srgb, var(--ods-color-#{$role}) 50%, var(--ods-text-strong))');

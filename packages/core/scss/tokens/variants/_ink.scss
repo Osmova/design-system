@@ -1,5 +1,15 @@
+@use 'sass:color';
+@use 'sass:map';
 @use '../generated/variants/ink' as gen;
-// Ink: one charcoal ink on paper.
+
+// Ink: one charcoal ink on paper; sheets lie one tone above the page.
 $values: gen.$values !default;
 // Selectable inks (data-ods-ink): dark is the same ink inverted; danger is the one red.
 $inks: gen.$inks !default;
+
+// Pencil lines and diluted washes, derived from one ink scheme.
+@function ink-hair($colors) { @return color.mix(map.get($colors, ink), map.get($colors, paper), 34%); }
+@function ink-wash($colors, $scheme) {
+  $dark: $scheme == dark;
+  @return color.mix(map.get($colors, ink), map.get($colors, if(sass($dark): sheet; else: paper)), if(sass($dark): 11%; else: 7%));
+}

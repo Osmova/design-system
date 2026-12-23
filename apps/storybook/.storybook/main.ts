@@ -13,7 +13,7 @@ const config: StorybookConfig = {
     name: '@storybook/vue3-vite',
     options: {},
   },
-  addons: ['@storybook/addon-docs'],
+  addons: ['@storybook/addon-docs', '@storybook/addon-a11y'],
   async viteFinal(config) {
     // SB 10's vue3-vite framework only ships `templateCompilation` (vue runtime
     // alias). SFC demo compilation needs @vitejs/plugin-vue explicitly.

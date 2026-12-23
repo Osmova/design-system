@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Media and layout/QVideo' } satisfies Meta
+export default { title: 'Components/Media and layout/QVideo', tags: ['autodocs'], parameters: docs('An embedded video with a fixed ratio.', 'vue-components/video') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-video',

@@ -415,7 +415,11 @@ watch(tab, closeOverlayDrawer)
             :aria-controls="`gallery-panel-${page.name}`"
             @keydown="onDrawerTabKeydown($event, page.name)"
           >
-            <span class="gallery-nav__item"><component :is="page.icon" class="gallery-nav__icon" aria-hidden="true" weight="duotone" /><span class="gallery-nav__label">{{ page.label }}</span><span v-if="page.planned" class="gallery-nav__status">{{ ' Planned' }}</span></span>
+            <span class="gallery-nav__item">
+              <component :is="page.icon" class="gallery-nav__icon" aria-hidden="true" weight="duotone" />
+              <span class="gallery-nav__label">{{ page.label }}</span>
+              <span v-if="page.planned" class="gallery-nav__status">{{ ' Planned' }}</span>
+            </span>
           </q-tab>
         </template>
       </q-tabs>
@@ -479,6 +483,11 @@ watch(tab, closeOverlayDrawer)
   --ods-button-radius: 9999px;
 }
 
+.ods-variant-zen .gallery-header,
+.ods-variant-zen .gallery-nav {
+  --ods-button-radius: var(--ods-tab-radius);
+}
+
 .ods-variant-glass .gallery-layout:not(.gallery--embedded) {
   background: url('./glass-landscape.webp') center / cover no-repeat fixed;
 }
@@ -488,7 +497,9 @@ watch(tab, closeOverlayDrawer)
 }
 
 .ods-variant-glass .gallery-title__sub,
-.ods-variant-glass .gallery-nav__header {
+.ods-variant-glass .gallery-nav__header,
+.ods-variant-zen .gallery-title__sub,
+.ods-variant-zen .gallery-nav__header {
   color: var(--ods-fg-muted);
   opacity: 1;
 }
@@ -734,8 +745,7 @@ watch(tab, closeOverlayDrawer)
 }
 
 .ods-variant-zen .gallery-nav.gallery-nav.gallery-nav :deep(.q-tab--active) {
-  background: var(--ods-surface-brand-soft);
-  color: var(--ods-fg-brand);
+  background: var(--ods-bg-card);
 }
 
 .ods-variant-default .gallery-nav :deep(.q-tab--active .q-tab__indicator) {
@@ -750,14 +760,25 @@ watch(tab, closeOverlayDrawer)
   font-weight: var(--ods-font-weight-semibold);
 }
 
-/* Ink has no tints: the current page inverts. */
-.ods-variant-ink .gallery-nav.gallery-nav.gallery-nav :deep(.q-tab--active) {
-  background: var(--ods-fg-strong);
-  color: var(--ods-bg-card);
-}
-
 .gallery-panels > :deep(.q-panel > .q-tab-panel) {
   padding: 0;
+}
+
+/* The panels clip at their edge, so soft shadows need the page gutter inside it. */
+.ods-variant-zen .gallery-layout {
+  --gallery-gutter: var(--ods-space-md);
+}
+
+.ods-variant-zen .gallery-layout.gallery--embedded {
+  --gallery-gutter: var(--ods-space-sm);
+}
+
+.ods-variant-zen .gallery-panels {
+  margin: calc(-1 * var(--gallery-gutter));
+}
+
+.ods-variant-zen .gallery-panels > :deep(.q-panel > .q-tab-panel) {
+  padding: var(--gallery-gutter);
 }
 
 @media (max-width: 1023px) {

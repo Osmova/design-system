@@ -4,6 +4,7 @@ import { createRequire } from 'node:module'
 import { after, before, test } from 'node:test'
 import * as sass from 'sass'
 import { palettes, roles, emittedProfiles, parseRgb, contrast } from './shadcn-fixtures.mjs'
+import { SHADCN_ACCENT_COLORS } from '../../dist/themes/index.js'
 
 // Reuse the release gate's existing browser dependency, without changing any
 // gallery code or manifests. This is a standalone token fixture, not a catalog.
@@ -177,6 +178,69 @@ for (const entry of ['index.scss', 'index.layered.scss']) {
         }
         for (const actual of comparisons.slice(0, 2)) assert.deepEqual(actual, comparisons[2], `${entry}/${palette} grouped native inversion parity`)
       }
+    } finally { await page.close() }
+  })
+}
+
+// Same-element accent rules must not leak across schemes. A palette's dark delta
+// omits keys equal to Neutral, so a light accent rule on the same anchor could win
+// there. Oracle: the emitter's own palette-values for that palette/scheme/accent,
+// applied inline on a child (var() resolves the same way). Every key, every
+// combination; a dark value that resolves to the light oracle's is a leak. The keys
+// the dark accent rule re-emits are asserted by name, and role foregrounds must
+// reach 4.5:1 on the palette surfaces.
+const accents = ['none', ...SHADCN_ACCENT_COLORS.map(({ name }) => name).filter((name) => name !== 'none')]
+const combos = accents.flatMap((accent) => palettes.flatMap((palette) => ['light', 'dark'].map((scheme) => ({ accent, palette, scheme }))))
+const comboClass = ({ accent, palette, scheme }) => `${accent}-${palette}-${scheme}`
+const reEmitted = ['--ods-fg-negative', '--ods-text-muted']
+const oracleCss = sass.compileString(`@use 'src/themes/shadcn';
+  ${combos.map((c) => `.oracle-${comboClass(c)} { @each $k, $v in shadcn.palette-values('${c.palette}', ${c.scheme}, null, ${c.accent === 'none' ? 'null' : c.accent}) { #{$k}: #{$v}; } }`).join('\n')}`, sassOptions).css
+const declarations = (selector) => {
+  const block = oracleCss.match(new RegExp(`\\.${selector} \\{([^}]+)\\}`))
+  return block ? [...block[1].matchAll(/(--[\w-]+): ([^;]+);/g)].map((m) => [m[1], m[2]]) : []
+}
+
+for (const entry of ['index.scss', 'index.layered.scss']) {
+  test(`${entry}: no accent key leaks across schemes, and role foregrounds stay 4.5:1, in every palette × accent × scheme`, async () => {
+    const bundle = sass.compile(new URL(`src/css/${entry}`, root).pathname, sassOptions).css
+    const page = await browser.newPage()
+    try {
+      await page.setContent(`<style>${quasar}\n${bundle}</style><div id="oracle"></div><div id="light-oracle"></div>`)
+      const failures = { leaks: [], mismatches: [], contrast: [] }
+      for (const combo of combos) {
+        const oracle = declarations(`oracle-${comboClass(combo)}`)
+        const lightOracle = declarations(`oracle-${comboClass({ ...combo, scheme: 'light' })}`)
+        assert.ok(oracle.length > 50, `${comboClass(combo)} oracle compiled`)
+        for (const name of reEmitted) assert.ok(oracle.some(([key]) => key === name), `${comboClass(combo)} oracle covers ${name}`)
+        const values = await page.evaluate(({ combo, oracle, lightOracle }) => {
+          document.body.className = `ods-ui ods-variant-shadcn ods-theme-${combo.scheme}${combo.scheme === 'dark' ? ' body--dark' : ''}`
+          Object.assign(document.body.dataset, { odsResolved: combo.scheme, odsShadcnBaseColor: combo.palette, odsShadcnAccent: combo.accent })
+          const inline = (selector, declarations) => {
+            const element = document.querySelector(selector)
+            element.setAttribute('style', declarations.map(([name, value]) => `${name}: ${value}`).join('; '))
+            return getComputedStyle(element)
+          }
+          const expected = inline('#oracle', oracle)
+          const light = inline('#light-oracle', lightOracle)
+          const actual = getComputedStyle(document.body)
+          return oracle.map(([name]) => [name, actual.getPropertyValue(name).trim(), expected.getPropertyValue(name).trim(), light.getPropertyValue(name).trim()])
+        }, { combo, oracle, lightOracle })
+        const resolved = Object.fromEntries(values.map(([name, actual]) => [name, actual]))
+        for (const [name, actual, expected, light] of values) {
+          if (actual === expected) continue
+          const line = `${comboClass(combo)} ${name}: ${actual} (expected ${expected})`
+          if (combo.scheme === 'dark' && actual === light) failures.leaks.push(line)
+          else failures.mismatches.push(line)
+        }
+        const surfaces = ['background', 'card', 'popover', 'muted', 'accent'].map((slot) => [slot, resolved[`--ods-shadcn-${slot}`]])
+        for (const role of roles) {
+          for (const [slot, surface] of surfaces) {
+            const ratio = contrast(parseRgb(resolved[`--ods-fg-${role}`]), parseRgb(surface))
+            if (ratio < 4.5) failures.contrast.push(`${comboClass(combo)} --ods-fg-${role} on ${slot}: ${ratio.toFixed(2)}`)
+          }
+        }
+      }
+      assert.deepEqual(failures, { leaks: [], mismatches: [], contrast: [] }, `${entry}: light keys leaking into dark, tokens off the emitter oracle, or role foreground contrast`)
     } finally { await page.close() }
   })
 }

@@ -158,7 +158,8 @@ test('the token, sync and rename commands run from a path with a space and a #',
   const core = link('./', 'core dir #1'), repo = link('../../', 'repo dir #1')
   const run = (script, ...args) => spawnSync(process.execPath, [script, ...args], { encoding: 'utf8' })
   assert.match(run(join(core, 'scripts/build-tokens.mjs'), '--check').stdout, /DTCG leaves checked/)
-  assert.match(run(join(core, 'scripts/extract-012.mjs'), '--diff').stdout, /0 differences/)
+  const { tokenReference } = JSON.parse(read('scripts/frozen-quasar-artifacts.json'))
+  assert.match(run(join(core, 'scripts/extract-012.mjs'), '--diff', '--ref', tokenReference, '--src', 'src/tokens', '--rename').stdout, /^0 differences/m)
   assert.match(run(join(repo, 'scripts/rename-prefix.mjs'), '--check').stdout, /occurrence\(s\) left/)
 })
 

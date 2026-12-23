@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Feedback/QInnerLoading' } satisfies Meta
+export default { title: 'Components/Feedback/QInnerLoading', tags: ['autodocs'], parameters: docs('A loading overlay inside a component.', 'vue-components/inner-loading') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-inner-loading',

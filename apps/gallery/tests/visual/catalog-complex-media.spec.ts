@@ -119,7 +119,7 @@ async function expectStepperErrorHalo(page: Page, label: string) {
   expect.soft(await computed(page, `${tab} .q-stepper__dot`, 'background-color'), `${label} stepper error dot is the negative fill`).toBe(await resolvedColor(page, '--ods-color-negative'))
   // Ink draws the error as a paper gap and a ring in the danger red instead of a soft halo.
   const halo = label.endsWith('/ink')
-    ? `${await resolvedColor(page, '--ods-surface-0')} 0px 0px 0px 2px, ${await resolvedColor(page, '--ods-color-negative')} 0px 0px 0px 3.5px`
+    ? `${await resolvedColor(page, '--ods-surface-0')} 0px 0px 0px 2px, ${await resolvedColor(page, '--ods-color-negative')} 0px 0px 0px 3.25px`
     : `${await resolvedColor(page, '--ods-surface-negative-soft')} 0px 0px 0px 4px`
   expect.soft(await computed(page, `${tab} .q-stepper__dot`, 'box-shadow'), `${label} stepper error dot carries its halo`).toBe(halo)
 }
@@ -496,11 +496,9 @@ test.describe('ODS catalog complex media gate', () => {
         await expect(page.locator('[data-test="qds-carousel"]')).toBeVisible()
         await expect(page.locator('[data-test="qds-editor"]')).toBeVisible()
         await expect(page.locator('[data-test="qds-uploader"]')).toBeVisible()
-        expect.soft(await computed(page, '[data-test="qds-carousel"]', 'border-radius'), `${mode}/${variant} carousel geometry`).toBe(variant === 'one' ? '24px' : variant === 'ink' ? '12px 5.6px 10.4px 4.8px / 5.6px 11.2px 4.8px 12px' : variant === 'term' ? '10px' : await customProperty(page, '--ods-card-radius'))
+        expect.soft(await computed(page, '[data-test="qds-carousel"]', 'border-radius'), `${mode}/${variant} carousel geometry`).toBe(variant === 'one' ? '24px' : variant === 'ink' ? '14px' : variant === 'term' ? '10px' : await customProperty(page, '--ods-card-radius'))
         expect.soft(await computed(page, '[data-test="qds-timeline"] .q-timeline__subtitle', 'color'), `${mode}/${variant} timeline subtitle foreground`).toBe(await tokenColor(page, '[data-test="qds-timeline"]', '--ods-text-muted'))
-        // Ink rules the rail as a dotted line in the rail colour; the others fill it.
-        expect.soft(await computed(page, '[data-test="qds-timeline-dense"] .q-timeline__dot', variant === 'ink' ? 'color' : 'background-color', '::after'), `${mode}/${variant} dense timeline rail`).toBe(await tokenColor(page, '[data-test="qds-timeline-dense"]', '--ods-timeline-rail'))
-        if (variant === 'ink') expect.soft(await computed(page, '[data-test="qds-timeline-dense"] .q-timeline__dot', 'background-image', '::after'), `${mode}/ink dense timeline rail is dotted`).toMatch(/repeating-linear-gradient/)
+        expect.soft(await computed(page, '[data-test="qds-timeline-dense"] .q-timeline__dot', 'background-color', '::after'), `${mode}/${variant} dense timeline rail`).toBe(await tokenColor(page, '[data-test="qds-timeline-dense"]', '--ods-timeline-rail'))
         const primaryMarker = '[data-test="qds-timeline"] .q-timeline__entry--left .q-timeline__dot'
         const positiveMarker = '[data-test="qds-timeline"] .q-timeline__entry--right .q-timeline__dot'
         const surface = await tokenColor(page, '[data-test="qds-timeline"]', '--ods-surface-0')

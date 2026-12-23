@@ -29,7 +29,7 @@ const run = (cmd, argv) => execFileSync(cmd, argv, { cwd: work, stdio: 'inherit'
 // [file, line, tests to run (-g), expected assertion].
 const CONTROLS = [
   ['app/assets/main.css', '@osmova/design-system/nuxt-ui/theme.css', 'stored dark', '--ui-bg bridged on the first frame'],
-  ['app/assets/main.css', '@fontsource-variable/figtree', 'stored dark', 'Figtree Variable loaded'],
+  ['app/assets/main.css', '@fontsource-variable/albert-sans', 'stored dark', 'Albert Sans Variable loaded'],
   ['app/assets/main.css', '@osmova/design-system/tailwind"', 'stored dark', 'font-family stack'],
   ['app/ods.config.ts', 'allowedVariants:', 'the first frame is zen', 'the first frame is zen'],
   ['app/ods.config.ts', 'storageFallbacks:', 'the first frame is zen', 'the first frame is zen'],

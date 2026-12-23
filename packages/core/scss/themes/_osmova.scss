@@ -7,6 +7,8 @@
 
 $profile: map.get(tokens.$variants, default);
 $scope: scope.pick(':is(.ods-variant-default, body.ods-ui.ods-variant-default)', scope.variant(default));
+// Gold and green roles: dark site ink on fills and the 3:1 foreground for marks in light.
+$bright-roles: secondary, accent, tertiary, positive, warning;
 $dark: scope.pick('.ods-variant-default:is(.ods-theme-dark, .ods-theme-dark *, body.ods-ui.body--dark, body.ods-ui.body--dark *)', scope.dark(default));
 
 @function scheme($name) {
@@ -30,18 +32,14 @@ $dark: scope.pick('.ods-variant-default:is(.ods-theme-dark, .ods-theme-dark *, b
   $d: map.set($d, '--_ods-osmova-field-fill-filled', '#{if(sass($name == light): map.get($values, filled-fill); else: var(--_ods-osmova-field-fill))}');
   $d: map.set($d, '--_ods-osmova-field-fill-standout', '#{if(sass($name == light): var(--ods-surface-2); else: var(--_ods-osmova-field-fill))}');
   $d: map.set($d, '--_ods-osmova-tag-primary', '#{if(sass($name == light): var(--ods-color-primary); else: var(--ods-fg-brand))}');
-  // Gold, green and amber selection marks use the 3:1 foreground in light.
-  @each $role in secondary, accent, positive, warning {
+  @each $role in $bright-roles {
     $d: map.set($d, '--_ods-osmova-graphic-#{$role}', 'var(--ods-#{if(sass($name == light): fg; else: color)}-#{$role})');
   }
   @each $role in primary, secondary, accent, tertiary, positive, negative, warning, info, solid {
-    $on-fill: map.get($values, on-fill);
-    // Gold and green fills carry the dark site ink in light.
-    @if $name == light and list.index((secondary, accent, tertiary, positive, warning), $role) {
-      $on-fill: map.get($values, text-strong);
-    }
-    $d: map.set($d, '--ods-text-on-#{$role}', '#{$on-fill}');
+    $on-fill: if(sass($name == light and list.index($bright-roles, $role)): text-strong; else: on-fill);
+    $d: map.set($d, '--ods-text-on-#{$role}', '#{map.get($values, $on-fill)}');
   }
+  $d: map.set($d, '--ods-fill-state-base', 'var(--ods-#{if(sass($name == dark): surface-0; else: fg-strong)})');
   @return $d;
 }
 
@@ -130,7 +128,6 @@ $dark: scope.pick('.ods-variant-default:is(.ods-theme-dark, .ods-theme-dark *, b
   $d: map.set($d, '--ods-segmented-thumb-fg', 'var(--_ods-osmova-filter-text)');
   $d: map.set($d, '--ods-color-primary-hover', 'var(--ods-color-primary-dark)');
   $d: map.set($d, '--ods-color-primary-pressed', 'var(--ods-color-primary-dark)');
-  $d: map.set($d, '--ods-fill-state-base', '#{if(sass($scheme == dark): var(--ods-surface-0); else: var(--ods-fg-strong))}');
   $d: map.set($d, '--ods-banner-accent', 'var(--ods-color-primary)');
   $d: map.set($d, '--ods-banner-accent-rgb', 'var(--ods-color-primary-rgb)');
   $d: map.set($d, '--ods-notify-accent', 'var(--ods-color-primary)');
@@ -184,7 +181,6 @@ $dark: scope.pick('.ods-variant-default:is(.ods-theme-dark, .ods-theme-dark *, b
 
     #{$dark} {
       @include scheme(dark);
-      --ods-fill-state-base: var(--ods-surface-0);
     }
 
     @media (prefers-contrast: more), (forced-colors: active) {

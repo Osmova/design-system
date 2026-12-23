@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Media and layout/QScrollArea' } satisfies Meta
+export default { title: 'Components/Media and layout/QScrollArea', tags: ['autodocs'], parameters: docs('A scroll container with custom thin scrollbars.', 'vue-components/scroll-area') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-scroll-area',

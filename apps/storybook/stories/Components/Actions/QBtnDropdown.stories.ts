@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Actions/QBtnDropdown' } satisfies Meta
+export default { title: 'Components/Actions/QBtnDropdown', tags: ['autodocs'], parameters: docs('A button that opens a menu, as one control or split into action and arrow.', 'vue-components/button-dropdown') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-btn-dropdown',

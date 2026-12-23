@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { applyTheme, type Mode, type Variant } from './helpers'
+import { applyTheme, resolvedColor, type Mode, type Variant } from './helpers'
 
 // Gallery-only layout polish: demo copy, artwork and spacing owned by the example app.
 const VARIANTS: Variant[] = ['win', 'default', 'shadcn', 'glass', 'zen', 'one', 'term', 'ink']
@@ -166,6 +166,38 @@ for (const variant of VARIANTS) for (const mode of MODES) {
       const width = await page.locator(byHook('qds-window-stage')).evaluate((stage) => getComputedStyle(stage).borderTopWidth)
       expect(width).not.toBe('0px')
     })
+  })
+}
+
+for (const mode of MODES) {
+  test(`zen/${mode} shell text is legible and soft shadows are not cut at the panel edge`, async ({ page }) => {
+    await open(page, 'forms', mode, 'zen')
+    const muted = await resolvedColor(page, '--ods-fg-muted')
+    for (const label of ['.gallery-title__sub', '.gallery-nav__header']) {
+      await expect(page.locator(label).first()).toHaveCSS('opacity', '1')
+      await expect(page.locator(label).first()).toHaveCSS('color', muted)
+    }
+    const shell = await page.evaluate(() => {
+      const card = document.querySelector('.gallery-panels .q-card')!
+      const insets: number[] = []
+      for (let parent = card.parentElement; parent && !parent.matches('.gallery-page'); parent = parent.parentElement) {
+        if (getComputedStyle(parent).overflowX !== 'visible') insets.push(card.getBoundingClientRect().left - parent.getBoundingClientRect().left)
+      }
+      return { insets, overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth }
+    })
+    expect(shell.insets.length).toBeGreaterThan(0)
+    for (const inset of shell.insets) expect(inset, 'a clipping panel leaves the shadow its gutter').toBeGreaterThanOrEqual(12)
+    expect(shell.overflow).toBeLessThanOrEqual(0)
+  })
+
+  test(`zen/${mode} catalog samples clear the corner of their frame`, async ({ page }) => {
+    await open(page, 'catalog', mode, 'zen')
+    const frames = await page.locator('.catalog-demo').evaluateAll((demos) => demos.map((demo) => {
+      const { borderTopLeftRadius, paddingLeft } = getComputedStyle(demo)
+      return parseFloat(borderTopLeftRadius) * (1 - Math.SQRT1_2) - parseFloat(paddingLeft)
+    }))
+    expect(frames.length).toBeGreaterThan(0)
+    expect(Math.max(...frames), 'the curve ends before the sample starts').toBeLessThanOrEqual(0)
   })
 }
 

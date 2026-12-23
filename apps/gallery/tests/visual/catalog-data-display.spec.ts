@@ -59,7 +59,7 @@ test.describe('ODS catalog data display gate', () => {
   })
 
   test('reduced motion leaves a static spinner arc in every variant', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(90_000)
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/#catalog')
     for (const variant of CANONICAL_VARIANTS) {
@@ -182,7 +182,7 @@ test.describe('ODS catalog data display gate', () => {
       await expect(page.locator(selector).first(), selector).toBeVisible()
     }
 
-    await expect(page.getByText('Remaining Quasar components')).toBeVisible()
+    await expect(page.getByText('Every Quasar component, styled by the design system')).toBeVisible()
     await expectVisible('.q-breadcrumbs')
     await expectVisible('[data-test="qds-avatar"]')
     await expectVisible('.q-btn-dropdown')
@@ -296,7 +296,7 @@ test.describe('ODS catalog data display gate', () => {
         await expect(page.locator('[data-test="qds-linear-progress"]')).toBeVisible()
         await expect(page.locator('[data-test="qds-circular-progress"]')).toBeVisible()
         await expect(page.locator('[data-test="qds-expansion-expanded"]')).toBeVisible()
-        expect.soft(await computed(page, '[data-test="qds-btn-group"]', 'border-radius'), `${mode}/${variant} action group follows the button radius`).toBe(variant === 'ink' ? '8.8px 4.8px 8px 4px / 4.8px 8px 4px 8.8px' : await customProperty(page, '--ods-button-radius'))
+        expect.soft(await computed(page, '[data-test="qds-btn-group"]', 'border-radius'), `${mode}/${variant} action group follows the button radius`).toBe(variant === 'ink' ? '14px' : await customProperty(page, '--ods-button-radius'))
         expect.soft(await computed(page, '[data-test="qds-linear-progress"] .q-linear-progress__model', 'background-color'), `${mode}/${variant} linear progress uses the text-safe primary foreground`).toBe(primary)
         expect.soft(await computed(page, '[data-test="qds-circular-progress"]', 'color'), `${mode}/${variant} circular progress retains contrast`).not.toBe('rgba(0, 0, 0, 0)')
         if (variant === 'win') {

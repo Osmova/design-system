@@ -91,7 +91,7 @@ $edge: var(--_ods-osmova-control-edge, var(--_ods-osmova-filter-edge));
     #{$scope} .q-badge.ods-tonal.bg-#{$role} { border-color: color-mix(in srgb, var(--ods-color-#{$role}) 20%, var(--ods-bg-canvas)); }
   }
 
-  @each $role in secondary, accent, positive, warning {
+  @each $role in osmova.$bright-roles {
     #{$scope} :is(.q-checkbox, .q-radio, .q-toggle, .q-slider) .text-#{$role} { --ods-selection-fill: var(--_ods-osmova-graphic-#{$role}); --ods-selection-on: var(--ods-text-on-primary); }
   }
 

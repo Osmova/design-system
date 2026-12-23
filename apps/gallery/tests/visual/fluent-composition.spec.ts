@@ -45,6 +45,8 @@ test.describe('Fluent composition', () => {
       const dockRect = dock.getBoundingClientRect()
       const panelStyles = getComputedStyle(panel)
       return {
+        ink: host.dataset.test === 'qds-scene-ink',
+        panelShadow: panelStyles.boxShadow,
         panelBorders: [panelStyles.borderTopWidth, panelStyles.borderRightWidth, panelStyles.borderBottomWidth, panelStyles.borderLeftWidth],
         panelBorderStyle: panelStyles.borderStyle,
         directSeparators: panel.querySelectorAll(':scope > .q-separator').length,
@@ -54,8 +56,12 @@ test.describe('Fluent composition', () => {
     }))
 
     for (const scene of desktop) {
-      expect(scene.panelBorders, 'Readable scene panels retain one intentional outer frame').toEqual(['1px', '1px', '1px', '1px'])
-      expect(scene.panelBorderStyle, 'Readable scene panel frame remains deliberate').toBe('solid')
+      if (scene.ink) {
+        expect(scene.panelShadow, 'Ink sheets are parted by a hard, unblurred shade instead of a frame').toMatch(/ 3px 4px 0px 0px$/)
+      } else {
+        expect(scene.panelBorders, 'Readable scene panels retain one intentional outer frame').toEqual(['1px', '1px', '1px', '1px'])
+        expect(scene.panelBorderStyle, 'Readable scene panel frame remains deliberate').toBe('solid')
+      }
       expect(scene.directSeparators, 'Scene headers do not create an additional separator frame').toBe(0)
       expect(scene.contained, 'Desktop scene composition stays within its wallpaper fixture').toBe(true)
       expect(scene.scrollsHorizontally, 'Desktop scene fixture does not manufacture horizontal overflow').toBe(false)

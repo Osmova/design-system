@@ -1,20 +1,28 @@
 <script setup lang="ts">
 import CatalogActions from './catalog/CatalogActions.vue'
 import CatalogComplexMedia from './catalog/CatalogComplexMedia.vue'
+import CatalogEssentials from './catalog/CatalogEssentials.vue'
 import CatalogForms from './catalog/CatalogForms.vue'
 import CatalogIdentity from './catalog/CatalogIdentity.vue'
+import CatalogIndex from './catalog/CatalogIndex.vue'
 import CatalogIntro from './catalog/CatalogIntro.vue'
 import CatalogLoadingData from './catalog/CatalogLoadingData.vue'
+import CatalogShellOverlays from './catalog/CatalogShellOverlays.vue'
 </script>
 
 <template>
   <div class="catalog-section column no-wrap">
+    <!-- The index keeps whole-pixel heights and new sample cards follow the existing ones,
+         so the pinned sample crops below keep their sub-pixel placement. -->
+    <CatalogIndex />
     <CatalogIntro />
     <CatalogActions />
     <CatalogIdentity />
     <CatalogForms />
     <CatalogLoadingData />
     <CatalogComplexMedia />
+    <CatalogEssentials />
+    <CatalogShellOverlays />
   </div>
 </template>
 
@@ -62,6 +70,15 @@ import CatalogLoadingData from './catalog/CatalogLoadingData.vue'
 
 .catalog-demo--wide {
   grid-column: span 2;
+}
+
+.q-panel:has(> .q-tab-panel > .catalog-section) {
+  overflow: visible;
+}
+
+.catalog-section [data-catalog-sample]:focus-visible {
+  outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus);
+  outline-offset: var(--ods-focus-ring-offset);
 }
 
 /* Glass frames a demo with a hairline and a radius concentric with its card, never a second fill. */
@@ -159,6 +176,8 @@ import CatalogLoadingData from './catalog/CatalogLoadingData.vue'
      not the component's native geometry. */
   .catalog-section .catalog-card.q-pa-lg { padding: var(--ods-space-sm); }
   .catalog-section .catalog-demo { padding: var(--ods-space-xs); }
+  /* Room for 290px pickers stays; the rounder corner no longer cuts into the sample. */
+  .ods-variant-zen .catalog-demo { border-radius: var(--ods-radius-sm); }
   .catalog-heading {
     grid-template-columns: 1fr;
   }

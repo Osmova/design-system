@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Media and layout/QSpace' } satisfies Meta
+export default { title: 'Components/Media and layout/QSpace', tags: ['autodocs'], parameters: docs('Fills the free space in a flex row.', 'vue-components/space') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-space',

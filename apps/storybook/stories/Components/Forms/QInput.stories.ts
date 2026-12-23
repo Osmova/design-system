@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Forms/QInput' } satisfies Meta
+export default { title: 'Components/Forms/QInput', tags: ['autodocs'], parameters: docs('The text input: label above, hint, error, prefix and suffix.', 'vue-components/input') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-input',

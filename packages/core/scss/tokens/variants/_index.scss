@@ -2,6 +2,7 @@
 @use 'sass:map';
 @use 'default' as osmova;
 @use 'ink';
+@forward 'ink' show ink-hair, ink-wash;
 @use 'one';
 @use 'term';
 @use 'zen';

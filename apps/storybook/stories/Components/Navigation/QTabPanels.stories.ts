@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Navigation/QTabPanels' } satisfies Meta
+export default { title: 'Components/Navigation/QTabPanels', tags: ['autodocs'], parameters: docs('The panels that QTabs switches between.', 'vue-components/tab-panels') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-tab-panels',

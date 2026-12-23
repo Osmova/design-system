@@ -131,16 +131,13 @@ test('structural deltas only use the skin\'s own variant prefix (or ods-dark)', 
   }
 })
 
-// TODO(0.12.2 sync): the 0.x token source ships this token as the literal `ods-shadow(4)`. Once the
-// sync lands it resolves: this test then fails; give the default Button skin its elevated hover.
-test('tripwire: --ods-button-elevated-shadow-hover is still unresolved, and no skin reads it', () => {
-  const tokens = readFileSync(new URL('../../dist/css/tokens.css', import.meta.url), 'utf8')
-  const values = [...tokens.matchAll(/--ods-button-elevated-shadow-hover:\s*([^;}]+)/g)].map((m) => m[1].trim())
-  assert.ok(values.length > 0)
-  assert.ok(values.some((v) => v.includes('ods-shadow(')), 'the token now resolves: switch the default skin to it and drop this test')
-  for (const [name, skin] of Object.entries(SKINS)) {
-    const read = [...classes(skin).flatMap(([, c]) => reads(c)), ...reads(cssOf(name))]
-    assert.ok(!read.includes('--ods-button-elevated-shadow-hover'), `${name} reads the unresolved token`)
+test('--ods-button-elevated-shadow-hover resolves to a shadow or none in every stylesheet', () => {
+  const variants = new URL('../../dist/css/variants/', import.meta.url)
+  const files = [new URL('../../dist/css/tokens.css', import.meta.url), ...readdirSync(variants).map((file) => new URL(file, variants))]
+  for (const file of files) {
+    const values = [...readFileSync(file, 'utf8').matchAll(/--ods-button-elevated-shadow-hover:\s*([^;}]+)/g)].map((m) => m[1].trim())
+    assert.ok(values.length > 0, file.pathname)
+    for (const value of values) assert.match(value, /^(none|0 0 .*rgba\(.*\))$/, file.pathname)
   }
 })
 

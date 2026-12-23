@@ -62,18 +62,18 @@ function pulseAjaxBar(): void {
     <div class="text-h6 ods-display q-mb-md">Progress, loading &amp; placeholders</div>
     <q-ajax-bar ref="ajaxBar" color="primary" position="top" size="3px" skip-hijack />
     <div class="catalog-grid catalog-grid--three">
-      <div class="catalog-demo">
+      <div class="catalog-demo" data-catalog-sample="QAjaxBar">
         <div class="catalog-label">QAjaxBar</div>
         <q-btn unelevated color="primary" label="Pulse ajax bar" no-caps @click="pulseAjaxBar" />
         <div class="ods-text-muted q-mt-sm">Manual preview only; no network hijacking.</div>
       </div>
 
-      <div class="catalog-demo">
+      <div class="catalog-demo" data-catalog-sample="QLinearProgress">
         <div class="catalog-label">QLinearProgress</div>
         <q-linear-progress :value="0.68" rounded color="primary" size="12px" data-test="qds-linear-progress" />
       </div>
 
-      <div class="catalog-demo">
+      <div class="catalog-demo" data-catalog-sample="QCircularProgress">
         <div class="catalog-label">QCircularProgress + QSpinner</div>
         <div class="row items-center q-gutter-md">
           <q-circular-progress
@@ -88,7 +88,7 @@ function pulseAjaxBar(): void {
         </div>
       </div>
 
-      <div class="catalog-demo">
+      <div class="catalog-demo" data-catalog-sample="QInnerLoading">
         <div class="catalog-label">QInnerLoading</div>
         <div class="catalog-loading-box">
           <div class="ods-text-muted">Loading overlay preview</div>
@@ -96,7 +96,7 @@ function pulseAjaxBar(): void {
         </div>
       </div>
 
-      <div class="catalog-demo catalog-demo--wide">
+      <div class="catalog-demo catalog-demo--wide" data-catalog-sample="QSkeleton">
         <div class="catalog-label">QSkeleton</div>
         <q-skeleton type="text" width="45%" data-test="qds-catalog-skeleton" />
         <q-skeleton type="rect" height="64px" class="q-mt-sm" />
@@ -108,7 +108,7 @@ function pulseAjaxBar(): void {
   <q-card class="catalog-card q-pa-lg">
     <div class="text-h6 ods-display q-mb-md">Data display &amp; navigation structures</div>
     <div class="catalog-grid catalog-grid--two">
-      <div class="catalog-demo catalog-demo--wide">
+      <div class="catalog-demo catalog-demo--wide" data-catalog-sample="QExpansionItem">
         <div class="catalog-label">QExpansionItem</div>
         <q-list class="catalog-expansion-list" separator>
           <q-expansion-item
@@ -166,7 +166,7 @@ function pulseAjaxBar(): void {
         </q-list>
       </div>
 
-      <div class="catalog-demo">
+      <div class="catalog-demo" data-catalog-sample="QTree">
         <div class="catalog-label">QTree</div>
         <q-tree
           v-model:expanded="treeExpanded"
@@ -201,7 +201,7 @@ function pulseAjaxBar(): void {
         />
       </div>
 
-      <div class="catalog-demo">
+      <div class="catalog-demo" data-catalog-sample="QVirtualScroll">
         <div class="catalog-label">QVirtualScroll</div>
         <q-virtual-scroll :items="virtualItems" style="height: 220px" separator v-slot="{ item, index }" data-test="qds-catalog-virtual-scroll">
           <q-item :key="index" dense>
@@ -211,7 +211,7 @@ function pulseAjaxBar(): void {
         </q-virtual-scroll>
       </div>
 
-      <div class="catalog-demo catalog-demo--wide">
+      <div class="catalog-demo catalog-demo--wide" data-catalog-sample="QMarkupTable">
         <div class="catalog-label">QMarkupTable</div>
         <q-markup-table flat bordered dense tabindex="0" role="region" aria-label="Coverage summary" data-test="qds-catalog-markup">
           <thead>

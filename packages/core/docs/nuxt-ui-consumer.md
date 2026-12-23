@@ -15,7 +15,7 @@ node apps/consumer-nuxt-zen/scripts/run-packed.mjs --controls   # plus the negat
 pnpm sandbox-nuxt:test                                 # SSR, 8 variants, CSP, hydration under <Suspense>
 ```
 
-Tested with: `nuxt` 4.7.1, `@nuxt/ui` 4.13.2, `tailwindcss` 4.3.5, `vue` 3.5.47, `@fontsource-variable/figtree` 5.3.1,
+Tested with: `nuxt` 4.7.1, `@nuxt/ui` 4.13.2, `tailwindcss` 4.3.5, `vue` 3.5.47, `@fontsource-variable/albert-sans` 5.3.1,
 Node 24, pnpm 10.28.1, Chromium (Playwright 1.61.0).
 
 ## 1. Install
@@ -24,7 +24,7 @@ The package is on npm, as a prerelease under the `alpha` tag:
 
 ```bash
 pnpm add @osmova/design-system@alpha
-pnpm add @fontsource-variable/figtree    # the zen font files, see section 4
+pnpm add @fontsource-variable/albert-sans    # the zen font files, see section 4
 ```
 
 If pnpm answers `ERR_PNPM_NO_MATCHING_VERSION` just after a release, the app probably sets `minimumReleaseAge`: wait it
@@ -35,16 +35,16 @@ To test an unpublished commit, build the tarball from a checkout of this reposit
 ```bash
 pnpm install
 pnpm -C packages/core pack --pack-destination ../../.artifacts
-# -> .artifacts/osmova-design-system-1.0.0-alpha.1.tgz
+# -> .artifacts/osmova-design-system-1.0.0-alpha.2.tgz
 ```
 
 In the app, keep the file in the repository and add it by path (the fixture installs it from the same
 `vendor/` path):
 
 ```bash
-mkdir -p vendor && cp <path>/osmova-design-system-1.0.0-alpha.1.tgz vendor/
-pnpm add ./vendor/osmova-design-system-1.0.0-alpha.1.tgz
-# package.json: "@osmova/design-system": "file:vendor/osmova-design-system-1.0.0-alpha.1.tgz"
+mkdir -p vendor && cp <path>/osmova-design-system-1.0.0-alpha.2.tgz vendor/
+pnpm add ./vendor/osmova-design-system-1.0.0-alpha.2.tgz
+# package.json: "@osmova/design-system": "file:vendor/osmova-design-system-1.0.0-alpha.2.tgz"
 ```
 
 Only pnpm is tested; the `file:` specifier is standard, but npm, yarn and bun were not run.
@@ -55,7 +55,7 @@ The package has no dependencies. Its peers are all optional: `vue` (for `/vue`),
 **Updating the tarball.** Every build between two releases carries the same version. If you overwrite the file under the
 same name, `pnpm install --frozen-lockfile` answers "Already up to date" and keeps the old content in `node_modules`;
 a plain `pnpm install` reads the new file and rewrites the lockfile integrity. Prefer a new file name per build (for
-example with the commit: `osmova-design-system-1.0.0-alpha.1-<sha>.tgz`) and `pnpm add` it again, so the change shows
+example with the commit: `osmova-design-system-1.0.0-alpha.2-<sha>.tgz`) and `pnpm add` it again, so the change shows
 in `package.json` and the lockfile.
 
 ## 2. The four files
@@ -153,7 +153,7 @@ stored scheme differs from the prerendered one.
 @import "@osmova/design-system/css/variants/zen";
 @import "@osmova/design-system/tailwind";
 @import "@osmova/design-system/nuxt-ui/theme.css";
-@import "@fontsource-variable/figtree";
+@import "@fontsource-variable/albert-sans";
 ```
 
 - Order: Tailwind, then Nuxt UI, then the ODS files. The bridge (`nuxt-ui/theme.css`) must come after `@nuxt/ui`.
@@ -199,13 +199,13 @@ only the app's `lang="en"` (asserted). Before first paint the bootstrap adds, fo
 ## 4. Fonts
 
 The package declares the font stack and ships no font files: zen sets `--ods-font-family` to
-`"Figtree Variable", Figtree, "Inter Variable", Inter, "Segoe UI", system-ui, sans-serif`, and the package contains no
-`@font-face`. Provide Figtree yourself. The fixture imports `@fontsource-variable/figtree` (OFL-1.1, family
-`Figtree Variable`, weights 300 to 900) in `main.css`; the spec checks that the computed `font-family` of a Nuxt UI
-button is that stack and that `Figtree Variable` is loaded (it fails without the import).
+`"Albert Sans Variable", "Albert Sans", "Inter Variable", Inter, "Segoe UI", system-ui, sans-serif`, and the package contains no
+`@font-face`. Provide Albert Sans yourself. The fixture imports `@fontsource-variable/albert-sans` (OFL-1.1, family
+`Albert Sans Variable`, weights 100 to 900) in `main.css`; the spec checks that the computed `font-family` of a Nuxt UI
+button is that stack and that `Albert Sans Variable` is loaded (it fails without the import).
 
 `ui.fonts: false` keeps Nuxt UI from installing `@nuxt/fonts` (Nuxt UI 4.13.2 `module.mjs` adds it unless `fonts` is
-`false`). Using `@nuxt/fonts` to resolve Figtree instead is not tested.
+`false`). Using `@nuxt/fonts` to resolve Albert Sans instead is not tested.
 
 ## 5. Do not
 
@@ -289,11 +289,11 @@ The spec also asserts: the prerendered HTML holds the light state (`zen/light`) 
 the app key both paint zen on the first frame (section 2); the
 token override order (section 12); and, on `--ods-surface-0` to `--ods-surface-3`, at least 3:1 for the edges of fields,
 unchecked checkboxes and radios and for switch tracks, and 4.5:1 for `text-muted` and `text-dimmed`,
-with a contrast of at least 1.25 between those two.
+with a contrast of at least 1.25 between those two. Under forced colours the fields, checkboxes and radios draw an outline.
 
 Negative controls (`run-packed.mjs --controls`) rebuild the app without one line at a time and require the spec to
 fail on the matching assertion: without the bridge, `--ui-bg bridged on the first frame`; without the font import,
-`Figtree Variable loaded`; without `./tailwind`, `font-family stack`; without `allowedVariants`, and separately without
+`Albert Sans Variable loaded`; without `./tailwind`, `font-family stack`; without `allowedVariants`, and separately without
 `storageFallbacks: false`, `the first frame is zen`. The output of a run is in
 [`apps/consumer-nuxt-zen/evidence/controls-run.txt`](../../../apps/consumer-nuxt-zen/evidence/controls-run.txt).
 
@@ -318,7 +318,8 @@ Nuxt UI's injected `:root` / `.dark` colour rules wherever they load):
 
 Three exceptions. In zen, `--ui-text-muted` is halfway between `--ods-text` and `--ods-text-muted`, so that muted and
 dimmed text can be told apart. In zen, fields, checkboxes and radios read `--ui-border-accented`, and a switch that is off reads
-`--ui-bg-accented`, as `--ods-stroke-strong`, set on those controls only, so that their edges reach 3:1. In shadcn
+`--ui-bg-accented`, as `--ods-stroke-strong`, set on those controls only, so that their edges reach 3:1; forced
+colours, which drop that shadow, draw an outline instead. In shadcn
 Zinc/Stone with the blue accent in dark, `--ui-error` is `--ods-shadcn-destructive`.
 
 Not bridged: the numbered palettes `--ui-color-<colour>-50` … `-950`. In zen dark, `--ui-color-primary-500` is still
@@ -366,7 +367,7 @@ An app that copied the zen token CSS and mapped `--ui-*` by hand:
   icons or images chosen in script from `ds.isDark` therefore show the light version first and switch after
   hydration for a dark user. Styling through `dark:` utilities or `[data-ods-scheme=dark]` CSS is right from the first
   frame, because the bootstrap sets `.dark` and the markers before paint (asserted).
-- **`ui.fonts: false` applies to every font.** It removes `@nuxt/fonts` altogether, not only for Figtree. Fonts the
+- **`ui.fonts: false` applies to every font.** It removes `@nuxt/fonts` altogether, not only for Albert Sans. Fonts the
   app took from `@nuxt/fonts` must then be provided another way (for example fontsource packages).
 - **Token overrides must be unlayered or inline.** The zen file declares its tokens in `@layer ods.tokens`, imported
   after Tailwind's `theme, base, components, utilities` layers, so it outranks them all: an override of

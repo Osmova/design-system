@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories, COLORS, SIZES } from '../../component'
+import { componentStories, COLORS, SIZES, docs } from '../../component'
 
-export default { title: 'Components/Forms/QRadio' } satisfies Meta
+export default { title: 'Components/Forms/QRadio', tags: ['autodocs'], parameters: docs('A radio button for one choice among several.', 'vue-components/radio') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-radio',

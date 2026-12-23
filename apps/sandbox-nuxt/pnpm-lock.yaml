@@ -686,7 +686,7 @@ packages:
 
   '@osmova/design-system@file:core.tgz':
     resolution: {integrity: sha512-D8UoF9VMourgzbzB88nKqMgLGKqh7S8X320ohEwBn4my0taY7gNuayyOX9TdqJIlkwGUK8QXUX1tKoIkaD616A==, tarball: file:core.tgz}
-    version: 1.0.0-alpha.1
+    version: 1.0.0-alpha.2
     engines: {node: '>=20.19 <27'}
     peerDependencies:
       daisyui: ~5.7.50

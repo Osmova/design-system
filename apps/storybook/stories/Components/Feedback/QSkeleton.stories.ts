@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Feedback/QSkeleton' } satisfies Meta
+export default { title: 'Components/Feedback/QSkeleton', tags: ['autodocs'], parameters: docs('A placeholder shape shown while content loads.', 'vue-components/skeleton') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-skeleton',

@@ -3,6 +3,7 @@
 
 $shadcn: ':is(.ods-ui.ods-variant-shadcn, .ods-ui .ods-variant-shadcn)';
 $zen: '.ods-variant-zen:is(.ods-ui, .ods-ui *)';
+$ink: '.ods-variant-ink:is(.ods-ui, .ods-ui *)';
 
 @mixin styles {
   // This optional extension intentionally targets only the QWindow BEM contract.
@@ -99,6 +100,10 @@ $zen: '.ods-variant-zen:is(.ods-ui, .ods-ui *)';
   .ods-variant-zen.ods-reading:is(.ods-ui, .ods-ui *) .ods-window { border-color: var(--ods-stroke-strong); box-shadow: none; }
   @media (prefers-contrast: more), (forced-colors: active) { .ods-variant-win:is(.ods-ui,.ods-ui *) .ods-window { border-color: var(--ods-stroke-strong); } }
   @media (forced-colors: active) { :is(.ods-variant-shadcn,.ods-variant-term,.ods-variant-one):is(.ods-ui,.ods-ui *) .ods-window__action--close { --_ods-window-close-ring: Highlight; } }
-  .ods-variant-ink .ods-window { --ods-border-width-control: 2px; --ods-font-family-display: var(--ods-font-family); border-color: var(--ods-fg-strong); }
-  .ods-variant-ink .ods-window--active .ods-window__titlebar { color: var(--ods-bg-card); background: var(--ods-fg-strong); }
+  // Ink: the active window is a drawn sheet with a hatched shadow; the others lie flat in pencil.
+  #{$ink} .ods-window { background: var(--ods-bg-card); border: 3px solid transparent; border-image: var(--_ods-ink-frame-soft) 14 / 14px / 1px; border-radius: 14px; box-shadow: none; backdrop-filter: none; }
+  #{$ink} .ods-window--active { border-image: var(--_ods-ink-dialog) 26 39 39 26 / auto / 0 13px 13px 0 round; border-radius: 20px; }
+  #{$ink} .ods-window__titlebar { background: var(--_ods-ink-row-soft) 0 100% / 100% 5px no-repeat; border: 0; }
+  #{$ink} :is(.ods-window--maximized, .ods-window--fullscreen) { border: 0; border-radius: 0; }
+  @media (prefers-contrast: more) { #{$ink} .ods-window { border-color: var(--ods-fg-strong); border-image: none; } }
 }

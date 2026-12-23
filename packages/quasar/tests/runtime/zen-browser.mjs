@@ -49,8 +49,8 @@ async function mount(browser, bodyClass) {
   await page.addScriptTag({ content: assets.quasar })
   await page.evaluate(({ roles, barRoles, barCompositions, barActions, designs, surfaceContainers, authorPaints, authorShells }) => {
     const { createApp, h, reactive, nextTick } = Vue
-    const { QBanner, QKnob, QBtn, QBtnGroup, QBtnToggle, QInput, QTabs, QTab, QRouteTab, QToolbar, QMenu, QList, QItem, QItemSection, QSeparator, QToggle, QCheckbox, QRadio, QSlider, QRange, QPagination, QBar, QCard, QChip, QSelect, QExpansionItem, QTree, QRating, QDate, QTime, QColor, QStepper, QStep, QSplitter, QEditor, QUploader, QTable } = Quasar
-    const state = reactive({ value: 'Zen', tab: 'a', menu: false, error: false })
+    const { QBanner, QKnob, QBtn, QBtnGroup, QBtnToggle, QInput, QTabs, QTab, QRouteTab, QToolbar, QMenu, QList, QItem, QItemSection, QSeparator, QToggle, QCheckbox, QRadio, QSlider, QRange, QPagination, QBar, QCard, QChip, QSelect, QExpansionItem, QTree, QRating, QDate, QTime, QColor, QStepper, QStep, QSplitter, QEditor, QUploader, QTable, QBadge, QLinearProgress } = Quasar
+    const state = reactive({ value: 'Zen', tab: 'a', menu: false, menuDark: false, error: false })
     const svg = 'M0 0h24v24H0z'
     const tabs = (props, icons = false) => h(QTabs, { ...props, modelValue: state.tab, 'onUpdate:modelValue': (v) => { state.tab = v } },
       () => ['a', 'b', 'c'].map((name) => h(QTab, { name, label: icons ? undefined : `Tab ${name}`, icon: icons ? svg : undefined, 'aria-label': icons ? `Tab ${name}` : undefined, disable: name === 'c' })))
@@ -170,6 +170,15 @@ async function mount(browser, bodyClass) {
       if (container === 'banner') return h(QBanner, props, grid)
       return h('section', { ...props, class: [props.class, container === 'panel' ? undefined : `q-${container}`] }, [grid()])
     }
+    const rows = ['One', 'Two', 'Three'].map((name) => ({ name, value: 1 }))
+    const columns = [{ name: 'name', label: 'Name', field: 'name', align: 'left' }, { name: 'value', label: 'Value', field: 'value' }]
+    const dataTables = () => [
+      h(QTable, { id: 'data-table', title: 'Records', rows, columns, rowKey: 'name', selection: 'multiple', selected: rows.slice(0, 1) }),
+      h(QTable, { id: 'plain-table', title: 'Records', rows, columns, rowKey: 'name' }),
+      h(QTable, { id: 'dense-table', title: 'Records', rows, columns, rowKey: 'name', dense: true }),
+      h(QTable, { id: 'cell-table', rows, columns, rowKey: 'name', separator: 'cell' }),
+      ...barRoles.map((role) => h(QCard, { id: `table-card-${role}`, class: `bg-${role}` }, () => h(QTable, { rows, columns, rowKey: 'name' }))),
+    ]
     const app = createApp({ setup: () => () => [
       h('div', { style: 'display:flex;gap:16px;flex-wrap:wrap' }, [
         h(QBtn, { id: 'button', label: 'Action' }),
@@ -187,6 +196,7 @@ async function mount(browser, bodyClass) {
       }, () => h(QList, {}, () => [
         h(QItem, { id: 'item', clickable: true, active: true }, () => h(QItemSection, {}, () => 'Zen item')),
         h(QSeparator, { id: 'separator' }),
+        h(QItem, { clickable: true }, () => h(QItemSection, {}, () => h(Quasar.QItemLabel, { caption: true }, () => 'Caption'))),
       ]))),
       h('div', { style: 'display:flex;gap:16px;align-items:center;padding-top:32px' }, [
         h(QToggle, { id: 'toggle-on', modelValue: true, label: 'On' }),
@@ -194,6 +204,13 @@ async function mount(browser, bodyClass) {
         h(QCheckbox, { id: 'check-off', modelValue: false, label: 'Unchecked' }),
         h(QCheckbox, { id: 'check-on', modelValue: true, label: 'Checked' }),
         h(QSlider, { id: 'slider', modelValue: 40, labelAlways: true, style: 'width:160px' }),
+      ]),
+      h('div', { style: 'display:flex;gap:16px;align-items:center' }, [
+        h(QSlider, { id: 'slider-reverse', reverse: true, modelValue: 40, style: 'width:80px' }),
+        h(QSlider, { id: 'slider-vertical', vertical: true, modelValue: 40, style: 'height:60px' }),
+        h(QSlider, { id: 'slider-vertical-reverse', vertical: true, reverse: true, modelValue: 40, style: 'height:60px' }),
+        h('div', { id: 'accent-override', style: '--ods-color-accent:#1d4ed8' }, [h(QSlider, { id: 'slider-override', modelValue: 40, style: 'width:80px' }), h(QToggle, { id: 'toggle-override', modelValue: true, label: 'Nested' })]),
+        h(QRange, { id: 'range', modelValue: { min: 25, max: 75 }, style: 'width:80px' }),
       ]),
       h('div', { style: 'display:flex;flex-wrap:wrap' }, roles.map((role) =>
         h(QToggle, { id: `toggle-${role}`, modelValue: true, color: role, label: role }))),
@@ -304,6 +321,32 @@ async function mount(browser, bodyClass) {
         ] }),
       ]),
       h('div', { id: 'glass', class: 'ods-glass' }, 'Solid Zen surface'),
+      h(QBtn, { id: 'palette-pale', color: 'grey-3', textColor: 'black', label: 'Pale' }),
+      h(QBtn, { id: 'palette-strong', color: 'teal-7', label: 'Teal' }),
+      h(QBtnGroup, { id: 'filled-group' }, () => ['One', 'Two'].map((label) => h(QBtn, { label, color: 'primary' }))),
+      h(QBtnGroup, { id: 'filled-unelevated-group', unelevated: true }, () => ['One', 'Two'].map((label) => h(QBtn, { label, color: 'primary', unelevated: true }))),
+      h('aside', { id: 'painted-drawer', class: 'q-drawer bg-primary', style: 'position:static' }, [
+        h(QExpansionItem, { id: 'painted-self', icon: svg, label: 'Self', headerClass: 'q-item--active' }, () => h(QItem, { clickable: true }, () => 'Child')),
+      ]),
+      ...[['shrink', h(QToolbar, {}, () => 'Bar')], ['expand', h(QToolbar, {}, () => 'Bar')], ['card', h(QCard, {}, () => h(QToolbar, {}, () => 'Bar'))]].map(([id, content]) =>
+        h('div', { id: `sticky-${id}`, class: `q-page-sticky row q-page-sticky--${id === 'expand' ? 'expand' : 'shrink'}` }, id === 'expand' ? [content] : [h('div', {}, [content])])),
+      h('div', { style: 'width:300px' }, [h(QCard, { id: 'local-dark', dark: true }, () => [h(QBtn, { label: 'In' }), h(QBar, { dark: true }, () => 'Bar')])]),
+      h(QBtn, { label: 'Dark menu' }, () => h(QMenu, { id: 'menu-dark', dark: true, noParentEvent: true, modelValue: state.menuDark, 'onUpdate:modelValue': (v) => { state.menuDark = v }, transitionDuration: 0 },
+        () => h(QItem, { clickable: true, dark: true }, () => h(QItemSection, {}, () => 'Dark item')))),
+      h('footer', { id: 'accent-dock', class: 'q-footer' }, [tabs({ activeColor: 'accent', indicatorColor: 'info' }, true)]),
+      tabs({ id: 'ink-tabs', class: 'ods-tabs--ink' }),
+      tabs({ id: 'icon-tabs' }, true),
+      ...dataTables(),
+      h('div', { style: 'display:grid;gap:8px' }, ['page', 'brand', 'info', 'positive', 'warning', 'negative'].map((wash) => {
+        const marks = () => h(QItem, { 'data-marks': wash }, () => h(QItemSection, {}, () => [h(QToggle, { modelValue: true, label: 'On' }), h(QSlider, { modelValue: 40 })]))
+        return ['page', 'brand'].includes(wash) ? h('div', { class: wash === 'brand' ? 'ods-surface-brand' : undefined }, [marks()]) : h(QBanner, { class: `bg-${wash}` }, marks)
+      })),
+      h('div', { style: 'display:flex;gap:40px' }, ['accent', undefined].map((textColor) => h(QBtn, { label: 'Badge' }, () => h(QBadge, { id: `badge-${textColor ?? 'auto'}`, floating: true, textColor }, () => '3')))),
+      ...['none', ...barRoles].map((role) => h('div', { 'data-progress': role, class: role === 'none' ? undefined : `bg-${role}`, style: 'padding:8px' }, [h(QLinearProgress, { value: 0.4 })])),
+      h(QList, { id: 'separator-list', bordered: true, separator: true }, () => [1, 2, 3, 4].map((index) => h(QItem, { clickable: true, active: index === 2 }, () => `Row ${index}`))),
+      h(QList, { id: 'virtual-list', separator: true }, () => h('div', { class: 'q-virtual-scroll__content' }, [1, 2].map((index) => h(QItem, {}, () => `Row ${index}`)))),
+      h(QList, { id: 'expansion-list', separator: true }, () => [undefined, undefined, 'ods-card', 'ods-card'].map((kind) => h(QExpansionItem, { label: 'Expand', class: kind }))),
+      h(QUploader, { id: 'uploader-files', ref: (node) => { window.zenUploader = node } }),
     ] })
     app.use(Quasar)
     app.mount('#app')
@@ -367,7 +410,9 @@ async function observe(page) {
     ['segmentActive', '#segments [aria-pressed="true"]'], ['segmentIdle', '#segments [aria-pressed="false"]'],
     ['menu', '.q-menu'], ['menuItem', '.q-menu .q-item--active'],
   ]) samples[name] = await read(page, selector, PAINT)
-  samples.menuMark = await read(page, '.q-menu .q-item--active', ['content', 'display', 'width', 'background-color'], '::before')
+  samples.menuMark = await read(page, '.q-menu .q-item--active', ['content', 'display', 'border-bottom-width', 'border-bottom-style', 'border-bottom-color'], '::after')
+  samples.menuCaption = await read(page, '.q-menu .q-item__label--caption', ['color'])
+  samples.menuGlass = await read(page, '.q-menu', ['backdrop-filter'])
   samples.activeLabel = await read(page, '.q-tab--active .q-tab__label', ['font-weight'])
   samples.idleLabel = await read(page, '.q-tab:not(.q-tab--active) .q-tab__label', ['font-weight'])
   samples.indicator = await read(page, '.q-tab--active .q-tab__indicator', ['display', 'height', 'width', 'background-color', 'opacity'])
@@ -390,13 +435,29 @@ const record = (scheme, label, ratio, minimum) => {
   assert.ok(ratio >= minimum, `${scheme} ${label}: computed contrast ${ratio.toFixed(3)} < ${minimum}`)
 }
 
-async function verifyIconSegments(page, scheme, group = '#icon-segments') {
+// At rest a selected part is a raised key, shown by an outset shadow; increased contrast and forced colours add a drawn mark.
+const layers = (shadow) => shadow === 'none' ? [] : shadow.split(/,(?![^(]*\))/).filter((layer) => !/rgba\(0, 0, 0, 0\)/.test(layer))
+const raised = (shadow) => layers(shadow).some((layer) => !layer.includes('inset'))
+
+async function verifyIconSegments(page, scheme, group = '#icon-segments', marks = false) {
   const selected = `${group} [aria-pressed="true"]`
   const idle = `${group} [aria-pressed="false"]`
   const properties = ['content', 'width', 'border-bottom-width', 'border-bottom-style', 'border-bottom-color']
   assert.equal(await page.locator(`${selected} .q-icon svg`).count(), 1)
   assert.equal(await page.locator(`${idle} .q-icon svg`).count(), 1)
   const mark = await read(page, selected, properties, '::after')
+  if (!marks) {
+    const [on, off] = await Promise.all([selected, idle].map((selector) => read(page, selector, ['box-shadow', 'background-color', 'color'])))
+    // An icon has no weight to show, so its 3:1 mark is drawn in every mode.
+    assert.ok(mark.content === '""' && mark['border-bottom-style'] === 'solid' && parseFloat(mark['border-bottom-width']) >= 2)
+    record(scheme, `${selected} mark`, paintContrast(mark['border-bottom-color'], opaque(on['background-color'], selected)), 3)
+    assert.equal((await read(page, idle, ['content'], '::after')).content, 'none')
+    if (!scheme.startsWith('reading')) assert.ok(raised(on['box-shadow']), `${scheme} selected icon is a raised key`)
+    assert.ok(!raised(off['box-shadow']), `${scheme} idle icon stays flat`)
+    assert.notDeepEqual(rgb(on['background-color']), rgb(off['background-color']), `${scheme} selected icon has its own face`)
+    for (const [selector, paint] of [[selected, on], [idle, off]]) record(scheme, `${selector} icon`, paintContrast(paint.color, await surface(page, selector)), 4.5)
+    return
+  }
   assert.equal(mark.content, '""', `${scheme} selected icon needs a persistent mark`)
   assert.equal(mark['border-bottom-style'], 'solid')
   assert.ok(parseFloat(mark.width) > 0 && parseFloat(mark['border-bottom-width']) >= 2)
@@ -409,7 +470,7 @@ async function verifyIconSegments(page, scheme, group = '#icon-segments') {
   }
 }
 
-async function verifyRoleSwitches(page, scheme) {
+async function verifyRoleSwitches(page, scheme, marks = false) {
   const canvas = opaque((await read(page, 'body', ['background-color']))['background-color'], scheme)
   for (const role of roles) {
     const selector = `#toggle-${role}[aria-checked="true"] .q-toggle__track`
@@ -418,10 +479,14 @@ async function verifyRoleSwitches(page, scheme) {
     const fill = opaque(track['background-color'], `${scheme} ${role} switch`)
     const roleFace = await read(page, `#fill-${role}`, ['background-color'])
     assert.deepEqual(fill, opaque(roleFace['background-color'], role))
-    const glyph = await read(page, selector, ['border-inline-start-color', 'border-inline-start-width', 'border-inline-start-style'], '::before')
+    record(scheme, `${role} switch track vs page`, contrast(fill, canvas), 3)
+    const glyph = await read(page, selector, ['content', 'border-inline-start-color', 'border-inline-start-width', 'border-inline-start-style'], '::before')
+    if (!marks) {
+      assert.equal(glyph.content, 'none', `${scheme} ${role} switch reads by its fill and thumb`)
+      continue
+    }
     assert.ok(parseFloat(glyph['border-inline-start-width']) >= 2)
     assert.equal(glyph['border-inline-start-style'], 'solid')
-    record(scheme, `${role} switch track vs page`, contrast(fill, canvas), 3)
     record(scheme, `${role} switch on glyph`, contrast(opaque(glyph['border-inline-start-color'], role), fill), 3)
   }
 }
@@ -465,10 +530,10 @@ async function locatorSurface(locator) {
   return layers.map(rgb).reduce((behind, face) => mix(face, behind, face[3]), [255, 255, 255]).slice(0, 3)
 }
 
-async function verifyRoleSelection(page, scheme, forced) {
+async function verifyRoleSelection(page, scheme, forced, marks = false) {
   const canvas = await surface(page, 'body')
   for (const role of roles) {
-    await verifyIconSegments(page, scheme, `#segment-${role}`)
+    await verifyIconSegments(page, scheme, `#segment-${role}`, marks)
     const rating = `#rating-${role}`
     const currentRating = `${rating} [aria-checked="true"] .q-rating__icon`
     const idleRating = `${rating} .q-rating__icon:not(.q-rating__icon--active)`
@@ -523,11 +588,12 @@ async function verifyRoleSelection(page, scheme, forced) {
       const icon = await read(page, `${selector} .q-toggle__thumb .q-icon`, ['color', 'opacity'])
       const glyph = await read(page, track, ['content', `${edge}-style`, `${edge}-color`], pseudo)
       const fill = await surface(page, track)
-      assert.equal(glyph.content, '""')
-      assert.equal(glyph[`${edge}-style`], style)
+      const drawn = marks || id === 'switch-mixed'
+      assert.equal(glyph.content, drawn ? '""' : 'none')
+      if (drawn) assert.equal(glyph[`${edge}-style`], style)
       assert.equal(icon.opacity, '1')
       if (id === 'switch-icon' && !forced) assert.deepEqual(fill, roleFill)
-      record(scheme, `${id} ${role} track mark`, paintContrast(glyph[`${edge}-color`], fill), 3)
+      if (drawn) record(scheme, `${id} ${role} track mark`, paintContrast(glyph[`${edge}-color`], fill), 3)
       record(scheme, `${id} ${role} thumb icon`, paintContrast(icon.color, opaque(thumb['background-color'], selector)), 3)
       const thumbBoundary = Math.max(paintContrast(thumb['background-color'], fill), paintContrast(thumb['border-top-color'], fill))
       record(scheme, `${id} ${role} thumb vs track`, thumbBoundary, 3)
@@ -544,7 +610,9 @@ async function verifyRoleSelection(page, scheme, forced) {
       assert.equal(await page.locator(`${selector} .q-slider__thumb`).count(), thumbs)
       for (let index = 0; index < thumbs; index++) {
         const thumb = await read(page, `${selector} .q-slider__thumb:nth-child(${index + 1} of .q-slider__thumb)`, PAINT)
-        record(scheme, `${id} ${role} thumb ${index + 1} vs well`, paintContrast(thumb['border-top-color'], unfilled), 3)
+        record(scheme, `${id} ${role} thumb ${index + 1} vs well`, Math.max(
+          paintContrast(thumb['background-color'], unfilled), paintContrast(thumb['border-top-color'], unfilled),
+        ), 3)
         record(scheme, `${id} ${role} thumb ${index + 1} vs fill`, Math.max(
           paintContrast(thumb['background-color'], filled), paintContrast(thumb['border-top-color'], filled),
         ), 3)
@@ -572,7 +640,11 @@ async function verifyChrome(page, scheme, forced, edges = false, reducedTranspar
     if (id === 'neutral-footer' && !reducedTransparency) assert.equal(rgb(chrome['background-color'])[3], 0)
     else opaque(chrome['background-color'], `${scheme} ${container}`)
     const trayPaint = await read(page, tabs, ['background-color', 'backdrop-filter'])
-    assert.equal(trayPaint['backdrop-filter'], 'none')
+    // The floating dock is the one frosted tray; every calmer mode paints it opaque.
+    const frosted = id === 'neutral-footer' && !forced && !edges && !reducedTransparency && !scheme.startsWith('reading')
+    if (frosted) assert.match(trayPaint['backdrop-filter'], /blur/)
+    else assert.equal(trayPaint['backdrop-filter'], 'none')
+    if (id === 'neutral-footer' && !frosted) opaque(trayPaint['background-color'], `${scheme} dock`)
     if (filled && id !== tray) assert.equal(rgb(trayPaint['background-color'])[3], 0)
     if (edges) {
       const edge = await read(page, tabs, ['border-top-color', 'border-top-width', 'border-top-style'])
@@ -610,6 +682,12 @@ async function verifyChrome(page, scheme, forced, edges = false, reducedTranspar
       assert.equal(indicator.opacity, '1')
       assert.ok(parseFloat(indicator.width) > 0 && parseFloat(indicator.height) >= 2)
       record(scheme, `${container} tab underline`, paintContrast(indicator['background-color'], await surface(page, active)), 3)
+      if (!filled && !edges) {
+        const key = await read(page, active, ['box-shadow', 'background-color'])
+        opaque(key['background-color'], `${scheme} ${id} key`)
+        if (!scheme.startsWith('reading')) assert.ok(raised(key['box-shadow']), `${scheme} ${id} active tab is a raised key`)
+        assert.notDeepEqual(await surface(page, active), await surface(page, tabs), `${scheme} ${id} key has its own face`)
+      }
     }
   }
 }
@@ -634,7 +712,7 @@ async function verifyColorPickerTabs(page, scheme) {
   }
 }
 
-async function verifyDestinations(page, scheme, forced) {
+async function verifyDestinations(page, scheme, forced, marks = false) {
   for (const [selector, pseudo, container] of [
     ['#list [data-current="true"]', '::before', '#list'],
     ['#drawer-list [data-current="true"]', '::before', '#drawer-list'],
@@ -643,6 +721,17 @@ async function verifyDestinations(page, scheme, forced) {
     ['#tree .q-tree__node--selected', '::after', '#tree'],
   ]) {
     const mark = await read(page, selector, ['content', 'width', 'height', 'display', 'background-color'], pseudo)
+    if (!marks) {
+      assert.equal(mark.content, 'none', `${scheme} ${selector} carries no rail at rest`)
+      const current = await read(page, selector, ['font-weight', 'background-color', 'box-shadow'])
+      const label = await page.locator(`${selector} .q-tree__node-header-content`).count()
+      const weight = label ? (await read(page, `${selector} .q-tree__node-header-content`, ['font-weight']))['font-weight'] : current['font-weight']
+      assert.ok(Number(weight) >= 600, `${scheme} ${selector} weight cue`)
+      assert.ok(rgb(current['background-color'])[3] > 0, `${scheme} ${selector} wash or key`)
+      if (selector.startsWith('#mini')) record(scheme, `${selector} current place vs ${container}`, contrast(await surface(page, selector), await surface(page, container)), 3)
+      if (selector.startsWith('#drawer-list') && !scheme.startsWith('reading')) assert.ok(raised(current['box-shadow']), `${scheme} ${selector} is a raised key`)
+      continue
+    }
     assert.equal(mark.content, '""')
     assert.notEqual(mark.display, 'none', `${scheme} ${selector} mark`)
     assert.ok(parseFloat(mark.width) >= 2 && parseFloat(mark.height) > 0)
@@ -656,7 +745,12 @@ async function verifyDestinations(page, scheme, forced) {
     const face = await surface(page, selector)
     const text = await read(page, selector, ['color'])
     record(scheme, `${design} current page text`, paintContrast(text.color, face), 4.5)
-    if (forced || ['flat', 'outline'].includes(design)) {
+    if (!marks && ['flat', 'outline'].includes(design)) {
+      const [mark, current, other] = await Promise.all([read(page, selector, ['content'], '::after'), read(page, selector, ['box-shadow', 'border-top-color']), read(page, `${container} .q-btn[aria-label="1"]`, ['box-shadow', 'border-top-color'])])
+      assert.equal(mark.content, 'none', `${scheme} ${design} current page carries no dash at rest`)
+      if (design === 'outline') assert.notDeepEqual(rgb(current['border-top-color']), rgb(other['border-top-color']), `${scheme} outlined current page keeps its ring`)
+      else if (!scheme.startsWith('reading')) assert.ok(raised(current['box-shadow']) && !raised(other['box-shadow']), `${scheme} flat current page is a raised key`)
+    } else if (forced || ['flat', 'outline'].includes(design)) {
       const mark = await read(page, selector, ['content', 'border-bottom-color', 'border-bottom-width', 'border-bottom-style'], '::after')
       assert.equal(mark.content, '""')
       assert.equal(mark['border-bottom-style'], 'solid')
@@ -712,17 +806,24 @@ async function verifyRoleControls(page, scheme, edges = false, { scope = '[data-
               layers(part), icon ? 3 : 4.5, true, opacity)
           }
           const mark = node.querySelector('.q-tab__indicator')
+          // A light key cannot sit on a role fill, so a tab there keeps its underline in every mode; soft banners take the key.
           if (mark && node.getAttribute('aria-selected') === 'true') {
             const paint = getComputedStyle(mark)
-            add('selection underline', paint.backgroundColor, layers(node), 3, paint.display !== 'none' && Number(paint.opacity) === 1)
+            const key = getComputedStyle(node)
+            const soft = node.closest('.q-banner:is(.bg-positive, .bg-negative, .bg-warning, .bg-info)')
+            if (soft && !edges) add('raised tab label', getComputedStyle(node.querySelector('.q-tab__label')).color, layers(node), 4.5, paint.display === 'none' && key.boxShadow !== 'none' && key.backgroundColor !== getComputedStyle(node.closest('.q-tabs')).backgroundColor && Number(getComputedStyle(node.querySelector('.q-tab__label')).fontWeight) >= 600)
+            else add('selection underline', paint.backgroundColor, layers(node), 3, paint.display !== 'none' && Number(paint.opacity) === 1)
           }
           if (node.matches('.q-item--active')) {
             const rail = getComputedStyle(node, '::before')
-            add('current item rail', rail.backgroundColor, layers(node), 3, rail.content === '""' && parseFloat(rail.width) >= 2)
+            if (edges) add('current item rail', rail.backgroundColor, layers(node), 3, rail.content === '""' && parseFloat(rail.width) >= 2)
+            else add('current item weight', getComputedStyle(node).color, layers(node), 4.5, rail.content === 'none' && Number(getComputedStyle(node).fontWeight) >= 600)
           }
           if (node.matches('.q-btn[aria-current="page"]:is(.q-btn--flat, .q-btn--outline), .q-btn-toggle .q-btn[aria-pressed="true"]')) {
             const dash = getComputedStyle(node, '::after')
-            add('selected action dash', dash.borderBottomColor, layers(node), 3, dash.content === '""' && parseFloat(dash.borderBottomWidth) >= 2)
+            // Every segment here holds an icon alone, so it keeps its drawn mark at rest.
+            if (edges || node.matches('.q-btn-toggle > *')) add('selected action dash', dash.borderBottomColor, layers(node), 3, dash.content === '""' && parseFloat(dash.borderBottomWidth) >= 2)
+            else add('selected action weight', getComputedStyle(node).color, layers(node), 4.5, dash.content === 'none' && Number(getComputedStyle(node).fontWeight) >= 600)
           }
           if (kind === 'rating') {
             const star = node.querySelector('.q-rating__icon--active')
@@ -826,6 +927,7 @@ async function verifyControlPerimeters(page, scheme) {
     ['#field-group .q-field:first-child .q-field__control', 'left'],
     ['#field-group .q-field:nth-child(2) .q-field__control', 'top'],
     ['#field-group .q-btn', 'right'],
+    ['#palette-pale'], ['#palette-strong'],
     ['#list [data-current="true"]', undefined, '#list'],
     ['#list [data-current="false"]', undefined, '#list'],
     ['#drawer', 'right'],
@@ -914,12 +1016,302 @@ async function verifyNotify(page, scheme, edges = false) {
 function verifyMenuMark(paint, scheme) {
   assert.equal(paint.menuMark.content, '""')
   assert.notEqual(paint.menuMark.display, 'none')
-  assert.ok(parseFloat(paint.menuMark.width) >= 2)
-  for (const part of ['menuItem', 'menu']) {
-    record(scheme, `current menu mark vs ${part}`, paintContrast(
-      paint.menuMark['background-color'], opaque(paint[part]['background-color'], part),
-    ), 3)
+  assert.ok(parseFloat(paint.menuMark['border-bottom-width']) >= 2 && paint.menuMark['border-bottom-style'] === 'solid')
+  record(scheme, 'current menu check vs menuItem', paintContrast(paint.menuMark['border-bottom-color'], opaque(paint.menuItem['background-color'], 'menuItem')), 3)
+  // Frost is measured over the worst backdrops it can float on.
+  const pane = rgb(paint.menu['background-color'])
+  for (const [name, behind] of Object.entries({ black: [0, 0, 0], white: [255, 255, 255], page: opaque(paint.page['background-color'], 'page') })) {
+    const seen = mix(pane, behind, pane[3])
+    record(scheme, `current menu check vs menu over ${name}`, paintContrast(paint.menuMark['border-bottom-color'], seen), 3)
+    record(scheme, `menu text over ${name}`, paintContrast(paint.menu.color, seen), 4.5)
+    record(scheme, `menu caption over ${name}`, paintContrast(paint.menuCaption.color, seen), 4.5)
   }
+}
+
+function verifyFrost(paint, scheme, frosted) {
+  if (frosted) assert.match(paint.menuGlass['backdrop-filter'], /blur/, `${scheme} menu is frosted`)
+  else {
+    assert.equal(paint.menuGlass['backdrop-filter'], 'none', `${scheme} menu drops its frost`)
+    opaque(paint.menu['background-color'], `${scheme} menu`)
+  }
+}
+
+// Captions and role text over the worst backdrops each floating pane can meet, at rest and on a hovered row.
+async function verifyPaneInks(page, scheme) {
+  await page.evaluate(() => window.zen.set({ menu: true, menuDark: true }))
+  await page.waitForSelector('#menu-dark', { state: 'visible' })
+  for (const [name, selector] of [['menu', '.q-menu:not(.q-menu--dark)'], ['dark menu', '#menu-dark'], ['dock', '#footer-tabs'], ['bar', '#sticky-shrink .q-toolbar']]) {
+    const { pane, hover, inks } = await page.evaluate(([selector, roles]) => {
+      const pane = document.querySelector(selector)
+      const probe = pane.appendChild(document.createElement('span'))
+      const inks = ['q-item__label--caption', 'ods-text-muted', ...roles.map((role) => `text-${role}`)].map((ink) => {
+        probe.className = ink
+        if (ink === 'q-item__label--caption') probe.style.color = 'var(--ods-fg-muted)'
+        else probe.removeAttribute('style')
+        return [ink, getComputedStyle(probe).color]
+      })
+      probe.style.background = 'color-mix(in srgb, var(--ods-fg-default) 6%, transparent)'
+      const hover = getComputedStyle(probe).backgroundColor
+      probe.remove()
+      return { pane: getComputedStyle(pane).backgroundColor, hover, inks }
+    }, [selector, roles])
+    const [face, tint] = [rgb(pane), rgb(hover)]
+    for (const [backdrop, behind] of Object.entries({ black: [0, 0, 0], white: [255, 255, 255] })) {
+      const seen = mix(face, behind, face[3])
+      for (const [ink, color] of inks) {
+        record(scheme, `${name} ${ink} over ${backdrop}`, paintContrast(color, seen), 4.5)
+        record(scheme, `${name} ${ink} over ${backdrop}, hovered`, paintContrast(color, mix(tint, seen, tint[3])), 4.5)
+      }
+    }
+  }
+  await page.evaluate(() => window.zen.set({ menu: false, menuDark: false }))
+  await page.waitForSelector('.q-menu', { state: 'detached' })
+  const stop = await read(page, '#accent-dock .q-tab--active', ['color'])
+  record(scheme, 'dock stop with its own active colour', paintContrast(stop.color, await surface(page, '#accent-dock .q-tab--active')), 4.5)
+}
+
+// The page light is decoration: every ink stays readable at its brightest point, and flat modes return to the plain page.
+async function verifyPageLight(page, scheme, plain) {
+  const { image, plainPage, washed, inks } = await page.evaluate((roles) => {
+    const probe = document.body.appendChild(document.createElement('span'))
+    const resolve = (property, value) => { probe.style[property] = value; return getComputedStyle(probe)[property] }
+    const light = {
+      image: getComputedStyle(document.body, '::before').backgroundImage,
+      plainPage: resolve('backgroundColor', 'var(--ods-surface-1)'),
+      washed: resolve('backgroundColor', 'color-mix(in srgb, var(--ods-surface-0) 45%, var(--ods-surface-1))'),
+      inks: ['default', 'strong', 'muted', ...roles].map((ink) => [ink, resolve('color', `var(--ods-fg-${ink})`)]),
+    }
+    probe.remove()
+    return light
+  }, roles)
+  if (plain) return assert.equal(image, 'none', `${scheme} page is plain`)
+  const halo = rgb(image.match(/radial-gradient\([^r]*(rgba?\([^)]*\))/)[1])
+  for (const [name, base] of [['page', plainPage], ['light corner', washed]])
+    for (const [ink, color] of inks) record(scheme, `${ink} text on the ${name}`, paintContrast(color, mix(halo, opaque(base, name), halo[3])), 4.5)
+}
+
+// Coral marks carry no text; the slider fill warms from its origin, and every stop stays readable on its groove, the page and a card.
+async function verifyCoral(page, scheme, flat) {
+  const resolve = (value, scope = 'body') => page.evaluate(([value, scope]) => {
+    const probe = document.querySelector(scope).appendChild(document.createElement('i'))
+    probe.style.color = value
+    const { color } = getComputedStyle(probe)
+    probe.remove()
+    return color
+  }, [value, scope])
+  const accent = rgb(await resolve('var(--ods-color-accent)'))
+  const coral = flat || scheme.includes('dark') ? accent : [207, 93, 58, 1]
+  const page_ = await surface(page, 'body')
+  const card = opaque(await resolve('var(--ods-bg-card)'), `${scheme} card`)
+  const track = opaque((await read(page, '#toggle-on .q-toggle__track', ['background-color']))['background-color'], `${scheme} coral switch`)
+  const warm = (base) => scheme.includes('dark') ? { coral: base, honey: [base[0] - 21, base[1] + 16, base[2] - 30, 1] } : { coral: [base[0] + 22, base[1] + 19, base[2] + 17, 1], honey: [base[0] - 6, base[1] + 45, base[2] - 9, 1] }
+  const near = (actual, expected, label) => actual.forEach((channel, index) => assert.ok(Math.abs(channel - expected[index]) < 1, `${scheme} ${label}: ${actual} vs ${expected}`))
+  near(track, coral, 'switch coral')
+  // An app's accent set on any container reaches every mark and gradient stop inside it.
+  const nested = [29, 78, 216, 1]
+  near(rgb((await read(page, '#toggle-override .q-toggle__track', ['background-color']))['background-color']), flat ? nested : warm(nested).coral, 'nested switch')
+  for (const [name, behind] of [['page', page_], ['card', card]]) record(scheme, `coral switch vs ${name}`, contrast(track, behind), 3)
+  for (const [id, direction] of [['slider', 'to right'], ['slider-reverse', 'to left'], ['slider-vertical', ''], ['slider-vertical-reverse', 'to top'], ['range', 'to right'], ['slider-override', 'to right']]) {
+    const base = id === 'slider-override' ? nested : accent
+    const expected = flat ? { coral: base } : warm(base)
+    const fill = await read(page, `#${id} .q-slider__selection`, ['background-color', 'background-image'])
+    near(rgb(fill['background-color']), expected.coral, `${id} coral`)
+    if (flat) { assert.equal(fill['background-image'], 'none', `${scheme} ${id} fill is flat`); continue }
+    const [, to, stops] = fill['background-image'].match(/^linear-gradient\((?:(to \w+), )?(.*)\)$/)
+    assert.equal(to ?? '', direction, `${scheme} ${id} fill direction`)
+    const [honey, end] = stops.match(/\w+\([^)]*\)/g).map(rgb)
+    near(end, expected.coral, `${id} fill end`)
+    near(honey, expected.honey, `${id} fill start`)
+    if (base === nested) continue
+    const groove = await surface(page, `#${id} .q-slider__inner`)
+    for (const step of [0, 0.25, 0.5, 0.75, 1]) {
+      const tone = mix(end, honey, step)
+      for (const [name, behind] of [['groove', groove], ['page', page_], ['card', card]]) record(scheme, `${id} fill at ${step} vs ${name}`, contrast(tone, behind), 3)
+    }
+  }
+}
+
+// Coral marks on every wash the library paints; a hovered row is a wash too.
+async function verifyCoralWashes(page, scheme) {
+  for (const item of await page.locator('[data-marks]').all()) {
+    const name = await item.getAttribute('data-marks')
+    if (name === 'page') await item.hover()
+    const behind = await locatorSurface(item)
+    record(scheme, `coral switch on the ${name} wash`, contrast(rgb(await item.locator('.q-toggle__track').evaluate((el) => getComputedStyle(el).backgroundColor)), behind), 3)
+    const gradient = await item.locator('.q-slider__selection').evaluate((el) => getComputedStyle(el).backgroundImage)
+    for (const [index, stop] of gradient.match(/\w+\([^()]*\)/g).map(rgb).entries()) record(scheme, `coral slider stop ${index} on the ${name} wash`, contrast(stop, behind), 3)
+  }
+  await page.mouse.move(0, 0)
+  for (const id of ['accent', 'auto']) record(scheme, `floating badge, ${id} text`, paintContrast((await read(page, `#badge-${id}`, ['color'])).color, await surface(page, `#badge-${id}`)), 4.5)
+}
+
+const textStart = (page, selector) => page.locator(selector).first().evaluate((element) => {
+  const range = document.createRange()
+  range.selectNodeContents(element)
+  return range.getBoundingClientRect().left
+})
+
+async function verifyTables(page, scheme) {
+  for (const role of barRoles) {
+    for (const cell of ['thead th', 'tbody td']) {
+      const selector = `#table-card-${role} ${cell}`
+      const locator = page.locator(selector).first()
+      record(scheme, `${role} card ${cell}`, paintContrast(await locator.evaluate((el) => getComputedStyle(el).color), await locatorSurface(locator)), 4.5)
+    }
+  }
+  const row = page.locator('#data-table tbody tr.selected')
+  const wash = () => locatorSurface(row.locator('td').nth(1))
+  const rest = await wash()
+  await row.hover()
+  const hovered = await wash()
+  const inks = await row.locator('td').nth(1).evaluate((cell) => ['muted', 'accent', 'positive', 'info'].map((ink) => {
+    const probe = cell.appendChild(document.createElement('i'))
+    probe.style.color = `var(--ods-fg-${ink})`
+    const { color } = getComputedStyle(probe)
+    probe.remove()
+    return [ink, color]
+  }))
+  for (const [ink, color] of inks) record(scheme, `${ink} text on a hovered selected row`, paintContrast(color, hovered), 4.5)
+  assert.deepEqual(hovered, rest, `${scheme} a selected row keeps its wash on hover`)
+  await page.mouse.move(0, 0)
+  for (const id of ['plain-table', 'dense-table']) assert.equal(await textStart(page, `#${id} .q-table__title`), await textStart(page, `#${id} thead th`), `${scheme} ${id} title lines up with its first column`)
+  const radii = (selector) => page.locator(selector).evaluateAll((cells) => cells.map((cell) => getComputedStyle(cell).borderEndStartRadius))
+  assert.ok((await radii('#cell-table td')).every((radius) => radius === '0px'), `${scheme} grid lines meet in square corners`)
+  assert.notEqual((await radii('#data-table tbody tr.selected > td'))[0], '0px', `${scheme} a selected row is rounded at its end`)
+}
+
+async function verifySeparators(page, scheme) {
+  const lines = (selector) => page.locator(selector).evaluateAll((items) => items.map((item) => {
+    const { borderTopLeftRadius, borderTopColor, borderTopWidth } = getComputedStyle(item)
+    return { radius: borderTopLeftRadius, line: borderTopWidth !== '0px' && !/rgba\(0, 0, 0, 0\)/.test(borderTopColor) }
+  }))
+  const rows = await lines('#separator-list > .q-item')
+  assert.deepEqual(rows.map(({ radius }) => radius !== '0px'), [false, true, false, false], `${scheme} only the current row is a pebble`)
+  assert.deepEqual(rows.map(({ line }) => line), [false, false, false, true], `${scheme} separators step back around the pebble`)
+  for (const { radius } of await lines('#virtual-list .q-item')) assert.equal(radius, '0px', `${scheme} virtual rows keep straight separators`)
+  const panels = await lines('#expansion-list > .q-expansion-item')
+  assert.deepEqual(panels.map(({ radius }) => radius !== '0px'), [false, false, true, true], `${scheme} expansion rows are straight, expansion cards rounded`)
+  assert.deepEqual(panels.map(({ line }) => line), [false, true, false, false], `${scheme} cards draw no separator`)
+}
+
+async function verifyProgress(page, scheme) {
+  for (const role of ['none', ...barRoles]) {
+    const bar = `[data-progress="${role}"] .q-linear-progress`
+    const [model, track, behind] = [await surface(page, `${bar}__model`), await surface(page, `${bar}__track`), await surface(page, `[data-progress="${role}"]`)]
+    record(scheme, `progress value on ${role}`, contrast(model, behind), 3)
+    record(scheme, `progress value vs its track on ${role}`, contrast(model, track), 3)
+  }
+}
+
+// Native parts whose own radius, clip or inset once disagreed with their frame.
+async function verifyJoints(page, scheme) {
+  const radius = async (selector) => (await read(page, selector, ['border-top-left-radius']))['border-top-left-radius']
+  assert.equal(await radius('#ink-tabs .q-tab--active'), await radius('#tabs .q-tab--active'), `${scheme} ink tabs share the tray's inner radius`)
+  opaque((await read(page, '#frame-color-picker .q-color-picker__header-banner', ['background-color']))['background-color'], `${scheme} strip behind the colour field`)
+  await page.evaluate(() => window.zenUploader.addFiles([new File(['a'], 'a.txt')]))
+  await page.waitForSelector('#uploader-files .q-uploader__file')
+  assert.equal((await read(page, '#uploader-files .q-uploader__file', ['overflow'])).overflow, 'hidden', `${scheme} file status stays inside its frame`)
+  const bar = await read(page, '#neutral-bar', ['padding-left', 'border-top-left-radius'])
+  assert.ok(parseFloat(bar['padding-left']) >= 12, `${scheme} bar text clears its rounded corner`)
+  await page.hover('#icon-tabs .q-tab--active')
+  assert.match((await read(page, '#icon-tabs .q-tab--active', ['background-image']))['background-image'], /gradient/, `${scheme} hover keeps the selected key face`)
+  await page.mouse.move(0, 0)
+}
+
+async function verifyForcedMarks(page, scheme) {
+  for (const surface_ of ['panel-primary', 'panel-accent', 'banner-info']) {
+    for (const checked of [true, false]) {
+      const ring = `[data-audit-surface="${surface_}"] [data-audit="QRadio-${checked}"] .q-radio__bg`
+      const paint = await read(page, ring, ['border-top-color', 'background-color'])
+      record(scheme, `${ring} forced ring`, contrast(rgb(paint['border-top-color']), opaque(paint['background-color'], ring)), 3)
+      record(scheme, `${ring} forced ring vs surface`, contrast(rgb(paint['border-top-color']), await surface(page, `[data-audit-surface="${surface_}"]`)), 3)
+    }
+  }
+  for (const role of ['none', 'primary']) {
+    const bar = `[data-progress="${role}"] .q-linear-progress`
+    const behind = await surface(page, `[data-progress="${role}"]`)
+    const frame = await read(page, bar, ['border-top-width', 'border-top-color'])
+    assert.ok(parseFloat(frame['border-top-width']) >= 1, `${scheme} ${bar} frame`)
+    record(scheme, `${bar} forced frame`, contrast(rgb(frame['border-top-color']), behind), 3)
+    record(scheme, `${bar} forced value`, contrast(await surface(page, `${bar}__model`), behind), 3)
+  }
+}
+
+// Reading keeps no decorative shadow on any element, and never moves a part away from its value.
+async function verifyFlat(page, scheme) {
+  const shadows = await page.evaluate(() => [...document.querySelectorAll('body, body *')].flatMap((element) => [null, '::before', '::after'].flatMap((pseudo) => {
+    const { boxShadow, content, display } = getComputedStyle(element, pseudo)
+    if (boxShadow === 'none' || display === 'none' || (pseudo && content === 'none') || element.closest('.q-color-picker__spectrum-circle')) return []
+    return [[`${element.className.baseVal ?? element.className}${pseudo ?? ''}`, boxShadow]]
+  })))
+  assert.deepEqual([...new Set(shadows.filter(([, shadow]) => layers(shadow).length).map(([name]) => name))], [], `${scheme} drops every decorative shadow`)
+  const gap = await page.evaluate(() => {
+    const [track, thumb] = ['.q-slider__track', '.q-slider__thumb'].map((part) => document.querySelector(`#slider ${part}`).getBoundingClientRect())
+    return Math.abs(thumb.left + thumb.width / 2 - (track.left + track.width * 0.4))
+  })
+  assert.ok(gap < 1, `${scheme} slider thumb sits on its value, off by ${gap}px`)
+}
+
+// Cases where a rule for one shape once leaked onto, or missed, its neighbour.
+async function verifyNeighbours(page, scheme, mode) {
+  const canvas = await surface(page, 'body')
+  for (const selector of ['#painted-self .q-item--active .q-icon', '#painted-self .q-item--active .q-expansion-item__toggle-icon']) {
+    record(scheme, `${selector} on its key`, paintContrast((await read(page, selector, ['color'])).color, await surface(page, '#painted-self .q-item--active')), 3)
+  }
+  for (const [id, frosted] of [['shrink', mode === 'rest'], ['expand', false], ['card', false]]) {
+    const bar = await read(page, `#sticky-${id} .q-toolbar`, ['backdrop-filter', 'box-shadow'])
+    assert.equal(/blur/.test(bar['backdrop-filter']), frosted, `${scheme} sticky ${id} toolbar frost`)
+    if (id !== 'shrink' || mode === 'reading') assert.ok(!raised(bar['box-shadow']), `${scheme} sticky ${id} toolbar keeps no floating shadow`)
+  }
+  const [bar, sticky] = await page.evaluate(() => ['#sticky-expand .q-toolbar', '#sticky-expand'].map((selector) => document.querySelector(selector).getBoundingClientRect().width))
+  assert.equal(bar, sticky, `${scheme} an expanded sticky toolbar stays full width`)
+  // A keyboard step, so programmatic focus shows its ring after pointer checks.
+  await page.keyboard.press('Tab')
+  for (const [button, face] of [['#filled-group .q-btn:first-child', true], ['#standard-group .q-btn', false]]) {
+    await page.focus(button)
+    const ring = await read(page, button, ['outline-color', 'outline-width', 'outline-style', 'outline-offset'])
+    assert.ok(parseFloat(ring['outline-width']) >= 2 && ring['outline-style'] === 'solid' && parseFloat(ring['outline-offset']) < 0, `${scheme} ${button} rings inside its face`)
+    record(scheme, `${button} focus ring`, paintContrast(ring['outline-color'], await surface(page, face ? button : '#standard-group')), 3)
+  }
+  assert.ok(!raised((await read(page, '#filled-unelevated-group', ['box-shadow']))['box-shadow']), `${scheme} an unelevated filled group stays flat`)
+  if (mode === 'rest') assert.ok(raised((await read(page, '#filled-group', ['box-shadow']))['box-shadow']), `${scheme} a filled group is raised`)
+  const segment = await read(page, '#segments [aria-pressed="true"]', ['content', 'border-bottom-width'], '::after')
+  assert.equal(segment.content, mode === 'enhanced' ? '""' : 'none', `${scheme} text segment mark`)
+  const satin = await read(page, '#fill-primary', ['background-image'], '::before')
+  if (mode === 'reading') {
+    assert.equal(satin['background-image'], 'none', `${scheme} drops the satin`)
+    // The dark card's literal paint, so a card that stayed light cannot agree with itself.
+    assert.deepEqual(await surface(page, '#local-dark'), [43, 40, 36], `${scheme} a local-dark card is dark`)
+    for (const selector of ['#local-dark', '#local-dark .q-btn']) {
+      assert.equal((await read(page, selector, ['border-top-color']))['border-top-color'], 'rgb(70, 64, 55)', `${scheme} ${selector} takes the dark edge`)
+    }
+  }
+  if (mode === 'rest') {
+    for (const selector of ['#tree .q-tree__node--selected']) record(scheme, `${selector} wash on the page`, contrast(await surface(page, selector), canvas), 1.12)
+    if (scheme === 'dark') assert.ok(contrast(await surface(page, '#neutral-bar'), canvas) < 3, 'dark bars stay dark')
+  }
+}
+
+// Computed colours cannot see the satin veil, so an app's own primary is sampled from pixels.
+async function verifyCustomPrimary(page, scheme) {
+  for (const [fill, ink] of [['#1976d2', '#ffffff'], ['#2e7d32', '#ffffff'], ['#ffc107', '#000000'], ['#808080', '#000000']]) {
+    await page.evaluate(([fill, ink]) => {
+      for (const [name, value] of [['--ods-color-primary', fill], ['--q-primary', fill], ['--ods-text-on-primary', ink]]) document.body.style.setProperty(name, value)
+    }, [fill, ink])
+    const shot = (await page.locator('#fill-primary').screenshot()).toString('base64')
+    const rows = await page.evaluate(async (data) => {
+      const image = new Image()
+      image.src = `data:image/png;base64,${data}`
+      await image.decode()
+      const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height })
+      const context = canvas.getContext('2d')
+      context.drawImage(image, 0, 0)
+      return [0.3, 0.4, 0.5, 0.6, 0.7].map((row) => [...context.getImageData(9, Math.round(image.height * row), 1, 1).data].slice(0, 3))
+    }, shot)
+    const text = ink === '#ffffff' ? [255, 255, 255] : [0, 0, 0]
+    for (const row of rows) record(scheme, `${fill} primary under its label`, contrast(row, text), 4.5)
+  }
+  await page.evaluate(() => document.body.removeAttribute('style'))
 }
 
 async function verifyGroupPerimeters(page, scheme, enhanced) {
@@ -949,6 +1341,8 @@ try {
     try {
       const paint = await observe(page)
       await verifyIconSegments(page, scheme)
+      await verifyNeighbours(page, scheme, 'rest')
+      await verifyCustomPrimary(page, scheme)
       await verifyRoleSwitches(page, scheme)
       await verifyRoleControls(page, scheme)
       await verifyNotify(page, scheme)
@@ -960,6 +1354,15 @@ try {
       await verifyDestinations(page, scheme, false)
       await verifyColorPickerTabs(page, scheme)
       await verifyGroupPerimeters(page, scheme, false)
+      verifyFrost(paint, scheme, true)
+      await verifyPaneInks(page, scheme)
+      await verifyPageLight(page, scheme, false)
+      await verifyCoral(page, scheme, false)
+      await verifyCoralWashes(page, scheme)
+      await verifyTables(page, scheme)
+      await verifySeparators(page, scheme)
+      await verifyProgress(page, scheme)
+      await verifyJoints(page, scheme)
 
       const cdp = await page.context().newCDPSession(page)
       await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }] })
@@ -969,6 +1372,7 @@ try {
         opaque(material['background-color'], `${scheme} reduced transparency ${selector}`)
         assert.equal(material['backdrop-filter'], 'none')
       }
+      verifyFrost(await observe(page), `${scheme} reduced transparency`, false)
       await verifyChrome(page, `${scheme} reduced transparency`, false, false, true)
       await verifyAuthorChrome(page, `${scheme} reduced transparency`, true)
       for (const id of ['transparent-toolbar', 'transparent-header', 'transparent-header-toolbar', 'transparent-dark-bar',
@@ -1045,14 +1449,16 @@ try {
         ['button', 'page'], ['field', 'page'], ['tabsTrack', 'page'], ['menu', 'page'], ['menuItem', 'menu'],
       ]
       for (const [part, behind] of boundaries) {
-        const ratio = paintContrast(paint[part]['border-top-color'], opaque(paint[behind]['background-color'], scheme))
+        const ratio = paintContrast(paint[part]['border-top-color'], rgb(paint[behind]['background-color']).slice(0, 3))
         assert.ok(ratio < 3, `${scheme} ${part} rest edge should be soft, got ${ratio.toFixed(3)}:1`)
       }
       for (const media of [{ contrast: 'more' }, { contrast: 'no-preference', forcedColors: 'active' }]) {
         await page.emulateMedia({ colorScheme: scheme, ...media })
         await verifyGroupPerimeters(page, `${scheme} ${media.forcedColors ?? media.contrast}`, true)
-        await verifyIconSegments(page, `${scheme} ${media.forcedColors ?? media.contrast}`)
         const medium = `${scheme} ${media.forcedColors ?? media.contrast}`
+        await verifyIconSegments(page, medium, '#icon-segments', true)
+        await verifyNeighbours(page, medium, 'enhanced')
+        if (media.contrast === 'more') await verifyRoleSwitches(page, medium, true)
         await verifyControlPerimeters(page, medium)
         if (media.contrast === 'more') {
           await verifyRoleControls(page, medium, true)
@@ -1060,11 +1466,18 @@ try {
           await verifyKeyboardParts(page, medium)
         }
         await verifyAuthorChrome(page, medium)
-        await verifyRoleSelection(page, medium, media.forcedColors === 'active')
+        await verifyRoleSelection(page, medium, media.forcedColors === 'active', true)
         await verifyChrome(page, medium, media.forcedColors === 'active', true)
-        await verifyDestinations(page, medium, media.forcedColors === 'active')
+        await verifyDestinations(page, medium, media.forcedColors === 'active', true)
         const enhanced = await observe(page)
         verifyMenuMark(enhanced, medium)
+        verifyFrost(enhanced, medium, false)
+        await verifyPageLight(page, medium, true)
+        if (media.contrast === 'more') { await verifyPaneInks(page, medium); await verifyCoral(page, medium, true); await verifyProgress(page, medium) } else await verifyForcedMarks(page, medium)
+        const over = (paint) => { const ink = rgb(paint); return mix(ink, opaque(enhanced.page['background-color'], medium), ink[3]) }
+        for (const [glyph, track] of [['glyphOn', 'toggleOn'], ['glyphOff', 'toggleOff']]) record(scheme, `${medium} ${glyph}`, paintContrast(enhanced[glyph], over(enhanced[track]['background-color'])), 3)
+        record(scheme, `${medium} active tab underline`, paintContrast(enhanced.indicator['background-color'], opaque(enhanced.tabActive['background-color'], medium)), 3)
+        assert.ok(parseFloat(enhanced.indicator.height) >= 2 && parseFloat(enhanced.indicator.width) < enhanced.activeTabWidth / 2, `${medium} underline is a short dash`)
         for (const [part, behind] of boundaries) {
           assert.ok(parseFloat(enhanced[part]['border-top-width']) >= 1, `${scheme} ${part} needs a boundary`)
           const ratio = paintContrast(enhanced[part]['border-top-color'], opaque(enhanced[behind]['background-color'], scheme))
@@ -1084,21 +1497,17 @@ try {
 
       // State indicators that are not text clear the 3:1 non-text minimum on what they sit on.
       record(scheme, 'switch on track vs page', contrast(opaque(paint.toggleOn['background-color'], `${scheme} switch on`), opaque(paint.page['background-color'], `${scheme} page`)), 3)
-      record(scheme, 'switch on glyph', paintContrast(paint.glyphOn, opaque(paint.toggleOn['background-color'], `${scheme} switch on`)), 3)
-      record(scheme, 'switch off glyph', paintContrast(paint.glyphOff, opaque(paint.toggleOff['background-color'], `${scheme} switch off`)), 3)
       record(scheme, 'checkbox checked vs page', contrast(opaque(paint.checkOn['background-color'], `${scheme} checked`), opaque(paint.page['background-color'], `${scheme} page`)), 3)
       record(scheme, 'slider value bubble', paintContrast(paint.bubbleText.color, opaque(paint.bubble['background-color'], `${scheme} bubble`)), 4.5)
-      record(scheme, 'active tab underline', paintContrast(paint.indicator['background-color'], opaque(paint.tabActive['background-color'], `${scheme} selected tab`)), 3)
 
-      // Tactile depth: raised faces lift, wells recess, and the active tab is a short drawn
-      // underline plus weight, never a full-width rail.
+      // Tactile depth: raised faces lift, wells recess, and the active tab is a raised key plus weight.
       assert.notEqual(paint.button['box-shadow'], 'none', `${scheme} button keeps gentle raised depth`)
       assert.match(paint.field['box-shadow'], /inset/, `${scheme} field keeps a recessed well`)
       assert.match(paint.toggleOff['box-shadow'], /inset/, `${scheme} switch track is a recessed well`)
       assert.match(paint.checkOff['box-shadow'], /inset/, `${scheme} checkbox is a recessed well`)
-      assert.doesNotMatch(paint.tabsTrack['box-shadow'], /^inset/, `${scheme} tabs tray is raised`)
-      assert.equal(paint.indicator.opacity, '1', `${scheme} active tab shows its underline`)
-      assert.ok(parseFloat(paint.indicator.height) >= 2 && parseFloat(paint.indicator.width) < paint.activeTabWidth / 2, `${scheme} underline is a short dash (${paint.indicator.width} of ${paint.activeTabWidth}px)`)
+      assert.match(paint.tabsTrack['box-shadow'], /inset/, `${scheme} tabs tray is a recessed track`)
+      assert.ok(!raised(paint.tabsTrack['box-shadow']) && raised(paint.tabActive['box-shadow']), `${scheme} active tab rises out of its track`)
+      assert.equal(paint.indicator.display, 'none', `${scheme} active tab draws no bar at rest`)
       assert.equal(paint.fieldAfter, 'none', `${scheme} Zen paints no field focus bar`)
       assert.ok(Number(paint.activeLabel['font-weight']) > Number(paint.idleLabel['font-weight']), `${scheme} active tab carries a non-colour weight cue (${paint.activeLabel['font-weight']} vs ${paint.idleLabel['font-weight']})`)
       assert.ok(Number(paint.segmentActive['font-weight']) > Number(paint.segmentIdle['font-weight']), `${scheme} active segment carries a weight cue`)
@@ -1118,18 +1527,22 @@ try {
   }
 
   // Reading presentation: decorative depth and motion gone, boundaries intact.
-  for (const [scheme, bodyClass] of [['light', 'ods-ui ods-variant-zen ods-reading'], ['dark', 'ods-ui ods-variant-zen ods-theme-dark ods-reading']].filter(([scheme]) => only(scheme))) {
+  for (const [scheme, bodyClass] of [['light', 'ods-ui ods-variant-zen ods-theme-light ods-reading'], ['dark', 'ods-ui ods-variant-zen ods-theme-dark ods-reading']].filter(([scheme]) => only(scheme))) {
     const page = await mount(browser, bodyClass)
     try {
       const paint = await observe(page)
+      await verifyPageLight(page, `reading ${scheme}`, true)
+      await verifyFlat(page, `reading ${scheme}`)
       await verifyIconSegments(page, `reading ${scheme}`)
+      await verifyNeighbours(page, `reading ${scheme}`, 'reading')
       await verifyRoleSwitches(page, `reading ${scheme}`)
       await verifyRoleSelection(page, `reading ${scheme}`, false)
       await verifyChrome(page, `reading ${scheme}`, false)
       await verifyDestinations(page, `reading ${scheme}`, false)
       verifyMenuMark(paint, `reading ${scheme}`)
+      verifyFrost(paint, `reading ${scheme}`, false)
       for (const [label, sample] of [['button', paint.button], ['field', paint.field], ['tabs tray', paint.tabsTrack], ['menu', paint.menu], ['switch track', paint.toggleOff], ['checkbox well', paint.checkOff]]) {
-        assert.equal(sample['box-shadow'], 'none', `reading ${scheme} ${label} must drop decorative depth`)
+        assert.deepEqual(layers(sample['box-shadow']), [], `reading ${scheme} ${label} must drop decorative depth`)
         assert.ok(parseFloat(sample['border-top-width']) >= 1, `reading ${scheme} ${label} must keep its boundary`)
         opaque(sample['background-color'], `reading ${scheme} ${label}`)
       }

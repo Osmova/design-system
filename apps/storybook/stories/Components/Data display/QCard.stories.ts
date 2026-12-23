@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Data display/QCard' } satisfies Meta
+export default { title: 'Components/Data display/QCard', tags: ['autodocs'], parameters: docs('The content surface: sections, actions and separators.', 'vue-components/card') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-card',

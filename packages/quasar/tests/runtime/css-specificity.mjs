@@ -43,6 +43,7 @@ glass|.q-item|false|min-height|min-height
 glass|.q-item|false|padding|padding-inline
 ink|.q-btn|false|background|background
 ink|.q-btn|false|border|border
+ink|.q-btn|false|border|border-image
 ink|.q-btn|false|box-shadow|box-shadow
 ink|.q-btn|false|color|color
 ink|.q-carousel__navigation-icon--active|false|color|color

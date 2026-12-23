@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories, ICONS, COLORS, SIZES } from '../../component'
+import { componentStories, ICONS, COLORS, SIZES, docs } from '../../component'
 
-export default { title: 'Components/Data display/QChip' } satisfies Meta
+export default { title: 'Components/Data display/QChip', tags: ['autodocs'], parameters: docs('A compact token for a filter, tag or choice; soft role tint with color.', 'vue-components/chip') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-chip',

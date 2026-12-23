@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories } from '../../component'
+import { componentStories, docs } from '../../component'
 
-export default { title: 'Components/Media and layout/QSplitter' } satisfies Meta
+export default { title: 'Components/Media and layout/QSplitter', tags: ['autodocs'], parameters: docs('Two panes with a draggable divider.', 'vue-components/splitter') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-splitter',

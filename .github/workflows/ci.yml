@@ -41,7 +41,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # The parity gates build v0.12.1 and the frozen reference commit.
+          fetch-depth: 0 # The parity gates build the token release and the frozen reference commit.
       - uses: ./.github/actions/setup
         with:
           browser: 'true'
@@ -110,6 +110,10 @@ jobs:
             run: ODS_ZEN_SCHEME=light node packages/quasar/tests/runtime/zen-browser.mjs
           - name: zen-dark
             run: ODS_ZEN_SCHEME=dark node packages/quasar/tests/runtime/zen-browser.mjs
+          - name: ink-light
+            run: ODS_INK_SCHEME=light node packages/quasar/tests/runtime/ink-browser.mjs
+          - name: ink-dark
+            run: ODS_INK_SCHEME=dark node packages/quasar/tests/runtime/ink-browser.mjs
           - name: parity
             run: pnpm test:runtime:parity:browser
     name: runtime (${{ matrix.name }})

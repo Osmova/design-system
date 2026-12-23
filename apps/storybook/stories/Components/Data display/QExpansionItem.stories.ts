@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories, ICONS } from '../../component'
+import { componentStories, ICONS, docs } from '../../component'
 
-export default { title: 'Components/Data display/QExpansionItem' } satisfies Meta
+export default { title: 'Components/Data display/QExpansionItem', tags: ['autodocs'], parameters: docs('A list item that expands to show more content.', 'vue-components/expansion-item') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-expansion-item',

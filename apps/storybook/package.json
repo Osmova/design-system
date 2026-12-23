@@ -17,6 +17,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.61.0",
+    "@storybook/addon-a11y": "10.6.1",
     "@storybook/addon-docs": "10.6.1",
     "@storybook/vue3-vite": "10.6.1",
     "@types/node": "^24.19.1",

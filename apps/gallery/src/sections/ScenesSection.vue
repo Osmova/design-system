@@ -27,7 +27,7 @@ const scenes: Scene[] = [
     label: 'Ink',
     tagline: 'Paper and ink',
     wallpaper: wallpaper('ink'),
-    detail: 'One ink on flat paper: crisp strokes, inverted selection, patterns instead of tints.',
+    detail: 'One ink on paper: crisp strokes, washed selection, patterns instead of tints.',
   },
   {
     variant: 'one',

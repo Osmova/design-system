@@ -211,16 +211,16 @@ test.describe('ODS optional QWindow extension', () => {
     expect(metrics.scroll).toBeGreaterThan(metrics.client)
   })
 
-  test('Ink windows keep the focus-block surface and One windows sit on the transient surface', async ({ page }) => {
+  test('Ink windows are paper sheets and One windows sit on the transient surface', async ({ page }) => {
     await page.goto('/#window')
     const windowShell = page.locator('.ods-window').filter({ hasText: 'ODS window shell' })
     for (const mode of ['light', 'dark'] as const) {
-      for (const [variant, token] of [['ink', '--ods-surface-focus-block'], ['one', '--ods-surface-transient']] as const) {
+      for (const [variant, token] of [['ink', '--ods-surface-0'], ['one', '--ods-surface-transient']] as const) {
         await forceTheme(page, mode, variant)
         expect.soft(await windowShell.evaluate((el) => getComputedStyle(el).backgroundColor), `${mode}/${variant} window background`).toBe(await resolvedColor(page, token))
       }
       await forceTheme(page, mode, 'ink')
-      expect.soft(await windowShell.locator('.ods-window__titlebar').evaluate((el) => getComputedStyle(el).backgroundColor), `${mode}/ink window titlebar background`).toBe(await resolvedColor(page, '--ods-surface-focus-block'))
+      expect.soft(await windowShell.locator('.ods-window__titlebar').evaluate((el) => getComputedStyle(el).backgroundColor), `${mode}/ink window titlebar stays on the sheet`).toBe('rgba(0, 0, 0, 0)')
     }
   })
 

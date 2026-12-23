@@ -1,6 +1,6 @@
 // Quasar parity gates on the frozen legacy artifact list; checks generated Sass is fresh and builds the candidate CSS first.
 // Usage: check-quasar-parity.mjs [--reference <commit>] [--token-reference <tag>]
-// (i)  the @layer ods.tokens content of every variant file (unlayered and layered) equals v0.12.1 after the rename map;
+// (i)  the @layer ods.tokens content of every variant file (unlayered and layered) equals the tokenReference release after the rename map;
 // (ii) every frozen Quasar artifact is byte-identical to the build of the reference commit.
 // The frozen list must also equal the CSS the reference build publishes, so it cannot shrink with the core variant list.
 // Extensions are compiled from source (they ship as SCSS); everything else is read from the fresh dist/css.

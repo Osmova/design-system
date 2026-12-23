@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/vue3-vite'
-import { componentStories, ICONS } from '../../component'
+import { componentStories, ICONS, docs } from '../../component'
 
-export default { title: 'Components/Forms/QRating' } satisfies Meta
+export default { title: 'Components/Forms/QRating', tags: ['autodocs'], parameters: docs('A row of icons for a rating value.', 'vue-components/rating') } satisfies Meta
 
 const c = componentStories({
   tag: 'q-rating',
