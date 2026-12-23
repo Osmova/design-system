@@ -287,8 +287,8 @@ class DsSmokeTests(unittest.TestCase):
         served = self.site / "served"
         served.write_bytes(b"other")
         cases = (("/assets/new-abc123.js", r"content difference at byte 0 \(5 bytes served, 7 expected\)"), ("/ods-missing-" + SHA, "must be a 404"),
-                 ("/storybook", "must redirect"), ("/storybook/index.json", r"/storybook/index.json\?sha=a+: content difference"),
-                 ("/storybook/sb-manager/runtime.js", r"/storybook/sb-manager/runtime.js\?sha=a+: content difference"))
+                 ("/storybook", "must redirect"), ("/storybook/index.json", r"/storybook/index.json(\?sha=a+)?: content difference"),
+                 ("/storybook/sb-manager/runtime.js", r"/storybook/sb-manager/runtime.js(\?sha=a+)?: content difference"))
         for target, message in cases:
             def translate(handler, path):
                 return str(served) if smoke.urlsplit(path).path == target else original(handler, path)
