@@ -668,7 +668,7 @@ $role-fill: (
     #{$ink} :is(.q-skeleton, .q-drawer__backdrop, .q-dialog__backdrop) { background: Canvas; }
     #{$ink} :is(.q-item:is(.q-item--active, .q-router-link--exact-active), .q-tree__node-header.q-tree__node--selected, .q-tabs--vertical .q-tab.q-tab--active, .q-time__header-ampm .q-time__link--active, .q-chip.q-chip--selected), #{$ink} .q-table tbody tr.selected > td { --_qds-ink-system: HighlightText; color: HighlightText; background: Highlight; forced-color-adjust: none; }
     // A coloured chip keeps the system sheet; its fill would beat the highlight.
-    #{$ink} .q-chip.q-chip--selected[class*='bg-'] { border: 2px solid Highlight; color: CanvasText; forced-color-adjust: auto; }
+    #{$ink} .q-chip.q-chip--selected[class*='bg-'] { --qds-bg-layer: Canvas; border: 2px solid Highlight; color: CanvasText; forced-color-adjust: auto; }
     #{$ink} :is(.q-btn-toggle > .q-btn.q-btn-item:is([aria-pressed='true'], .q-btn--active, .qds-active), .q-pagination .q-btn[aria-current='page'], .q-date .q-btn.bg-primary:not(.q-btn--flat, .q-btn--outline)) {
       --qds-segmented-thumb-bg: Highlight;
       --qds-segmented-thumb-fg: HighlightText;

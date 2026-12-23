@@ -332,11 +332,12 @@ async function mount(browser, bodyClass) {
         h('div', { id: `sticky-${id}`, class: `q-page-sticky row q-page-sticky--${id === 'expand' ? 'expand' : 'shrink'}` }, id === 'expand' ? [content] : [h('div', {}, [content])])),
       h('div', { style: 'width:300px' }, [h(QCard, { id: 'local-dark', dark: true }, () => [h(QBtn, { label: 'In' }), h(QBar, { dark: true }, () => 'Bar')])]),
       h(QBtn, { label: 'Dark menu' }, () => h(QMenu, { id: 'menu-dark', dark: true, noParentEvent: true, modelValue: state.menuDark, 'onUpdate:modelValue': (v) => { state.menuDark = v }, transitionDuration: 0 },
-        () => [h(QItem, { clickable: true, dark: true }, () => h(QItemSection, {}, () => 'Dark item')), h(QList, { id: 'menu-dark-list', dark: true }, () => h(QItem, { clickable: true }, () => 'Listed')), h(QToggle, { id: 'menu-dark-switch', modelValue: true })])),
+        () => [h(QItem, { clickable: true, dark: true }, () => h(QItemSection, {}, () => 'Dark item')), h(QList, { id: 'menu-dark-list', dark: true }, () => h(QItem, { clickable: true }, () => 'Listed')), h(QToggle, { id: 'menu-dark-switch', modelValue: true }), h(QCard, { id: 'menu-dark-card', class: 'bg-primary' }, () => h(QToggle, { modelValue: true }))])),
       h('footer', { id: 'accent-dock', class: 'q-footer' }, [tabs({ activeColor: 'accent', indicatorColor: 'info' }, true)]),
       tabs({ id: 'ink-tabs', class: 'qds-tabs--ink' }),
       tabs({ id: 'icon-tabs' }, true),
       h(QTabs, { id: 'slot-tabs', modelValue: 'a' }, () => ['a', 'b'].map((name) => h(QTab, { name, 'aria-label': name }, () => h('i', {}, '•')))),
+      h(QCard, {}, () => h(Quasar.QCardSection, { id: 'role-header', class: 'qds-card__header--accent bg-primary' }, () => 'Header')),
       h(QCard, {}, () => h(QTable, { id: 'dark-table', dark: true, rows, columns, rowKey: 'name' })),
       ...dataTables(),
       h('div', { style: 'display:grid;gap:8px' }, ['page', 'brand', 'header', 'info', 'positive', 'warning', 'negative'].map((wash) => {
@@ -1074,6 +1075,8 @@ async function verifyPaneInks(page, scheme) {
     const pane = rgb(face['background-color']), seen = mix(pane, behind, pane[3])
     record(scheme, `switch edge on the dark menu over ${behind[0]}`, paintContrast(edge['border-top-color'], mix(rgb(face.color), seen, 0.06)), 3)
   }
+  const card = await read(page, '#menu-dark-card .q-toggle__track', ['border-top-color'])
+  record(scheme, 'switch edge on a primary card in the dark menu', paintContrast(card['border-top-color'], opaque((await read(page, '#menu-dark-card', ['background-color']))['background-color'], 'menu card')), 3)
   const light = await page.evaluate(() => {
     const pane = document.querySelector('.q-menu:not(.q-menu--dark)'), copy = pane.appendChild(document.querySelector('#toggle-on').cloneNode(true))
     const paint = [getComputedStyle(pane).backgroundColor, getComputedStyle(pane).color, getComputedStyle(copy.querySelector('.q-toggle__track')).borderTopColor]
@@ -1187,6 +1190,7 @@ async function verifyTables(page, scheme) {
     const locator = page.locator(`#dark-table ${cell}`).first()
     record(scheme, `dark table on a card ${cell}`, paintContrast(await locator.evaluate((el) => getComputedStyle(el).color), await locatorSurface(locator)), 4.5)
   }
+  record(scheme, 'accent header on a primary fill', paintContrast((await read(page, '#role-header', ['color'])).color, await surface(page, '#role-header')), 4.5)
   assert.notEqual((await read(page, '#slot-tabs .q-tab--active .q-tab__indicator', ['display'])).display, 'none', `${scheme} a tab without a label draws its mark`)
   const row = page.locator('#data-table tbody tr.selected')
   const wash = () => locatorSurface(row.locator('td').nth(1))

@@ -41,7 +41,7 @@ $chrome: ':is(.q-header, .q-footer, .q-toolbar, .q-bar)';
 $role-fill: ':is(.bg-primary, .bg-secondary, .bg-accent, .bg-positive, .bg-negative, .bg-warning, .bg-info, .bg-dark)';
 $surface: ':is(#{$role-fill}, .q-bar--dark)';
 // Notify and soft banners are repainted as neutral washes by the shared layer.
-$soft-wash: '.q-notification, .qds-card__header--accent, .qds-card-header--accent, .q-banner:where(.bg-positive, .bg-negative, .bg-warning, .bg-info)';
+$soft-wash: '.q-notification, .q-banner:where(.bg-positive, .bg-negative, .bg-warning, .bg-info)';
 $painted-surface: '#{$surface}:not(.q-btn, .q-chip, .q-badge, .q-toggle__track, .q-slider__selection, #{$soft-wash})';
 $surface-ink: var(--_qds-zen-surface-ink, var(--qds-fg-default));
 $surface-edge: var(--_qds-zen-surface-ink, var(--qds-stroke-strong));
@@ -276,7 +276,7 @@ $ease: var(--qds-motion-fast);
   #{$zen} .q-slider--v .q-slider__selection { --_qds-zen-fill-to: to bottom; }
   #{$zen} .q-slider--v .q-slider__selection[style*='bottom:'] { --_qds-zen-fill-to: to top; }
   // The lighter coral falls under 3:1 on a wash.
-  #{$zen} :is(#{$selected-item}, .q-item:not(.disabled):hover, .q-table tr.selected, .qds-option-group--card, .qds-surface-brand, #{$soft-wash}) { --_qds-zen-lit: 0; }
+  #{$zen} :is(#{$selected-item}, .q-item:not(.disabled):hover, .q-table tr.selected, .qds-option-group--card, .qds-surface-brand, .qds-card__header--accent, .qds-card-header--accent, #{$soft-wash}) { --_qds-zen-lit: 0; }
   #{$zen} :is(.q-checkbox .q-checkbox__bg, .q-radio .q-radio__bg) { background: #{$base}; box-shadow: #{$well}; transition: background-color #{$ease}, box-shadow #{$ease}; }
   #{$zen} .q-checkbox .q-checkbox__bg { border-color: var(--qds-stroke-strong); border-radius: var(--qds-radius-sm); }
   #{$zen} .q-radio__inner--falsy { color: var(--qds-stroke-strong); }
@@ -646,7 +646,7 @@ $ease: var(--qds-motion-fast);
       --qds-fg-brand: var(--qds-fg-primary);
     }
     // Coral alone falls under 3:1 over a strong backdrop.
-    #{$zen} :is(.q-menu, #{$page-bar}) .q-toggle .q-toggle__inner--truthy .q-toggle__track { border-color: color-mix(in srgb, currentColor 60%, var(--qds-fg-strong)); }
+    #{$zen} :is(.q-menu, #{$page-bar}) .q-toggle .q-toggle__inner--truthy .q-toggle__track { border-color: var(--_qds-zen-surface-ink, color-mix(in srgb, currentColor 60%, var(--qds-fg-strong))); }
   }
   @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
     #{$panes} { background: #{$raised}; -webkit-backdrop-filter: none; backdrop-filter: none; }

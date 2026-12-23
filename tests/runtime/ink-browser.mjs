@@ -706,7 +706,7 @@ try {
     try {
       await cases(page)
       const get = async (selector, property, pseudo) => (await read(page, selector, [property], pseudo))[property]
-      const system = await page.evaluate(() => Object.fromEntries(['CanvasText', 'GrayText', 'Highlight', 'HighlightText'].map((name) => {
+      const system = await page.evaluate(() => Object.fromEntries(['Canvas', 'CanvasText', 'GrayText', 'Highlight', 'HighlightText'].map((name) => {
         const probe = document.body.appendChild(document.createElement('i')); probe.style.cssText = `color:${name};forced-color-adjust:none`
         const value = getComputedStyle(probe).color; probe.remove(); return [name, value]
       })))
@@ -726,7 +726,7 @@ try {
       for (const selector of ['#f-chip', '#f-chip-white', '#f-card', '#f-expansion-1', '.q-badge']) {
         assert.deepEqual([await get(selector, 'border-top-style'), await get(selector, 'border-top-width'), await get(selector, 'border-top-color')], ['solid', '1px', system.CanvasText], `forced ${colorScheme}: ${selector} has a system border`)
       }
-      for (const id of ['f-picked-grey', 'f-picked-white']) assert.deepEqual([await get(`#${id}`, 'color'), await get(`#${id}`, 'border-top-color'), await get(`#${id}`, 'border-top-width')], [system.CanvasText, system.Highlight, '2px'], `forced ${colorScheme}: ${id} is framed by the highlight`)
+      for (const id of ['f-picked-grey', 'f-picked-white']) assert.deepEqual([await get(`#${id}`, 'color'), await get(`#${id}`, 'background-color'), await get(`#${id}`, 'border-top-color'), await get(`#${id}`, 'border-top-width')], [system.CanvasText, system.Canvas, system.Highlight, '2px'], `forced ${colorScheme}: ${id} is framed by the highlight`)
       assert.equal(await get('#f-picked-plain', 'background-color'), system.Highlight, `forced ${colorScheme}: a plain picked chip is highlighted`)
       for (const selector of ['#c-link', '#c-chip', '#f-chip']) assert.equal(await get(selector, 'content', '::before'), 'none', `forced ${colorScheme}: ${selector} drops its wash`)
       assert.equal(await get('#c-lines tr.selected .q-checkbox__bg', 'background-color', '::before'), system.HighlightText, `forced ${colorScheme}: marks follow a highlighted row`)
