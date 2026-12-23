@@ -6,7 +6,6 @@ import { PALETTE_ATTRS, PINNED_CASES, VARIANTS, paletteCases, scanPalettes } fro
 const require = createRequire(import.meta.url)
 const SCHEMES = ['light', 'dark']
 const ROLES = ['primary', 'secondary', 'accent', 'neutral', 'info', 'success', 'warning', 'error']
-const NONE = new Set(['ink'])
 const report = {}
 
 const cdnFiles = {
@@ -219,17 +218,6 @@ test.afterAll(() => {
   writeFileSync('test-results/theme-report.json', `${JSON.stringify({ ...previous, ...report }, null, 2)}\n`)
 })
 
-// Case/scheme keys, left applied, where the error role no longer resolves to fg-negative.
-async function* overriddenCases(page) {
-  for (const { variant, attrs, label } of CASES) {
-    for (const scheme of SCHEMES) {
-      await measure(page, variant, scheme, attrs)
-      if (await page.evaluate(() => window.ods.probe('background-color:var(--color-error)', 'backgroundColor')
-        !== window.ods.probe('background-color:var(--ods-fg-negative)', 'backgroundColor'))) yield `${label}/${scheme}`
-    }
-  }
-}
-
 test('the gate runs every palette the compiled token CSS declares, quoted or not', async ({ page }) => {
   const declared = await page.evaluate(([css, attrs]) => {
     const sheet = new CSSStyleSheet()
@@ -264,8 +252,8 @@ for (const [path, url] of [['plugin', '/index.html'], ['plugin-reverse', '/rever
         states[key] = report[path][key].states = await measureStates(page)
         expect.soft(m.colorScheme, key).toBe(scheme)
         expect.soft(Object.keys(m.roles)).toHaveLength(8)
-        if (!NONE.has(variant)) expect.soft(failures, key).toEqual([])
-        else expect.soft(report[path][key], `${key}: the collapse behind the none exception`).toMatchObject({ failures: [], distinctRoleFills: 2, distinctBaseLevels: 1, neutralButtonOnPage: 'same fill' })
+        expect.soft(failures, key).toEqual([])
+        if (variant === 'ink') expect.soft(report[path][key], `${key}: one ink plus the error red, on sheets lighter than the page`).toMatchObject({ distinctRoleFills: 2, distinctBaseLevels: 2, neutralButtonOnPage: 'distinct fill' })
         expect.soft(m.tailwind, key).toEqual({ bg: true, fg: true, height: true, radius: true })
         expect.soft(m.customVariants, key).toEqual({ app: VARIANTS.indexOf(variant) + 1, portal: VARIANTS.indexOf(variant) + 1, portalUnderBody: true })
         expect.soft(m.scheme, key).toEqual(scheme === 'dark'
@@ -282,46 +270,26 @@ for (const [path, url] of [['plugin', '/index.html'], ['plugin-reverse', '/rever
   })
 }
 
-test('the shadcn error override applies only where fg-negative still fails, so it cannot outlive the token fix', async ({ page }) => {
+test('the error role is fg-negative on every palette', async ({ page }) => {
   await page.goto('/index.html')
-  const applied = []
-  for await (const key of overriddenCases(page)) {
-    applied.push(key)
-    const rest = await page.evaluate(() => {
-      const { over, contrast, probe } = window.ods
-      const box = Object.assign(document.createElement('div'), { id: 'without-override' })
-      box.style.setProperty('--color-error', 'var(--ods-fg-negative)')
-      box.innerHTML = '<button id="cf-fill" class="btn btn-error">Error</button><button id="cf-outline" class="btn btn-error btn-outline">Error</button>'
-      document.getElementById('app').append(box)
-      const base = window.ods.base100()
-      const fill = getComputedStyle(document.getElementById('cf-fill'))
-      const bg = over(fill.backgroundColor, window.ods.page())
-      return {
-        active: getComputedStyle(document.getElementById('btn-error')).backgroundColor === probe('background-color:var(--ods-shadcn-destructive)', 'backgroundColor'),
-        outline: contrast(over(getComputedStyle(document.getElementById('cf-outline')).color, base), base),
-        fill: contrast(over(fill.color, bg), bg),
-      }
-    })
-    await page.hover('#cf-fill')
-    const hover = await filled(page, '#cf-fill', ':hover')
-    await page.mouse.down()
-    const pressed = await filled(page, '#cf-fill', ':active')
-    await page.mouse.up()
-    await page.mouse.move(0, 0)
-    await page.evaluate(() => document.getElementById('without-override').remove())
-    expect.soft(rest.active, `${key}: the override sets the error role`).toBe(true)
-    expect.soft(hover.matches && pressed.matches, `${key}: pointer states applied`).toBe(true)
-    expect.soft(Math.min(rest.outline, rest.fill, hover.ratio, pressed.ratio), `${key}: fg-negative clears 4.5:1 without the override; remove it`).toBeLessThan(4.5)
+  for (const { variant, attrs, label } of CASES) {
+    for (const scheme of SCHEMES) {
+      await measure(page, variant, scheme, attrs)
+      const [role, token] = await page.evaluate(() => ['--color-error', '--ods-fg-negative'].map((name) => window.ods.probe(`background-color:var(${name})`, 'backgroundColor')))
+      expect.soft(role, `${label}/${scheme}`).toBe(token)
+    }
   }
-  expect(applied).toEqual(['shadcn/stone/blue/dark', 'shadcn/zinc/blue/dark'])
 })
 
 for (const [path, url] of [['plugin', '/index.html'], ['plugin-reverse', '/reverse.html']]) {
-  test(`${path} path: the error override reaches nested themes that inherit the palette, not nested palettes`, async ({ page }) => {
+  test(`${path} path: nested themes keep a readable error role under shadcn Zinc and Stone with the blue accent in dark`, async ({ page }) => {
     await page.goto(url)
+    const cases = CASES.filter(({ label }) => ['shadcn/stone/blue', 'shadcn/zinc/blue'].includes(label))
+    expect(cases).toHaveLength(2)
     const results = {}
-    for await (const key of overriddenCases(page)) {
-      results[key] = await page.evaluate(() => {
+    for (const { variant, attrs, label } of cases) {
+      await measure(page, variant, 'dark', attrs)
+      results[`${label}/dark`] = await page.evaluate(() => {
         const { over, contrast } = window.ods
         const own = 'data-ods-variant="shadcn" data-ods-shadcn-base-color="gray" data-ods-scheme="light"'
         const btn = '<button class="btn btn-error btn-outline">Error</button>'
@@ -341,22 +309,20 @@ for (const [path, url] of [['plugin', '/index.html'], ['plugin-reverse', '/rever
         }
         const out = Object.fromEntries([...box.querySelectorAll('[data-theme]')].map((el) => {
           const base = over(read(el, 'var(--color-base-100)'), window.ods.page())
-          const source = ['inherit', 'base-only', 'light-only'].includes(el.id) ? 'shadcn-destructive' : 'fg-negative'
           const ratio = contrast(over(getComputedStyle(el.querySelector('.btn')).color, base), base)
-          return [el.id, { source: read(el, 'var(--color-error)') === read(el, `var(--ods-${source})`) ? source : 'other', ratio: Math.round(ratio * 100) / 100 }]
+          return [el.id, { bound: read(el, 'var(--color-error)') === read(el, 'var(--ods-fg-negative)'), ratio: Math.round(ratio * 100) / 100 }]
         }))
         box.remove()
         return out
       })
     }
     report[`nested-${path}`] = results
-    expect.soft(Object.keys(results)).toEqual(['shadcn/stone/blue/dark', 'shadcn/zinc/blue/dark'])
     for (const [key, r] of Object.entries(results)) {
-      expect.soft(Object.fromEntries(Object.entries(r).map(([id, v]) => [id, v.source])), key).toEqual({
-        inherit: 'shadcn-destructive', 'base-only': 'shadcn-destructive', 'light-only': 'shadcn-destructive',
-        'dark-only': 'fg-negative', own: 'fg-negative', inner: 'fg-negative',
-      })
-      for (const [id, v] of Object.entries(r)) expect.soft(v.ratio, `${key} ${id}: error text on base-100`).toBeGreaterThanOrEqual(4.5)
+      expect.soft(Object.keys(r), key).toEqual(['inherit', 'base-only', 'light-only', 'dark-only', 'own', 'inner'])
+      for (const [id, v] of Object.entries(r)) {
+        expect.soft(v.bound, `${key} ${id}: the error role is fg-negative`).toBe(true)
+        expect.soft(v.ratio, `${key} ${id}: error text on base-100`).toBeGreaterThanOrEqual(4.5)
+      }
     }
   })
 }
@@ -468,7 +434,7 @@ for (const os of ['light', 'dark']) {
         states[key] = report[`cdn-os-${os}`][key].states = await measureStates(page)
         expect.soft(await bridgeMatches(page), key).toEqual([])
         expect.soft(m.colorScheme, key).toBe(scheme)
-        if (!NONE.has(variant)) expect.soft(failures, key).toEqual([])
+        expect.soft(failures, key).toEqual([])
         expect.soft(m.font.body, `${key}: body font`).toBe(m.font.token)
         if (label === 'term') {
           expect.soft(m.font.body, 'term body font leaves the daisyUI system stack').not.toMatch(/^ui-sans-serif/)

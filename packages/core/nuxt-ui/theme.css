@@ -25,10 +25,6 @@
     --ui-radius: calc(var(--ods-radius-control) / 1.5);
   }
 
-  html[data-ods-variant=shadcn]:is([data-ods-shadcn-base-color=zinc], [data-ods-shadcn-base-color=stone])[data-ods-shadcn-accent=blue][data-ods-scheme=dark] {
-    --ui-error: var(--ods-shadcn-destructive);
-  }
-
   /* Zen: muted text halfway to body text, a step above dimmed. */
   html[data-ods-variant=zen] {
     --ui-text-muted: color-mix(in srgb, var(--ods-text), var(--ods-text-muted));

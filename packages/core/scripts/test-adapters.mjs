@@ -10,7 +10,7 @@ import { compile } from '@tailwindcss/node'
 import { parse, walk } from 'css-tree'
 import postcss from 'postcss'
 import { PALETTE_ATTRS, PINNED_CASES, paletteCases, scanPalettes } from '../../../apps/sandbox-daisyui/tests/cases.mjs'
-import { CDN_FONTS, DAISYUI, NUXT_UI, NUXT_UI_EDGES, NUXT_UI_FOCUS, NUXT_UI_FORCED, NUXT_UI_MUTED, NUXT_UI_SCOPE, SHADCN_ERROR, TAILWIND_DEFAULTS, generate, isEntry, tailwindEntries, tokenSets } from './build-adapters.mjs'
+import { CDN_FONTS, DAISYUI, NUXT_UI, NUXT_UI_EDGES, NUXT_UI_FOCUS, NUXT_UI_FORCED, NUXT_UI_MUTED, NUXT_UI_SCOPE, TAILWIND_DEFAULTS, generate, isEntry, tailwindEntries, tokenSets } from './build-adapters.mjs'
 import { VARIANTS, compileTokens } from './build-tokens.mjs'
 
 const root = new URL('../', import.meta.url)
@@ -29,7 +29,7 @@ async function build(css, candidates) {
 const minify = (css) => css.replace(/\s+/g, ' ').replace(/\s*([{}:;,])\s*/g, '$1').replaceAll(';}', '}')
 
 test('generated adapter themes are fresh', () => {
-  for (const [path, content] of Object.entries(generate(names, sets.shadcn))) assert.equal(read(path), content, path)
+  for (const [path, content] of Object.entries(generate(names))) assert.equal(read(path), content, path)
 })
 
 test('every ODS name the adapter files read is a public manifest name declared in all 8 variants', () => {
@@ -37,12 +37,7 @@ test('every ODS name the adapter files read is a public manifest name declared i
   for (const path of FILES) {
     const used = [...read(path).matchAll(/var\((--_?ods-[\w-]+)\)/g)].map((m) => m[1])
     assert.ok(path === 'tailwind/dark.css' || used.length > 0, path)
-    const override = /^(daisyui|nuxt-ui)\//.test(path) ? read(path).slice(read(path).indexOf(SHADCN_ERROR.selector)) : ''
-    for (const name of used) {
-      const token = name.slice('--ods-'.length)
-      if (token === SHADCN_ERROR.declaration[1]) assert.ok(sets.shadcn.includes(token) && override.includes(name), `${path}: ${name} only inside the shadcn error override`)
-      else assert.ok(names.includes(token), `${path}: ${name}`)
-    }
+    for (const name of used) assert.ok(names.includes(name.slice('--ods-'.length)), `${path}: ${name}`)
     assert.doesNotMatch(read(path), /--_ods-/, path)
   }
 })
@@ -51,11 +46,10 @@ test('a table name missing from the manifest or from one variant, or a rule matc
   const shadcnOnly = sets.manifest.filter((n) => !names.includes(n))
   assert.ok(shadcnOnly.includes('color-accent-hover-rgb') && shadcnOnly.includes('shadcn-destructive'))
   assert.ok(!tailwindEntries(names).some(([, n]) => shadcnOnly.includes(n)))
-  assert.throws(() => generate(names.filter((n) => n !== 'control-size-md'), sets.shadcn), /control-size-md/)
-  assert.throws(() => generate(names.filter((n) => n !== 'fg-negative'), sets.shadcn), /fg-negative/)
-  assert.throws(() => generate(names.filter((n) => n !== 'radius-control'), sets.shadcn), /radius-control/)
-  assert.throws(() => generate(names.filter((n) => !n.startsWith('radius-')), sets.shadcn), /radius rule .* matches no token/)
-  assert.throws(() => generate(names, sets.shadcn.filter((n) => n !== 'shadcn-destructive')), /shadcn error override .*shadcn-destructive/)
+  assert.throws(() => generate(names.filter((n) => n !== 'control-size-md')), /control-size-md/)
+  assert.throws(() => generate(names.filter((n) => n !== 'fg-negative')), /fg-negative/)
+  assert.throws(() => generate(names.filter((n) => n !== 'radius-control')), /radius-control/)
+  assert.throws(() => generate(names.filter((n) => !n.startsWith('radius-'))), /radius rule .* matches no token/)
 })
 
 test('the Tailwind table maps the documented examples and skips channel and mix tokens', () => {
@@ -166,7 +160,7 @@ test('the CDN bridge is unlayered and outweighs every bundled theme selector exc
   tree.walkAtRules((at) => assert.fail(`unexpected @${at.name}`))
   const selectors = []
   tree.walkRules((rule) => selectors.push(rule.selector))
-  assert.deepEqual(selectors, [':root[data-ods-variant]', ':root[data-ods-variant][data-ods-scheme=dark]', `:root${SHADCN_ERROR.selector}`])
+  assert.deepEqual(selectors, [':root[data-ods-variant]', ':root[data-ods-variant][data-ods-scheme=dark]'])
   for (const file of ['daisyui.css', 'themes.css']) {
     const css = read(`node_modules/daisyui/${file}`)
     assert.doesNotMatch(css, /prefers-color-scheme/, file)
@@ -238,16 +232,15 @@ test('the Nuxt UI bridge sets every --ui-* of the table once, in @layer theme, o
   const tree = postcss.parse(read('nuxt-ui/theme.css'))
   const rules = []
   tree.walkRules((rule) => rules.push(rule))
-  assert.deepEqual(rules.map((r) => r.selector), [NUXT_UI_SCOPE, `html${SHADCN_ERROR.selector}`, NUXT_UI_MUTED.selector, ...NUXT_UI_EDGES.map((r) => r.selector), ...NUXT_UI_FOCUS.map((r) => r.selector), ...NUXT_UI_FORCED.map((r) => r.selector)])
-  for (const rule of rules.slice(0, 3 + NUXT_UI_EDGES.length)) assert.equal(`${rule.parent.name} ${rule.parent.params}`, 'layer theme')
+  assert.deepEqual(rules.map((r) => r.selector), [NUXT_UI_SCOPE, NUXT_UI_MUTED.selector, ...NUXT_UI_EDGES.map((r) => r.selector), ...NUXT_UI_FOCUS.map((r) => r.selector), ...NUXT_UI_FORCED.map((r) => r.selector)])
+  for (const rule of rules.slice(0, 2 + NUXT_UI_EDGES.length)) assert.equal(`${rule.parent.name} ${rule.parent.params}`, 'layer theme')
   for (const rule of rules.slice(-NUXT_UI_FORCED.length)) {
     assert.equal(rule.parent.params, '(forced-colors: active)')
     assert.equal(`${rule.parent.parent.name} ${rule.parent.parent.params}`, 'layer utilities')
     assert.ok(rule.selector.endsWith(':not(:focus-visible, :has(:focus-visible))'), 'the focus outline is never replaced')
   }
-  const [bridge, error, muted] = rules
+  const [bridge, muted] = rules
   assert.deepEqual(bridge.nodes.map((d) => d.prop), NUXT_UI.map(([name]) => name))
-  assert.deepEqual(error.nodes.map((d) => `${d.prop}: ${d.value}`), ['--ui-error: var(--ods-shadcn-destructive)'])
   assert.equal(bridge.nodes.find((d) => d.prop === '--ui-radius').value, 'calc(var(--ods-radius-control) / 1.5)')
   assert.deepEqual(muted.nodes.map((d) => `${d.prop}: ${d.value}`), ['--ui-text-muted: color-mix(in srgb, var(--ods-text), var(--ods-text-muted))'])
 })

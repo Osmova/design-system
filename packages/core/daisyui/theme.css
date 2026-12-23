@@ -29,9 +29,4 @@
     --depth: 0;
     --noise: 0;
   }
-
-  [data-ods-variant=shadcn]:is([data-ods-shadcn-base-color=zinc], [data-ods-shadcn-base-color=stone])[data-ods-shadcn-accent=blue][data-ods-scheme=dark],
-  [data-ods-variant=shadcn]:is([data-ods-shadcn-base-color=zinc], [data-ods-shadcn-base-color=stone])[data-ods-shadcn-accent=blue][data-ods-scheme=dark] [data-theme=ods]:not(:is([data-ods-variant], [data-ods-scheme=dark]), [data-ods-variant=shadcn]:is([data-ods-shadcn-base-color=zinc], [data-ods-shadcn-base-color=stone])[data-ods-shadcn-accent=blue][data-ods-scheme=dark] :is([data-ods-variant], [data-ods-scheme=dark]):not([data-ods-variant=shadcn]:is([data-ods-shadcn-base-color=zinc], [data-ods-shadcn-base-color=stone])[data-ods-shadcn-accent=blue][data-ods-scheme=dark]) *) {
-    --color-error: var(--ods-shadcn-destructive);
-  }
 }

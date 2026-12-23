@@ -26,12 +26,6 @@ export const TAILWIND_DEFAULTS = { '--default-font-family': 'font-family', '--de
 // Font variables the precompiled daisyUI CSS reads (CDN path, no Tailwind).
 export const CDN_FONTS = { '--default-font-family': 'font-family', '--font-mono': 'font-family-mono' }
 
-// Zinc and stone with the blue accent read the destructive token for their dark error colour.
-export const SHADCN_ERROR = {
-  selector: '[data-ods-variant=shadcn]:is([data-ods-shadcn-base-color=zinc], [data-ods-shadcn-base-color=stone])[data-ods-shadcn-accent=blue][data-ods-scheme=dark]',
-  declaration: ['--color-error', 'shadcn-destructive'],
-}
-
 export const DAISYUI = [
   ['--color-base-100', 'surface-0'],
   ['--color-base-200', 'surface-1'],
@@ -218,16 +212,10 @@ function tailwindKeys(entries) {
   return keys
 }
 
-export function generate(names, shadcn) {
+export function generate(names) {
   const tailwind = tailwindEntries(names)
   const ruleNames = [NUXT_UI_MUTED, ...NUXT_UI_EDGES, ...NUXT_UI_FOCUS].flatMap((r) => r.declarations).flatMap(([, value]) => [...value.matchAll(/var\(--ods-([\w-]+)\)/g)].map((m) => m[1]))
   requireNames(names, [...Object.values(TAILWIND_DEFAULTS), ...Object.values(CDN_FONTS), ...tableNames(DAISYUI), ...tableNames(NUXT_UI), ...ruleNames], 'adapter table')
-  requireNames(shadcn ?? [], [SHADCN_ERROR.declaration[1]], 'shadcn error override')
-  const errorOverride = `{\n  ${SHADCN_ERROR.declaration[0]}: var(--ods-${SHADCN_ERROR.declaration[1]});\n}`
-  // Nested themes keep the override until an element rebinds fg-negative: a variant or dark scheme.
-  const boundary = ':is([data-ods-variant], [data-ods-scheme=dark])'
-  const { selector } = SHADCN_ERROR
-  const nested = `${selector} [data-theme=ods]:not(${boundary}, ${selector} ${boundary}:not(${selector}) *)`
   const theme = [
     ...tailwind.map(([theme, name]) => `  ${theme}: var(--ods-${name});`),
     ...Object.entries(TAILWIND_DEFAULTS).map(([theme, name]) => `  ${theme}: var(--ods-${name});`),
@@ -239,16 +227,15 @@ export function generate(names, shadcn) {
   const cdnFonts = Object.entries(CDN_FONTS).map(([name, token]) => `  ${name}: var(--ods-${token});`).join('\n')
   const daisy = (indent) => DAISYUI.map(([name, source]) => `${indent}${name}: ${daisyValue(source)};`).join('\n')
   const nuxt = NUXT_UI.map(([name, source]) => `    ${name}: ${daisyValue(source)};`).join('\n')
-  const nuxtError = `{\n    --ui-error: var(--ods-${SHADCN_ERROR.declaration[1]});\n  }`
   const cssRules = (rules) => rules.map((r) => `  ${r.selector} {\n${r.declarations.map(([prop, value]) => `    ${prop}: ${value};`).join('\n')}\n  }`).join('\n\n')
   const keys = JSON.stringify(tailwindKeys(tailwind), null, 2).replaceAll('"', "'")
   return {
     'tailwind/theme.css': `${HEADER}@theme inline {\n${theme.join('\n')}\n}\n\n${variants.join('\n')}\n`,
     'tailwind/dark.css': `${HEADER}@custom-variant dark ${scope(SCHEMES.dark)};\n`,
-    'daisyui/theme.css': `${HEADER}@layer base {\n  :where(:root), [data-theme=ods] {\n${daisy('    ')}\n  }\n\n  ${selector},\n  ${nested} ${errorOverride.replaceAll('\n', '\n  ')}\n}\n`,
-    'nuxt-ui/theme.css': `${HEADER}@layer theme {\n  ${NUXT_UI_SCOPE} {\n${nuxt}\n  }\n\n  html${selector} ${nuxtError}\n\n  /* Zen: muted text halfway to body text, a step above dimmed. */\n${cssRules([NUXT_UI_MUTED])}\n\n  /* Zen: edges of fields and unchecked checks, and the track of a switch that is off, at 3:1 or more. */\n${cssRules(NUXT_UI_EDGES)}\n}\n\n/* Focus: every Nuxt UI part draws its indicator from the ODS focus tokens (3:1 against the page). */\n@layer utilities {\n${cssRules(NUXT_UI_FOCUS)}\n\n  /* Zen: forced colours drop the shadow that draws these edges. */\n  @media (forced-colors: active) {\n${cssRules(NUXT_UI_FORCED).replace(/^(?=.)/gm, '  ')}\n  }\n}\n`,
+    'daisyui/theme.css': `${HEADER}@layer base {\n  :where(:root), [data-theme=ods] {\n${daisy('    ')}\n  }\n}\n`,
+    'nuxt-ui/theme.css': `${HEADER}@layer theme {\n  ${NUXT_UI_SCOPE} {\n${nuxt}\n  }\n\n  /* Zen: muted text halfway to body text, a step above dimmed. */\n${cssRules([NUXT_UI_MUTED])}\n\n  /* Zen: edges of fields and unchecked checks, and the track of a switch that is off, at 3:1 or more. */\n${cssRules(NUXT_UI_EDGES)}\n}\n\n/* Focus: every Nuxt UI part draws its indicator from the ODS focus tokens (3:1 against the page). */\n@layer utilities {\n${cssRules(NUXT_UI_FOCUS)}\n\n  /* Zen: forced colours drop the shadow that draws these edges. */\n  @media (forced-colors: active) {\n${cssRules(NUXT_UI_FORCED).replace(/^(?=.)/gm, '  ')}\n  }\n}\n`,
     'src/nuxt-ui/theme-keys.ts': `${HEADER.replace('/*', '//').replace(' */', '')}export const ODS_TAILWIND_KEYS = ${keys} as const\n`,
-    'daisyui/cdn.css': `${HEADER}/* Root-scoped: overrides the bundled themes on <html> only; nested data-theme is unsupported. */\n:root[data-ods-variant] {\n  color-scheme: light;\n${daisy('  ')}\n${cdnFonts}\n}\n\n:root[data-ods-variant]${SCHEMES.dark} {\n  color-scheme: dark;\n}\n\n:root${SHADCN_ERROR.selector} ${errorOverride}\n`,
+    'daisyui/cdn.css': `${HEADER}/* Root-scoped: overrides the bundled themes on <html> only; nested data-theme is unsupported. */\n:root[data-ods-variant] {\n  color-scheme: light;\n${daisy('  ')}\n${cdnFonts}\n}\n\n:root[data-ods-variant]${SCHEMES.dark} {\n  color-scheme: dark;\n}\n`,
   }
 }
 
@@ -256,8 +243,7 @@ export function tokenSets(css = compileTokens()) {
   const strip = (name) => name.slice('--ods-'.length)
   const all = manifest(css).tokens.map(({ name }) => strip(name))
   const declared = Object.values(partition(css)).map((part) => new Set(tokenNames(part).map(strip)))
-  const shadcn = declared[VARIANTS.indexOf('shadcn')]
-  return { manifest: all, universal: all.filter((name) => declared.every((set) => set.has(name))), shadcn: all.filter((name) => shadcn.has(name)) }
+  return { manifest: all, universal: all.filter((name) => declared.every((set) => set.has(name))) }
 }
 
 export const isEntry = (argv1, url = import.meta.url) => Boolean(argv1) && realpathSync(argv1) === realpathSync(fileURLToPath(url))
@@ -265,7 +251,7 @@ export const isEntry = (argv1, url = import.meta.url) => Boolean(argv1) && realp
 if (isEntry(process.argv[1])) {
   const check = process.argv.includes('--check')
   const sets = tokenSets()
-  const outputs = generate(sets.universal, sets.shadcn)
+  const outputs = generate(sets.universal)
   const stale = []
   for (const [path, content] of Object.entries(outputs)) {
     const file = fileURLToPath(new URL(path, ROOT))
