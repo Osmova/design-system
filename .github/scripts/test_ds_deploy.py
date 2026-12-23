@@ -5,6 +5,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tarfile
@@ -23,6 +24,7 @@ def load(name):
 receiver = load("receive-ds")
 assembler = load("assemble-site")
 smoke = load("smoke-site")
+waiter = load("wait-ci")
 SHA = "a" * 40
 RUN = "123"
 COMMAND = "deploy-ds " + SHA + " " + RUN
@@ -119,6 +121,14 @@ class DsReceiverTests(unittest.TestCase):
                 entry = tarfile.TarInfo(name)
                 entry.size = 1
                 self.reject(extra=[(entry, b"x")])
+
+    def test_only_static_file_types_are_accepted(self):
+        for name in ("x.php", "assets/x.phtml", "x.cgi", "x.shtml", "x.js.php", "X.PHP", "noextension"):
+            with self.subTest(name=name):
+                files = fixture()
+                files[name] = b"<?php"
+                manifest(files)
+                self.reject(files)
 
     def test_links_and_special_entries(self):
         for kind in (tarfile.SYMTYPE, tarfile.LNKTYPE, tarfile.CHRTYPE, tarfile.FIFOTYPE):
@@ -237,15 +247,24 @@ class DsSmokeTests(unittest.TestCase):
         files = {name: html % (b"/assets/new-abc123.js" if "storybook" not in name else b"./assets/manager.js")
                  for name in receiver.REQUIRED}
         files.update({"assets/new-abc123.js": b"gallery", "storybook/assets/manager.js": b"catalog",
-                      "ods-media.svg": b"<svg/>", "storybook/ods-media.svg": b"<svg/>"})
+                      "ods-media.svg": b"<svg/>", "storybook/ods-media.svg": b"<svg/>",
+                      "storybook/index.json": b"{}", "storybook/sb-manager/runtime.js": b"runtime"})
         files["release.json"] = json.dumps({"sha": SHA, "run_id": RUN, "repository": "r"}).encode()
         for name, data in files.items():
             (self.site / name).parent.mkdir(parents=True, exist_ok=True)
             (self.site / name).write_bytes(data)
 
-    def smoke(self, run_id=RUN):
+    def smoke(self, run_id=RUN, **options):
         with patch("builtins.print"):
-            smoke.serve_and_verify(self.site, SHA, run_id, "r")
+            smoke.serve_and_verify(self.site, SHA, run_id, "r", **options)
+
+    def serving(self, override):
+        """Patch the local server: override(handler, path) returns True once it has answered."""
+        original = smoke.QuietHandler.do_GET
+        def do_get(handler):
+            if not override(handler, smoke.urlsplit(handler.path).path):
+                original(handler)
+        return patch.object(smoke.QuietHandler, "do_GET", do_get)
 
     def test_assembled_site_passes(self):
         self.smoke()
@@ -268,28 +287,110 @@ class DsSmokeTests(unittest.TestCase):
         served = self.site / "served"
         served.write_bytes(b"other")
         cases = (("/assets/new-abc123.js", r"content difference at byte 0 \(5 bytes served, 7 expected\)"), ("/ods-missing-" + SHA, "must be a 404"),
-                 ("/storybook", "must redirect"))
+                 ("/storybook", "must redirect"), ("/storybook/index.json", "/storybook/index.json: content difference"),
+                 ("/storybook/sb-manager/runtime.js", "/storybook/sb-manager/runtime.js: content difference"))
         for target, message in cases:
             def translate(handler, path):
-                return str(served) if path == target else original(handler, path)
+                return str(served) if smoke.urlsplit(path).path == target else original(handler, path)
             with self.subTest(target=target), patch.object(smoke.QuietHandler, "translate_path", translate), \
                     self.assertRaisesRegex(RuntimeError, message):
                 self.smoke()
 
     def test_cloudflare_challenge_is_not_reported_as_a_content_difference(self):
-        def challenge(handler):
+        def challenge(handler, path):
             handler.send_response(403)
             handler.send_header("cf-mitigated", "challenge")
             handler.send_header("cf-ray", "ray-1")
             handler.end_headers()
-        with patch.object(smoke.QuietHandler, "do_GET", challenge), \
+            return True
+        with self.serving(challenge), \
                 self.assertRaisesRegex(RuntimeError, r"blocked by a Cloudflare challenge \(HTTP 403, ray ray-1\)"):
             self.smoke()
 
     def test_server_errors_name_the_path_and_status(self):
         with patch.object(smoke.QuietHandler, "do_GET", lambda handler: handler.send_error(502)), \
-                self.assertRaisesRegex(RuntimeError, r"/release.json\?sha=a+ returned HTTP 502"):
+                self.assertRaisesRegex(RuntimeError, "/release.json returned HTTP 502"):
             self.smoke()
+
+    def test_content_types(self):
+        (self.site / "page.css").write_bytes(b"a{}")
+        for suffix in (".html", ".js", ".css", ".json", ".svg"):
+            types = {**smoke.QuietHandler.extensions_map, suffix: "text/plain"}
+            with self.subTest(suffix=suffix), patch.object(smoke.QuietHandler, "extensions_map", types), \
+                    self.assertRaisesRegex(RuntimeError, re.escape(suffix) + " is served as text/plain|/ is served as text/plain"):
+                self.smoke()
+
+    def test_every_file_is_requested_with_the_release_sha(self):
+        requested = set()
+        with self.serving(lambda handler, path: requested.add(handler.path)):
+            self.smoke()
+        self.assertTrue(all(path.endswith("?sha=" + SHA) for path in requested), requested)
+        files = {"/%s?sha=%s" % (path.relative_to(self.site).as_posix(), SHA) for path in self.site.rglob("*") if path.is_file()}
+        self.assertLessEqual(files, requested)
+
+    def test_mismatches_are_retried_for_a_bounded_time(self):
+        def stale(times):
+            seen = []
+            def answer(handler, path):
+                if path == "/index.html" and len(seen) < times:
+                    seen.append(path)
+                    handler.send_error(503)
+                    return True
+            return answer
+        with patch.object(smoke, "RETRY_DELAY", 0.05):
+            with self.serving(stale(2)):
+                self.smoke(patience=10)
+            with self.serving(stale(10 ** 6)), self.assertRaisesRegex(RuntimeError, "/index.html returned HTTP 503"):
+                self.smoke(patience=0.3)
+        with self.serving(stale(1)), self.assertRaises(RuntimeError):
+            self.smoke()
+
+
+class WaitForCiTests(unittest.TestCase):
+    def run_(self, number, status="completed", conclusion="success", **fields):
+        return {"id": number * 10, "run_number": number, "run_attempt": 1, "event": "push", "status": status,
+                "conclusion": conclusion, "head_repository": {"full_name": "r"}, "html_url": "url", **fields}
+
+    def wait(self, *answers):
+        """Each answer is one poll; the last one repeats."""
+        self.polls = 0
+        def fetch(repository, sha):
+            answer = answers[min(self.polls, len(answers) - 1)]
+            self.polls += 1
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+        return waiter.wait("r", SHA, fetch, lambda seconds: None)
+
+    def test_newest_run_decides(self):
+        old = self.run_(1)
+        self.assertEqual(self.wait([old, self.run_(2)]), 20)
+        for conclusion in ("failure", "cancelled", "timed_out"):
+            with self.subTest(conclusion=conclusion), self.assertRaisesRegex(RuntimeError, "CI run 20, attempt 1, ended as " + conclusion):
+                self.wait([old, self.run_(2, conclusion=conclusion)])
+        running = self.run_(2, status="in_progress", conclusion=None)
+        self.assertEqual(self.wait([old, running], [old, running], [old, self.run_(2)]), 20)
+        self.assertEqual(self.polls, 3)
+
+    def test_latest_attempt_decides(self):
+        retried = self.run_(1, status="in_progress", conclusion=None, run_attempt=2)
+        with self.assertRaisesRegex(RuntimeError, "attempt 2, ended as failure"):
+            self.wait([retried], [self.run_(1, conclusion="failure", run_attempt=2)])
+
+    def test_unrelated_runs_are_ignored(self):
+        self.assertEqual(self.wait([self.run_(1), self.run_(2, event="pull_request", conclusion="failure"),
+                                    self.run_(3, head_repository={"full_name": "fork"}), self.run_(4, head_repository=None)]), 10)
+
+    def test_absent_runs_and_api_errors_are_bounded(self):
+        with self.assertRaisesRegex(RuntimeError, "No CI run found for a+ after 20 checks"):
+            self.wait([])
+        self.assertEqual(self.polls, waiter.ABSENT_LIMIT)
+        failure = subprocess.CalledProcessError(1, "gh", stderr="HTTP 502\n")
+        for error in (failure, ValueError("not JSON")):
+            with self.subTest(error=error), self.assertRaisesRegex(RuntimeError, "failed 10 times in a row: (HTTP 502|not JSON)$"):
+                self.wait(error)
+            self.assertEqual(self.polls, waiter.ERROR_LIMIT)
+        self.assertEqual(self.wait(*[failure] * 9, [], *[failure] * 9, [self.run_(1)]), 10)
 
 
 if __name__ == "__main__":

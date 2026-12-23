@@ -14,10 +14,13 @@ spec.loader.exec_module(site)
 VERB = "deploy-ds"
 BASE = Path("/var/www/ods")
 REQUIRED = {"index.html", "storybook/index.html", "storybook/iframe.html", "conformance.html", "conformance-layered.html"}
+# Static content only: the web server must never be handed something it could execute.
+SUFFIXES = set(".html .css .js .mjs .map .json .webmanifest .txt .xml .svg .png .jpg .jpeg .gif .webp .avif .ico "
+               ".woff .woff2 .ttf .otf .mp4 .webm .pdf .wasm".split())
 
 
 def receive(command, stream, base=BASE):
-    return site.receive(command, stream, base, VERB, REQUIRED)
+    return site.receive(command, stream, base, VERB, REQUIRED, SUFFIXES)
 
 
 if __name__ == "__main__":

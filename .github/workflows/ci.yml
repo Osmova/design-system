@@ -233,6 +233,8 @@ jobs:
           if-no-files-found: ignore
 
   v1-site:
+    # master and production hold 0.x, whose deploy needs this whole run to succeed.
+    if: ${{ !contains(fromJSON('["master", "production"]'), github.base_ref || github.ref_name) }}
     runs-on: ubuntu-latest
     name: v1 site (assembly and smoke test)
     env:
@@ -253,7 +255,7 @@ jobs:
         run: >-
           python3 .github/scripts/assemble-site.py --without-histoire
           --sha "$RELEASE_SHA" --run-id "$SOURCE_RUN_ID" --repository "$SOURCE_REPOSITORY"
-      - name: Serve the assembled site and compare every page and asset
+      - name: Serve the assembled site and compare every file
         run: >-
           python3 .github/scripts/smoke-site.py site
           --sha "$RELEASE_SHA" --run-id "$SOURCE_RUN_ID" --repository "$SOURCE_REPOSITORY"

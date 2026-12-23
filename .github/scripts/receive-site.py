@@ -123,12 +123,14 @@ def read_manifest(stage):
     return manifest
 
 
-def validate(stage, files, sha, run_id, required=REQUIRED):
+def validate(stage, files, sha, run_id, required=REQUIRED, suffixes=None):
     if not required.issubset(files) or not {"release.json", "SHA256SUMS"}.issubset(files):
         raise ValueError("Missing required site files")
     manifest = read_manifest(stage)
     if set(manifest) != files - {"SHA256SUMS"}:
         raise ValueError("Checksum file set mismatch")
+    if suffixes is not None and any(PurePosixPath(name).suffix not in suffixes for name in manifest):
+        raise ValueError("Unexpected file type")
     for name, digest in manifest.items():
         with (stage / name).open("rb") as source:
             if hashlib.file_digest(source, "sha256").hexdigest() != digest:
@@ -206,7 +208,7 @@ def preserve_assets(previous, stage):
     stage_budget(stage)
 
 
-def receive(command, stream, base=BASE, verb="deploy", required=REQUIRED):
+def receive(command, stream, base=BASE, verb="deploy", required=REQUIRED, suffixes=None):
     sha, run_id = parse_command(command, verb)
     releases = base / "releases"
     if releases.is_symlink() or not releases.is_dir():
@@ -215,7 +217,7 @@ def receive(command, stream, base=BASE, verb="deploy", required=REQUIRED):
     link = base / (".current-" + uuid.uuid4().hex)
     try:
         files = extract(stream, stage)
-        validate(stage, files, sha, run_id, required)
+        validate(stage, files, sha, run_id, required, suffixes)
         with (base / ".deploy.lock").open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
             previous = previous_release(base)

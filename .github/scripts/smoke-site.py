@@ -1,17 +1,26 @@
 #!/usr/bin/env python3
 """Compare a served v1 site with its assembled files: a local server by default, the deployed site with --url."""
 import argparse
+import concurrent.futures
 import functools
+import http.client
 import http.server
 import json
 from pathlib import Path
 import re
 import threading
+import time
 import urllib.error
 import urllib.request
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import quote, unquote, urljoin, urlsplit
 
 PAGES = ("/index.html", "/storybook/index.html", "/storybook/iframe.html", "/conformance.html", "/conformance-layered.html")
+SCRIPT = ("text/javascript", "application/javascript")
+TYPES = {".html": ("text/html",), ".js": SCRIPT, ".mjs": SCRIPT, ".css": ("text/css",),
+         ".json": ("application/json",), ".svg": ("image/svg+xml",)}
+WORKERS = 8
+RETRY_DELAY = 5
+PATIENCE = 120
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -35,13 +44,37 @@ def difference(served, expected):
         at, len(served), len(expected), served[at:at + 80], expected[at:at + 80])
 
 
-def verify(base, site, sha, run_id, repository):
+def check_build(site, sha, run_id, repository):
+    release = json.loads((site / "release.json").read_text("utf-8"))
+    check(release == {"sha": sha, "run_id": run_id, "repository": repository}, "Unexpected release: %s" % release)
+    for page in PAGES:
+        html = (site / page[1:]).read_text("utf-8")
+        assets = re.findall(r'(?:src|href)=["\']([^"\']+\.(?:js|css)(?:\?[^"\']*)?)["\']', html)
+        check("<html" in html.lower() and assets, "No page or static assets in " + page)
+        for asset in assets:
+            url = urlsplit(urljoin("https://site.invalid" + page, asset))
+            check(url.netloc == "site.invalid", page + " references another origin: " + asset)
+            local = (site / unquote(url.path).lstrip("/")).resolve()
+            check(local.is_relative_to(site) and local.is_file(), "%s references %s, which is not in the assembled site" % (page, asset))
+    media = sorted(p.relative_to(site).as_posix() for p in site.rglob("ods-*.svg"))
+    for owner in ("", "storybook/"):
+        check(any(m.startswith(owner) and "/" not in m[len(owner):] for m in media), "No owned media at /" + owner)
+    names = "|".join(sorted({re.escape(Path(m).name) for m in media}))
+    rooted = re.compile(r"[\"'(`]/(?!storybook/)(?:[\w.-]+/)*(?:%s)" % names)
+    for path in (site / "storybook").rglob("*"):
+        if path.suffix in (".js", ".css", ".html"):
+            check(not rooted.search(path.read_text("utf-8", "replace")), "storybook/%s requests the gallery's media" % path.name)
+
+
+def verify(base, site, sha, run_id, repository, patience=0):
     site = Path(site).resolve()
+    check_build(site, sha, run_id, repository)
     opener = urllib.request.build_opener(NoRedirect)
+    deadline = time.monotonic() + patience
 
     def fetch(path):
         # Browser integrity checks can reject urllib's default agent.
-        request = urllib.request.Request(base + path, headers={"User-Agent": "ods-site-check"})
+        request = urllib.request.Request(base + quote(path) + "?sha=" + sha, headers={"User-Agent": "ods-site-check"})
         try:
             response = opener.open(request, timeout=30)
         except urllib.error.HTTPError as error:
@@ -52,62 +85,55 @@ def verify(base, site, sha, run_id, repository):
                   % (path, headers["cf-mitigated"], response.status, headers["cf-ray"]))
             return response.status, headers, response.read()
 
-    def get(path):
+    def matches(path, local):
         code, headers, data = fetch(path)
         check(code == 200, "%s returned HTTP %d (location %s, ray %s)" % (path, code, headers["Location"], headers["cf-ray"]))
-        return data
-
-    def verified_file(path, query=""):
-        local = (site / urlsplit(path).path.lstrip("/")).resolve()
-        check(local.is_relative_to(site) and local.is_file(), path + " is not in the assembled site")
-        data, expected = get(path + query), local.read_bytes()
+        expected = local.read_bytes()
         check(data == expected, path + ": " + difference(data, expected))
-        return data
+        types = TYPES.get(local.suffix)
+        check(types is None or headers.get_content_type() in types, "%s is served as %s" % (path, headers["Content-Type"]))
 
-    release = json.loads(get("/release.json?sha=" + sha))
-    check(release == {"sha": sha, "run_id": run_id, "repository": repository}, "Unexpected release: %s" % release)
+    def redirects(path):
+        code, headers, _ = fetch(path)
+        target = urlsplit(urljoin(base + path, headers["Location"] or ""))._replace(query="").geturl()
+        check(code in (301, 302, 307, 308) and target == base + path + "/",
+              "%s must redirect to %s/, got %s %s" % (path, path, code, headers["Location"]))
 
-    checked = set()
-    for page in PAGES:
-        html = verified_file(page, "?sha=" + sha).decode("utf-8")
-        assets = re.findall(r'(?:src|href)=["\']([^"\']+\.(?:js|css)(?:\?[^"\']*)?)["\']', html)
-        check("<html" in html.lower() and assets, "No page or static assets in " + page)
-        for asset in assets:
-            url = urlsplit(urljoin(base + page, asset))
-            check(url.scheme + "://" + url.netloc == base, page + " references another origin: " + asset)
-            verified_file(url.path + ("?" + url.query if url.query else ""))
-            checked.add(url.path)
-    for directory in ("/", "/storybook/"):
-        data, expected = get(directory), (site / directory.lstrip("/") / "index.html").read_bytes()
-        check(data == expected, directory + ": " + difference(data, expected))
+    def is_missing(path):
+        code = fetch(path)[0]
+        check(code == 404, "%s must be a 404, got %d" % (path, code))
 
-    code, headers, _ = fetch("/storybook")
-    location = headers["Location"]
-    check(code in (301, 302, 307, 308) and urljoin(base + "/storybook", location or "") == base + "/storybook/",
-          "/storybook must redirect to /storybook/, got %s %s" % (code, location))
-    for path in ("/assets/", "/storybook/assets/", "/"):
-        missing = path + "ods-missing-" + sha + (".js" if path != "/" else "")
-        code = fetch(missing)[0]
-        check(code == 404, "%s must be a 404, got %d" % (missing, code))
+    def settled(test, *args):
+        while True:
+            try:
+                return test(*args)
+            except (RuntimeError, OSError, http.client.HTTPException) as error:
+                if time.monotonic() + RETRY_DELAY > deadline:
+                    raise RuntimeError(str(error) if isinstance(error, RuntimeError) else "%s: %r" % (args[0], error)) from error
+                time.sleep(RETRY_DELAY)
 
-    media = sorted(p.relative_to(site).as_posix() for p in site.rglob("ods-*.svg"))
-    for owner in ("", "storybook/"):
-        check(any(m.startswith(owner) and "/" not in m[len(owner):] for m in media), "No owned media at /" + owner)
-    for name in media:
-        verified_file("/" + name)
-    names = "|".join(sorted({re.escape(Path(m).name) for m in media}))
-    rooted = re.compile(r"[\"'(`]/(?!storybook/)(?:[\w.-]+/)*(?:%s)" % names)
-    for path in (site / "storybook").rglob("*"):
-        if path.suffix in (".js", ".css", ".html"):
-            check(not rooted.search(path.read_text("utf-8", "replace")), "storybook/%s requests the gallery's media" % path.name)
-    print("smoke-site: %d pages, %d assets and %d media match at %s" % (len(PAGES), len(checked), len(media), base))
+    settled(matches, "/release.json", site / "release.json")
+    files = sorted(path for path in site.rglob("*") if path.is_file())
+    tests = [(matches, "/" + path.relative_to(site).as_posix(), path) for path in files]
+    tests += [(matches, directory, site / directory[1:] / "index.html") for directory in ("/", "/storybook/")]
+    tests += [(is_missing, "/%sods-missing-%s%s" % (directory, sha, suffix))
+              for directory, suffix in (("", ""), ("assets/", ".js"), ("storybook/assets/", ".js"))]
+    tests.append((redirects, "/storybook"))
+    with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
+        try:
+            for done in concurrent.futures.as_completed([pool.submit(settled, *test) for test in tests]):
+                done.result()
+        except RuntimeError:
+            pool.shutdown(cancel_futures=True)
+            raise
+    print("smoke-site: all %d files match at %s" % (len(files), base))
 
 
-def serve_and_verify(site, *identity):
+def serve_and_verify(site, *identity, **options):
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(QuietHandler, directory=site))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
-        verify("http://127.0.0.1:%d" % server.server_address[1], site, *identity)
+        verify("http://127.0.0.1:%d" % server.server_address[1], site, *identity, **options)
     finally:
         server.shutdown()
         server.server_close()
@@ -123,6 +149,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
     identity = (args.sha, args.run_id, args.repository)
     if args.url:
-        verify(args.url.rstrip("/"), args.site, *identity)
+        verify(args.url.rstrip("/"), args.site, *identity, patience=PATIENCE)
     else:
         serve_and_verify(args.site, *identity)
