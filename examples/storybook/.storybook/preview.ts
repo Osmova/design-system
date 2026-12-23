@@ -8,6 +8,7 @@ import * as quasar from 'quasar'
 import {
   configureDesignSystem,
   qdsIconSet,
+  qdsInkIconSet,
   qdsLucideIconSet,
   DESIGN_SYSTEM_VARIANTS,
   INK_COLORS,
@@ -56,7 +57,7 @@ setup((app) => {
     persist: false,
     mode: 'light',
     variant: 'default',
-    iconSets: { shadcn: qdsLucideIconSet },
+    iconSets: { shadcn: qdsLucideIconSet, ink: qdsInkIconSet },
   })
   ownPreviewController(app, controller)
 })

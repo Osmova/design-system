@@ -1,5 +1,7 @@
 @use 'components';
+@use 'marks';
 
 @mixin styles {
+  @include marks.styles($inverted: components.$inverted);
   @include components.styles;
 }

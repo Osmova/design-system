@@ -128,7 +128,16 @@ theme.setInkColor('black')
 ```
 
 Ink shows media in greyscale. Add `qds-media-color`, `qds-media-color-hover` or `qds-media-color-reveal` to keep
-colour. Handwriting is opt-in with `.qds-hand`; load its faces with `fonts/ink.css`.
+colour. `text-h1` and `text-h2` are set in a signature script; other handwriting is opt-in with `.qds-hand`. Load the
+faces with `fonts/ink.css`.
+
+A hand-drawn icon set is optional. Map it to ink and the other variants keep their own icons:
+
+```ts
+import { configureDesignSystem, qdsIconSet, qdsInkIconSet } from '@osmova/quasar-design-system'
+
+configureDesignSystem(app, { variant: 'ink', iconSet: qdsIconSet, iconSets: { ink: qdsInkIconSet } })
+```
 
 **zen** has an opt-in `.qds-reading` class that removes decorative depth and motion.
 

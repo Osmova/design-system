@@ -40,3 +40,4 @@ export { QDS_TOKENS, type QdsToken, type QdsTokenMap } from './tokens/index.js'
 
 export { default as qdsIconSet, type QdsIconSet } from './icons/quasar-icon-set.js'
 export { qdsLucideIconSet, type QdsLucideIconSet } from './icons/lucide-icon-set.js'
+export { qdsInkIconSet, type QdsInkIconSet } from './icons/ink-icon-set.js'

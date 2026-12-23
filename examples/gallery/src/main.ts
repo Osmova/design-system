@@ -19,6 +19,7 @@ import '@osmova/quasar-design-system/fonts/shadcn.css'
 import {
   configureDesignSystem,
   qdsIconSet,
+  qdsInkIconSet,
   qdsLucideIconSet,
 } from '@osmova/quasar-design-system'
 
@@ -51,7 +52,7 @@ const ds = configureDesignSystem(app, {
   variant: initial.variant,
   inkColor: initial.ink,
   shadcnBaseColor: initial.palette,
-  iconSets: { shadcn: qdsLucideIconSet },
+  iconSets: { shadcn: qdsLucideIconSet, ink: qdsInkIconSet },
   persist: false,
   target: basePreview ? null : undefined,
 })

@@ -4,6 +4,32 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Added
+
+- **Ink icon set** — `@osmova/quasar-design-system/icons/ink-icon-set` (`qdsInkIconSet`): Phosphor Light glyphs redrawn
+  with a slight pen waver. Optional; `qdsIconSet` stays the default.
+
+### Changed
+
+- **Ink redrawn as a paper notebook** — controls have a pen line that swells and thins, fields sit on a ruled line (a
+  red wave on error), selection is a wash or a circled mark instead of an inverted block, and menus and dialogs carry a
+  hatched pencil shadow. Sheets are now one tone lighter than the page. Dividers and cards are pencil-light;
+  `prefers-contrast: more` and forced colours restore solid edges.
+- **Ink fonts** — `fonts/ink.css` now ships Literata for reading and UI, and Mrs Saint Delafield for `text-h1`/`text-h2`.
+  Atkinson Hyperlegible Next is no longer declared there; its files stay in the package for direct use. `qds-display`,
+  `text-h3` and `em` are no longer handwritten; Caveat stays available through `qds-hand`.
+- **Ink on filled areas** — flat, outlined and default controls inside a `bg-primary` header, toolbar or banner now draw in
+  paper on ink, in light and dark.
+- **Ink drawings are `data:` images** — a strict Content-Security-Policy needs `img-src data:`. Labels stay readable
+  without them.
+- **Ink tables** — `separator="none"` and `"vertical"` no longer draw row lines, and wide `QMarkupTable`s scroll again.
+- **Ink button sizes** — the `size` prop works again: Small, Medium and Large no longer share one height.
+- **Ink progress and editor** — `QLinearProgress` follows `size` and shows its indeterminate movement again, and
+  `QEditor flat` has no frame.
+- **Ink forced colours** — the selected toggle segment, the current page and the chosen day use the system highlight.
+
 ## [0.12.2] — 2026-12-19
 
 ### Fixed

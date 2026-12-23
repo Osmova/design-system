@@ -620,7 +620,7 @@ onBeforeUnmount(() => {
   gap: var(--qds-space-sm);
 }
 
-/* Ink has no tints: the demo header stays on paper. */
+/* Ink keeps the demo header on paper. */
 .qds-variant-ink .catalog-uploader-header.catalog-uploader-header {
   background: var(--qds-bg-card);
 }

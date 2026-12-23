@@ -5,8 +5,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## What this is
 
 `@osmova/quasar-design-system` — an opinionated **visual layer** for Quasar 2. Microsoft Fluent 2 is the
-primary direction, now with tonal/acrylic defaults; the `ink` variant is a single-ink e-ink
-interface (charcoal, black or navy ink on flat paper, roles as fill patterns, one red for errors), and the `one` variant references Samsung One UI
+primary direction, now with tonal/acrylic defaults; the `ink` variant is a paper notebook on an e-reader
+(pen-drawn edges in charcoal, black or navy, washed selection, roles as fill patterns, one red for errors), and the `one` variant references Samsung One UI
 (neutral grey or true-black pages, rounded blocks, pill controls, a calm blue accent). It provides design tokens, surfaces, shape, motion, typography,
 Quasar component overrides, and a runtime light/dark/system + variant controller.
 The fifth variant, `shadcn`, provides opaque New York-inspired native Quasar styling with
@@ -147,7 +147,7 @@ notice for the adaptation; the development-only reference application is exclude
 
 `src/index.ts` re-exports the runtime controller, theme metadata/types, `QDS_TOKENS` (+ token types),
 and `qdsIconSet`. `package.json#exports` exposes `.`, `./runtime`, `./tokens`, `./themes`,
-`./icons/quasar-icon-set`, `./qwindow`, `./css`, `./css/layered`, `./css/variants/*`, `./css/layered/variants/*`,
+`./icons/quasar-icon-set`, `./icons/ink-icon-set`, `./qwindow`, `./css`, `./css/layered`, `./css/variants/*`, `./css/layered/variants/*`,
 `./css/all`, `./css/all/layered`, `./css/extensions/*` (`qwindow`, `qwindow/layered`), `./quasar-variables`,
 `./tokens/default`, `./themes/default`, `./themes/fallbacks`, and `./fonts/*`. Update both when changing the public surface.
 
