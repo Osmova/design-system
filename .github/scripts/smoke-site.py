@@ -29,26 +29,39 @@ def check(condition, message):
         raise RuntimeError(message)
 
 
+def difference(served, expected):
+    at = next((i for i, (a, b) in enumerate(zip(served, expected)) if a != b), min(len(served), len(expected)))
+    return "content difference at byte %d (%d bytes served, %d expected): served %r, expected %r" % (
+        at, len(served), len(expected), served[at:at + 80], expected[at:at + 80])
+
+
 def verify(base, site, sha, run_id, repository):
     site = Path(site).resolve()
     opener = urllib.request.build_opener(NoRedirect)
 
-    def get(path):
-        with opener.open(base + path, timeout=30) as response:
-            return response.read()
-
-    def status(path):
+    def fetch(path):
+        # Browser integrity checks can reject urllib's default agent.
+        request = urllib.request.Request(base + path, headers={"User-Agent": "ods-site-check"})
         try:
-            with opener.open(base + path, timeout=30) as response:
-                return response.status, None
+            response = opener.open(request, timeout=30)
         except urllib.error.HTTPError as error:
-            return error.code, error.headers["Location"]
+            response = error
+        with response:
+            headers = response.headers
+            check("cf-mitigated" not in headers, "%s was blocked by a Cloudflare %s (HTTP %d, ray %s); its content was not compared"
+                  % (path, headers["cf-mitigated"], response.status, headers["cf-ray"]))
+            return response.status, headers, response.read()
 
-    def verified_file(path):
+    def get(path):
+        code, headers, data = fetch(path)
+        check(code == 200, "%s returned HTTP %d (location %s, ray %s)" % (path, code, headers["Location"], headers["cf-ray"]))
+        return data
+
+    def verified_file(path, query=""):
         local = (site / urlsplit(path).path.lstrip("/")).resolve()
         check(local.is_relative_to(site) and local.is_file(), path + " is not in the assembled site")
-        data = get(path)
-        check(data == local.read_bytes(), path + " differs from the assembled file")
+        data, expected = get(path + query), local.read_bytes()
+        check(data == expected, path + ": " + difference(data, expected))
         return data
 
     release = json.loads(get("/release.json?sha=" + sha))
@@ -56,7 +69,7 @@ def verify(base, site, sha, run_id, repository):
 
     checked = set()
     for page in PAGES:
-        html = verified_file(page).decode("utf-8")
+        html = verified_file(page, "?sha=" + sha).decode("utf-8")
         assets = re.findall(r'(?:src|href)=["\']([^"\']+\.(?:js|css)(?:\?[^"\']*)?)["\']', html)
         check("<html" in html.lower() and assets, "No page or static assets in " + page)
         for asset in assets:
@@ -64,15 +77,18 @@ def verify(base, site, sha, run_id, repository):
             check(url.scheme + "://" + url.netloc == base, page + " references another origin: " + asset)
             verified_file(url.path + ("?" + url.query if url.query else ""))
             checked.add(url.path)
-    check(get("/") == get("/index.html"), "/ is not the gallery")
-    check(get("/storybook/") == get("/storybook/index.html"), "/storybook/ is not Storybook")
+    for directory in ("/", "/storybook/"):
+        data, expected = get(directory), (site / directory.lstrip("/") / "index.html").read_bytes()
+        check(data == expected, directory + ": " + difference(data, expected))
 
-    code, location = status("/storybook")
+    code, headers, _ = fetch("/storybook")
+    location = headers["Location"]
     check(code in (301, 302, 307, 308) and urljoin(base + "/storybook", location or "") == base + "/storybook/",
           "/storybook must redirect to /storybook/, got %s %s" % (code, location))
     for path in ("/assets/", "/storybook/assets/", "/"):
         missing = path + "ods-missing-" + sha + (".js" if path != "/" else "")
-        check(status(missing)[0] == 404, missing + " must be a 404")
+        code = fetch(missing)[0]
+        check(code == 404, "%s must be a 404, got %d" % (missing, code))
 
     media = sorted(p.relative_to(site).as_posix() for p in site.rglob("ods-*.svg"))
     for owner in ("", "storybook/"):

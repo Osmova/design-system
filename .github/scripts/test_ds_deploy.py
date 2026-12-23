@@ -267,7 +267,7 @@ class DsSmokeTests(unittest.TestCase):
         original = smoke.QuietHandler.translate_path
         served = self.site / "served"
         served.write_bytes(b"other")
-        cases = (("/assets/new-abc123.js", "differs from the assembled"), ("/ods-missing-" + SHA, "must be a 404"),
+        cases = (("/assets/new-abc123.js", r"content difference at byte 0 \(5 bytes served, 7 expected\)"), ("/ods-missing-" + SHA, "must be a 404"),
                  ("/storybook", "must redirect"))
         for target, message in cases:
             def translate(handler, path):
@@ -275,6 +275,21 @@ class DsSmokeTests(unittest.TestCase):
             with self.subTest(target=target), patch.object(smoke.QuietHandler, "translate_path", translate), \
                     self.assertRaisesRegex(RuntimeError, message):
                 self.smoke()
+
+    def test_cloudflare_challenge_is_not_reported_as_a_content_difference(self):
+        def challenge(handler):
+            handler.send_response(403)
+            handler.send_header("cf-mitigated", "challenge")
+            handler.send_header("cf-ray", "ray-1")
+            handler.end_headers()
+        with patch.object(smoke.QuietHandler, "do_GET", challenge), \
+                self.assertRaisesRegex(RuntimeError, r"blocked by a Cloudflare challenge \(HTTP 403, ray ray-1\)"):
+            self.smoke()
+
+    def test_server_errors_name_the_path_and_status(self):
+        with patch.object(smoke.QuietHandler, "do_GET", lambda handler: handler.send_error(502)), \
+                self.assertRaisesRegex(RuntimeError, r"/release.json\?sha=a+ returned HTTP 502"):
+            self.smoke()
 
 
 if __name__ == "__main__":
