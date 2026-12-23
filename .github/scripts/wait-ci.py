@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Print the id of the newest CI run of one develop commit once its latest attempt has succeeded."""
+"""Select the newest CI run of one develop commit once its latest attempt has succeeded, or confirm that selection."""
 import argparse
 import json
 import subprocess
@@ -23,6 +23,26 @@ def newest(runs, repository):
                key=lambda run: run["run_number"], default=None)
 
 
+def require_success(run):
+    if run["conclusion"] != "success":
+        raise RuntimeError("CI run %s, attempt %s, ended as %s: %s" % (
+            run["id"], run["run_attempt"], run["conclusion"], run["html_url"]))
+
+
+def confirm(repository, sha, selected, fetch=list_runs):
+    try:
+        run = newest(fetch(repository, sha), repository)
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError) as error:
+        raise RuntimeError("Could not confirm the CI run: %s" % (getattr(error, "stderr", None) or error))
+    current = run and (run["id"], run["run_attempt"])
+    if current != selected:
+        raise RuntimeError("CI run %s, attempt %s, was selected but the newest is now %s; re-run all jobs of this workflow"
+                           % (*selected, "run %s, attempt %s" % current if current else "missing"))
+    if run["status"] != "completed":
+        raise RuntimeError("CI run %s, attempt %s, is running again" % current)
+    require_success(run)
+
+
 def wait(repository, sha, fetch=list_runs, sleep=time.sleep):
     absent = errors = 0
     while True:
@@ -43,10 +63,8 @@ def wait(repository, sha, fetch=list_runs, sleep=time.sleep):
                 absent = 0
                 # A run object always describes its latest attempt.
                 if run["status"] == "completed":
-                    if run["conclusion"] != "success":
-                        raise RuntimeError("CI run %s, attempt %s, ended as %s: %s" % (
-                            run["id"], run["run_attempt"], run["conclusion"], run["html_url"]))
-                    return run["id"]
+                    require_success(run)
+                    return run["id"], run["run_attempt"]
         sleep(INTERVAL)
 
 
@@ -54,8 +72,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", required=True)
     parser.add_argument("--sha", required=True)
+    parser.add_argument("--selected", nargs=2, type=int, metavar=("RUN_ID", "ATTEMPT"), help="check once, without waiting")
     args = parser.parse_args()
     try:
-        print(wait(args.repository, args.sha))
+        if args.selected:
+            confirm(args.repository, args.sha, tuple(args.selected))
+        else:
+            print("run-id=%s\nrun-attempt=%s" % wait(args.repository, args.sha))
     except RuntimeError as error:
         sys.exit("::error::%s" % error)

@@ -287,8 +287,8 @@ class DsSmokeTests(unittest.TestCase):
         served = self.site / "served"
         served.write_bytes(b"other")
         cases = (("/assets/new-abc123.js", r"content difference at byte 0 \(5 bytes served, 7 expected\)"), ("/ods-missing-" + SHA, "must be a 404"),
-                 ("/storybook", "must redirect"), ("/storybook/index.json", "/storybook/index.json: content difference"),
-                 ("/storybook/sb-manager/runtime.js", "/storybook/sb-manager/runtime.js: content difference"))
+                 ("/storybook", "must redirect"), ("/storybook/index.json", r"/storybook/index.json\?sha=a+: content difference"),
+                 ("/storybook/sb-manager/runtime.js", r"/storybook/sb-manager/runtime.js\?sha=a+: content difference"))
         for target, message in cases:
             def translate(handler, path):
                 return str(served) if smoke.urlsplit(path).path == target else original(handler, path)
@@ -309,24 +309,45 @@ class DsSmokeTests(unittest.TestCase):
 
     def test_server_errors_name_the_path_and_status(self):
         with patch.object(smoke.QuietHandler, "do_GET", lambda handler: handler.send_error(502)), \
-                self.assertRaisesRegex(RuntimeError, "/release.json returned HTTP 502"):
+                self.assertRaisesRegex(RuntimeError, r"/release.json\?sha=a+ returned HTTP 502"):
             self.smoke()
 
     def test_content_types(self):
-        (self.site / "page.css").write_bytes(b"a{}")
-        for suffix in (".html", ".js", ".css", ".json", ".svg"):
+        for suffix in (".css", ".png", ".webp", ".ico", ".woff2"):
+            (self.site / ("file" + suffix)).write_bytes(b"data")
+        self.smoke()
+        for suffix in smoke.TYPES.keys() - {".mjs"}:
             types = {**smoke.QuietHandler.extensions_map, suffix: "text/plain"}
             with self.subTest(suffix=suffix), patch.object(smoke.QuietHandler, "extensions_map", types), \
-                    self.assertRaisesRegex(RuntimeError, re.escape(suffix) + " is served as text/plain|/ is served as text/plain"):
+                    self.assertRaisesRegex(RuntimeError, re.escape(suffix) + r"(\?sha=a+)? is served as text/plain|/ is served as text/plain"):
                 self.smoke()
 
     def test_every_file_is_requested_with_the_release_sha(self):
         requested = set()
         with self.serving(lambda handler, path: requested.add(handler.path)):
             self.smoke()
-        self.assertTrue(all(path.endswith("?sha=" + SHA) for path in requested), requested)
         files = {"/%s?sha=%s" % (path.relative_to(self.site).as_posix(), SHA) for path in self.site.rglob("*") if path.is_file()}
         self.assertLessEqual(files, requested)
+        self.assertEqual({path for path in requested if "?" not in path},
+                         {"/", "/storybook/", *smoke.PAGES, "/assets/new-abc123.js", "/storybook/assets/manager.js"})
+
+    def test_canonical_urls_must_work_without_the_cache_buster(self):
+        for broken in ("/", "/storybook/", *smoke.PAGES, "/assets/new-abc123.js", "/storybook/assets/manager.js"):
+            def unavailable(handler, path):
+                if handler.path == broken:
+                    handler.send_error(503)
+                    return True
+            with self.subTest(broken=broken), self.serving(unavailable), \
+                    self.assertRaisesRegex(RuntimeError, "^" + re.escape(broken) + " returned HTTP 503"):
+                self.smoke()
+
+    def test_linked_assets_keep_their_own_query(self):
+        page = self.site / "index.html"
+        page.write_bytes(page.read_bytes().replace(b"new-abc123.js", b"new-abc123.js?v=1"))
+        requested = set()
+        with self.serving(lambda handler, path: requested.add(handler.path)):
+            self.smoke()
+        self.assertIn("/assets/new-abc123.js?v=1", requested)
 
     def test_mismatches_are_retried_for_a_bounded_time(self):
         def stale(times):
@@ -340,7 +361,7 @@ class DsSmokeTests(unittest.TestCase):
         with patch.object(smoke, "RETRY_DELAY", 0.05):
             with self.serving(stale(2)):
                 self.smoke(patience=10)
-            with self.serving(stale(10 ** 6)), self.assertRaisesRegex(RuntimeError, "/index.html returned HTTP 503"):
+            with self.serving(stale(10 ** 6)), self.assertRaisesRegex(RuntimeError, r"/index.html(\?sha=a+)? returned HTTP 503"):
                 self.smoke(patience=0.3)
         with self.serving(stale(1)), self.assertRaises(RuntimeError):
             self.smoke()
@@ -364,12 +385,12 @@ class WaitForCiTests(unittest.TestCase):
 
     def test_newest_run_decides(self):
         old = self.run_(1)
-        self.assertEqual(self.wait([old, self.run_(2)]), 20)
+        self.assertEqual(self.wait([old, self.run_(2)]), (20, 1))
         for conclusion in ("failure", "cancelled", "timed_out"):
             with self.subTest(conclusion=conclusion), self.assertRaisesRegex(RuntimeError, "CI run 20, attempt 1, ended as " + conclusion):
                 self.wait([old, self.run_(2, conclusion=conclusion)])
         running = self.run_(2, status="in_progress", conclusion=None)
-        self.assertEqual(self.wait([old, running], [old, running], [old, self.run_(2)]), 20)
+        self.assertEqual(self.wait([old, running], [old, running], [old, self.run_(2)]), (20, 1))
         self.assertEqual(self.polls, 3)
 
     def test_latest_attempt_decides(self):
@@ -377,9 +398,30 @@ class WaitForCiTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "attempt 2, ended as failure"):
             self.wait([retried], [self.run_(1, conclusion="failure", run_attempt=2)])
 
+    def test_selection_is_confirmed_once(self):
+        def confirm(*runs, selected=(10, 1)):
+            waiter.confirm("r", SHA, selected, lambda repository, sha: list(runs))
+        confirm(self.run_(1))
+        confirm(self.run_(1, run_attempt=2), selected=(10, 2))
+        running = {"status": "in_progress", "conclusion": None}
+        for runs, message in (
+                ([self.run_(1), self.run_(2)], "newest is now run 20, attempt 1"),
+                ([self.run_(1), self.run_(2, conclusion="failure")], "newest is now run 20, attempt 1"),
+                ([self.run_(1), self.run_(2, **running)], "newest is now run 20, attempt 1"),
+                ([self.run_(1, run_attempt=2, conclusion="failure")], "newest is now run 10, attempt 2"),
+                ([self.run_(1, **running)], "running again"),
+                ([self.run_(1, conclusion="failure")], "ended as failure"),
+                ([], "newest is now missing")):
+            with self.subTest(message=message), self.assertRaisesRegex(RuntimeError, message):
+                confirm(*runs)
+        def failing(repository, sha):
+            raise subprocess.CalledProcessError(1, "gh", stderr="HTTP 502")
+        with self.assertRaisesRegex(RuntimeError, "Could not confirm the CI run: HTTP 502"):
+            waiter.confirm("r", SHA, (10, 1), failing)
+
     def test_unrelated_runs_are_ignored(self):
         self.assertEqual(self.wait([self.run_(1), self.run_(2, event="pull_request", conclusion="failure"),
-                                    self.run_(3, head_repository={"full_name": "fork"}), self.run_(4, head_repository=None)]), 10)
+                                    self.run_(3, head_repository={"full_name": "fork"}), self.run_(4, head_repository=None)]), (10, 1))
 
     def test_absent_runs_and_api_errors_are_bounded(self):
         with self.assertRaisesRegex(RuntimeError, "No CI run found for a+ after 20 checks"):
@@ -390,7 +432,7 @@ class WaitForCiTests(unittest.TestCase):
             with self.subTest(error=error), self.assertRaisesRegex(RuntimeError, "failed 10 times in a row: (HTTP 502|not JSON)$"):
                 self.wait(error)
             self.assertEqual(self.polls, waiter.ERROR_LIMIT)
-        self.assertEqual(self.wait(*[failure] * 9, [], *[failure] * 9, [self.run_(1)]), 10)
+        self.assertEqual(self.wait(*[failure] * 9, [], *[failure] * 9, [self.run_(1)]), (10, 1))
 
 
 if __name__ == "__main__":

@@ -17,13 +17,17 @@ from urllib.parse import quote, unquote, urljoin, urlsplit
 PAGES = ("/index.html", "/storybook/index.html", "/storybook/iframe.html", "/conformance.html", "/conformance-layered.html")
 SCRIPT = ("text/javascript", "application/javascript")
 TYPES = {".html": ("text/html",), ".js": SCRIPT, ".mjs": SCRIPT, ".css": ("text/css",),
-         ".json": ("application/json",), ".svg": ("image/svg+xml",)}
+         ".json": ("application/json",), ".svg": ("image/svg+xml",), ".png": ("image/png",),
+         ".webp": ("image/webp",), ".ico": ("image/vnd.microsoft.icon", "image/x-icon"), ".woff2": ("font/woff2",)}
 WORKERS = 8
 RETRY_DELAY = 5
 PATIENCE = 120
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    # Python only knows these from the system's own list.
+    extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, ".woff2": "font/woff2", ".webp": "image/webp"}
+
     def log_message(self, *args):
         pass
 
@@ -45,6 +49,8 @@ def difference(served, expected):
 
 
 def check_build(site, sha, run_id, repository):
+    """Return the scripts and stylesheets the pages link, by URL as a browser requests them."""
+    linked = {}
     release = json.loads((site / "release.json").read_text("utf-8"))
     check(release == {"sha": sha, "run_id": run_id, "repository": repository}, "Unexpected release: %s" % release)
     for page in PAGES:
@@ -56,6 +62,7 @@ def check_build(site, sha, run_id, repository):
             check(url.netloc == "site.invalid", page + " references another origin: " + asset)
             local = (site / unquote(url.path).lstrip("/")).resolve()
             check(local.is_relative_to(site) and local.is_file(), "%s references %s, which is not in the assembled site" % (page, asset))
+            linked[url.path + ("?" + url.query if url.query else "")] = local
     media = sorted(p.relative_to(site).as_posix() for p in site.rglob("ods-*.svg"))
     for owner in ("", "storybook/"):
         check(any(m.startswith(owner) and "/" not in m[len(owner):] for m in media), "No owned media at /" + owner)
@@ -64,17 +71,21 @@ def check_build(site, sha, run_id, repository):
     for path in (site / "storybook").rglob("*"):
         if path.suffix in (".js", ".css", ".html"):
             check(not rooted.search(path.read_text("utf-8", "replace")), "storybook/%s requests the gallery's media" % path.name)
+    return linked
 
 
 def verify(base, site, sha, run_id, repository, patience=0):
     site = Path(site).resolve()
-    check_build(site, sha, run_id, repository)
+    linked = check_build(site, sha, run_id, repository)
     opener = urllib.request.build_opener(NoRedirect)
     deadline = time.monotonic() + patience
 
+    def fresh(path):
+        return quote(path) + "?sha=" + sha
+
     def fetch(path):
         # Browser integrity checks can reject urllib's default agent.
-        request = urllib.request.Request(base + quote(path) + "?sha=" + sha, headers={"User-Agent": "ods-site-check"})
+        request = urllib.request.Request(base + path, headers={"User-Agent": "ods-site-check"})
         try:
             response = opener.open(request, timeout=30)
         except urllib.error.HTTPError as error:
@@ -94,7 +105,7 @@ def verify(base, site, sha, run_id, repository, patience=0):
         check(types is None or headers.get_content_type() in types, "%s is served as %s" % (path, headers["Content-Type"]))
 
     def redirects(path):
-        code, headers, _ = fetch(path)
+        code, headers, _ = fetch(fresh(path))
         target = urlsplit(urljoin(base + path, headers["Location"] or ""))._replace(query="").geturl()
         check(code in (301, 302, 307, 308) and target == base + path + "/",
               "%s must redirect to %s/, got %s %s" % (path, path, code, headers["Location"]))
@@ -112,11 +123,14 @@ def verify(base, site, sha, run_id, repository, patience=0):
                     raise RuntimeError(str(error) if isinstance(error, RuntimeError) else "%s: %r" % (args[0], error)) from error
                 time.sleep(RETRY_DELAY)
 
-    settled(matches, "/release.json", site / "release.json")
+    settled(matches, fresh("/release.json"), site / "release.json")
     files = sorted(path for path in site.rglob("*") if path.is_file())
-    tests = [(matches, "/" + path.relative_to(site).as_posix(), path) for path in files]
-    tests += [(matches, directory, site / directory[1:] / "index.html") for directory in ("/", "/storybook/")]
-    tests += [(is_missing, "/%sods-missing-%s%s" % (directory, sha, suffix))
+    tests = [(matches, fresh("/" + path.relative_to(site).as_posix()), path) for path in files]
+    # The URLs visitors use, without the cache-buster.
+    canonical = {**linked, **{page: site / page[1:] for page in PAGES},
+                 **{directory: site / directory[1:] / "index.html" for directory in ("/", "/storybook/")}}
+    tests += [(matches, path, local) for path, local in canonical.items()]
+    tests += [(is_missing, fresh("/%sods-missing-%s%s" % (directory, sha, suffix)))
               for directory, suffix in (("", ""), ("assets/", ".js"), ("storybook/assets/", ".js"))]
     tests.append((redirects, "/storybook"))
     with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
@@ -126,7 +140,7 @@ def verify(base, site, sha, run_id, repository, patience=0):
         except RuntimeError:
             pool.shutdown(cancel_futures=True)
             raise
-    print("smoke-site: all %d files match at %s" % (len(files), base))
+    print("smoke-site: all %d files and %d canonical URLs match at %s" % (len(files), len(canonical), base))
 
 
 def serve_and_verify(site, *identity, **options):

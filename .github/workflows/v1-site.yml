@@ -29,6 +29,7 @@ jobs:
     timeout-minutes: 90
     outputs:
       run-id: ${{ steps.wait.outputs.run-id }}
+      run-attempt: ${{ steps.wait.outputs.run-attempt }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,11 +38,7 @@ jobs:
 
       - name: Wait for the newest CI run of this commit
         id: wait
-        shell: bash
-        run: |
-          set -euo pipefail
-          RUN_ID="$(python3 .github/scripts/wait-ci.py --repository "$GH_REPO" --sha "$RELEASE_SHA")"
-          echo "run-id=$RUN_ID" >> "$GITHUB_OUTPUT"
+        run: python3 .github/scripts/wait-ci.py --repository "$GH_REPO" --sha "$RELEASE_SHA" >> "$GITHUB_OUTPUT"
 
   deploy:
     needs: ci
@@ -51,6 +48,7 @@ jobs:
       url: https://ds.osmova.com/
     env:
       SOURCE_RUN_ID: ${{ needs.ci.outputs.run-id }}
+      SOURCE_RUN_ATTEMPT: ${{ needs.ci.outputs.run-attempt }}
     steps:
       - name: Reject superseded build
         shell: bash
@@ -99,6 +97,8 @@ jobs:
           tar -C site -czf "$SSH_DIR/site.tar.gz" .
           # Check again immediately before sending bytes (not just before download).
           test "$(gh api "repos/$GH_REPO/git/ref/heads/develop" --jq .object.sha)" = "$RELEASE_SHA"
+          python3 .github/scripts/wait-ci.py --repository "$GH_REPO" --sha "$RELEASE_SHA" \
+            --selected "$SOURCE_RUN_ID" "$SOURCE_RUN_ATTEMPT"
           ssh -F /dev/null -T -i "$SSH_DIR/key" -p "$DEPLOY_DS_SSH_PORT" \
             -o BatchMode=yes -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes \
             -o UserKnownHostsFile="$SSH_DIR/known_hosts" -o ConnectTimeout=20 \
