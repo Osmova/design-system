@@ -16,6 +16,8 @@ applies to every family below.
   (converted from the upstream TrueType to woff2; not subset, family name unchanged).
 - **Figtree** — Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree).
   Files: `figtree-latin-wght-normal.woff2`, `figtree-latin-ext-wght-normal.woff2` (Fontsource 5.3.0, upstream v9).
+- **Albert Sans** — Copyright 2021 The Albert Sans Project Authors (https://github.com/usted/Albert-Sans).
+  Files: `albert-sans-latin-wght-normal.woff2`, `albert-sans-latin-ext-wght-normal.woff2` (Fontsource 5.3.1, upstream v4).
 - **Fraunces** — Copyright 2020 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces).
   Files: `fraunces-latin-wght-italic.woff2`, `fraunces-latin-ext-wght-italic.woff2` (Fontsource 5.3.0, upstream v38).
 - **Atkinson Hyperlegible Next** — Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors

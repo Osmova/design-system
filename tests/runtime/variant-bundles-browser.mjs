@@ -94,9 +94,14 @@ export async function mount(browser, entry, css, media = {}) {
 
 export const observe = (page, bodyClass, properties) => page.evaluate(([bodyClass, samples, properties]) => {
   document.body.className = `${window.quasarBodyClass} ${bodyClass}`
-  void document.body.offsetHeight
-  for (const animation of document.getAnimations()) {
-    try { animation.finish() } catch { animation.cancel() }
+  // Finishing a transition can start one on a child that inherits the value.
+  for (let pass = 0; pass < 10; pass++) {
+    void document.body.offsetHeight
+    const running = document.getAnimations()
+    if (!running.length) break
+    for (const animation of running) {
+      try { animation.finish() } catch { animation.cancel() }
+    }
   }
   const out = { sentinel: getComputedStyle(document.body).getPropertyValue('--_qds-variant').trim() }
   for (const [selector, pseudo] of samples) {

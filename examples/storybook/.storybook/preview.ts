@@ -9,6 +9,7 @@ import {
   configureDesignSystem,
   qdsIconSet,
   qdsLucideIconSet,
+  qdsZenIconSet,
   DESIGN_SYSTEM_VARIANTS,
   INK_COLORS,
   SHADCN_BASE_COLORS,
@@ -56,7 +57,7 @@ setup((app) => {
     persist: false,
     mode: 'light',
     variant: 'default',
-    iconSets: { shadcn: qdsLucideIconSet },
+    iconSets: { shadcn: qdsLucideIconSet, zen: qdsZenIconSet },
   })
   ownPreviewController(app, controller)
 })

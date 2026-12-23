@@ -184,9 +184,10 @@
 
 @mixin qds-ink-colour($name, $scheme) { @include fallbacks.emit(qds-ink-colour($name, $scheme)); }
 
-// Zen's boundary is essential and its depth decorative: control strokes resolve
-// to the 3:1 stroke-strong value so every affordance reads with shadows off.
+// Zen's depth is decorative and its edges are soft at rest; increased contrast and
+// forced colours rebind both borders to the 3:1 stroke-strong value.
 @function qds-zen-scheme($scheme) {
+  $dark: $scheme == dark;
   $d: fallbacks.merge(emitter.scheme(zen, $scheme), fallbacks.qds-material-tokens(solid));
   $d: map.set($d, '--qds-stroke-strong', '#{emitter.token(zen, stroke-strong, $scheme)}');
   @each $token in control-stroke-default, control-stroke-secondary, control-stroke-strong, control-stroke-top, control-stroke-bottom, material-stroke, menu-border {
@@ -198,23 +199,25 @@
   $d: map.set($d, '--qds-control-fill-disabled', 'var(--qds-bg-surface-2)');
   $d: map.set($d, '--qds-control-fill-input-active', 'var(--qds-bg-surface-2)');
   $d: map.set($d, '--qds-card-stroke', 'var(--qds-stroke-subtle)');
-  $d: map.set($d, '--qds-bar-dark-bg', 'var(--qds-fg-strong)');
-  $d: map.set($d, '--qds-bar-dark-fg', 'var(--qds-bg-card)');
+  // A dark bar inverts on a light page; in the dark scheme it is one more raised sheet.
+  $d: map.set($d, '--qds-bar-dark-bg', if(sass($dark): 'var(--qds-bg-card)'; else: 'var(--qds-fg-strong)'));
+  $d: map.set($d, '--qds-bar-dark-fg', if(sass($dark): 'var(--qds-fg-default)'; else: 'var(--qds-bg-card)'));
   $d: map.set($d, '--qds-bg-overlay', '#{emitter.token(zen, scrim, $scheme)}');
   $d: map.set($d, '--qds-fg-disabled', '#{emitter.token(zen, fg-disabled, $scheme)}');
   $d: map.set($d, '--qds-fg-on-brand', 'var(--qds-text-on-primary)');
   $d: map.set($d, '--qds-text-on-solid', '#{map.get(emitter.token(zen, on-fill, $scheme), primary)}');
-  $d: map.set($d, '--qds-fg-brand', 'color-mix(in srgb, #{emitter.token(zen, sage, $scheme)} 80%, var(--qds-text-strong))');
+  $d: map.set($d, '--qds-fg-brand', 'color-mix(in srgb, var(--qds-color-primary) 80%, var(--qds-text-strong))');
   @each $role in secondary, accent, positive, negative, warning, info {
     $d: map.set($d, '--qds-fg-#{$role}', 'color-mix(in srgb, var(--qds-color-#{$role}) 80%, var(--qds-text-strong))');
   }
   $d: map.set($d, '--qds-stroke-error', 'var(--qds-fg-negative)');
-  $d: map.set($d, '--qds-stroke-focus', 'var(--qds-fg-brand)');
-  $d: map.set($d, '--qds-segmented-track-bg', 'var(--qds-surface-0)');
-  $d: map.set($d, '--qds-segmented-thumb-bg', 'var(--qds-surface-brand-soft)');
+  $d: map.set($d, '--_qds-zen-focus', '#{emitter.token(zen, sage, $scheme)}');
+  $d: map.set($d, '--qds-stroke-focus', 'var(--_qds-zen-focus)');
+  $d: map.set($d, '--qds-segmented-track-bg', if(sass($dark): 'var(--qds-surface-2)'; else: 'var(--qds-surface-3)'));
+  $d: map.set($d, '--qds-segmented-thumb-bg', 'var(--qds-surface-0)');
   $d: map.set($d, '--qds-row-radius', 'var(--qds-radius-control)');
-  $d: map.set($d, '--qds-button-radius', 'var(--qds-radius-full)');
-  $d: map.set($d, '--qds-tab-radius', 'var(--qds-radius-full)');
+  $d: map.set($d, '--qds-button-radius', 'var(--qds-radius-control)');
+  $d: map.set($d, '--qds-tab-radius', 'calc(var(--qds-radius-control) - 3px)');
   $d: map.set($d, '--qds-menu-radius', 'var(--qds-radius-lg)');
   $d: map.set($d, '--qds-notification-radius', 'var(--qds-radius-lg)');
   $d: map.set($d, '--qds-toggle-track-width', '3rem');
@@ -229,6 +232,18 @@
   @each $level in lift-2, lift-3, edge, inset, press {
     $d: map.set($d, '--_qds-zen-#{$level}', '#{emitter.token(zen, $level, $scheme)}');
   }
+  // Light falling on a neutral face, on the primary fill and on any filled edge, and the floating pane's veil.
+  $d: map.set($d, '--_qds-zen-sheen', if(sass($dark): 'linear-gradient(165deg, #ffffff0e, #ffffff00)'; else: 'linear-gradient(165deg, #ffffff99, #cbb8930f)'));
+  // The satin stays clear of the label's band, so an app's own primary keeps its contrast.
+  $d: map.set($d, '--_qds-zen-satin', if(sass($dark): 'linear-gradient(#ffffff4d, #ffffff00 30%, #5a463a00 55%, #5a463a2e)'; else: 'linear-gradient(#ffffff1a, #ffffff00 30%, #00000000 70%, #00000040)'));
+  $d: map.set($d, '--_qds-zen-fill-edge', 'inset 0 1px 0 #{if(sass($dark): '#ffffff66'; else: '#ffffff38')}');
+  $d: map.set($d, '--_qds-zen-frost', 'color-mix(in srgb, var(--qds-surface-0) #{if(sass($dark): 84%; else: 72%)}, transparent)');
+  // 1 lightens coral marks that carry no text; 0 keeps the accent itself.
+  $d: map.set($d, '--_qds-zen-lit', if(sass($dark): 0; else: 1));
+  // Slider parts: the groove sits 3:1 under every fill, the knob is light in both schemes.
+  $d: map.set($d, '--_qds-zen-groove', '#{emitter.token(zen, if(sass($dark): surface-3; else: surface-2), $scheme)}');
+  $d: map.set($d, '--_qds-zen-thumb', if(sass($dark): 'var(--qds-fg-default)'; else: 'var(--qds-bg-card)'));
+  $d: map.set($d, '--_qds-zen-thumb-edge', if(sass($dark): 'var(--qds-bg-card)'; else: 'var(--qds-stroke-strong)'));
   @return $d;
 }
 
@@ -237,6 +252,8 @@
     --qds-border: var(--qds-stroke-strong);
     --qds-border-subtle: var(--qds-stroke-strong);
     --_qds-zen-outline-mix: 100%;
+    --_qds-zen-rest-edge: var(--qds-stroke-strong);
+    --_qds-zen-lit: 0;
   }
 }
 
@@ -297,10 +314,13 @@
       '--qds-motion-fast': emitter.token(zen, motion-fast),
       '--_qds-zen-spring': emitter.token(zen, motion-spring),
       '--qds-field-padding-inline': emitter.token(zen, field-padding),
-      '--qds-font-weight-h5': 450,
-      '--qds-font-weight-h6': 500,
+      '--qds-font-weight-h5': 500,
+      '--qds-font-weight-h6': 550,
       '--qds-letter-spacing-overline': '0.1em',
     );
+    @each $step in h1, h2, h3 {
+      $d: map.set($d, '--qds-letter-spacing-#{$step}', '-0.026em');
+    }
     @each $step in xs, sm, md, xl {
       $d: map.set($d, '--qds-radius-#{$step}', emitter.token(zen, radius-#{$step}));
     }
@@ -308,7 +328,7 @@
       $d: map.set($d, '--qds-control-size-#{$size}', emitter.token(zen, control-size-#{$size}));
     }
     @each $step in h1, h2, h3, h4 {
-      $d: map.set($d, '--qds-font-weight-#{$step}', 'var(--qds-font-weight-semibold)');
+      $d: map.set($d, '--qds-font-weight-#{$step}', 500);
     }
     @include fallbacks.emit(fallbacks.merge($d, qds-zen-scheme(light), emitter.rows(zen, list-item, menu-item)));
     @media (pointer: coarse) {

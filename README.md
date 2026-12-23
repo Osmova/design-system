@@ -46,7 +46,7 @@ For deeper integration, use the Sass variables in your app's `quasar.variables.s
 | `win` | Windows 11: neutral greys, one blue for the main action, acrylic menus. |
 | `glass` | Inspired by Apple: translucent bars and controls over opaque content, capsule buttons. |
 | `one` | Inspired by Samsung One UI: rounded blocks, pill controls, true-black dark mode. |
-| `zen` | Soft reading surface: cool mist and slate, sage and sunset accents, generous radii, soft depth. |
+| `zen` | Calm reading surface: warm ivory and charcoal, rare coral accents, generous radii, soft neutral depth. Optional font in `fonts/zen.css`, optional light icons in `icons/zen-icon-set`. |
 | `ink` | E-ink: one ink colour on flat paper, no colour except red for errors. |
 | `term` | Developer UI: amber on cream or near-black, monospace feel. |
 | `shadcn` | shadcn/ui New York look, with five base palettes. Needs Quasar 2.35+. |

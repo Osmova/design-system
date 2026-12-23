@@ -36,19 +36,37 @@ test('every Zen rule is scoped to the Zen profile and borrows no other profile s
 })
 
 // Independence is behavioural, not just textual: no Fluent focus bar or rail,
-// no acrylic, no Ink drawn rule.
-test('Zen declares no inherited Fluent focus bar, rail, acrylic or Ink sketch treatment', () => {
+// no Ink drawn rule, and frost on floating panes only.
+test('Zen declares no inherited Fluent focus bar, rail or Ink sketch treatment', () => {
   const css = compile(`@use 'src/css/variants/zen/components' as zen;
     @include zen.styles;`)
-  for (const pattern of [/backdrop-filter:\s*(?!none)/, /saturate\(/, /tab-active-rail/, /border-image/, /repeating-linear-gradient/]) {
+  for (const pattern of [/tab-active-rail/, /border-image/, /repeating-linear-gradient/]) {
     assert.doesNotMatch(css, pattern, `Zen must not inherit ${pattern}`)
   }
   // A bottom-edge focus bar is painted on the field control's ::after; Zen
   // removes that pseudo entirely and rings the whole control instead.
   assert.match(css, /\.q-field__control::after\{content:none\}|\.q-field__control::before,[^{]*::after\{content:none\}/)
   assert.match(css, /\.q-field--focused .q-field__control\{[^}]*outline:/)
-  // The active tab is a short drawn underline, never a full-width rail.
+  // Where a raised key cannot sit, the active tab is a short drawn underline, never a full-width rail.
   assert.match(css, /\.q-tabs--horizontal \.q-tab>\.q-tab__indicator\{inset-inline:calc\(50% - 0?\.75rem\)/)
+})
+
+const frostedPanes = ['.q-menu', '.q-footer:not(:is(.bg-primary,.bg-secondary,.bg-accent,.bg-positive,.bg-negative,.bg-warning,.bg-info,.bg-dark))>.q-tabs:not(:is(.bg-primary,.bg-secondary,.bg-accent,.bg-positive,.bg-negative,.bg-warning,.bg-info,.bg-dark))', '.q-page-sticky--shrink>div>.q-toolbar:not([class*=bg-])']
+test('frost stays on floating panes, behind @supports, with an opaque fallback in every calmer mode', () => {
+  const rules = flattenRules(compile(`@use 'src/css/variants/zen/components' as zen;
+    @include zen.styles;`)).map(([path, body]) => [path.replaceAll('"', ''), body])
+  const panes = (scope) => frostedPanes.map((pane) => `${scope} ${pane}`).join(',')
+  const reading = '.qds-variant-zen.qds-reading:is(.qds-ui,.qds-ui *)'
+  const frosted = rules.filter(([, body]) => /backdrop-filter:\s*(?!none)/.test(body))
+  assert.equal(frosted.length, 1)
+  assert.match(frosted[0][0], /@supports[^.]*backdrop-filter/)
+  assert.ok(frosted[0][0].endsWith(panes(zenSelector)), frosted[0][0])
+  const opaque = rules.filter(([path, body]) => (path.endsWith(panes(zenSelector)) || path.endsWith(panes(reading))) && /background:var\(--qds-bg-card\)/.test(body) && /(^|;)backdrop-filter:none/.test(body))
+  assert.equal(opaque.length, 2)
+  for (const query of ['prefers-reduced-transparency: reduce', 'prefers-contrast: more', 'forced-colors: active']) {
+    assert.ok(opaque.some(([path]) => path.replace(/:\s*/g, ': ').includes(query)), query)
+  }
+  assert.ok(opaque.some(([path]) => path === panes(reading)))
 })
 
 // Reading presentation is an explicit class, removes decorative depth and
@@ -61,10 +79,22 @@ test('the .qds-reading modifier removes depth and motion while every Zen boundar
   for (const [path] of reading) {
     assert.match(path, /\.qds-variant-zen\.qds-reading/, `reading rules stay scoped to Zen: ${path}`)
   }
-  const declarations = reading.map(([, body]) => body).join(';')
-  for (const removed of ['box-shadow:none', 'transition:none', 'animation:none', 'backdrop-filter:none', 'background-image:none']) {
+  const declarations = reading.map(([, body]) => body.replace(/:\s+/g, ':').replaceAll('rgba(0,0,0,0)', 'transparent')).join(';')
+  for (const removed of ['box-shadow:none', 'transition:none', 'animation:none', 'backdrop-filter:none', '--_qds-zen-sheen:none', '--_qds-zen-satin:none']) {
     assert.ok(declarations.includes(removed), `reading must set ${removed}`)
   }
+  // Every depth token the grammar draws with goes blank, on the root and on local-dark surfaces.
+  const depths = new Set([...css.matchAll(/box-shadow:\s*([^;}]+)/g)].flatMap(([, value]) => [...value.matchAll(/var\((--(?:_qds-zen|qds-shadow)[\w-]+)/g)].map((match) => match[1])))
+  assert.ok(depths.size >= 6)
+  const blanked = (depth) => {
+    if (declarations.includes(`${depth}:0 0 transparent`)) return true
+    // A forwarding token is blank when everything it can point at is.
+    const values = [...css.matchAll(new RegExp(`${depth}:\\s*([^;}]+)`, 'g'))].map(([, value]) => value.trim()).filter((value) => !['initial', 'none'].includes(value))
+    return values.every((value) => /^var\(--/.test(value) && [...value.matchAll(/var\((--(?:_qds-zen|qds-shadow)[\w-]+)/g)].every((match) => blanked(match[1])))
+  }
+  // Only buttons read --_qds-zen-depth, and reading drops their shadow whole.
+  depths.delete('--_qds-zen-depth')
+  for (const depth of depths) assert.ok(blanked(depth), `reading must blank ${depth}`)
   assert.doesNotMatch(declarations, /border(-[a-z]+)?:\s*(none|0)/, 'reading must not remove a Zen boundary')
   assert.doesNotMatch(css, /@media\b[^{}]*\{[^{}]*\.qds-reading|pointer:|hover:|-webkit-min-device|monochrome|update:/)
 })
@@ -113,7 +143,7 @@ for (const scheme of schemes) {
       for (const [state, proportion] of Object.entries(FILL_STATES)) {
         check(`on-fill/${role}-${state}`, parseRgb(token['on-fill']), mix(fill, strong, proportion))
       }
-      const foreground = mix(role === 'primary' ? parseRgb(token.sage) : fill, strong, ROLE_FG_MIX)
+      const foreground = mix(fill, strong, ROLE_FG_MIX)
       for (const step of [0, 1, 2, 3]) check(`fg-${role}/surface-${step}`, foreground, parseRgb(token[`surface-${step}`]))
       // `secondary` has no role wash in any profile, so there is no pair to check.
       const wash = role === 'primary' ? 'brand' : role
@@ -216,6 +246,18 @@ for (const dark of [false, true]) {
   })
 }
 
+test('Zen soft fills stay visible: the wash on the page, the row selection on a sheet', () => {
+  for (const scheme of schemes) {
+    const css = compile(`@use 'sass:map';@use 'src/tokens/default' as t; $zen: map.get(t.$variants, zen, ${scheme});
+      .probe{--page:#{map.get($zen, 'surface-1')};--sheet:#{map.get($zen, 'surface-0')};--wash:#{map.get($zen, soft, brand)};--row:#{map.get($zen, soft, focus-block)};}`)
+    const token = Object.fromEntries([...css.matchAll(/--([\w-]+):\s*([^;}]+)/g)].map((match) => [match[1], parseRgb(match[2].trim())]))
+    for (const [fill, behind] of [['wash', 'page'], ['wash', 'sheet'], ['row', 'sheet']]) {
+      const ratio = contrast(token[fill], token[behind])
+      assert.ok(ratio >= 1.12, `${scheme} ${fill} on ${behind}: ${ratio.toFixed(3)}`)
+    }
+  }
+})
+
 test('Zen pressed states recede: an inset shadow and no upward travel', () => {
   const css = compile(zenProgram())
   const pressed = flattenRules(css).filter(([path]) => /:active/.test(path))
@@ -302,7 +344,7 @@ for (const scheme of schemes) {
     check('raised text on ink pill', raised, strong, 4.5)
     check('switch on glyph', parseRgb(token['on-fill']), parseRgb(token.primary), 3)
     for (const step of [0, 1, 2, 3]) check(`switch off glyph/surface-${step}`, parseRgb(token['text-muted']), parseRgb(token[`surface-${step}`]), 3)
-    const focus = mix(parseRgb(token.sage), strong, ROLE_FG_MIX)
+    const focus = parseRgb(token.sage)
     for (const step of [0, 1, 2, 3]) check(`focus outline/surface-${step}`, focus, parseRgb(token[`surface-${step}`]), 3)
     assert.deepEqual(failures, [])
   })

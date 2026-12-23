@@ -4,6 +4,36 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Added
+
+- **Zen icon set** — `@osmova/quasar-design-system/icons/zen-icon-set` (`qdsZenIconSet`): the default glyphs in Phosphor
+  Light. Optional; `qdsIconSet` stays the default.
+
+### Changed
+
+- **Zen is warmer and raised** — ivory and sand surfaces with neutral dark shadows, a charcoal primary button (cream in
+  dark), a slate-blue focus ring, and coral on switches, sliders and small badges only. A slider without a `color` fills
+  from honey to coral; increased contrast and forced colours use one flat colour.
+- **Zen switches and sliders follow `--qds-color-accent`** instead of `--qds-color-primary` when they have no `color`.
+  In light, that colour is drawn slightly lighter where it carries no text.
+- **Zen tabs and segmented controls** are sunken tracks whose active item is a raised key instead of an underline or dash
+  (an icon-only item keeps the mark), and buttons are rounded rectangles instead of pills. Selected table rows are soft sand blocks.
+- **Zen `QLinearProgress` without a `color`** takes the text colour of a role-filled card or toolbar, so its value stays visible there.
+- **Zen menus and floating toolbars are frosted**, and opaque without `backdrop-filter`, under reduced transparency,
+  increased contrast, forced colours and `.qds-reading`. Muted and role text is darker on them (lighter in dark), so it
+  stays at least 4.5:1 over any backdrop.
+- **Zen field edges are softer at rest** (about 1.4:1 against the page) and at least 3:1 under increased contrast and forced colours.
+- **Zen reads in Albert Sans** instead of Figtree. `fonts/zen.css` loads it; an app that provides its own font files must
+  replace Figtree with Albert Sans, or the text falls back to Inter. The Figtree files stay in the package for direct use.
+
+### Fixed
+
+- **Zen `.qds-reading` removes every decorative shadow**, including bars, switch thumbs and picker tabs, and keeps slider thumbs on their value.
+- **Zen forced colours**: radio rings and `QLinearProgress` use system colours on every surface.
+- **Zen tables in a role-filled card** keep an opaque sheet, so header and cell text stays at least 4.5:1.
+
 ## [0.12.2] — 2026-12-19
 
 ### Fixed

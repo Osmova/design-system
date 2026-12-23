@@ -176,6 +176,8 @@ import CatalogShellOverlays from './catalog/CatalogShellOverlays.vue'
      not the component's native geometry. */
   .catalog-section .catalog-card.q-pa-lg { padding: var(--qds-space-sm); }
   .catalog-section .catalog-demo { padding: var(--qds-space-xs); }
+  /* Room for 290px pickers stays; the rounder corner no longer cuts into the sample. */
+  .qds-variant-zen .catalog-demo { border-radius: var(--qds-radius-sm); }
   .catalog-heading {
     grid-template-columns: 1fr;
   }

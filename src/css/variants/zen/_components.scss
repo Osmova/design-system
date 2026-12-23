@@ -1,3 +1,4 @@
+@use 'sass:selector';
 @use '../../../tokens/roles';
 @use '../../importance';
 @use '../../selectors';
@@ -16,8 +17,18 @@ $lift-2: var(--_qds-zen-lift-2);
 $lift-3: var(--_qds-zen-lift-3);
 $lift-4: var(--qds-shadow-lg);
 $lift-5: var(--qds-shadow-md);
-$edge: var(--_qds-zen-edge);
-$well: var(--_qds-zen-inset);
+// Coloured and nested surfaces rebind the light edges, so a white highlight never glows there.
+$edge: var(--_qds-zen-rim, var(--_qds-zen-edge));
+$well: var(--_qds-zen-sink, var(--_qds-zen-inset));
+$face: var(--_qds-zen-sheen) var(--qds-bg-card);
+$key: #{$lift-1}, #{$edge};
+$nested: var(--qds-surface-transient);
+$selected: var(--qds-surface-brand-soft);
+// Rows sit on a near-white sheet, so their selection stays lighter than the wash used on the page.
+$row: var(--qds-surface-focus-block);
+$track: var(--qds-segmented-track-bg);
+// Transparent at rest; increased contrast, forced colours and reading draw it.
+$rest-edge: var(--_qds-zen-rest-edge, transparent);
 $press: var(--_qds-zen-press);
 $glow: 0 0 0 0.25rem color-mix(in srgb, var(--qds-stroke-focus) 26%, transparent);
 $tint: color-mix(in srgb, var(--qds-fg-default) 6%, transparent);
@@ -37,59 +48,74 @@ $surface-edge: var(--_qds-zen-surface-ink, var(--qds-stroke-strong));
 $outer-focus: var(--_qds-zen-surface-ink, var(--qds-stroke-focus));
 $selected-content: ':is(.q-item__label, .q-item__section--side, .q-item__section--side > .q-icon)';
 $flat-action: '.q-btn:is(.q-btn--flat, .q-btn--outline):not(#{$role-fill}, .q-btn-toggle *, .disabled)';
+$mini-current: '.q-drawer--mini:not(#{$surface}) :is(#{$selected-item}, .q-expansion-item:has(#{$selected-item}) > .q-expansion-item__container > .q-item)';
+$dock: '.q-footer:not(#{$role-fill}) > .q-tabs:not(#{$role-fill})';
 $transparent-field: ':is(.q-field--borderless, .qds-field--ghost):not(.q-pagination *, .qds-field-group > *, .q-field--disabled)';
+$coral-mark: ':is(.q-toggle .q-toggle__inner--truthy, .q-slider .q-slider__track, .q-slider .q-slider__thumb):not([class*="text-"])';
+$honey-fill: '.q-slider .q-slider__selection:not([class*="text-"])';
+// Offsets from the accent at the painted element, so an app's own accent carries over.
+$coral: rgb(from var(--qds-color-accent) calc(r + 22 * var(--_qds-zen-lit)) calc(g + 19 * var(--_qds-zen-lit)) calc(b + 17 * var(--_qds-zen-lit)));
+$honey: rgb(from var(--qds-color-accent) calc(r - 21 + 15 * var(--_qds-zen-lit)) calc(g + 16 + 29 * var(--_qds-zen-lit)) calc(b - 30 + 21 * var(--_qds-zen-lit)));
+$key-radius: var(--qds-tab-radius);
 $push: inset 0 -2px 0 color-mix(in srgb, var(--qds-fg-strong) 22%, transparent);
 // Quasar `size` sets an inline font-size; the height and padding follow it along zen's ramp.
 $btn-height: clamp(var(--qds-button-size-sm), calc(var(--qds-button-min-height) + (1em - 0.875rem) * 2), var(--qds-button-size-lg));
 $btn-pad: clamp(0.75rem, calc(1.125rem + 1em - 0.875rem), 1.5rem);
+$filled-group: '.q-btn-group:not(.q-btn-toggle, :has(> .q-btn:not([class*="bg-"])))';
+$row-end: var(--_qds-zen-row-end, var(--qds-tab-radius));
+$row-list: ':is(.q-list--separator, .q-list--separator > .q-virtual-scroll__content)';
 $ease: var(--qds-motion-fast);
+
+@mixin segment-dash($bottom: 0.125rem) { content: ''; position: absolute; inset-inline: calc(50% - 0.375rem); bottom: $bottom; border-bottom: 2px solid currentColor; border-radius: var(--qds-radius-full); pointer-events: none; }
 
 @mixin button {
   #{$zen} .q-btn {
-    --_qds-zen-face: #{$raised};
-    --_qds-zen-depth: #{$lift-1}, #{$edge};
-    border: 1px solid #{$soft-edge};
-    border-radius: var(--qds-radius-full);
+    --_qds-zen-face: #{$face};
+    --_qds-zen-depth: #{$key};
+    border: 1px solid #{$rest-edge};
+    border-radius: var(--qds-radius-control);
     background: var(--_qds-zen-face);
     box-shadow: var(--_qds-zen-depth);
-    color: var(--qds-fg-default);
+    color: var(--qds-fg-strong);
     font-weight: var(--qds-font-weight-semibold);
     letter-spacing: 0;
     text-transform: none;
     transition: background-color #{$ease}, border-color #{$ease}, color #{$ease}, box-shadow #{$spring}, transform #{$spring};
   }
   #{$zen} .q-btn:where(:not(.q-btn--fab, .q-btn--fab-mini)) { min-height: #{$btn-height}; padding-inline: #{$btn-pad}; }
-  #{$zen} .q-btn--stack { padding-block: 0.375rem; border-radius: var(--qds-radius-control); }
-  #{$zen} .q-btn:not(.disabled):hover { --_qds-zen-depth: #{$lift-2}, #{$edge}; transform: translateY(-1px); }
+  #{$zen} .q-btn:is(.q-btn--round, .q-btn--rounded, .q-btn--fab, .q-btn--fab-mini) { border-radius: var(--qds-radius-full); }
+  #{$zen} .q-btn--stack { padding-block: 0.375rem; }
+  #{$zen} .q-btn:not(.disabled):hover { --_qds-zen-depth: #{$lift-2}, #{$edge}; }
   #{$zen} .q-btn:not(.disabled):active { --_qds-zen-face: #{$inset}; --_qds-zen-depth: #{$press}; transform: translateY(1px); }
   // QBtn carries Quasar's important `no-outline` clear, so the ring must be important too.
   #{$zen} .q-btn:focus-visible {
-    --qds-stroke-focus: var(--_qds-zen-surface-ink, var(--qds-fg-brand));
-    box-shadow: var(--_qds-zen-depth), #{$glow};
+    --qds-stroke-focus: var(--_qds-zen-surface-ink, var(--_qds-zen-focus));
     @include importance.declarations { outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus) !important; }
     outline-offset: var(--qds-focus-ring-offset);
   }
   #{$zen} .q-btn:is(.q-btn--flat, .q-btn--outline) { --_qds-zen-face: transparent; --_qds-zen-depth: 0 0 transparent; }
   #{$zen} .q-btn--flat { border-color: transparent; }
   #{$zen} .q-btn--outline { border-color: #{$tint-edge}; }
-  #{$zen} .q-btn:is(.q-btn--flat, .q-btn--outline):not(.disabled):hover { --_qds-zen-face: #{$tint}; --_qds-zen-depth: 0 0 transparent; transform: none; }
+  #{$zen} .q-btn:is(.q-btn--flat, .q-btn--outline):not(.disabled):hover { --_qds-zen-face: #{$tint}; --_qds-zen-depth: 0 0 transparent; }
   #{$zen} .q-btn:is(.q-btn--flat, .q-btn--outline):not(.disabled):active { --_qds-zen-face: color-mix(in srgb, currentColor 12%, transparent); --_qds-zen-depth: #{$press}; }
-  #{$zen} .q-btn[class*='bg-']:not(.q-btn--flat, .q-btn--outline) { --_qds-zen-depth: #{$lift-1}; border-color: #{$tint-edge}; }
-  #{$zen} .q-btn#{$role-fill}:not(.q-btn--flat, .q-btn--outline) { border-color: transparent; }
-  #{$zen} .q-btn[class*='bg-']:not(.q-btn--flat, .q-btn--outline, .disabled):hover { --_qds-zen-depth: #{$lift-2}; }
+  #{$zen} .q-btn[class*='bg-']:not(.q-btn--flat, .q-btn--outline, .disabled) { --_qds-zen-depth: #{$lift-1}, var(--_qds-zen-fill-edge); border-color: #{$rest-edge}; }
+  // Quasar's important fills drop any background image, so the primary satin sits on the free pseudo-element.
+  #{$zen} .q-btn.bg-primary:not(.q-btn--flat, .q-btn--outline, .q-btn--unelevated, .qds-tonal, .disabled, .q-btn-toggle > *)::before { display: block; inset: -1px; border: 0; border-radius: inherit; background: var(--_qds-zen-satin); box-shadow: none; }
+  #{$zen} .q-btn.bg-primary:not(.disabled):active::before { opacity: 0; }
+  #{$zen} .q-btn[class*='bg-']:not(.q-btn--flat, .q-btn--outline, .disabled):hover { --_qds-zen-depth: #{$lift-2}, var(--_qds-zen-fill-edge); }
   #{$zen} .q-btn[class*='bg-']:not(.q-btn--flat, .q-btn--outline, .disabled):active { --_qds-zen-depth: #{$press}; }
-  #{$zen} .q-btn.qds-tonal:not(.q-btn--flat, .q-btn--outline) { border-color: #{$soft-edge}; }
+  #{$zen} .q-btn.qds-tonal:not(.q-btn--flat, .q-btn--outline, .disabled) { --_qds-zen-depth: 0 0 transparent; border-color: #{$rest-edge}; }
   #{$zen} .q-btn.q-btn--unelevated:not(.disabled) { --_qds-zen-depth: 0 0 transparent; transform: none; }
-  #{$zen} .q-btn.q-btn--unelevated:not(.disabled):hover { --_qds-zen-face: color-mix(in srgb, var(--qds-bg-card) 92%, var(--qds-fg-default)); --_qds-zen-depth: 0 0 transparent; transform: none; }
+  #{$zen} .q-btn.q-btn--unelevated:not(.disabled):hover { --_qds-zen-face: color-mix(in srgb, var(--qds-bg-card) 92%, var(--qds-fg-default)); --_qds-zen-depth: 0 0 transparent; }
   #{$zen} .q-btn.q-btn--unelevated:not(.disabled):active { --_qds-zen-depth: #{$press}; }
   #{$zen} .q-btn.q-btn--push:not(.disabled) { --_qds-zen-depth: #{$lift-1}, #{$push}; }
   #{$zen} .q-btn.q-btn--push:not(.disabled):hover { --_qds-zen-depth: #{$lift-2}, #{$push}; }
   #{$zen} .q-btn.q-btn--push:not(.disabled):active { --_qds-zen-depth: #{$press}; transform: translateY(2px); }
   #{$zen} .q-btn.q-btn--push::before { content: none; }
   #{$zen} .q-btn:is(.q-btn--fab, .q-btn--fab-mini):not(.q-btn--flat, .q-btn--outline, .q-btn--unelevated, .disabled) { --_qds-zen-depth: #{$lift-3}, #{$edge}; }
-  #{$zen} .q-btn:is(.q-btn--fab, .q-btn--fab-mini):not(.q-btn--flat, .q-btn--outline, .q-btn--unelevated, .disabled):hover { --_qds-zen-depth: #{$lift-3}, #{$edge}; }
   #{$zen} .q-btn:is(.q-btn--fab, .q-btn--fab-mini):not(.q-btn--flat, .q-btn--outline, .q-btn--unelevated, .disabled):active { --_qds-zen-depth: #{$press}; }
   #{$zen} .q-btn.disabled { --_qds-zen-depth: 0 0 transparent; transform: none; }
+  #{$zen} .q-btn.disabled:not(.q-btn--flat, .q-btn--outline, .q-btn-group > *) { --_qds-zen-face: #{$track}; }
   #{$zen} .q-btn--dense { min-height: var(--qds-button-dense-min-height); padding-inline: 0.75rem; }
   #{$zen} .q-btn--square { border-radius: var(--qds-radius-md); }
   #{$zen} .q-btn--round { padding-inline: 0; }
@@ -136,7 +162,7 @@ $ease: var(--qds-motion-fast);
   #{$zen} .q-field__bottom { padding-top: 0.375rem; padding-inline: 0.5rem; color: var(--qds-fg-muted); }
   #{$zen} .q-field__counter { font-variant-numeric: tabular-nums; }
   // Quasar's native #c10015 validation paint never reaches a zen field.
-  #{$zen} .q-field--error .q-field__control { border-color: var(--qds-stroke-error); }
+  #{$zen} .q-field--error .q-field__control { border-color: var(--qds-stroke-error); background: var(--qds-surface-negative-soft); }
   #{$zen} .q-field--error.q-field--focused .q-field__control { outline-color: var(--qds-stroke-error); box-shadow: #{$well}, 0 0 0 0.25rem color-mix(in srgb, var(--qds-stroke-error) 22%, transparent); }
   #{$zen} .q-field--error :is(.q-field__bottom, .q-field__marginal) { color: var(--qds-fg-negative); }
   #{$zen} :is(.qds-field--positive, .qds-field--warning) .q-field__control { border-color: var(--qds-field-tone-fg); }
@@ -157,33 +183,35 @@ $ease: var(--qds-motion-fast);
 }
 
 @mixin tabs {
-  // A raised tray: the active tab reads by a short drawn underline and weight, not shadow or colour alone.
+  // A sunken tray: the active tab is a raised light key with stronger type, not a bar.
   #{$zen} .q-tabs {
     max-width: 100%;
     min-width: 0;
-    padding: 0.25rem;
-    border: 1px solid var(--_qds-zen-tab-edge, #{$soft-edge});
-    border-radius: calc(var(--qds-radius-control) + 0.25rem);
-    background: var(--_qds-zen-tab-tray, #{$raised});
-    box-shadow: var(--_qds-zen-tab-depth, #{$lift-1}, #{$edge});
+    padding: 3px;
+    border: 1px solid var(--_qds-zen-tab-edge, #{$rest-edge});
+    border-radius: calc(var(--qds-radius-control) + 1px);
+    background: var(--_qds-zen-tab-tray, #{$track});
+    box-shadow: var(--_qds-zen-tab-depth, #{$well});
     color: var(--_qds-zen-surface-ink, var(--qds-fg-default));
   }
   // The tray is the tabs element itself; the shared segmented track inside it steps aside.
-  #{$zen} .q-tabs__content:not(.q-color-picker *) { padding: 0; background: none; border-radius: inherit; }
+  #{$zen} .q-tabs__content:not(.q-color-picker *) { padding: 0; background: none; border-radius: #{$key-radius}; }
   #{$zen} .q-tab {
     min-height: var(--qds-tab-min-height);
     padding: 0 var(--qds-space-md);
-    border-radius: var(--qds-radius-control);
+    border-radius: #{$key-radius};
     opacity: 1;
-    color: var(--_qds-zen-surface-ink, var(--qds-fg-muted));
-    transition: color #{$ease}, background-color #{$ease};
+    color: var(--_qds-zen-surface-ink, var(--qds-fg-default));
+    transition: color #{$ease}, background-color #{$ease}, box-shadow #{$ease};
   }
   @media (max-width: 30rem) { #{$zen} .q-tabs--horizontal .q-tab { padding-inline: 0.5rem; } }
-  #{$zen} .q-tab:not(.disabled):hover { background: var(--_qds-zen-tab-tray, #{$tint}); color: var(--_qds-zen-surface-ink, var(--qds-fg-strong)); }
+  #{$zen} .q-tab:not(.disabled, .q-tab--active):hover { background: var(--_qds-zen-tab-tray, #{$tint}); color: var(--_qds-zen-surface-ink, var(--qds-fg-strong)); }
   #{$zen} .q-tab__label { font-size: 0.875rem; font-weight: var(--qds-font-weight-medium); text-transform: none; letter-spacing: 0; }
-  #{$zen} .q-tab--active { background: var(--_qds-zen-tab-tray, var(--qds-surface-brand-soft)); color: var(--_qds-zen-surface-ink, var(--qds-fg-brand)); }
+  #{$zen} .q-tab.q-tab--active { background: var(--_qds-zen-tab-tray, #{$face}); box-shadow: var(--_qds-zen-tab-key, #{$key}); color: var(--_qds-zen-surface-ink, var(--qds-fg-strong)); }
   #{$zen} .q-tab--active .q-tab__label { font-weight: var(--qds-font-weight-semibold); }
-  #{$zen} .q-tab:not(.q-color-picker *) .q-tab__indicator { display: block; }
+  // A light key cannot sit on a role fill, and an icon has no weight to show: there, and in contrast modes, an underline marks the tab.
+  #{$zen} .q-tab:not(.q-color-picker *) .q-tab__indicator { display: var(--_qds-zen-tab-mark, none); }
+  #{$zen} .q-tab:has(.q-tab__icon):not(:has(.q-tab__label), .q-color-picker *) .q-tab__indicator { display: block; }
   #{$zen} .q-tab .q-tab__indicator { height: 3px; border-radius: var(--qds-radius-full); color: var(--_qds-zen-surface-ink, var(--qds-fg-brand)); }
   #{$zen} #{$painted-surface} :is(.q-tab:not(.disabled), .q-tab__indicator, .q-tabs__arrow) {
     @include importance.declarations { color: var(--_qds-zen-surface-ink, var(--qds-fg-brand)) !important; }
@@ -196,12 +224,14 @@ $ease: var(--qds-motion-fast);
   #{$zen} .q-tabs__arrow { color: var(--_qds-zen-surface-ink, var(--qds-fg-muted)); text-shadow: none; }
   #{$zen} .q-tabs .q-tabs__arrow:hover { color: var(--_qds-zen-surface-ink, var(--qds-fg-strong)); }
   // Neutral footer docks distinguish the current stop with a filled pebble.
-  $dock: '.q-footer:not(#{$role-fill}) > .q-tabs:not(#{$role-fill})';
   #{$zen} .q-footer:not(#{$role-fill}):has(> .q-tabs) { padding: 0.5rem 1rem calc(0.5rem + env(safe-area-inset-bottom)); border: 0; background: transparent; box-shadow: none; }
-  #{$zen} .q-footer > .q-tabs { width: fit-content; margin-inline: auto; padding: 0.375rem; border-radius: var(--qds-radius-full); }
-  #{$zen} #{$dock} { --_qds-zen-tab-depth: #{$lift-5}, #{$edge}; }
-  #{$zen} .q-footer > .q-tabs .q-tab { min-width: var(--qds-control-size-lg); border-radius: var(--qds-radius-full); }
-  #{$zen} #{$dock} .q-tab--active { background: var(--_qds-zen-tab-tray, var(--qds-fg-strong)); color: var(--_qds-zen-surface-ink, #{$raised}); }
+  #{$zen} .q-footer > .q-tabs { width: fit-content; margin-inline: auto; padding: 0.3125rem; border-radius: calc(var(--qds-radius-control) + 0.375rem); }
+  #{$zen} #{$dock} .q-tabs__content { border-radius: var(--qds-radius-control); }
+  #{$zen} #{$dock} { --_qds-zen-tab-depth: #{$lift-5}, #{$edge}; background: #{$raised}; }
+  #{$zen} .q-footer > .q-tabs .q-tab { min-width: var(--qds-control-size-lg); border-radius: var(--qds-radius-control); }
+  #{$zen} #{$dock} .q-tab--active { background: var(--_qds-zen-tab-tray, var(--qds-fg-strong)); --_qds-context-role-text: var(--_qds-zen-surface-ink, #{$raised}); box-shadow: none; color: var(--_qds-context-role-text); }
+  // The shared ink modifier brings a pill; the key keeps the tray's inner radius.
+  #{$zen} .q-tabs.qds-tabs--ink .q-tabs__content .q-tab[role='tab'][aria-selected] { border-radius: #{$key-radius}; }
   @media (forced-colors: none) {
     #{$zen} #{$dock}:not(#{$painted-surface} *) .q-tab__indicator { display: none; }
   }
@@ -211,25 +241,41 @@ $ease: var(--qds-motion-fast);
   // Overlays teleport to the body, which also carries the variant class.
   #{$zen} :is(.q-menu, .q-notification, .q-popup-edit),
   #{$zen} .q-loading .q-loading__box { border: 1px solid #{$soft-edge}; border-radius: var(--qds-radius-lg); background: #{$raised}; color: var(--qds-fg-default); box-shadow: #{$lift-5}, #{$edge}; backdrop-filter: none; }
-  #{$zen} .q-menu { padding: 0.375rem; }
-  #{$zen} .q-menu.q-menu--square { border-radius: var(--qds-radius-md); }
+  #{$zen} .q-menu { padding: 0.375rem; border-color: #{$rest-edge}; border-radius: calc(var(--qds-radius-control) + 0.375rem); }
+  #{$zen} .q-menu.q-menu--square:not(:has(> [role='listbox'])) { border-radius: var(--qds-radius-md); }
   #{$zen} .q-menu .q-item { min-height: var(--qds-menu-item-min-height); color: var(--qds-fg-default); }
   #{$zen} .q-menu .q-item:not(.disabled):is(:hover, :focus-visible) { background: #{$tint}; }
-  #{$zen} .q-menu .q-item--active { border-color: #{$soft-edge}; background: var(--qds-surface-brand-soft); color: var(--qds-fg-brand); font-weight: var(--qds-font-weight-semibold); }
+  #{$zen} .q-menu #{$selected-item} { background: color-mix(in srgb, #{$row} 70%, var(--qds-surface-warning-soft)); color: var(--qds-fg-strong); }
+  // The current choice carries a drawn check, so it never relies on its tint alone.
+  #{$zen} .q-menu #{$selected-item}::after { content: ''; flex: none; align-self: center; width: 0.375rem; height: 0.6875rem; margin-inline: 0.75rem 0.25rem; translate: 0 -0.125rem; rotate: 42deg; border: solid currentColor; border-width: 0 0.125rem 0.125rem 0; }
   #{$zen} .q-menu .q-separator { margin-block: 0.25rem; background: var(--qds-stroke-default); }
 }
 
 @mixin type {
-  #{$zen} :is(h4, h5, h6, .text-h4, .text-h5, .text-h6, .q-toolbar__title) { font-family: var(--qds-font-family); font-style: normal; letter-spacing: 0; }
-  #{$zen} :is(h4, h5, h6, .text-h4, .text-h5, .text-h6, .q-toolbar__title):not([class*='text-weight-']) { font-weight: var(--qds-font-weight-semibold); }
+  #{$zen} :is(h1, h2, h3, h4, h5, h6, .text-h1, .text-h2, .text-h3, .text-h4, .text-h5, .text-h6):not([class*='bg-'], [class*='bg-'] *) { color: var(--_qds-zen-surface-ink, var(--qds-fg-strong)); }
+  #{$zen} :is(h4, .text-h4) { letter-spacing: -0.02em; }
+  #{$zen} :is(h5, h6, .text-h5, .text-h6, .q-toolbar__title) { letter-spacing: -0.012em; }
+  #{$zen} .q-toolbar__title { font-weight: var(--qds-font-weight-h6); }
   #{$zen} :is(.text-overline, .q-item__label--header):not(.text-uppercase, .text-capitalize) { text-transform: none; letter-spacing: 0; font-weight: var(--qds-font-weight-semibold); }
 }
 
 @mixin selection {
-  // Checkbox, radio and switch sit in wells; a checked mark rises out of it.
+  // Checkbox, radio and switch sit in wells; a checked mark rises out of it. Coral stays on the switch and slider.
   #{$zen} :is(.q-checkbox, .q-radio):not(.q-checkbox--dense, .q-radio--dense) { --qds-selection-mark-size: 1.25rem; }
   #{$zen} .q-checkbox .q-checkbox__inner--falsy .q-icon { color: var(--qds-fg-muted); }
-  #{$zen} .q-toggle .q-toggle__thumb .q-icon { color: var(--qds-fg-default); }
+  #{$zen} .q-toggle .q-toggle__inner--truthy .q-toggle__thumb .q-icon { color: var(--qds-fg-default); }
+  #{$zen} .q-toggle :is(.q-toggle__inner--falsy, .q-toggle__inner--indet) .q-toggle__thumb .q-icon { color: #{$raised}; }
+  #{$zen} #{$coral-mark} { --qds-selection-on: var(--qds-text-on-accent); color: var(--qds-color-accent); }
+  @supports (color: rgb(from red r g b)) {
+    #{$zen} #{$coral-mark} { color: #{$coral}; }
+    #{$zen} #{$honey-fill} { background-image: linear-gradient(var(--_qds-zen-fill-to, to right), #{$honey}, currentColor); }
+  }
+  // Quasar flips a slider with its inline inset only.
+  #{$zen} .q-slider__selection[style*='right:'] { --_qds-zen-fill-to: to left; }
+  #{$zen} .q-slider--v .q-slider__selection { --_qds-zen-fill-to: to bottom; }
+  #{$zen} .q-slider--v .q-slider__selection[style*='bottom:'] { --_qds-zen-fill-to: to top; }
+  // The lighter coral falls under 3:1 on a wash.
+  #{$zen} :is(#{$selected-item}, .q-item:not(.disabled):hover, .q-table tr.selected, .qds-option-group--card, .qds-surface-brand, #{$soft-wash}) { --_qds-zen-lit: 0; }
   #{$zen} :is(.q-checkbox .q-checkbox__bg, .q-radio .q-radio__bg) { background: #{$base}; box-shadow: #{$well}; transition: background-color #{$ease}, box-shadow #{$ease}; }
   #{$zen} .q-checkbox .q-checkbox__bg { border-color: var(--qds-stroke-strong); border-radius: var(--qds-radius-sm); }
   #{$zen} .q-radio__inner--falsy { color: var(--qds-stroke-strong); }
@@ -237,35 +283,45 @@ $ease: var(--qds-motion-fast);
   #{$zen} .q-radio .q-radio__inner--truthy .q-radio__bg { border-width: 2px; }
   #{$zen} .q-toggle .q-toggle__track { position: relative; border: 1px solid var(--qds-stroke-strong); background: #{$inset}; box-shadow: #{$well}; opacity: 1; }
   #{$zen} .q-toggle .q-toggle__inner--truthy .q-toggle__track { border-color: transparent; background: currentColor; box-shadow: inset 0 1px 2px color-mix(in srgb, var(--qds-fg-strong) 24%, transparent); }
-  #{$zen} .q-toggle .q-toggle__thumb::after { border: 1px solid var(--qds-stroke-strong); background: #{$raised}; box-shadow: #{$lift-2}, #{$edge}; }
-  #{$zen} .q-toggle .q-toggle__inner--truthy .q-toggle__thumb::after { border-color: transparent; background: #{$raised}; }
+  #{$zen} .q-toggle .q-toggle__thumb::after { border: 1px solid var(--qds-stroke-strong); background: var(--qds-stroke-strong); box-shadow: 0 1px 2px #0003; }
+  #{$zen} .q-toggle .q-toggle__inner--truthy .q-toggle__thumb::after { border-color: transparent; background: #{$raised}; box-shadow: #{$lift-1}; }
   #{$zen} .q-toggle .q-toggle__thumb { transition: inset-inline-start #{$spring}; }
-  // In-track state glyphs drawn from borders: a bar when on, a ring when off. They survive forced colours.
-  #{$zen} .q-toggle .q-toggle__inner--truthy .q-toggle__track::before { content: ''; position: absolute; inset-inline-start: calc(var(--qds-toggle-track-height) / 2 - 1px); top: 50%; height: 40%; translate: 0 -50%; border-inline-start: 2px solid var(--qds-selection-on, var(--qds-text-on-primary)); border-radius: 1px; }
-  #{$zen} .q-toggle :is(.q-toggle__inner--falsy, .q-toggle__inner--indet) .q-toggle__track::after { content: ''; position: absolute; inset-inline-end: calc(var(--qds-toggle-track-height) / 2 - 0.25rem); top: 50%; width: 0.5rem; height: 0.5rem; translate: 0 -50%; border: 1.5px solid var(--qds-fg-muted); border-radius: 50%; }
-  #{$zen} .q-toggle .q-toggle__inner--indet .q-toggle__track::after { inset-inline: 0.25rem; width: auto; height: 0; border: 0; border-top: 2px dashed var(--qds-fg-muted); border-radius: 0; }
-  #{$zen} .q-toggle.disabled .q-toggle__thumb::after { background: #{$inset}; box-shadow: none; }
+  #{$zen} .q-toggle .q-toggle__inner--indet .q-toggle__track::after { content: ''; position: absolute; inset-inline: 0.25rem; top: 50%; translate: 0 -50%; border-top: 2px dashed var(--qds-fg-muted); }
+  #{$zen} .q-toggle.disabled .q-toggle__thumb::after { box-shadow: none; }
   #{$zen} .q-slider__track-container { border-radius: var(--qds-radius-full); }
   // Quasar sizes the track inline, so the well and fill grow past it instead.
-  #{$zen} .q-slider--h :is(.q-slider__inner, .q-slider__selection) { top: -0.1875rem; bottom: -0.1875rem; }
-  #{$zen} .q-slider--v :is(.q-slider__inner, .q-slider__selection) { left: -0.1875rem; right: -0.1875rem; }
-  #{$zen} .q-slider .q-slider__inner { border: 1px solid var(--qds-stroke-strong); border-radius: var(--qds-radius-full); background: #{$inset}; box-shadow: #{$well}; }
-  #{$zen} .q-slider .q-slider__selection { border-radius: var(--qds-radius-full); }
-  #{$zen} .q-slider .q-slider__thumb { border: 1px solid var(--qds-stroke-strong); background: #{$raised}; box-shadow: #{$lift-2}, #{$edge}; }
+  #{$zen} .q-slider--h :is(.q-slider__inner, .q-slider__selection) { top: -1px; bottom: -1px; height: auto; }
+  #{$zen} .q-slider--v :is(.q-slider__inner, .q-slider__selection) { left: -1px; right: -1px; width: auto; }
+  #{$zen} .q-slider .q-slider__inner { border: 1px solid var(--qds-stroke-strong); border-radius: var(--qds-radius-full); background: var(--_qds-zen-groove); }
+  // Ticks show on the empty track only; the value stays one solid bar.
+  #{$zen} .q-slider .q-slider__track { isolation: isolate; }
+  #{$zen} .q-slider .q-slider__selection { z-index: 1; border-radius: var(--qds-radius-full); }
+  #{$zen} .q-slider .q-slider__markers { color: color-mix(in srgb, var(--qds-stroke-strong) 60%, transparent); }
+  #{$zen} .q-slider .q-slider__thumb { border: 1px solid var(--_qds-zen-thumb-edge); background: var(--_qds-zen-thumb); box-shadow: #{$lift-2}, #{$edge}; }
   #{$zen} .q-slider .q-slider__thumb-shape path { fill: transparent; }
   #{$zen} .q-slider .q-slider__text-container { border-radius: var(--qds-radius-full); padding-inline: 0.625rem; }
   // On a painted surface the ring moves inside the thumb face, away from the well and the fill.
+  #{$zen} #{$painted-surface} .q-slider .q-slider__thumb { border-color: var(--qds-stroke-strong); background: #{$raised}; }
   #{$zen} #{$painted-surface} .q-slider .q-slider__thumb.q-slider--focus { outline-offset: calc(-1 * var(--qds-focus-ring-width)); }
 }
 
 @mixin actions {
-  #{$zen} :is(.q-btn-group, .q-btn-toggle, .q-chip) { border: 1px solid #{$soft-edge}; border-radius: var(--qds-radius-full); box-shadow: #{$lift-1}, #{$edge}; }
-  // Outer corners follow the pill instead of clipping, so floating badges stay whole.
+  #{$zen} :is(.q-btn-group, .q-btn-toggle, .q-chip) { border: 1px solid #{$rest-edge}; }
+  #{$zen} .q-btn-group { border-radius: var(--qds-radius-control); box-shadow: #{$key}; }
+  #{$zen} .q-btn-group--rounded { border-radius: var(--qds-radius-full); }
+  // Outer corners follow the frame instead of clipping, so floating badges stay whole.
   // Children of a group never lift on their own, whatever their fill; pressing still recedes.
-  #{$zen} .q-btn-group > .q-btn { border: 0; border-radius: 0; box-shadow: none; transform: none; }
+  #{$zen} .q-btn-group:not(.q-btn-toggle, .q-btn-group--flat, .q-btn-group--outline) { background: #{$face}; }
+  // A frame around fills only would ring them with its own face; its edge becomes an outline for the contrast modes.
+  #{$zen} #{$filled-group} { border: 0; outline: 1px solid #{$rest-edge}; background: none; }
+  #{$zen} #{$filled-group}:not(.q-btn-group--unelevated) { box-shadow: #{$lift-1}; }
+  #{$zen} .q-btn-group:not(.q-btn-toggle) > .q-btn.bg-primary:not(.q-btn--flat, .q-btn--outline, .q-btn--unelevated, .qds-tonal, .disabled)::before { inset: 0; z-index: auto; }
+  #{$zen} .q-btn-group > .q-btn { --_qds-zen-face: transparent; border: 0; border-radius: 0; box-shadow: none; transform: none; }
+  #{$zen} .q-btn-group > .q-btn:not(.disabled):hover { --_qds-zen-face: #{$tint}; }
   #{$zen} .q-btn-group--push > .q-btn { box-shadow: #{$push}; }
-  #{$zen} .q-btn-group:not(.q-btn-toggle) > .q-btn:focus-visible { --qds-stroke-focus: currentColor; }
-  #{$zen} .q-btn-group > .q-btn:focus-visible { box-shadow: #{$glow}; }
+  // A joined button rings inside its own face, where neither the page nor a neighbour can hide it.
+  #{$zen} .q-btn-group:not(.q-btn-toggle) > .q-btn:focus-visible { --qds-stroke-focus: currentColor; outline-offset: calc(-2px - var(--qds-focus-ring-width)); }
+  #{$zen} .q-btn-group:not(.q-btn-toggle) > .q-btn:not([class*='bg-'], .q-btn--flat, .q-btn--outline):focus-visible { --qds-stroke-focus: var(--_qds-zen-focus); }
   #{$zen} .q-btn-group > .q-btn:not(.disabled):active { box-shadow: #{$press}; }
   #{$zen} .q-btn-group.q-btn-group--flat { border-color: transparent; box-shadow: none; }
   #{$zen} .q-btn-group.q-btn-group--unelevated { box-shadow: none; }
@@ -276,37 +332,38 @@ $ease: var(--qds-motion-fast);
   #{$zen} .q-btn-group.q-btn-group--square { border-radius: var(--qds-radius-sm); }
   #{$zen} .q-btn-group > .q-btn:first-child { border-start-start-radius: inherit; border-end-start-radius: inherit; }
   #{$zen} .q-btn-group > .q-btn:last-child { border-start-end-radius: inherit; border-end-end-radius: inherit; }
-  #{$zen} .q-btn-group:not(.q-btn-group--outline) > .q-btn + .q-btn { border-inline-start: 1px solid var(--qds-stroke-default); }
-  // Segmented control: a raised tray whose active segment is pressed into it.
-  #{$zen} .q-btn-toggle { gap: 0.125rem; padding: 0.1875rem; background: #{$raised}; }
-  #{$zen} .q-btn-toggle > .q-btn.q-btn-item { min-height: calc(var(--qds-button-min-height) - 0.5rem); border: 1px solid transparent; border-radius: var(--qds-radius-full); font-weight: var(--qds-font-weight-medium); --_qds-zen-depth: 0 0 transparent; transform: none; }
+  #{$zen} .q-btn-group:not(.q-btn-group--outline, .q-btn-toggle) > .q-btn + .q-btn { border-inline-start: 1px solid var(--qds-stroke-subtle); }
+  #{$zen} .q-btn-group:not(.q-btn-group--outline, .q-btn-toggle) > .q-btn[class*='bg-'] + .q-btn[class*='bg-'] { border-inline-start-color: #{$tint-edge}; }
+  // Segmented control: a sunken tray whose active segment is a raised key.
+  #{$zen} .q-btn-toggle { gap: 0.125rem; padding: 3px; border-radius: calc(var(--qds-radius-control) + 1px); background: #{$track}; box-shadow: #{$well}; }
+  #{$zen} .q-btn-toggle > .q-btn.q-btn-item { min-height: calc(var(--qds-button-min-height) - 0.5rem); border: 1px solid transparent; border-radius: #{$key-radius}; font-weight: var(--qds-font-weight-medium); --_qds-zen-depth: 0 0 transparent; transform: none; }
   #{$zen} .q-btn-toggle:has(> .q-btn--dense) { padding: 0.125rem; }
   #{$zen} .q-btn-toggle > .q-btn.q-btn-item.q-btn--dense { min-height: calc(var(--qds-button-dense-min-height) - 0.375rem); padding-inline: 0.625rem; }
-  #{$zen} .q-btn-toggle > .q-btn.q-btn-item:is([aria-pressed='true'], .q-btn--active, .qds-active) { --_qds-zen-depth: #{$press}; --qds-fg-strong: var(--qds-fg-brand); border-color: #{$soft-edge}; box-shadow: #{$press}; font-weight: var(--qds-font-weight-semibold); }
-  #{$zen} .q-btn-toggle > .q-btn.q-btn-item:is([aria-pressed='true'], .q-btn--active, .qds-active):not(:has(> .q-btn__content > .block))::after {
-    content: ''; position: absolute; inset-inline: calc(50% - 0.375rem); bottom: 0.125rem; border-bottom: 2px solid currentColor; border-radius: var(--qds-radius-full); pointer-events: none;
-  }
-  #{$zen} :is(.q-breadcrumbs, .q-banner, .q-list--bordered, .q-table__container) { border: 1px solid var(--qds-stroke-default); border-radius: var(--qds-radius-lg); background: #{$raised}; box-shadow: #{$lift-1}, #{$edge}; }
-  #{$zen} .q-breadcrumbs { width: fit-content; max-width: 100%; padding: 0.25rem 0.75rem; }
+  #{$zen} .q-btn-toggle > .q-btn.q-btn-item:is([aria-pressed='true'], .q-btn--active, .qds-active) { --_qds-zen-face: #{$face}; --_qds-zen-depth: #{$key}; box-shadow: var(--_qds-zen-depth); font-weight: var(--qds-font-weight-semibold); }
+  #{$zen} .q-btn-toggle > .q-btn.q-btn-item:is([aria-pressed='true'], .q-btn--active, .qds-active):not(.disabled):active { --_qds-zen-depth: #{$press}; }
+  // An icon alone has no weight to show, so its mark is drawn.
+  #{$zen} .q-btn-toggle > .q-btn.q-btn-item:is([aria-pressed='true'], .q-btn--active, .qds-active):not(:has(> .q-btn__content > .block))::after { @include segment-dash; }
+  #{$zen} :is(.q-breadcrumbs, .q-banner, .q-list--bordered, .q-table__container) { border: 1px solid #{$rest-edge}; border-radius: var(--qds-radius-lg); background: #{$face}; box-shadow: #{$key}; }
+  #{$zen} .q-table__container { background: #{$raised}; box-shadow: #{$lift-3}, #{$edge}; }
+  #{$zen} .q-breadcrumbs { width: fit-content; max-width: 100%; padding: 0.25rem 0.75rem; border-radius: var(--qds-radius-control); }
   #{$zen} .q-breadcrumbs .q-breadcrumbs__el:is([aria-current='page'], :not(a)) { color: var(--qds-fg-strong); font-weight: var(--qds-font-weight-semibold); }
   #{$zen} .q-banner[class*='bg-'] { border-color: transparent; }
-  #{$zen} .q-avatar { box-shadow: 0 0 0 2px #{$raised}, 0 0 0 3px var(--qds-stroke-default); }
 }
 
 @mixin badge-chip {
   #{$zen} .q-badge { border-radius: var(--qds-radius-full); font-weight: var(--qds-font-weight-semibold); }
-  #{$zen} .q-badge:not([class*='bg-']) { border: 1px solid var(--qds-stroke-default); background: #{$raised}; color: var(--qds-fg-default); }
-  // Chips are pebbles: raised and bounded at rest, pressed when selected.
-  #{$zen} .q-chip { background: var(--qds-chip-fill-rest, #{$raised}); transition: box-shadow #{$spring}, background-color #{$ease}; }
-  #{$zen} .q-chip[class*='bg-'] { box-shadow: none; }
-  #{$zen} .q-chip[class*='bg-']:not(.qds-solid) { border-color: #{$tint-edge}; }
+  #{$zen} .q-badge:not([class*='bg-']) { border: 1px solid #{$rest-edge}; background: #{$selected}; color: var(--qds-fg-strong); }
+  #{$zen} .q-badge.q-badge--floating:not([class*='bg-'], [class*='text-'], .q-badge--outline) { background: var(--qds-color-accent); color: var(--qds-text-on-accent); }
+  // Chips are flat washes; a clickable one is a raised key that a selection presses in.
+  #{$zen} .q-chip { border-radius: var(--qds-radius-full); background: var(--qds-chip-fill-rest, #{$selected}); box-shadow: none; transition: box-shadow #{$spring}, background-color #{$ease}; }
+  #{$zen} .q-chip.q-chip--clickable:not(.disabled, .q-chip--selected, .q-chip--outline, [class*='bg-']) { background: #{$face}; box-shadow: #{$key}; }
   #{$zen} .q-chip.qds-solid { border-color: transparent; }
   #{$zen} .q-chip.q-chip--outline { border-color: #{$tint-edge}; background: transparent; box-shadow: none; }
   #{$zen} .q-chip.q-chip--square { border-radius: var(--qds-radius-sm); }
   #{$zen} .q-badge.q-badge--outline { border: 1px solid #{$tint-edge}; background: transparent; }
-  #{$zen} .q-chip.q-chip--clickable:not(.disabled):hover { box-shadow: #{$lift-2}, #{$edge}; }
+  #{$zen} .q-chip.q-chip--clickable:not(.disabled):hover { box-shadow: #{$lift-1}, #{$edge}; }
   #{$zen} .q-chip.q-chip--clickable:not(.disabled, .q-chip--selected):active { background: #{$inset}; box-shadow: #{$press}; }
-  #{$zen} .q-chip.q-chip--selected { background: var(--qds-surface-brand-soft); font-weight: var(--qds-font-weight-semibold); }
+  #{$zen} .q-chip.q-chip--selected { background: #{$selected}; box-shadow: #{$press}; font-weight: var(--qds-font-weight-semibold); }
   #{$zen} .q-rating__icon { color: var(--_qds-zen-surface-ink, var(--qds-fg-muted)); opacity: 1; text-shadow: none; }
   #{$zen} .q-rating__icon--active { color: var(--_qds-zen-surface-ink, var(--qds-fg-warning)); }
   #{$zen} .q-rating .q-rating__icon-container:focus-visible { outline-color: #{$outer-focus}; }
@@ -314,17 +371,19 @@ $ease: var(--qds-motion-fast);
 }
 
 @mixin blocks {
-  // Blocks are raised sheets; a nested block steps down a tone instead of stacking shadows.
-  #{$zen} :is(.q-card, .qds-card, .qds-tile, .qds-settings-card, .q-stepper, .q-uploader, .q-editor, .q-splitter, .q-date, .q-time, .q-color-picker) { border: 1px solid var(--qds-stroke-default); border-radius: var(--qds-radius-lg); background: #{$raised}; box-shadow: #{$lift-3}, #{$edge}; }
+  // Blocks are raised sheets; a nested block is a flat tone instead of a second shadow.
+  #{$zen} :is(.q-card, .qds-card, .qds-tile, .qds-settings-card, .q-stepper, .q-uploader, .q-editor, .q-splitter, .q-date, .q-time, .q-color-picker) { border: 1px solid #{$rest-edge}; border-radius: var(--qds-radius-lg); background: #{$face}; box-shadow: #{$lift-3}, #{$edge}; }
   #{$zen} .q-color-picker__header-tabs { border-color: transparent; border-radius: 0; box-shadow: none; }
-  // Zen has no acrylic: the glass utility is a plain opaque surface with an edge.
+  #{$zen} .q-color-picker__header-banner { background: #{$raised}; }
+  #{$zen} .q-uploader__file { overflow: hidden; }
+  // Frost belongs to floating layers only: the in-flow glass utility is a plain opaque surface with an edge.
   #{$zen} .qds-glass { border-color: var(--qds-stroke-default); background: #{$raised}; backdrop-filter: none; }
   #{$zen} :is(.q-card, .qds-card) .qds-glass { background: #{$base}; }
   #{$zen} .q-card > .q-card__section--vert { padding: var(--qds-space-md) var(--qds-space-lg); }
-  #{$zen} .q-card > .q-card__section:is(.qds-card__header, .qds-card-header) { padding: var(--qds-space-md) var(--qds-space-lg); border-block-end: 1px solid var(--qds-stroke-default); background: none; }
+  #{$zen} .q-card > .q-card__section:is(.qds-card__header, .qds-card-header) { padding: var(--qds-space-md) var(--qds-space-lg); border-block-end: 1px solid var(--qds-stroke-subtle); background: none; }
   #{$zen} .q-card > .q-card__actions { gap: var(--qds-space-sm); padding: var(--qds-space-sm) var(--qds-space-lg) var(--qds-space-md); }
   #{$zen} .q-card > .q-card__actions .q-btn + .q-btn { margin-inline-start: 0; }
-  #{$zen} :is(.q-card, .qds-card) :is(.q-card, .qds-card, .qds-tile, .qds-settings-card) { border-radius: var(--qds-radius-md); background: #{$base}; box-shadow: none; }
+  #{$zen} :is(.q-card, .qds-card, .q-list--bordered) :is(.q-card, .qds-card, .qds-tile, .qds-settings-card) { border-radius: var(--qds-radius-md); background: #{$nested}; box-shadow: none; }
   #{$zen} :is(.q-card, .qds-card, .qds-tile).q-card--flat { box-shadow: none; }
   #{$zen} .q-card.q-card--square { border-radius: 0; }
   #{$zen} .q-card:focus-visible { outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus); outline-offset: var(--qds-focus-ring-offset); }
@@ -340,18 +399,20 @@ $ease: var(--qds-motion-fast);
   #{$zen} .q-timeline__subtitle { color: var(--qds-fg-muted); }
   #{$zen} .q-img { border-radius: var(--qds-radius-md); }
   #{$zen} .q-date__content { width: 100%; min-width: 0; }
+  #{$zen} :is(.q-date__range, .q-date__range-from, .q-date__range-to)::before { background: #{$row}; }
+  #{$zen} .q-date :is(.q-date__range-from, .q-date__range:nth-child(7n-6), .q-date__range-to:nth-child(7n-6))::before { border-start-start-radius: var(--qds-radius-full); border-end-start-radius: var(--qds-radius-full); }
+  #{$zen} .q-date :is(.q-date__range-to, .q-date__range:nth-child(7n), .q-date__range-from:nth-child(7n))::before { border-start-end-radius: var(--qds-radius-full); border-end-end-radius: var(--qds-radius-full); }
   #{$zen} .q-date__arrow { width: auto; --qds-button-dense-min-height: 1.75rem; }
   #{$zen} .q-time__clock-pointer { color: var(--qds-color-primary); }
   #{$zen} .q-option-group--inline { gap: var(--qds-space-md); }
-  #{$zen} .qds-option-group--card :is(.q-radio, .q-checkbox) { border: 1px solid #{$soft-edge}; border-radius: var(--qds-radius-lg); background: #{$raised}; box-shadow: #{$lift-1}, #{$edge}; }
-  #{$zen} .qds-option-group--card :is(.q-radio, .q-checkbox).qds-active { border-color: #{$soft-edge}; background: var(--qds-surface-brand-soft); box-shadow: #{$press}; }
+  #{$zen} .qds-option-group--card :is(.q-radio, .q-checkbox) { border: 1px solid #{$rest-edge}; border-radius: var(--qds-radius-lg); background: #{$face}; box-shadow: #{$key}; }
+  #{$zen} .qds-option-group--card :is(.q-radio, .q-checkbox).qds-active { background: #{$selected}; box-shadow: #{$press}; }
   #{$zen} .qds-pin .q-field__control { justify-content: center; }
   #{$zen} .qds-form-field__label { color: var(--qds-fg-default); font-weight: var(--qds-font-weight-semibold); }
   #{$zen} :is(.qds-form-field__hint, .qds-form-field__description) { color: var(--qds-fg-muted); }
   #{$zen} .qds-field--dropzone .q-field__control { border-style: dashed; background: #{$base}; box-shadow: none; }
   #{$zen} .qds-menu-row__title { font-weight: var(--qds-font-weight-semibold); }
   #{$zen} :is(.qds-menu-row__caption, .qds-menu-row__description) { color: var(--qds-fg-muted); }
-  #{$zen} .qds-subpage-tabs .q-tab--active { color: var(--_qds-zen-surface-ink, var(--qds-fg-brand)); }
 }
 
 @mixin data {
@@ -360,40 +421,64 @@ $ease: var(--qds-motion-fast);
   #{$zen} :is(.q-list--bordered, .q-table__container) { overflow: hidden; }
   #{$zen} .q-item { min-height: var(--qds-list-item-min-height); padding-inline: var(--qds-space-md); border: 1px solid transparent; border-radius: var(--qds-radius-control); }
   #{$zen} :is(.q-item.q-item--dense, .q-list--dense > .q-item) { min-height: calc(var(--qds-control-size-sm) + 0.25rem); padding-inline: var(--qds-space-sm); }
-  #{$zen} .q-list--separator { padding-block: 0; }
-  #{$zen} .q-list--separator > .q-item { border-radius: 0; }
-  #{$zen} .q-list--separator > .q-item-type + .q-item-type { border-block-start-color: var(--qds-stroke-default); }
+  #{$zen} #{$row-list} > :is(.q-item, .q-expansion-item:not(.qds-card)) { border-radius: 0; }
+  #{$zen} #{$row-list} > .q-item-type + .q-item-type { border-block-start-color: var(--qds-stroke-default); }
+  // A pebble or a card has its own outline, so the lines around it step back.
+  #{$zen} #{$row-list} > .q-item:is(#{$selected-item}, :not(.disabled):hover) { border-radius: var(--qds-radius-control); }
+  #{$zen} #{$row-list} > .q-item-type + :is(#{$selected-item}, .q-item:not(.disabled):hover, .q-expansion-item.qds-card),
+  #{$zen} #{$row-list} > :is(#{$selected-item}, .q-item:not(.disabled):hover) + .q-item-type { border-block-start-color: #{$rest-edge}; }
   #{$zen} .q-item:not(.disabled):hover { background-color: #{$tint}; }
-  #{$zen} #{$selected-item} { border-color: #{$soft-edge}; background-color: var(--qds-surface-brand-soft); color: var(--qds-fg-brand); font-weight: var(--qds-font-weight-semibold); }
-  #{$zen} #{$selected-item}::before,
-  #{$zen} #{$nav-parent}::before {
-    content: ''; position: absolute; inset-inline-start: 0; inset-block: max(0.5rem, calc(50% - 0.5rem)); width: 3px;
-    background: currentColor; border-radius: var(--qds-radius-full); pointer-events: none;
-  }
-  #{$zen} #{$nav-parent}::before { background: var(--_qds-zen-surface-ink, var(--qds-fg-brand)); }
+  #{$zen} #{$selected-item} { background-color: #{$selected}; color: var(--qds-fg-strong); font-weight: var(--qds-font-weight-semibold); }
+  // Navigation raises its one current place as a key; a collapsed parent of that place keeps a soft wash.
+  #{$zen} :is(.q-drawer, nav) #{$selected-item}:not(#{$role-fill}) { background: #{$face}; box-shadow: #{$key}; }
+  #{$zen} :is(.q-drawer, nav) .q-item::before { content: none; }
+  #{$zen} #{$nav-parent}:not(#{$selected-item}) { background-color: var(--_qds-zen-nav-face, #{$tint}); font-weight: var(--qds-font-weight-semibold); }
+  #{$zen} #{$nav-parent}:not(#{$selected-item}) .q-icon { color: var(--_qds-zen-nav-ink, var(--_qds-zen-surface-ink, var(--qds-fg-strong))); }
+  // An icon alone has no weight to show, so the mini rail inverts its current place like the dock.
+  #{$zen} #{$mini-current} { --_qds-zen-rim: var(--_qds-zen-fill-edge); --_qds-zen-nav-face: var(--qds-fg-strong); --_qds-zen-nav-ink: #{$raised}; background: var(--_qds-zen-nav-face); color: var(--_qds-zen-nav-ink); box-shadow: #{$key}; }
+  #{$zen} #{$mini-current}:focus-visible { outline-color: currentColor; }
   #{$zen} #{$selected-item} #{$selected-content} { color: inherit; }
   #{$zen} .q-list .q-item__label--header { padding: var(--qds-space-md) var(--qds-space-md) var(--qds-space-xs); color: var(--qds-fg-muted); font-size: var(--qds-font-size-overline); font-weight: var(--qds-font-weight-semibold); }
   #{$zen} .q-item .q-item__section--side > .q-icon { color: var(--qds-fg-muted); }
   #{$zen} .q-expansion-item { border-radius: var(--qds-radius-lg); }
-  #{$zen} .q-tree__node--selected { border-radius: var(--qds-radius-control); outline: 1px solid transparent; outline-offset: -1px; background: var(--qds-surface-brand-soft); }
+  #{$zen} .q-tree .q-tree__node-header-content { color: var(--_qds-zen-surface-ink, var(--qds-fg-default)); }
+  #{$zen} .q-tree__node--selected { border-radius: var(--qds-radius-control); outline: 1px solid transparent; outline-offset: -1px; background: #{$selected}; }
   #{$zen} .q-tree__node--selected:focus-visible { outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus); outline-offset: calc(-1 * var(--qds-focus-ring-width)); }
-  #{$zen} .q-tree__node--selected .q-tree__node-header-content { color: var(--qds-fg-brand); font-weight: var(--qds-font-weight-semibold); }
-  #{$zen} .q-tree__node--selected::after { position: absolute; inset-block: max(0.5rem, calc(50% - 0.625rem)); inset-inline-start: 0; width: 3px; content: ''; background: var(--qds-fg-brand); border-radius: var(--qds-radius-full); }
-  #{$zen} .q-table thead th { color: var(--qds-fg-muted); font-weight: var(--qds-font-weight-semibold); background: #{$base}; }
-  #{$zen} .q-table :is(th, td) { border-color: var(--qds-stroke-default); }
+  #{$zen} .q-tree .q-tree__node--selected .q-tree__node-header-content { color: var(--qds-fg-strong); font-weight: var(--qds-font-weight-semibold); }
+  #{$zen} .q-table thead th { color: var(--qds-fg-muted); font-weight: var(--qds-font-weight-semibold); background: #{$raised}; }
+  // Rows are separated by rhythm: inset, rounded at the ends, no line and no depth.
+  #{$zen} .q-table__container > .q-table__middle { padding-inline: 0.5rem; }
+  #{$zen} .q-table__container:not(.q-table--grid) > :is(.q-table__top, .q-table__bottom:not(.q-table__bottom--nodata)) { padding-inline: 1.25rem; }
+  #{$zen} .q-table--dense:not(.q-table--grid) > :is(.q-table__top, .q-table__bottom:not(.q-table__bottom--nodata)) { padding-inline: 1.5rem; }
+  #{$zen} .q-table__container:not(.q-table--grid, .q-table--dense) > .q-table__top { padding-block-start: var(--qds-space-md); }
+  #{$zen} .q-table__container > .q-table__middle:last-child { padding-block-end: 0.5rem; }
+  #{$zen} .q-table__container .text-grey-8 > .q-checkbox__bg { --qds-selection-on: var(--qds-text-on-primary); color: var(--qds-color-primary); }
+  #{$zen} .q-table :is(th, td) { border-color: var(--qds-stroke-subtle); }
+  #{$zen} .q-table--horizontal-separator .q-table :is(thead th, tbody td) { border-color: #{$rest-edge}; }
+  #{$zen} .q-table tbody td:first-child { border-start-start-radius: #{$row-end}; border-end-start-radius: #{$row-end}; }
+  #{$zen} .q-table tbody td:last-child { border-start-end-radius: #{$row-end}; border-end-end-radius: #{$row-end}; }
+  // Drawn grid lines need square cells.
+  #{$zen} .q-table--cell-separator { --_qds-zen-row-end: 0; }
+  #{$zen} .q-table tbody tr.selected + tr.selected > td { border-start-start-radius: 0; border-start-end-radius: 0; }
+  #{$zen} .q-table tbody tr.selected:has(+ tr.selected) > td { border-end-start-radius: 0; border-end-end-radius: 0; }
   #{$zen} .q-table tbody tr:last-child > td { border-bottom: 0; }
-  #{$zen} .q-table tbody tr:not(.disabled):hover > td { background: #{$tint}; }
-  #{$zen} .q-table tbody tr.selected > td { background: var(--qds-surface-brand-soft); }
+  #{$zen} .q-table tbody tr:not(.disabled, .q-tr--no-hover, .selected):hover > td:not(.q-td--no-hover) { background: #{$nested}; }
+  #{$zen} .q-table tbody tr.selected { background: none; }
+  // Hover keeps the selected wash: anything darker takes muted text under 4.5:1 in dark.
+  #{$zen} .q-table tbody tr.selected > td,
+  #{$zen} .q-table tbody tr.selected:not(.disabled):hover > td { background: #{$row}; color: var(--qds-fg-strong); }
   #{$zen} :is(.q-table--flat, .q-stepper--flat) { box-shadow: none; }
   #{$zen} :is(.q-card--bordered, .q-table--bordered, .q-stepper--bordered) { border-color: #{$soft-edge}; }
   #{$zen} .q-table__container.q-table--square { border-radius: 0; }
   // Grid mode drops the frame; each row becomes its own raised block.
   #{$zen} .q-table__container.q-table--grid { border: 0; background: transparent; box-shadow: none; overflow: visible; }
-  #{$zen} .q-table__grid-item-card { border: 1px solid var(--qds-stroke-default); border-radius: var(--qds-radius-lg); background: #{$raised}; color: var(--qds-fg-default); box-shadow: #{$lift-1}, #{$edge}; }
-  #{$zen} .q-card > .q-table__container { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+  #{$zen} .q-table__grid-item-card { border: 1px solid #{$rest-edge}; border-radius: var(--qds-radius-lg); background: #{$face}; color: var(--qds-fg-default); box-shadow: #{$lift-1}, #{$edge}; }
+  #{$zen} .q-card > .q-table__container { border: 0; box-shadow: none; }
+  #{$zen} .q-card:not([class*='bg-']) > .q-table__container { border-radius: 0; background: transparent; }
+  #{$zen} .q-card:not([class*='bg-']) > .q-table__container thead th { background: transparent; }
   #{$zen} .q-table__bottom--nodata { margin: var(--qds-space-sm); border: 1px dashed var(--qds-stroke-strong); border-radius: var(--qds-radius-md); color: var(--qds-fg-muted); }
   // Quasar inlines a 2em min-width; an explicit width sizes the pebble while it can still shrink.
-  #{$zen} .q-pagination .q-btn { width: var(--qds-button-min-height); border-radius: var(--qds-radius-full); }
+  #{$zen} .q-pagination .q-btn { width: var(--qds-button-min-height); }
   #{$zen} .q-pagination .q-field__control { padding-inline: 0.25rem; }
   #{$zen} .q-pagination .q-field__native { text-align: center; }
   #{$zen} .q-pagination { --qds-pagination-active-bg: var(--qds-color-primary); --qds-pagination-active-text: var(--qds-text-on-solid); }
@@ -401,17 +486,14 @@ $ease: var(--qds-motion-fast);
     #{$zen} .q-pagination .q-btn[aria-current='page'].bg-#{$role} { --qds-pagination-active-bg: var(--qds-color-#{$role}); --qds-pagination-active-text: var(--qds-text-on-#{$role}); }
     #{$zen} .q-pagination .q-btn[aria-current='page'].text-#{$role}:is(.q-btn--flat, .q-btn--outline) { --qds-pagination-active-text: var(--qds-fg-#{$role}); }
   }
-  #{$zen} .q-pagination .q-btn[aria-current='page']:is(.q-btn--flat, .q-btn--outline) { --qds-pagination-active-bg: transparent; --qds-pagination-active-text: var(--qds-fg-brand); }
-  #{$zen} .q-pagination .q-btn[aria-current='page'].q-btn--flat { --qds-pagination-active-bg: var(--qds-surface-brand-soft); }
+  #{$zen} .q-pagination .q-btn[aria-current='page']:is(.q-btn--flat, .q-btn--outline) { --qds-pagination-active-bg: transparent; --qds-pagination-active-text: var(--qds-fg-strong); }
+  #{$zen} .q-pagination .q-btn[aria-current='page'].q-btn--flat { --qds-pagination-active-bg: #{$raised}; --_qds-zen-depth: #{$key}; }
   #{$zen} .q-pagination .q-btn[aria-current='page'].q-btn--outline { border-color: #{$tint-edge}; }
-  #{$zen} .q-pagination .q-btn[aria-current='page'] { --_qds-zen-depth: #{$lift-1}; }
-  #{$zen} .q-pagination .q-btn[aria-current='page']:is(.q-btn--flat, .q-btn--outline)::after {
-    content: ''; position: absolute; inset-inline: calc(50% - 0.375rem); bottom: 0.25rem; border-bottom: 2px solid currentColor; border-radius: var(--qds-radius-full); pointer-events: none;
-  }
+  #{$zen} .q-pagination .q-btn[aria-current='page']:not(.q-btn--flat, .q-btn--outline) { --_qds-zen-depth: #{$lift-1}, var(--_qds-zen-fill-edge); }
 }
 
 @mixin chrome {
-  // Header, drawer and footer share the base tone, bounded by an edge; the current place is a raised pebble.
+  // Header, drawer and footer share the base tone, bounded by a soft edge.
   #{$zen} :is(.q-header, .q-footer) { background: #{$base}; color: var(--qds-fg-default); box-shadow: none; }
   #{$zen} :is(.q-header, .q-footer, .q-bar, .q-toolbar:not(:is(.q-header, .q-footer) *),
     .q-card, .qds-card, .q-drawer, .q-menu, .q-bottom-sheet, .q-btn-toggle, .q-list--bordered,
@@ -422,11 +504,21 @@ $ease: var(--qds-motion-fast);
     --_qds-zen-tab-tray: initial;
     --_qds-zen-tab-edge: initial;
     --_qds-zen-tab-depth: initial;
+    --_qds-zen-tab-key: initial;
+    --_qds-zen-tab-mark: initial;
+    --_qds-zen-rim: initial;
+    --_qds-zen-sink: initial;
   }
   #{$zen} #{$painted-surface}:not(.q-bar--dark.bg-transparent) {
     --_qds-zen-tab-tray: transparent;
     --_qds-zen-tab-edge: transparent;
     --_qds-zen-tab-depth: none;
+    --_qds-zen-tab-key: none;
+    --_qds-zen-tab-mark: block;
+  }
+  #{$zen} :is(#{$painted-surface}, :is(.q-card, .qds-card, #{$chrome})[class*='bg-']:not(.bg-transparent)) {
+    --_qds-zen-rim: var(--_qds-zen-painted-rim, inset 0 1px 0 #ffffff1f);
+    --_qds-zen-sink: var(--_qds-zen-painted-sink, inset 0 1px 4px #0000002e);
   }
   @each $role in $roles {
     #{$zen} #{$painted-surface}.bg-#{$role} {
@@ -438,6 +530,7 @@ $ease: var(--qds-motion-fast);
   #{$zen} .q-bar.q-bar--dark { color: var(--qds-bar-dark-fg); background: var(--qds-bar-dark-bg); }
   #{$zen} .q-bar--dark:not(#{$role-fill}, .bg-transparent) { --_qds-zen-surface-ink: var(--qds-bar-dark-fg); --_qds-zen-surface-fill: var(--qds-bar-dark-bg); }
   #{$zen} #{$painted-surface} { @include importance.declarations { color: #{$surface-ink} !important; } }
+  #{$zen} .q-bar { padding-inline: 0.75rem; }
   #{$zen} .q-bar:has(.q-tabs) { height: auto; }
   #{$zen} .q-toolbar { color: #{$surface-ink}; }
   // Transparent toolbars keep the ink of the chrome they sit on, including author paint.
@@ -458,8 +551,7 @@ $ease: var(--qds-motion-fast);
   }
   #{$zen} .q-header { border-bottom: 1px solid var(--qds-stroke-default); }
   #{$zen} .q-footer { border-top: 1px solid var(--qds-stroke-default); }
-  #{$zen} .q-drawer { border-color: var(--qds-stroke-default); background: #{$base}; box-shadow: none; }
-  #{$zen} .q-drawer .q-item { border-radius: var(--qds-radius-full); }
+  #{$zen} .q-drawer { border-color: var(--qds-stroke-subtle); background: #{$base}; box-shadow: none; }
   #{$zen} .q-drawer__backdrop { background: var(--qds-bg-overlay); }
 }
 
@@ -476,7 +568,8 @@ $ease: var(--qds-motion-fast);
   #{$zen} #{$painted-surface} .q-item:not(#{$selected-item}) { color: #{$surface-ink}; }
   #{$zen} #{$painted-surface} :is(.q-item:not(#{$selected-item}) #{$selected-content}, .q-uploader__subtitle, .qds-menu-row__caption, .qds-menu-row__description) { color: var(--_qds-zen-surface-ink, inherit); }
   #{$zen} .q-item:is(:focus-visible, .q-manual-focusable--focused) { outline: var(--qds-focus-ring-width) solid #{$outer-focus}; outline-offset: calc(-1 * var(--qds-focus-ring-width)); }
-  #{$zen} #{$selected-item}:is(:focus-visible, .q-manual-focusable--focused) { outline-color: currentColor; }
+  #{$zen} #{$selected-item}:not(#{$role-fill}):is(:focus-visible, .q-manual-focusable--focused) { outline-color: var(--_qds-zen-focus); }
+  #{$zen} #{$selected-item}#{$role-fill}:is(:focus-visible, .q-manual-focusable--focused) { outline-color: currentColor; }
   #{$zen} #{$selected-item}#{$role-fill} #{$selected-content} { color: #{$surface-ink}; }
   #{$zen} :is(.q-checkbox, .q-radio, .q-toggle):not(.disabled, .qds-option-group--card *) :is(.q-checkbox__label, .q-radio__label, .q-toggle__label) { color: #{$surface-ink}; }
   #{$zen} :is(.q-checkbox, .q-radio, .q-toggle):focus-visible :is(.q-checkbox__inner, .q-radio__inner, .q-toggle__inner) { outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus); outline-offset: 0; }
@@ -529,8 +622,32 @@ $ease: var(--qds-motion-fast);
   #{$zen} .q-loading .q-loading__box { box-shadow: #{$lift-4}, #{$edge}; }
   #{$zen} .q-notification[class*='bg-'] { border-color: transparent; }
   #{$zen} .q-notification:not([class*='bg-']) .q-notification__message { color: var(--qds-fg-default); }
-  // Tooltips invert into a quiet ink pill, like a printed marginal note.
+  // Tooltips invert into a quiet ink pill.
   #{$zen} .q-tooltip { border: 1px solid transparent; border-radius: var(--qds-radius-md); background: var(--qds-fg-strong); color: #{$raised}; box-shadow: #{$lift-2}; backdrop-filter: none; }
+}
+
+// Frosted panes float over content; without blur, or when the user asks for less, they stay opaque.
+@mixin frost {
+  // Only a bar that is the whole floating content: expanded bars and toolbars inside a sticky card keep their own look.
+  $page-bar: '.q-page-sticky--shrink > div > .q-toolbar:not([class*="bg-"])';
+  // Separate selectors keep each pane's own weight, so an app can still repaint its menus.
+  $panes: '#{$zen} .q-menu, #{$zen} #{$dock}, #{$zen} #{$page-bar}';
+  #{$zen} #{$page-bar} { width: auto; padding: 0.375rem 0.5rem; border: 1px solid #{$rest-edge}; border-radius: calc(var(--qds-radius-control) + 0.375rem); background: #{$raised}; box-shadow: #{$lift-5}, #{$edge}; }
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    // Muted and role inks would fall under 4.5:1 over a strong backdrop, so they move toward the default and strong ink there.
+    #{$panes} { background: var(--_qds-zen-frost); -webkit-backdrop-filter: blur(20px) saturate(1.35); backdrop-filter: blur(20px) saturate(1.35); }
+    // The dark menu needs the weight of the local-dark palette it corrects.
+    #{$panes}, #{$zen} .q-menu.q-menu--dark {
+      --qds-text-muted: var(--qds-text);
+      --qds-fg-muted: var(--qds-fg-default);
+      @each $role in $roles { --qds-fg-#{$role}: color-mix(in srgb, var(--qds-color-#{$role}) 40%, var(--qds-text-strong)); }
+      --qds-fg-brand: var(--qds-fg-primary);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+    #{$panes} { background: #{$raised}; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+  #{selector.replace($panes, $zen, $reading)} { background: #{$raised}; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 @mixin feedback {
@@ -538,8 +655,9 @@ $ease: var(--qds-motion-fast);
   #{$zen} .q-skeleton--type-text { border-radius: var(--qds-radius-full); }
   #{$zen} :is(.q-skeleton--type-circle, .q-skeleton--type-QAvatar, .q-skeleton--type-QRadio) { border-radius: 50%; }
   #{$zen} :is(.q-skeleton--type-QBtn, .q-skeleton--type-QChip, .q-skeleton--type-QBadge, .q-skeleton--type-QToggle) { border-radius: var(--qds-radius-full); }
-  #{$zen} .q-linear-progress { font-size: 0.375rem; }
+  #{$zen} .q-linear-progress { font-size: 0.375rem; color: var(--_qds-zen-surface-ink, var(--qds-color-primary)); }
   #{$zen} .q-linear-progress__track { background: #{$inset}; box-shadow: #{$well}; }
+  #{$zen} #{$painted-surface} .q-linear-progress:not([class*='text-']) .q-linear-progress__track { background: color-mix(in srgb, #{$surface-ink} 24%, transparent); }
   #{$zen} .q-linear-progress__model { border-radius: var(--qds-radius-full); }
   #{$zen} .q-circular-progress__track { color: color-mix(in srgb, var(--qds-fg-default) 16%, transparent); }
   #{$zen} .q-knob { color: var(--_qds-zen-surface-ink, var(--qds-color-primary)); }
@@ -549,6 +667,21 @@ $ease: var(--qds-motion-fast);
 
 @mixin contrast {
   @media (prefers-contrast: more), (forced-colors: active) {
+    // Drawn marks back up every raised key and wash once soft depth is not enough.
+    #{$zen} #{$selected-item}:not(.q-menu *)::before,
+    #{$zen} #{$nav-parent}::before {
+      content: ''; position: absolute; inset-inline-start: 0; inset-block: max(0.5rem, calc(50% - 0.5rem)); width: 3px;
+      background: currentColor; border-radius: var(--qds-radius-full); pointer-events: none;
+    }
+    #{$zen} #{$honey-fill} { background-image: none; }
+    #{$zen} #{$mini-current} { --_qds-zen-nav-face: #{$raised}; --_qds-zen-nav-ink: var(--qds-fg-strong); }
+    #{$zen} .q-tree__node--selected::after { position: absolute; inset-block: max(0.5rem, calc(50% - 0.625rem)); inset-inline-start: 0; width: 3px; content: ''; background: var(--qds-fg-brand); border-radius: var(--qds-radius-full); }
+    #{$zen} .q-toggle .q-toggle__inner--truthy .q-toggle__track::before { content: ''; position: absolute; inset-inline-start: calc(var(--qds-toggle-track-height) / 2 - 1px); top: 50%; height: 40%; translate: 0 -50%; border-inline-start: 2px solid var(--qds-selection-on, var(--qds-text-on-primary)); border-radius: 1px; }
+    #{$zen} .q-toggle .q-toggle__inner--falsy .q-toggle__track::after { content: ''; position: absolute; inset-inline-end: calc(var(--qds-toggle-track-height) / 2 - 0.25rem); top: 50%; width: 0.5rem; height: 0.5rem; translate: 0 -50%; border: 1.5px solid var(--qds-fg-muted); border-radius: 50%; }
+    #{$zen} .q-btn-toggle > .q-btn.q-btn-item:is([aria-pressed='true'], .q-btn--active, .qds-active)::after { @include segment-dash; }
+    #{$zen} .q-pagination .q-btn[aria-current='page']:is(.q-btn--flat, .q-btn--outline)::after { @include segment-dash(0.25rem); }
+    #{$zen} .q-tab:not(.q-color-picker *) .q-tab__indicator { display: block; }
+    #{$zen} { --_qds-zen-row-end: 0; }
     #{$zen} .q-btn.q-btn--flat:not(.q-btn-group > *),
     #{$zen} .q-pagination .q-btn[aria-current='page'],
     #{$zen} .q-btn#{$role-fill}:not(.q-btn-group > *),
@@ -578,26 +711,38 @@ $ease: var(--qds-motion-fast);
     #{$zen} .q-field--focused .q-field__control { outline-color: Highlight; }
     #{$zen} #{$selected-item},
     #{$zen} .q-chip--selected { border-color: Highlight; }
-    #{$zen} :is(.q-tree__node--selected, .q-btn-toggle > .q-btn[aria-pressed='true']) { outline: 1px solid Highlight; outline-offset: -1px; }
+    #{$zen} .q-tree__node--selected { outline: 1px solid Highlight; outline-offset: -1px; }
+    #{$zen} .q-btn-toggle > .q-btn.q-btn-item:is([aria-pressed='true'], .q-btn--active, .qds-active)::after { forced-color-adjust: none; border-color: Highlight; }
     #{$zen} .q-tab--active .q-tab__indicator,
     #{$zen} #{$selected-item}::before,
     #{$zen} #{$nav-parent}::before,
     #{$zen} .q-tree__node--selected::after { forced-color-adjust: none; background: Highlight; }
-    #{$zen} .q-pagination .q-btn[aria-current='page']::after { content: ''; position: absolute; inset-inline: calc(50% - 0.375rem); bottom: 0.25rem; border-bottom: 2px solid Highlight; forced-color-adjust: none; }
-    #{$zen} :is(.q-checkbox__inner--truthy, .q-checkbox__inner--indet) .q-checkbox__bg,
-    #{$zen} .q-toggle__inner--truthy .q-toggle__track,
+    #{$zen} .q-btn { --_qds-zen-satin: none; }
+    #{$zen} .q-pagination .q-btn[aria-current='page']::after { @include segment-dash(0.25rem); border-color: Highlight; forced-color-adjust: none; }
+    #{$zen} .q-checkbox :is(.q-checkbox__inner--truthy, .q-checkbox__inner--indet) .q-checkbox__bg,
+    #{$zen} .q-toggle .q-toggle__inner--truthy .q-toggle__track,
     #{$zen} .q-slider .q-slider__selection { forced-color-adjust: none; background: Highlight; --qds-selection-on: HighlightText; }
-    #{$zen} .q-radio .q-radio__inner--truthy .q-radio__bg { forced-color-adjust: none; color: Highlight; background: Canvas; }
+    // An SVG keeps its own colours here, so the ring names the system ones.
+    #{$zen} .q-radio .q-radio__bg { border-color: CanvasText; background: Canvas; }
+    #{$zen} .q-radio .q-radio__inner--truthy .q-radio__bg { forced-color-adjust: none; border-color: Highlight; color: Highlight; }
+    #{$zen} .q-linear-progress { border: 1px solid CanvasText; }
+    #{$zen} .q-linear-progress__model { forced-color-adjust: none; color: Highlight; }
   }
 }
 
 @mixin reading {
-  #{$reading} :is(.q-btn, .q-field__control, .q-tabs, .q-tab, .q-menu, .q-item, .q-chip, .q-btn-toggle, .q-btn-group, .q-breadcrumbs, .q-banner, .q-toggle__track, .q-slider__inner, .q-slider__thumb, .q-checkbox__bg, .q-radio__bg, .q-skeleton, .q-linear-progress__track, .q-stepper__dot, .q-pagination .q-btn) { box-shadow: none; transform: none; }
-  #{$reading} .q-toggle__thumb::after { box-shadow: none; }
-  #{$reading} .q-btn-toggle > .q-btn.q-btn-item:is([aria-pressed='true'], .q-btn--active, .qds-active) { box-shadow: none; }
-  #{$reading} :is(.q-table__grid-item-card, .qds-glass) { border-color: #{$soft-edge}; box-shadow: none; }
-  #{$reading} :is(.q-card, .qds-card, .qds-tile, .qds-settings-card, .q-list--bordered, .q-table__container, .q-stepper, .q-uploader, .q-editor, .q-splitter, .q-date, .q-time, .q-color-picker, .q-notification, .q-tooltip, .q-popup-edit, .q-dialog__inner > .q-card, .q-dialog__inner > .q-bottom-sheet, .q-loading .q-loading__box, .q-drawer, .q-header, .q-footer, .q-footer > .q-tabs) { box-shadow: none; }
-  #{$reading} :is(.q-card, .qds-card, .qds-tile, .qds-settings-card, .q-list--bordered, .q-table__container, .q-banner, .q-breadcrumbs) { border-color: #{$soft-edge}; }
+  #{$reading}, #{$reading} #{selectors.$local-dark} {
+    --_qds-zen-rest-edge: var(--qds-stroke-default);
+    --_qds-zen-row-end: 0;
+    --_qds-zen-sheen: none;
+    --_qds-zen-satin: none;
+    @each $depth in '--qds-shadow-xs', '--qds-shadow-sm', '--qds-shadow-md', '--qds-shadow-lg', '--_qds-zen-lift-2', '--_qds-zen-lift-3', '--_qds-zen-edge',
+      '--_qds-zen-fill-edge', '--_qds-zen-painted-rim', '--_qds-zen-inset', '--_qds-zen-painted-sink', '--_qds-zen-press' { #{$depth}: 0 0 transparent; }
+  }
+  // What the grammar draws without a depth token.
+  #{$reading} :is(.q-btn, .q-field__control, .q-stepper__dot, .q-toggle .q-toggle__inner--truthy .q-toggle__track) { box-shadow: none; transform: none; }
+  #{$reading} .q-toggle .q-toggle__thumb::after { box-shadow: none; }
+  #{$reading} :is(.qds-glass, .q-banner) { border-color: #{$soft-edge}; }
   #{$reading} :is(.q-field__control, .q-slider__inner, .q-toggle__track, .q-checkbox__bg, .q-radio__bg) { background: var(--qds-control-fill-default); }
   #{$reading} #{$selected-item} { background-color: var(--qds-surface-brand-soft); }
   #{$reading} :is(.q-btn, .q-field__control, .q-tab, .q-menu, .q-item, .q-chip, .q-toggle__thumb, .q-toggle__track),
@@ -606,7 +751,6 @@ $ease: var(--qds-motion-fast);
     transition: none;
     animation: none;
     backdrop-filter: none;
-    background-image: none;
   }
 }
 
@@ -623,6 +767,7 @@ $ease: var(--qds-motion-fast);
   @include data;
   @include chrome;
   @include overlays;
+  @include frost;
   @include surface-content;
   @include feedback;
   @include contrast;

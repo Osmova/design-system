@@ -12,7 +12,7 @@ const copy: Record<VariantName, { label: string, intent: string, sample: string 
   ink: { label: 'Ink', intent: 'One ink on paper, like an e-reader: navy, black or charcoal strokes, inverted selection and patterned roles.', sample: 'Editorial spread 07' },
   one: { label: 'One', intent: 'One UI-inspired neutral blocks, pill controls, a calm blue accent, and touch-first rhythm.', sample: 'Touch panel 04' },
   term: { label: 'Term', intent: 'Developer shell: monospace type, crisp hairlines, compact amber controls.', sample: 'qdsctl --inspect' },
-  zen: { label: 'Zen', intent: 'Misty surfaces, slate type, sage accents and soft shadows.', sample: 'Reading pane 01' },
+  zen: { label: 'Zen', intent: 'Warm ivory surfaces, charcoal type, rare coral accents and soft shadows.', sample: 'Reading pane 01' },
   shadcn: { label: 'Shadcn', intent: 'Opaque neutral New York surfaces, crisp outlines, and restrained role fills.', sample: 'Native surface 05' },
   glass: { label: 'Glass', intent: 'Floating glass controls over content, capsule and concentric shapes, and tint only where it acts.', sample: 'Library pane 02' },
 }

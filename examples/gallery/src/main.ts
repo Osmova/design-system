@@ -20,6 +20,7 @@ import {
   configureDesignSystem,
   qdsIconSet,
   qdsLucideIconSet,
+  qdsZenIconSet,
 } from '@osmova/quasar-design-system'
 
 import App from './App.vue'
@@ -51,7 +52,7 @@ const ds = configureDesignSystem(app, {
   variant: initial.variant,
   inkColor: initial.ink,
   shadcnBaseColor: initial.palette,
-  iconSets: { shadcn: qdsLucideIconSet },
+  iconSets: { shadcn: qdsLucideIconSet, zen: qdsZenIconSet },
   persist: false,
   target: basePreview ? null : undefined,
 })

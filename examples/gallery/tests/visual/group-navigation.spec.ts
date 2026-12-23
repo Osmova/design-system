@@ -122,28 +122,23 @@ test.describe('apps', () => {
         await expect(current.locator('svg')).toBeVisible()
         await settle(page)
         const mark = await current.evaluate((element) => {
-          const rail = getComputedStyle(element, '::before')
           return {
-            content: rail.content,
-            display: rail.display,
-            width: parseFloat(rail.width),
-            ink: rail.backgroundColor,
+            rail: getComputedStyle(element, '::before').content,
+            icon: getComputedStyle(element.querySelector('svg')!).fill,
             face: getComputedStyle(element).backgroundColor,
             drawer: getComputedStyle(element.closest('.q-drawer')!).backgroundColor,
           }
         })
-        expect(mark.content).toBe('""')
-        expect(mark.display).not.toBe('none')
-        expect(mark.width).toBeGreaterThanOrEqual(2)
-        expect(contrast(mark.ink, mark.face)).toBeGreaterThanOrEqual(3)
-        expect(contrast(mark.ink, mark.drawer)).toBeGreaterThanOrEqual(3)
+        expect(mark.rail).toBe('none')
+        expect(contrast(mark.face, mark.drawer)).toBeGreaterThanOrEqual(3)
+        expect(contrast(mark.icon, mark.face)).toBeGreaterThanOrEqual(3)
       }
       await assertMark('metrics')
       await drawer.locator('[data-nav="logs"]').click()
       await assertMark('logs')
       const previous = drawer.locator('[data-nav="metrics"]')
       await expect(previous).not.toHaveAttribute('aria-current', 'page')
-      expect(await style(previous, 'content', '::before')).toBe('none')
+      expect(await style(previous, 'background-color')).not.toBe(await style(current, 'background-color'))
     })
   }
 

@@ -101,7 +101,7 @@ export const DESIGN_SYSTEM_VARIANTS = {
   zen: {
     name: 'zen',
     label: 'Zen',
-    description: 'Misty surfaces, slate type and sage accents with gentle depth and a quiet reading mode.',
+    description: 'Warm ivory surfaces, charcoal type and rare coral accents with gentle depth and a quiet reading mode.',
     cssClass: 'qds-variant-zen',
   },
   glass: {

@@ -459,6 +459,11 @@ watch(tab, revealActiveGalleryTab)
   --qds-button-radius: 9999px;
 }
 
+.qds-variant-zen .gallery-header,
+.qds-variant-zen .gallery-nav {
+  --qds-button-radius: var(--qds-tab-radius);
+}
+
 .qds-variant-glass .gallery-layout:not(.gallery--embedded) {
   background: url('./glass-landscape.webp') center / cover no-repeat fixed;
 }
@@ -468,7 +473,9 @@ watch(tab, revealActiveGalleryTab)
 }
 
 .qds-variant-glass .gallery-title__sub,
-.qds-variant-glass .gallery-nav__header {
+.qds-variant-glass .gallery-nav__header,
+.qds-variant-zen .gallery-title__sub,
+.qds-variant-zen .gallery-nav__header {
   color: var(--qds-fg-muted);
   opacity: 1;
 }
@@ -704,8 +711,7 @@ watch(tab, revealActiveGalleryTab)
 }
 
 .qds-variant-zen .gallery-nav.gallery-nav.gallery-nav :deep(.q-tab--active) {
-  background: var(--qds-surface-brand-soft);
-  color: var(--qds-fg-brand);
+  background: var(--qds-bg-card);
 }
 
 .qds-variant-default .gallery-nav :deep(.q-tab--active .q-tab__indicator) {
@@ -728,6 +734,23 @@ watch(tab, revealActiveGalleryTab)
 
 .gallery-panels > :deep(.q-panel > .q-tab-panel) {
   padding: 0;
+}
+
+/* The panels clip at their edge, so soft shadows need the page gutter inside it. */
+.qds-variant-zen .gallery-layout {
+  --gallery-gutter: var(--qds-space-md);
+}
+
+.qds-variant-zen .gallery-layout.gallery--embedded {
+  --gallery-gutter: var(--qds-space-sm);
+}
+
+.qds-variant-zen .gallery-panels {
+  margin: calc(-1 * var(--gallery-gutter));
+}
+
+.qds-variant-zen .gallery-panels > :deep(.q-panel > .q-tab-panel) {
+  padding: var(--gallery-gutter);
 }
 
 @media (max-width: 1023px) {

@@ -39,6 +39,10 @@
       "types": "./dist/icons/quasar-icon-set.d.ts",
       "import": "./dist/icons/quasar-icon-set.js"
     },
+    "./icons/zen-icon-set": {
+      "types": "./dist/icons/zen-icon-set.d.ts",
+      "import": "./dist/icons/zen-icon-set.js"
+    },
     "./icons/lucide-icon-set": {
       "types": "./dist/icons/lucide-icon-set.d.ts",
       "import": "./dist/icons/lucide-icon-set.js"

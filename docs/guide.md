@@ -130,7 +130,14 @@ theme.setInkColor('black')
 Ink shows media in greyscale. Add `qds-media-color`, `qds-media-color-hover` or `qds-media-color-reveal` to keep
 colour. Handwriting is opt-in with `.qds-hand`; load its faces with `fonts/ink.css`.
 
-**zen** has an opt-in `.qds-reading` class that removes decorative depth and motion.
+**zen** has an opt-in `.qds-reading` class that removes decorative depth and motion. It reads in Albert Sans when
+`fonts/zen.css` is loaded. A lighter icon set is optional; map it to zen and the other variants keep their own icons:
+
+```ts
+import { configureDesignSystem, qdsIconSet, qdsZenIconSet } from '@osmova/quasar-design-system'
+
+configureDesignSystem(app, { variant: 'zen', iconSet: qdsIconSet, iconSets: { zen: qdsZenIconSet } })
+```
 
 **glass** keeps toolbars inside content plain; add `qds-glass-bar` to a `QToolbar` to float it.
 
