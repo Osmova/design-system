@@ -212,7 +212,10 @@ On `zen` the bridge separates them the other way: `--ui-text-muted` is halfway b
 `--ods-text-muted` (about 8.4:1 against the page in light, 9.1:1 in dark), so there it is stronger than `--ods-text-muted`.
 To go back, set `--ui-text-muted: var(--ods-text-muted)` in an unlayered `html[data-ods-variant=zen]` rule.
 A variant that sets a lighter placeholder changes dimmed text with it. `--ui-text-toned` equals `--ui-text` the same way.
-On the `ink` variant every role but `error` uses its single ink, so Nuxt UI colour props do not tell them apart.
+On the `ink` variant every role but `error` uses its single ink, so Nuxt UI colour props do not tell them apart. Its
+dividers are pencil-light, so FileUpload, Listbox, ChatPrompt and cards with `indicator="hidden"`, which read `--ui-border`,
+have an edge under 3:1 (about 2.1:1 in light, 2.5:1 in dark). For full-ink edges and dividers, set
+`--ui-border: var(--ods-stroke-strong)` in an unlayered `html[data-ods-variant=ink]` rule.
 
 ## Sass
 

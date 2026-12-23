@@ -32,8 +32,9 @@ bridge (`nuxt-ui/theme.css`) and its head bootstrap.
 ### Changed
 
 - **Zen and ink tokens** — every app on these variants changes colours, also with Tailwind, daisyUI or Nuxt UI. Zen is warm
-  ivory and charcoal with a charcoal primary; ink sheets are one tone lighter than the page, with pencil-light dividers
-  (`--ods-border`) and full-ink control edges. On Nuxt UI, zen fields keep the strong edge described above; on Quasar they
+  ivory and charcoal with a charcoal primary; ink sheets (`--ods-surface-0`) are one tone lighter than the page (`--ods-surface-1`),
+  with pencil-light dividers (`--ods-border`) and full-ink field edges. On Nuxt UI, ink FileUpload, Listbox, ChatPrompt and
+  cards with a hidden indicator take the divider colour, under 3:1; the README of `@osmova/design-system` shows how to restore it. On Nuxt UI, zen fields keep the strong edge described above; on Quasar they
   are softer at rest.
 - **Zen and ink fonts** — zen's `--ods-font-family` starts with Albert Sans instead of Figtree, and ink's with Literata
   instead of Atkinson Hyperlegible Next. The Quasar package ships them in `fonts/zen.css` and `fonts/ink.css`, with Mrs Saint
