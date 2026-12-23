@@ -15,7 +15,7 @@ HISTOIRE_REDIRECT = (
 )
 
 
-def assemble(gallery, storybook, output, sha, run_id, repository):
+def assemble(gallery, storybook, output, sha, run_id, repository, histoire=True):
     if not re.fullmatch(r"[0-9a-f]{40}", sha) or not re.fullmatch(r"[0-9]+", str(run_id)):
         raise ValueError("Invalid release identity")
     if output.exists():
@@ -35,9 +35,10 @@ def assemble(gallery, storybook, output, sha, run_id, repository):
     shutil.copytree(gallery, output)
     shutil.copytree(storybook, output / "storybook")
     # The retired /histoire/ catalog URL forwards to Storybook.
-    (output / "histoire").mkdir()
-    (output / "histoire" / "index.html").write_text(HISTOIRE_REDIRECT, encoding="utf-8")
-    for name in ("index.html", "histoire/index.html", "storybook/index.html",
+    if histoire:
+        (output / "histoire").mkdir()
+        (output / "histoire" / "index.html").write_text(HISTOIRE_REDIRECT, encoding="utf-8")
+    for name in ("index.html", "storybook/index.html",
                  "conformance.html", "conformance-layered.html"):
         if not (output / name).is_file():
             raise ValueError("Missing required page: " + name)
@@ -59,6 +60,7 @@ if __name__ == "__main__":
     parser.add_argument("--gallery", default="apps/gallery/dist")
     parser.add_argument("--storybook", default="apps/storybook/storybook-static")
     parser.add_argument("--output", default="site")
+    parser.add_argument("--without-histoire", action="store_true", help="skip the 0.x /histoire/ redirect")
     args = parser.parse_args()
     assemble(Path(args.gallery), Path(args.storybook), Path(args.output),
-             args.sha, args.run_id, args.repository)
+             args.sha, args.run_id, args.repository, not args.without_histoire)

@@ -24,6 +24,7 @@ jobs:
           browser: 'true'
       - run: pnpm build
       - run: pnpm typecheck
+      - run: pnpm css:budget
       - run: pnpm test:runtime:ssr && pnpm test:runtime:colorjs && pnpm test:runtime:fill-contrast
       - run: pnpm pack:dry
       - run: pnpm rename:check
@@ -230,6 +231,40 @@ jobs:
             examples/shadcn-reference/test-results/
             examples/shadcn-reference/dist/
           if-no-files-found: ignore
+
+  v1-site:
+    runs-on: ubuntu-latest
+    name: v1 site (assembly and smoke test)
+    env:
+      RELEASE_SHA: ${{ github.sha }}
+      SOURCE_RUN_ID: ${{ github.run_id }}
+      SOURCE_REPOSITORY: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: pnpm build
+      - name: Build the gallery for the site root with the alpha banner
+        env:
+          ODS_GALLERY_BASE: /
+          VITE_ODS_PREVIEW: '1'
+        run: pnpm gallery:build
+      - run: pnpm catalog:storybook:build
+      - name: Assemble the v1 site
+        run: >-
+          python3 .github/scripts/assemble-site.py --without-histoire
+          --sha "$RELEASE_SHA" --run-id "$SOURCE_RUN_ID" --repository "$SOURCE_REPOSITORY"
+      - name: Serve the assembled site and compare every page and asset
+        run: >-
+          python3 .github/scripts/smoke-site.py site
+          --sha "$RELEASE_SHA" --run-id "$SOURCE_RUN_ID" --repository "$SOURCE_REPOSITORY"
+      # v1-site.yml deploys this artifact once the whole run has succeeded.
+      - name: Upload the v1 site
+        if: github.ref == 'refs/heads/develop'
+        uses: actions/upload-artifact@v4
+        with:
+          name: v1-site-${{ github.sha }}
+          path: site/
+          if-no-files-found: error
 
   site:
     if: github.ref == 'refs/heads/production'

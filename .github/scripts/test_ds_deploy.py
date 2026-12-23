@@ -1,4 +1,4 @@
-"""Stdlib regression fixtures for the /next/ preview artifact and forced-command boundary."""
+"""Stdlib regression fixtures for the v1 site artifact, smoke test and forced-command boundary."""
 import hashlib
 import importlib.util
 import io
@@ -20,14 +20,15 @@ def load(name):
     return module
 
 
-receiver = load("receive-next")
-assembler = load("assemble-next")
+receiver = load("receive-ds")
+assembler = load("assemble-site")
+smoke = load("smoke-site")
 SHA = "a" * 40
 RUN = "123"
-COMMAND = "deploy-next " + SHA + " " + RUN
+COMMAND = "deploy-ds " + SHA + " " + RUN
 
 
-def fixture(sha=SHA, run_id=RUN, repository=receiver.REPOSITORY):
+def fixture(sha=SHA, run_id=RUN, repository=receiver.site.REPOSITORY):
     files = {name: b"<!doctype html><html>fixture</html>" for name in receiver.REQUIRED}
     files.update({"assets/new-abc123.js": b"gallery", "storybook/assets/manager.js": b"catalog"})
     files["release.json"] = json.dumps({"sha": sha, "run_id": run_id, "repository": repository}).encode()
@@ -57,7 +58,7 @@ def archive(files, extra=()):
     return buffer
 
 
-class NextReceiverTests(unittest.TestCase):
+class DsReceiverTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
@@ -74,11 +75,11 @@ class NextReceiverTests(unittest.TestCase):
         self.assertEqual(list((self.base / "releases").iterdir()), [])
 
     def test_isolated_from_the_stable_site(self):
-        self.assertEqual(receiver.BASE, Path("/var/www/qds-next"))
-        self.assertEqual(receiver.REQUIRED, {"index.html", "storybook/index.html"})
+        self.assertEqual(receiver.BASE, Path("/var/www/ods"))
         stable = load("receive-site")
         self.assertNotEqual(receiver.BASE, stable.BASE)
-        self.assertEqual(receiver.REPOSITORY, stable.REPOSITORY)
+        with self.assertRaisesRegex(ValueError, "Only deploy <sha>"):
+            stable.receive(COMMAND, archive(fixture()), self.base)
 
     def test_valid_upload_and_permissions(self):
         release = self.receive()
@@ -129,12 +130,12 @@ class NextReceiverTests(unittest.TestCase):
 
     def test_bounds(self):
         for constant, value in (("COMPRESSED_LIMIT", 32), ("EXPANDED_LIMIT", 1024), ("MEMBER_LIMIT", 2)):
-            with self.subTest(limit=constant), patch.object(receiver, constant, value):
+            with self.subTest(limit=constant), patch.object(receiver.site, constant, value):
                 self.reject()
 
-    def test_only_the_next_command_is_accepted(self):
+    def test_only_the_ds_command_is_accepted(self):
         for command in ("", COMMAND + "\n", COMMAND + "; id", "deploy " + SHA + " " + RUN,
-                        "deploy-next " + "A" * 40 + " 1", "deploy-next " + SHA + " -1"):
+                        "deploy-ds " + "A" * 40 + " 1", "deploy-ds " + SHA + " -1"):
             with self.subTest(command=command):
                 self.reject(command=command)
         result = subprocess.run([sys.executable, receiver.__file__, "--base", self.temp.name],
@@ -149,7 +150,7 @@ class NextReceiverTests(unittest.TestCase):
             del files["assets/new-abc123.js"]
             files["assets/" + letter + "-hash.js"] = letter.encode()
             manifest(files)
-            releases.append(self.receive(files, command="deploy-next " + letter * 40 + " " + str(number)))
+            releases.append(self.receive(files, command="deploy-ds " + letter * 40 + " " + str(number)))
             expected = set("abc"[max(0, number - 2):number])
             self.assertEqual({p.name for p in (releases[-1] / "assets").iterdir()}, {e + "-hash.js" for e in expected})
             self.assertEqual({p.name for p in (releases[-1] / "storybook/assets").iterdir()}, {"manager.js"})
@@ -167,13 +168,13 @@ class NextReceiverTests(unittest.TestCase):
             if Path(dest) == self.base / "current":
                 raise OSError("simulated promotion failure")
             return original_replace(source, dest)
-        with patch.object(receiver.os, "replace", side_effect=fail_current), self.assertRaises(OSError):
+        with patch.object(receiver.site.os, "replace", side_effect=fail_current), self.assertRaises(OSError):
             self.receive()
         self.assertEqual((self.base / "current").resolve(), old)
         self.assertFalse(list(self.base.glob(".current-*")))
 
 
-class NextAssemblyTests(unittest.TestCase):
+class DsAssemblyTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
@@ -190,7 +191,7 @@ class NextAssemblyTests(unittest.TestCase):
         self.output = self.root / "site"
 
     def assemble(self):
-        assembler.assemble(self.gallery, self.storybook, self.output, SHA, RUN, receiver.REPOSITORY)
+        assembler.assemble(self.gallery, self.storybook, self.output, SHA, RUN, receiver.site.REPOSITORY, histoire=False)
 
     def test_exact_build_and_receiver_round_trip(self):
         self.assemble()
@@ -224,7 +225,56 @@ class NextAssemblyTests(unittest.TestCase):
 
     def test_invalid_identity(self):
         with self.assertRaises(ValueError):
-            assembler.assemble(self.gallery, self.storybook, self.output, "A" * 40, RUN, receiver.REPOSITORY)
+            assembler.assemble(self.gallery, self.storybook, self.output, "A" * 40, RUN, receiver.site.REPOSITORY)
+
+
+class DsSmokeTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.site = Path(self.temp.name)
+        html = b'<!doctype html><html><script src="%s"></script></html>'
+        files = {name: html % (b"/assets/new-abc123.js" if "storybook" not in name else b"./assets/manager.js")
+                 for name in receiver.REQUIRED}
+        files.update({"assets/new-abc123.js": b"gallery", "storybook/assets/manager.js": b"catalog",
+                      "ods-media.svg": b"<svg/>", "storybook/ods-media.svg": b"<svg/>"})
+        files["release.json"] = json.dumps({"sha": SHA, "run_id": RUN, "repository": "r"}).encode()
+        for name, data in files.items():
+            (self.site / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.site / name).write_bytes(data)
+
+    def smoke(self, run_id=RUN):
+        with patch("builtins.print"):
+            smoke.serve_and_verify(self.site, SHA, run_id, "r")
+
+    def test_assembled_site_passes(self):
+        self.smoke()
+
+    def test_wrong_release_and_broken_references(self):
+        with self.assertRaisesRegex(RuntimeError, "Unexpected release"):
+            self.smoke(run_id="124")
+        for asset in (b"/next/assets/new-abc123.js", b"https://example.com/x.js"):
+            (self.site / "index.html").write_bytes(b'<html><script src="%s"></script></html>' % asset)
+            with self.subTest(asset=asset), self.assertRaisesRegex(RuntimeError, "not in the assembled|another origin"):
+                self.smoke()
+
+    def test_storybook_must_use_its_own_media(self):
+        (self.site / "storybook/assets/manager.js").write_bytes(b'fetch("/ods-media.svg")')
+        with self.assertRaisesRegex(RuntimeError, "requests the gallery's media"):
+            self.smoke()
+
+    def test_served_bytes_fallbacks_and_redirects(self):
+        original = smoke.QuietHandler.translate_path
+        served = self.site / "served"
+        served.write_bytes(b"other")
+        cases = (("/assets/new-abc123.js", "differs from the assembled"), ("/ods-missing-" + SHA, "must be a 404"),
+                 ("/storybook", "must redirect"))
+        for target, message in cases:
+            def translate(handler, path):
+                return str(served) if path == target else original(handler, path)
+            with self.subTest(target=target), patch.object(smoke.QuietHandler, "translate_path", translate), \
+                    self.assertRaisesRegex(RuntimeError, message):
+                self.smoke()
 
 
 if __name__ == "__main__":

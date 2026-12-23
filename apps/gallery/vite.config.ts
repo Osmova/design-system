@@ -80,7 +80,7 @@ function consumerCssOrder(): Plugin {
   }
 }
 
-// Relative by default so the build serves from any subpath; the /next/ preview sets ODS_GALLERY_BASE.
+// Relative by default so the build serves from any subpath; the published site sets ODS_GALLERY_BASE.
 export default defineConfig({
   base: process.env.ODS_GALLERY_BASE || './',
   build: {

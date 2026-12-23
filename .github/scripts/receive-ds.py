@@ -1,0 +1,24 @@
+#!/usr/bin/env python3
+"""Root-owned forced-command receiver for the v1 site; install it next to receive-site.py, which holds every check.
+
+Provision /var/www/ods/releases for its own dedicated unprivileged deploy user.
+Keep both files and their parent directories outside that user's write access.
+"""
+import importlib.util
+from pathlib import Path
+
+spec = importlib.util.spec_from_file_location("receive_site", Path(__file__).resolve().with_name("receive-site.py"))
+site = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(site)
+
+VERB = "deploy-ds"
+BASE = Path("/var/www/ods")
+REQUIRED = {"index.html", "storybook/index.html", "storybook/iframe.html", "conformance.html", "conformance-layered.html"}
+
+
+def receive(command, stream, base=BASE):
+    return site.receive(command, stream, base, VERB, REQUIRED)
+
+
+if __name__ == "__main__":
+    site.main(receive)

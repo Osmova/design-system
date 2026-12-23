@@ -30,10 +30,10 @@ REPOSITORIES = {REPOSITORY, "Osmova/design-system"}
 REQUIRED = {"index.html", "histoire/index.html", "storybook/index.html", "conformance.html", "conformance-layered.html"}
 
 
-def parse_command(command):
-    match = re.fullmatch(r"deploy ([0-9a-f]{40}) ([0-9]+)", command)
+def parse_command(command, verb="deploy"):
+    match = re.fullmatch(re.escape(verb) + r" ([0-9a-f]{40}) ([0-9]+)", command)
     if not match:
-        raise ValueError("Only deploy <sha> <run-id> is accepted")
+        raise ValueError("Only " + verb + " <sha> <run-id> is accepted")
     return match.groups()
 
 
@@ -123,8 +123,8 @@ def read_manifest(stage):
     return manifest
 
 
-def validate(stage, files, sha, run_id):
-    if not REQUIRED.issubset(files) or not {"release.json", "SHA256SUMS"}.issubset(files):
+def validate(stage, files, sha, run_id, required=REQUIRED):
+    if not required.issubset(files) or not {"release.json", "SHA256SUMS"}.issubset(files):
         raise ValueError("Missing required site files")
     manifest = read_manifest(stage)
     if set(manifest) != files - {"SHA256SUMS"}:
@@ -206,8 +206,8 @@ def preserve_assets(previous, stage):
     stage_budget(stage)
 
 
-def receive(command, stream, base=BASE):
-    sha, run_id = parse_command(command)
+def receive(command, stream, base=BASE, verb="deploy", required=REQUIRED):
+    sha, run_id = parse_command(command, verb)
     releases = base / "releases"
     if releases.is_symlink() or not releases.is_dir():
         raise ValueError("Releases must be a provisioned real directory")
@@ -215,7 +215,7 @@ def receive(command, stream, base=BASE):
     link = base / (".current-" + uuid.uuid4().hex)
     try:
         files = extract(stream, stage)
-        validate(stage, files, sha, run_id)
+        validate(stage, files, sha, run_id, required)
         with (base / ".deploy.lock").open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
             previous = previous_release(base)
@@ -234,7 +234,7 @@ def receive(command, stream, base=BASE):
             link.unlink()
 
 
-if __name__ == "__main__":
+def main(receive=receive):
     try:
         if len(sys.argv) != 1:
             raise ValueError("CLI arguments are not accepted")
@@ -242,3 +242,7 @@ if __name__ == "__main__":
     except (ValueError, OSError, EOFError, tarfile.TarError) as error:
         print("Deployment rejected: " + str(error), file=sys.stderr)
         sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
