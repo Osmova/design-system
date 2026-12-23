@@ -1,0 +1,121 @@
+// Colours the generated pen drawings once per ink and scheme; masks take the colour of their box.
+@use 'sass:color';
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:math';
+@use 'sass:string';
+@use '../../../tokens/variants/index' as variants;
+@use '../../selectors';
+@use 'pen';
+
+$prefix: '--_qds-ink-';
+
+@function hex($value) {
+  $digits: '0123456789abcdef';
+  $out: '%23';
+  @each $channel in 'red', 'green', 'blue' {
+    $n: math.round(color.channel($value, $channel, $space: rgb));
+    $high: math.floor(math.div($n, 16)) + 1;
+    $low: $n % 16 + 1;
+    $out: $out + string.slice($digits, $high, $high) + string.slice($digits, $low, $low);
+  }
+  @return $out;
+}
+
+@function replace($text, $from, $to) {
+  $at: string.index($text, $from);
+  @if not $at { @return $text; }
+  @return string.slice($text, 1, $at - 1) + $to + replace(string.slice($text, $at + string.length($from)), $from, $to);
+}
+
+@function drawing($name, $ink, $hatch: $ink) {
+  @return url('data:image/svg+xml,#{replace(replace(map.get(pen.$images, $name), '{ink}', hex($ink)), '{hatch}', hex($hatch))}');
+}
+
+@function mask($name) { @return var(#{$prefix}m-#{$name}); }
+
+$marks: hair, wash, wash-strong, shade, shade-strong, frame, frame-bold, frame-soft, solid, hatch, dots, lines, row, row-soft, frame-red, frame-red-bold;
+
+// Points the drawings at one of the two sets of the current ink and scheme: `own` or `inverse`.
+@mixin draw($set) {
+  @each $name in $marks { #{$prefix}#{$name}: var(#{$prefix}#{$set}-#{$name}); }
+}
+
+// One set: everything a control needs to be drawn on a given sheet.
+@mixin set($set, $colors, $scheme) {
+  $at: '#{$prefix}#{$set}-';
+  $ink: map.get($colors, ink);
+  $paper: map.get($colors, paper);
+  $hair: variants.ink-hair($colors);
+  $dark: $scheme == dark;
+  $ground: map.get($colors, if(sass($dark): sheet; else: paper));
+  #{$at}hair: #{$hair};
+  #{$at}wash: #{variants.ink-wash($colors, $scheme)};
+  #{$at}wash-strong: #{color.mix($ink, $ground, if(sass($dark): 19%; else: 13%))};
+  #{$at}shade: #{if(sass($dark): color.mix(#000, $paper, 45%); else: color.mix($ink, $paper, 10%))};
+  #{$at}shade-strong: #{color.mix($ink, $paper, 18%)};
+  @each $name in frame, frame-bold, solid, hatch, dots, lines, row { #{$at}#{$name}: #{drawing($name, $ink)}; }
+  @each $name in frame, row { #{$at}#{$name}-soft: #{drawing($name, $hair)}; }
+}
+
+@function danger($name, $scheme) { @return map.get(variants.$inks, $name, $scheme, danger); }
+
+@function inverse($colors) {
+  $ink: map.get($colors, ink);
+  @return map.merge($colors, (ink: map.get($colors, paper), paper: $ink, sheet: $ink));
+}
+
+@mixin palettes($name, $scheme) {
+  $other: if(sass($scheme == light): dark; else: light);
+  $colors: map.get(variants.$inks, $name, $scheme);
+  $hatch: color.mix(map.get($colors, ink), map.get($colors, paper), 30%);
+  @include set(own, $colors, $scheme);
+  @include set(inverse, inverse($colors), $other);
+  // The red is the same for every ink: palettes inherit the charcoal drawings unless they change it.
+  @each $set, $of in (own: $scheme, inverse: $other) {
+    $red: danger($name, $of);
+    @if $name == 'charcoal' or $red != danger('charcoal', $of) {
+      #{$prefix}#{$set}-frame-red: #{drawing(frame, $red)};
+      #{$prefix}#{$set}-frame-red-bold: #{drawing(frame-bold, $red)};
+    }
+  }
+  #{$prefix}menu: #{drawing(menu, map.get($colors, ink), $hatch)};
+  #{$prefix}dialog: #{drawing(dialog, map.get($colors, ink), $hatch)};
+}
+
+@mixin grain($markup) { #{$prefix}grain: url("data:image/svg+xml,#{replace($markup, '{ref}', 'url')}"); }
+
+@mixin styles {
+  $scopes: ();
+  @each $scheme, $scope in (light: selectors.variant(ink), dark: ':is(#{selectors.dark(ink)})') {
+    @each $name in map.keys(variants.$inks) {
+      $at: if(sass($name == 'charcoal'): $scope; else: "#{$scope}[data-qds-ink='#{$name}']");
+      $scopes: list.append($scopes, $at, comma);
+      #{$at} { @include palettes($name, $scheme); }
+    }
+  }
+  #{selectors.variant(ink)} {
+    @each $name, $markup in pen.$masks { #{$prefix}m-#{$name}: url("data:image/svg+xml,#{$markup}"); }
+    @include grain(pen.$grain);
+    @include draw(own);
+  }
+  #{selectors.dark(ink)} { @include grain(pen.$grain-dark); }
+  // Increased contrast redraws every pencil line in full ink.
+  @media (prefers-contrast: more) {
+    #{$scopes} {
+      @each $set, $pen in (own: text-strong, inverse: surface-0) {
+        #{$prefix}#{$set}-hair: var(--qds-#{$pen});
+        @each $name in frame, row { #{$prefix}#{$set}-#{$name}-soft: var(#{$prefix}#{$set}-#{$name}); }
+      }
+    }
+  }
+  // Forced colours paint real borders: without its image a frame falls back to the element's own border.
+  @media (forced-colors: active) {
+    #{$scopes} {
+      @each $name in frame, frame-bold, frame-soft, frame-red, frame-red-bold, solid, hatch, dots, lines, row, row-soft {
+        @each $set in own, inverse { #{$prefix}#{$set}-#{$name}: none; }
+      }
+      @each $name in menu, dialog, grain { #{$prefix}#{$name}: none; }
+    }
+  }
+}

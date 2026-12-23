@@ -2,8 +2,8 @@ import { test, expect, type Page } from '@playwright/test'
 import { readFile, readdir } from 'node:fs/promises'
 import { MATRIX_VARIANTS, customProperty, expectGalleryPage, resolvedColor, resolvedShadow } from './helpers'
 
-// Ink depth is a second sheet: an offset copy of the edge with no blur or spread.
-const INK_HARD_SHEET = /^rgb\([^)]*\) \d+(\.\d+)?px \d+(\.\d+)?px 0px 0px$/
+// Ink depth is drawn: the pen frame carries its own hatched shadow.
+const INK_DRAWN = /^url\("data:image\/svg/
 
 type Mode = 'light' | 'dark'
 type Variant = 'win' | 'ink' | 'one' | 'term' | 'zen' | 'default'
@@ -360,20 +360,20 @@ test.describe('QDS plugin/global UI surfaces', () => {
     await expectNoResidualGlobalSurfaces(page)
 
     for (const proof of [
-      { mode: 'light' as const, variant: 'ink' as const, shadow: 'hard' },
+      { mode: 'light' as const, variant: 'ink' as const, shadow: 'drawn' },
       { mode: 'dark' as const, variant: 'term' as const, shadow: 'none' },
     ]) {
       await applyTheme(page, proof.mode, proof.variant)
       await page.getByRole('button', { name: 'Show plugin notify' }).click()
       await expect(page.locator('.q-notification').first()).toBeVisible()
       expect.soft(await computed(page, '.q-notification', 'background-color'), `${proof.variant} Notify surface`).not.toBe('rgba(0, 0, 0, 0)')
-      expect.soft(await computed(page, '.q-notification', 'border-top-width'), `${proof.variant} Notify border`).toBe('1px')
+      expect.soft(await computed(page, '.q-notification', 'border-top-width'), `${proof.variant} Notify border`).toBe(proof.variant === 'ink' ? '2px' : '1px')
 
       const shadow = await computed(page, '.q-notification', 'box-shadow')
       if (proof.shadow === 'none') {
         expect.soft(shadow, `${proof.variant} Notify shadow`).toBe('none')
-      } else if (proof.shadow === 'hard') {
-        expect.soft(shadow, `${proof.variant} Notify sits on a hard, unblurred offset sheet`).toMatch(INK_HARD_SHEET)
+      } else if (proof.shadow === 'drawn') {
+        expect.soft(await computed(page, '.q-notification', 'border-image-source'), `${proof.variant} Notify is a drawn sheet`).toMatch(INK_DRAWN)
       } else {
         expect.soft(shadow, `${proof.variant} Notify shadow`).not.toBe('none')
       }
@@ -564,16 +564,16 @@ test.describe('QDS plugin/global UI surfaces', () => {
         const boundary = {
           stroke: await computed(page, '.q-notification', 'border-top-color'),
           shadow: await computed(page, '.q-notification', 'box-shadow'),
+          frame: await computed(page, '.q-notification', 'border-image-source'),
         }
-        expect.soft(boundary.stroke !== 'rgba(0, 0, 0, 0)' || boundary.shadow !== 'none', `${mode}/${variant} overlay has a visible boundary (stroke or shadow)`).toBe(true)
+        expect.soft(boundary.stroke !== 'rgba(0, 0, 0, 0)' || boundary.shadow !== 'none' || boundary.frame !== 'none', `${mode}/${variant} overlay has a visible boundary (stroke or shadow)`).toBe(true)
         expect.soft(await computed(page, '.q-notification', 'background-color'), `${mode}/${variant} overlay has a surfaced background`).not.toBe('rgba(0, 0, 0, 0)')
         if (variant === 'win') {
           expect.soft(boundary.shadow, `${mode}/Fluent transient overlay is lifted by the WinUI flyout shadow`).toBe(await resolvedShadow(page, '--qds-shadow-28'))
           expect.soft(boundary.stroke, `${mode}/Fluent toast relies on shadow, not a stroke`).toBe('rgba(0, 0, 0, 0)')
         }
         if (variant === 'ink') {
-          expect.soft(boundary.shadow, `${mode}/Ink overlay sits on a hard, unblurred offset sheet`).toMatch(INK_HARD_SHEET)
-          expect.soft(boundary.stroke, `${mode}/flat Ink overlay keeps a stroke boundary`).not.toBe('rgba(0, 0, 0, 0)')
+          expect.soft(boundary.frame, `${mode}/Ink overlay is a drawn sheet`).toMatch(INK_DRAWN)
         }
         if (variant === 'one') {
           const largeRadius = await page.locator('body').evaluate((element) => {

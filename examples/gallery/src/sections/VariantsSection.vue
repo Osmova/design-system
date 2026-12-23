@@ -9,7 +9,7 @@ const ds = useDesignSystem()
 const copy: Record<VariantName, { label: string, intent: string, sample: string }> = {
   default: { label: 'Osmova', intent: 'Electric blue actions, neutral navigation and pill filters on white and anthracite surfaces.', sample: 'Workspace' },
   win: { label: 'Fluent', intent: 'Solid mica surfaces, low-border content, and selective transient material over cool geometry.', sample: 'Settings surface 01' },
-  ink: { label: 'Ink', intent: 'One ink on paper, like an e-reader: navy, black or charcoal strokes, inverted selection and patterned roles.', sample: 'Editorial spread 07' },
+  ink: { label: 'Ink', intent: 'One ink on paper, like an e-reader: navy, black or charcoal pen strokes, washed selection and patterned roles.', sample: 'Editorial spread 07' },
   one: { label: 'One', intent: 'One UI-inspired neutral blocks, pill controls, a calm blue accent, and touch-first rhythm.', sample: 'Touch panel 04' },
   term: { label: 'Term', intent: 'Developer shell: monospace type, crisp hairlines, compact amber controls.', sample: 'qdsctl --inspect' },
   zen: { label: 'Zen', intent: 'Warm ivory surfaces, charcoal type, rare coral accents and soft shadows.', sample: 'Reading pane 01' },
@@ -235,7 +235,7 @@ const pages = reactive(Object.fromEntries(variants.map(({ name }) => [name, 3]))
   padding: var(--qds-space-xs);
 }
 
-/* Ink has no tonal fills: roles are outlined, and only the alert takes the danger red. */
+/* Ink roles are outlined, and only the alert takes the danger red. */
 .qds-variant-ink .variant-role {
   box-shadow: inset 0 0 0 1px var(--qds-stroke-strong);
 }

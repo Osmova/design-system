@@ -112,15 +112,19 @@
   @each $token in button-elevated-shadow-hover, elevation-card, elevation-flyout, elevation-dialog {
     $d: map.set($d, '--qds-#{$token}', 'none');
   }
-  @each $token in control-stroke-default, control-stroke-secondary, control-stroke-strong, control-stroke-top, control-stroke-bottom, material-stroke, menu-border, stroke-subtle, stroke-divider, stroke-focus, card-stroke, card-border {
+  @each $token in control-stroke-default, control-stroke-secondary, control-stroke-strong, control-stroke-top, control-stroke-bottom, stroke-focus {
     $d: map.set($d, '--qds-#{$token}', 'var(--qds-stroke-strong)');
   }
+  // Dividers and resting containers are pencil: only controls own the full ink.
+  @each $token in material-stroke, menu-border, stroke-subtle, stroke-divider, card-stroke, card-border, separator-color, stepper-rail, timeline-rail {
+    $d: map.set($d, '--qds-#{$token}', 'var(--qds-border)');
+  }
   $d: map.set($d, '--qds-bg-overlay', 'transparent');
-  // E-ink has no tinted states: hover, press and selection are drawn by the component rules.
+  // Ink draws hover, press and selection in the component rules.
   @each $token in state-hover, state-pressed, state-selected, tab-hover-bg, tab-active-bg {
     $d: map.set($d, '--qds-#{$token}', 'transparent');
   }
-  @each $token in separator-color, scrollbar-thumb, stepper-rail, timeline-rail, pagination-active-bg, pagination-active-border {
+  @each $token in scrollbar-thumb, pagination-active-bg, pagination-active-border {
     $d: map.set($d, '--qds-#{$token}', 'var(--qds-stroke-strong)');
   }
   $d: map.set($d, '--qds-pagination-active-text', 'var(--qds-surface-0)');
@@ -143,7 +147,7 @@
 }
 
 
-// One ink and one paper per scheme; every derived alias on the same element follows them.
+// One ink, its paper and its sheets per scheme; every derived alias on the same element follows them.
 @function qds-ink-colour($name, $scheme) {
   $d: ();
   $c: map.get(variants.$inks, $name, $scheme);
@@ -159,14 +163,19 @@
   @each $role in primary, secondary, accent, positive, negative, warning, info {
     $d: map.set($d, '--qds-text-on-#{$role}', '#{$paper}');
   }
-  @each $step in 0, 1, 2, 3 {
+  // Sheets lie one tone above the page; soft fills are the ink diluted on it.
+  $d: map.set($d, '--qds-surface-0', '#{map.get($c, sheet)}');
+  @each $step in 1, 2, 3 {
     $d: map.set($d, '--qds-surface-#{$step}', '#{$paper}');
   }
   @each $token in surface-brand-soft, surface-accent-soft, surface-positive-soft, surface-warning-soft, surface-negative-soft, surface-info-soft, surface-focus-block, surface-transient {
-    $d: map.set($d, '--qds-#{$token}', '#{$paper}');
+    $d: map.set($d, '--qds-#{$token}', '#{variants.ink-wash($c, $scheme)}');
   }
-  @each $token in text, text-strong, border, border-subtle, stroke-strong {
+  @each $token in text, text-strong, stroke-strong {
     $d: map.set($d, '--qds-#{$token}', '#{$ink}');
+  }
+  @each $token in border, border-subtle {
+    $d: map.set($d, '--qds-#{$token}', '#{variants.ink-hair($c)}');
   }
   $d: map.set($d, '--qds-text-muted', '#{map.get($c, muted)}');
   $d: map.set($d, '--qds-fg-disabled', '#{map.get($c, disabled)}');
@@ -178,6 +187,7 @@
   $d: map.set($d, '--qds-color-negative-rgb', '#{emitter.channels($danger)}');
   $d: map.set($d, '--qds-fg-negative', '#{$danger}');
   $d: map.set($d, '--qds-stroke-error', '#{$danger}');
+  $d: map.set($d, '--_qds-danger', '#{$danger}');
   $d: map.set($d, '--_qds-danger-inverse', '#{map.get(variants.$inks, $name, if(sass($scheme == light): dark; else: light), danger)}');
   @return $d;
 }
@@ -238,6 +248,8 @@
   $d: map.set($d, '--_qds-zen-satin', if(sass($dark): 'linear-gradient(#ffffff4d, #ffffff00 30%, #5a463a00 55%, #5a463a2e)'; else: 'linear-gradient(#ffffff1a, #ffffff00 30%, #00000000 70%, #00000040)'));
   $d: map.set($d, '--_qds-zen-fill-edge', 'inset 0 1px 0 #{if(sass($dark): '#ffffff66'; else: '#ffffff38')}');
   $d: map.set($d, '--_qds-zen-frost', 'color-mix(in srgb, var(--qds-surface-0) #{if(sass($dark): 84%; else: 72%)}, transparent)');
+  // Honey light from the top corner of the window; increased contrast and reading mode return to the plain page.
+  $d: map.set($d, '--qds-backdrop', 'radial-gradient(ellipse 52rem 29rem at 84% -4rem, #{if(sass($dark): '#d99a4533'; else: '#f0b86633')}, transparent), linear-gradient(150deg, color-mix(in srgb, var(--qds-surface-0) 45%, var(--qds-surface-1)), var(--qds-surface-1) 55%)');
   // 1 lightens coral marks that carry no text; 0 keeps the accent itself.
   $d: map.set($d, '--_qds-zen-lit', if(sass($dark): 0; else: 1));
   // Slider parts: the groove sits 3:1 under every fill, the knob is light in both schemes.
@@ -254,6 +266,7 @@
     --_qds-zen-outline-mix: 100%;
     --_qds-zen-rest-edge: var(--qds-stroke-strong);
     --_qds-zen-lit: 0;
+    --qds-backdrop: var(--qds-surface-1);
   }
 }
 

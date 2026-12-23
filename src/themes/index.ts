@@ -77,7 +77,7 @@ export const DESIGN_SYSTEM_VARIANTS = {
   ink: {
     name: 'ink',
     label: 'Ink',
-    description: 'One ink on paper, like an e-reader: charcoal, black or navy strokes, inverted selection, patterned roles and one red for danger.',
+    description: 'A paper notebook on an e-reader: pen-drawn edges in charcoal, black or navy, washed selection, patterned roles and one red for danger.',
     cssClass: 'qds-variant-ink',
   },
   one: {

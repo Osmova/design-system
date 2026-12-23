@@ -736,6 +736,7 @@ $ease: var(--qds-motion-fast);
     --_qds-zen-row-end: 0;
     --_qds-zen-sheen: none;
     --_qds-zen-satin: none;
+    --qds-backdrop: var(--qds-surface-1);
     @each $depth in '--qds-shadow-xs', '--qds-shadow-sm', '--qds-shadow-md', '--qds-shadow-lg', '--_qds-zen-lift-2', '--_qds-zen-lift-3', '--_qds-zen-edge',
       '--_qds-zen-fill-edge', '--_qds-zen-painted-rim', '--_qds-zen-inset', '--_qds-zen-painted-sink', '--_qds-zen-press' { #{$depth}: 0 0 transparent; }
   }

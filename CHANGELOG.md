@@ -4,18 +4,25 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## [Unreleased]
+## [0.13.0] — 2026-12-23
+
+A new look for the `zen` and `ink` variants. The other variants change only through the 0.12.2 fixes below: 0.12.2 was
+not published on its own and ships in this version.
 
 ### Added
 
 - **Zen icon set** — `@osmova/quasar-design-system/icons/zen-icon-set` (`qdsZenIconSet`): the default glyphs in Phosphor
   Light. Optional; `qdsIconSet` stays the default.
+- **Ink icon set** — `@osmova/quasar-design-system/icons/ink-icon-set` (`qdsInkIconSet`): Phosphor Light glyphs redrawn
+  with a slight pen waver. Optional; `qdsIconSet` stays the default.
 
 ### Changed
 
 - **Zen is warmer and raised** — ivory and sand surfaces with neutral dark shadows, a charcoal primary button (cream in
   dark), a slate-blue focus ring, and coral on switches, sliders and small badges only. A slider without a `color` fills
   from honey to coral; increased contrast and forced colours use one flat colour.
+- **Zen page light** — `--qds-backdrop` carries a faint honey light in the top corner of the window. It is plain under
+  increased contrast, forced colours and `.qds-reading`; set the token to `var(--qds-surface-1)` to remove it.
 - **Zen switches and sliders follow `--qds-color-accent`** instead of `--qds-color-primary` when they have no `color`.
   In light, that colour is drawn slightly lighter where it carries no text.
 - **Zen tabs and segmented controls** are sunken tracks whose active item is a raised key instead of an underline or dash
@@ -27,6 +34,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - **Zen field edges are softer at rest** (about 1.4:1 against the page) and at least 3:1 under increased contrast and forced colours.
 - **Zen reads in Albert Sans** instead of Figtree. `fonts/zen.css` loads it; an app that provides its own font files must
   replace Figtree with Albert Sans, or the text falls back to Inter. The Figtree files stay in the package for direct use.
+- **Ink redrawn as a paper notebook** — controls have a pen line that swells and thins, fields sit on a ruled line (a
+  red wave on error), selection is a wash or a circled mark instead of an inverted block, and menus and dialogs carry a
+  hatched pencil shadow. Sheets are now one tone lighter than the page. Dividers and cards are pencil-light;
+  `prefers-contrast: more` and forced colours restore solid edges.
+- **Ink fonts** — `fonts/ink.css` now ships Literata for reading and UI, and Mrs Saint Delafield for `text-h1`/`text-h2`.
+  Atkinson Hyperlegible Next is no longer declared there; its files stay in the package for direct use. `qds-display`,
+  `text-h3` and `em` are no longer handwritten; Caveat stays available through `qds-hand`.
+- **Ink on filled areas** — flat, outlined and default controls inside a `bg-primary` header, toolbar or banner now draw in
+  paper on ink, in light and dark. On Quasar palette fills, content without a colour of its own takes the ink that reads
+  better: dark on white and light shades, light on deep ones. Mid shades can stay under 4.5:1. A role fill keeps its own
+  text colour over `text-white`; on any other fill Quasar's text utilities stay as written, including the white label
+  Quasar gives a filled `QBtn`.
+- **Ink drawings are `data:` images** — a strict Content-Security-Policy needs `img-src data:`. Without them labels stay
+  readable, but checkbox, radio and switch marks, field lines and tab underlines disappear.
+- **Ink tables** — `separator="none"` and `"vertical"` no longer draw row lines, and wide `QMarkupTable`s scroll again.
+- **Ink button sizes** — the `size` prop works again: Small, Medium and Large no longer share one height.
+- **Ink progress and editor** — `QLinearProgress` follows `size` and shows its indeterminate movement again, circular
+  progress is a pen line over a hairline, and `QEditor flat` has no frame.
+- **Ink disabled marks** — disabled checkboxes, radios, switches and their labels stay at 3:1 after Quasar's fade.
+- **Ink forced colours** — the selected toggle segment, the current page and the chosen day use the system highlight.
 
 ### Fixed
 

@@ -45,6 +45,7 @@ type FieldPaint = {
   stroke: string
   bar: string
   barShown: boolean
+  rule: string
   bottom: string
   icon: string
   background: string
@@ -65,6 +66,7 @@ async function paint(page: Page, selector: string): Promise<FieldPaint> {
     return {
       stroke: before.borderTopColor,
       bar: after.borderBottomColor,
+      rule: before.maskImage,
       barShown: Number.parseFloat(after.borderBottomWidth) > 0 && after.transform === 'matrix(1, 0, 0, 1, 0, 0)',
       bottom: bottom ? getComputedStyle(bottom).color : '',
       icon: icon ? getComputedStyle(icon).color : '',
@@ -116,7 +118,7 @@ test.describe('forms', () => {
         await expect(page.locator(target)).toHaveClass(/q-field--highlighted/)
         await settle(page)
         if (variant === 'ink') {
-          await expect.poll(async () => (await paint(page, target)).barShown, 'ink carries focus on the bar').toBe(true)
+          await expect.poll(async () => (await paint(page, target)).rule, 'ink carries focus on a heavier drawn rule').not.toBe(rest.rule)
         } else if (variant === 'win') {
           await expect
             .poll(async () => distance((await paint(page, target)).background, active), 'focused fill settles on the input-active layer')
@@ -126,7 +128,7 @@ test.describe('forms', () => {
         }
         const focused = await paint(page, target)
         if (variant === 'ink') expect.soft(parseColor(focused.background)[3], 'ink focused fill stays opaque').toBe(1)
-        if (legacy) expect.soft(focused.barShown, 'focus shows the bottom bar').toBe(true)
+        if (legacy) expect.soft(focused.barShown, variant === 'ink' ? 'ink draws no second bar' : 'focus shows the bottom bar').toBe(variant !== 'ink')
         else {
           expect.soft(focused.barShown, 'outlined focus draws no bar').toBe(false)
           expect.soft(distance(focused.stroke, edge), `focused edge ${focused.stroke} is the focus stroke`).toBeLessThanOrEqual(1.5)
@@ -459,6 +461,18 @@ test.describe('forms', () => {
       expect.soft(isTransparent(fill), `group button keeps its colour fill (${fill})`).toBe(false)
       expect(parts.length, 'input, select and button').toBe(3)
       const [first, middle, last] = parts
+      if (variant === 'ink') {
+        // Pen strokes cannot share an edge, so grouped controls keep one even gap instead of joining.
+        const wrap = await page.evaluate(() => matchMedia('(max-width: 30rem)').matches)
+        const row = wrap ? [middle, last] : [first, middle, last]
+        for (const [index, next] of row.slice(1).entries()) {
+          expect.soft(next.left - row[index].right, `gap ${index} is even`).toBeCloseTo(6, 0)
+          expect.soft(Math.abs(next.top - row[index].top), `gap ${index} children share a row`).toBeLessThanOrEqual(1)
+          expect.soft(Math.abs(next.height - row[index].height), `gap ${index} children share a height`).toBeLessThanOrEqual(1)
+        }
+        if (wrap) expect.soft(middle.top - (first.top + first.height), 'wrapped rows keep the same gap').toBeCloseTo(6, 0)
+        return
+      }
       if (variant === 'zen') {
         expect.soft(middle.background, 'Zen input and select share a fill').toBe(first.background)
         expect.soft(middle.border, 'Zen select seam uses the field hairline').toBe(first.border)

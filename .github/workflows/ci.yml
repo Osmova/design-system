@@ -50,6 +50,10 @@ jobs:
             run: QDS_ZEN_SCHEME=light node tests/runtime/zen-browser.mjs
           - name: zen-dark
             run: QDS_ZEN_SCHEME=dark node tests/runtime/zen-browser.mjs
+          - name: ink-light
+            run: QDS_INK_SCHEME=light node tests/runtime/ink-browser.mjs
+          - name: ink-dark
+            run: QDS_INK_SCHEME=dark node tests/runtime/ink-browser.mjs
           - name: parity
             run: pnpm test:runtime:parity:browser
     name: runtime (${{ matrix.name }})
