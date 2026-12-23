@@ -1070,6 +1070,26 @@ async function verifyPaneInks(page, scheme) {
   record(scheme, 'dock stop with its own active colour', paintContrast(stop.color, await surface(page, '#accent-dock .q-tab--active')), 4.5)
 }
 
+// The page light is decoration: every ink stays readable at its brightest point, and flat modes return to the plain page.
+async function verifyPageLight(page, scheme, plain) {
+  const { image, plainPage, washed, inks } = await page.evaluate((roles) => {
+    const probe = document.body.appendChild(document.createElement('span'))
+    const resolve = (property, value) => { probe.style[property] = value; return getComputedStyle(probe)[property] }
+    const light = {
+      image: getComputedStyle(document.body, '::before').backgroundImage,
+      plainPage: resolve('backgroundColor', 'var(--qds-surface-1)'),
+      washed: resolve('backgroundColor', 'color-mix(in srgb, var(--qds-surface-0) 45%, var(--qds-surface-1))'),
+      inks: ['default', 'strong', 'muted', ...roles].map((ink) => [ink, resolve('color', `var(--qds-fg-${ink})`)]),
+    }
+    probe.remove()
+    return light
+  }, roles)
+  if (plain) return assert.equal(image, 'none', `${scheme} page is plain`)
+  const halo = rgb(image.match(/radial-gradient\([^r]*(rgba?\([^)]*\))/)[1])
+  for (const [name, base] of [['page', plainPage], ['light corner', washed]])
+    for (const [ink, color] of inks) record(scheme, `${ink} text on the ${name}`, paintContrast(color, mix(halo, opaque(base, name), halo[3])), 4.5)
+}
+
 // Coral marks carry no text; the slider fill warms from its origin, and every stop stays readable on its groove, the page and a card.
 async function verifyCoral(page, scheme, flat) {
   const resolve = (value, scope = 'body') => page.evaluate(([value, scope]) => {
@@ -1336,6 +1356,7 @@ try {
       await verifyGroupPerimeters(page, scheme, false)
       verifyFrost(paint, scheme, true)
       await verifyPaneInks(page, scheme)
+      await verifyPageLight(page, scheme, false)
       await verifyCoral(page, scheme, false)
       await verifyCoralWashes(page, scheme)
       await verifyTables(page, scheme)
@@ -1451,6 +1472,7 @@ try {
         const enhanced = await observe(page)
         verifyMenuMark(enhanced, medium)
         verifyFrost(enhanced, medium, false)
+        await verifyPageLight(page, medium, true)
         if (media.contrast === 'more') { await verifyPaneInks(page, medium); await verifyCoral(page, medium, true); await verifyProgress(page, medium) } else await verifyForcedMarks(page, medium)
         const over = (paint) => { const ink = rgb(paint); return mix(ink, opaque(enhanced.page['background-color'], medium), ink[3]) }
         for (const [glyph, track] of [['glyphOn', 'toggleOn'], ['glyphOff', 'toggleOff']]) record(scheme, `${medium} ${glyph}`, paintContrast(enhanced[glyph], over(enhanced[track]['background-color'])), 3)
@@ -1509,6 +1531,7 @@ try {
     const page = await mount(browser, bodyClass)
     try {
       const paint = await observe(page)
+      await verifyPageLight(page, `reading ${scheme}`, true)
       await verifyFlat(page, `reading ${scheme}`)
       await verifyIconSegments(page, `reading ${scheme}`)
       await verifyNeighbours(page, `reading ${scheme}`, 'reading')
