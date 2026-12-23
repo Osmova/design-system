@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
 """Root-owned forced-command receiver for the v1 site; install it next to receive-site.py, which holds every check.
 
-Provision /var/www/ods/releases for its own dedicated unprivileged deploy user.
-Keep both files and their parent directories outside that user's write access.
+The site lives in public_html of the dedicated unprivileged user that deploys it; create public_html/releases first
+and serve public_html/current. Keep both files and their parent directories outside that user's write access.
 """
 import importlib.util
+import os
 from pathlib import Path
+import pwd
 
 spec = importlib.util.spec_from_file_location("receive_site", Path(__file__).resolve().with_name("receive-site.py"))
 site = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(site)
 
 VERB = "deploy-ds"
-BASE = Path("/var/www/ods")
+# From the account database, not $HOME, which the caller could set.
+BASE = Path(pwd.getpwuid(os.getuid()).pw_dir) / "public_html"
 REQUIRED = {"index.html", "storybook/index.html", "storybook/iframe.html", "conformance.html", "conformance-layered.html"}
 # Static content only: the web server must never be handed something it could execute.
 SUFFIXES = set(".html .css .js .mjs .map .json .webmanifest .txt .xml .svg .png .jpg .jpeg .gif .webp .avif .ico "

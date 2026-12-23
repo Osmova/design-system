@@ -5,6 +5,7 @@ import io
 import json
 import os
 from pathlib import Path
+import pwd
 import re
 import subprocess
 import sys
@@ -77,7 +78,9 @@ class DsReceiverTests(unittest.TestCase):
         self.assertEqual(list((self.base / "releases").iterdir()), [])
 
     def test_isolated_from_the_stable_site(self):
-        self.assertEqual(receiver.BASE, Path("/var/www/ods"))
+        home = Path(pwd.getpwuid(os.getuid()).pw_dir)
+        with patch.dict(os.environ, {"HOME": "/elsewhere"}):
+            self.assertEqual(load("receive-ds").BASE, home / "public_html")
         stable = load("receive-site")
         self.assertNotEqual(receiver.BASE, stable.BASE)
         with self.assertRaisesRegex(ValueError, "Only deploy <sha>"):
