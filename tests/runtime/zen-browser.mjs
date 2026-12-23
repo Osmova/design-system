@@ -337,6 +337,7 @@ async function mount(browser, bodyClass) {
       tabs({ id: 'ink-tabs', class: 'qds-tabs--ink' }),
       tabs({ id: 'icon-tabs' }, true),
       h(QTabs, { id: 'slot-tabs', modelValue: 'a' }, () => ['a', 'b'].map((name) => h(QTab, { name, 'aria-label': name }, () => h('i', {}, '•')))),
+      h(QCard, { class: 'bg-primary' }, () => h(Quasar.QCardSection, { id: 'soft-header', class: 'qds-card__header--accent' }, () => [h(QToggle, { modelValue: true, label: 'On' }), h(QLinearProgress, { value: 0.6 })])),
       h(QCard, {}, () => h(Quasar.QCardSection, { id: 'role-header', class: 'qds-card__header--accent bg-primary' }, () => 'Header')),
       h(QCard, {}, () => h(QTable, { id: 'dark-table', dark: true, rows, columns, rowKey: 'name' })),
       ...dataTables(),
@@ -1190,6 +1191,8 @@ async function verifyTables(page, scheme) {
     const locator = page.locator(`#dark-table ${cell}`).first()
     record(scheme, `dark table on a card ${cell}`, paintContrast(await locator.evaluate((el) => getComputedStyle(el).color), await locatorSurface(locator)), 4.5)
   }
+  record(scheme, 'label on an accent header in a primary card', paintContrast((await read(page, '#soft-header .q-toggle__label', ['color'])).color, await surface(page, '#soft-header')), 4.5)
+  record(scheme, 'progress on an accent header in a primary card', paintContrast((await read(page, '#soft-header .q-linear-progress', ['color'])).color, await surface(page, '#soft-header')), 3)
   record(scheme, 'accent header on a primary fill', paintContrast((await read(page, '#role-header', ['color'])).color, await surface(page, '#role-header')), 4.5)
   assert.notEqual((await read(page, '#slot-tabs .q-tab--active .q-tab__indicator', ['display'])).display, 'none', `${scheme} a tab without a label draws its mark`)
   const row = page.locator('#data-table tbody tr.selected')

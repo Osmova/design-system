@@ -499,7 +499,7 @@ $ease: var(--qds-motion-fast);
   #{$zen} :is(.q-header, .q-footer) { background: #{$base}; color: var(--qds-fg-default); box-shadow: none; }
   #{$zen} :is(.q-header, .q-footer, .q-bar, .q-toolbar:not(:is(.q-header, .q-footer) *),
     .q-card, .qds-card, .q-drawer, .q-menu, .q-bottom-sheet, .q-btn-toggle, .q-list--bordered,
-    .q-date, .q-time, .q-color-picker, .q-stepper, .q-editor, .q-uploader, .q-table__container):not(#{$surface}, .bg-transparent),
+    .q-date, .q-time, .q-color-picker, .q-stepper, .q-editor, .q-uploader, .q-table__container, .qds-card__header--accent, .qds-card-header--accent):not(#{$surface}, .bg-transparent),
   #{$zen} :is(#{$soft-wash}) {
     --_qds-zen-surface-ink: initial;
     --_qds-zen-surface-fill: initial;
