@@ -121,15 +121,20 @@ test.describe('ODS variant distinctiveness lab', () => {
 
       if (isMobile) await page.getByRole('button', { name: 'Pages', exact: true }).click()
       await expect(page.locator('.gallery-nav')).toBeInViewport()
-      const statuses = await expectMaterialText(page, '.gallery-nav__header, .gallery-nav__label, .gallery-nav__status', '.gallery-nav__status')
-      expect(statuses.filter(result => result.required).map(result => result.name)).toEqual(['Planned', 'Planned', 'Planned'])
+      const nav = await expectMaterialText(page, '.gallery-nav__header, .gallery-nav__label', '.gallery-nav__header, .gallery-nav__label')
+      expect(nav.filter(result => result.required).map(result => result.name)).toEqual([
+        'Core', 'Overview', 'Tokens', 'Variants', 'Runtime',
+        'Foundations', 'Typography', 'Icons', 'Fonts', 'Scenes', 'Compare',
+        'Adapters', 'Quasar', 'Tailwind v4', 'daisyUI', 'Nuxt UI',
+        'Quasar components', 'Components', 'Forms', 'Catalog', 'Plugins', 'Window', 'Apps',
+      ])
 
-      // A selected Planned page paints its status with the active tab rule.
+      // A selected page paints its label with the active tab rule.
       await page.goto('/#tailwind?variant=glass')
       await applyTheme(page, mode, 'glass')
       if (isMobile) await page.getByRole('button', { name: 'Pages', exact: true }).click()
-      const selected = await expectMaterialText(page, '.q-tab--active .gallery-nav__status, .q-tab--active .gallery-nav__label', '.gallery-nav__status')
-      expect(selected.filter(result => result.required).map(result => result.name)).toEqual(['Planned'])
+      const selected = await expectMaterialText(page, '.q-tab--active .gallery-nav__label', '.gallery-nav__label')
+      expect(selected.filter(result => result.required).map(result => result.name)).toEqual(['Tailwind v4'])
     })
 
     test(`glass drops translucency under forced colors in ${mode}`, async ({ page }) => {

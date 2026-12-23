@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { devices, expect, test, type Page } from '@playwright/test'
 import { gotoGalleryPage } from './helpers'
 
@@ -5,9 +6,9 @@ const DOC_PAGES = [
   ['overview', 'Overview', 'ods-site-overview'],
   ['runtime', 'Runtime', 'ods-site-runtime'],
   ['quasar', 'Quasar', 'ods-site-adapter-quasar'],
-  ['tailwind', 'Tailwind v4 Planned', 'ods-site-adapter-tailwind'],
-  ['daisyui', 'daisyUI Planned', 'ods-site-adapter-daisyui'],
-  ['nuxt-ui', 'Nuxt UI Planned', 'ods-site-adapter-nuxt-ui'],
+  ['tailwind', 'Tailwind v4', 'ods-site-adapter-tailwind'],
+  ['daisyui', 'daisyUI', 'ods-site-adapter-daisyui'],
+  ['nuxt-ui', 'Nuxt UI', 'ods-site-adapter-nuxt-ui'],
 ] as const
 
 test('the site opens on the Osmova Design System overview with core and adapter groups', async ({ page }) => {
@@ -29,12 +30,46 @@ for (const [tab, label, hook] of DOC_PAGES) {
   })
 }
 
-test('planned adapters make no support claim', async ({ page }) => {
-  for (const tab of ['tailwind', 'daisyui', 'nuxt-ui']) {
+const IMPORT_ORDER = {
+  tailwind: `@import "@osmova/design-system/css";
+@import "tailwindcss";
+@import "@osmova/design-system/tailwind";
+@import "@osmova/design-system/tailwind/dark";`,
+  daisyui: `@import "@osmova/design-system/css";
+@import "tailwindcss";
+@plugin "daisyui" {
+  themes: false;
+}
+@import "@osmova/design-system/tailwind";
+@import "@osmova/design-system/tailwind/dark";
+@import "@osmova/design-system/daisyui";`,
+  'nuxt-ui': `@import "tailwindcss";
+@import "@nuxt/ui";
+@import "@osmova/design-system/css";
+@import "@osmova/design-system/tailwind";
+@import "@osmova/design-system/nuxt-ui/theme.css";`,
+}
+
+test('core adapter pages show the alpha badge, install command, import order and docs links, without support percentages or a support matrix', async ({ page }) => {
+  for (const [tab, order] of Object.entries(IMPORT_ORDER)) {
     await page.goto(`./#${tab}`)
     const panel = page.locator(`[data-test="ods-site-adapter-${tab}"]`)
-    await expect(panel.locator('.q-badge')).toHaveText('Planned')
+    await expect(panel.locator('.q-badge')).toHaveText('Alpha')
+    expect((await panel.locator('pre').allTextContents()).slice(0, 2)).toEqual(['pnpm add @osmova/design-system@alpha', order])
+    await expect(panel.getByRole('link', { name: 'Package README' })).toHaveAttribute('href', /packages\/core\/README\.md$/)
+    await expect(panel.getByRole('link', { name: 'Consumer guide' })).toHaveCount(tab === 'nuxt-ui' ? 1 : 0)
     await expect(panel).not.toContainText(/%|\bsupported\b|\bcovered\b/i)
+  }
+})
+
+test('every core package path shown on the site is a package export', async ({ page }) => {
+  const { exports } = JSON.parse(readFileSync(new URL('../../../../packages/core/package.json', import.meta.url), 'utf8'))
+  for (const hook of ['ods-site-runtime', ...Object.keys(IMPORT_ORDER).map(tab => `ods-site-adapter-${tab}`)]) {
+    await page.goto(`./#${hook.replace(/^ods-site-(adapter-)?/, '')}`)
+    const text = await page.locator(`[data-test="${hook}"]`).innerText()
+    const paths = [...text.matchAll(/@osmova\/design-system((?:\/[\w.-]*\w)*)/g)].map(match => `.${match[1]}`)
+    expect(paths.length, hook).toBeGreaterThan(0)
+    expect(paths.filter(path => !(path in exports)), hook).toEqual([])
   }
 })
 

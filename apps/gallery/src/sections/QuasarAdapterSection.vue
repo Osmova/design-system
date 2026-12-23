@@ -44,7 +44,7 @@ const sass = `// quasar.variables.scss
     <header class="site-page__section">
       <div class="site-page__title">
         <h1 id="page-quasar" tabindex="-1" class="text-h4 ods-display q-my-none">Quasar</h1>
-        <q-badge color="positive">Available</q-badge>
+        <q-badge outline>Alpha</q-badge>
       </div>
       <p class="site-page__lede">
         <code>@osmova/quasar-design-system</code> restyles Quasar 2’s own components with the design tokens, in every

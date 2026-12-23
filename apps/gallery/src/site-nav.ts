@@ -18,13 +18,11 @@ import {
   PhTextbox,
   PhTextT,
 } from '@phosphor-icons/vue'
-import { adapters } from './adapters'
+import { libraryAdapters } from './adapters'
 import type { GalleryTab } from './gallery-url'
 
-export interface NavPage { name: GalleryTab, label: string, icon: Component, planned?: boolean }
+export interface NavPage { name: GalleryTab, label: string, icon: Component }
 export interface NavGroup { label: string, tabs: NavPage[] }
-
-export const plannedAdapters = adapters.filter(adapter => adapter.status === 'planned')
 
 export const quasarPages: NavPage[] = [
   { name: 'components', label: 'Components', icon: PhCube },
@@ -59,7 +57,7 @@ export const navGroups: NavGroup[] = [
     label: 'Adapters',
     tabs: [
       { name: 'quasar', label: 'Quasar', icon: PhPuzzlePiece },
-      ...plannedAdapters.map(adapter => ({ name: adapter.tab, label: adapter.name, icon: PhBracketsCurly, planned: true })),
+      ...libraryAdapters.map(adapter => ({ name: adapter.tab, label: adapter.name, icon: PhBracketsCurly })),
     ],
   },
   { label: 'Quasar components', tabs: quasarPages },

@@ -26,12 +26,12 @@ const foundations: { tab: GalleryTab, title: string }[] = [
     <header class="site-page__section">
       <h1 id="page-overview" tabindex="-1" class="text-h4 ods-display q-my-none">Osmova Design System</h1>
       <p class="site-page__lede">
-        One visual language, designed for several UI libraries: design tokens, {{ variantCount }} variants and a
-        light/dark/system runtime. An adapter carries them into a library’s own components; Quasar is the first.
+        One visual language for several UI libraries: design tokens, {{ variantCount }} variants and a
+        light/dark/system runtime. Adapters carry them into Quasar, Tailwind v4, daisyUI and Nuxt UI.
       </p>
       <q-banner rounded data-test="ods-site-status">
-        Version 1.0 is in alpha. Today the tokens, variants and runtime ship in the Quasar package; a framework-neutral
-        core package and the other adapters are in development.
+        Version 1.0 is in alpha: APIs, token names and file paths can still change. The core package holds the tokens,
+        the variants, a framework-neutral runtime and the Tailwind v4, daisyUI and Nuxt UI adapters. Quasar has its own package.
       </q-banner>
     </header>
 
@@ -64,9 +64,7 @@ const foundations: { tab: GalleryTab, title: string }[] = [
         >
           <div class="site-page__row">
             <div class="text-subtitle1 text-weight-medium">{{ adapter.name }}</div>
-            <q-badge :color="adapter.status === 'available' ? 'positive' : undefined" :outline="adapter.status === 'planned'">
-              {{ adapter.status === 'available' ? 'Available' : 'Planned' }}
-            </q-badge>
+            <q-badge outline>Alpha</q-badge>
           </div>
           <p>{{ adapter.summary }}</p>
           <div class="site-page__actions">

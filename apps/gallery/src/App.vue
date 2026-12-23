@@ -44,8 +44,9 @@ import WindowSection from './sections/WindowSection.vue'
 import OverviewSection from './sections/OverviewSection.vue'
 import RuntimeSection from './sections/RuntimeSection.vue'
 import QuasarAdapterSection from './sections/QuasarAdapterSection.vue'
-import PlannedAdapterSection from './sections/PlannedAdapterSection.vue'
-import { navGroups, plannedAdapters, SITE_NAVIGATION } from './site-nav'
+import LibraryAdapterSection from './sections/LibraryAdapterSection.vue'
+import { libraryAdapters } from './adapters'
+import { navGroups, SITE_NAVIGATION } from './site-nav'
 import { catalogLinks } from './catalog-links'
 import { galleryHash, parseGalleryHash, type GalleryTab } from './gallery-url'
 
@@ -418,7 +419,6 @@ watch(tab, closeOverlayDrawer)
             <span class="gallery-nav__item">
               <component :is="page.icon" class="gallery-nav__icon" aria-hidden="true" weight="duotone" />
               <span class="gallery-nav__label">{{ page.label }}</span>
-              <span v-if="page.planned" class="gallery-nav__status">{{ ' Planned' }}</span>
             </span>
           </q-tab>
         </template>
@@ -427,12 +427,12 @@ watch(tab, closeOverlayDrawer)
     </q-drawer>
 
     <q-page-container>
-      <q-page class="gallery-page" :aria-labelledby="`page-${tab}`">
+      <q-page class="gallery-page" :class="{ 'gallery-page--preview': isPreview }" :aria-labelledby="`page-${tab}`">
         <q-tab-panels v-model="tab" animated class="gallery-panels bg-transparent" @transition="focusPendingHeading">
           <q-tab-panel v-bind="panel('overview')"><OverviewSection /></q-tab-panel>
           <q-tab-panel v-bind="panel('runtime')"><RuntimeSection /></q-tab-panel>
           <q-tab-panel v-bind="panel('quasar')"><QuasarAdapterSection /></q-tab-panel>
-          <q-tab-panel v-for="adapter in plannedAdapters" :key="adapter.tab" v-bind="panel(adapter.tab)"><PlannedAdapterSection :adapter="adapter" /></q-tab-panel>
+          <q-tab-panel v-for="adapter in libraryAdapters" :key="adapter.tab" v-bind="panel(adapter.tab)"><LibraryAdapterSection :adapter="adapter" /></q-tab-panel>
           <q-tab-panel v-bind="panel('tokens')"><h1 id="page-tokens" class="gallery-page-title" tabindex="-1">{{ pageLabels.tokens }}</h1><TokensSection /></q-tab-panel>
           <q-tab-panel v-bind="panel('typography')"><h1 id="page-typography" class="gallery-page-title" tabindex="-1">{{ pageLabels.typography }}</h1><TypographySection /></q-tab-panel>
           <q-tab-panel v-bind="panel('compare')"><h1 id="page-compare" class="gallery-page-title" tabindex="-1">{{ pageLabels.compare }}</h1><CompareSection /></q-tab-panel>
@@ -512,6 +512,11 @@ watch(tab, closeOverlayDrawer)
 /* A compare frame is content only: it keeps a tighter margin than the hosted page. */
 .gallery--embedded .gallery-page {
   padding: var(--ods-space-sm);
+}
+
+/* Keeps the end of the page clear of the fixed preview link. */
+.gallery-page.gallery-page--preview {
+  padding-block-end: 5rem;
 }
 
 .gallery-header {
@@ -717,16 +722,6 @@ watch(tab, closeOverlayDrawer)
   width: 1.125rem;
   height: 1.125rem;
   opacity: 0.72;
-}
-
-.gallery-nav__status {
-  margin-inline-start: auto;
-  font-size: 11px;
-  color: var(--ods-text-muted);
-}
-
-.gallery-nav :deep(.q-tab--active) .gallery-nav__status {
-  color: inherit;
 }
 
 .gallery-nav :deep(.q-tab--active) .gallery-nav__icon {
