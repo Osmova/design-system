@@ -21,3 +21,8 @@ export const DISABLED_ITEM = 'data-disabled:opacity-[var(--_ods-nx-disabled-opac
 // Checkbox and radio box: control stroke, the role stroke once checked (focus keeps its ring).
 export const CHECK_BASE = 'ring-[color:var(--_ods-nx-check-stroke,var(--ui-border-accented))] not-focus-visible:data-[state=checked]:ring-[color:var(--_ods-nx-check-stroke-on,var(--ui-border-accented))]'
 export const CHECK_LABEL = 'font-[number:var(--_ods-nx-check-label-weight,500)] text-[color:var(--_ods-nx-check-label-text,var(--ui-text))]'
+
+// Forced colours drop fills and shadows, rings included, and paint Nuxt Icon's masked glyphs in the page
+// colour: a real border, and a system colour for the glyph (an inline SVG follows the text colour already).
+export const FORCED_EDGE = 'forced-colors:border'
+export const FORCED_ICON = 'forced-colors:[&.iconify]:bg-[CanvasText]'

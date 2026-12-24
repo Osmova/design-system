@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
-The shadcn/ui bridge, the UnoCSS preset, the headless examples, the zen skin for Nuxt UI and the Nuxt UI edges are about `@osmova/design-system`. Everything
+The shadcn/ui bridge, the UnoCSS preset, the headless examples, the zen skin for Nuxt UI, the Nuxt UI edges and the Nuxt UI skins in forced colours are about `@osmova/design-system`. Everything
 else is about `@osmova/quasar-design-system`: there, **shadcn** is the ODS variant, not the shadcn/ui library.
 
 ### Added
@@ -40,6 +40,8 @@ else is about `@osmova/quasar-design-system`: there, **shadcn** is the ODS varia
 ### Fixed
 
 - **Pale control edges on Nuxt UI, `ink` and `zen`** — FileUpload, Listbox, ChatPrompt and radio or checkbox cards with a hidden indicator now have an edge of 3:1 or more; dividers, cards and tables stay light.
+- **Nuxt UI skins in forced colours** (`default`, `shadcn`, `zen`) — buttons, cards, alerts, badges, menus, tooltips and dialogs
+  have a visible edge, and the icons of buttons, selects and menus show.
 - **shadcn**: the label of a disabled field lines up with the other labels.
 - A field label is readable on a `bg-primary` or other role-coloured surface (**win**, **shadcn**), and inside a field
   with a role `bg-color`.

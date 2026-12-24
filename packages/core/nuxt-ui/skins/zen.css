@@ -47,7 +47,6 @@
     --_ods-nx-button-primary-satin: var(--_ods-zen-satin);
     --_ods-nx-button-neutral-sheen: var(--_ods-zen-sheen);
     --_ods-nx-button-fill-edge: 0px;
-    --_ods-nx-button-outline-edge: 0px;
     --_ods-nx-button-edge-stroke: var(--ods-stroke-strong);
     --_ods-nx-button-link-line: underline;
 
@@ -167,13 +166,6 @@
       --_ods-nx-card-sheen: none;
       --_ods-nx-tabs-thumb-sheen: none;
       --_ods-nx-tabs-mark: 2px;
-    }
-  }
-
-  /* Forced colours drop the ring of outline buttons, a shadow. */
-  @media (forced-colors: active) {
-    :where([data-ods-variant=zen]) {
-      --_ods-nx-button-outline-edge: 1px;
     }
   }
 

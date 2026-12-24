@@ -1,6 +1,6 @@
 import type { NuxtUiSkin } from '../index.js'
 import { ROLE_COLORS, roleCompounds, roleVariants } from './roles.js'
-import { CHECK_BASE, CHECK_LABEL, DISABLED, DISABLED_ITEM, FIELD_FRAME, FIELD_INVALID, FIELD_READONLY, FOCUS, FOCUS_EDGE } from './shared.js'
+import { CHECK_BASE, CHECK_LABEL, DISABLED, DISABLED_ITEM, FIELD_FRAME, FIELD_INVALID, FIELD_READONLY, FOCUS, FOCUS_EDGE, FORCED_EDGE, FORCED_ICON } from './shared.js'
 
 // Zen variant skin. Variable-first, as `default.ts`: unprefixed classes read
 // `--_ods-nx-<component>-<property>` with Nuxt UI's own value as fallback; `zen.css` sets the variables
@@ -17,9 +17,8 @@ const FLAT_PRESS = 'active:shadow-[var(--_ods-nx-button-press,0_0_#0000)] disabl
 // shadcn gives its outline buttons a resting shadow, which stays the fallback here.
 const OUTLINE_PRESS = 'shadow-[var(--_ods-nx-button-outline-shadow,0_0_#0000)] active:shadow-[var(--_ods-nx-button-press,var(--_ods-nx-button-outline-shadow,0_0_#0000))] disabled:shadow-[var(--_ods-nx-button-disabled-shadow,var(--_ods-nx-button-outline-shadow,0_0_#0000))] aria-disabled:shadow-[var(--_ods-nx-button-disabled-shadow,var(--_ods-nx-button-outline-shadow,0_0_#0000))]'
 const CHECK_WELL = 'bg-[color:var(--_ods-nx-check-bg,transparent)] shadow-[var(--_ods-nx-check-well,0_0_#0000)]'
-// Edges drawn only under increased contrast or forced colours, where fills and shadows do not show.
+// An edge drawn only under increased contrast.
 const FILL_EDGE = 'border-[length:var(--_ods-nx-button-fill-edge,0px)] border-[color:var(--_ods-nx-button-edge-stroke,currentColor)]'
-const OUTLINE_EDGE = 'border-[length:var(--_ods-nx-button-outline-edge,0px)] border-[color:var(--_ods-nx-button-edge-stroke,currentColor)]'
 
 export const zenSkin: NuxtUiSkin = {
   variant: 'zen',
@@ -27,6 +26,8 @@ export const zenSkin: NuxtUiSkin = {
     button: {
       slots: {
         base: 'rounded-[var(--_ods-nx-button-radius,calc(var(--ui-radius)*1.5))] disabled:opacity-[var(--_ods-nx-button-disabled-opacity,0.75)] aria-disabled:opacity-[var(--_ods-nx-button-disabled-opacity,0.75)] font-[number:var(--_ods-nx-button-weight,500)] active:translate-y-[var(--_ods-nx-button-press-shift,0px)] disabled:translate-y-0 aria-disabled:translate-y-0',
+        leadingIcon: FORCED_ICON,
+        trailingIcon: FORCED_ICON,
       },
       variants: {
         color: roleVariants(),
@@ -60,6 +61,7 @@ export const zenSkin: NuxtUiSkin = {
       },
       compoundVariants: [
         { variant: ['solid', 'outline', 'soft', 'subtle', 'ghost', 'link'], class: FOCUS },
+        { variant: ['solid', 'outline', 'soft', 'subtle'], class: FORCED_EDGE },
         {
           color: ROLES,
           variant: 'solid',
@@ -73,7 +75,7 @@ export const zenSkin: NuxtUiSkin = {
         {
           color: ROLES,
           variant: 'outline',
-          class: `text-[color:var(--_ods-nx-button-tint-text,var(--_ods-nx-role-ui))] bg-[color:var(--_ods-nx-button-outline-fill,transparent)] ring-[color:var(--_ods-nx-button-outline-stroke,color-mix(in_oklab,var(--_ods-nx-role-ui)_50%,transparent))] hover:bg-[color:var(--_ods-nx-button-outline-hover,color-mix(in_oklab,var(--_ods-nx-role-ui)_10%,transparent))] active:bg-[color:var(--_ods-nx-button-outline-pressed,color-mix(in_oklab,var(--_ods-nx-role-ui)_10%,transparent))] disabled:bg-[color:var(--_ods-nx-button-outline-fill,transparent)] aria-disabled:bg-[color:var(--_ods-nx-button-outline-fill,transparent)] ${OUTLINE_PRESS} ${OUTLINE_EDGE} ${FOCUS_EDGE}`,
+          class: `text-[color:var(--_ods-nx-button-tint-text,var(--_ods-nx-role-ui))] bg-[color:var(--_ods-nx-button-outline-fill,transparent)] ring-[color:var(--_ods-nx-button-outline-stroke,color-mix(in_oklab,var(--_ods-nx-role-ui)_50%,transparent))] hover:bg-[color:var(--_ods-nx-button-outline-hover,color-mix(in_oklab,var(--_ods-nx-role-ui)_10%,transparent))] active:bg-[color:var(--_ods-nx-button-outline-pressed,color-mix(in_oklab,var(--_ods-nx-role-ui)_10%,transparent))] disabled:bg-[color:var(--_ods-nx-button-outline-fill,transparent)] aria-disabled:bg-[color:var(--_ods-nx-button-outline-fill,transparent)] ${OUTLINE_PRESS} ${FOCUS_EDGE}`,
         },
         {
           color: ROLES,
@@ -99,7 +101,7 @@ export const zenSkin: NuxtUiSkin = {
         {
           color: 'neutral',
           variant: 'outline',
-          class: `text-[color:var(--_ods-nx-button-neutral-text,var(--ui-text))] bg-[color:var(--_ods-nx-button-neutral-fill,var(--ui-bg))] ring-[color:var(--_ods-nx-button-neutral-stroke,var(--ui-border-accented))] hover:bg-[color:var(--_ods-nx-button-neutral-hover,var(--ui-bg-elevated))] active:bg-[color:var(--_ods-nx-button-neutral-pressed,var(--ui-bg-elevated))] disabled:bg-[color:var(--_ods-nx-button-neutral-fill,var(--ui-bg))] aria-disabled:bg-[color:var(--_ods-nx-button-neutral-fill,var(--ui-bg))] ${OUTLINE_PRESS} ${OUTLINE_EDGE} ${FOCUS_EDGE}`,
+          class: `text-[color:var(--_ods-nx-button-neutral-text,var(--ui-text))] bg-[color:var(--_ods-nx-button-neutral-fill,var(--ui-bg))] ring-[color:var(--_ods-nx-button-neutral-stroke,var(--ui-border-accented))] hover:bg-[color:var(--_ods-nx-button-neutral-hover,var(--ui-bg-elevated))] active:bg-[color:var(--_ods-nx-button-neutral-pressed,var(--ui-bg-elevated))] disabled:bg-[color:var(--_ods-nx-button-neutral-fill,var(--ui-bg))] aria-disabled:bg-[color:var(--_ods-nx-button-neutral-fill,var(--ui-bg))] ${OUTLINE_PRESS} ${FOCUS_EDGE}`,
         },
       ],
     },
@@ -152,7 +154,7 @@ export const zenSkin: NuxtUiSkin = {
     },
     // Tier 1 skins the trigger; the Reka listbox stays theme level until Tier 2 (architecture 4.8).
     select: {
-      slots: { base: 'rounded-[var(--_ods-nx-field-radius,calc(var(--ui-radius)*1.5))] disabled:opacity-[var(--_ods-nx-field-disabled-opacity,0.75)]' },
+      slots: { base: 'rounded-[var(--_ods-nx-field-radius,calc(var(--ui-radius)*1.5))] disabled:opacity-[var(--_ods-nx-field-disabled-opacity,0.75)]', trailingIcon: FORCED_ICON },
       variants: {
         color: roleVariants(),
         variant: {
@@ -206,7 +208,7 @@ export const zenSkin: NuxtUiSkin = {
     },
     card: {
       slots: {
-        root: 'rounded-[var(--_ods-nx-card-radius,calc(var(--ui-radius)*2))]',
+        root: `rounded-[var(--_ods-nx-card-radius,calc(var(--ui-radius)*2))] ${FORCED_EDGE}`,
         header: 'p-[var(--_ods-nx-card-bar-padding,--spacing(4))] sm:px-[var(--_ods-nx-card-bar-padding,--spacing(6))]',
         body: 'p-[var(--_ods-nx-card-padding,--spacing(4))] sm:p-[var(--_ods-nx-card-padding,--spacing(6))]',
         footer: 'p-[var(--_ods-nx-card-bar-padding,--spacing(4))] sm:px-[var(--_ods-nx-card-bar-padding,--spacing(6))]',
@@ -218,6 +220,7 @@ export const zenSkin: NuxtUiSkin = {
       },
     },
     badge: {
+      slots: { base: FORCED_EDGE },
       variants: {
         color: roleVariants(),
         size: {
@@ -251,7 +254,7 @@ export const zenSkin: NuxtUiSkin = {
     },
     // Nuxt UI's Alert colours are strings but it has no base slot: bindings and paint go on root.
     alert: {
-      slots: { root: 'rounded-[var(--_ods-nx-alert-radius,calc(var(--ui-radius)*2))]' },
+      slots: { root: `rounded-[var(--_ods-nx-alert-radius,calc(var(--ui-radius)*2))] ${FORCED_EDGE}` },
       compoundVariants: [
         ...roleCompounds('root'),
         { color: ROLES, variant: 'solid', class: { root: 'bg-[color:var(--_ods-nx-alert-fill,var(--_ods-nx-role-ui))] text-[color:var(--_ods-nx-alert-on,var(--ui-text-inverted))]' } },
@@ -269,14 +272,16 @@ export const zenSkin: NuxtUiSkin = {
     },
     tooltip: {
       slots: {
-        content: 'bg-[color:var(--_ods-nx-tooltip-bg,var(--ui-bg))] text-[color:var(--_ods-nx-tooltip-text,var(--ui-text-highlighted))] ring-[color:var(--_ods-nx-tooltip-stroke,var(--ui-border))] rounded-[var(--_ods-nx-tooltip-radius,var(--ui-radius))] shadow-[var(--_ods-nx-tooltip-shadow,0_1px_3px_0_rgb(0_0_0/0.1),0_1px_2px_-1px_rgb(0_0_0/0.1))]',
+        content: `bg-[color:var(--_ods-nx-tooltip-bg,var(--ui-bg))] text-[color:var(--_ods-nx-tooltip-text,var(--ui-text-highlighted))] ring-[color:var(--_ods-nx-tooltip-stroke,var(--ui-border))] rounded-[var(--_ods-nx-tooltip-radius,var(--ui-radius))] shadow-[var(--_ods-nx-tooltip-shadow,0_1px_3px_0_rgb(0_0_0/0.1),0_1px_2px_-1px_rgb(0_0_0/0.1))] ${FORCED_EDGE}`,
       },
     },
     dropdownMenu: {
       slots: {
-        content: 'bg-[color:var(--_ods-nx-menu-bg,var(--ui-bg))] ring-[color:var(--_ods-nx-menu-stroke,var(--ui-border))] rounded-[var(--_ods-nx-menu-radius,calc(var(--ui-radius)*1.5))] shadow-[var(--_ods-nx-menu-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))]',
+        content: `bg-[color:var(--_ods-nx-menu-bg,var(--ui-bg))] ring-[color:var(--_ods-nx-menu-stroke,var(--ui-border))] rounded-[var(--_ods-nx-menu-radius,calc(var(--ui-radius)*1.5))] shadow-[var(--_ods-nx-menu-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))] ${FORCED_EDGE}`,
         group: 'p-[var(--_ods-nx-menu-padding,--spacing(1))]',
         item: `before:rounded-[var(--_ods-nx-menu-item-radius,calc(var(--ui-radius)*1.5))] ${DISABLED_ITEM}`,
+        itemLeadingIcon: FORCED_ICON,
+        itemTrailingIcon: FORCED_ICON,
       },
       variants: {
         active: {
@@ -289,7 +294,7 @@ export const zenSkin: NuxtUiSkin = {
     },
     modal: {
       slots: {
-        content: 'bg-[color:var(--_ods-nx-dialog-bg,var(--ui-bg))] divide-[color:var(--_ods-nx-dialog-divider,var(--ui-border))]',
+        content: `bg-[color:var(--_ods-nx-dialog-bg,var(--ui-bg))] divide-[color:var(--_ods-nx-dialog-divider,var(--ui-border))] ${FORCED_EDGE}`,
         title: 'text-[color:var(--_ods-nx-dialog-title,var(--ui-text-highlighted))]',
         footer: 'gap-[var(--_ods-nx-dialog-actions-gap,--spacing(1.5))]',
       },
