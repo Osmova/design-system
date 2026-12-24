@@ -29,7 +29,7 @@ selectors. Anything that is not generic, reusable visual language does not belon
 
 pnpm workspace: `packages/quasar` (the published `@osmova/quasar-design-system`), `apps/gallery` (release gate),
 `apps/storybook` (catalog), `examples/shadcn-reference`. Root scripts proxy to them; package paths below
-(`src/`, `scripts/`, `tests/`, `catalog/`, `docs/`) are relative to `packages/quasar`. Changesets run in `alpha` pre mode.
+(`src/`, `scripts/`, `tests/`, `catalog/`, `docs/`) are relative to `packages/quasar`. Releases follow `RELEASING.md`.
 `scripts/rename-map.json` is the 0.x → 1.0 `qds` → `ods` map (`pnpm rename:check` must report 0).
 
 ## Commands
