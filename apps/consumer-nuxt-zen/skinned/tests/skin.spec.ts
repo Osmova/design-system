@@ -182,8 +182,9 @@ for (const scheme of SCHEMES) {
         return border ?? outline ?? ring ?? null
       }
       const missing: string[] = []
-      const names = [...ROLES, 'neutral'].flatMap((c) => ['solid', 'outline'].map((v) => `[data-button="${c}/${v}"]`)).concat(ROLES.map((c) => `[data-button="${c}/soft"]`))
-      for (const selector of [...names, '#s-input', '#s-textarea', '#s-select', '#s-check', '#s-switch']) {
+      const names = [...ROLES, 'neutral'].flatMap((c) => ['solid', 'outline', ...(mode === 'forced colours' || c !== 'neutral' ? ['soft'] : []), ...(mode === 'forced colours' ? ['subtle'] : [])].map((v) => `[data-button="${c}/${v}"]`))
+      const surfaces = mode === 'forced colours' ? ['#s-card', '#s-alert', '#s-alert-soft', '#s-badge', '#s-badge-soft', '#s-badge-subtle', '#s-badge-neutral'] : []
+      for (const selector of [...names, ...surfaces, '#s-input', '#s-textarea', '#s-select', '#s-check', '#s-switch']) {
         const colour = await edge(page.locator(selector))
         const ratio = colour && await page.evaluate((c) => { const { ods } = window as any; return ods.contrast(c, getComputedStyle(document.body).backgroundColor) as number }, colour)
         if (!ratio || ratio < 3) missing.push(`${selector} ${colour} ${ratio}`)
@@ -197,4 +198,32 @@ for (const scheme of SCHEMES) {
       expect(await fill('#s-switch-on [data-slot=thumb]'), 'the thumb shows on its track').not.toBe(await fill('#s-switch-on'))
     })
   }
+
+  test(`zen skin ${scheme}, forced colours: menu, tooltip and dialog have an edge, and icons show`, async ({ page }) => {
+    await open(page, scheme, { forcedColors: 'active' })
+    const canvas = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+    const shot = async (name: string) => { if (process.env.ODS_EVIDENCE) await page.screenshot({ path: join(process.env.ODS_EVIDENCE, `zen-skin-${scheme}-forced-${name}.png`) }) }
+    const edged = async (part: Locator, name: string) => {
+      await expect(part, name).toBeVisible()
+      await opened(page)
+      expect(await part.evaluate((el) => { const s = getComputedStyle(el); return ['top', 'right', 'bottom', 'left'].map((side) => `${s.getPropertyValue(`border-${side}-style`)} ${s.getPropertyValue(`border-${side}-width`)}`) }), `${name}: a border on each side`).toEqual(Array(4).fill('solid 1px'))
+      expect(await style(part, 'border-top-color'), `${name}: border colour`).not.toBe(canvas)
+      await shot(name)
+    }
+    const drawn = async (icon: Locator, name: string) => {
+      await expect(icon, name).toBeVisible()
+      expect(await style(icon, 'mask-image'), `${name}: a masked glyph`).toContain('url(')
+      expect(await style(icon, 'background-color'), `${name}: glyph colour`).not.toBe(canvas)
+    }
+    await drawn(page.locator('#s-select [data-slot=trailingIcon]'), 'select chevron')
+    await page.locator('#s-tooltip').hover()
+    await edged(page.locator('[data-slot=content][data-state$=open]').filter({ hasText: 'Tooltip text' }), 'tooltip')
+    await page.locator('#s-menu').click()
+    await edged(page.getByRole('menu'), 'menu')
+    await drawn(page.getByRole('menuitem', { name: 'Settings' }).locator('.iconify'), 'submenu chevron')
+    await page.keyboard.press('Escape')
+    await page.locator('#s-dialog').click()
+    await edged(page.getByRole('dialog'), 'dialog')
+    await drawn(page.getByRole('dialog').locator('button .iconify').first(), 'dialog close')
+  })
 }

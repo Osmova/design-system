@@ -146,3 +146,23 @@ for (const variant of ['ink', 'zen'] as const) {
     }
   })
 }
+
+for (const variant of ['default', 'shadcn'] as const) {
+  test(`${variant} skin, forced colours: buttons, cards, alerts, badges and popups draw a border, and the select chevron shows`, async ({ page }) => {
+    await seed(page, ODS, { variant, mode: 'light' })
+    await page.goto('/tier1', { waitUntil: 'networkidle' })
+    await settle(page)
+    const border = (selector: string) => page.locator(selector).first().evaluate((el) => parseFloat(getComputedStyle(el).borderTopWidth))
+    const parts = ['#t1-button', '#t1-button-outline', '#t1-button-soft', '#t1-button-neutral-outline', '#t1-card', '#t1-badge', '#t1-badge-soft', '#t1-badge-neutral', '#t1-alert', '#t1-alert-error']
+    for (const selector of ['#t1-card', '#t1-badge', '#t1-alert']) expect.soft(await border(selector), `${selector}, author colours`).toBe(0)
+    await page.emulateMedia({ colorScheme: 'light', forcedColors: 'active' })
+    for (const selector of parts) expect.soft(await border(selector), selector).toBe(1)
+    const [glyph, canvas] = await page.locator('#t1-select [data-slot=trailingIcon]').evaluate((el) => [el, document.body].map((e) => getComputedStyle(e).backgroundColor))
+    expect.soft(glyph, 'select chevron').not.toBe(canvas)
+    await page.locator('#t1-menu-trigger').click()
+    expect.soft(await border('[role=menu]'), 'menu').toBe(1)
+    await page.keyboard.press('Escape')
+    await page.locator('#t1-dialog-trigger').click()
+    expect.soft(await border('[role=dialog]'), 'dialog').toBe(1)
+  })
+}

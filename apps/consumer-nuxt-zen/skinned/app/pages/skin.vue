@@ -6,7 +6,7 @@ const colors = ['primary', 'secondary', 'success', 'info', 'warning', 'error', '
 const variants = ['solid', 'outline', 'soft', 'subtle', 'ghost', 'link'] as const
 const sizes = ['xs', 'sm', 'md', 'lg', 'xl'] as const
 const items = ['One', 'Two', 'Three']
-const menu = [[{ label: 'Profile' }, { label: 'Settings' }, { label: 'Locked', disabled: true }], [{ label: 'Sign out', color: 'error' as const }]]
+const menu = [[{ label: 'Profile' }, { label: 'Settings', children: [{ label: 'Theme' }] }, { label: 'Locked', disabled: true }], [{ label: 'Sign out', color: 'error' as const }]]
 const tabs = [{ label: 'First', content: 'First panel' }, { label: 'Second', content: 'Second panel' }, { label: 'Third', content: 'Third panel' }]
 </script>
 
@@ -41,7 +41,7 @@ const tabs = [{ label: 'First', content: 'First panel' }, { label: 'Second', con
         <UProgress id="s-progress" :model-value="40" />
         <USeparator id="s-separator" label="or" />
         <div class="flex items-center gap-2">
-          <UBadge id="s-badge">Solid</UBadge><UBadge id="s-badge-soft" color="success" variant="soft">Soft</UBadge>
+          <UBadge id="s-badge">Solid</UBadge><UBadge id="s-badge-soft" color="success" variant="soft">Soft</UBadge><UBadge id="s-badge-subtle" color="info" variant="subtle">Subtle</UBadge>
           <UBadge id="s-badge-neutral" color="neutral" variant="outline">Neutral</UBadge><UAvatar id="s-avatar" alt="Ada Lovelace" />
         </div>
       </section>
