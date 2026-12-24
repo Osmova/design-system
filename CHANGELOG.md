@@ -4,7 +4,9 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## [Unreleased]
+## [0.14.0] — 2026-12-24
+
+Field labels get their own space, and stay readable on coloured surfaces.
 
 ### Breaking
 
