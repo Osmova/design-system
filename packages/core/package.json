@@ -118,7 +118,7 @@
     "postcss": "^8.5.32",
     "sass": "^1.105.1",
     "@tailwindcss/node": "4.3.3",
-    "daisyui": "5.7.50",
+    "daisyui": "5.8.3",
     "tailwindcss": "4.3.3",
     "typescript": "^5.9.3",
     "vue": "^3.5.43"
@@ -128,7 +128,7 @@
   },
   "peerDependencies": {
     "@unocss/preset-wind4": "^66.14.0",
-    "daisyui": "~5.7.50",
+    "daisyui": "~5.8.3",
     "tailwindcss": "^4",
     "vue": "^3.4"
   },

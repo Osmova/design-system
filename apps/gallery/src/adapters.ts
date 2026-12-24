@@ -49,7 +49,7 @@ export const libraryAdapters: LibraryAdapter[] = [
     tab: 'daisyui',
     name: 'daisyUI',
     summary: 'A daisyUI 5 theme whose colours, corner radii, field size and border width come from the design tokens.',
-    requires: 'You need an app with Tailwind CSS 4 and daisyUI 5.7 (5.7.50 or later).',
+    requires: 'You need an app with Tailwind CSS 4 and daisyUI 5.8 (5.8.3 or later).',
     steps: [
       {
         title: 'Import order',
@@ -70,7 +70,7 @@ export const libraryAdapters: LibraryAdapter[] = [
       'It sets theme variables only. daisyUI’s components keep their own structure and styles.',
       'These steps need a build. For CDN pages, the package has a separate stylesheet, listed in its README.',
     ],
-    tested: 'daisyUI 5.7.50 and Tailwind CSS 4.3.3, on every variant in light and dark.',
+    tested: 'daisyUI 5.8.3 and Tailwind CSS 4.3.3, on every variant in light and dark.',
   },
   {
     tab: 'nuxt-ui',
