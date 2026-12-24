@@ -55,7 +55,7 @@ Call `configureDesignSystem` when the app starts:
 import { configureDesignSystem, odsIconSet } from '@osmova/quasar-design-system'
 
 app.use(Quasar, { iconSet: odsIconSet })
-configureDesignSystem(app, { mode: 'system', variant: 'win', persist: true })
+configureDesignSystem(app, { mode: 'system', variant: 'default', persist: true })
 ```
 
 It resolves light, dark or system mode, keeps Quasar's dark mode in sync, adds the `.ods-ui` scope class and the

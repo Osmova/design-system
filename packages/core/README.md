@@ -49,6 +49,90 @@ An app that shares its origin with other ODS apps can limit what it adopts. `sto
   reads its options from `data-ods-*` attributes on `<html>` and does not support `allowedVariants` or
   `storageFallbacks`.
 
+## Before the first paint
+
+The controller starts with your app's JavaScript, so the page can first show without its theme. A script in the head avoids
+that. Give it the same options as the controller. Leave out `darkClass` if nothing in your app reads a `.dark` class.
+
+### Vite
+
+Vite does not bundle a classic script, so copy `bootstrap.js` to `public/` before each run:
+
+```json
+{
+  "scripts": {
+    "ods": "node -e \"fs.mkdirSync('public',{recursive:true});fs.copyFileSync('node_modules/@osmova/design-system/dist/bootstrap.js','public/ods-bootstrap.js')\"",
+    "dev": "npm run ods && vite",
+    "build": "npm run ods && vite build"
+  }
+}
+```
+
+```html
+<!-- index.html: the options are attributes of <html> -->
+<html lang="en" data-ods-default-variant="zen" data-ods-default-mode="system" data-ods-dark-class="dark">
+  <head>
+    <script src="/ods-bootstrap.js"></script>
+```
+
+```ts
+// main.ts
+import { createDesignController } from '@osmova/design-system'
+
+createDesignController({ mode: 'system', variant: 'zen', darkClass: 'dark' }).start()
+```
+
+### Next.js
+
+`suppressHydrationWarning` is needed because the script changes `<html>` before React hydrates it.
+
+```ts
+// app/ods.ts
+import type { DesignOptions } from '@osmova/design-system'
+
+export const ODS_OPTIONS: DesignOptions = { mode: 'system', variant: 'zen', darkClass: 'dark' }
+```
+
+```tsx
+// app/theme.tsx
+'use client'
+import { useEffect } from 'react'
+import { createDesignController } from '@osmova/design-system'
+import { ODS_OPTIONS } from './ods'
+
+export const theme = createDesignController(ODS_OPTIONS)
+
+export function Theme() {
+  useEffect(() => theme.start(), [])
+  return null
+}
+```
+
+```tsx
+// app/layout.tsx
+import type { ReactNode } from 'react'
+import { themeBootstrapSource } from '@osmova/design-system'
+import { ODS_OPTIONS } from './ods'
+import { Theme } from './theme'
+import './globals.css'
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootstrapSource(ODS_OPTIONS) }} />
+      </head>
+      <body>
+        <Theme />
+        {children}
+      </body>
+    </html>
+  )
+}
+```
+
+`globals.css` imports the tokens and your library's theme, as in the sections below. For Nuxt, see [Nuxt UI](#nuxt-ui).
+
 ## Library themes
 
 | Export | Content |
@@ -77,6 +161,49 @@ None of these themes redraws components: the hand-drawn strokes and fill pattern
 sunken tracks) exist only in the Quasar adapter. The core loads no font files; load the fonts your variants name yourself.
 Where a shadow token is `none` (nearly all of them in `ink` and `term`, `sm` and `4` in `one`), a `shadow-ods-*` class also
 cancels a `ring-*` class on the same element; the shadcn/ui bridge does not have this limit.
+
+## Tailwind v4
+
+```css
+/* style.css */
+@import "@osmova/design-system/css";
+@import "tailwindcss";
+@import "@osmova/design-system/tailwind";
+@import "@osmova/design-system/tailwind/dark"; /* optional: `dark:` follows the active scheme */
+```
+
+Then start the controller: it sets the variant and scheme on `<html>`.
+
+```ts
+// main.ts
+import { createDesignController } from '@osmova/design-system'
+import './style.css'
+
+export const theme = createDesignController({ mode: 'system', variant: 'zen' })
+theme.start()
+```
+
+This adds utilities such as `bg-ods-primary` and `rounded-ods-field`. Tailwind's own colours and sizes stay as they are, but its
+default body and monospace fonts become the design system's.
+
+## daisyUI
+
+You need Tailwind CSS 4 and daisyUI 5.8 (5.8.3 or later). Turn off daisyUI's own themes and import the ODS theme last:
+
+```css
+/* style.css */
+@import "@osmova/design-system/css";
+@import "tailwindcss";
+@plugin "daisyui" {
+  themes: false;
+}
+@import "@osmova/design-system/tailwind";
+@import "@osmova/design-system/tailwind/dark";
+@import "@osmova/design-system/daisyui";
+```
+
+Start the controller as for [Tailwind](#tailwind-v4). daisyUI's components keep their own structure and take the ODS colours,
+corner radii, field size and border width.
 
 ## daisyUI without a build
 
@@ -156,7 +283,7 @@ Svelte:
 ```
 
 With server rendering, put `themeBootstrapSource()` with the same options in an inline head script, as in the Nuxt UI section:
-until `<html>` has its `data-ods-*` attributes, the page keeps shadcn/ui's own look.
+until `<html>` has its `data-ods-*` attributes, the page keeps shadcn/ui's own look. See [Before the first paint](#before-the-first-paint).
 
 - `accent` is shadcn/ui's hover and selection wash, and reads `--ods-surface-3`, not the ODS accent colour. For ODS role
   colours, add `./tailwind` and use `bg-ods-accent`.
@@ -205,8 +332,11 @@ export default defineConfig({ plugins: [UnoCSS()] }) // next to your framework's
 
 ```ts
 // main.ts
+import { createDesignController } from '@osmova/design-system'
 import '@osmova/design-system/css'
 import 'virtual:uno.css'
+
+createDesignController({ mode: 'system', variant: 'zen' }).start()
 ```
 
 `bg-ods-primary`, `rounded-ods-field`, `h-ods-control-md`, `text-ods-body`, `shadow-ods-md`, `ods-zen:` and `ods-dark:` mean what they

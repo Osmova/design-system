@@ -49,8 +49,8 @@ pnpm add ./vendor/osmova-design-system-1.0.0-alpha.2.tgz
 
 Only pnpm is tested; the `file:` specifier is standard, but npm, yarn and bun were not run.
 
-The package has no dependencies. Its peers are all optional: `vue` (for `/vue`), `tailwindcss` (for `./tailwind`) and
-`daisyui` (unused here); a Nuxt UI app has the first two already. `@nuxt/ui` is not a peer: nothing in the package imports Nuxt UI.
+The package has no dependencies. Its peers are all optional: `vue` (for `/vue`), `tailwindcss` (for `./tailwind`), and
+`daisyui` and `@unocss/preset-wind4` (both unused here); a Nuxt UI app has the first two already. `@nuxt/ui` is not a peer: nothing in the package imports Nuxt UI.
 
 **Updating the tarball.** Every build between two releases carries the same version. If you overwrite the file under the
 same name, `pnpm install --frozen-lockfile` answers "Already up to date" and keeps the old content in `node_modules`;
