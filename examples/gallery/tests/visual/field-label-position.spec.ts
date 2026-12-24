@@ -293,3 +293,184 @@ for (const variant of CANONICAL_VARIANTS) for (const mode of ['light', 'dark'] a
     for (const id of ids) expect.soft(await contrast(page, id, id.endsWith('inside')), id).toBeGreaterThanOrEqual(4.5)
   })
 }
+
+for (const variant of CANONICAL_VARIANTS) for (const mode of ['light', 'dark'] as const) {
+  test(`${variant}/${mode}: outlined and error labels on role-coloured surfaces`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await page.goto('/#forms')
+    await applyTheme(page, mode, variant)
+    const ids = await page.evaluate(() => {
+      const host = document.createElement('div')
+      host.id = 'label-surfaces'
+      host.style.cssText = 'position: absolute; inset: 0 auto auto 0; z-index: 9999; width: 640px; background: var(--qds-bg-canvas)'
+      const ids: string[] = []
+      const add = (id: string, hook: string, surface: string, fill: string, names: string[]) => {
+        const source = document.querySelector(`[data-test="${hook}"]`)!
+        const field = (source.matches('.q-field') ? source : source.querySelector('.q-field')!).cloneNode(true) as HTMLElement
+        field.classList.add('q-field--float', ...names)
+        if (fill) field.querySelector('.q-field__control')!.classList.add(fill)
+        const box = document.createElement('div')
+        box.id = id
+        box.className = surface
+        box.append(field)
+        host.append(box)
+        ids.push(id)
+      }
+      const focus = ['q-field--focused', 'q-field--highlighted']
+      for (const style of ['outlined', 'filled', 'standout']) for (const [state, names] of Object.entries({ rest: [], focused: focus, error: ['q-field--error'], 'error-focused': ['q-field--error', ...focus] })) {
+        const hook = `qds-forms-variant-${style}-default`
+        for (const surface of ['primary', 'negative', 'dark']) for (const position of ['default', 'top', 'start']) {
+          const extra = position === 'top' ? ['qds-field--label-top'] : position === 'start' ? ['qds-field--start'] : []
+          add([style, state, surface, position].join('-'), hook, `bg-${surface} text-white`, '', [...names, ...extra])
+        }
+        add(`${style}-${state}-own-fill`, hook, '', 'bg-primary', names)
+      }
+      document.body.append(host)
+      return ids
+    })
+    await waitForThemePaint(page)
+    for (const id of ids) {
+      const inside = await page.locator(`#${id}`).evaluate((box) => {
+        const label = box.querySelector('.q-field__label')!.getBoundingClientRect()
+        const control = box.querySelector('.q-field__control')!.getBoundingClientRect()
+        return label.bottom > control.top + 1 && label.right > control.left
+      })
+      expect.soft(inside, `${id}: label clears the control`).toBe(false)
+      expect.soft(await contrast(page, id), `${id}: label contrast`).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+}
+
+test('an explicit border position wins on a role surface, and its strip matches a role fill', async ({ page }) => {
+  await page.goto('/#forms')
+  await applyTheme(page, 'light', 'default')
+  await setBody(page, 'qds-fields--label-border')
+  const strip = await page.locator(VALUE).evaluate((field) => {
+    field.querySelector('.q-field__control')!.classList.add('bg-primary')
+    const probe = document.createElement('div')
+    probe.style.background = 'var(--qds-color-primary)'
+    field.append(probe)
+    const fill = getComputedStyle(probe).backgroundColor
+    probe.remove()
+    field.parentElement!.classList.add('bg-primary')
+    return { fill, label: getComputedStyle(field.querySelector('.q-field__label')!).backgroundImage }
+  })
+  expect(strip.label).toContain(strip.fill)
+  expect(Math.abs((await read(page, VALUE)).fromTop)).toBeLessThanOrEqual(1.5)
+})
+
+test('an icon does not indent an outlined label on a role surface', async ({ page }) => {
+  await page.goto('/#forms')
+  await applyTheme(page, 'light', 'default')
+  await page.locator(ICON).evaluate((field) => field.parentElement!.classList.add('bg-primary'))
+  const label = await read(page, ICON)
+  expect.soft(label.gap).toBeGreaterThanOrEqual(0)
+  expect.soft(Math.abs(label.start)).toBeLessThanOrEqual(1)
+})
+
+test('right to left: labels start at the right edge', async ({ page }) => {
+  await page.goto('/#forms')
+  await applyTheme(page, 'light', 'default')
+  await page.evaluate(() => { document.body.dir = document.body.style.direction = 'rtl' })
+  const fromRight = async () => {
+    await waitForThemePaint(page)
+    return page.locator(VALUE).evaluate((field) => {
+      const edge = (part: string) => field.querySelector(part)!.getBoundingClientRect().right
+      return edge('.q-field__control') - edge('.q-field__label')
+    })
+  }
+  const border = await fromRight()
+  expect.soft(border, 'border: near the right corner').toBeGreaterThan(0)
+  expect.soft(border, 'border: near the right corner').toBeLessThanOrEqual(24)
+  await setBody(page, 'qds-fields--label-top')
+  expect.soft(Math.abs(await fromRight()), 'top: at the right edge').toBeLessThanOrEqual(1)
+})
+
+test('forced colours: a label across the border hides the stroke behind it', async ({ page }) => {
+  await page.goto('/#forms')
+  await applyTheme(page, 'light', 'default')
+  await page.emulateMedia({ forcedColors: 'active' })
+  await waitForThemePaint(page)
+  const paint = await page.locator(`${VALUE} .q-field__label`).evaluate((label) => {
+    const probe = document.createElement('div')
+    probe.style.background = 'Canvas'
+    document.body.append(probe)
+    const canvas = getComputedStyle(probe).backgroundColor
+    probe.remove()
+    return { canvas, label: getComputedStyle(label).backgroundColor }
+  })
+  expect(paint.label).toBe(paint.canvas)
+})
+
+test('reduced motion: a label moves without a transition', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/#forms')
+  await applyTheme(page, 'light', 'default')
+  const durations = await page.locator(`${EMPTY} .q-field__label`).evaluate(label => getComputedStyle(label).transitionDuration.split(',').map(parseFloat))
+  expect(Math.max(...durations)).toBeLessThanOrEqual(0.01)
+})
+
+// color-mix() serialises as color(srgb ...).
+const channels = (color: string) => color.match(/[\d.]+/g)!.slice(0, 3).map(value => Math.round(Number(value) * (color.startsWith('color(') ? 255 : 1)))
+
+for (const variant of ['default', 'one', 'term', 'zen', 'glass'] as const) {
+  test(`${variant}: the nearest surface places an outlined label`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await page.goto('/#forms')
+    await applyTheme(page, 'light', variant)
+    const cases = {
+      page: { surfaces: [], above: false },
+      role: { surfaces: ['bg-primary'], above: true },
+      'role-in-role': { surfaces: ['bg-dark', 'bg-primary'], above: true },
+      'role-card-in-role': { surfaces: ['bg-dark', 'q-card bg-primary'], above: true },
+      'transparent-in-role': { surfaces: ['bg-primary', 'bg-transparent'], above: true },
+      'role-in-card-in-role': { surfaces: ['bg-dark', 'q-card', 'bg-primary'], above: true },
+      'card-in-role': { surfaces: ['bg-primary', 'q-card'], above: false },
+      'white-in-role': { surfaces: ['bg-primary', 'bg-white'], above: false },
+      'soft-banner': { surfaces: ['q-banner bg-positive'], above: false },
+    }
+    const measured = await page.evaluate((cases) => {
+      const host = document.createElement('div')
+      host.id = 'label-surfaces'
+      host.style.cssText = 'position: absolute; inset: 0 auto auto 0; z-index: 9999; width: 640px; background: var(--qds-bg-canvas)'
+      document.body.append(host)
+      const source = document.querySelector('[data-test="qds-forms-kbd"] .q-field')!
+      const action = document.querySelector('.q-page .q-btn, main .q-btn')!
+      const result: Record<string, { clear: number, start: number, inset: number, button: number, color: string }> = {}
+      for (const [id, { surfaces }] of Object.entries(cases)) {
+        let parent: Element = host
+        for (const names of surfaces) {
+          const surface = document.createElement('div')
+          surface.className = names
+          parent.append(surface)
+          parent = surface
+        }
+        const group = document.createElement('div')
+        group.className = 'qds-field-group'
+        const field = source.cloneNode(true) as HTMLElement
+        field.classList.add('q-field--float', 'q-field--focused')
+        const button = action.cloneNode(true) as HTMLElement
+        button.classList.add('bg-primary')
+        group.append(field, button)
+        parent.append(group)
+        const label = field.querySelector<HTMLElement>('.q-field__label')!
+        label.style.transition = 'none'
+        const [l, c, box, b] = [label, field.querySelector('.q-field__control')!, field.querySelector('.q-field__control-container')!, button].map(e => e.getBoundingClientRect())
+        result[id] = { clear: c.top - l.bottom, start: l.left - c.left, inset: box.left - c.left, button: Math.abs(b.top - c.top) + Math.abs(b.bottom - c.bottom), color: getComputedStyle(label).color }
+      }
+      return result
+    }, cases)
+    for (const [id, { above }] of Object.entries(cases)) {
+      const { clear, start, inset, button } = measured[id]
+      if (above) {
+        expect.soft(clear, `${id}: above the control`).toBeGreaterThanOrEqual(0)
+        expect.soft(Math.abs(start), `${id}: at the control edge`).toBeLessThanOrEqual(1)
+      } else {
+        expect.soft(clear, `${id}: across the edge`).toBeLessThan(0)
+        expect.soft(Math.abs(start - inset), `${id}: over the value, after the icon`).toBeLessThanOrEqual(5)
+      }
+      expect.soft(button, `${id}: button on the control`).toBeLessThanOrEqual(2)
+    }
+    if (variant !== 'glass') expect.soft(channels(measured['card-in-role'].color), 'a card keeps the page label colour').toEqual(channels(measured.page.color))
+  })
+}

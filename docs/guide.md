@@ -42,27 +42,53 @@ either load everything as SCSS source:
 import '@osmova/quasar-design-system/css/all'
 ```
 
-or keep exactly one variant stylesheet loaded and swap it before calling `setVariant` (Vite `?url` imports shown):
+or keep exactly one variant stylesheet loaded and swap it before calling `setVariant` (Vite `?url` imports shown). Do
+not import `./css` in this case. Load the stylesheet of the variant the runtime restored, then swap it on each change:
 
 ```ts
-import winUrl from '@osmova/quasar-design-system/css?url'
+import defaultUrl from '@osmova/quasar-design-system/css?url'
+import winUrl from '@osmova/quasar-design-system/css/variants/win?url'
 import zenUrl from '@osmova/quasar-design-system/css/variants/zen?url'
 
-const urls = { win: winUrl, zen: zenUrl }
+const urls = { default: defaultUrl, win: winUrl, zen: zenUrl }
+type Variant = keyof typeof urls
 
-async function switchVariant(name: keyof typeof urls) {
-  const previous = document.getElementById('qds-css')! // <link id="qds-css" rel="stylesheet" href="…">
+const designSystem = configureDesignSystem(app, { variant: 'default', persist: true })
+
+async function loadVariantCss(name: Variant) {
+  const previous = document.getElementById('qds-css')
   const next = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: urls[name] })
-  previous.after(next)
-  await new Promise((resolve, reject) => { next.onload = resolve; next.onerror = reject })
-  previous.remove()
+  const loaded = new Promise((resolve, reject) => { next.onload = resolve; next.onerror = reject })
+  if (previous) previous.after(next)
+  else document.head.append(next)
+  await loaded
+  previous?.remove()
   next.id = 'qds-css'
-  designSystem.setVariant(name)
 }
+
+// One switch at a time, so quick changes never leave two stylesheets loaded.
+let pending: Promise<void> = Promise.resolve()
+function switchVariant(name: Variant) {
+  const change = pending.then(async () => {
+    await loadVariantCss(name)
+    designSystem.setVariant(name)
+  })
+  pending = change.catch(() => {})
+  return change
+}
+
+async function start() {
+  // A saved choice can differ from the `variant` option.
+  const saved = designSystem.variant.value
+  await switchVariant(saved in urls ? saved as Variant : 'default')
+  app.mount('#app')
+}
+
+start()
 ```
 
-The first `<link id="qds-css">` must come after Quasar's CSS. In development the runtime warns once if the active
-variant's stylesheet is missing.
+The stylesheet must come after Quasar's CSS. In development the runtime warns once if the active variant's stylesheet
+is missing, including on this first load, just before the stylesheet arrives.
 
 Old variant names still work and map to the current ones: `fluent`, `air`, `studio` → `win`; `feather` → `ink`;
 `mobile` → `one`; `terminal` → `term`.
@@ -80,7 +106,8 @@ Buttons follow a 24/32/40px scale (`size="sm"`, default, `size="lg"`); `dense` u
 ## Fields
 
 An `outlined` field carries its label across the top border; every other style, and all fields in `win`, `shadcn` and
-`ink`, have it above the control. Change it per field, or for every field below an element (a form, a page, `<body>`):
+`ink`, have it above the control. So does an `outlined` field on a role-coloured surface (`bg-primary`) or with a role
+`bg-color`, where one text colour cannot be read on both sides of the edge. Change it per field, or for every field below an element (a form, a page, `<body>`):
 
 | Position | On a field | On an ancestor |
 | --- | --- | --- |
@@ -102,15 +129,17 @@ A class on the field wins over one on an ancestor. Do not nest two `qds-fields--
 removes the transition. The older `qds-field--float` and `qds-field--stacked-animated` still work and match
 `label-border` and `label-inside` (in `win` they keep their 48px control).
 
-A label across the border hides it with the field's own fill. If you colour an `outlined` field yourself, with `bg-color`
-for example, set `--qds-field-bg` to the same colour on that field (`glass` does not use it).
+A label across the border hides it with the field's own fill. If you colour an `outlined` field with anything but a role
+colour, set `--qds-field-bg` to the same colour on that field (`glass` does not use it).
 
 In a `qds-field-group`, a joined button takes the height of the control. Leave `hint`, `counter` and error messages off
 the fields of a group, or show them below it.
 
 ## Fonts
 
-Inter is the default body and display face. Open Sans and Selawik are optional:
+Fonts are optional; without them you get a system stack. `fonts/default.css` loads the faces of the `default` variant:
+Inter Light for text and Instrument Sans (as `Osmova Sans`) for titles. Other variants have their own file, such as
+`fonts/zen.css` and `fonts/ink.css`. `win` uses Inter if you load it, and can use these instead:
 
 ```ts
 import '@osmova/quasar-design-system/fonts/open-sans.css'

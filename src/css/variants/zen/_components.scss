@@ -154,7 +154,7 @@ $ease: var(--qds-motion-fast);
   #{$zen} .q-field--standout.q-field--focused .q-field__control { background: #{$raised}; box-shadow: #{$lift-1}, #{$edge}, #{$glow}; outline: 1px solid var(--qds-stroke-focus); outline-offset: -2px; }
   #{$zen} .q-field--standout.q-field--focused .q-field__control :is(.q-field__native, .q-field__input, .q-field__prefix, .q-field__suffix, .q-field__marginal) { color: inherit; }
   #{$zen} .q-field--standout.q-field--focused .q-field__control .q-field__label { color: color-mix(in srgb, currentColor calc(var(--_qds-lb-inside, 0) * 100%), var(--_qds-lb-ink)); }
-  #{$zen} .q-field--standout.q-field--focused.q-field--error .q-field__control .q-field__label { color: color-mix(in srgb, currentColor calc(var(--_qds-lb-inside, 0) * 100%), var(--qds-fg-negative)); }
+  #{$zen} .q-field--standout.q-field--focused.q-field--error .q-field__control .q-field__label { color: color-mix(in srgb, currentColor calc(var(--_qds-lb-inside, 0) * 100%), var(--_qds-lb-error, var(--qds-fg-negative))); }
   @each $role in $roles {
     #{$zen} .q-field--standout.q-field--focused .q-field__control.bg-#{$role} :is(.q-field__native, .q-field__input, .q-field__prefix, .q-field__suffix, .q-field__marginal) { color: var(--qds-text-on-#{$role}); }
   }

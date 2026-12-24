@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Breaking
+
+Field labels move and some fields grow by about 24px. To keep the 0.13 look, add `qds-fields--label-inside` to the
+`<body>` (or to a form). Details are under **Changed**. Also check these if you use them:
+
+- `--qds-field-size-labeled`, `--qds-field-size-dense-labeled` and `--qds-field-value-inset-block-*` now apply only to
+  labels inside the control (except in `shadcn`), and `--qds-field-float-top` no longer applies to labels in `default`, `one`, `term`, `glass`, `zen` and `ink`.
+- An `outlined` field with your own fill needs `--qds-field-bg` set to that colour, or the label shows a strip of the
+  old one. Role colours (`bg-color="primary"`) need nothing, and `glass` does not use it.
+- A button in a `.row` that must stretch needs `self-stretch` or the `stretch` prop.
+- A `QBtnToggle` that must stay on one line needs `flex-wrap: nowrap`.
+
 ### Added
 
 - **Field label positions in every variant** — `qds-field--label-top`, `--label-border` and `--label-inside` on a field,
@@ -15,7 +27,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 ### Changed
 
 - **Field labels no longer sit squeezed inside the control by default** (`default`, `one`, `term`, `glass`, `zen`, `ink`).
-  `outlined` fields carry the label across the top border; other styles, and all `ink` fields, have it above the control
+  `outlined` fields carry the label across the top border, or above the control when they sit on a role-coloured surface
+  or have a role `bg-color`; other styles, and all `ink` fields, have it above the control
   and are about 24px taller. Labelled controls now have the height of unlabelled ones, give or take a few pixels for
   dense fields and chips. Add `qds-fields--label-inside` to the body to keep the old position. `--qds-field-float-top`
   no longer moves these labels.
@@ -29,8 +42,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 ### Fixed
 
 - **shadcn**: the label of a disabled field lines up with the other labels.
-- A field label is readable on a `bg-primary` or other role-coloured surface (**win**, **shadcn**), and inside a field
-  with a role `bg-color`.
+- A field label, in error or not, is readable on a `bg-primary` or other role-coloured surface, and inside a field with a
+  role `bg-color`. On such a surface an error shows on the edge, icon and message, not in the label's colour.
+- **Forced colours**: the field edge no longer runs through a label across it.
 - **shadcn**: `shadow-text` starts with the value.
 - **glass**: a `standard` field keeps its text off the edge of its fill.
 - Large `QBreadcrumbs` text no longer overlaps when it wraps.
@@ -461,8 +475,7 @@ not published on its own and ships in this version.
 
 - **QWindow body scrolling**: `.qds-window__body` used `min-height: 100%` inside QWindow's wrapping
   `.row` body, so content taller than the window grew its flex line past it and was clipped with no
-  scroll. It now takes `height: 100%` of the definite-height native body, so it scrolls. Found in
-  Osmolab V2's quote window.
+  scroll. It now takes `height: 100%` of the definite-height native body, so it scrolls.
 
 ## [0.8.0] — 2026-10-20
 

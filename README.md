@@ -1,8 +1,8 @@
 # Quasar Design System
 
 A calm, modern look for Quasar 2 apps. It restyles Quasar's own components with design tokens, so you keep
-writing plain Quasar markup. The default look follows Microsoft Fluent 2 (Windows 11), and seven variants offer
-other moods.
+writing plain Quasar markup. The default look is Osmova's own, and seven other variants offer different moods, from
+Windows 11 to an e-ink notebook.
 
 It is purely visual: no business logic, no extra components to learn.
 
@@ -27,8 +27,10 @@ Then set it up when your app starts:
 ```ts
 import { configureDesignSystem } from '@osmova/quasar-design-system'
 
-configureDesignSystem(app, { mode: 'system', variant: 'win', persist: true })
+configureDesignSystem(app, { mode: 'system', variant: 'default', persist: true })
 ```
+
+`./css` holds the `default` variant only. For another one, import its stylesheet instead: see [Variants](#variants).
 
 This handles light, dark and system mode, keeps Quasar's dark mode in sync, and remembers the user's choice.
 
@@ -67,7 +69,7 @@ Switching variants at runtime is covered in the [guide](https://github.com/Osmov
   shadow. `.qds-tabs--ink` gives `QTabs` a solid ink pill, `.qds-tabs--line` an underline without an active fill. They
   work across variants.
 - **Field labels sit across the border of `outlined` fields and above the others.** In `win`, `shadcn` and `ink` they
-  are above every field. `qds-field--label-top`, `--label-border`, `--label-inside` and `--label-static` change one field;
+  are above every field, and so are `outlined` ones on a role-coloured surface. `qds-field--label-top`, `--label-border`, `--label-inside` and `--label-static` change one field;
   `qds-fields--label-*` on a form or the body changes them all.
 - **Accessibility is built in.** Visible focus, reduced motion and transparency, forced colours and increased
   contrast are all respected.
