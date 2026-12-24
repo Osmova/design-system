@@ -323,6 +323,7 @@ for (const variant of CANONICAL_VARIANTS) for (const mode of ['light', 'dark'] a
           const extra = position === 'top' ? ['qds-field--label-top'] : position === 'start' ? ['qds-field--start'] : []
           add([style, state, surface, position].join('-'), hook, `bg-${surface} text-white`, '', [...names, ...extra])
         }
+        if (state.startsWith('error')) add(`${style}-${state}-animated`, hook, 'bg-primary text-white', '', [...names, 'qds-field--label-top', 'qds-field--label-animated'])
         add(`${style}-${state}-own-fill`, hook, '', 'bg-primary', names)
       }
       document.body.append(host)
@@ -418,7 +419,7 @@ for (const variant of ['default', 'one', 'term', 'zen', 'glass'] as const) {
     await page.setViewportSize({ width: 1280, height: 900 })
     await page.goto('/#forms')
     await applyTheme(page, 'light', variant)
-    const cases = {
+    const cases: Record<string, { surfaces: string[], fill?: string, above: boolean }> = {
       page: { surfaces: [], above: false },
       role: { surfaces: ['bg-primary'], above: true },
       'role-in-role': { surfaces: ['bg-dark', 'bg-primary'], above: true },
@@ -428,6 +429,8 @@ for (const variant of ['default', 'one', 'term', 'zen', 'glass'] as const) {
       'card-in-role': { surfaces: ['bg-primary', 'q-card'], above: false },
       'white-in-role': { surfaces: ['bg-primary', 'bg-white'], above: false },
       'soft-banner': { surfaces: ['q-banner bg-positive'], above: false },
+      'white-fill-in-role': { surfaces: ['bg-primary'], fill: 'bg-white', above: true },
+      'own-fill': { surfaces: [], fill: 'bg-primary', above: true },
     }
     const measured = await page.evaluate((cases) => {
       const host = document.createElement('div')
@@ -437,7 +440,7 @@ for (const variant of ['default', 'one', 'term', 'zen', 'glass'] as const) {
       const source = document.querySelector('[data-test="qds-forms-kbd"] .q-field')!
       const action = document.querySelector('.q-page .q-btn, main .q-btn')!
       const result: Record<string, { clear: number, start: number, inset: number, button: number, color: string }> = {}
-      for (const [id, { surfaces }] of Object.entries(cases)) {
+      for (const [id, { surfaces, fill }] of Object.entries(cases)) {
         let parent: Element = host
         for (const names of surfaces) {
           const surface = document.createElement('div')
@@ -449,6 +452,7 @@ for (const variant of ['default', 'one', 'term', 'zen', 'glass'] as const) {
         group.className = 'qds-field-group'
         const field = source.cloneNode(true) as HTMLElement
         field.classList.add('q-field--float', 'q-field--focused')
+        if (fill) field.querySelector('.q-field__control')!.classList.add(fill)
         const button = action.cloneNode(true) as HTMLElement
         button.classList.add('bg-primary')
         group.append(field, button)

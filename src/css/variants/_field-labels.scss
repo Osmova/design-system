@@ -20,7 +20,8 @@ $role-surfaces: ('.bg-dark',);
 $painted: '.q-card, .qds-card, .qds-surface, .qds-surface-muted, .q-banner, .q-menu, .q-dialog__inner, .q-select__dialog, .q-drawer__content, .q-uploader, .q-table__card, .q-stepper, [class*="bg-"]';
 @each $role in roles.$names { $role-surfaces: list.append($role-surfaces, '.bg-#{$role}', $separator: comma); }
 
-$filled-role: '.q-field--outlined:has(> .q-field__inner > .q-field__control:is(#{$role-surfaces}))';
+$role-control: '> .q-field__inner > .q-field__control:is(#{$role-surfaces})';
+$filled-role: '.q-field--outlined:has(#{$role-control})';
 
 // Banners repaint these roles as a neutral wash.
 $soft-banner: (positive, negative, warning, info);
@@ -150,7 +151,7 @@ $soft-banner: (positive, negative, warning, info);
     #{$scope} #{$field}:where(#{$position}):where(:not(#{$moving})) .q-field__control-container { position: static; }
   }
   @if $across {
-    #{$scope} #{$field}.q-field--outlined:where(:not(.qds-field--start, #{$opted})) .q-field__control-container { position: var(--_qds-label-box, relative); }
+    #{$scope} #{$field}.q-field--outlined:where(:not(.qds-field--start, #{$opted})) .q-field__control-container { position: var(--_qds-lb-box); }
     #{$scope} :is(#{$role-surfaces}) #{$field}.q-field--outlined:where(:not(.q-field--error, #{$elsewhere})) .q-field__label {
       color: color-mix(in srgb, var(--_qds-lb-ink) calc(var(--_qds-lb-up) * var(--_qds-lb-above) * 100%), var(--_qds-lb-muted, var(--qds-fg-muted)));
     }
@@ -180,10 +181,10 @@ $soft-banner: (positive, negative, warning, info);
   // A joined button can carry a role fill of its own, so it reads the group's switches.
   .qds-ui { --_qds-label-join-size: auto; }
   .qds-ui .qds-field-group { --_qds-lb-join: var(--_qds-label-join); --_qds-lb-join-size: var(--_qds-label-join-size); }
-  .qds-ui .qds-field-group:has(> #{$filled-role}) { --_qds-lb-join: flex-end; --_qds-lb-join-size: initial; }
+  .qds-ui .qds-field-group:has(> .q-field--outlined #{$role-control}) { --_qds-lb-join: flex-end; --_qds-lb-join-size: initial; }
   // No single ink reads on both sides of a role-coloured edge, so a label there moves above the control.
   .qds-ui #{$filled-role} { @include lift; }
-  .qds-ui .q-field { --_qds-lb-ink: var(--_qds-label-ink, var(--qds-fg-default)); --_qds-lb-error: var(--_qds-label-ink, var(--qds-fg-negative)); }
+  .qds-ui .q-field { --_qds-lb-box: var(--_qds-label-box, relative); --_qds-lb-ink: var(--_qds-label-ink, var(--qds-fg-default)); --_qds-lb-error: var(--_qds-label-ink, var(--qds-fg-negative)); }
   .qds-ui .q-field--focused { --_qds-lb-muted: var(--qds-fg-default); }
   .qds-ui .qds-field--dropzone { --_qds-lb-inside: 1; }
   .qds-ui .qds-field--ghost { --_qds-field-under: transparent; --_qds-field-paint: transparent; }
@@ -233,7 +234,7 @@ $soft-banner: (positive, negative, warning, info);
     #{$scope} .qds-field-group:has(> #{$labelled}.qds-field--lg) > .q-btn { height: var(--qds-field-size-lg); }
 
     @if $own {
-      #{$scope} :is(#{$role-surfaces}) .q-field--labeled.q-field--error:not(#{$elsewhere}, #{$moving}) .q-field__label:nth-child(n) { color: var(--_qds-lb-error); }
+      #{$scope} :is(#{$role-surfaces}) .q-field--labeled.q-field--error:not(#{$elsewhere}) .q-field__label:nth-child(n) { color: color-mix(in srgb, var(--_qds-lb-error) calc(var(--_qds-lb-up, 1) * 100%), var(--qds-fg-negative)); }
       #{$scope} :is(#{$role-surfaces}) .q-field--labeled:not(.q-field--error, .q-field--disabled, #{$elsewhere}, #{$moving}) .q-field__label { color: var(--_qds-lb-ink); }
     }
 
