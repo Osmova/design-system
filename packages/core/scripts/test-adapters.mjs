@@ -1,4 +1,4 @@
-// Node checks of the Tailwind, daisyUI and Nuxt UI themes: freshness, names, compilation, collisions.
+// Node checks of the Tailwind, UnoCSS, daisyUI, Nuxt UI and shadcn/ui themes: freshness, names, compilation, collisions.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs'
@@ -7,11 +7,15 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { compile } from '@tailwindcss/node'
+import { createGenerator } from '@unocss/core'
+import presetWind4 from '@unocss/preset-wind4'
 import { parse, walk } from 'css-tree'
+import { build as bundle } from 'esbuild'
 import postcss from 'postcss'
 import { PALETTE_ATTRS, PINNED_CASES, paletteCases, scanPalettes } from '../../../apps/sandbox-daisyui/tests/cases.mjs'
-import { CDN_FONTS, DAISYUI, NUXT_UI, NUXT_UI_EDGES, NUXT_UI_FOCUS, NUXT_UI_FORCED, NUXT_UI_MUTED, NUXT_UI_SCOPE, TAILWIND_DEFAULTS, generate, isEntry, tailwindEntries, tokenSets } from './build-adapters.mjs'
+import { CDN_FONTS, DAISYUI, NUXT_UI, NUXT_UI_EDGES, NUXT_UI_FOCUS, NUXT_UI_FORCED, NUXT_UI_MUTED, NUXT_UI_SCOPE, SHADCN_UI, SHADCN_UI_FONTS, SHADCN_UI_HOOKS, SHADCN_UI_RULES, SHADCN_UI_SCOPE, TAILWIND_DEFAULTS, generate, isEntry, shadcnUiHook, tailwindEntries, tokenSets } from './build-adapters.mjs'
 import { VARIANTS, compileTokens } from './build-tokens.mjs'
+import { cascade, color, contrast, over, resolve } from './css-cascade.mjs'
 
 const root = new URL('../', import.meta.url)
 const base = fileURLToPath(root)
@@ -20,7 +24,7 @@ const pkg = JSON.parse(read('package.json'))
 const tokenCss = compileTokens()
 const sets = tokenSets(tokenCss)
 const names = sets.universal
-const FILES = ['tailwind/theme.css', 'tailwind/dark.css', 'daisyui/theme.css', 'daisyui/cdn.css', 'nuxt-ui/theme.css']
+const FILES = ['tailwind/theme.css', 'tailwind/dark.css', 'daisyui/theme.css', 'daisyui/cdn.css', 'nuxt-ui/theme.css', 'shadcn/theme.css']
 
 async function build(css, candidates) {
   const compiler = await compile(css, { base, onDependency: () => {} })
@@ -49,6 +53,7 @@ test('a table name missing from the manifest or from one variant, or a rule matc
   assert.throws(() => generate(names.filter((n) => n !== 'control-size-md')), /control-size-md/)
   assert.throws(() => generate(names.filter((n) => n !== 'fg-negative')), /fg-negative/)
   assert.throws(() => generate(names.filter((n) => n !== 'radius-control')), /radius-control/)
+  assert.throws(() => generate(names.filter((n) => n !== 'sidebar-bg')), /sidebar-bg/)
   assert.throws(() => generate(names.filter((n) => !n.startsWith('radius-'))), /radius rule .* matches no token/)
 })
 
@@ -203,6 +208,13 @@ test('a clean checkout builds what the sandbox imports, and the root build runs 
   const sandbox = JSON.parse(read('../../apps/sandbox-daisyui/package.json')).scripts
   for (const name of ['build', 'dev']) assert.match(sandbox[name], /^pnpm -C \.\.\/\.\.\/packages\/core build:tokens && vite\b/, name)
   assert.match(sandbox.test, /^pnpm build && playwright test$/)
+  // The shadcn/ui sandbox also imports the runtime, so it builds all of core.
+  const shadcnUi = JSON.parse(read('../../apps/sandbox-shadcn/package.json')).scripts
+  for (const name of ['build', 'dev']) assert.match(shadcnUi[name], /^pnpm -C \.\.\/\.\.\/packages\/core build && vite\b/, name)
+  assert.match(shadcnUi.test, /^pnpm build && playwright test$/)
+  const headless = JSON.parse(read('../../apps/sandbox-headless/package.json')).scripts
+  for (const name of ['build', 'dev']) assert.match(headless[name], /^pnpm -C \.\.\/\.\.\/packages\/core build && vite\b/, name)
+  assert.match(headless.test, /^pnpm build && playwright test$/)
   const root = JSON.parse(read('../../package.json')).scripts.build.split(' && ')
   const at = (step) => root.indexOf(step)
   assert.ok(at('pnpm -C packages/core check:tokens') === 0, 'freshness before any write')
@@ -237,7 +249,7 @@ test('the Nuxt UI bridge sets every --ui-* of the table once, in @layer theme, o
   for (const rule of rules.slice(-NUXT_UI_FORCED.length)) {
     assert.equal(rule.parent.params, '(forced-colors: active)')
     assert.equal(`${rule.parent.parent.name} ${rule.parent.parent.params}`, 'layer utilities')
-    assert.ok(rule.selector.endsWith(':not(:focus-visible, :has(:focus-visible))'), 'the focus outline is never replaced')
+    assert.match(rule.selector, /:not\((:focus-visible, )?:has\((:is\(textarea, \[contenteditable\]\))?:focus-visible\)\)$/, 'the focus outline is never replaced')
   }
   const [bridge, muted] = rules
   assert.deepEqual(bridge.nodes.map((d) => d.prop), NUXT_UI.map(([name]) => name))
@@ -245,12 +257,37 @@ test('the Nuxt UI bridge sets every --ui-* of the table once, in @layer theme, o
   assert.deepEqual(muted.nodes.map((d) => `${d.prop}: ${d.value}`), ['--ui-text-muted: color-mix(in srgb, var(--ods-text), var(--ods-text-muted))'])
 })
 
-test('the Nuxt UI bridge strengthens control edges and the off switch in zen only, on the control itself', () => {
+test('the Nuxt UI bridge strengthens control edges in ink and zen only, on the control itself', () => {
   assert.ok(NUXT_UI_EDGES.length > 0)
-  for (const { selector, declarations } of NUXT_UI_EDGES) {
+  const edges = NUXT_UI_EDGES.filter(({ declarations }) => declarations.some(([prop]) => prop === '--ui-border'))
+  assert.equal(edges.length, 2, 'the controls, and what they contain')
+  for (const { selector } of edges) assert.match(selector, /^html:is\(\[data-ods-variant=ink\], \[data-ods-variant=zen\]\) (:where\()?:is\(\[data-slot/)
+  for (const { selector, declarations } of NUXT_UI_EDGES.filter((r) => !edges.includes(r))) {
     assert.match(selector, /^html\[data-ods-variant=zen\] (:where\()?\[data-slot\]/)
     for (const [prop] of declarations) assert.ok(['--ui-border-accented', '--ui-bg-accented'].includes(prop), prop)
   }
+})
+
+test('on ink and zen, the edge of a Nuxt UI control that reads the default border is at 3:1 or more, at rest and on hover, and a divider stays light', () => {
+  const css = read('nuxt-ui/theme.css')
+  const [control, inside] = NUXT_UI_EDGES.filter(({ declarations }) => declarations.some(([prop]) => prop === '--ui-border')).map((r) => r.selector)
+  const scope = control.slice(0, control.indexOf(') ') + 1)
+  // The values on the control and on its children: the rule that sets them, moved to <html>.
+  const on = (selector) => css.replace(`${selector} {`, `${scope}:is([data-ods-variant]) {`)
+  const ratios = (sheet, c, names) => {
+    const values = cascade([tokenCss, sheet], htmlOf(c, c.scheme))
+    return names.flatMap((name) => [0, 1, 2, 3].map((n) => {
+      const surface = color(resolve(values, `var(--ods-surface-${n})`))
+      return contrast(over(color(resolve(values, `var(${name})`)), surface), surface)
+    }))
+  }
+  const cases = everyCase().filter((c) => ['ink', 'zen'].includes(c.variant))
+  assert.ok(cases.length >= 8, `${cases.length} cases`)
+  for (const c of cases) {
+    assert.ok(Math.min(...ratios(on(control), c, ['--ui-border', '--ui-border-accented'])) >= 3, `${c.label} on the control`)
+    for (const sheet of [css, on(inside)]) assert.ok(Math.max(...ratios(sheet, c, ['--ui-border'])) < 3, `${c.label} --ui-border elsewhere`)
+  }
+  for (const variant of VARIANTS.filter((v) => !['ink', 'zen'].includes(v))) assert.deepEqual(cascade([on(control)], htmlOf({ variant }, 'light')), cascade([css], htmlOf({ variant }, 'light')), variant)
 })
 
 test('the Nuxt UI bridge draws the focus indicator of every Nuxt UI part from the ODS focus tokens, above the theme utilities', () => {
@@ -298,4 +335,228 @@ test('the generated Tailwind keys list every ODS theme key by namespace', async 
   const sizes = tailwindEntries(names).filter(([t]) => t.startsWith('--text-')).map(([t]) => t.slice('--text-'.length))
   const colours = tailwindEntries(names).filter(([t]) => t.startsWith('--color-')).map(([t]) => t.slice('--color-'.length))
   assert.deepEqual(sizes.filter((k) => colours.includes(k)), [], 'text-<key> would be both a size and a colour')
+})
+
+// ── shadcn/ui ─────────────────────────────────────────────────────────────
+
+// The file `shadcn init` writes, plus the two ODS imports.
+const globals = read('../../apps/sandbox-shadcn/src/index.css')
+const stock = globals.replaceAll(/^@import .*$/gm, '')
+const bridge = read('shadcn/theme.css')
+const SCHEMES = ['light', 'dark']
+const htmlOf = ({ variant, attrs }, scheme) => ({ attrs: { 'data-ods-variant': variant, 'data-ods-scheme': scheme, ...attrs }, classes: scheme === 'dark' ? ['dark'] : [] })
+const everyCase = () => paletteCases(scanPalettes(tokenCss)).flatMap((c) => SCHEMES.map((scheme) => ({ ...c, scheme, label: `${c.label}/${scheme}` })))
+const contract = SHADCN_UI.map(([name]) => name)
+const bridged = [...contract, ...SHADCN_UI_FONTS.map(([name]) => name), ...SHADCN_UI_HOOKS.map(([name]) => shadcnUiHook(name)), 'font-family']
+const [LINK, FIELD_FILL, ERROR_FILL] = ['--text-color-primary', '--background-color-input', '--background-color-destructive'].map(shadcnUiHook)
+const without = (rule) => bridge.replace(rule.selector, '.unused')
+
+test('the shadcn/ui bridge maps the variables a stock globals.css declares, and no other', () => {
+  const declared = new Set()
+  postcss.parse(stock).walkRules((rule) => { if ([':root', '.dark'].includes(rule.selector)) rule.walkDecls(/^--/, (d) => declared.add(d.prop)) })
+  const read = [...stock.matchAll(/^\s*--color-[\w-]+: var\((--[\w-]+)\);/gm)].map((m) => m[1])
+  assert.ok(declared.size > 30 && read.length > 30)
+  assert.deepEqual([...new Set([...declared, ...read])].filter((name) => !contract.includes(name)), [])
+  assert.deepEqual(contract.filter((name) => !declared.has(name)), [])
+})
+
+test('the shadcn/ui bridge wins over a stock globals.css placed before or after it, in every variant and scheme', () => {
+  const [scope] = postcss.parse(bridge).nodes.filter((n) => n.type === 'rule')
+  assert.equal(scope.selector, SHADCN_UI_SCOPE)
+  assert.deepEqual(scope.nodes.map((d) => d.prop), bridged)
+  assert.doesNotMatch(bridge, /!important/)
+  for (const c of everyCase()) {
+    const html = htmlOf(c, c.scheme)
+    const alone = cascade([tokenCss, bridge], html)
+    const before = cascade([tokenCss, bridge, stock], html), after = cascade([tokenCss, stock, bridge], html)
+    for (const name of bridged) {
+      assert.match(alone[name], /var\(--ods-|^0 0 #0000$/, name)
+      assert.equal(before[name], alone[name], `${c.label} ${name}, bridge first`)
+      assert.equal(after[name], alone[name], `${c.label} ${name}, bridge last`)
+    }
+  }
+  // Without the attribute, or against a heavier rule, the stock value stays.
+  assert.match(cascade([tokenCss, bridge, stock], { attrs: {} })['--primary'], /^oklch/)
+  assert.equal(cascade([tokenCss, bridge, 'html[data-ods-variant] { --primary: red; }'], htmlOf({ variant: 'zen' }, 'light'))['--primary'], 'red')
+})
+
+// [text, fill, fill opacity]: shadcn/ui's own classes, over the page and over a card.
+const TEXT_PAIRS = [
+  ['--foreground', '--background'], ['--muted-foreground', '--background'], ['--muted-foreground', '--card'], ['--muted-foreground', '--popover'],
+  ...contract.filter((n) => n.endsWith('-foreground') && n !== '--foreground').map((n) => [n, n.slice(0, -'-foreground'.length)]),
+  [LINK, '--background'], [LINK, '--card'],
+  ['--destructive', '--background'], ['--destructive', '--card'], ['--destructive', '--popover'],
+]
+const EDGE_PAIRS = [
+  ...['--background', '--card', '--popover', '--muted'].map((under) => ['--ring', under]), ['--sidebar-ring', '--sidebar'],
+  ['--destructive', '--background'], ...[1, 2, 3, 4, 5].map((n) => [`--chart-${n}`, '--card']),
+]
+function shadcnPairs(sheets, c) {
+  const values = cascade(sheets, htmlOf(c, c.scheme))
+  const paint = (name) => color(resolve(values, `var(${name})`))
+  const page = over(paint('--background'), c.scheme === 'dark' ? [0, 0, 0, 1] : [1, 1, 1, 1])
+  const pair = (kind, text, fill, minimum, opacity = 1, under = page) => {
+    const base = over(paint(fill), under, opacity)
+    return { label: `${c.label} ${kind} ${text} on ${fill}`, minimum, ratio: contrast(over(typeof text === 'string' ? paint(text) : text, base), base) }
+  }
+  const pairs = [...TEXT_PAIRS.map(([text, fill]) => pair('text', text, fill, 4.5)), ...EDGE_PAIRS.map(([edge, fill]) => pair('edge', edge, fill, 3))]
+  const dark = c.scheme === 'dark'
+  for (const surface of ['--background', '--card']) {
+    const under = over(paint(surface), page)
+    pairs.push(pair(`wash over ${surface}`, '--destructive', ERROR_FILL, 4.5, dark ? 0.2 : 0.1, under))
+    pairs.push(pair(`solid over ${surface}`, [1, 1, 1, 1], ERROR_FILL, 4.5, dark ? 0.6 : 1, under))
+    if (dark) for (const text of ['--foreground', '--muted-foreground']) pairs.push(pair(`field over ${surface}`, text, FIELD_FILL, 4.5, 0.3, under))
+  }
+  // The thumb of a switch that is on, with the variables rebound on the switch itself.
+  const inSwitch = cascade(sheets.map((css) => css.replaceAll(/ \[data-slot=switch\][^{]*/g, ' ')), htmlOf(c, c.scheme))
+  pairs.push(pair('thumb', color(resolve(inSwitch, `var(${dark ? '--primary-foreground' : '--background'})`)), '--primary', 3))
+  return pairs
+}
+const failing = (pairs) => pairs.filter((p) => !(p.ratio >= p.minimum)).map((p) => `${p.label} ${p.ratio.toFixed(2)}`)
+
+test('every shadcn/ui text pair reaches 4.5:1, and the opaque ring, switch thumb and charts 3:1, in the 8 variants, their palettes and both schemes', () => {
+  const cases = everyCase()
+  assert.equal(cases.length, PINNED_CASES.length * 2)
+  const pairs = cases.flatMap((c) => shadcnPairs([tokenCss, bridge, stock], c))
+  assert.equal(pairs.length, cases.length * (TEXT_PAIRS.length + EDGE_PAIRS.length) + PINNED_CASES.length * (5 + 9), 'light and dark pairs of every case')
+  assert.deepEqual(failing(pairs), [])
+  const need = (part, label) => {
+    const rule = SHADCN_UI_RULES.find((r) => r.selector.includes(part))
+    assert.ok(failing(cases.flatMap((c) => shadcnPairs([tokenCss, without(rule)], c))).some((f) => f.startsWith(label)), label)
+  }
+  need('accent=blue', 'shadcn/gray/blue/light wash over --card')
+  need('data-slot=switch', 'term/light thumb')
+  const weak = `${SHADCN_UI_SCOPE} { --muted-foreground: var(--ods-border); --ring: var(--ods-border-subtle) }`
+  const caught = failing(cases.flatMap((c) => shadcnPairs([tokenCss, bridge, weak], c)))
+  assert.ok(caught.some((f) => f.includes('--muted-foreground on')) && caught.some((f) => f.includes('--ring on')))
+})
+
+test('a highlighted option shows in every variant, and no bridged shadow is `none`', () => {
+  const problems = (sheets) => everyCase().flatMap((c) => {
+    const values = cascade(sheets, htmlOf(c, c.scheme))
+    const paint = (name) => color(resolve(values, `var(${name})`))
+    const flat = SHADCN_UI_HOOKS.filter(([n]) => n.startsWith('--shadow-') && resolve(values, `var(${shadcnUiHook(n)})`) === 'none').map(([n]) => `${c.label} ${n} is none`)
+    return [...flat, ...[['--accent', '--popover'], ['--muted', '--background'], ['--secondary', '--background'], ['--sidebar-accent', '--sidebar', 1.02]].filter(([a, b, least = 1.05]) => contrast(paint(a), paint(b)) < least).map(([a]) => `${c.label} ${a} does not show`)]
+  })
+  assert.deepEqual(problems([tokenCss, bridge]), [])
+  const plain = problems([tokenCss, bridge.slice(0, bridge.indexOf(SHADCN_UI_RULES[1].selector))])
+  assert.ok(plain.includes('ink/light --sidebar-accent does not show') && plain.includes('term/dark --shadow-md is none') && plain.includes('one/light --shadow-sm is none'))
+})
+
+test('stock shadcn/ui classes compile to the bridged variables, with dark: on the ODS scheme', async () => {
+  const candidates = ['bg-primary', 'text-primary', 'bg-destructive/10', 'text-destructive', 'bg-input', 'border-input', 'shadow-md', 'font-heading', 'dark:bg-input/30']
+  const app = globals.replace('@import "@osmova/design-system/css";', '').replace('@import "tw-animate-css";', '').replace('@osmova/design-system/shadcn/theme.css', './shadcn/theme.css')
+  const declared = '@custom-variant dark (&:is(.dark *));'
+  assert.ok(app.includes(declared))
+  const css = minify(await build(app, candidates))
+  const hook = (name) => `var(${shadcnUiHook(name)},${SHADCN_UI_HOOKS.find(([n]) => n === name)[2].replaceAll(', ', ',')})`
+  for (const rule of ['.bg-primary{background-color:var(--primary)}', `.text-primary{color:${hook('--text-color-primary')}}`, '.text-destructive{color:var(--destructive)}',
+    `.bg-input{background-color:${hook('--background-color-input')}}`, '.border-input{border-color:var(--input)}', '.font-heading{font-family:var(--font-sans)}', `.shadow-md{--tw-shadow:${hook('--shadow-md')};`,
+    `.bg-destructive\\/10{background-color:${hook('--background-color-destructive')};`, '.dark\\:bg-input\\/30:is(.dark *){']) assert.ok(css.includes(rule), rule)
+  // Without the app's own line, the bridge declares the variant, at the same weight.
+  const bare = minify(await build(app.replace(declared, ''), candidates))
+  assert.ok(bare.includes('.dark\\:bg-input\\/30:is([data-ods-scheme=dark] *){'))
+  assert.doesNotMatch(bare, /\.dark \*|prefers-color-scheme/)
+})
+
+test('without the ODS attributes, stock shadcn/ui classes keep their stock values', async () => {
+  const classes = { 'text-primary': 'color', 'bg-input': 'background-color', 'bg-destructive': 'background-color', 'font-mono': 'font-family', 'font-heading': 'font-family',
+    ...Object.fromEntries(['2xs', 'xs', 'sm', 'md', 'lg', 'xl', '2xl'].map((size) => [`shadow-${size}`, '--tw-shadow'])) }
+  const app = globals.replaceAll(/^@import "(@osmova|tw-animate).*$/gm, '')
+  const painted = async (css, attrs = {}) => {
+    const sheets = [tokenCss, await build(css, Object.keys(classes))]
+    return Object.fromEntries(Object.entries(classes).map(([name, property]) => {
+      const values = cascade(sheets, { attrs, classes: [name] })
+      return [name, resolve(values, values[property])]
+    }))
+  }
+  const stockValues = await painted(app)
+  const themed = app.replace('@import "tailwindcss";', (line) => `${line}\n@import "./shadcn/theme.css";`)
+  assert.match(stockValues['shadow-md'], /^0 4px 6px -1px rgb/)
+  assert.deepEqual(await painted(themed), stockValues)
+  await assert.rejects(painted(`${app}\n@theme inline { --shadow-md: var(--shadow-md); }`), /--shadow-md reads itself/)
+  const ods = await painted(themed, { 'data-ods-variant': 'zen', 'data-ods-scheme': 'light' })
+  for (const name of Object.keys(classes)) assert.notEqual(ods[name], stockValues[name], name)
+})
+
+// ── UnoCSS ────────────────────────────────────────────────────────────────
+
+// Bundled from source: the root build runs this file before the runtime is compiled.
+async function loadPresetOds() {
+  const { outputFiles } = await bundle({ entryPoints: [join(base, 'src/unocss/index.ts')], bundle: true, format: 'esm', write: false, logLevel: 'silent' })
+  return (await import(`data:text/javascript,${encodeURIComponent(outputFiles[0].text)}`)).presetOds
+}
+async function unoCss(presets, classes) {
+  const { css } = await (await createGenerator({ presets })).generate(new Set(classes), { preflights: true })
+  return css
+}
+// class -> [selector suffix, declarations], with theme variables inlined, as Tailwind's `@theme inline` does.
+function utilities(css, classes) {
+  const root = postcss.parse(css), theme = {}, found = {}
+  root.walkRules((rule) => { if (rule.selector.startsWith(':root')) rule.walkDecls(/^--/, (d) => { theme[d.prop] = d.value }) })
+  const inline = (value) => value.replace(/color-mix\(in srgb, (var\([\w-]+\)) var\(--un-[\w-]+-opacity\), transparent\)/, '$1')
+    .replace(/var\((--[\w-]+-ods-[\w-]+|--font-mono)\)/g, (all, name) => theme[name] ?? all).replaceAll('--un-', '--tw-').replace(/\s+/g, ' ')
+  const escaped = new Map(classes.map((c) => [`.${c.replace(/[:/]/g, '\\$&')}`, c]))
+  root.walkRules((rule) => {
+    for (const selector of rule.selectors) {
+      const head = selector.match(/^\.(?:\\.|[\w-])+/)?.[0]
+      if (!escaped.has(head)) continue
+      const declarations = rule.nodes.filter((n) => n.type === 'decl').map((d) => [d.prop.replace('--un-', '--tw-'), inline(d.value)])
+      found[escaped.get(head)] = [selector.slice(head.length).replace(/\s+/g, ' '), Object.fromEntries(declarations)]
+    }
+  })
+  return found
+}
+
+test('the UnoCSS preset produces the declarations and variants of the Tailwind theme, class by class', async () => {
+  const prefix = { color: 'bg', radius: 'rounded', spacing: 'h', text: 'text', shadow: 'shadow' }
+  const classes = tailwindEntries(names).map(([theme]) => theme.replace(/^--(\w+)-/, (_, ns) => `${prefix[ns]}-`))
+  classes.push('text-ods-text-muted', 'border-ods-border', 'p-ods-md', 'gap-ods-sm', 'font-mono', 'ods-dark:order-2', 'ods-light:order-3', 'dark:order-4', ...VARIANTS.map((v) => `ods-${v}:order-1`),
+    'not-dark:order-5', 'not-ods-dark:order-6', 'not-ods-zen:order-7', 'leading-ods-md', 'basis-ods-md',
+    ...['inset', 'inset-x', 'inset-y', 'inset-bs', 'inset-be', 'top', 'right', 'bottom', 'left', 'start', 'end', 'translate', 'translate-x', 'translate-y', 'translate-z', 'indent'].flatMap((u) => [`${u}-ods-md`, `-${u}-ods-md`]))
+  const presetOds = await loadPresetOds()
+  const tailwind = utilities(await build('@import "tailwindcss"; @import "./tailwind/theme.css"; @import "./tailwind/dark.css";', classes), classes)
+  assert.deepEqual(classes.filter((c) => !tailwind[c]), [], 'Tailwind generates every class')
+  for (const [order, presets] of [['after', [presetWind4(), presetOds()]], ['before', [presetOds(), presetWind4()]]]) {
+    const css = await unoCss(presets, classes)
+    const uno = utilities(css, classes)
+    // Same selectors, but `:is` where Tailwind relies on order: see the next test.
+    for (const c of classes) assert.deepEqual(uno[c], [tailwind[c][0].replace(/^:where/, ':is').replace(/^:not\(:where\((.*)\)\)$/, ':not($1)'), tailwind[c][1]], `${c}, presetOds ${order} presetWind4`)
+    assert.match(css, /--default-font-family: var\(--ods-font-family\);/)
+    assert.match(css, /--default-monoFont-family: var\(--ods-font-family-mono\);/)
+  }
+  // The comparison is not empty: presetWind4 alone has none of the classes but `font-mono` and its own `dark:` and `not-dark:`.
+  const alone = utilities(await unoCss([presetWind4()], classes), classes)
+  assert.deepEqual(Object.keys(alone), ['font-mono', 'not-dark:order-5'], 'its own dark: is a prefix, `.dark .dark\\:order-4`')
+  for (const c of Object.keys(alone)) assert.notDeepEqual(alone[c], tailwind[c], c)
+  // Sizes with a line height of their own keep it.
+  const sized = utilities(await unoCss([presetWind4(), presetOds()], ['text-sm', 'text-ods-body/6']), ['text-sm', 'text-ods-body/6'])
+  for (const c of ['text-sm', 'text-ods-body/6']) assert.ok(sized[c][1]['line-height'], c)
+})
+
+test('a UnoCSS utility under an ODS variant or scheme wins over the plain one, whatever the property', async () => {
+  const pairs = [['hidden', 'block', 'display'], ['text-ods-secondary', 'text-ods-primary', 'color'], ['text-red-500', 'text-blue-500', 'color'], ['bg-white', 'bg-red-500/50', 'background-color'],
+    ['p-ods-md', 'p-1', 'padding'], ['rounded-ods-field', 'rounded-ods-box', 'border-radius'], ['h-ods-control-md', 'h-4', 'height'], ['shadow-ods-md', 'shadow-ods-lg', '--un-shadow'], ['text-ods-h1', 'text-ods-body', 'font-size']]
+    .flatMap(([a, b, property]) => [[a, b, property], [b, a, property]])
+  const active = { attrs: { 'data-ods-variant': 'zen', 'data-ods-scheme': 'dark' } }
+  const scopes = { dark: active, 'ods-dark': active, 'ods-zen': active, 'ods-light': { attrs: { 'data-ods-variant': 'zen', 'data-ods-scheme': 'light' } } }
+  const presetOds = await loadPresetOds()
+  const cases = Object.entries(scopes).flatMap(([variant, on]) => pairs.map(([plain, other, property]) => ({ plain, scoped: `${variant}:${other}`, property, on, off: { attrs: variant === 'ods-light' ? active.attrs : {} } })))
+  const root = postcss.parse(await unoCss([presetWind4(), presetOds()], cases.flatMap((c) => [c.plain, c.scoped])))
+  root.walkAtRules('supports', (at) => at.replaceWith(at.nodes))
+  const css = root.toString()
+  const lost = (sheet) => cases.filter(({ plain, scoped, property, on }) => {
+    const value = (classes) => cascade([sheet], { ...on, classes })[property]
+    assert.ok(value([plain]) && value([scoped]) && value([plain]) !== value([scoped]), `${plain} ${scoped}`)
+    return value([plain, scoped]) !== value([scoped])
+  }).map((c) => `${c.plain} ${c.scoped}`)
+  assert.deepEqual(lost(css), [])
+  for (const { plain, scoped, property, off } of cases) assert.equal(cascade([css], { ...off, classes: [plain, scoped] })[property], cascade([css], { ...off, classes: [plain] })[property], `${scoped} off`)
+  assert.ok(lost(css.replaceAll(':is(', ':where(')).includes('hidden dark:block'), 'the comparison sees a lost cascade')
+})
+
+test('the UnoCSS peer is optional and its pinned version is the installed one', () => {
+  assert.equal(JSON.parse(read('node_modules/@unocss/preset-wind4/package.json')).version, pkg.devDependencies['@unocss/preset-wind4'])
+  assert.equal(pkg.peerDependencies['@unocss/preset-wind4'], `^${pkg.devDependencies['@unocss/preset-wind4']}`)
+  assert.ok(pkg.peerDependenciesMeta['@unocss/preset-wind4'].optional)
 })

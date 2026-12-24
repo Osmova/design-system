@@ -1,0 +1,148 @@
+// Edges of the controls that Nuxt UI draws with the default border (WCAG 2.2 SC 1.4.11): 3:1 or more on
+// ink and zen, whose dividers are pale, and no change for dividers, cards, tables and the other variants.
+import { INK_COLORS } from '@osmova/design-system'
+import { type Page, expect, test } from '@playwright/test'
+import { ODS } from '../playwright.config'
+import { SCHEMES, VARIANTS, evidence, installHelpers, seed, settle } from './support'
+
+const CONTROLS = {
+  'file upload': '#edge-file [data-slot=base]',
+  'file upload, button': '#edge-file-button [data-slot=base]',
+  'listbox with a filter': '#edge-listbox > [data-slot=root]',
+  'listbox': '#edge-listbox-plain > [data-slot=root]',
+  'chat prompt': '#edge-prompt > [data-slot=root]',
+  'chat prompt, subtle': '#edge-prompt-subtle > [data-slot=root]',
+  'checkbox card, hidden indicator': '#edge-checkbox > [data-slot=root]',
+  'checkbox table, hidden indicator': '#edge-checkbox-group [data-slot=item]',
+  'radio card, hidden indicator': '#edge-radio [data-slot=item]',
+  'radio table, hidden indicator': '#edge-radio-table [data-slot=item]',
+}
+// [selector, side of its border, or its ring]
+const QUIET = {
+  'card': ['#edge-card > [data-slot=root]', 'ring'],
+  'card header': ['#edge-card [data-slot=header]', 'bottom'],
+  'separator': ['#edge-separator [data-slot=border]', 'top'],
+  'table row': ['#edge-table [data-slot=tbody] tr:first-child', 'bottom'],
+  'listbox filter': ['#edge-listbox [data-slot=input]', 'bottom'],
+  'listbox group': ['#edge-listbox [data-slot=group]', 'bottom'],
+  'separator in a chat prompt': ['#edge-prompt [data-slot=header] [data-slot=border]', 'top'],
+  'file in a file upload': ['#edge-file [data-slot=file]', 'top'],
+  'checkbox card, visible indicator': ['#edge-checkbox-visible > [data-slot=root]', 'top'],
+  'radio card, visible indicator': ['#edge-radio-visible [data-slot=item]', 'top'],
+} as const
+const STATES = {
+  'file upload, highlighted': ['#edge-file-highlight [data-slot=base]', 'var(--ui-primary)'],
+  'file upload, invalid': ['#edge-file-invalid [data-slot=base]', 'var(--ui-error)'],
+  'listbox, highlighted': ['#edge-listbox-highlight > [data-slot=root]', 'var(--ui-primary)'],
+  'listbox, invalid': ['#edge-listbox-invalid [data-slot=root]:has(> [role=listbox])', 'var(--ui-error)'],
+  'checkbox card, checked': ['#edge-checkbox-checked > [data-slot=root]', 'color-mix(in oklab, var(--ui-primary) 50%, transparent)'],
+} as const
+
+const PALETTES = VARIANTS.flatMap((variant) => variant === 'ink'
+  ? INK_COLORS.map((inkColor) => ({ label: `ink/${inkColor}`, record: { variant, inkColor } }))
+  : [{ label: variant as string, record: { variant } }])
+
+async function open(page: Page, record: object, mode: string) {
+  await seed(page, ODS, { ...record, mode })
+  await page.goto('/edges', { waitUntil: 'networkidle' })
+  await installHelpers(page)
+  await page.locator('#edge-file input[type=file]').setInputFiles({ name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('a') })
+  await expect(page.locator('#edge-file [data-slot=file]')).toHaveCount(1)
+  await page.mouse.move(0, 0)
+  await settle(page)
+}
+
+/** The colour of each part's 1px edge (a border side, or the only visible ring), and its contrast on the ODS surfaces. */
+const edges = (page: Page, parts: Array<readonly [string, string, string?]>) => page.evaluate((list) => {
+  const { ods } = window as any
+  return Object.fromEntries(list.map(([name, selector, side]) => {
+    const el = document.querySelector(selector)
+    if (!el) throw new Error(`${name}: ${selector} missing`)
+    const cs = getComputedStyle(el)
+    const from = side ?? (parseFloat(cs.borderTopWidth) ? 'top' : 'ring')
+    let colour: string
+    if (from === 'ring') {
+      const rings = (cs.boxShadow.match(/(?:rgba?|color|oklab|oklch|lab|lch)\([^)]*\)[^,]*/g) ?? []).filter((l) => /\b0px 0px 0px 1px( inset)?$/.test(l.trim()))
+      if (rings.length !== 1) throw new Error(`${name}: ${rings.length} rings in ${cs.boxShadow}`)
+      colour = rings[0].match(/^[a-z]+\([^)]*\)/)![0]
+    } else {
+      if (!(parseFloat(cs.getPropertyValue(`border-${from}-width`)) > 0)) throw new Error(`${name}: no ${from} border`)
+      colour = cs.getPropertyValue(`border-${from}-color`)
+    }
+    return [name, { colour, ratios: [0, 1, 2, 3].map((n) => ods.contrast(colour, `var(--ods-surface-${n})`) as number) }]
+  }))
+}, parts)
+const named = (parts: Record<string, readonly [string, string] | string>) => Object.entries(parts).map(([name, p]) => (typeof p === 'string' ? [name, p] : [name, ...p]) as [string, string, string?])
+const same = (page: Page, colour: string, expr: string) => page.evaluate(([a, b]) => (window as any).ods.same(a, (window as any).ods.resolve(b)) as boolean, [colour, expr])
+
+for (const { label, record } of PALETTES) {
+  const strong = ['ink', 'zen'].includes(record.variant)
+  for (const scheme of SCHEMES) {
+    test(`${label} ${scheme}: ${strong ? 'control edges reach 3:1, dividers and cards stay light' : 'every edge keeps the default border'}`, async ({ page }) => {
+      await open(page, record, scheme)
+      const controls = await edges(page, named(CONTROLS))
+      const quiet = await edges(page, named(QUIET))
+      for (const [name, { colour, ratios }] of Object.entries(controls)) {
+        if (strong) for (const [n, ratio] of ratios.entries()) expect.soft(ratio, `${name} on --ods-surface-${n}`).toBeGreaterThanOrEqual(3)
+        else expect.soft(await same(page, colour, 'var(--ods-border)'), `${name}: ${colour}`).toBe(true)
+      }
+      for (const [name, { colour, ratios }] of Object.entries(quiet)) {
+        // The `shadcn` skin draws no line under a card's header.
+        if (record.variant === 'shadcn' && name === 'card header') continue
+        expect.soft(await same(page, colour, 'var(--ods-border)'), `${name}: ${colour}`).toBe(true)
+        if (strong) expect.soft(Math.max(...ratios), name).toBeLessThan(3)
+      }
+      const states = await edges(page, Object.entries(STATES).map(([name, [selector]]) => [name, selector] as const))
+      for (const [name, [, expr]] of Object.entries(STATES)) expect.soft(await same(page, states[name].colour, expr), `${name}: ${states[name].colour}`).toBe(true)
+      expect.soft(await page.locator('#edge-prompt-soft > [data-slot=root]').evaluate((el) => (window as any).ods.rgba(getComputedStyle(el).getPropertyValue('--tw-ring-color') || 'transparent')[3]), 'a soft prompt has no ring').toBe(0)
+      expect.soft(await page.locator('#edge-file-disabled [data-slot=base]').evaluate((el) => getComputedStyle(el).opacity), 'a disabled file upload is dimmed').toBe('0.75')
+
+      const card = page.locator(CONTROLS['checkbox card, hidden indicator'])
+      const rest = await card.evaluate((el) => getComputedStyle(el).backgroundColor)
+      await card.hover()
+      await settle(page)
+      expect.soft(await card.evaluate((el) => getComputedStyle(el).backgroundColor), 'the hover wash shows').not.toBe(rest)
+      const hover = (await edges(page, [['hover', CONTROLS['checkbox card, hidden indicator']]])).hover
+      if (strong) expect.soft(Math.min(...hover.ratios), 'card edge on hover').toBeGreaterThanOrEqual(3)
+      else expect.soft(await same(page, hover.colour, 'var(--ods-field-border)'), `card edge on hover: ${hover.colour}`).toBe(true)
+
+      await page.mouse.move(0, 0)
+      await page.keyboard.press('Shift')
+      for (const [name, inner] of [['file upload', ''], ['listbox', '[role=option]'], ['chat prompt', 'textarea']] as const) {
+        const target = page.locator(CONTROLS[name])
+        await (inner ? target.locator(inner).first() : target).focus()
+        await settle(page)
+        const focused = (await edges(page, [[name, CONTROLS[name]]]).catch(() => null))?.[name]
+        const expected = name === 'file upload' ? 'var(--ui-primary)' : 'var(--ods-stroke-focus)'
+        expect.soft(focused && await same(page, focused.colour, expected), `${name}, focused: ${focused?.colour}`).toBe(true)
+      }
+      evidence(`edges/${label.replaceAll('/', '-')}-${scheme}.json`, JSON.stringify({ controls, quiet, hover }, null, 2))
+    })
+  }
+}
+
+for (const variant of ['ink', 'zen'] as const) {
+  test(`${variant}, forced colours: a listbox and a chat prompt draw an outline, until focus draws its own`, async ({ page }) => {
+    await open(page, { variant }, 'light')
+    await page.emulateMedia({ colorScheme: 'light', forcedColors: 'active' })
+    expect(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true)
+    const outline = (selector: string) => page.locator(selector).first().evaluate((el) => {
+      const cs = getComputedStyle(el)
+      return cs.outlineStyle === 'none' ? null : { style: cs.outlineStyle, width: parseFloat(cs.outlineWidth), offset: parseFloat(cs.outlineOffset) }
+    })
+    const edge = { style: 'solid', width: 1, offset: -1 }
+    for (const name of ['listbox with a filter', 'listbox', 'chat prompt', 'chat prompt, subtle'] as const) expect.soft(await outline(CONTROLS[name]), name).toEqual(edge)
+    for (const selector of ['#edge-prompt-soft > [data-slot=root]', '#edge-card > [data-slot=root]', '#edge-separator > [data-slot=root]']) expect.soft(await outline(selector), selector).toBeNull()
+    for (const name of ['file upload', 'checkbox card, hidden indicator', 'radio card, hidden indicator'] as const) {
+      expect.soft(await page.locator(CONTROLS[name]).first().evaluate((el) => parseFloat(getComputedStyle(el).borderTopWidth)), `${name}: a real border`).toBeGreaterThanOrEqual(1)
+    }
+    await page.keyboard.press('Shift')
+    await page.locator('#edge-prompt button').last().focus()
+    expect.soft(await outline(CONTROLS['chat prompt']), 'chat prompt, one of its buttons focused').toEqual(edge)
+    for (const [name, inner] of [['chat prompt', 'textarea'], ['listbox', '[role=option]']] as const) {
+      await page.locator(CONTROLS[name]).locator(inner).first().focus()
+      await settle(page)
+      expect.soft((await outline(CONTROLS[name]))?.width, `${name}, focused`).toBeGreaterThan(1)
+    }
+  })
+}

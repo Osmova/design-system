@@ -30,7 +30,8 @@
     --ui-text-muted: color-mix(in srgb, var(--ods-text), var(--ods-text-muted));
   }
 
-  /* Zen: edges of fields and unchecked checks, and the track of a switch that is off, at 3:1 or more. */
+  /* Zen: edges of fields and unchecked checks, and the track of a switch that is off, at 3:1 or more.
+     Ink and zen: also the edges of file uploads, listboxes, chat prompts and cards with a hidden indicator. */
   html[data-ods-variant=zen] [data-slot]:is(input, textarea, [role=combobox], [aria-haspopup=listbox], [role=checkbox], [role=radio], [role=group][data-slot=base], :has(> input:is([data-slot=input], [data-slot=tagsInput]))) {
     --ui-border-accented: var(--ods-stroke-strong);
   }
@@ -41,6 +42,16 @@
 
   html[data-ods-variant=zen] [data-slot][role=switch][data-state=unchecked] {
     --ui-bg-accented: var(--ods-stroke-strong);
+  }
+
+  html:is([data-ods-variant=ink], [data-ods-variant=zen]) :is([data-slot=base][data-dragging], [data-slot][class*="has-focus-visible:ring-"]:has(> [role=listbox]), [data-slot][class*="has-[textarea:focus-visible]:ring-"], [data-slot]:has(> [data-slot=container] > [class*=sr-only]:is([role=checkbox], [role=radio]))) {
+    --ui-border: var(--ods-stroke-strong);
+    --ui-border-accented: var(--ods-stroke-strong);
+  }
+
+  html:is([data-ods-variant=ink], [data-ods-variant=zen]) :where(:is([data-slot=base][data-dragging], [data-slot][class*="has-focus-visible:ring-"]:has(> [role=listbox]), [data-slot][class*="has-[textarea:focus-visible]:ring-"], [data-slot]:has(> [data-slot=container] > [class*=sr-only]:is([role=checkbox], [role=radio])))) > * {
+    --ui-border: var(--ods-border);
+    --ui-border-accented: var(--ods-field-border);
   }
 }
 
@@ -78,9 +89,19 @@
     outline-offset: calc(var(--ods-focus-ring-width) * -1);
   }
 
-  /* Zen: forced colours drop the shadow that draws these edges. */
+  /* Zen, and ink for listboxes and chat prompts: forced colours drop the shadow that draws these edges. */
   @media (forced-colors: active) {
     html[data-ods-variant=zen] [data-slot]:is(input, textarea, [role=combobox], [aria-haspopup=listbox], [role=checkbox], [role=radio], [role=group][data-slot=base], :has(> input:is([data-slot=input], [data-slot=tagsInput]))):not(:focus-visible, :has(:focus-visible)) {
+      outline: 1px solid;
+      outline-offset: -1px;
+    }
+
+    html:is([data-ods-variant=ink], [data-ods-variant=zen]) [data-slot][class*="has-focus-visible:ring-"]:has(> [role=listbox]):not(:has(:focus-visible)) {
+      outline: 1px solid;
+      outline-offset: -1px;
+    }
+
+    html:is([data-ods-variant=ink], [data-ods-variant=zen]) [data-slot][class*="has-[textarea:focus-visible]:ring-"]:not(:has(:is(textarea, [contenteditable]):focus-visible)) {
       outline: 1px solid;
       outline-offset: -1px;
     }

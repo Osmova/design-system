@@ -316,10 +316,11 @@ Nuxt UI's injected `:root` / `.dark` colour rules wherever they load):
 | `--ui-text` | `--ods-text` | | `--ui-border-inverted` | `--ods-text-strong` |
 | `--ui-text-highlighted` | `--ods-text-strong` | | `--ui-radius` | `calc(var(--ods-radius-control) / 1.5)` |
 
-Two exceptions, both in zen. There, `--ui-text-muted` is halfway between `--ods-text` and `--ods-text-muted`, so that muted and
+Three exceptions, in zen; the last one also in ink. In zen, `--ui-text-muted` is halfway between `--ods-text` and `--ods-text-muted`, so that muted and
 dimmed text can be told apart. Fields, checkboxes and radios read `--ui-border-accented`, and a switch that is off reads
 `--ui-bg-accented`, as `--ods-stroke-strong`, set on those controls only, so that their edges reach 3:1; forced
-colours, which drop that shadow, draw an outline instead.
+colours, which drop that shadow, draw an outline instead. FileUpload, Listbox, ChatPrompt and radio or checkbox cards with a
+hidden indicator read `--ui-border` and `--ui-border-accented` as `--ods-stroke-strong` too, in zen and in ink.
 
 Not bridged: the numbered palettes `--ui-color-<colour>-50` … `-950`. In zen dark, `--ui-color-primary-500` is still
 Nuxt UI's green (observed), so utilities such as `text-primary-500` do not follow ODS. Use the role utilities

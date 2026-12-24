@@ -1,4 +1,4 @@
-// Builds the Tailwind v4, daisyUI 5 and Nuxt UI 4 themes from the tables below and the token manifest.
+// Builds the Tailwind v4, UnoCSS, daisyUI 5, Nuxt UI 4 and shadcn/ui themes from the tables below and the token manifest.
 // Tables read only public names that all 8 variants declare.
 // Usage: node scripts/build-adapters.mjs [--check]  (--check: fail on stale output, write nothing)
 import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
@@ -101,17 +101,34 @@ export const NUXT_UI_MUTED = { selector: ZEN, declarations: [['--ui-text-muted',
 // tracks) as it is. The other variants keep their own edges.
 // The last case is a field that holds tags: its text input is a direct child of the part with the edge.
 const FIELD = '[data-slot]:is(input, textarea, [role=combobox], [aria-haspopup=listbox], [role=checkbox], [role=radio], [role=group][data-slot=base], :has(> input:is([data-slot=input], [data-slot=tagsInput])))'
+
+// Ink and zen keep dividers pale, so the parts that draw their edge as one (`--ui-border`) are under 3:1 too.
+const PALE = 'html:is([data-ods-variant=ink], [data-ods-variant=zen])'
+// Listbox and ChatPrompt, by the focus ring class Nuxt UI gives them only when they draw a ring at rest.
+const RINGED = {
+  listbox: '[data-slot][class*="has-focus-visible:ring-"]:has(> [role=listbox])',
+  prompt: '[data-slot][class*="has-[textarea:focus-visible]:ring-"]',
+}
+// FileUpload's drop zone, then a radio or checkbox card whose indicator is hidden: the card is all that shows.
+const FRAME = `:is([data-slot=base][data-dragging], ${RINGED.listbox}, ${RINGED.prompt}, [data-slot]:has(> [data-slot=container] > [class*=sr-only]:is([role=checkbox], [role=radio])))`
+
 export const NUXT_UI_EDGES = [
   { selector: `${ZEN} ${FIELD}`, declarations: [['--ui-border-accented', 'var(--ods-stroke-strong)']] },
   // Tags, buttons and badges inside a field inherit the rebound role: they are not fields. `:where` keeps
   // this under the rule above, for a text input that is itself such a child.
   { selector: `${ZEN} :where(${FIELD}) > *`, declarations: [['--ui-border-accented', 'var(--ods-field-border)']] },
   { selector: `${ZEN} [data-slot][role=switch][data-state=unchecked]`, declarations: [['--ui-bg-accented', 'var(--ods-stroke-strong)']] },
+  // The accented role is a card's hover edge, which zen would otherwise paint paler than the edge at rest.
+  { selector: `${PALE} ${FRAME}`, declarations: [['--ui-border', 'var(--ods-stroke-strong)'], ['--ui-border-accented', 'var(--ods-stroke-strong)']] },
+  { selector: `${PALE} :where(${FRAME}) > *`, declarations: [['--ui-border', 'var(--ods-border)'], ['--ui-border-accented', 'var(--ods-field-border)']] },
 ]
 
 // Forced colours drop the box-shadow these edges are drawn with; an outline replaces it until focus draws its own.
 export const NUXT_UI_FORCED = [
   { selector: `${ZEN} ${FIELD}:not(:focus-visible, :has(:focus-visible))`, declarations: [['outline', '1px solid'], ['outline-offset', '-1px']] },
+  { selector: `${PALE} ${RINGED.listbox}:not(:has(:focus-visible))`, declarations: [['outline', '1px solid'], ['outline-offset', '-1px']] },
+  // Its buttons do not move the focus outline to the prompt.
+  { selector: `${PALE} ${RINGED.prompt}:not(:has(:is(textarea, [contenteditable]):focus-visible))`, declarations: [['outline', '1px solid'], ['outline-offset', '-1px']] },
 ]
 
 // Parts that draw the focus of an element inside them (tags, date and time fields, rating, cards, linked
@@ -171,15 +188,102 @@ export const NUXT_UI_FOCUS = [
   },
 ]
 
+// shadcn/ui (the component library, for React, Vue and Svelte; not the ODS variant `shadcn`): its CSS variable contract.
+// Its `accent` and `muted` are hover and quiet washes, not brand colours.
+export const SHADCN_UI = [
+  ['--background', 'surface-0'],
+  ['--foreground', 'text'],
+  ['--card', 'bg-card'],
+  ['--card-foreground', 'text'],
+  ['--popover', 'bg-flyout'],
+  ['--popover-foreground', 'text'],
+  ['--primary', 'color-primary'],
+  ['--primary-foreground', 'text-on-primary'],
+  ['--secondary', 'surface-2'],
+  ['--secondary-foreground', 'text-strong'],
+  ['--muted', 'surface-2'],
+  ['--muted-foreground', 'text-muted'],
+  ['--accent', 'surface-3'],
+  ['--accent-foreground', 'text-strong'],
+  ['--destructive', 'fg-negative'],
+  ['--border', 'border'],
+  ['--input', 'field-border'],
+  ['--ring', 'stroke-focus'],
+  ['--chart-1', 'fg-primary'],
+  ['--chart-2', 'fg-positive'],
+  ['--chart-3', 'fg-warning'],
+  ['--chart-4', 'fg-accent'],
+  ['--chart-5', 'fg-info'],
+  ['--sidebar', 'sidebar-bg'],
+  ['--sidebar-foreground', 'sidebar-text'],
+  ['--sidebar-primary', 'color-primary'],
+  ['--sidebar-primary-foreground', 'text-on-primary'],
+  ['--sidebar-accent', 'surface-3'],
+  ['--sidebar-accent-foreground', 'text-strong'],
+  ['--sidebar-border', 'sidebar-border'],
+  ['--sidebar-ring', 'stroke-focus'],
+  ['--radius', 'radius-control'],
+]
+
+// Fonts are plain Tailwind variables: setting them on <html> is enough.
+export const SHADCN_UI_FONTS = [['--font-sans', 'font-family'], ['--font-heading', 'font-family'], ['--font-mono', 'font-family-mono']]
+
+// Tailwind theme names the components' utilities read, beyond that contract. Tailwind looks up
+// `--text-color-*` and `--background-color-*` before `--color-*`: `text-primary` is text on the page, and
+// `bg-input` / `bg-destructive` are fills, where the contract colour is an edge or text.
+// Each reads its own variable, so that the last column, the stock value, applies until <html> has its attributes.
+const tailwindCss = readFileSync(new URL('node_modules/tailwindcss/theme.css', ROOT), 'utf8')
+const stockShadow = (name) => tailwindCss.match(new RegExp(`^\\s*${name}: (.+);$`, 'm'))[1]
+export const SHADCN_UI_HOOKS = [
+  ...[['2xs', 'xs'], ['xs', 'xs'], ['sm', 'sm'], ['md', 'md'], ['lg', 'lg'], ['xl', 'lg'], ['2xl', 'lg']]
+    .map(([size, token]) => [`--shadow-${size}`, `shadow-${token}`, stockShadow(`--shadow-${size}`)]),
+  ['--text-color-primary', 'fg-primary', 'var(--primary)'],
+  ['--background-color-input', 'border', 'var(--input)'],
+  ['--background-color-destructive', 'fg-negative', 'var(--destructive)'],
+]
+export const shadcnUiHook = (name) => `--shadcn-ui${name.slice(1)}`
+
+// (0,1,1), unlayered: outweighs the `:root` and `.dark` blocks of a shadcn globals.css in any order.
+export const SHADCN_UI_SCOPE = 'html[data-ods-variant]'
+
+const inkWash = (percent) => `color-mix(in srgb, var(--ods-text) ${percent}%, var(--ods-surface-0))`
+const NO_SHADOW = '0 0 #0000'
+const shadowsOf = (tokens) => SHADCN_UI_HOOKS.filter(([, token]) => tokens.includes(token)).map(([name]) => [shadcnUiHook(name), NO_SHADOW])
+export const SHADCN_UI_RULES = [
+  // shadcn's new-york style puts white text on this fill at 60% opacity in dark.
+  { selector: `${SHADCN_UI_SCOPE}[data-ods-scheme=dark]`, declarations: [[shadcnUiHook('--background-color-destructive'), 'color-mix(in srgb, var(--ods-fg-negative) 60%, #000)']] },
+  // Ink surfaces are nearly the same paper: without a wash, a highlighted option barely shows and an active sidebar item not at all.
+  { selector: 'html[data-ods-variant=ink]', declarations: [
+    ...['--secondary', '--muted'].map((name) => [name, inkWash(8)]),
+    ...['--accent', '--sidebar-accent'].map((name) => [name, inkWash(12)]),
+    [shadcnUiHook('--background-color-input'), inkWash(40)],
+  ] },
+  // `none` inside Tailwind's box-shadow list would drop the ring too.
+  { selector: 'html:is([data-ods-variant=ink], [data-ods-variant=term])', declarations: shadowsOf(['shadow-xs', 'shadow-sm', 'shadow-md', 'shadow-lg']) },
+  { selector: 'html[data-ods-variant=one]', declarations: shadowsOf(['shadow-sm']) },
+  // This accent's error text is under 4.5:1 on its own 10% wash.
+  { selector: 'html[data-ods-variant=shadcn][data-ods-shadcn-accent=blue]:not([data-ods-scheme=dark])', declarations: [['--destructive', 'color-mix(in srgb, var(--ods-fg-negative) 95%, #000)']] },
+  // The thumb is page-coloured in light: on term's yellow track it would not show.
+  { selector: 'html[data-ods-variant=term] [data-slot=switch]:is([data-state=checked], [data-checked])', declarations: [['--background', 'var(--ods-text-on-primary)']] },
+]
+
 const SCHEMES = { dark: '[data-ods-scheme=dark]', light: ':root:not([data-ods-scheme=dark])' }
+const ODS_VARIANTS = {
+  ...Object.fromEntries(VARIANTS.map((v) => [`ods-${v}`, `[data-ods-variant=${v}]`])),
+  ...Object.fromEntries(Object.entries(SCHEMES).map(([s, selector]) => [`ods-${s}`, selector])),
+}
 const scope = (selector) => `(&:where(${selector}, ${selector} *))`
 
+// [theme name, token, namespace, key]
 export function tailwindEntries(names) {
   const entries = []
   for (const { namespace, match, exclude, key = (k) => k } of TAILWIND) {
     const found = names.filter((name) => match.test(name) && !exclude?.test(name))
     if (!found.length) throw new Error(`Tailwind ${namespace} rule ${match} matches no token`)
-    for (const name of found) entries.push([`--${namespace}-ods-${key(name.match(match)[1])}`, name])
+    for (const name of found) {
+      const themeKey = `ods-${key(name.match(match)[1])}`
+      entries.push([`--${namespace}-${themeKey}`, name, namespace, themeKey])
+    }
   }
   const seen = new Set()
   for (const [theme] of entries) {
@@ -205,36 +309,57 @@ const tableNames = (table) => table.map(([, s]) => (typeof s === 'string' ? s : 
 // Theme keys per Tailwind namespace, for the Nuxt UI twMerge config.
 function tailwindKeys(entries) {
   const keys = {}
-  for (const [theme] of entries) {
-    const [, namespace, key] = theme.match(/^--(color|radius|spacing|text|shadow)-(ods-.+)$/)
-    ;(keys[namespace] ??= []).push(key)
-  }
+  for (const [, , namespace, key] of entries) (keys[namespace] ??= []).push(key)
   return keys
+}
+
+// UnoCSS theme groups per Tailwind namespace.
+const UNO_GROUPS = { color: 'colors', radius: 'radius', spacing: 'spacing', text: 'text', shadow: 'shadow' }
+
+// preset-wind4 theme with the keys and values of the Tailwind theme.
+function unoTheme(entries) {
+  const theme = {}
+  for (const [, token, namespace, key] of entries) {
+    const value = `var(--ods-${token})`
+    ;(theme[UNO_GROUPS[namespace]] ??= {})[key] = namespace === 'text' ? { fontSize: value } : value
+  }
+  return theme
+}
+
+// preset-wind4 theme paths of the Tailwind defaults rebound to ODS.
+const unoFont = (name) => `var(--ods-${TAILWIND_DEFAULTS[name]})`
+const UNO_FONTS = {
+  font: { mono: unoFont('--font-mono') },
+  default: { font: { family: unoFont('--default-font-family') }, monoFont: { family: unoFont('--default-mono-font-family') } },
 }
 
 export function generate(names) {
   const tailwind = tailwindEntries(names)
-  const ruleNames = [NUXT_UI_MUTED, ...NUXT_UI_EDGES, ...NUXT_UI_FOCUS].flatMap((r) => r.declarations).flatMap(([, value]) => [...value.matchAll(/var\(--ods-([\w-]+)\)/g)].map((m) => m[1]))
-  requireNames(names, [...Object.values(TAILWIND_DEFAULTS), ...Object.values(CDN_FONTS), ...tableNames(DAISYUI), ...tableNames(NUXT_UI), ...ruleNames], 'adapter table')
+  const ruleNames = [NUXT_UI_MUTED, ...NUXT_UI_EDGES, ...NUXT_UI_FOCUS, ...SHADCN_UI_RULES].flatMap((r) => r.declarations).flatMap(([, value]) => [...value.matchAll(/var\(--ods-([\w-]+)\)/g)].map((m) => m[1]))
+  requireNames(names, [...Object.values(TAILWIND_DEFAULTS), ...Object.values(CDN_FONTS), ...tableNames(DAISYUI), ...tableNames(NUXT_UI), ...tableNames([...SHADCN_UI, ...SHADCN_UI_FONTS, ...SHADCN_UI_HOOKS]), ...ruleNames], 'adapter table')
   const theme = [
     ...tailwind.map(([theme, name]) => `  ${theme}: var(--ods-${name});`),
     ...Object.entries(TAILWIND_DEFAULTS).map(([theme, name]) => `  ${theme}: var(--ods-${name});`),
   ]
-  const variants = [
-    ...VARIANTS.map((v) => `@custom-variant ods-${v} ${scope(`[data-ods-variant=${v}]`)};`),
-    ...Object.entries(SCHEMES).map(([s, selector]) => `@custom-variant ods-${s} ${scope(selector)};`),
-  ]
+  const variants = Object.entries(ODS_VARIANTS).map(([name, selector]) => `@custom-variant ${name} ${scope(selector)};`)
   const cdnFonts = Object.entries(CDN_FONTS).map(([name, token]) => `  ${name}: var(--ods-${token});`).join('\n')
   const daisy = (indent) => DAISYUI.map(([name, source]) => `${indent}${name}: ${daisyValue(source)};`).join('\n')
   const nuxt = NUXT_UI.map(([name, source]) => `    ${name}: ${daisyValue(source)};`).join('\n')
-  const cssRules = (rules) => rules.map((r) => `  ${r.selector} {\n${r.declarations.map(([prop, value]) => `    ${prop}: ${value};`).join('\n')}\n  }`).join('\n\n')
-  const keys = JSON.stringify(tailwindKeys(tailwind), null, 2).replaceAll('"', "'")
+  const cssRules = (rules, indent = '  ') => rules.map((r) => `${indent}${r.selector} {\n${r.declarations.map(([prop, value]) => `${indent}  ${prop}: ${value};`).join('\n')}\n${indent}}`).join('\n\n')
+  const shadcnUi = [...SHADCN_UI, ...SHADCN_UI_FONTS, ...SHADCN_UI_HOOKS.map(([name, token]) => [shadcnUiHook(name), token])].map(([name, token]) => [name, `var(--ods-${token})`])
+  const shadcnUiTheme = SHADCN_UI_HOOKS.map(([name, , fallback]) => `  ${name}: var(${shadcnUiHook(name)}, ${fallback});`).join('\n')
+  const ts = (value) => JSON.stringify(value, null, 2).replaceAll("'", "\\'").replaceAll('"', "'")
   return {
     'tailwind/theme.css': `${HEADER}@theme inline {\n${theme.join('\n')}\n}\n\n${variants.join('\n')}\n`,
     'tailwind/dark.css': `${HEADER}@custom-variant dark ${scope(SCHEMES.dark)};\n`,
     'daisyui/theme.css': `${HEADER}@layer base {\n  :where(:root), [data-theme=ods] {\n${daisy('    ')}\n  }\n}\n`,
-    'nuxt-ui/theme.css': `${HEADER}@layer theme {\n  ${NUXT_UI_SCOPE} {\n${nuxt}\n  }\n\n  /* Zen: muted text halfway to body text, a step above dimmed. */\n${cssRules([NUXT_UI_MUTED])}\n\n  /* Zen: edges of fields and unchecked checks, and the track of a switch that is off, at 3:1 or more. */\n${cssRules(NUXT_UI_EDGES)}\n}\n\n/* Focus: every Nuxt UI part draws its indicator from the ODS focus tokens (3:1 against the page). */\n@layer utilities {\n${cssRules(NUXT_UI_FOCUS)}\n\n  /* Zen: forced colours drop the shadow that draws these edges. */\n  @media (forced-colors: active) {\n${cssRules(NUXT_UI_FORCED).replace(/^(?=.)/gm, '  ')}\n  }\n}\n`,
-    'src/nuxt-ui/theme-keys.ts': `${HEADER.replace('/*', '//').replace(' */', '')}export const ODS_TAILWIND_KEYS = ${keys} as const\n`,
+    'nuxt-ui/theme.css': `${HEADER}@layer theme {\n  ${NUXT_UI_SCOPE} {\n${nuxt}\n  }\n\n  /* Zen: muted text halfway to body text, a step above dimmed. */\n${cssRules([NUXT_UI_MUTED])}\n\n  /* Zen: edges of fields and unchecked checks, and the track of a switch that is off, at 3:1 or more.\n     Ink and zen: also the edges of file uploads, listboxes, chat prompts and cards with a hidden indicator. */\n${cssRules(NUXT_UI_EDGES)}\n}\n\n/* Focus: every Nuxt UI part draws its indicator from the ODS focus tokens (3:1 against the page). */\n@layer utilities {\n${cssRules(NUXT_UI_FOCUS)}\n\n  /* Zen, and ink for listboxes and chat prompts: forced colours drop the shadow that draws these edges. */\n  @media (forced-colors: active) {\n${cssRules(NUXT_UI_FORCED).replace(/^(?=.)/gm, '  ')}\n  }\n}\n`,
+    'shadcn/theme.css': `${HEADER}/* Bridge for shadcn/ui, shadcn-vue and shadcn-svelte components, in every ODS variant. */\n@custom-variant dark (&:is(${SCHEMES.dark} *));\n\n@theme inline {\n${shadcnUiTheme}\n}\n\n${cssRules([
+      { selector: SHADCN_UI_SCOPE, declarations: [...shadcnUi, ['font-family', 'var(--ods-font-family)']] },
+      ...SHADCN_UI_RULES,
+    ], '')}\n`,
+    'src/unocss/theme.ts': `${HEADER.replace('/*', '//').replace(' */', '')}export const ODS_UNO_THEME = ${ts(unoTheme(tailwind))}\n\nexport const ODS_UNO_FONTS = ${ts(UNO_FONTS)}\n\nexport const ODS_UNO_VARIANTS = ${ts({ ...ODS_VARIANTS, dark: SCHEMES.dark })}\n`,
+    'src/nuxt-ui/theme-keys.ts': `${HEADER.replace('/*', '//').replace(' */', '')}export const ODS_TAILWIND_KEYS = ${ts(tailwindKeys(tailwind))} as const\n`,
     'daisyui/cdn.css': `${HEADER}/* Root-scoped: overrides the bundled themes on <html> only; nested data-theme is unsupported. */\n:root[data-ods-variant] {\n  color-scheme: light;\n${daisy('  ')}\n${cdnFonts}\n}\n\n:root[data-ods-variant]${SCHEMES.dark} {\n  color-scheme: dark;\n}\n`,
   }
 }

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ODS sandbox: shadcn-svelte</title>
+    <link rel="stylesheet" href="./src/index.css" />
+  </head>
+  <body>
+    <header class="flex flex-wrap items-center gap-4 border-b p-4 text-sm">
+      <nav class="flex gap-4"><a href="./index.html">React</a><a href="./vue.html">Vue</a><a href="./svelte.html">Svelte</a></nav>
+      <label>Variant <select id="variant"></select></label>
+      <label>Scheme <select id="scheme"></select></label>
+    </header>
+    <div id="app" class="mx-auto max-w-3xl p-4"></div>
+    <script type="module" src="./src/theme.js"></script>
+    <script type="module" src="./src/svelte/main.ts"></script>
+  </body>
+</html>

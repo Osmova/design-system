@@ -1,4 +1,4 @@
-// Packs core and installs the tarball into fresh projects, with and without the tailwindcss peer.
+// Packs core and installs the tarball into fresh projects, with and without the optional peers.
 // Usage: node scripts/test-adapters-pack.mjs (run after build; needs the npm registry)
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 
 const core = fileURLToPath(new URL('../', import.meta.url))
 const pkg = JSON.parse(readFileSync(join(core, 'package.json'), 'utf8'))
-const ENTRIES = ['./tailwind', './tailwind/dark', './daisyui', './daisyui/cdn.css', './nuxt-ui', './nuxt-ui/theme.css', './css', './tokens.json',
+const ENTRIES = ['./tailwind', './tailwind/dark', './daisyui', './daisyui/cdn.css', './nuxt-ui', './nuxt-ui/theme.css', './shadcn/theme.css', './unocss', './css', './tokens.json',
   './nuxt-ui/skins/default', './nuxt-ui/skins/default.css', './nuxt-ui/skins/shadcn', './nuxt-ui/skins/shadcn.css']
 const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
 const work = mkdtempSync(join(tmpdir(), 'ods-pack-'))
@@ -31,12 +31,14 @@ try {
   run('pnpm', ['pack', '--pack-destination', work], core)
   const tarball = join(work, readdirSync(work).find((f) => f.endsWith('.tgz')))
   const listing = run('tar', ['-tzf', tarball])
-  for (const file of ['tailwind/theme.css', 'tailwind/dark.css', 'daisyui/theme.css', 'daisyui/cdn.css', 'nuxt-ui/theme.css', 'dist/nuxt-ui/index.js', 'dist/css/tokens.css',
+  for (const file of ['tailwind/theme.css', 'tailwind/dark.css', 'daisyui/theme.css', 'daisyui/cdn.css', 'nuxt-ui/theme.css', 'shadcn/theme.css', 'dist/unocss/index.js', 'dist/unocss/index.d.ts', 'dist/nuxt-ui/index.js', 'dist/css/tokens.css',
     'nuxt-ui/skins/default.css', 'nuxt-ui/skins/shadcn.css', 'dist/nuxt-ui/skins/default.js', 'dist/nuxt-ui/skins/shadcn.js']) assert.ok(listing.includes(`package/${file}\n`), file)
 
   const bare = project('without-peer', [tarball])
   assert.ok(!existsSync(join(bare, 'node_modules/tailwindcss')), 'tailwindcss was installed without being asked for')
   assert.ok(!existsSync(join(bare, 'node_modules/daisyui')), 'daisyui was installed without being asked for')
+  assert.ok(!existsSync(join(bare, 'node_modules/@unocss')), 'UnoCSS was installed without being asked for')
+  assert.equal(run('node', ['--input-type=module', '-e', "import { presetOds } from '@osmova/design-system/unocss'; console.log(presetOds().name)"], bare).trim(), '@osmova/design-system')
   const entries = resolveEntries(bare)
   for (const file of entries) assert.ok(existsSync(file), file)
   const cdn = readFileSync(entries[ENTRIES.indexOf('./daisyui/cdn.css')], 'utf8')
@@ -59,6 +61,26 @@ try {
     assert.ok(out.includes(expected), expected)
   }
   assert.ok(/\.btn\{/.test(out), 'daisyUI components compiled')
+
+  // The shadcn/ui bridge ahead of a stock globals.css.
+  writeFileSync(join(full, 'index.html'), '<div class="bg-primary text-primary shadow-md dark:bg-input/30"></div>')
+  writeFileSync(join(full, 'shadcn.css'), ['@import "@osmova/design-system/css";', '@import "tailwindcss";', '@import "@osmova/design-system/shadcn/theme.css";',
+    '@theme inline { --color-primary: var(--primary); --color-input: var(--input); }', ':root { --primary: red; }', '.dark { --primary: blue; }'].join('\n'))
+  run(join(full, 'node_modules/.bin/tailwindcss'), ['-i', 'shadcn.css', '-o', 'shadcn.out.css', '--minify'], full)
+  const shadcnUi = readFileSync(join(full, 'shadcn.out.css'), 'utf8')
+  for (const expected of ['.bg-primary{background-color:var(--primary)}', '.text-primary{color:var(--shadcn-ui-text-color-primary,var(--primary))}', '.shadow-md{--tw-shadow:var(--shadcn-ui-shadow-md,0 4px',
+    'html[data-ods-variant]{--background:var(--ods-surface-0)', ':is([data-ods-scheme=dark] *)']) assert.ok(shadcnUi.includes(expected), expected)
+
+  const uno = project('unocss', [tarball, ...['@unocss/core', '@unocss/preset-wind4'].map((name) => `${name}@${pkg.devDependencies[name]}`)])
+  const script = `import { createGenerator } from '@unocss/core'
+    import presetWind4 from '@unocss/preset-wind4'
+    import { presetOds } from '@osmova/design-system/unocss'
+    const uno = await createGenerator({ presets: [presetWind4(), presetOds()] })
+    console.log((await uno.generate('bg-ods-primary h-ods-control-md ods-win:order-1 dark:order-3')).css)`
+  const unoOut = run('node', ['--input-type=module', '-e', script], uno)
+  for (const expected of ['.bg-ods-primary{background-color:color-mix(in srgb, var(--ods-color-primary)', '--spacing-ods-control-md: var(--ods-control-size-md)',
+    ':is([data-ods-variant=win], [data-ods-variant=win] *){order:1;}', ':is([data-ods-scheme=dark], [data-ods-scheme=dark] *){order:3;}']) assert.ok(unoOut.includes(expected), expected)
+  console.log(`with @unocss/preset-wind4@${pkg.devDependencies['@unocss/preset-wind4']}: install ok, the packed preset generates ODS utilities`)
   console.log(`with tailwindcss@${tw} and daisyui@${pkg.devDependencies.daisyui}: install ok, Tailwind CLI compiles the packed entries`)
 } finally {
   rmSync(work, { recursive: true, force: true })

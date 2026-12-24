@@ -55,12 +55,227 @@ An app that shares its origin with other ODS apps can limit what it adopts. `sto
 | --- | --- |
 | `./tailwind` | Tailwind v4 theme with `ods`-namespaced names (`bg-ods-primary`, `rounded-ods-field`) and `ods-<variant>:` / `ods-dark:` variants |
 | `./tailwind/dark` | Opt-in: Tailwind's `dark:` follows `data-ods-scheme` |
+| `./unocss` | `presetOds()` for UnoCSS with `presetWind4()`: the same utility names and variants as the two entries above |
+| `./shadcn/theme.css` | The CSS variables of shadcn/ui, shadcn-vue and shadcn-svelte components, from the ODS tokens |
 | `./daisyui` | daisyUI 5 `ods` theme for the plugin path (`themes: false`) |
 | `./daisyui/cdn.css` | The same theme for the CDN path, loaded after daisyUI's `themes.css` |
 | `./nuxt-ui/theme.css` | Nuxt UI 4 `--ui-*` colours, text, backgrounds, borders and radius, and the focus indicator, from the ODS tokens |
-| `./nuxt-ui` | `mergeSkins()` and `odsTwMergeConfig` for Nuxt UI's `app.config.ts` |
+| `./nuxt-ui` | `mergeSkins()` and `odsTwMergeConfig` for Nuxt UI's `app/app.config.ts` |
 | `./nuxt-ui/skins/default`, `./nuxt-ui/skins/shadcn` | One variant's Nuxt UI skin (`ui` data) for `mergeSkins()`; Tier 1 components |
 | `./nuxt-ui/skins/default.css`, `./nuxt-ui/skins/shadcn.css` | That skin's variables, and the Tailwind `@source` for its classes |
+
+Every entry follows the same `<html>` attributes, so one controller themes several front ends the same way. What each one carries:
+
+| | Colours | Radius | Shadows | Fonts | Spacing and text sizes |
+| --- | --- | --- | --- | --- | --- |
+| `./tailwind`, `./unocss` | `ods-*` utilities | `rounded-ods-*` | `shadow-ods-*` | page font, `font-mono` | `*-ods-*` utilities |
+| `./shadcn/theme.css` | all components | from one base radius | `shadow-2xs` to `shadow-2xl` | page font, headings, `font-mono` | shadcn/ui's own |
+| `./daisyui` | all components | box, field, selector | none (`--depth: 0`) | with `./tailwind`, or `cdn.css` | control height only |
+| `./nuxt-ui/theme.css` | all components | from one base radius | Nuxt UI's own | with `./tailwind` | Nuxt UI's own |
+
+None of these themes redraws components: the hand-drawn strokes and fill patterns of `ink` and the full relief of `zen` (raised keys,
+sunken tracks) exist only in the Quasar adapter. The core loads no font files; load the fonts your variants name yourself.
+Where a shadow token is `none` (nearly all of them in `ink` and `term`, `sm` and `4` in `one`), a `shadow-ods-*` class also
+cancels a `ring-*` class on the same element; the shadcn/ui bridge does not have this limit.
+
+## daisyUI without a build
+
+```html
+<!doctype html>
+<html lang="en" data-ods-default-variant="zen" data-ods-default-mode="system">
+<head>
+  <script src="https://cdn.jsdelivr.net/npm/@osmova/design-system@1.0.0-alpha.2/dist/bootstrap.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@osmova/design-system@1.0.0-alpha.2/dist/css/tokens.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5.7.50/daisyui.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5.7.50/themes.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@osmova/design-system@1.0.0-alpha.2/daisyui/cdn.css">
+</head>
+<body>
+  <button class="btn btn-primary">Save</button>
+</body>
+</html>
+```
+
+The script sets the variant and scheme on `<html>` before the first paint. It must stay in the head, before the stylesheets.
+`cdn.css` must come after daisyUI's `themes.css`. To let people switch, load the controller from the Runtime section.
+
+## shadcn/ui, shadcn-vue, shadcn-svelte
+
+`@osmova/design-system/shadcn/theme.css` themes components copied by the shadcn command-line tools, without editing them.
+One file serves the three libraries, because they share the same CSS variables and Tailwind CSS v4. It is not the ODS variant
+named `shadcn`: the bridge works in all eight variants, and `shadcn` is the one that looks like shadcn/ui's own default theme.
+
+Add two imports to the `globals.css` (or `index.css`, `app.css`) that `init` wrote, and keep the rest of the file:
+
+```css
+@import "@osmova/design-system/css";
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css"; /* if `init` wrote it */
+@import "@osmova/design-system/shadcn/theme.css";
+```
+
+The bridge outweighs the `:root` and `.dark` values of that file, so its place among the imports does not matter. Then start
+the controller with `darkClass: 'dark'`: the generated file declares `dark:` on the `.dark` class, and this keeps that class on
+the ODS scheme. Remove any other theme switcher (`next-themes`, `mode-watcher`, `useColorMode`): it would write the same class.
+
+React:
+
+```tsx
+// src/main.tsx
+import { createDesignController } from '@osmova/design-system'
+
+export const theme = createDesignController({ mode: 'system', variant: 'zen', darkClass: 'dark' })
+theme.start()
+// later: theme.set({ variant: 'ink', mode: 'dark' })
+```
+
+Vue:
+
+```ts
+// src/main.ts
+import { createDesignSystem } from '@osmova/design-system/vue'
+
+createApp(App).use(createDesignSystem({ mode: 'system', variant: 'zen', darkClass: 'dark' })).mount('#app')
+```
+
+Svelte:
+
+```svelte
+<!-- src/routes/+layout.svelte -->
+<script>
+  import { onMount } from 'svelte'
+  import { createDesignController } from '@osmova/design-system'
+
+  let { children } = $props()
+  const theme = createDesignController({ mode: 'system', variant: 'zen', darkClass: 'dark' })
+  onMount(() => { theme.start(); return () => theme.destroy() })
+</script>
+
+{@render children()}
+```
+
+With server rendering, put `themeBootstrapSource()` with the same options in an inline head script, as in the Nuxt UI section:
+until `<html>` has its `data-ods-*` attributes, the page keeps shadcn/ui's own look.
+
+- `accent` is shadcn/ui's hover and selection wash, and reads `--ods-surface-3`, not the ODS accent colour. For ODS role
+  colours, add `./tailwind` and use `bg-ods-accent`.
+- `primary` is the solid fill. `text-primary` reads the text-grade `--ods-fg-primary`, so links stay legible in `term`.
+- `bg-input` and `bg-destructive` read fill-grade colours; `border-input`, `border-destructive` and `text-destructive` read `--input` and `--destructive`.
+- `shadow-sm`, `shadow-md` and the other sizes are the ODS shadows; a shadow colour or opacity class (`shadow-red-500`, `shadow-md/50`) has no effect on them.
+- `--radius` is the control radius; cards and dialogs use shadcn/ui's multiples of it, not `--ods-radius-box`.
+- The page font and `font-heading` follow ODS. If you use the `font-sans` class itself, delete the `--font-sans` line of the generated file.
+- On `ink` every role but `destructive` is the same ink, charts included; elsewhere some of the five chart colours can be equal.
+- To change one value, set the ODS token, or the shadcn/ui variable in an `html[data-ods-variant]` rule after the import.
+
+Computed from the shipped values, in every variant, palette and scheme: text on its surface reaches 4.5:1, error text on its
+resting wash included, and the opaque focus edge, the thumb of a switch that is on, the invalid edge in light and the chart
+colours 3:1. What shadcn/ui paints at partial opacity in other states is not covered: the wide ring around the focus edge
+(2.1:1 in `default` light), muted text on the `accent` wash (3.9:1 in `glass`, 4.4:1 in `default` light), the invalid edge
+in dark (2.3:1 in `shadcn`), the label of a hovered destructive button in light (3.8:1 in `shadcn`). An inactive tab
+(`text-foreground/60`) is under 4.5:1 in light in every variant but `shadcn` and black `ink` (2.8:1 in `default`), and so is
+the label of a hovered primary button (`bg-primary/80`) in some variants (3.6:1 in `default`). A destructive button draws
+its focus at 20 to 40% opacity. Field edges are under 3:1 in `default`, `win`, `shadcn` and `zen`, and the track of a switch
+that is off in most variants, as in shadcn/ui. In `term` light, a checked checkbox or switch is 1.5:1 against the page: its
+mark or thumb carries the state.
+
+## UnoCSS
+
+```bash
+pnpm add -D unocss @unocss/preset-wind4
+```
+
+```ts
+// uno.config.ts
+import { defineConfig, presetWind4 } from 'unocss'
+import { presetOds } from '@osmova/design-system/unocss'
+
+export default defineConfig({
+  presets: [presetWind4({ preflights: { reset: true } }), presetOds()],
+})
+```
+
+```ts
+// vite.config.ts
+import UnoCSS from 'unocss/vite'
+import { defineConfig } from 'vite'
+
+export default defineConfig({ plugins: [UnoCSS()] }) // next to your framework's plugin
+```
+
+```ts
+// main.ts
+import '@osmova/design-system/css'
+import 'virtual:uno.css'
+```
+
+`bg-ods-primary`, `rounded-ods-field`, `h-ods-control-md`, `text-ods-body`, `shadow-ods-md`, `ods-zen:` and `ods-dark:` mean what they
+mean in Tailwind, because both are generated from one table. `dark:` and `not-dark:` always follow `data-ods-scheme` here; `light:` and `.dark:`
+stay `presetWind4`'s own. As with that preset's `dark:`, a utility under one of these variants outweighs a plain or `md:` one and
+weighs as much as a `hover:` one, where Tailwind goes by order. When two of them set the same property, stack them:
+`ods-zen:dark:bg-ods-bg-card`, `dark:hover:bg-ods-bg-card-hover`. The default font and `font-mono` read the ODS fonts. Only `presetWind4` is supported, not `presetWind3`. `group-dark:`, `group-ods-zen:` and other `group-*` or `peer-*` forms of these variants exist only in Tailwind.
+
+## Headless libraries
+
+Radix, Base UI and Reka UI ship behaviour without styles, so they need no ODS adapter: put the Tailwind classes on their parts.
+
+```css
+@import "@osmova/design-system/css";
+@import "tailwindcss";
+@import "@osmova/design-system/tailwind";
+```
+
+Start the controller as in [Runtime](#runtime). The parts used here carry the same ARIA and data attributes in the three libraries, so one set of classes serves them all:
+
+```ts
+// classes.ts
+export const SWITCH = 'group inline-flex h-6 w-10 shrink-0 items-center rounded-ods-full border border-ods-stroke-strong bg-ods-surface-0 px-[3px] aria-checked:bg-ods-primary data-disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ods-stroke-focus'
+export const THUMB = 'block size-4 rounded-ods-full bg-ods-stroke-strong ltr:group-aria-checked:translate-x-4 rtl:group-aria-checked:-translate-x-4 group-aria-checked:bg-ods-text-on-primary forced-colors:bg-[ButtonText]!'
+```
+
+Radix:
+
+```tsx
+import { Switch } from 'radix-ui'
+import { SWITCH, THUMB } from './classes'
+
+<Switch.Root aria-label="Wifi" className={SWITCH}><Switch.Thumb className={THUMB} /></Switch.Root>
+```
+
+Base UI:
+
+```tsx
+import { Switch } from '@base-ui/react/switch'
+import { SWITCH, THUMB } from './classes'
+
+<Switch.Root aria-label="Wifi" className={SWITCH}><Switch.Thumb className={THUMB} /></Switch.Root>
+```
+
+Reka UI:
+
+```vue
+<script setup>
+import { SwitchRoot, SwitchThumb } from 'reka-ui'
+import { SWITCH, THUMB } from './classes'
+</script>
+
+<template>
+  <SwitchRoot aria-label="Wifi" :class="SWITCH"><SwitchThumb :class="THUMB" /></SwitchRoot>
+</template>
+```
+
+[`apps/sandbox-headless`](https://github.com/Osmova/design-system/tree/develop/apps/sandbox-headless) has one page per library with
+buttons, text fields, a select, checkboxes, switches, tabs, a menu, a popover and a dialog, and
+[one file of classes](https://github.com/Osmova/design-system/blob/develop/apps/sandbox-headless/src/classes.ts) to copy. It is an example, not a package entry.
+
+- Popups render at the end of `<body>`. They are themed because the controller sets its attributes on `<html>`.
+- Put `isolate` on your app root, as Base UI's setup guide asks, so that no `z-index` in the page covers a popup.
+- Use `border-ods-stroke-strong` for control edges. `border-ods-border` is for dividers and popups: it reaches 3:1 only in `term`.
+- Keep that border on a checked control: in `term` light the primary fill alone is 1.49:1 against the page.
+- `bg-ods-surface-2` is at most 1.37:1 against the popup, so the highlighted option or menu item also needs its outline.
+
+Tested in every variant, in light and dark, with the default palettes: the three pages paint the same colours, enabled text reaches 4.5:1, and focus outlines, control edges
+(the filled button has none), check marks and switch thumbs 3:1.
 
 ## Nuxt UI
 
@@ -114,10 +329,10 @@ Import order matters: the bridge must come after Nuxt UI.
 ```
 
 `./tailwind` is optional; it adds the `ods`-namespaced utilities. If you use them in Nuxt UI's `ui` props or
-`app.config.ts`, register them with Nuxt UI's class merge so `text-ods-caption` is not taken for a colour:
+`app/app.config.ts`, register them with Nuxt UI's class merge so `text-ods-caption` is not taken for a colour:
 
 ```ts
-// app.config.ts
+// app/app.config.ts
 import { mergeSkins } from '@osmova/design-system/nuxt-ui'
 
 export default defineAppConfig({ ui: mergeSkins([], { /* your own ui config */ }) })
@@ -126,7 +341,7 @@ export default defineAppConfig({ ui: mergeSkins([], { /* your own ui config */ }
 To skin a variant, merge its skin and import its CSS (each skin you merge needs its CSS):
 
 ```ts
-// app.config.ts
+// app/app.config.ts
 import { mergeSkins } from '@osmova/design-system/nuxt-ui'
 import { defaultSkin } from '@osmova/design-system/nuxt-ui/skins/default'
 
@@ -196,15 +411,27 @@ On `zen` the edges of input and select fields, unchecked checkboxes and radios, 
 `--ods-surface-3` are under 3:1. The bridge rebinds `--ui-border-accented` and `--ui-bg-accented` on those controls, and
 resets the first on what they contain: neutral buttons, badges and tags, inside a field or not, and progress tracks keep
 the mapped colours. A button that an app gives `aria-haspopup="listbox"` counts as a select and gets the strong edge.
-FileUpload, Listbox, ChatPrompt and a radio or checkbox card with `indicator="hidden"` read `--ui-border`, which stays
-under 3:1. Under forced colours, which drop the shadow these edges are drawn with, zen fields, checkboxes and radios draw
-an outline instead.
 
-These two variables are set on the control itself, so a value set on `<html>` or on any container no longer reaches it, nor
+On `zen` and `ink`, whose dividers are pale, the edges of FileUpload, Listbox, ChatPrompt (`outline` and `subtle`) and a
+radio or checkbox card or table with `indicator="hidden"` read `--ods-stroke-strong` too: 3.5:1 or more on zen and 9.4:1 or
+more on ink, on `--ods-surface-0` to `--ods-surface-3`, in both schemes and every ink colour. The bridge rebinds
+`--ui-border` on those controls, with `--ui-border-accented` for a card's hover edge, and resets both on what they contain.
+Dividers, cards, tables and cards that show their indicator keep the pale `--ods-border`. A disabled control keeps the strong
+edge at Nuxt UI's reduced opacity, and a checked card Nuxt UI's half-strength role colour,
+which in primary computes to about 2.7:1 in light on `zen` and on charcoal and navy `ink`; `highlight` gives it the full colour. On the
+other variants these edges stay `--ods-border`. Nuxt UI blurs what is behind a ChatPrompt, its own edge included, so the
+stronger edge leaves a faint halo inside its rounded corners.
+
+Under forced colours, which drop the shadow that draws an edge, an outline replaces it on zen fields, checkboxes and radios,
+and on Listbox and ChatPrompt in zen and ink.
+
+These variables are set on the control itself, so a value set on `<html>` or on any container no longer reaches it, nor
 does one set through `class` where Nuxt UI puts `class` on a wrapper (Input, Textarea, Checkbox, Switch…). The tags,
-buttons and badges inside a field ignore a container's `--ui-border-accented` too. To change the
+buttons and badges inside a field, and what a control above contains, ignore a container's value too. To change the
 edge everywhere, set `--ods-stroke-strong`; for one control, use its base slot:
-`<UInput :ui="{ base: '[--ui-border-accented:red]' }" />`, or a `ring-*` class there.
+`<UInput :ui="{ base: '[--ui-border-accented:red]' }" />`, or a `ring-*` class there. FileUpload takes `--ui-border` on
+its `base` slot; Listbox, ChatPrompt and Checkbox cards on `root`, and RadioGroup cards on `item`.
+The hover edge of a card is `--ui-border-accented`, on the same slot.
 
 `--ui-text-dimmed` reads `--ods-field-placeholder`, which equals `--ods-text-muted` in every shipped variant, so dimmed
 and muted text look the same: intended, because ODS has no text grade below muted that keeps 4.5:1 against the page.
@@ -213,9 +440,8 @@ On `zen` the bridge separates them the other way: `--ui-text-muted` is halfway b
 To go back, set `--ui-text-muted: var(--ods-text-muted)` in an unlayered `html[data-ods-variant=zen]` rule.
 A variant that sets a lighter placeholder changes dimmed text with it. `--ui-text-toned` equals `--ui-text` the same way.
 On the `ink` variant every role but `error` uses its single ink, so Nuxt UI colour props do not tell them apart. Its
-dividers are pencil-light, so FileUpload, Listbox, ChatPrompt and cards with `indicator="hidden"`, which read `--ui-border`,
-have an edge under 3:1 (about 2.1:1 in light, 2.5:1 in dark). For full-ink edges and dividers, set
-`--ui-border: var(--ods-stroke-strong)` in an unlayered `html[data-ods-variant=ink]` rule.
+dividers are pencil-light (about 2.1:1 in light, 2.5:1 in dark). For full-ink dividers, set
+`--ods-border: var(--ods-stroke-strong)` in an unlayered `html[data-ods-variant=ink]` rule.
 
 ## Sass
 

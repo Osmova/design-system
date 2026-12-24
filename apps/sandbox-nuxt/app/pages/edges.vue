@@ -1,0 +1,39 @@
+<script setup lang="ts">
+// Edge gate only: parts that draw their edge with the default border, and dividers and cards that must not follow them.
+const items = ['One', 'Two']
+const entries = items.map((label) => ({ label }))
+const groups = [entries, [{ label: 'Other' }]]
+const rows = [{ name: 'Ada' }, { name: 'Grace' }]
+</script>
+
+<template>
+  <main class="flex flex-col items-start gap-4 p-4">
+    <div id="edge-file"><UFileUpload label="Drop files" position="inside" layout="list" multiple class="w-72" /></div>
+    <div id="edge-file-button"><UFileUpload variant="button" /></div>
+    <div id="edge-file-highlight"><UFileUpload label="Drop files" highlight class="w-72" /></div>
+    <div id="edge-file-disabled"><UFileUpload label="Drop files" disabled class="w-72" /></div>
+    <UFormField id="edge-file-invalid" label="File" error="Add a file"><UFileUpload label="Drop files" class="w-72" /></UFormField>
+    <div id="edge-listbox"><UListbox :items="groups" value-key="label" filter class="w-48" /></div>
+    <div id="edge-listbox-plain"><UListbox :items="entries" value-key="label" class="w-48" /></div>
+    <div id="edge-listbox-highlight"><UListbox :items="entries" value-key="label" highlight class="w-48" /></div>
+    <UFormField id="edge-listbox-invalid" label="List" error="Pick one"><UListbox :items="entries" value-key="label" class="w-48" /></UFormField>
+    <div id="edge-prompt">
+      <UChatPrompt :autofocus="false" class="w-72">
+        <template #header><USeparator /></template>
+        <template #footer><UButton size="xs" label="Attach" /></template>
+      </UChatPrompt>
+    </div>
+    <div id="edge-prompt-subtle"><UChatPrompt :autofocus="false" variant="subtle" class="w-72" /></div>
+    <div id="edge-prompt-soft"><UChatPrompt :autofocus="false" variant="soft" class="w-72" /></div>
+    <div id="edge-checkbox"><UCheckbox variant="card" indicator="hidden" label="Card" class="w-48" /></div>
+    <div id="edge-checkbox-checked"><UCheckbox variant="card" indicator="hidden" label="Card" :default-value="true" class="w-48" /></div>
+    <div id="edge-checkbox-group"><UCheckboxGroup variant="table" indicator="hidden" :items="items" /></div>
+    <div id="edge-checkbox-visible"><UCheckbox variant="card" label="Card" class="w-48" /></div>
+    <div id="edge-radio"><URadioGroup variant="card" indicator="hidden" :items="items" /></div>
+    <div id="edge-radio-table"><URadioGroup variant="table" indicator="hidden" :items="items" /></div>
+    <div id="edge-radio-visible"><URadioGroup variant="card" :items="items" /></div>
+    <div id="edge-card"><UCard class="w-72"><template #header>Title</template>Text</UCard></div>
+    <div id="edge-separator" class="w-72"><USeparator /></div>
+    <div id="edge-table"><UTable :data="rows" class="w-72" /></div>
+  </main>
+</template>

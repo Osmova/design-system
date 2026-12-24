@@ -1,0 +1,35 @@
+{
+  "name": "@osmova/ods-sandbox-headless",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Consumer sandbox: Radix, Base UI and Reka UI primitives styled only with the ODS Tailwind classes.",
+  "scripts": {
+    "dev": "pnpm -C ../../packages/core build && vite --host 127.0.0.1 --port 4329 --strictPort",
+    "build": "pnpm -C ../../packages/core build && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4329 --strictPort",
+    "typecheck": "vue-tsc -p tsconfig.json",
+    "test": "pnpm build && playwright test"
+  },
+  "dependencies": {
+    "@base-ui/react": "1.10.0",
+    "@osmova/design-system": "workspace:*",
+    "radix-ui": "1.9.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "reka-ui": "2.12.0",
+    "vue": "3.5.43"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.61.0",
+    "@tailwindcss/vite": "4.3.3",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "5.2.0",
+    "@vitejs/plugin-vue": "6.0.9",
+    "tailwindcss": "4.3.3",
+    "typescript": "5.9.3",
+    "vite": "7.3.7",
+    "vue-tsc": "3.3.12"
+  }
+}

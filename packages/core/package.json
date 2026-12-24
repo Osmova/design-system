@@ -14,7 +14,8 @@
     "tokens",
     "tailwind",
     "daisyui",
-    "nuxt-ui"
+    "nuxt-ui",
+    "shadcn"
   ],
   "exports": {
     ".": {
@@ -47,6 +48,11 @@
     "./tailwind/dark": "./tailwind/dark.css",
     "./daisyui": "./daisyui/theme.css",
     "./daisyui/cdn.css": "./daisyui/cdn.css",
+    "./shadcn/theme.css": "./shadcn/theme.css",
+    "./unocss": {
+      "types": "./dist/unocss/index.d.ts",
+      "import": "./dist/unocss/index.js"
+    },
     "./nuxt-ui": {
       "types": "./dist/nuxt-ui/index.d.ts",
       "import": "./dist/nuxt-ui/index.js"
@@ -81,6 +87,7 @@
     "test:nuxt-ui": "node --test tests/nuxt-ui/*.test.mjs",
     "verify:adapters": "node scripts/build-adapters.mjs --check && node --test scripts/test-adapters.mjs",
     "test:adapters:browser": "pnpm -C ../../apps/sandbox-daisyui test",
+    "test:shadcn-ui:browser": "pnpm -C ../../apps/sandbox-shadcn test",
     "test:adapters:pack": "node scripts/test-adapters-pack.mjs",
     "check:quasar-parity": "node scripts/check-quasar-parity.mjs",
     "check:packed-quasar-scss": "node scripts/check-packed-quasar-scss.mjs",
@@ -104,6 +111,8 @@
   "devDependencies": {
     "@playwright/test": "^1.48.0",
     "@types/node": "^24.19.1",
+    "@unocss/core": "66.14.0",
+    "@unocss/preset-wind4": "66.14.0",
     "css-tree": "3.2.1",
     "esbuild": "0.27.7",
     "postcss": "^8.5.32",
@@ -118,11 +127,15 @@
     "node": ">=20.19 <27"
   },
   "peerDependencies": {
+    "@unocss/preset-wind4": "^66.14.0",
     "daisyui": "~5.7.50",
     "tailwindcss": "^4",
     "vue": "^3.4"
   },
   "peerDependenciesMeta": {
+    "@unocss/preset-wind4": {
+      "optional": true
+    },
     "daisyui": {
       "optional": true
     },

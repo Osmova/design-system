@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>ODS sandbox: Base UI</title>
+    <link rel="stylesheet" href="./src/index.css" />
+  </head>
+  <body class="bg-ods-surface-0 text-ods-body text-ods-text">
+    <header class="flex flex-wrap items-center gap-ods-md border-b border-ods-border p-ods-md">
+      <nav class="flex flex-wrap gap-ods-md text-ods-fg-primary underline"><a href="./index.html">Radix</a><a href="./base-ui.html">Base UI</a><a href="./reka.html">Reka UI</a></nav>
+      <label>Variant <select id="variant" class="rounded-ods-field border border-ods-stroke-strong bg-ods-surface-0 p-1"></select></label>
+      <label>Scheme <select id="scheme" class="rounded-ods-field border border-ods-stroke-strong bg-ods-surface-0 p-1"></select></label>
+    </header>
+    <div id="app" class="isolate mx-auto max-w-xl p-ods-md"></div>
+    <script type="module" src="./src/theme.js"></script>
+    <script type="module" src="./src/base-ui.tsx"></script>
+  </body>
+</html>

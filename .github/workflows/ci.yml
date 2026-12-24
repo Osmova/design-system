@@ -66,6 +66,30 @@ jobs:
       - run: pnpm -C packages/core test:adapters:pack
       - run: pnpm -C packages/core test:adapters:browser
 
+  shadcn-ui:
+    runs-on: ubuntu-latest
+    name: adapters (shadcn/ui in React, Vue and Svelte)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          browser: 'true'
+      - run: pnpm -C apps/sandbox-shadcn typecheck
+      # Builds core and the sandbox of unmodified shadcn/ui components, then compares the three frameworks.
+      - run: pnpm -C packages/core test:shadcn-ui:browser
+
+  headless:
+    runs-on: ubuntu-latest
+    name: examples (Radix, Base UI and Reka UI on Tailwind)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          browser: 'true'
+      - run: pnpm -C apps/sandbox-headless typecheck
+      # Builds core and the three example pages, then compares them in every variant.
+      - run: pnpm -C apps/sandbox-headless test
+
   sandbox-nuxt:
     runs-on: ubuntu-latest
     name: sandbox (Nuxt UI, packed core)

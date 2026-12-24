@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Added
+
+- **shadcn/ui bridge** — `@osmova/design-system/shadcn/theme.css` themes unmodified shadcn/ui, shadcn-vue and shadcn-svelte
+  components in all eight variants, in light and dark. It is separate from the ODS variant named `shadcn`.
+- **UnoCSS preset** — `@osmova/design-system/unocss` exports `presetOds()`, which gives `presetWind4()` the utilities and
+  variants of the Tailwind theme. `@unocss/preset-wind4` is an optional peer dependency.
+- **Headless library examples** — `apps/sandbox-headless` styles Radix, Base UI and Reka UI parts with the ODS Tailwind
+  classes only, from one shared file of class strings. They are examples to copy: there is no new package entry.
+
+### Fixed
+
+- **Pale control edges on Nuxt UI, `ink` and `zen`** — FileUpload, Listbox, ChatPrompt and radio or checkbox cards with a hidden indicator now have an edge of 3:1 or more; dividers, cards and tables stay light.
+
 ## [1.0.0-alpha.2] — 2026-12-23
 
 A new look for `zen` and `ink` in both packages, from 0.13.0 and with its 0.12.2 fixes: the entries below use the 0.x names
