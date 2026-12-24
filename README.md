@@ -26,6 +26,6 @@ pnpm build
 pnpm gallery:test
 ```
 
-Releases use [changesets](https://github.com/changesets/changesets) in `alpha` pre mode: `pnpm changeset`, then `pnpm changeset version`.
+See [RELEASING.md](RELEASING.md) to publish a version.
 
 MIT licensed.

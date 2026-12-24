@@ -9,6 +9,7 @@
     "./dist/bootstrap.js"
   ],
   "files": [
+    "CHANGELOG.md",
     "dist",
     "scss",
     "tokens",
@@ -79,12 +80,13 @@
     "check:adapters": "node scripts/build-adapters.mjs --check",
     "extract:012": "node scripts/extract-012.mjs",
     "check:sync": "node scripts/extract-012.mjs --diff",
-    "test": "pnpm -C ../quasar build && pnpm build && pnpm test:tokens && pnpm test:runtime && pnpm test:nuxt-ui",
+    "test": "pnpm -C ../quasar build && pnpm build && pnpm test:tokens && pnpm test:runtime && pnpm test:nuxt-ui && pnpm test:docs",
     "test:tokens": "node --test scripts/test-tokens.mjs",
     "test:tokens:browser": "node scripts/test-tokens-browser.mjs",
     "test:runtime": "node --test tests/runtime/*.test.mjs && node tests/runtime/csp-browser.mjs",
     "test:adapters": "node --test scripts/test-adapters.mjs",
     "test:nuxt-ui": "node --test tests/nuxt-ui/*.test.mjs",
+    "test:docs": "node --test tests/docs/*.test.mjs",
     "verify:adapters": "node scripts/build-adapters.mjs --check && node --test scripts/test-adapters.mjs",
     "test:adapters:browser": "pnpm -C ../../apps/sandbox-daisyui test",
     "test:shadcn-ui:browser": "pnpm -C ../../apps/sandbox-shadcn test",
@@ -92,7 +94,8 @@
     "check:quasar-parity": "node scripts/check-quasar-parity.mjs",
     "check:packed-quasar-scss": "node scripts/check-packed-quasar-scss.mjs",
     "pack:dry": "npm pack --dry-run --json",
-    "prepack": "pnpm build"
+    "prepack": "pnpm build",
+    "prepublishOnly": "pnpm verify:adapters && pnpm test && pnpm test:adapters:pack"
   },
   "publishConfig": {
     "access": "public"

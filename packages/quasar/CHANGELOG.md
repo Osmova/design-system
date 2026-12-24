@@ -6,17 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
-The shadcn/ui bridge, the UnoCSS preset, the headless examples and the Nuxt UI edges are about `@osmova/design-system`. Everything
-else is about `@osmova/quasar-design-system`: there, **shadcn** is the ODS variant, not the shadcn/ui library.
+Changes to `@osmova/design-system` are now in [its own changelog](https://github.com/Osmova/design-system/blob/develop/packages/core/CHANGELOG.md). Here, **shadcn** is the ODS variant, not
+the shadcn/ui library.
 
 ### Added
 
-- **shadcn/ui bridge** — `@osmova/design-system/shadcn/theme.css` themes unmodified shadcn/ui, shadcn-vue and shadcn-svelte
-  components in all eight variants, in light and dark. It is separate from the ODS variant named `shadcn`.
-- **UnoCSS preset** — `@osmova/design-system/unocss` exports `presetOds()`, which gives `presetWind4()` the utilities and
-  variants of the Tailwind theme. `@unocss/preset-wind4` is an optional peer dependency.
-- **Headless library examples** — `apps/sandbox-headless` styles Radix, Base UI and Reka UI parts with the ODS Tailwind
-  classes only, from one shared file of class strings. They are examples to copy: there is no new package entry.
 - **Field label positions in every variant** — `ods-field--label-top`, `--label-border` and `--label-inside` on a field,
   `ods-fields--label-*` on a form or the body. `--label-static` and `--label-animated` turn the label motion off or on.
   `ods-field--float` and `ods-field--stacked-animated`, which only worked in `win`, now work everywhere.
@@ -37,7 +31,6 @@ else is about `@osmova/quasar-design-system`: there, **shadcn** is the ODS varia
 
 ### Fixed
 
-- **Pale control edges on Nuxt UI, `ink` and `zen`** — FileUpload, Listbox, ChatPrompt and radio or checkbox cards with a hidden indicator now have an edge of 3:1 or more; dividers, cards and tables stay light.
 - **shadcn**: the label of a disabled field lines up with the other labels.
 - A field label is readable on a `bg-primary` or other role-coloured surface (**win**, **shadcn**), and inside a field
   with a role `bg-color`.
