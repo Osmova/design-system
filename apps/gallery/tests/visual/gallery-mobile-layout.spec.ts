@@ -67,7 +67,8 @@ for (const variant of CANONICAL_VARIANTS) for (const mode of ['light', 'dark'] a
       await expect(pagination.locator('[aria-current="page"]')).toHaveAttribute('aria-label', '3')
       await pagination.getByRole('button', { name: 'Next page', exact: true }).click()
       await expect(pagination.locator('[aria-current="page"]')).toHaveAttribute('aria-label', '4')
-      await pagination.getByRole('button', { name: 'Last page', exact: true }).click()
+      // Phones reach the last page through its number.
+      await pagination.getByRole('button', { name: info.project.name === 'mobile' ? '128' : 'Last page', exact: true }).click()
       await expect(pagination.locator('[aria-current="page"]')).toHaveAttribute('aria-label', '128')
     }
     await waitForThemePaint(page)
@@ -79,11 +80,12 @@ for (const variant of CANONICAL_VARIANTS) for (const mode of ['light', 'dark'] a
     }
   })
 
-  test(`components pagination keeps every control apart ${variant}/${mode}`, async ({ page }) => {
+  test(`components pagination keeps every control apart ${variant}/${mode}`, async ({ page }, info) => {
     await page.goto('/#components')
     await applyTheme(page, mode, variant)
     const pagination = page.locator('[data-test="qds-pagination"]')
-    await expect(pagination.locator('button')).toHaveCount(11)
+    // Phones show three pages with the first, last, previous and next controls, plus the page gaps.
+    await expect(pagination.locator('button')).toHaveCount(info.project.name === 'mobile' ? 9 : 11)
     expect(await paginationOverlaps(pagination), 'touch-size controls must not overlap').toEqual([])
     const bounds = await pagination.evaluate(element => {
       const host = element.getBoundingClientRect()

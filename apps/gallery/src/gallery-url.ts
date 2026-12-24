@@ -8,7 +8,7 @@ import {
   type ShadcnBaseColor,
 } from '@osmova/quasar-design-system'
 
-const docTabs = ['overview', 'runtime', 'quasar', 'tailwind', 'daisyui', 'nuxt-ui'] as const
+const docTabs = ['overview', 'runtime', 'quasar', 'tailwind', 'daisyui', 'nuxt-ui', 'shadcn-ui', 'unocss', 'headless'] as const
 const demoTabs = ['tokens', 'typography', 'compare', 'components', 'forms', 'apps', 'catalog', 'variants', 'scenes', 'plugins', 'window', 'icons', 'fonts'] as const
 const tabs = [...docTabs, ...demoTabs] as const
 export type GalleryTab = typeof tabs[number]

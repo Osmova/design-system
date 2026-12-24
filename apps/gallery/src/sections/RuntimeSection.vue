@@ -83,7 +83,7 @@ ds.setVariant('zen')`
         <a :href="coreReadme" target="_blank" rel="noopener">package README</a>.
       </p>
       <div class="site-page__actions">
-        <PageLink v-for="adapter in libraryAdapters" :key="adapter.tab" :to="adapter.tab" look="flat" :label="`${adapter.name} adapter`" />
+        <PageLink v-for="adapter in libraryAdapters" :key="adapter.tab" :to="adapter.tab" look="flat" :label="adapter.link ?? `${adapter.name} adapter`" />
       </div>
     </section>
 

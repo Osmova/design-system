@@ -27,11 +27,11 @@ const foundations: { tab: GalleryTab, title: string }[] = [
       <h1 id="page-overview" tabindex="-1" class="text-h4 ods-display q-my-none">Osmova Design System</h1>
       <p class="site-page__lede">
         One visual language for several UI libraries: design tokens, {{ variantCount }} variants and a
-        light/dark/system runtime. Adapters carry them into Quasar, Tailwind v4, daisyUI and Nuxt UI.
+        light/dark/system runtime. Adapters carry them into Quasar, Tailwind v4, UnoCSS, daisyUI, shadcn/ui and Nuxt UI.
       </p>
       <q-banner rounded data-test="ods-site-status">
         Version 1.0 is in alpha: APIs, token names and file paths can still change. The core package holds the tokens,
-        the variants, a framework-neutral runtime and the Tailwind v4, daisyUI and Nuxt UI adapters. Quasar has its own package.
+        the variants, a framework-neutral runtime and the adapters for every library but Quasar, which has its own package.
       </q-banner>
     </header>
 
@@ -68,7 +68,7 @@ const foundations: { tab: GalleryTab, title: string }[] = [
           </div>
           <p>{{ adapter.summary }}</p>
           <div class="site-page__actions">
-            <PageLink :to="adapter.tab" look="flat" :label="`${adapter.name} adapter`" />
+            <PageLink :to="adapter.tab" look="flat" :label="adapter.link ?? `${adapter.name} adapter`" />
           </div>
         </q-card>
       </div>

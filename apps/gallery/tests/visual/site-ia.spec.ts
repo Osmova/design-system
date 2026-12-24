@@ -9,6 +9,9 @@ const DOC_PAGES = [
   ['tailwind', 'Tailwind v4', 'ods-site-adapter-tailwind'],
   ['daisyui', 'daisyUI', 'ods-site-adapter-daisyui'],
   ['nuxt-ui', 'Nuxt UI', 'ods-site-adapter-nuxt-ui'],
+  ['shadcn-ui', 'shadcn/ui', 'ods-site-adapter-shadcn-ui'],
+  ['unocss', 'UnoCSS', 'ods-site-adapter-unocss'],
+  ['headless', 'Headless libraries', 'ods-site-adapter-headless'],
 ] as const
 
 test('the site opens on the Osmova Design System overview with core and adapter groups', async ({ page }) => {
@@ -48,6 +51,20 @@ const IMPORT_ORDER = {
 @import "@osmova/design-system/css";
 @import "@osmova/design-system/tailwind";
 @import "@osmova/design-system/nuxt-ui/theme.css";`,
+  'shadcn-ui': `@import "@osmova/design-system/css";
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css"; /* if init wrote it */
+@import "@osmova/design-system/shadcn/theme.css";`,
+  unocss: `import { defineConfig, presetWind4 } from 'unocss'
+import { presetOds } from '@osmova/design-system/unocss'
+
+export default defineConfig({
+  presets: [presetWind4({ preflights: { reset: true } }), presetOds()],
+})`,
+  headless: `@import "@osmova/design-system/css";
+@import "tailwindcss";
+@import "@osmova/design-system/tailwind";`,
 }
 
 test('core adapter pages show the alpha badge, install command, import order and docs links, without support percentages or a support matrix', async ({ page }) => {

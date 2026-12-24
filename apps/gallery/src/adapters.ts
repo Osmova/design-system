@@ -4,6 +4,7 @@ export interface Adapter {
   tab: GalleryTab
   name: string
   summary: string
+  link?: string
 }
 
 // Backticks in text and limits render as <code>.
@@ -14,6 +15,8 @@ export interface LibraryAdapter extends Adapter {
   tested: string
   runtime?: string
   consumerGuide?: string
+  guideLabel?: string
+  delivery?: string
 }
 
 export const coreReadme = 'https://github.com/Osmova/design-system/blob/develop/packages/core/README.md'
@@ -141,6 +144,162 @@ export default defineAppConfig({ ui: mergeSkins([defaultSkin], { /* your own ui 
     tested: 'Nuxt 4.7.1, Nuxt UI 4.13.2 and Tailwind CSS 4.3.5.',
     runtime: 'The head script and the plugin above start the runtime. Give both the same options.',
     consumerGuide: 'https://github.com/Osmova/design-system/blob/develop/packages/core/docs/nuxt-ui-consumer.md',
+  },
+  {
+    tab: 'shadcn-ui',
+    name: 'shadcn/ui',
+    summary: 'One stylesheet that themes unmodified shadcn/ui, shadcn-vue and shadcn-svelte components.',
+    requires: 'You need a React, Vue or Svelte app where the shadcn command-line tool has run `init` with Tailwind CSS 4.',
+    steps: [
+      {
+        title: 'Import order',
+        text: 'Add the first and last lines to the stylesheet that `init` wrote (`globals.css`, `index.css` or `app.css`), and keep the rest of the file.',
+        blocks: [{
+          code: `@import "@osmova/design-system/css";
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css"; /* if init wrote it */
+@import "@osmova/design-system/shadcn/theme.css";`,
+        }],
+      },
+      {
+        title: 'Start the runtime',
+        text: 'Required: `darkClass` keeps the `.dark` class of shadcn/ui on the active scheme. Remove any other theme switcher, such as `next-themes` or `mode-watcher`.',
+        blocks: [
+          {
+            label: 'React, src/main.tsx',
+            code: `import { createDesignController } from '@osmova/design-system'
+
+export const theme = createDesignController({ mode: 'system', variant: 'zen', darkClass: 'dark' })
+theme.start()`,
+          },
+          {
+            label: 'Vue, src/main.ts',
+            code: `import { createDesignSystem } from '@osmova/design-system/vue'
+
+createApp(App).use(createDesignSystem({ mode: 'system', variant: 'zen', darkClass: 'dark' })).mount('#app')`,
+          },
+          {
+            label: 'Svelte, src/routes/+layout.svelte',
+            code: `<script>
+  import { onMount } from 'svelte'
+  import { createDesignController } from '@osmova/design-system'
+
+  let { children } = $props()
+  const theme = createDesignController({ mode: 'system', variant: 'zen', darkClass: 'dark' })
+  onMount(() => { theme.start(); return () => theme.destroy() })
+</script>
+
+{@render children()}`,
+          },
+        ],
+      },
+    ],
+    limits: [
+      'This is not the variant named `shadcn`: the stylesheet works in every variant, and `shadcn` is the one that looks like shadcn/ui’s own theme.',
+      'It sets theme variables only. Components keep their own structure, and `accent` stays shadcn/ui’s hover wash, not the design system’s accent colour.',
+      'Colours that shadcn/ui paints at partial opacity, such as an inactive tab label, can have low contrast. The README lists them.',
+    ],
+    tested: 'components from shadcn 4.24.1 in React 19, Vue 3.5 and Svelte 5, on every variant in light and dark.',
+    runtime: 'The code above starts the runtime. With server rendering, also add the head script described in the README.',
+  },
+  {
+    tab: 'unocss',
+    name: 'UnoCSS',
+    summary: 'A preset that gives UnoCSS the same utilities and variants as the Tailwind theme.',
+    requires: 'You need an app with UnoCSS 66 and its `presetWind4` preset.',
+    steps: [
+      {
+        title: 'Configuration',
+        text: 'Add the preset after `presetWind4`.',
+        blocks: [{
+          label: 'uno.config.ts',
+          code: `import { defineConfig, presetWind4 } from 'unocss'
+import { presetOds } from '@osmova/design-system/unocss'
+
+export default defineConfig({
+  presets: [presetWind4({ preflights: { reset: true } }), presetOds()],
+})`,
+        }],
+      },
+      {
+        title: 'Styles',
+        text: 'Import the tokens, then the generated utilities. `bg-ods-primary`, `rounded-ods-field` and `ods-zen:` mean the same as in Tailwind.',
+        blocks: [{
+          label: 'main.ts',
+          code: `import '@osmova/design-system/css'
+import 'virtual:uno.css'`,
+        }],
+      },
+    ],
+    limits: [
+      'It works with `presetWind4` only, not `presetWind3`.',
+      '`dark:` always follows the active scheme. `group-*` and `peer-*` forms of the design system’s variants exist only in Tailwind.',
+      'It provides utilities only. It does not style any component.',
+    ],
+    tested: 'UnoCSS 66.14.0.',
+  },
+  {
+    tab: 'headless',
+    name: 'Headless libraries',
+    link: 'Headless library examples',
+    delivery: 'These libraries ship without styles, so there is no adapter: use the Tailwind theme of the core package.',
+    summary: 'Examples for Radix, Base UI and Reka UI: one set of Tailwind classes to copy, the same in the three libraries.',
+    requires: 'You need an app with Tailwind CSS 4 and one of these libraries.',
+    steps: [
+      {
+        title: 'Import order',
+        text: 'Import the tokens, Tailwind, then the theme.',
+        blocks: [{
+          code: `@import "@osmova/design-system/css";
+@import "tailwindcss";
+@import "@osmova/design-system/tailwind";`,
+        }],
+      },
+      {
+        title: 'A switch',
+        text: 'The three libraries set the same ARIA attributes, so the same classes follow their state.',
+        blocks: [
+          {
+            label: 'classes.ts',
+            code: `export const SWITCH = 'group inline-flex h-6 w-10 shrink-0 items-center rounded-ods-full border border-ods-stroke-strong bg-ods-surface-0 px-[3px] aria-checked:bg-ods-primary data-disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ods-stroke-focus'
+export const THUMB = 'block size-4 rounded-ods-full bg-ods-stroke-strong ltr:group-aria-checked:translate-x-4 rtl:group-aria-checked:-translate-x-4 group-aria-checked:bg-ods-text-on-primary forced-colors:bg-[ButtonText]!'`,
+          },
+          {
+            label: 'Radix',
+            code: `import { Switch } from 'radix-ui'
+import { SWITCH, THUMB } from './classes'
+
+<Switch.Root aria-label="Wifi" className={SWITCH}><Switch.Thumb className={THUMB} /></Switch.Root>`,
+          },
+          {
+            label: 'Base UI',
+            code: `import { Switch } from '@base-ui/react/switch'
+import { SWITCH, THUMB } from './classes'
+
+<Switch.Root aria-label="Wifi" className={SWITCH}><Switch.Thumb className={THUMB} /></Switch.Root>`,
+          },
+          {
+            label: 'Reka UI',
+            code: `<script setup>
+import { SwitchRoot, SwitchThumb } from 'reka-ui'
+import { SWITCH, THUMB } from './classes'
+</script>
+
+<template>
+  <SwitchRoot aria-label="Wifi" :class="SWITCH"><SwitchThumb :class="THUMB" /></SwitchRoot>
+</template>`,
+          },
+        ],
+      },
+    ],
+    limits: [
+      'These are examples to copy, not a package entry. The example app also has buttons, fields, a select, tabs, a menu, a popover and a dialog.',
+      'Use `border-ods-stroke-strong` for control edges. `border-ods-border` is a light divider.',
+    ],
+    tested: 'Radix 1.9.1, Base UI 1.10.0, Reka UI 2.12.0 and Tailwind CSS 4.3.3, on every variant in light and dark.',
+    consumerGuide: 'https://github.com/Osmova/design-system/tree/develop/apps/sandbox-headless',
+    guideLabel: 'Example app',
   },
 ]
 

@@ -176,6 +176,19 @@ onBeforeUnmount(() => headerObserver?.disconnect())
   scrollbar-width: none;
 }
 
+@media (min-width: 600px) {
+  .catalog-jump {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 599px) {
+  .catalog-jump {
+    padding-inline-end: 2.5rem;
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+  }
+}
+
 .catalog-jump__item {
   flex: none;
 }
@@ -263,8 +276,11 @@ onBeforeUnmount(() => headerObserver?.disconnect())
   display: flex;
   flex: none;
   align-items: center;
+  align-self: center;
   gap: var(--ods-space-xs);
-  padding-inline: var(--ods-space-md);
+  margin-inline-end: var(--ods-space-sm);
+  padding: var(--ods-space-xs) var(--ods-space-sm);
+  border-radius: var(--ods-radius-control);
   color: var(--ods-color-primary);
   font-size: 0.8125rem;
   font-weight: 600;

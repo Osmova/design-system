@@ -506,7 +506,7 @@ watch(tab, closeOverlayDrawer)
 
 .gallery-page {
   min-height: 0;
-  padding: var(--ods-space-md);
+  padding: var(--ods-space-md) max(var(--ods-space-md), (100% - 90rem) / 2);
 }
 
 /* A compare frame is content only: it keeps a tighter margin than the hosted page. */
@@ -525,7 +525,7 @@ watch(tab, closeOverlayDrawer)
 
 .gallery-header :deep(.q-toolbar) {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 0.5rem;
   min-height: 56px;
@@ -542,7 +542,7 @@ watch(tab, closeOverlayDrawer)
 
 .gallery-header .gallery-title {
   display: flex;
-  flex: 1 1 auto;
+  flex: 1 1 0;
   align-items: baseline;
   gap: 0.4ch;
   min-width: 0;
@@ -796,11 +796,40 @@ watch(tab, closeOverlayDrawer)
   .gallery-header .gallery-title {
     font-size: 16px;
   }
+}
 
-  .gallery-controls {
-    order: 1;
-    flex-basis: 100%;
-    justify-content: flex-start;
+@media (max-width: 599px) {
+  .gallery-title__sub {
+    display: none;
+  }
+}
+
+@media (max-width: 400px) {
+  .gallery-header :deep(.q-toolbar) {
+    gap: 0.25rem;
+  }
+
+  .gallery-switcher.gallery-switcher.gallery-switcher {
+    width: 6rem;
+  }
+
+  .gallery-switcher__caret {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .gallery-burger.gallery-burger.gallery-burger,
+  .gallery-theme.gallery-theme.gallery-theme,
+  .gallery-link.gallery-link.gallery-link {
+    min-width: 40px;
+    height: 40px;
+    min-height: 40px;
+  }
+
+  .gallery-switcher.gallery-switcher.gallery-switcher {
+    height: 40px;
+    min-height: 40px;
   }
 }
 </style>

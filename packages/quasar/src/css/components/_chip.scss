@@ -96,7 +96,7 @@ $tonal-fills: map.set($tonal-fills, 'grey', (fg: var(--ods-fg-default), bg: var(
     // A touch floor over the chip's own height; a variant can lower it (win keeps its 0.11 heights with 0px).
     .ods-ui .q-chip.q-chip--clickable:not(.disabled) { min-height: max(var(--ods-chip-min-height), var(--ods-chip-touch-min-height, var(--ods-control-size-sm))); }
     .ods-ui :is(.q-chip--dense, .q-field--dense .q-chip).q-chip--clickable:not(.disabled) { min-height: max(var(--ods-chip-dense-min-height), var(--ods-chip-touch-min-height, var(--ods-control-size-sm))); }
-    .ods-ui .q-chip .q-chip__icon.q-chip__icon--remove { min-width: var(--ods-control-size-xs); height: var(--ods-control-size-xs); }
+    .ods-ui .q-chip .q-chip__icon.q-chip__icon--remove { min-width: var(--ods-control-size-xs); height: var(--ods-control-size-xs); padding: 0.3125rem; }
   }
 
   @each $fill, $tone in $tonal-fills {

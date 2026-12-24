@@ -41,6 +41,15 @@
     color: var(--ods-control-stroke-strong);
   }
 
+  // Quasar's size prop sets the inner font size on its 40px scale; the drawn box is half of it.
+  .ods-ui :is(.q-checkbox, .q-radio) :is(.q-checkbox__inner, .q-radio__inner)[style*='font-size'] { --ods-selection-mark-size: var(--_ods-selection-mark-em, 0.4em); width: 0.5em; min-width: 0.5em; height: 0.5em; }
+
+  .ods-ui .q-toggle .q-toggle__inner[style*='font-size'] {
+    --ods-toggle-track-height: 0.5em;
+    --ods-toggle-track-width: 0.95em;
+    --ods-toggle-thumb-size: calc(var(--ods-toggle-track-height) - 2 * var(--ods-toggle-thumb-inset));
+  }
+
   .ods-ui .q-checkbox .q-checkbox__inner::before,
   .ods-ui .q-radio .q-radio__inner::before,
   .ods-ui .q-toggle .q-toggle__thumb::before {
@@ -293,5 +302,9 @@
 
   @media (prefers-contrast: more) {
     .ods-ui .q-toggle .q-toggle__track { border-color: var(--ods-control-stroke-strong); }
+  }
+
+  @media (pointer: coarse) {
+    .ods-ui :is(.q-checkbox--dense, .q-radio--dense, .q-toggle--dense, .q-tree .q-checkbox) { min-width: 1.5rem; min-height: 1.5rem; }
   }
 }

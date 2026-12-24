@@ -12,8 +12,8 @@
   #{$shadcn} .q-expansion-item > .q-expansion-item__container > .q-item.q-item--dense .q-expansion-item__toggle-icon { font-size: var(--ods-control-icon-size-sm); }
   #{$shadcn} .q-item.disabled { color: var(--ods-text-strong); cursor: not-allowed; }
   // Quasar pins .disabled at opacity 0.6 !important; the filter scales it to the token.
-  #{$shadcn} :is(.q-item, .q-tab, .q-checkbox, .q-radio, .q-toggle).disabled, #{$shadcn} .q-field--disabled .q-field__control-container { filter: opacity(calc(var(--ods-disabled-opacity) / 0.6)); }
-  @media (forced-colors: active) { #{$shadcn} :is(.q-item, .q-tab, .q-checkbox, .q-radio, .q-toggle).disabled, #{$shadcn} .q-field--disabled .q-field__control-container { filter: none; } }
+  #{$shadcn} :is(.q-item, .q-tab, .q-checkbox, .q-radio, .q-toggle).disabled, #{$shadcn} .q-field--disabled .q-field__control-container > * { filter: opacity(calc(var(--ods-disabled-opacity) / 0.6)); }
+  @media (forced-colors: active) { #{$shadcn} :is(.q-item, .q-tab, .q-checkbox, .q-radio, .q-toggle).disabled, #{$shadcn} .q-field--disabled .q-field__control-container > * { filter: none; } }
   @supports (color: light-dark(#000, #fff)) {
     #{$shadcn} .q-item.disabled { color: light-dark(color-mix(in srgb, var(--ods-text-strong) 15%, #000), color-mix(in srgb, var(--ods-text-strong) 15%, #fff)); }
   }

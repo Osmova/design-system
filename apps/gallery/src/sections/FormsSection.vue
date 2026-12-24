@@ -27,6 +27,9 @@ import {
   PhUserCircle,
   PhWarning,
 } from '@phosphor-icons/vue'
+import FormsControls from './forms/FormsControls.vue'
+import FormsLabels from './forms/FormsLabels.vue'
+import FormsModifiers from './forms/FormsModifiers.vue'
 
 const variants = [
   { name: 'outlined', props: { outlined: true }, class: '' },
@@ -34,6 +37,9 @@ const variants = [
   { name: 'standout', props: { standout: true }, class: '' },
   { name: 'ghost', props: { borderless: true }, class: 'ods-field--ghost' },
   { name: 'borderless', props: { borderless: true }, class: '' },
+  { name: 'standard', props: { standard: true }, class: '' },
+  { name: 'rounded', props: { outlined: true, rounded: true }, class: '' },
+  { name: 'square', props: { outlined: true, square: true }, class: '' },
 ] as const
 const sizes = [
   { name: 'dense', dense: true, class: '', label: 'Dense' },
@@ -258,6 +264,8 @@ function onPinBackspace(index: number) {
       </div>
     </q-card>
 
+    <FormsLabels />
+
     <q-card class="q-pa-lg" data-test="qds-forms-variants">
       <div class="text-h6 ods-display q-mb-xs">Variants &amp; sizes</div>
       <div class="ods-text-muted q-mb-md">Heights: <code>dense</code>, default, <code>.ods-field--lg</code>.</div>
@@ -461,6 +469,10 @@ function onPinBackspace(index: number) {
       </div>
     </q-card>
 
+    <FormsModifiers />
+
+    <FormsControls />
+
     <q-card class="q-pa-lg" data-test="qds-forms-pills-card">
       <div class="text-h6 ods-display q-mb-xs">Category pills</div>
       <div class="ods-text-muted q-mb-md">Store-style filters: a coloured icon per pill and a soft halo on hover and selection.</div>
@@ -586,12 +598,13 @@ function onPinBackspace(index: number) {
 </template>
 
 <style scoped>
-.ods-demo-faq :deep(.ods-demo-faq__header) {
+.ods-demo-faq :deep(.ods-demo-faq__header.ods-demo-faq__header.q-item) {
+  padding-inline: 0.75rem;
   padding-block: var(--ods-space-md);
 }
 
 .ods-demo-faq__body {
-  padding: 0 var(--ods-space-lg) var(--ods-space-md);
+  padding: 0 0.75rem var(--ods-space-md);
 }
 
 .forms-grid {

@@ -125,7 +125,7 @@ test.describe('ODS variant distinctiveness lab', () => {
       expect(nav.filter(result => result.required).map(result => result.name)).toEqual([
         'Core', 'Overview', 'Tokens', 'Variants', 'Runtime',
         'Foundations', 'Typography', 'Icons', 'Fonts', 'Scenes', 'Compare',
-        'Adapters', 'Quasar', 'Tailwind v4', 'daisyUI', 'Nuxt UI',
+        'Adapters', 'Quasar', 'Tailwind v4', 'daisyUI', 'Nuxt UI', 'shadcn/ui', 'UnoCSS', 'Headless libraries',
         'Quasar components', 'Components', 'Forms', 'Catalog', 'Plugins', 'Window', 'Apps',
       ])
 

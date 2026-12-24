@@ -108,9 +108,9 @@ const pages = reactive(Object.fromEntries(variants.map(({ name }) => [name, 3]))
           <q-pagination
             v-model="pages[variant.name]"
             :max="128"
-            :max-pages="6"
+            :max-pages="$q.screen.lt.sm ? 3 : 6"
             boundary-numbers
-            boundary-links
+            :boundary-links="$q.screen.gt.xs"
             direction-links
             color="primary"
           />

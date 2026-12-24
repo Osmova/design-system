@@ -96,6 +96,10 @@ import CatalogShellOverlays from './catalog/CatalogShellOverlays.vue'
   font-weight: 650;
 }
 
+.catalog-panel.q-tab-panels .q-tab-panel {
+  padding: var(--ods-space-md);
+}
+
 .catalog-panel,
 .catalog-bar,
 .catalog-scroll-box,
@@ -120,6 +124,13 @@ import CatalogShellOverlays from './catalog/CatalogShellOverlays.vue'
   display: flex;
   min-height: 5rem;
   align-items: center;
+}
+
+@media (max-width: 599px) {
+  .catalog-fab-stage {
+    min-height: 11rem;
+    align-items: flex-start;
+  }
 }
 
 .catalog-picker {

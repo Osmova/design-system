@@ -344,7 +344,7 @@ $no-pagination: ':where(:not(.q-pagination *))';
 
   // WinUI: 20px box with a 12px glyph; 20px ring with a 12/14/10px rest/hover/pressed dot.
   // Dense keeps its 16px mark, which follows the dense inner size.
-  #{$win} :is(.q-checkbox, .q-radio) { --ods-selection-mark-size: var(--ods-selection-inner-size); }
+  #{$win} :is(.q-checkbox, .q-radio) { --ods-selection-mark-size: var(--ods-selection-inner-size); --_ods-selection-mark-em: 0.5em; }
   #{$win} .q-checkbox:not(.q-checkbox--dense) .q-checkbox__svg { padding: 0.1875rem; }
   #{$win} .q-checkbox .text-accent { --ods-selection-fill: color-mix(in srgb, var(--ods-color-accent), var(--ods-fg-accent)); }
   #{$win} .q-radio:not(.q-radio--dense) .q-radio__inner--truthy .q-radio__check { transform: scale3d(1.333, 1.333, 1); }

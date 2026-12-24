@@ -808,7 +808,8 @@ async function verifyRoleControls(page, scheme, edges = false, { scope = '[data-
               hidden ||= style.display === 'none' || style.visibility === 'hidden'
             }
             if (!hidden) add(`${state} ${part.className.baseVal ?? part.className} ink`, part instanceof SVGElement ? computed.fill : computed.color,
-              layers(part), icon ? 3 : 4.5, true, opacity)
+              // A label above the control is drawn on the surface around the field.
+              layers(field && part.matches('.q-field__label') && part.getBoundingClientRect().bottom <= anchor.getBoundingClientRect().top + 1 ? node : part), icon ? 3 : 4.5, true, opacity)
           }
           const mark = node.querySelector('.q-tab__indicator')
           // A light key cannot sit on a role fill, so a tab there keeps its underline in every mode; soft banners take the key.

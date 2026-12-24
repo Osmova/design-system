@@ -156,7 +156,7 @@ test('header link reaches the deployed catalog', async ({ page }) => {
 
 for (const variant of CANONICAL_VARIANTS) {
   for (const mode of ['light', 'dark', 'system'] as const) {
-    test(`${variant} ${mode}: header bounds and reachable variant controls`, async ({ page, isMobile }) => {
+    test(`${variant} ${mode}: header bounds and reachable variant controls`, async ({ page }) => {
       await page.goto('/')
       await applyTheme(page, mode === 'system' ? 'light' : mode, variant)
       if (mode === 'system') {
@@ -180,10 +180,11 @@ for (const variant of CANONICAL_VARIANTS) {
         expect(r.x).toBeGreaterThanOrEqual(0)
         expect(r.right).toBeLessThanOrEqual(geometry.viewport)
       }
+      expect(geometry.title.width, 'the title keeps its mark').toBeGreaterThanOrEqual(28)
       expect(geometry.viewport - geometry.theme.right).toBeLessThanOrEqual(16)
       expect(geometry.title.right).toBeLessThanOrEqual(geometry.theme.x)
-      if (isMobile) expect(geometry.controls.y).toBeGreaterThanOrEqual(geometry.title.bottom)
-      else expect(geometry.controls.right).toBeLessThanOrEqual(geometry.theme.x)
+      expect(geometry.title.right, 'one header row at every width').toBeLessThanOrEqual(geometry.controls.x)
+      expect(geometry.controls.right).toBeLessThanOrEqual(geometry.theme.x)
       if (geometry.palette) {
         expect(geometry.palette.right).toBeLessThanOrEqual(geometry.controls.right)
         expect(geometry.palette.width).toBeGreaterThanOrEqual(128)

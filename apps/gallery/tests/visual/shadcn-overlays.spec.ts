@@ -241,6 +241,14 @@ async function componentOverlayStates(page: Page, capture?: (selector: string, n
     if (name === 'persistent') {
       await page.keyboard.press('Escape')
       await expect(page.locator(selector)).toBeVisible()
+      if (page.viewportSize()!.width < 600) {
+        const free = await page.locator(`${selector} .q-card__actions`).evaluate((row) => {
+          const { paddingLeft, paddingRight } = getComputedStyle(row)
+          const inner = row.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight)
+          return [...row.querySelectorAll('.q-btn')].map(button => inner - button.getBoundingClientRect().width)
+        })
+        expect(Math.max(...free), 'stacked dialog buttons fill the row').toBeLessThanOrEqual(1)
+      }
     }
     if (name === 'maximized') {
       await expect.poll(async () => {

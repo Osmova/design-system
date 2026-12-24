@@ -72,7 +72,9 @@ Switching variants at runtime is covered in the [guide](https://github.com/Osmov
 - **Card and tab treatments.** `.ods-card--borderless` gives a content `QCard` a tinted surface without a border or
   shadow. `.ods-tabs--ink` gives `QTabs` a solid ink pill, `.ods-tabs--line` an underline without an active fill. They
   work across variants.
-- **Field labels sit above the input.** Add `ods-field--float` to a field for Quasar's floating label.
+- **Field labels sit across the border of `outlined` fields and above the others.** In `win`, `shadcn` and `ink` they
+  are above every field. `ods-field--label-top`, `--label-border`, `--label-inside` and `--label-static` change one field;
+  `ods-fields--label-*` on a form or the body changes them all.
 - **Accessibility is built in.** Visible focus, reduced motion and transparency, forced colours and increased
   contrast are all respected.
 

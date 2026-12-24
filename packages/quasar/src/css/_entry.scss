@@ -69,6 +69,7 @@
   @include banner.styles;
   @include forms.styles;
   @include form-field.styles;
+  @include variant-field-labels.shared;
   @include loading-data.styles;
   @include complex-media.styles;
   @include compositions.styles;

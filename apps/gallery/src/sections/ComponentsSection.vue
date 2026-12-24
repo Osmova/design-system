@@ -560,7 +560,7 @@ function notify(type: 'positive' | 'negative' | 'warning' | 'info') {
           data-test="qds-table-no-chrome"
         />
       </div>
-      <q-pagination v-model="page" class="q-mt-md ods-demo-wrap-pagination" data-test="qds-pagination" :max="7" direction-links boundary-links color="primary" />
+      <q-pagination v-model="page" class="q-mt-md ods-demo-wrap-pagination" data-test="qds-pagination" :max="7" :max-pages="$q.screen.lt.sm ? 3 : 0" direction-links boundary-links color="primary" />
       <div class="q-mt-md" role="group" aria-label="Input mode pagination">
         <q-pagination
           v-model="inputPage"
@@ -708,7 +708,7 @@ function notify(type: 'positive' | 'negative' | 'warning' | 'info') {
         <div class="col-12 col-md-6">
           <div class="text-subtitle2 ods-text-muted q-mb-sm">Seamless drawer</div>
           <q-layout view="hHh lpR fFf" container style="height: 190px; border-radius: var(--ods-card-radius); overflow: hidden">
-            <q-drawer v-model="drawerSeamlessOpen" data-test="qds-drawer-seamless" behavior="desktop" :width="164">
+            <q-drawer v-model="drawerSeamlessOpen" data-test="qds-drawer-seamless" behavior="desktop" :width="$q.screen.lt.sm ? 132 : 164">
               <q-list role="none">
                 <q-item clickable active>
                   <q-item-section avatar><PhSparkle :size="18" weight="duotone" /></q-item-section>
@@ -718,7 +718,7 @@ function notify(type: 'positive' | 'negative' | 'warning' | 'info') {
             </q-drawer>
             <q-page-container>
               <q-page class="q-pa-md">
-                <q-btn dense flat color="primary" no-caps :label="drawerSeamlessOpen ? 'Hide seamless drawer' : 'Show seamless drawer'" @click="drawerSeamlessOpen = !drawerSeamlessOpen" />
+                <q-btn dense flat color="primary" no-caps :label="drawerSeamlessOpen ? 'Hide drawer' : 'Show drawer'" @click="drawerSeamlessOpen = !drawerSeamlessOpen" />
                 <div class="ods-text-muted q-mt-sm">The layout stays continuous when the drawer has no explicit border.</div>
               </q-page>
             </q-page-container>

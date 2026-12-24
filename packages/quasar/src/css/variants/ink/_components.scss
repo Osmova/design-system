@@ -596,7 +596,7 @@ $role-fill: (
   #{$ink} :is(.q-stepper, .q-uploader, .q-carousel) { border: 0; border-radius: #{$box}; background: #{$p}; box-shadow: #{$shade}; }
   #{$ink} :is(.q-stepper--flat, .q-uploader--flat) { box-shadow: none; }
   #{$ink} .q-stepper--flat { background: #{$flush}; }
-  #{$ink} :is(.q-stepper--bordered, .q-uploader--bordered) { @include frame(frame-soft); }
+  #{$ink} :is(.q-stepper--bordered, .q-uploader--bordered, .ods-uploader--bordered) { @include frame(frame-soft); }
   #{$ink} .q-stepper__header--border { border-bottom: 0; @include row-line(row-soft); }
   #{$ink} .q-stepper__tab { color: var(--ods-fg-default); }
   #{$ink} .q-stepper__dot { border: 1.25px solid #{$i}; border-radius: 50%; color: #{$i}; background: #{$p}; box-shadow: none; }

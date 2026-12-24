@@ -177,7 +177,7 @@ const toggleOptions = [
       <div class="catalog-demo catalog-demo--wide" data-catalog-sample="QFab">
         <div class="catalog-label">QFab</div>
         <div class="catalog-fab-stage">
-          <q-fab v-model="fabOpen" color="accent" direction="right" label="Create" no-caps>
+          <q-fab v-model="fabOpen" color="accent" :direction="$q.screen.lt.sm ? 'down' : 'right'" label="Create" no-caps>
             <template #icon>
               <q-icon :name="ppPlus" />
             </template>

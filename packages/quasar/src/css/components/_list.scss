@@ -22,7 +22,8 @@
     transition: background-color var(--ods-motion-fast);
   }
 
-  .ods-ui .q-list--separator > .q-item { border-radius: 0; }
+  .ods-ui .q-list--separator > .q-item,
+  .ods-ui :where(.q-list--separator) > .q-virtual-scroll__content > .q-item { border-radius: 0; }
   .ods-ui :where(.q-list--dense) > .q-item,
   .ods-ui .q-item:where(.q-item--dense) { min-height: var(--ods-list-item-dense-min-height); padding-block: 0.25rem; }
   .ods-ui .q-item > .q-focus-helper { display: none; }

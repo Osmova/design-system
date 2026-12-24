@@ -32,7 +32,7 @@
   }
 
   .ods-ui .q-btn-group > .q-btn-item .q-badge--floating { inset-inline: calc(100% - var(--ods-space-sm)) auto; }
-  .ods-ui .q-btn-group > .q-btn-item:has(.q-badge--floating) { z-index: 1; }
+  .ods-ui .q-btn:has(.q-badge--floating) { z-index: 1; }
   .ods-ui .q-badge--multi-line { padding-block: var(--ods-space-xs); word-break: normal; border-radius: min(var(--ods-badge-radius), var(--ods-radius-md)); }
   .ods-ui .q-badge--dense { gap: var(--ods-badge-dense-icon-gap); }
 

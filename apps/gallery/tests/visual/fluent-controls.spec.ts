@@ -367,8 +367,20 @@ test.describe('Fluent control geometry and Phosphor icon contract', () => {
     }
   })
 
-  test('retains control geometry in Ink, One, and Term smoke states', async ({ page }) => {
+  test('keeps the multiple select label clear of its chips in Ink, One, and Term', async ({ page }) => {
     await page.goto('/#components')
+    for (const variant of ['ink', 'one', 'term'] as const) {
+      await applyTheme(page, 'dark', variant)
+      const field = page.locator('[data-test="qds-control-select-multiple"] > .q-field')
+      const chip = await bounds(field.locator('.q-chip').first())
+      expect.soft(chip.top - (await bounds(field.locator('.q-field__label'))).bottom, `${variant} label clears the chips`).toBeGreaterThanOrEqual(0)
+      expectContained(chip, await bounds(field.locator('.q-field__control')), `${variant} chip stays in its control`)
+    }
+  })
+
+  test('retains control geometry with labels inside in Ink, One, and Term smoke states', async ({ page }) => {
+    await page.goto('/#components')
+    await page.evaluate(() => document.body.classList.add('ods-fields--label-inside'))
     const fieldMd = await coarsePointer(page) ? 48 : 40
     for (const variant of ['ink', 'one', 'term'] as const) {
       await applyTheme(page, 'dark', variant)

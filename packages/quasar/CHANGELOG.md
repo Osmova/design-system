@@ -14,10 +14,43 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   variants of the Tailwind theme. `@unocss/preset-wind4` is an optional peer dependency.
 - **Headless library examples** — `apps/sandbox-headless` styles Radix, Base UI and Reka UI parts with the ODS Tailwind
   classes only, from one shared file of class strings. They are examples to copy: there is no new package entry.
+- **Field label positions in every variant** — `ods-field--label-top`, `--label-border` and `--label-inside` on a field,
+  `ods-fields--label-*` on a form or the body. `--label-static` and `--label-animated` turn the label motion off or on.
+  `ods-field--float` and `ods-field--stacked-animated`, which only worked in `win`, now work everywhere.
+
+### Changed
+
+- **Field labels no longer sit squeezed inside the control by default** (`default`, `one`, `term`, `glass`, `zen`, `ink`).
+  `outlined` fields carry the label across the top border; other styles, and all `ink` fields, have it above the control
+  and are about 24px taller. Labelled controls now have the height of unlabelled ones, give or take a few pixels for
+  dense fields and chips. Add `ods-fields--label-inside` to the body to keep the old position. `--ods-field-float-top`
+  no longer moves these labels.
+- **A `QBtn` or button group directly in a `.row` keeps its own height** instead of stretching to the tallest item, and sits in the middle
+  of the row. An `items-*` class on the row or a `self-*` class or the `stretch` prop on the button still wins. If your own CSS aligns the row,
+  use one of those classes instead.
+- **`QBtnToggle` wraps** and never exceeds its container, except in a `QTable`. Set `flex-wrap: nowrap` on it to keep one line.
+- On touch, dense selection controls, tree checkboxes, field icons, small buttons in a field and
+  breadcrumb links are at least 24px.
 
 ### Fixed
 
 - **Pale control edges on Nuxt UI, `ink` and `zen`** — FileUpload, Listbox, ChatPrompt and radio or checkbox cards with a hidden indicator now have an edge of 3:1 or more; dividers, cards and tables stay light.
+- **shadcn**: the label of a disabled field lines up with the other labels.
+- A field label is readable on a `bg-primary` or other role-coloured surface (**win**, **shadcn**), and inside a field
+  with a role `bg-color`.
+- **shadcn**: `shadow-text` starts with the value.
+- **glass**: a `standard` field keeps its text off the edge of its fill.
+- Large `QBreadcrumbs` text no longer overlaps when it wraps.
+- **zen**: a `ods-field--dropzone` keeps its prompt next to its label.
+- `size` on `QCheckbox`, `QRadio` and `QToggle` now changes the drawn control.
+- The label of a field in error uses the error colour in `default`, `one`, `term`, `glass` and `zen`.
+- `rounded` fields are pills in every variant, and a `borderless` field in error no longer draws lines across its width.
+- **default**: unchecked checkboxes and radios have a visible outline, and `standard` fields keep a straight underline.
+- **ink**: `ods-uploader--bordered` draws its frame.
+- `QDate` day numbers, `QVirtualScroll` separators and floating badges on neighbouring buttons no longer
+  look out of place.
+- **Small screens**: `QDate` fits its 290px width on touch, `QMarkupTable` scrolls in `zen` and `glass`, and a chip's
+  remove icon keeps its size on touch.
 
 ## [1.0.0-alpha.2] — 2026-12-23
 

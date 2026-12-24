@@ -21,7 +21,7 @@ const install = 'pnpm add @osmova/design-system@alpha'
 
     <section class="site-page__section" :aria-labelledby="`${adapter.tab}-install`">
       <h2 :id="`${adapter.tab}-install`" class="text-h6 ods-display q-my-none">Install</h2>
-      <p>{{ adapter.requires }} The adapter ships in the core package. In alpha, names and file paths can still change.</p>
+      <p><InlineCode :text="adapter.requires" /> {{ adapter.delivery ?? 'The adapter ships in the core package.' }} In alpha, names and file paths can still change.</p>
       <CodeBlock :code="install" />
     </section>
 
@@ -48,7 +48,7 @@ const install = 'pnpm add @osmova/design-system@alpha'
       </ul>
       <p>Tested with {{ adapter.tested }}</p>
       <div class="site-page__actions">
-        <q-btn v-if="adapter.consumerGuide" flat no-caps type="a" :href="adapter.consumerGuide" target="_blank" rel="noopener" label="Consumer guide" />
+        <q-btn v-if="adapter.consumerGuide" flat no-caps type="a" :href="adapter.consumerGuide" target="_blank" rel="noopener" :label="adapter.guideLabel ?? 'Consumer guide'" />
         <q-btn flat no-caps type="a" :href="coreReadme" target="_blank" rel="noopener" label="Package README" />
       </div>
     </section>

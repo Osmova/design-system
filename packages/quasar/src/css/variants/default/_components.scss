@@ -44,6 +44,7 @@ $edge: var(--_ods-osmova-control-edge, var(--_ods-osmova-filter-edge));
     box-shadow: 0 0 0 var(--ods-focus-ring-spread) var(--ods-focus-ring-paint);
   }
   #{$scope} #{$field} { --ods-fg-muted: var(--_ods-osmova-field-muted); --ods-field-radius: var(--ods-radius-control); --ods-field-shadow: none; --ods-field-fill: var(--_ods-osmova-field-fill); --ods-field-stroke: var(--_ods-osmova-field-stroke); --_ods-osmova-field-stroke: var(--_ods-osmova-validation, var(--_ods-osmova-control-edge, var(--_ods-osmova-field-edge))); }
+  #{$scope} #{$field}.q-field--standard:not(.q-field--rounded) { --ods-field-radius: 0; }
   #{$scope} #{$field}.q-field--filled { --ods-field-fill: var(--_ods-osmova-field-fill-filled); }
   #{$scope} #{$field}.q-field--standout { --ods-field-fill: var(--_ods-osmova-field-fill-standout); }
   #{$scope} #{$field}#{$field-stroke-focus} { --_ods-osmova-field-stroke: var(--_ods-osmova-validation, var(--ods-stroke-focus)); }
@@ -60,6 +61,7 @@ $edge: var(--_ods-osmova-control-edge, var(--_ods-osmova-filter-edge));
   #{$scope} .ods-field--dropzone.q-field--outlined > .q-field__inner > .q-field__control::before { border-style: dashed; }
   #{$scope} #{$field}#{$field-focus} .q-field__control { box-shadow: 0 0 0 var(--ods-space-xs) color-mix(in srgb, var(--_ods-osmova-field-stroke) 8%, transparent); }
   #{$scope} #{$field-framed}#{$field-focus} .q-field__control { background: var(--ods-control-fill-default); }
+  #{$scope} .q-field--borderless.q-field--error:where(:not(.ods-field--ghost, .q-field--highlighted)) .q-field__control { box-shadow: none; }
   #{$scope} :is(.q-field--borderless, .ods-field--ghost):focus-within .q-field__control { outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus); }
 
   #{$scope} :is(:is(.q-card, .ods-card) :is(.q-card, .ods-card), .ods-tile:not([class*="ods-tile--"])):where(:not(#{card.$framed}, :focus-visible)) { outline: var(--ods-border-width-control) solid var(--ods-card-border); outline-offset: calc(-1 * var(--ods-border-width-control)); }
@@ -94,6 +96,9 @@ $edge: var(--_ods-osmova-control-edge, var(--_ods-osmova-filter-edge));
   @each $role in osmova.$bright-roles {
     #{$scope} :is(.q-checkbox, .q-radio, .q-toggle, .q-slider) .text-#{$role} { --ods-selection-fill: var(--_ods-osmova-graphic-#{$role}); --ods-selection-on: var(--ods-text-on-primary); }
   }
+
+  // Card-coloured edges vanish on empty boxes; they take the 3:1 stroke.
+  #{$scope} :is(.q-checkbox__inner--falsy, .q-radio__inner--falsy) { color: var(--ods-stroke-strong); }
 
   #{$scope} .q-avatar:where(:not([class*="bg-"], :has(img))) { background: var(--ods-color-secondary); color: var(--ods-text-on-secondary); }
   #{$scope} .q-rating { color: var(--ods-fg-accent); }
