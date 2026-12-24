@@ -137,7 +137,7 @@ for (const legacy of [false, true]) {
       const fresh = make({ mode: 'dark', variant: 'shadcn', shadcnBaseColor: 'slate' })
       const assertFreshPaint = () => {
         assert.deepEqual(body.dataset, {
-          author: 'retained', odsMode: 'dark', odsResolved: 'dark',
+          author: 'retained', odsMode: 'dark', odsResolved: 'dark', odsScheme: 'dark',
           odsVariant: 'shadcn', odsShadcnBaseColor: 'slate',
         })
         assert.deepEqual([...classes].sort(), ['author-class', 'ods-theme-dark', 'ods-ui', 'ods-variant-shadcn'].sort())

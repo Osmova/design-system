@@ -3,9 +3,9 @@ import { afterEach, test } from 'node:test'
 import { createDesignController } from '@osmova/design-system'
 import { createDesignSystemController, DEFAULT_DESIGN_SYSTEM_OPTIONS } from '@osmova/quasar-design-system'
 
-// The key 0.12.x wrote, the facade's own key, and the core default key.
+// The key 0.12.x wrote, the key 0.13 and the 1.0 alphas wrote, and the shared default key.
 const LEGACY = 'bastvi.quasar-design-system.theme'
-const FACADE = DEFAULT_DESIGN_SYSTEM_OPTIONS.storageKey
+const ALPHA = 'osmova.ds.theme'
 const CORE = 'ods.theme'
 const record012 = { mode: 'dark', variant: 'shadcn', shadcnBaseColor: 'zinc', shadcnAccent: 'blue', inkColor: 'navy' }
 
@@ -32,8 +32,8 @@ function browser(entries) {
   return { body, storage }
 }
 
-test('the facade keeps the 0.12 default key it writes, after the rename map', () => {
-  assert.equal(FACADE, 'osmova.ds.theme')
+test('the facade writes the core default key', () => {
+  assert.equal(DEFAULT_DESIGN_SYSTEM_OPTIONS.storageKey, CORE)
 })
 
 test('an existing 0.12 record is applied by an unconfigured 1.x facade and survives switching', () => {
@@ -47,23 +47,50 @@ test('an existing 0.12 record is applied by an unconfigured 1.x facade and survi
   assert.equal(env.body.dataset.odsShadcnAccent, 'blue')
   assert.equal(env.body.classes.has('ods-variant-shadcn'), true)
   assert.equal(env.body.classes.has('ods-theme-dark'), true)
-  assert.equal(env.storage.has(FACADE), false, 'reading writes nothing')
+  assert.equal(env.storage.has(CORE), false, 'reading writes nothing')
 
   controller.setVariant('ink')
   assert.equal(env.storage.get(LEGACY), before, 'the 0.12 record is never rewritten or deleted')
-  assert.deepEqual(JSON.parse(env.storage.get(FACADE)), { ...record012, variant: 'ink' })
+  assert.deepEqual(JSON.parse(env.storage.get(CORE)), { ...record012, variant: 'ink' })
   controller.destroy()
 
   const next = createDesignSystemController()
   next.initialize()
-  assert.equal(next.variant.value, 'ink', 'the facade key wins over the 0.12 key once written')
+  assert.equal(next.variant.value, 'ink', 'the default key wins over the 0.12 key once written')
   assert.equal(next.inkColor.value, 'navy')
   next.destroy()
   assert.equal(env.storage.get(LEGACY), before)
 })
 
-test('without its own record the facade reads the core key before the 0.12 key', () => {
-  browser({ [CORE]: { mode: 'light', variant: 'zen' }, [LEGACY]: record012 })
+test('an alpha record is applied, then superseded by the default key and never deleted', () => {
+  const env = browser({ [ALPHA]: { mode: 'dark', variant: 'glass' }, [LEGACY]: record012 })
+  const before = env.storage.get(ALPHA)
+  const controller = createDesignSystemController()
+  controller.initialize()
+  assert.deepEqual([controller.variant.value, controller.mode.value], ['glass', 'dark'])
+  controller.setVariant('term')
+  controller.destroy()
+  assert.equal(env.storage.get(ALPHA), before)
+  assert.equal(JSON.parse(env.storage.get(CORE)).variant, 'term')
+  const next = createDesignSystemController()
+  next.initialize()
+  assert.equal(next.variant.value, 'term')
+  next.destroy()
+})
+
+test('a key configured by the app still wins over every shared key', () => {
+  const env = browser({ 'my.app': { variant: 'one' }, [CORE]: { variant: 'zen' }, [ALPHA]: { variant: 'glass' } })
+  const controller = createDesignSystemController({ storageKey: 'my.app' })
+  controller.initialize()
+  assert.equal(controller.variant.value, 'one')
+  controller.setDark()
+  assert.equal(JSON.parse(env.storage.get('my.app')).mode, 'dark')
+  assert.equal(JSON.parse(env.storage.get(CORE)).mode, undefined)
+  controller.destroy()
+})
+
+test('without a default record the facade reads the alpha key before the 0.12 key', () => {
+  browser({ [ALPHA]: { mode: 'light', variant: 'zen' }, [LEGACY]: record012 })
   const controller = createDesignSystemController()
   controller.initialize()
   assert.equal(controller.variant.value, 'zen')
@@ -71,12 +98,12 @@ test('without its own record the facade reads the core key before the 0.12 key',
   controller.destroy()
 })
 
-test('an unreadable facade record is dropped and the 0.12 record still applies', () => {
-  for (const broken of ['{broken', 'null']) {
-    const env = browser({ [FACADE]: broken, [LEGACY]: record012 })
+test('a malformed default record is kept and does not hide an older choice', () => {
+  for (const broken of ['{broken', 'null', '{}', '[]', '5']) {
+    const env = browser({ [CORE]: broken, [LEGACY]: record012 })
     const controller = createDesignSystemController()
     controller.initialize()
-    assert.equal(env.storage.has(FACADE), false)
+    assert.equal(env.storage.get(CORE), broken)
     assert.equal(controller.variant.value, 'shadcn')
     assert.equal(env.storage.get(LEGACY), JSON.stringify(record012))
     controller.destroy()
@@ -111,8 +138,8 @@ test('a core controller reads the record the facade writes, and the 0.12 record'
   assert.equal(env.storage.get(LEGACY), JSON.stringify(record012))
 })
 
-test('an unreadable record under a configured core or 0.12 key is never deleted', () => {
-  for (const key of [CORE, LEGACY]) {
+test('an unreadable record is never deleted, whatever the configured key', () => {
+  for (const key of ['my.app', CORE, ALPHA, LEGACY]) {
     for (const broken of ['{broken', 'null']) {
       const env = browser({ [key]: broken })
       const controller = createDesignSystemController({ storageKey: key, variant: 'one' })

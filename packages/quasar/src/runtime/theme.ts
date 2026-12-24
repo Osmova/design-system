@@ -10,10 +10,15 @@ import {
 
 import {
   createDesignController,
+  DEFAULT_DESIGN_OPTIONS,
   readStoredTheme,
   resolveOptions,
   STORAGE_KEYS,
+  type DesignController,
+  type DesignMode,
+  type DesignOptions,
   type DesignPatch,
+  type DesignScheme,
 } from '@osmova/design-system'
 
 import {
@@ -27,25 +32,24 @@ import {
   type ShadcnBaseColor,
 } from '../themes/index.js'
 
-export type DesignSystemMode = 'light' | 'dark' | 'system'
-export type DesignSystemResolvedMode = 'light' | 'dark'
+export type DesignSystemMode = DesignMode
+export type DesignSystemResolvedMode = DesignScheme
 
-export interface DesignSystemOptions {
+export interface DesignSystemOptions extends Omit<DesignOptions, 'darkClass'> {
   enabled?: boolean
-  mode?: DesignSystemMode
-  variant?: DesignSystemVariantName
-  shadcnBaseColor?: ShadcnBaseColor
-  shadcnAccent?: ShadcnAccentColor
-  inkColor?: InkColor
-  syncWithSystem?: boolean
-  persist?: boolean
-  storageKey?: string
+  /** Class toggled on `<html>` while the scheme is dark (e.g. `dark` for Nuxt UI). Needs the body target. */
+  darkClass?: string
   /**
    * Additional class toggled on the target alongside the package scope class
    * `.ods-ui`. This does NOT replace the scope class the CSS is compiled
    * against; set it only when you need an extra hook class.
    */
   rootClass?: string
+  /**
+   * Element that receives the scope classes and attributes; defaults to `<body>`. With `<body>`, `<html>` also gets
+   * the core markers (`data-ods-variant`, `data-ods-scheme`, palette, inline `color-scheme`). `data-ods-mode` and
+   * `data-ods-resolved` on the target are deprecated: read `data-ods-scheme`, or `mode` on the controller.
+   */
   target?: HTMLElement | null
   /**
    * Vars-only themes registered by an external project. Their variants are
@@ -77,6 +81,8 @@ export interface DesignSystemState {
   enabled: boolean
   initialized: boolean
   mode: DesignSystemMode
+  scheme: DesignScheme
+  /** Alias of `scheme`. */
   resolvedMode: DesignSystemResolvedMode
   isDark: boolean
   prefersDark: boolean
@@ -93,6 +99,8 @@ export interface DesignSystemState {
 export interface DesignSystemController {
   state: Readonly<DesignSystemState>
   mode: ComputedRef<DesignSystemMode>
+  scheme: ComputedRef<DesignScheme>
+  /** Alias of `scheme`. */
   resolvedMode: ComputedRef<DesignSystemResolvedMode>
   isDark: ComputedRef<boolean>
   variant: ComputedRef<DesignSystemVariantName>
@@ -101,6 +109,8 @@ export interface DesignSystemController {
   inkColor: ComputedRef<InkColor>
   initialize: () => void
   destroy: () => void
+  /** Changes several settings at once; the `setX` methods are shorthands. */
+  set: (patch: DesignPatch) => Readonly<DesignSystemState>
   setMode: (mode: DesignSystemMode) => DesignSystemMode
   setLight: () => DesignSystemMode
   setDark: () => DesignSystemMode
@@ -141,22 +151,13 @@ interface IconSetSwitcher {
 export const DESIGN_SYSTEM_THEME_KEY = Symbol('osmova-design-system')
 
 export const DEFAULT_DESIGN_SYSTEM_OPTIONS: Required<
-  Omit<DesignSystemOptions, 'target' | 'iconSet' | 'iconSets' | 'themes' | 'variants'>
+  Omit<DesignSystemOptions, 'target' | 'iconSet' | 'iconSets' | 'themes' | 'variants' | 'allowedVariants' | 'storageFallbacks'>
 > = {
+  ...DEFAULT_DESIGN_OPTIONS,
   enabled: true,
-  mode: 'system',
-  variant: 'default',
-  shadcnBaseColor: 'neutral',
-  shadcnAccent: 'none',
-  inkColor: 'charcoal',
-  syncWithSystem: true,
-  persist: true,
-  storageKey: 'osmova.ds.theme',
   rootClass: 'ods-ui',
 }
 
-// The core and 0.12 keys: the facade reads them but never deletes them, even when configured.
-const KEPT_STORAGE_KEYS: readonly string[] = STORAGE_KEYS.filter((key) => key !== DEFAULT_DESIGN_SYSTEM_OPTIONS.storageKey)
 const THEME_MODES: DesignSystemMode[] = ['light', 'dark', 'system']
 const DESIGN_SYSTEM_SCOPE_CLASS = 'ods-ui'
 const LEGACY_VARIANT_CLASSES = [
@@ -262,11 +263,15 @@ export function createDesignSystemController(
     Object.assign(variantRegistry, options.variants)
   }
 
-  const initial = resolveOptions(options)
+  const resolved = resolveOptions(options)
+  // Core owns state and system sync; the facade owns storage, Quasar and the target.
+  const core = createDesignController({ ...options, persist: false, target: null })
+  const initial = core.get()
   const state = reactive<DesignSystemState>({
     enabled: options.enabled ?? DEFAULT_DESIGN_SYSTEM_OPTIONS.enabled,
     initialized: false,
     mode: initial.mode,
+    scheme: 'light',
     resolvedMode: 'light',
     isDark: false,
     prefersDark: false,
@@ -274,14 +279,13 @@ export function createDesignSystemController(
     shadcnBaseColor: initial.shadcnBaseColor,
     shadcnAccent: initial.shadcnAccent,
     inkColor: initial.inkColor,
-    syncWithSystem: options.syncWithSystem ?? DEFAULT_DESIGN_SYSTEM_OPTIONS.syncWithSystem,
-    persist: options.persist ?? DEFAULT_DESIGN_SYSTEM_OPTIONS.persist,
-    storageKey: options.storageKey ?? DEFAULT_DESIGN_SYSTEM_OPTIONS.storageKey,
+    syncWithSystem: resolved.syncWithSystem,
+    persist: resolved.persist,
+    storageKey: resolved.storageKey,
     rootClass: options.rootClass ?? DEFAULT_DESIGN_SYSTEM_OPTIONS.rootClass,
   })
 
-  // Core owns state and system sync; the facade owns storage, Quasar and the DOM.
-  const core = createDesignController({ ...selection(state), syncWithSystem: state.syncWithSystem, persist: false, target: null })
+  let html: DesignController | null = null
   const checkedVariants = new Set<string>()
   let quiet = false
 
@@ -292,6 +296,7 @@ export function createDesignSystemController(
     state.shadcnAccent = next.shadcnAccent
     state.inkColor = next.inkColor
     state.prefersDark = next.prefersDark
+    state.scheme = next.scheme
     state.resolvedMode = next.scheme
     state.isDark = next.scheme === 'dark'
     if (!quiet) {
@@ -307,6 +312,8 @@ export function createDesignSystemController(
       return
     }
 
+    html?.set({ ...selection(state), mode: state.scheme })
+    target.dataset.odsScheme = state.scheme
     target.dataset.odsMode = state.mode
     target.dataset.odsResolved = state.resolvedMode
     target.dataset.odsVariant = state.variant
@@ -355,39 +362,19 @@ export function createDesignSystemController(
     applyState()
   }
 
-  // The active key reads as in 0.12; an unreadable record is dropped unless the key is the core
-  // or 0.12 key. Without a record, the other known keys are read in core order and never deleted.
-  const removeUnreadable = (storage: Storage | null) => {
-    if (!KEPT_STORAGE_KEYS.includes(state.storageKey)) {
-      storage?.removeItem(state.storageKey)
-    }
-  }
-
+  // First valid record wins; without one, the active key is still normalized field by field, as in 0.12.
   const loadStoredState = (): unknown => {
     if (!state.persist || typeof window === 'undefined') {
       return null
     }
 
-    let storage: Storage | null = null
     try {
-      storage = window.localStorage
-      const raw = storage.getItem(state.storageKey)
-      const stored: unknown = raw ? JSON.parse(raw) : null
-      if (stored !== null) {
-        return stored
-      }
-      if (raw) {
-        removeUnreadable(storage)
-      }
+      const storage = window.localStorage
+      const fallbacks = options.storageFallbacks === false ? [] : STORAGE_KEYS.filter((key) => key !== state.storageKey)
+      return readStoredTheme(storage, [state.storageKey, ...fallbacks]) ?? JSON.parse(storage.getItem(state.storageKey) ?? 'null')
     } catch {
-      try {
-        removeUnreadable(storage)
-      } catch {
-        // Storage can be unavailable even when a window exists.
-      }
+      return null
     }
-
-    return readStoredTheme(storage, STORAGE_KEYS.filter((key) => key !== state.storageKey))
   }
 
   const saveState = () => {
@@ -434,6 +421,13 @@ export function createDesignSystemController(
     } finally {
       quiet = false
     }
+    const root = target && state.enabled ? rootOf(target) : null
+    if (root) {
+      html = createDesignController({
+        ...selection(state), mode: state.scheme, darkClass: resolved.darkClass, syncWithSystem: false, persist: false, target: root,
+      })
+      html.start()
+    }
     applyState()
     state.initialized = true
   }
@@ -441,7 +435,10 @@ export function createDesignSystemController(
   const destroy = () => {
     icons?.release()
     core.destroy()
+    html?.destroy()
+    html = null
     if (target) {
+      delete target.dataset.odsScheme
       target.classList.remove(DESIGN_SYSTEM_SCOPE_CLASS, state.rootClass, 'ods-theme-light', 'ods-theme-dark')
       target.classList.remove(...LEGACY_VARIANT_CLASSES)
       Object.values(variantRegistry).forEach((variant) => target.classList.remove(variant.cssClass))
@@ -458,7 +455,8 @@ export function createDesignSystemController(
   const controller: DesignSystemController = {
     state: readonly(state) as Readonly<DesignSystemState>,
     mode: computed(() => state.mode),
-    resolvedMode: computed(() => state.resolvedMode),
+    scheme: computed(() => state.scheme),
+    resolvedMode: computed(() => state.scheme),
     isDark: computed(() => state.isDark),
     variant: computed(() => state.variant),
     shadcnBaseColor: computed(() => state.shadcnBaseColor),
@@ -466,6 +464,10 @@ export function createDesignSystemController(
     inkColor: computed(() => state.inkColor),
     initialize,
     destroy,
+    set: (patch) => {
+      update(patch)
+      return controller.state
+    },
     setMode,
     setLight: () => setMode('light'),
     setDark: () => setMode('dark'),
@@ -687,4 +689,10 @@ function warnIfVariantCssMissing(target: HTMLElement, variant: string): void {
 
 function getDefaultTarget(): HTMLElement | null {
   return typeof document === 'undefined' ? null : document.body
+}
+
+// `<html>` for a body target; any other target leaves it alone.
+function rootOf(target: HTMLElement): HTMLElement | null {
+  const owner = target.ownerDocument ?? (typeof document === 'undefined' ? null : document)
+  return owner?.body === target ? owner.documentElement ?? null : null
 }

@@ -20,6 +20,11 @@ else is about `@osmova/quasar-design-system`: there, **shadcn** is the ODS varia
 - **Field label positions in every variant** — `ods-field--label-top`, `--label-border` and `--label-inside` on a field,
   `ods-fields--label-*` on a form or the body. `--label-static` and `--label-animated` turn the label motion off or on.
   `ods-field--float` and `ods-field--stacked-animated`, which only worked in `win`, now work everywhere.
+- **Quasar with Tailwind, UnoCSS, daisyUI or shadcn/ui** — `configureDesignSystem()` now also writes the variant, scheme and palette
+  attributes and `color-scheme` on `<html>`, where the adapters read them, so `dark:` utilities follow the Quasar controller.
+  `destroy()` restores what was there. A custom `target` does not touch `<html>`; it gets `data-ods-scheme` itself.
+- **One controller API** — the Quasar controller has `scheme` and `set(patch)` like the core one, and accepts `allowedVariants`,
+  `storageFallbacks` and `darkClass`. `resolvedMode` and the `setX` methods still work.
 
 ### Changed
 
@@ -34,6 +39,16 @@ else is about `@osmova/quasar-design-system`: there, **shadcn** is the ODS varia
 - **`QBtnToggle` wraps** and never exceeds its container, except in a `QTable`. Set `flex-wrap: nowrap` on it to keep one line.
 - On touch, dense selection controls, tree checkboxes, field icons, small buttons in a field and
   breadcrumb links are at least 24px.
+- **The Quasar package saves the preference under `ods.theme`**, the same key as `@osmova/design-system`. Preferences under
+  `osmova.ds.theme` and the 0.x key are still read when `ods.theme` has none, and are never deleted. Set `storageKey` to keep an app
+  separate from other ODS apps on its origin.
+- An unreadable stored preference is ignored instead of deleted, and no longer hides an older valid one.
+- With the Quasar package in dark mode, the page scrollbar and an empty page are dark too, because `<html>` carries `color-scheme`.
+- The Quasar package's `ODS_TOKENS` is now the list from `@osmova/design-system`: same names, in alphabetical order.
+
+### Deprecated
+
+- `data-ods-resolved` and `data-ods-mode` on the body: read `data-ods-scheme`, or `mode` on the controller.
 
 ### Fixed
 

@@ -345,7 +345,7 @@ test('disabled persistence, malformed storage and blocked storage do not break s
     const c = createDesignSystemController({ shadcnBaseColor: 'zinc' })
     c.initialize()
     assert.equal(c.shadcnBaseColor.value, 'zinc')
-    assert.equal(broken.storage.has(storageKey), false)
+    assert.equal(broken.storage.get(storageKey), value)
     c.destroy()
   }
   browser()
