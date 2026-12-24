@@ -43,17 +43,16 @@ test('frozen ten-profile expectation table stays stable', () => {
 })
 
 test('frozen 140-state expectation table stays stable and every state token is registered in the source inventory', () => {
-  const inventory = readFileSync(new URL('../../src/tokens/index.ts', import.meta.url), 'utf8')
   assert.equal(stateExpectations.length, 10)
   for (const [profile, ...values] of stateExpectations) {
     assert.equal(values.length, stateExpectationSlots.length)
     stateExpectationSlots.forEach((slot, i) => {
       assert.deepEqual(parseRgb(emitted[profile][`--ods-${slot}`]), parseRgb(`#${values[i]}`), `${profile}/${slot}`)
-      assert.ok(inventory.includes(`'--ods-${slot}'`), `inventory: ${slot}`)
-      assert.ok(inventory.includes(`'--ods-${slot}-rgb'`), `RGB inventory: ${slot}`)
+      assert.ok(ODS_TOKENS.includes(`--ods-${slot}`), `inventory: ${slot}`)
+      assert.ok(ODS_TOKENS.includes(`--ods-${slot}-rgb`), `RGB inventory: ${slot}`)
     })
   }
-  for (const role of roles) assert.ok(inventory.includes(`'--ods-text-on-${role}-pressed-mix'`))
+  for (const role of roles) assert.ok(ODS_TOKENS.includes(`--ods-text-on-${role}-pressed-mix`))
 })
 
 test('both compiled entries register spinner geometry and emit every frozen shadcn profile', () => {

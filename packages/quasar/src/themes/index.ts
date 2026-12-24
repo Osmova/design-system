@@ -1,5 +1,19 @@
-export type CanonicalDesignSystemVariantName = 'win' | 'ink' | 'one' | 'term' | 'shadcn' | 'zen' | 'default' | 'glass'
-export type LegacyDesignSystemVariantName = 'fluent' | 'studio' | 'air' | 'feather' | 'mobile' | 'terminal'
+import {
+  INK_COLORS as INK_COLOR_NAMES,
+  SHADCN_ACCENTS as SHADCN_ACCENT_NAMES,
+  SHADCN_BASE_COLORS as SHADCN_BASE_COLOR_NAMES,
+  resolveOptions,
+  type CanonicalVariantName,
+  type InkColor,
+  type LegacyVariantName,
+  type ShadcnAccent,
+  type ShadcnBaseColor,
+} from '@osmova/design-system'
+
+export type { InkColor, ShadcnBaseColor }
+export type ShadcnAccentColor = ShadcnAccent
+export type CanonicalDesignSystemVariantName = CanonicalVariantName
+export type LegacyDesignSystemVariantName = LegacyVariantName
 export type BuiltInDesignSystemVariantName = CanonicalDesignSystemVariantName | LegacyDesignSystemVariantName
 
 // Built-ins are typed narrowly while still accepting variants registered by
@@ -23,39 +37,28 @@ export interface QuasarDesignTheme {
 
 export const DEFAULT_THEME_NAME = 'default'
 
-export const SHADCN_BASE_COLORS = [
-  { name: 'neutral', label: 'Neutral' },
-  { name: 'gray', label: 'Gray' },
-  { name: 'zinc', label: 'Zinc' },
-  { name: 'stone', label: 'Stone' },
-  { name: 'slate', label: 'Slate' },
-] as const
+type Labelled<T extends readonly string[]> = {
+  readonly [K in keyof T]: { readonly name: T[K]; readonly label: Capitalize<T[K]> }
+}
 
-export type ShadcnBaseColor = (typeof SHADCN_BASE_COLORS)[number]['name']
+function labelled<const T extends readonly string[]>(names: T): Labelled<T> {
+  return names.map((name) => ({ name, label: name.charAt(0).toUpperCase() + name.slice(1) })) as unknown as Labelled<T>
+}
+
+export const SHADCN_BASE_COLORS = /* @__PURE__ */ labelled(SHADCN_BASE_COLOR_NAMES)
 
 export function isShadcnBaseColor(value: unknown): value is ShadcnBaseColor {
   return SHADCN_BASE_COLORS.some((color) => color.name === value)
 }
 
-export const INK_COLORS = [
-  { name: 'charcoal', label: 'Charcoal' },
-  { name: 'black', label: 'Black' },
-  { name: 'navy', label: 'Navy' },
-] as const
-
-export type InkColor = (typeof INK_COLORS)[number]['name']
+export const INK_COLORS = /* @__PURE__ */ labelled(INK_COLOR_NAMES)
 
 export function isInkColor(value: unknown): value is InkColor {
   return INK_COLORS.some((color) => color.name === value)
 }
 
 // Optional brand accent over the shadcn base palette ('none' keeps the palette's own primary).
-export const SHADCN_ACCENT_COLORS = [
-  { name: 'none', label: 'None' },
-  { name: 'blue', label: 'Blue' },
-] as const
-
-export type ShadcnAccentColor = (typeof SHADCN_ACCENT_COLORS)[number]['name']
+export const SHADCN_ACCENT_COLORS = /* @__PURE__ */ labelled(SHADCN_ACCENT_NAMES)
 
 export function isShadcnAccentColor(value: unknown): value is ShadcnAccentColor {
   return SHADCN_ACCENT_COLORS.some((color) => color.name === value)
@@ -119,50 +122,14 @@ export const DESIGN_SYSTEM_VARIANTS = {
   terminal: DesignSystemVariant
 }
 
-const LEGACY_VARIANT_ALIASES = {
-  fluent: {
-    name: 'fluent',
-    label: 'Win',
-    description: 'Legacy alias for the win variant.',
-    cssClass: 'ods-variant-win',
-  },
-  studio: {
-    name: 'studio',
-    label: 'Win',
-    description: 'Legacy alias for the win variant.',
-    cssClass: 'ods-variant-win',
-  },
-  air: {
-    name: 'air',
-    label: 'Win',
-    description: 'Legacy alias for the win variant.',
-    cssClass: 'ods-variant-win',
-  },
-  feather: {
-    name: 'feather',
-    label: 'Ink',
-    description: 'Legacy alias for the ink variant.',
-    cssClass: 'ods-variant-ink',
-  },
-  mobile: {
-    name: 'mobile',
-    label: 'One',
-    description: 'Legacy alias for the one variant.',
-    cssClass: 'ods-variant-one',
-  },
-  terminal: {
-    name: 'terminal',
-    label: 'Term',
-    description: 'Legacy alias for the term variant.',
-    cssClass: 'ods-variant-term',
-  },
-} satisfies Record<LegacyDesignSystemVariantName, DesignSystemVariant>
+const LEGACY_VARIANT_NAMES: readonly LegacyDesignSystemVariantName[] = ['fluent', 'studio', 'air', 'feather', 'mobile', 'terminal']
 
-for (const [name, variant] of Object.entries(LEGACY_VARIANT_ALIASES)) {
+for (const name of LEGACY_VARIANT_NAMES) {
+  const canonical = DESIGN_SYSTEM_VARIANTS[resolveOptions({ variant: name }).variant as CanonicalDesignSystemVariantName]
   Object.defineProperty(DESIGN_SYSTEM_VARIANTS, name, {
     enumerable: false,
     configurable: false,
-    value: variant,
+    value: { name, label: canonical.label, description: `Legacy alias for the ${canonical.name} variant.`, cssClass: canonical.cssClass },
   })
 }
 
@@ -178,10 +145,7 @@ export const DESIGN_SYSTEM_THEMES = {
 } as const
 
 export function isBuiltInDesignSystemVariantName(value: unknown): value is BuiltInDesignSystemVariantName {
-  return value === 'win' || value === 'fluent' || value === 'ink' || value === 'one' || value === 'term' || value === 'shadcn'
-    || value === 'zen' || value === 'default' || value === 'glass'
-    || value === 'studio' || value === 'air' || value === 'feather'
-    || value === 'mobile' || value === 'terminal'
+  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(DESIGN_SYSTEM_VARIANTS, value)
 }
 
 // Accepts any non-empty string so external projects can register variants;
