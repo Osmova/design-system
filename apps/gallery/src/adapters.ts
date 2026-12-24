@@ -148,6 +148,7 @@ export default defineAppConfig({ ui: mergeSkins([defaultSkin], { /* your own ui 
   {
     tab: 'shadcn-ui',
     name: 'shadcn/ui',
+    delivery: 'New in 1.0.0-alpha.3: it is not in alpha.2. The adapter ships in the core package.',
     summary: 'One stylesheet that themes unmodified shadcn/ui, shadcn-vue and shadcn-svelte components.',
     requires: 'You need a React, Vue or Svelte app where the shadcn command-line tool has run `init` with Tailwind CSS 4.',
     steps: [
@@ -200,14 +201,15 @@ createApp(App).use(createDesignSystem({ mode: 'system', variant: 'zen', darkClas
       'It sets theme variables only. Components keep their own structure, and `accent` stays shadcn/ui’s hover wash, not the design system’s accent colour.',
       'Colours that shadcn/ui paints at partial opacity, such as an inactive tab label, can have low contrast. The README lists them.',
     ],
-    tested: 'components from shadcn 4.24.1 in React 19, Vue 3.5 and Svelte 5, on every variant in light and dark.',
+    tested: 'components from shadcn 4.24.1 (React 19), shadcn-vue 2.9.0 (Vue 3.5) and shadcn-svelte 1.8.2 (Svelte 5), on every variant in light and dark.',
     runtime: 'The code above starts the runtime. With server rendering, also add the head script described in the README.',
   },
   {
     tab: 'unocss',
     name: 'UnoCSS',
+    delivery: 'New in 1.0.0-alpha.3: it is not in alpha.2. The adapter ships in the core package.',
     summary: 'A preset that gives UnoCSS the same utilities and variants as the Tailwind theme.',
-    requires: 'You need an app with UnoCSS 66 and its `presetWind4` preset.',
+    requires: 'You need an app with UnoCSS 66 (66.14 or later) and its `presetWind4` preset.',
     steps: [
       {
         title: 'Configuration',

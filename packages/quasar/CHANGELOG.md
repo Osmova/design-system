@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+The shadcn/ui bridge, the UnoCSS preset, the headless examples and the Nuxt UI edges are about `@osmova/design-system`. Everything
+else is about `@osmova/quasar-design-system`: there, **shadcn** is the ODS variant, not the shadcn/ui library.
+
 ### Added
 
 - **shadcn/ui bridge** — `@osmova/design-system/shadcn/theme.css` themes unmodified shadcn/ui, shadcn-vue and shadcn-svelte
