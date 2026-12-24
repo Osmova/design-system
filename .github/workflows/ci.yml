@@ -131,6 +131,8 @@ jobs:
             run: pnpm test:runtime:tokens:browser
           - name: variant-bundles
             run: node packages/quasar/tests/runtime/variant-bundles-browser.mjs
+          - name: adapter-scheme
+            run: node packages/quasar/tests/runtime/adapter-scheme-browser.mjs
           - name: zen-light
             run: ODS_ZEN_SCHEME=light node packages/quasar/tests/runtime/zen-browser.mjs
           - name: zen-dark
