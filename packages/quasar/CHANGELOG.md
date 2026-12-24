@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
-The shadcn/ui bridge, the UnoCSS preset, the headless examples and the Nuxt UI edges are about `@osmova/design-system`. Everything
+The shadcn/ui bridge, the UnoCSS preset, the headless examples, the zen skin for Nuxt UI and the Nuxt UI edges are about `@osmova/design-system`. Everything
 else is about `@osmova/quasar-design-system`: there, **shadcn** is the ODS variant, not the shadcn/ui library.
 
 ### Added
@@ -17,6 +17,8 @@ else is about `@osmova/quasar-design-system`: there, **shadcn** is the ODS varia
   variants of the Tailwind theme. `@unocss/preset-wind4` is an optional peer dependency.
 - **Headless library examples** — `apps/sandbox-headless` styles Radix, Base UI and Reka UI parts with the ODS Tailwind
   classes only, from one shared file of class strings. They are examples to copy: there is no new package entry.
+- **Zen skin for Nuxt UI** — merge `@osmova/design-system/nuxt-ui/skins/zen` and import `skins/zen.css` to give the 18 Tier 1
+  components zen's raised buttons, sunken fields and soft cards. It is opt-in: without it nothing changes.
 - **Field label positions in every variant** — `ods-field--label-top`, `--label-border` and `--label-inside` on a field,
   `ods-fields--label-*` on a form or the body. `--label-static` and `--label-animated` turn the label motion off or on.
   `ods-field--float` and `ods-field--stacked-animated`, which only worked in `win`, now work everywhere.

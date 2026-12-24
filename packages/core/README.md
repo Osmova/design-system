@@ -61,8 +61,8 @@ An app that shares its origin with other ODS apps can limit what it adopts. `sto
 | `./daisyui/cdn.css` | The same theme for the CDN path, loaded after daisyUI's `themes.css` |
 | `./nuxt-ui/theme.css` | Nuxt UI 4 `--ui-*` colours, text, backgrounds, borders and radius, and the focus indicator, from the ODS tokens |
 | `./nuxt-ui` | `mergeSkins()` and `odsTwMergeConfig` for Nuxt UI's `app/app.config.ts` |
-| `./nuxt-ui/skins/default`, `./nuxt-ui/skins/shadcn` | One variant's Nuxt UI skin (`ui` data) for `mergeSkins()`; Tier 1 components |
-| `./nuxt-ui/skins/default.css`, `./nuxt-ui/skins/shadcn.css` | That skin's variables, and the Tailwind `@source` for its classes |
+| `./nuxt-ui/skins/default`, `./nuxt-ui/skins/shadcn`, `./nuxt-ui/skins/zen` | One variant's Nuxt UI skin (`ui` data) for `mergeSkins()`; Tier 1 components |
+| `./nuxt-ui/skins/default.css`, `./nuxt-ui/skins/shadcn.css`, `./nuxt-ui/skins/zen.css` | That skin's variables, and the Tailwind `@source` for its classes |
 
 Every entry follows the same `<html>` attributes, so one controller themes several front ends the same way. What each one carries:
 
@@ -286,7 +286,7 @@ Tested with Nuxt 4.7.1, Nuxt UI 4.13.2 and Tailwind CSS 4.3.5, from the packed p
 `@nuxt/ui` is not a peer dependency: no ODS entry imports anything from Nuxt UI, they only produce CSS and config.
 Every variant works at theme level: Nuxt UI components keep their own shapes and read the ODS colours, surfaces,
 borders and control radius through the `--ui-*` variables. A skin also restyles component geometry and states,
-only in its own variant; the `default` and `shadcn` skins cover the 18 Tier 1 components.
+only in its own variant; the `default`, `shadcn` and `zen` skins cover the 18 Tier 1 components.
 The skins' `--_ods-nx-*` variables are private to the skin layer, not a consumer API: they may change in any release.
 
 ODS owns colour mode. Turn off Nuxt UI's (do not install `@nuxtjs/color-mode`), put the bootstrap in the head and
@@ -356,7 +356,7 @@ export default defineAppConfig({ ui: mergeSkins([defaultSkin], { /* your own ui 
 Overriding a skinned part: change the ODS tokens (`--ods-*`), which the skins read, or pass ordinary utilities in
 `class`, `:ui` or your `ui` config. A skin class is unprefixed, so your utility for the same property replaces it
 through the class merge, in every variant. The skins add no CSS rules outside their classes and variables, and use at
-most 2 variant-prefixed classes per component (the `default` and `shadcn` skins use none).
+most 2 variant-prefixed classes per component (the `default`, `shadcn` and `zen` skins use none).
 Nuxt UI has no Spinner component: the loading glyph is Nuxt UI's `loadingIcon`, sized and coloured by its host.
 
 Under a strict CSP, allow the bootstrap by its hash. It is the same string for the same options and package
