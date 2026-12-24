@@ -67,6 +67,48 @@ variant's stylesheet is missing.
 Old variant names still work and map to the current ones: `fluent`, `air`, `studio` → `win`; `feather` → `ink`;
 `mobile` → `one`; `terminal` → `term`.
 
+## The theme controller
+
+`configureDesignSystem()` returns the controller, and `useDesignSystem()` gives it to components. It has the same `scheme`
+and `set(patch)` as the core controller:
+
+```ts
+const theme = configureDesignSystem(app, { mode: 'system', variant: 'zen' })
+
+theme.scheme.value // 'light' | 'dark'
+theme.set({ variant: 'shadcn', shadcnBaseColor: 'zinc', mode: 'dark' })
+```
+
+`resolvedMode` is an alias of `scheme`; `setMode`, `setVariant` and the other setters are shorthands for `set()`.
+
+| Option | Effect |
+| --- | --- |
+| `storageKey` | Key the choice is saved under, `ods.theme` by default. Every ODS app on the same origin shares the default. |
+| `storageFallbacks` | `false` reads `storageKey` only. By default the older `osmova.ds.theme` and 0.x keys are read when there is no newer choice. |
+| `allowedVariants` | Variants the app accepts. A stored variant outside the list falls back to `variant`; `set()` ignores one. |
+| `darkClass` | Class toggled on `<html>` while dark, for libraries that expect one (`dark` for Nuxt UI). Needs the body target. |
+
+### With Tailwind, UnoCSS, daisyUI or shadcn/ui
+
+With the default body target, the controller also writes `data-ods-variant`, `data-ods-scheme`, the palette attributes and an inline
+`color-scheme` on `<html>`. The adapters of `@osmova/design-system` read those, so `dark:` and `ods-zen:` utilities follow
+the controller with nothing else to set up. `destroy()` puts back what the page had before.
+
+A custom `target` never touches `<html>`; the target itself gets `data-ods-scheme`.
+
+`data-ods-mode` and `data-ods-resolved` on the body are deprecated. Use `data-ods-scheme` instead of `data-ods-resolved`,
+and `theme.mode` instead of `data-ods-mode`.
+
+### Before the first paint
+
+`themeBootstrap()` from `@osmova/design-system` can run in the `<head>` next to this package, with the same options. It sets the
+`<html>` attributes and `color-scheme` before the first paint, so an empty page is already dark, and the controller takes over
+from it.
+
+It does not set the Quasar classes, and that is not supported: `ods-ui`, `ods-variant-*` and `ods-theme-*` belong on `<body>`, which
+does not exist yet when a head script runs, and Quasar adds its own `body--dark` class only when it starts. A
+server-rendered page therefore shows its content in the default look until the app starts.
+
 ## Buttons, badges and chips
 
 | Component | No `color` | With `color` | Opt-in |
