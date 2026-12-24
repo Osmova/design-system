@@ -24,6 +24,14 @@ const tabs = [{ label: 'First', content: 'First panel' }, { label: 'Second', con
         </UButton>
       </div>
     </section>
+    <section class="flex items-center gap-3">
+      <UButton v-for="s in sizes" :key="s" :size="s" icon="i-lucide-chevron-down" :data-square="s" :aria-label="`Icon ${s}`" />
+      <UPagination id="s-pagination" :total="50" :items-per-page="10" />
+      <USelect id="s-select-icon" :items="items" icon="i-lucide-x" default-value="Two" aria-label="With an icon" />
+      <UInput id="s-input-icon" icon="i-lucide-x" aria-label="With an icon" />
+      <UBadge id="s-badge-icon" icon="i-lucide-x">Icon</UBadge>
+      <UAlert id="s-alert-icon" class="w-40" icon="i-lucide-x" title="Icon" />
+    </section>
     <div class="grid grid-cols-3 items-start gap-6">
       <section class="grid gap-4">
         <UFormField label="Name" description="As on your card" help="Shown on invoices"><UInput id="s-input" class="w-full" placeholder="Ada Lovelace" /></UFormField>

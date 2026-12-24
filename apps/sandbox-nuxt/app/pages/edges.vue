@@ -35,5 +35,10 @@ const rows = [{ name: 'Ada' }, { name: 'Grace' }]
     <div id="edge-card"><UCard class="w-72"><template #header>Title</template>Text</UCard></div>
     <div id="edge-separator" class="w-72"><USeparator /></div>
     <div id="edge-table"><UTable :data="rows" class="w-72" /></div>
+    <section class="flex flex-wrap items-center gap-2">
+      <UButton v-for="size in (['xs', 'sm', 'md', 'lg', 'xl'] as const)" :key="size" :size="size" icon="i-lucide-x" :data-square="size" :aria-label="`Icon ${size}`" />
+      <UPagination id="edge-pagination" :total="50" :items-per-page="10" />
+      <USelect id="edge-select-icon" :items="['One']" icon="i-lucide-x" aria-label="With an icon" />
+    </section>
   </main>
 </template>

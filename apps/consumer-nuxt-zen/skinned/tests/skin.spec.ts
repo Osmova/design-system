@@ -145,6 +145,21 @@ for (const scheme of SCHEMES) {
     }
   })
 
+  test(`zen skin ${scheme}: icon-only buttons are square at every size, pagination arrows included`, async ({ page }) => {
+    await open(page, scheme)
+    const px = (expr: string) => page.evaluate((expr) => (window as any).ods.length(expr), expr)
+    for (const [size, height] of [['xs', 'control-size-xs'], ['sm', 'button-size-sm'], ['md', 'button-size-md'], ['lg', 'button-size-lg'], ['xl', 'control-size-xl']]) {
+      const box = (await page.locator(`[data-square=${size}]`).boundingBox())!
+      const side = await px(`var(--ods-${height})`)
+      expect.soft([box.width, box.height].map(Math.round), size).toEqual([side, side].map(Math.round))
+    }
+    for (const arrow of ['first', 'prev', 'next', 'last']) {
+      const box = (await page.locator(`#s-pagination [data-slot=${arrow}]`).boundingBox())!
+      const side = await px('var(--ods-button-size-md)')
+      expect.soft([box.width, box.height].map(Math.round), `pagination ${arrow}`).toEqual([side, side].map(Math.round))
+    }
+  })
+
   test(`zen skin ${scheme}: control edges reach 3:1 and keyboard focus shows a 2px outline at 3:1`, async ({ page }) => {
     await open(page, scheme)
     const against = (colour: string) => page.evaluate((c) => { const { ods } = window as any; return ods.contrast(c, ods.resolve('var(--ods-surface-0)')) as number }, colour)
@@ -216,6 +231,8 @@ for (const scheme of SCHEMES) {
       expect(await style(icon, 'background-color'), `${name}: glyph colour`).not.toBe(canvas)
     }
     await drawn(page.locator('#s-select [data-slot=trailingIcon]'), 'select chevron')
+    for (const id of ['s-select-icon', 's-input-icon', 's-badge-icon']) await drawn(page.locator(`#${id} [data-slot=leadingIcon], #${id} ~ * [data-slot=leadingIcon]`).first(), `${id} leading icon`)
+    await drawn(page.locator('#s-alert-icon [data-slot=icon]'), 'alert icon')
     await page.locator('#s-tooltip').hover()
     await edged(page.locator('[data-slot=content][data-state$=open]').filter({ hasText: 'Tooltip text' }), 'tooltip')
     await page.locator('#s-menu').click()

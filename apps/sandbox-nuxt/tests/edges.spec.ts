@@ -166,3 +166,20 @@ for (const variant of ['default', 'shadcn'] as const) {
     expect.soft(await border('[role=dialog]'), 'dialog').toBe(1)
   })
 }
+
+for (const variant of ['default', 'shadcn'] as const) {
+  test(`${variant} skin: icon-only buttons are square at every size, pagination arrows included, and a select icon shows in forced colours`, async ({ page }) => {
+    await open(page, { variant }, 'light')
+    const heights = { xs: 'control-size-xs', sm: 'button-size-sm', md: 'button-size-md', lg: 'button-size-lg', xl: 'control-size-xl' }
+    const parts = Object.entries(heights).map(([size, token]) => [`[data-square=${size}]`, token])
+      .concat(['first', 'prev', 'next', 'last'].map((slot) => [`#edge-pagination [data-slot=${slot}]`, 'button-size-md']))
+    for (const [selector, token] of parts) {
+      const box = (await page.locator(selector).boundingBox())!
+      const side = Math.round(await page.evaluate((expr) => (window as any).ods.length(expr), `var(--ods-${token})`))
+      expect.soft([box.width, box.height].map(Math.round), selector).toEqual([side, side])
+    }
+    await page.emulateMedia({ colorScheme: 'light', forcedColors: 'active' })
+    const [glyph, canvas] = await page.locator('#edge-select-icon [data-slot=leadingIcon]').evaluate((el) => [el, document.body].map((e) => getComputedStyle(e).backgroundColor))
+    expect.soft(glyph, 'select leading icon').not.toBe(canvas)
+  })
+}
