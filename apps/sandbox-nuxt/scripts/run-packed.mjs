@@ -40,7 +40,7 @@ try {
   const integrity = `sha512-${createHash('sha512').update(readFileSync(join(work, 'core.tgz'))).digest('base64')}`
   const entry = /('@osmova\/design-system@file:core\.tgz':\n {4}resolution: \{integrity: )sha512-[^,]+/
   assert.match(readFileSync(lock, 'utf8'), entry, 'core tarball entry missing from the sandbox lockfile')
-  writeFileSync(lock, readFileSync(lock, 'utf8').replace(entry, `$1${integrity}`))
+  if (!updateLock) writeFileSync(lock, readFileSync(lock, 'utf8').replace(entry, `$1${integrity}`))
   run('pnpm', ['install', updateLock ? '--no-frozen-lockfile' : '--frozen-lockfile', '--prefer-offline'])
   const versions = {}
   for (const [name, version] of Object.entries({ ...pkg.dependencies, ...pkg.devDependencies })) {

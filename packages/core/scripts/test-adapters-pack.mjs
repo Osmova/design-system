@@ -11,7 +11,9 @@ const core = fileURLToPath(new URL('../', import.meta.url))
 const pkg = JSON.parse(readFileSync(join(core, 'package.json'), 'utf8'))
 const ENTRIES = ['./tailwind', './tailwind/dark', './daisyui', './daisyui/cdn.css', './nuxt-ui', './nuxt-ui/theme.css', './shadcn/theme.css', './unocss', './css', './tokens.json',
   './nuxt-ui/skins/default', './nuxt-ui/skins/default.css', './nuxt-ui/skins/shadcn', './nuxt-ui/skins/shadcn.css']
-const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+// `pnpm publish --dry-run` passes its flag down; the nested pack and installs must still write files.
+const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^p?npm_config_dry_run$/i.test(name)))
+const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
 const work = mkdtempSync(join(tmpdir(), 'ods-pack-'))
 
 function project(name, deps) {

@@ -685,14 +685,17 @@ packages:
     resolution: {integrity: sha512-qKu/AkVM3+44ty9ieylsvSN6soeJRV/l7LXXXVjrq6NkPFQGhNnTU4K/h0/bGkd1VsiP42ZpWYfKXrNyCGcmaA==}
 
   '@osmova/design-system@file:vendor/osmova-design-system-1.0.0-alpha.2.tgz':
-    resolution: {integrity: sha512-CRtGgy1l6eWRwah0tcQ7I80R/QP8MuNojtrVBb9tfBMy2UhFfHwsFQapNuedrXwuqDpgVF7EdAOTJLytvwnv9g==, tarball: file:vendor/osmova-design-system-1.0.0-alpha.2.tgz}
+    resolution: {integrity: sha512-3bzCmQ/fZvaCR3+V9lgo9gN0gfoK5lGPKFwJBru47p3jxSSc40hlXRCDYyqNhyup3frToSYlsbIjnPIUgQqTnQ==, tarball: file:vendor/osmova-design-system-1.0.0-alpha.2.tgz}
     version: 1.0.0-alpha.2
     engines: {node: '>=20.19 <27'}
     peerDependencies:
-      daisyui: ~5.7.50
+      '@unocss/preset-wind4': ^66.14.0
+      daisyui: ~5.8.3
       tailwindcss: ^4
       vue: ^3.4
     peerDependenciesMeta:
+      '@unocss/preset-wind4':
+        optional: true
       daisyui:
         optional: true
       tailwindcss:

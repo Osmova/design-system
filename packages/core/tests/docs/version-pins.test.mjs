@@ -22,3 +22,10 @@ test('the README and docs pin the version in package.json', () => {
 test('the README pins the tested daisyUI version', () => {
   assertPins(new RegExp(`daisyui@${VERSION}`, 'g'), pkg.devDependencies.daisyui)
 })
+
+test('the Nuxt consumer app installs the tarball of the current version', () => {
+  for (const file of ['package.json', 'pnpm-lock.yaml']) {
+    const pins = [...read(`../../apps/consumer-nuxt-zen/${file}`).matchAll(/vendor\/osmova-design-system-(.+?)\.tgz/g)].map((match) => match[1])
+    assert.deepEqual([...new Set(pins)], [pkg.version], `apps/consumer-nuxt-zen/${file} names an old core tarball: see step 4 of RELEASING.md`)
+  }
+})

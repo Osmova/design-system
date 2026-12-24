@@ -7,8 +7,15 @@ The two packages share one version, `1.0.0-alpha.N` until 1.0.0.
 1. Tell known consumers first, with the breaking changes and the version to pin.
 2. Set the same version in `packages/core/package.json` and `packages/quasar/package.json`.
 3. In both `CHANGELOG.md` files, move the `Unreleased` entries under the new version and its date.
-4. Update the versions written in `packages/core/README.md` and `packages/core/docs`; `pnpm -C packages/core test:docs`
-   checks them.
+4. Update the versions written in `packages/core/README.md` and `packages/core/docs`, and the tarball name in
+   `apps/consumer-nuxt-zen/package.json`. Then refresh the lockfiles of the two Nuxt apps:
+
+   ```bash
+   pnpm consumer-nuxt:test --update-lock
+   pnpm sandbox-nuxt:test --update-lock
+   ```
+
+   `pnpm -C packages/core test:docs` finds a version that was missed.
 5. Push, and wait for green CI.
 
 ## Publish
