@@ -151,13 +151,16 @@ test.describe('cross-variant paint', () => {
       await applyTheme(page, mode, variant)
       await mount(page, DATES)
       for (const id of ['date', 'date-dense', 'time-dense', 'start-date-dense', 'start-time']) {
-        // Overlap (px) between the label box and the input's value box (the input below its top padding).
+        // Overlap (px) between the label box and the input's value line, centred between its paddings.
         const overlap = await page.locator(`[data-cv="${id}"]`).evaluate((input) => {
           const label = input.previousElementSibling!.getBoundingClientRect()
           const field = input.getBoundingClientRect()
-          const top = field.top + parseFloat(getComputedStyle(input).paddingTop)
+          const style = getComputedStyle(input)
+          const middle = (field.top + parseFloat(style.paddingTop) + field.bottom - parseFloat(style.paddingBottom)) / 2
+          const half = parseFloat(style.lineHeight) / 2
+          if (!Number.isFinite(half)) throw new Error('line-height must resolve to px')
           const x = Math.min(label.right, field.right) - Math.max(label.left, field.left)
-          const y = Math.min(label.bottom, field.bottom) - Math.max(label.top, top)
+          const y = Math.min(label.bottom, middle + half) - Math.max(label.top, middle - half)
           return x > 0 && y > 0 ? Math.min(x, y) : 0
         })
         expect.soft(overlap, `${mode}/${variant} ${id}: label clears the format text`).toBeLessThanOrEqual(2)

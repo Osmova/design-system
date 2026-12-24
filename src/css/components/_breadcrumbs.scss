@@ -7,17 +7,19 @@
   .qds-ui a.q-breadcrumbs__el:where(:hover) { color: var(--qds-fg-default); }
   .qds-ui a.q-breadcrumbs__el:focus-visible { border-radius: var(--qds-radius-sm); @include focus.outline-ring; }
 
+  @media (pointer: coarse) { .qds-ui a.q-breadcrumbs__el { min-height: 1.5rem; } }
+
   // Inline flow so a wrapped line breaks before a separator, never after it.
   .qds-ui .q-breadcrumbs > div {
     display: block;
     margin: 0;
-    line-height: var(--qds-line-height-body1);
+    line-height: max(var(--qds-line-height-body1), 1.2em);
   }
 
   .qds-ui .q-breadcrumbs > div > :not(.q-breadcrumbs__separator) {
     display: inline-flex;
     margin: 0;
-    line-height: var(--qds-line-height-body1);
+    line-height: max(var(--qds-line-height-body1), 1.2em);
     vertical-align: middle;
     white-space: nowrap;
   }

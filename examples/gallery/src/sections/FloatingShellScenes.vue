@@ -36,7 +36,7 @@ const open = ref(true)
           v-model="open"
           behavior="desktop"
           :floating="shell.inset ? undefined : shell.floating"
-          :mini="shell.mini"
+          :mini="shell.mini || $q.screen.lt.sm"
           :class="{ 'qds-inset': shell.inset }"
           :aria-label="`${shell.label} navigation`"
         >
@@ -48,8 +48,8 @@ const open = ref(true)
               <q-item-section v-if="item.badge" side><q-badge :label="item.badge" /></q-item-section>
             </q-item>
             <q-expansion-item :icon="ppFolder" label="Projects" default-opened>
-              <q-item clickable dense><q-item-section>Alpha</q-item-section></q-item>
-              <q-item clickable dense><q-item-section>Beta</q-item-section></q-item>
+              <q-item clickable dense :inset-level="1"><q-item-section>Alpha</q-item-section></q-item>
+              <q-item clickable dense :inset-level="1"><q-item-section>Beta</q-item-section></q-item>
             </q-expansion-item>
           </q-list>
         </QdsDrawer>

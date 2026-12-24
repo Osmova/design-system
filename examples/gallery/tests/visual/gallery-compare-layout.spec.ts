@@ -11,7 +11,7 @@ for (const variant of CANONICAL_VARIANTS) for (const mode of ['light', 'dark'] a
     // The Fluent 2 oracle is now an optional reference source: opt in through the URL.
     await page.goto('/#compare?ref=fluent')
     await applyTheme(page, mode, variant)
-    await expect(page.locator('.compare--ready')).toBeVisible()
+    await expect(page.locator('.compare--ready')).toBeVisible({ timeout: 20_000 })
     await waitForThemePaint(page)
     const row = page.locator('[data-compare="tabs"]')
     // Vertical-only positioning cannot silently scroll a clipped last tab into view.

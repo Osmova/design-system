@@ -31,7 +31,6 @@ $native-formatted: ":has(+ :where(.q-field__native, .q-field__input):is(:autofil
     --qds-field-gap: var(--qds-space-xs);
   }
 
-  // The label sits inside the control: 14px at rest, raised to 12px above the value.
   .qds-ui .q-field--labeled { --qds-field-height: var(--qds-field-size-labeled); }
   .qds-ui .q-field--labeled:where(.q-field--dense) { --qds-field-height: var(--qds-field-size-dense-labeled); }
   .qds-ui .qds-field--lg { --qds-field-height: var(--qds-field-size-lg); }
@@ -333,4 +332,9 @@ $native-formatted: ":has(+ :where(.q-field__native, .q-field__input):is(:autofil
 
   .qds-ui .q-field__control-container { min-width: 0; }
   .qds-ui .q-field__messages { overflow-wrap: anywhere; }
+
+  @media (pointer: coarse) {
+    .qds-ui .q-field .q-field__marginal .q-field__focusable-action:not(.q-chip__icon),
+    .qds-ui .q-field .q-field__marginal .q-btn:is(.q-btn--round, .q-btn--dense) { min-width: 1.5rem; min-height: 1.5rem; }
+  }
 }

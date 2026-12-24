@@ -4,6 +4,47 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Added
+
+- **Field label positions in every variant** — `qds-field--label-top`, `--label-border` and `--label-inside` on a field,
+  `qds-fields--label-*` on a form or the body. `--label-static` and `--label-animated` turn the label motion off or on.
+  `qds-field--float` and `qds-field--stacked-animated`, which only worked in `win`, now work everywhere.
+
+### Changed
+
+- **Field labels no longer sit squeezed inside the control by default** (`default`, `one`, `term`, `glass`, `zen`, `ink`).
+  `outlined` fields carry the label across the top border; other styles, and all `ink` fields, have it above the control
+  and are about 24px taller. Labelled controls now have the height of unlabelled ones, give or take a few pixels for
+  dense fields and chips. Add `qds-fields--label-inside` to the body to keep the old position. `--qds-field-float-top`
+  no longer moves these labels.
+- **A `QBtn` or button group directly in a `.row` keeps its own height** instead of stretching to the tallest item, and sits in the middle
+  of the row. An `items-*` class on the row or a `self-*` class or the `stretch` prop on the button still wins. If your own CSS aligns the row,
+  use one of those classes instead.
+- **`QBtnToggle` wraps** and never exceeds its container, except in a `QTable`. Set `flex-wrap: nowrap` on it to keep one line.
+- On touch, dense selection controls, tree checkboxes, field icons, small buttons in a field and
+  breadcrumb links are at least 24px.
+
+### Fixed
+
+- **shadcn**: the label of a disabled field lines up with the other labels.
+- A field label is readable on a `bg-primary` or other role-coloured surface (**win**, **shadcn**), and inside a field
+  with a role `bg-color`.
+- **shadcn**: `shadow-text` starts with the value.
+- **glass**: a `standard` field keeps its text off the edge of its fill.
+- Large `QBreadcrumbs` text no longer overlaps when it wraps.
+- **zen**: a `qds-field--dropzone` keeps its prompt next to its label.
+- `size` on `QCheckbox`, `QRadio` and `QToggle` now changes the drawn control.
+- The label of a field in error uses the error colour in `default`, `one`, `term`, `glass` and `zen`.
+- `rounded` fields are pills in every variant, and a `borderless` field in error no longer draws lines across its width.
+- **default**: unchecked checkboxes and radios have a visible outline, and `standard` fields keep a straight underline.
+- **ink**: `qds-uploader--bordered` draws its frame.
+- `QDate` day numbers, `QVirtualScroll` separators and floating badges on neighbouring buttons no longer
+  look out of place.
+- **Small screens**: `QDate` fits its 290px width on touch, `QMarkupTable` scrolls in `zen` and `glass`, and a chip's
+  remove icon keeps its size on touch.
+
 ## [0.13.0] — 2026-12-23
 
 A new look for the `zen` and `ink` variants. The other variants change only through the 0.12.2 fixes below: 0.12.2 was

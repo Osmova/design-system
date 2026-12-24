@@ -1,0 +1,36 @@
+.forms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+  gap: var(--qds-space-lg) var(--qds-space-md);
+  align-items: start;
+}
+
+.forms-grid > *,
+.forms-stack {
+  min-width: 0;
+}
+
+.forms-grid__full {
+  grid-column: 1 / -1;
+}
+
+.forms-stack {
+  display: grid;
+  gap: var(--qds-space-sm);
+  justify-items: start;
+}
+
+.forms-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--qds-space-sm) var(--qds-space-md);
+}
+
+.forms-caption {
+  display: block;
+  margin-block-end: var(--qds-space-md);
+  overflow-wrap: anywhere;
+  font-size: var(--qds-font-size-caption);
+  color: var(--qds-fg-muted);
+}

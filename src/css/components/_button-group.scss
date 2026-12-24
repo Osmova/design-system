@@ -21,11 +21,16 @@
 
   // Segmented control: a muted track and a raised thumb.
   .qds-ui .q-btn-toggle {
+    flex-wrap: wrap;
+    max-width: 100%;
     gap: 0;
     padding: 0.1875rem;
     background: var(--qds-segmented-track-bg);
     border-radius: calc(var(--qds-button-radius) + 0.125rem);
   }
+
+  // A table column grows to its control instead of wrapping it.
+  .qds-ui .q-table .q-btn-toggle { flex-wrap: nowrap; max-width: none; }
 
   .qds-ui .q-btn-toggle > .q-btn.q-btn-item {
     min-height: calc(var(--qds-button-min-height) - 0.375rem);

@@ -240,7 +240,9 @@ async function surfaces(page, at) {
     }
     for (const part of ['on-primary', 'area', 'area-white', 'role', 'pattern', 'white-btn', 'pale-btn', 'white-badge', 'white-chip', 'white-avatar', 'pale-badge', 'paper', 'paper-default', 'paper-primary']) await text(`${place} ${part} text`, `#${place}-${part}`)
     await text(`${place} danger on paper`, `#${place}-paper-danger`, `#${place}-paper`)
-    for (const part of ['native', 'label']) await text(`${place} white field ${part}`, `#${place}-field .q-field__${part}`, `#${place}-field .q-field__control`)
+    await text(`${place} white field native`, `#${place}-field .q-field__native`, `#${place}-field .q-field__control`)
+    // The label sits above the control, on the surface around the field.
+    record(at, `${place} white field label`, contrast(rgb(await get(`#${place}-field .q-field__label`, 'color')), around), 4.5)
     record(at, `${place} white field line`, contrast(rgb(await get(`#${place}-field .q-field__control`, 'background-color', '::before')), opaque(await get(`#${place}-field .q-field__control`, 'background-color'), `${at} white field`)), 3)
     record(at, `${place} paper button frame`, contrast(strokes(await get(`#${place}-paper-default`, 'border-image-source'), `${at} ${place} paper button`)[0], opaque(await get(`#${place}-paper`, 'background-color'), `${at} paper`)), 3)
     record(at, `${place} disabled label`, contrast(rgb(await get(`#${place}-off`, 'color')), around), 3)

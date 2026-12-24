@@ -156,6 +156,7 @@ $boxed: ':where(:not(.q-field--borderless, .qds-field--ghost))';
 
 @mixin field {
   #{$glass} .q-field__control { min-height: var(--qds-field-height); }
+  #{$glass} .q-field--standard:not(.qds-field--ghost, .q-field--rounded) .q-field__control { padding-inline: var(--qds-field-padding-inline); }
   #{$glass} .q-field#{$boxed} .q-field__control {
     border: 1px solid var(--_qds-glass-field-edge, transparent);
     border-radius: var(--qds-radius-control);
@@ -264,6 +265,6 @@ $boxed: ':where(:not(.q-field--borderless, .qds-field--ghost))';
     #{$glass} .q-tab,
     #{$glass} .q-menu .q-item { min-height: 2.75rem; }
     // The touch height is the field's own height, so its edge, icons and value stay centred.
-    #{$glass} .q-field { --qds-field-size-md: 2.75rem; }
+    #{$glass} :is(.q-field, .qds-field-group) { --qds-field-size-md: 2.75rem; }
   }
 }

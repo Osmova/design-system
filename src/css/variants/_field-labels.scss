@@ -1,42 +1,238 @@
 @use 'sass:list';
 @use '../selectors';
+@use '../components/field';
+@use '../../tokens/roles';
 @use '../../tokens/variants' as tokens;
 
-// A label inside the control keeps its own line. Quasar hides the placeholder under a resting label; QDS shows it,
-// so the label takes its floated place while the placeholder is shown, like the date-like natives in components/_field.scss.
-// Win and shadcn stack the label above the control, so their bundles are unchanged.
+// Win and shadcn draw their own label above the control; they join this grammar only through a label class.
+$own-label: (win, shadcn);
 $placeholder-shown: ':has(+ :is(.q-field__native, .q-field__input):placeholder-shown, + .q-field__native .q-field__input:placeholder-shown)';
+$moving: ':is(.qds-field--label-animated, .qds-fields--label-animated :not(.qds-field--label-static))';
+// A motion class alone never moves a label that is already static.
+$placed: '.qds-field--label-top, .qds-field--label-border, .qds-field--label-inside, .qds-fields--label-top *, .qds-fields--label-border *, .qds-fields--label-inside *, #{$moving}';
+$opted: ':is(#{$placed}, .qds-field--float, .qds-field--stacked-animated)';
+$opted-new: ':is(#{$placed}, :is(.qds-field--float, .qds-field--stacked-animated):is(.qds-field--label-static, .qds-fields--label-static *))';
+$elsewhere: '.qds-field--label-border, .qds-field--label-inside, .qds-field--float, .qds-field--stacked-animated, .qds-fields--label-border *, .qds-fields--label-inside *';
+$top: ':is(.qds-field--label-top, .qds-fields--label-top :not(.qds-field--label-border, .qds-field--label-inside, .qds-field--float, .qds-field--stacked-animated))';
 
-@mixin floated-label {
-  top: var(--qds-field-float-top);
-  transform: none;
-  font-size: var(--qds-field-label-size-float);
+$role-surfaces: ('.bg-dark',);
+// Surfaces that paint their own fill, so a role around them no longer reaches their labels.
+$painted: '.q-card, .qds-card, .qds-surface, .qds-surface-muted, .q-banner, .q-menu, .q-dialog__inner, .q-select__dialog, .q-drawer__content, .q-uploader, .q-table__card, .q-stepper, [class*="bg-"]';
+@each $role in roles.$names { $role-surfaces: list.append($role-surfaces, '.bg-#{$role}', $separator: comma); }
+
+// Banners repaint these roles as a neutral wash.
+$soft-banner: (positive, negative, warning, info);
+
+// Positions are 0/1 switches: they inherit, so a class on a form or on the body reaches every field below it.
+@mixin position($above, $border, $inside, $animated) {
+  --_qds-label-above: #{$above};
+  --_qds-label-border: #{$border};
+  --_qds-label-inside: #{$inside};
+  --_qds-label-moves: #{$animated};
+}
+
+@mixin switches {
+  :is(.qds-field--label-top, .qds-fields--label-top) { @include position(1, 0, 0, 0); }
+  :is(.qds-field--label-border, .qds-fields--label-border, .qds-field--float) { @include position(0, 1, 0, 1); }
+  :is(.qds-field--label-inside, .qds-fields--label-inside, .qds-field--stacked-animated) { @include position(0, 0, 1, 1); }
+  :is(.qds-field--label-animated, .qds-fields--label-animated) { --_qds-label-motion: 1; }
+  :is(.qds-field--label-static, .qds-fields--label-static) { --_qds-label-motion: 0; }
+}
+
+@mixin field($scope, $field, $across, $own: false, $leading: 1.2) {
+  #{$scope} #{$field} {
+    --_qds-lb-above: var(--_qds-label-above, 1);
+    --_qds-lb-border: var(--_qds-label-border, 0);
+    --_qds-lb-inside: var(--_qds-label-inside, 0);
+    --_qds-lb-moves: var(--_qds-label-motion, var(--_qds-label-moves, 0));
+    --_qds-lb-line: calc(#{$leading} * var(--qds-field-label-size-float));
+    --_qds-lb-wrap: calc(0.125rem + var(--_qds-lb-border) * 0.375rem);
+    --_qds-lb-start: max(var(--qds-field-value-inset-block-start), var(--_qds-lb-line) + 0.25rem);
+    --_qds-lb-size: max(var(--qds-field-size-md), var(--_qds-lb-border) * 2.25rem);
+    --_qds-lb-size-inside: max(var(--qds-field-size-labeled), var(--_qds-lb-line) + var(--qds-line-height-body1) + 0.625rem);
+    --_qds-lb-band: calc(var(--_qds-lb-above) * (var(--qds-line-height-body1) + var(--qds-field-label-gap)));
+    --qds-field-height: calc(var(--_qds-lb-inside) * var(--_qds-lb-size-inside) + (1 - var(--_qds-lb-inside)) * var(--_qds-lb-size));
+    padding-top: var(--_qds-lb-band);
+  }
+
+  // Item-aligned fields keep the list inset, with room for a label on the border.
+  #{$scope} #{$field}.q-field--item-aligned { padding-top: calc(var(--_qds-lb-band) + 0.5rem + var(--_qds-lb-border) * 0.25rem); }
+
+  @if $across {
+    #{$scope} #{$field}.q-field--outlined {
+      --_qds-lb-above: var(--_qds-label-above, 0);
+      --_qds-lb-border: var(--_qds-label-border, 1);
+      --_qds-lb-moves: var(--_qds-label-motion, var(--_qds-label-moves, 1));
+    }
+  }
+
+  #{$scope} #{$field}.q-field--dense {
+    --_qds-lb-start: max(var(--qds-field-value-inset-block-start-dense), var(--_qds-lb-line) + 0.125rem);
+    --_qds-lb-size: max(var(--qds-field-size-sm), var(--_qds-lb-border) * 2.125rem);
+    --_qds-lb-wrap: calc(0.125rem + var(--_qds-lb-border) * 0.3125rem);
+    --_qds-lb-size-inside: max(var(--qds-field-size-dense-labeled), var(--_qds-lb-line) + var(--qds-line-height-body1) + 0.375rem);
+  }
+
+  #{$scope} #{$field}.qds-field--lg {
+    --_qds-lb-size: var(--qds-field-size-lg);
+    --_qds-lb-size-inside: max(var(--qds-field-size-lg), var(--_qds-lb-line) + var(--qds-line-height-body1) + 1rem);
+    --_qds-lb-start: calc((var(--_qds-lb-size-inside) + var(--_qds-lb-line) - var(--qds-line-height-body1)) / 2);
+  }
+
+  #{$scope} #{$field} .q-field__control-container { position: relative; }
+
+  #{$scope} #{$field} :is(.q-field__native, .q-field__prefix, .q-field__suffix) {
+    padding-block: calc(var(--_qds-lb-inside) * var(--_qds-lb-start)) calc(var(--_qds-lb-inside) * max(0px, var(--qds-field-height) - var(--_qds-lb-start) - var(--qds-line-height-body1)));
+  }
+
+  #{$scope} #{$field}.q-field--auto-height .q-field__native {
+    align-items: center;
+    padding-block: calc(var(--_qds-lb-inside) * var(--_qds-lb-start) + (1 - var(--_qds-lb-inside)) * var(--_qds-lb-wrap)) calc(var(--_qds-lb-inside) * max(0px, var(--qds-field-height) - var(--_qds-lb-start) - var(--qds-line-height-body1)) + (1 - var(--_qds-lb-inside)) * var(--_qds-lb-wrap));
+  }
+
+  #{$scope} #{$field}.q-textarea .q-field__native {
+    padding-block: calc(var(--_qds-lb-inside) * var(--_qds-lb-start) + (1 - var(--_qds-lb-inside)) * (var(--qds-field-height) - 1lh) / 2) calc(var(--_qds-lb-inside) * var(--qds-field-value-inset-block-end) + (1 - var(--_qds-lb-inside)) * (var(--qds-field-height) - 1lh) / 2);
+  }
+
+  // Quasar's own rule: affixes would sit under a resting label.
+  #{$scope} #{$field}:not(.q-field--float, :has(:placeholder-shown)) :is(.q-field__prefix, .q-field__suffix) { opacity: calc(1 - var(--_qds-lb-moves)); }
+
+  #{$scope} #{$field} .q-field__label {
+    --_qds-lb-up: calc(1 - var(--_qds-lb-moves));
+    --_qds-lb-top: calc(var(--_qds-lb-inside) * (var(--_qds-lb-start) - var(--_qds-lb-line)) - var(--_qds-lb-band));
+    top: calc(var(--_qds-lb-up) * var(--_qds-lb-top) + (1 - var(--_qds-lb-up)) * var(--qds-field-height) / 2);
+    max-width: 100%;
+    margin-inline: calc(var(--_qds-lb-border) * -0.25rem);
+    padding-inline: calc(var(--_qds-lb-border) * 0.25rem);
+    transform: translateY(calc((1 - var(--_qds-lb-up) * (1 - var(--_qds-lb-border))) * -50%));
+    font-size: calc((1 - var(--_qds-lb-up) * (1 - var(--_qds-lb-above))) * var(--qds-field-label-size-rest) + var(--_qds-lb-up) * (1 - var(--_qds-lb-above)) * var(--qds-field-label-size-float));
+    line-height: calc(1.2 + var(--_qds-lb-up) * var(--_qds-lb-above) * 0.225);
+    // A strip in the field's own paint hides the stroke behind the label.
+    background: linear-gradient(var(--_qds-field-paint, transparent) 0 100%), linear-gradient(var(--_qds-field-under, transparent) 0 100%);
+    background-position: center calc(0.6em - 2px);
+    background-size: calc(var(--_qds-lb-border) * var(--_qds-lb-up) * 100%) 0.3125rem;
+    background-repeat: no-repeat;
+    transition-property: top, transform, font-size, color;
+    transition-duration: var(--qds-motion-duration-base);
+    transition-timing-function: var(--qds-motion-ease-in-out);
+  }
+
+  // A hint fills the row, except on the border, where the strip must stay as short as the text.
+  #{$scope} #{$field} .q-field__label:has(> .qds-field__hint) { inset-inline-end: auto; width: fit-content; min-width: calc((1 - var(--_qds-lb-border)) * 100%); }
+
+  #{$scope} #{$field}.q-field--float .q-field__label,
+  #{$scope} #{$field} .q-field__label#{field.$native-formatted},
+  #{$scope} #{$field} .q-field__label#{$placeholder-shown} { --_qds-lb-up: 1; }
+
+  #{$scope} #{$field}.q-field--focused .q-field__label { background-position-y: calc(0.6em - 0.3125rem); background-size: calc(var(--_qds-lb-border) * var(--_qds-lb-up) * 100%) 0.5rem; }
+
+  // With the container static, a shadow text and a file input keep to the value area.
+  #{$scope} .q-field .q-field__shadow { inset: auto; align-self: center; }
+  #{$scope} .q-textarea .q-field__shadow { align-self: flex-start; }
+  #{$scope} #{$field}.q-file .q-field__native { position: relative; }
+
+  // A fixed label above the control starts at the control's edge, before any icon.
+  $above: if(sass($own): ($top,); else: ($top, ':not(.qds-field--start, #{$opted}#{if(sass($across): ', .q-field--outlined'; else: '')})'));
+  @each $position in $above {
+    #{$scope} #{$field}:where(#{$position}):where(:not(#{$moving})) .q-field__control-container { position: static; }
+  }
+
+  // Above, the label reads on the surface; a moving one takes that ink as it leaves the control.
+  @each $position in ($top, ':not(#{$elsewhere}#{if(sass($across): ', .q-field--outlined'; else: '')})') {
+    #{$scope} #{$field}:where(#{$position}):where(:not(.q-field--error)) .q-field__label { color: var(--_qds-lb-ink); }
+    #{$scope} #{$field}:where(#{$position}):where(#{$moving}):where(:not(.q-field--error)) .q-field__label { color: color-mix(in srgb, var(--_qds-lb-ink) calc(var(--_qds-lb-up) * 100%), var(--_qds-lb-rest, var(--qds-fg-default))); }
+  }
+}
+
+// Variant-neutral part: emitted with the shared component rules, before any variant.
+@mixin shared {
+  @include switches;
+
+  .qds-ui :is(.q-field--outlined, .q-field--filled, .q-field--standout) { --_qds-field-under: var(--qds-field-label-bg); --_qds-field-paint: var(--qds-field-fill); }
+  .qds-ui :is(.q-field--outlined, .q-field--highlighted:is(.q-field--filled, .q-field--standout)) { --_qds-field-paint: var(--qds-field-bg); }
+  .qds-ui .q-field--outlined.q-field--disabled { --_qds-field-paint: var(--qds-field-bg-disabled); }
+  // A label above the control reads on the surface around the field, so its ink resolves on the field root.
+  .qds-ui :where(:is(#{$painted}):not(.bg-transparent)) { --_qds-label-ink: initial; }
+  @each $role in roles.$names {
+    .qds-ui .bg-#{$role}#{if(sass(list.index($soft-banner, $role)): ':not(.q-banner)'; else: '')} { --_qds-label-ink: var(--qds-text-on-#{$role}); }
+  }
+  .qds-ui .bg-dark { --_qds-label-ink: white; }
+  .qds-ui .q-field { --_qds-lb-ink: var(--_qds-label-ink, var(--qds-fg-default)); --_qds-lb-error: var(--qds-fg-negative); }
+  .qds-ui .qds-field--dropzone { --_qds-lb-inside: 1; }
+  .qds-ui .qds-field--ghost { --_qds-field-under: transparent; --_qds-field-paint: transparent; }
 }
 
 @mixin styles {
+  #{selectors.variant(glass)} .q-field { --_qds-lb-rest: var(--_qds-glass-surface-ink, var(--qds-fg-default)); --_qds-lb-error: var(--_qds-glass-surface-ink, var(--qds-fg-negative)); }
+  #{selectors.variant(glass)} .q-field--outlined { --_qds-field-under: var(--_qds-glass-role-wash, var(--qds-field-label-bg)); --_qds-field-paint: transparent; }
+  #{selectors.variant(glass)} .q-field--outlined.q-field--readonly { --_qds-field-paint: var(--_qds-glass-role-wash, var(--qds-bg-surface-2)); }
+  #{selectors.variant(zen)} .q-field--outlined.q-field--error { --_qds-field-paint: var(--qds-surface-negative-soft); }
+
+  // These variants fill a bordered list.
+  @each $name in (one, glass, zen) {
+    #{selectors.variant($name)} .q-list--bordered:not([class*='bg-']) { --_qds-label-ink: initial; }
+  }
+
   @each $name in tokens.$order {
-    @if not list.index((win, shadcn), $name) {
-      $scope: selectors.variant($name);
-      // From 45rem start labels sit beside the control (components/_field.scss) and keep each variant's start grammar.
-      #{$scope} .q-field--labeled:where(:not(.qds-field--start)) .q-field__label#{$placeholder-shown} { @include floated-label; }
-      @media not all and (min-width: 45rem) {
-        #{$scope} .qds-field--start.q-field--labeled .q-field__label#{$placeholder-shown} { @include floated-label; }
+    $scope: selectors.variant($name);
+    $own: if(sass(list.index($own-label, $name)): true; else: false);
+    $managed: '.q-field--labeled:where(:not(.qds-field--dropzone))';
+    @if $name == win { $managed: '#{$managed}:where(#{$opted-new}):where(:not(.qds-field--start))'; }
+    @if $name == shadcn { $managed: '#{$managed}:where(#{$opted}):where(:not(.qds-field--start))'; }
+    @include field($scope, $managed, $across: not $own and $name != ink, $own: $own, $leading: if(sass($name == ink): 1.4; else: 1.2));
+
+    // On a role-coloured control, a label inside takes the control's ink and one above or across keeps the outer ink.
+    @if $name != ink {
+      #{$scope} #{$managed}:is(.q-field):not(.q-field--error) .q-field__control:is(#{$role-surfaces}) .q-field__label {
+        color: color-mix(in srgb, var(--_qds-lb-ink) calc(var(--_qds-lb-up) * (1 - var(--_qds-lb-inside)) * 100%), var(--_qds-label-ink));
       }
-      // Select and file values, chips included, start on the value line below the label; more chips grow the field.
-      #{$scope} .q-field--labeled.q-field--auto-height:where(:not(.qds-field--dropzone)) .q-field__native {
-        align-items: flex-start;
-        padding-block: var(--qds-field-value-inset-block-start) 0;
-      }
-      #{$scope} .q-field--labeled.q-field--auto-height.q-field--dense:where(:not(.qds-field--dropzone)) .q-field__native { padding-block-start: var(--qds-field-value-inset-block-start-dense); }
-      // One value line fills the field exactly; chips are taller, so they keep the end inset instead of the bottom edge.
-      #{$scope} .q-field--labeled.q-field--auto-height:where(:not(.qds-field--dropzone)) .q-field__native:where(:has(.q-chip)) { padding-block-end: var(--qds-field-value-inset-block-end); }
-      #{$scope} .q-field--labeled.q-field--auto-height.q-field--dense:where(:not(.qds-field--dropzone)) .q-field__native:where(:has(.q-chip)) { padding-block-end: var(--qds-field-value-inset-block-end-dense); }
+    }
+    // Ink turns its error red over with the fill, so inside the control that red stays.
+    #{$scope} #{$managed}:is(.q-field).q-field--error .q-field__control:is(#{$role-surfaces}) .q-field__label {
+      color: color-mix(in srgb, var(--_qds-lb-error) calc(var(--_qds-lb-up) * (1 - var(--_qds-lb-inside)) * 100%), #{if(sass($name == ink): var(--qds-fg-negative); else: var(--_qds-label-ink))});
+    }
+
+    // A joined button lines up with the control, not with a label above it.
+    $labelled: '.q-field--labeled:is(:not(#{if(sass($own or $name == ink): ''; else: '.q-field--outlined, ')}#{$elsewhere}), #{$top})';
+    #{$scope} .qds-field-group:has(> #{$labelled}) > .q-btn { align-self: flex-end; height: var(--qds-field-size-md); }
+    #{$scope} .qds-field-group:has(> #{$labelled}.q-field--dense) > .q-btn { height: var(--qds-field-size-sm); }
+    #{$scope} .qds-field-group:has(> #{$labelled}.qds-field--lg) > .q-btn { height: var(--qds-field-size-lg); }
+
+    @if $own {
+      #{$scope} :is(#{$role-surfaces}) .q-field--labeled:not(.q-field--error, .q-field--disabled, #{$elsewhere}, #{$moving}) .q-field__label { color: var(--_qds-lb-ink); }
+    }
+
+    @if not $own {
       // A dropzone stacks icon, label and prompt in one centred column.
       #{$scope} .qds-field--dropzone.q-field--labeled .q-field__control-container { flex-direction: column; align-items: center; }
       #{$scope} .qds-field--dropzone.q-field--labeled .q-field__label { position: static; max-width: 100%; transform: none; }
-      // Beside the control, a start select or file keeps the shared one-line value of components/_field.scss.
+      #{$scope} .qds-field--dropzone.q-field--auto-height .q-field__native { min-height: 0; padding-block: 0; }
+
+      @if $name != ink {
+        #{$scope} .q-field--labeled.q-field--error .q-field__label { color: #{if(sass($name == glass): var(--_qds-glass-surface-ink, var(--qds-fg-negative)); else: var(--qds-fg-negative))}; }
+      }
+      @if $name != ink and $name != zen {
+        #{$scope} .q-field.q-field--rounded .q-field__control { border-radius: min(var(--qds-radius-full), 1.75rem); }
+      }
+
+      // From 45rem a start label sits beside the control, always in its resting shape.
       @media (min-width: 45rem) {
-        #{$scope} .qds-field--start.q-field--labeled.q-field--auto-height .q-field__native { align-items: center; padding-block: 0; }
+        #{$scope} .q-field--labeled.qds-field--start:is(.q-field--labeled) {
+          --_qds-lb-above: 0;
+          --_qds-lb-border: 0;
+          --_qds-lb-inside: 0;
+          --_qds-lb-moves: 0;
+        }
+        #{$scope} .q-field--labeled.qds-field--start:is(.q-field) .q-field__control-container { position: static; }
+        #{$scope} .q-field--labeled.qds-field--start:is(.q-field) .q-field__label:nth-child(n) {
+          --_qds-lb-up: 0;
+          inset-inline-start: calc(-1 * (var(--qds-field-label-column) + var(--qds-space-md)));
+          width: var(--qds-field-label-column);
+          min-width: 0;
+          max-width: none;
+        }
+        #{$scope} .q-field--labeled.qds-field--start:is(.q-field):not(.q-field--error, .q-field--disabled) .q-field__control .q-field__label:nth-child(n):nth-child(n) { color: var(--_qds-lb-ink); }
+        #{$scope} .q-field--labeled.qds-field--start:is(.q-field).q-field--error .q-field__control:is(#{$role-surfaces}) .q-field__label:nth-child(n):nth-child(n) { color: var(--_qds-lb-error); }
       }
     }
   }

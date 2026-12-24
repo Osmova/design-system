@@ -557,11 +557,10 @@ onBeforeUnmount(() => {
           <template #header="scope">
             <div class="catalog-uploader-header">
               <q-uploader-add-trigger />
-              <div>
+              <div class="catalog-uploader-header__title">
                 <div class="text-weight-semibold">Uploader state proof</div>
                 <div class="text-caption qds-text-muted">Queued, progress, failed, uploaded, remove, and local-only upload affordances.</div>
               </div>
-              <q-space />
               <q-btn dense round flat aria-label="Add local files" data-test="qds-uploader-add">
                 <q-icon :name="ppPlus" />
               </q-btn>
@@ -632,11 +631,16 @@ onBeforeUnmount(() => {
 
 .catalog-uploader-header {
   position: relative;
+  flex-wrap: wrap;
   min-height: 4.75rem;
   padding: var(--qds-space-md);
   color: var(--qds-text-strong);
   background: color-mix(in srgb, var(--qds-surface-1) 86%, var(--qds-color-primary) 6%);
   border-bottom: var(--qds-border-width-control) solid var(--qds-separator-color);
+}
+
+.catalog-uploader-header__title {
+  flex: 1 1 8rem;
 }
 
 .catalog-carousel-controls--stacked {

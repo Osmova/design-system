@@ -51,6 +51,9 @@ $accent-fills: ();
   .qds-ui .q-btn:where(.q-btn--rounded) { border-radius: var(--qds-radius-full); }
   .qds-ui .q-btn:where(.q-btn--square) { border-radius: 0; }
 
+  // Flex rows stretch their children; a lone button or group keeps its own height unless the row or button sets an alignment.
+  :where(.qds-ui .row:not([class*='items-'], .q-btn-group, .q-card__actions)) > :is(.q-btn, .q-btn-group):where(:not([class*='self-'], .q-btn-group--stretch)) { align-self: center; }
+
   .qds-ui .q-btn::before,
   .qds-ui .q-btn .q-focus-helper { display: none; }
 

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { LEGACY_VARIANTS as CANONICAL_VARIANTS, applyTheme, coarsePointer, expectGalleryPage, resolvedColor, type Mode, type Variant } from './helpers'
+import { LEGACY_VARIANTS as CANONICAL_VARIANTS, applyTheme, coarsePointer, expectGalleryPage, resolvedColor, waitForThemePaint, type Mode, type Variant } from './helpers'
 
 const MODES: Mode[] = ['light', 'dark']
 const byHook = (hook: string) => `[data-test="${hook}"]`
@@ -353,12 +353,18 @@ test.describe('forms', () => {
     }
   })
 
-  test('shared base keeps the floating label inside a taller control', async ({ page }) => {
+  test('the inside position keeps the floating label inside a taller control', async ({ page }) => {
     await openForms(page, 'light', 'term')
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.evaluate(() => document.body.classList.add('qds-fields--label-inside'))
+    await waitForThemePaint(page)
     const target = byHook('qds-forms-state-rest')
     const labeled = await tokenLength(page, '--qds-field-size-labeled')
-    const control = await rect(page, `${target} .q-field__control`)
-    const label = await rect(page, `${target} .q-field__label`)
+    // Read together: the page above may still be settling into the taller fields.
+    const [control, label] = await page.locator(target).evaluate(field => ['.q-field__control', '.q-field__label'].map((part) => {
+      const { top, bottom, height } = field.querySelector(part)!.getBoundingClientRect()
+      return { top, bottom, height }
+    }))
     expect.soft(control.height, 'labeled control takes the labeled size').toBeCloseTo(labeled, 0)
     expect.soft(label.top, 'label starts inside the control').toBeGreaterThanOrEqual(control.top - 0.5)
     expect.soft(label.bottom, 'label ends inside the control').toBeLessThanOrEqual(control.bottom + 0.5)

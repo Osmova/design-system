@@ -74,6 +74,7 @@
   .qds-ui :is(.q-date__header-link--active, .q-time__link--active) { color: var(--qds-fg-strong); }
   .qds-ui :is(.q-date__header-title-label, .q-time__header-label) { font-weight: var(--qds-font-weight-medium); }
   .qds-ui :is(.q-date__view, .q-date__months, .q-date__years) { padding: 0.75rem; }
+  .qds-ui .q-date__navigation .q-btn { min-width: 0; padding-inline: var(--qds-space-xs); }
   .qds-ui :is(.q-date__months, .q-date__years-content) { row-gap: var(--qds-space-xs); }
   .qds-ui .q-date__years-item { min-width: 0; }
   .qds-ui .q-date__years-item > .q-btn { padding-inline: var(--qds-space-xs); }
@@ -85,6 +86,8 @@
     border-radius: var(--qds-radius-field);
     box-shadow: none;
   }
+
+  .qds-ui .q-date__calendar-item > div { font-size: var(--qds-font-size-caption); }
 
   // Touch: day buttons fill their cell; a variant can keep the native cell padding and day width (win keeps 0.11).
   @media (pointer: coarse) {

@@ -165,7 +165,8 @@
   #{$glass} .q-dialog__inner > .q-card > .q-card__actions { justify-content: flex-end; }
 
   // A grouped block: hairline rules and no rule under the last row.
-  #{$glass} .q-table__container { --qds-table-divider: var(--qds-border-subtle); overflow: hidden; }
+  #{$glass} .q-table__container { --qds-table-divider: var(--qds-border-subtle); }
+  #{$glass} .q-table__container:where(:not(.q-markup-table)) { overflow: hidden; }
   #{$glass} .q-table__card { box-shadow: var(--qds-shadow-sm); }
   #{$glass} .q-table__container:is(.q-table--flat, .q-table--grid) { box-shadow: none; }
   // Pinned column headers keep the one hard edge; everything else fades.
@@ -232,7 +233,7 @@
 
   #{$glass} :is(.q-checkbox, .q-radio, .q-toggle):focus-visible :is(.q-checkbox__inner, .q-radio__inner, .q-toggle__inner) { outline-color: #{glass.$focus}; }
   #{$glass} :is(.q-checkbox__inner--falsy .q-checkbox__bg, .q-radio__inner--falsy .q-radio__bg) { border-color: var(--_qds-glass-surface-ink, currentColor); }
-  #{$glass} .q-toggle { --_qds-glass-knob-width: calc(var(--qds-toggle-thumb-size) * 1.5); }
+  #{$glass} .q-toggle__inner { --_qds-glass-knob-width: calc(var(--qds-toggle-thumb-size) * 1.5); }
   #{$glass} .q-toggle--dense { --qds-toggle-track-width: 3.25rem; --qds-toggle-track-height: 1.5rem; }
   #{$glass} .q-toggle .q-toggle__thumb { width: var(--_qds-glass-knob-width); }
   #{$glass} .q-toggle .q-toggle__inner--truthy .q-toggle__thumb { inset-inline-start: calc(var(--qds-toggle-track-width) - var(--_qds-glass-knob-width) - var(--qds-toggle-thumb-inset)); }

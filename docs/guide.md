@@ -79,11 +79,34 @@ Buttons follow a 24/32/40px scale (`size="sm"`, default, `size="lg"`); `dense` u
 
 ## Fields
 
-Labels sit above a 32px control (24px dense). Other layouts, per field:
+An `outlined` field carries its label across the top border; every other style, and all fields in `win`, `shadcn` and
+`ink`, have it above the control. Change it per field, or for every field below an element (a form, a page, `<body>`):
 
-- `qds-field--float`: Quasar's floating label inside a 48px control
-- `qds-field--stacked-animated`: the label moves to the top edge inside the control
-- `qds-form--label-start` with `qds-field--start`: labels in a side column on wide screens
+| Position | On a field | On an ancestor |
+| --- | --- | --- |
+| Above the control | `qds-field--label-top` | `qds-fields--label-top` |
+| Across the top border | `qds-field--label-border` | `qds-fields--label-border` |
+| Inside, above the value | `qds-field--label-inside` | `qds-fields--label-inside` |
+| Beside the control on wide screens | `qds-field--start` | `qds-form--label-start` sets the column |
+
+Labels across the border or inside are animated: they rest in the middle of an empty field and move to their position on
+focus or when there is a value. A field with a `placeholder` or `stack-label` keeps its label in position. Labels above
+the control do not move.
+
+| Motion | On a field | On an ancestor |
+| --- | --- | --- |
+| Always in position | `qds-field--label-static` | `qds-fields--label-static` |
+| Rest in the field, then move | `qds-field--label-animated` | `qds-fields--label-animated` |
+
+A class on the field wins over one on an ancestor. Do not nest two `qds-fields--label-*` positions. Reduced motion
+removes the transition. The older `qds-field--float` and `qds-field--stacked-animated` still work and match
+`label-border` and `label-inside` (in `win` they keep their 48px control).
+
+A label across the border hides it with the field's own fill. If you colour an `outlined` field yourself, with `bg-color`
+for example, set `--qds-field-bg` to the same colour on that field (`glass` does not use it).
+
+In a `qds-field-group`, a joined button takes the height of the control. Leave `hint`, `counter` and error messages off
+the fields of a group, or show them below it.
 
 ## Fonts
 
