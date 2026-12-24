@@ -355,7 +355,8 @@ export default defineAppConfig({ ui: mergeSkins([defaultSkin], { /* your own ui 
 
 Overriding a skinned part: change the ODS tokens (`--ods-*`), which the skins read, or pass ordinary utilities in
 `class`, `:ui` or your `ui` config. A skin class is unprefixed, so your utility for the same property replaces it
-through the class merge, in every variant. The skins add no CSS rules outside their classes and variables, and use at
+through the class merge, in every variant. A background colour on a zen `primary` solid button also needs `bg-none`
+(`class="bg-red-700 bg-none"`), because its satin is a gradient over the fill. The skins add no CSS rules outside their classes and variables, and use at
 most 2 variant-prefixed classes per component (the `default`, `shadcn` and `zen` skins use none).
 Nuxt UI has no Spinner component: the loading glyph is Nuxt UI's `loadingIcon`, sized and coloured by its host.
 

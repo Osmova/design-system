@@ -21,6 +21,7 @@
     --_ods-nx-button-h-xl: var(--ods-control-size-xl);
     --_ods-nx-button-px: var(--ods-button-padding-inline);
     --_ods-nx-button-px-dense: var(--ods-button-dense-padding-inline);
+    --_ods-nx-button-square: 1;
     --_ods-nx-button-gap: var(--ods-button-icon-gap);
     --_ods-nx-button-gap-dense: var(--ods-button-dense-icon-gap);
     --_ods-nx-button-icon: var(--ods-button-icon-size);

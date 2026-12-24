@@ -1,6 +1,6 @@
 import type { NuxtUiSkin } from '../index.js'
 import { ROLE_COLORS, roleCompounds, roleVariants } from './roles.js'
-import { CHECK_BASE, CHECK_LABEL, DISABLED, DISABLED_ITEM, FIELD_FRAME, FIELD_INVALID, FIELD_READONLY, FOCUS, FOCUS_EDGE, FORCED_EDGE, FORCED_ICON } from './shared.js'
+import { CHECK_BASE, CHECK_LABEL, DISABLED, DISABLED_ITEM, FIELD_FRAME, FIELD_INVALID, FIELD_READONLY, FOCUS, FOCUS_EDGE, FORCED_EDGE, FORCED_ICON, SQUARE } from './shared.js'
 
 // Zen variant skin. Variable-first, as `default.ts`: unprefixed classes read
 // `--_ods-nx-<component>-<property>` with Nuxt UI's own value as fallback; `zen.css` sets the variables
@@ -62,6 +62,7 @@ export const zenSkin: NuxtUiSkin = {
       compoundVariants: [
         { variant: ['solid', 'outline', 'soft', 'subtle', 'ghost', 'link'], class: FOCUS },
         { variant: ['solid', 'outline', 'soft', 'subtle'], class: FORCED_EDGE },
+        { square: true, class: SQUARE },
         {
           color: ROLES,
           variant: 'solid',
@@ -117,6 +118,8 @@ export const zenSkin: NuxtUiSkin = {
     input: {
       slots: {
         base: 'rounded-[var(--_ods-nx-field-radius,calc(var(--ui-radius)*1.5))] placeholder:text-[color:var(--_ods-nx-field-placeholder,var(--ui-text-dimmed))] disabled:opacity-[var(--_ods-nx-field-disabled-opacity,0.75)]',
+        leadingIcon: FORCED_ICON,
+        trailingIcon: FORCED_ICON,
       },
       variants: {
         color: roleVariants(),
@@ -136,6 +139,8 @@ export const zenSkin: NuxtUiSkin = {
     textarea: {
       slots: {
         base: 'rounded-[var(--_ods-nx-field-radius,calc(var(--ui-radius)*1.5))] placeholder:text-[color:var(--_ods-nx-field-placeholder,var(--ui-text-dimmed))] disabled:opacity-[var(--_ods-nx-field-disabled-opacity,0.75)]',
+        leadingIcon: FORCED_ICON,
+        trailingIcon: FORCED_ICON,
       },
       variants: {
         color: roleVariants(),
@@ -154,7 +159,7 @@ export const zenSkin: NuxtUiSkin = {
     },
     // Tier 1 skins the trigger; the Reka listbox stays theme level until Tier 2 (architecture 4.8).
     select: {
-      slots: { base: 'rounded-[var(--_ods-nx-field-radius,calc(var(--ui-radius)*1.5))] disabled:opacity-[var(--_ods-nx-field-disabled-opacity,0.75)]', trailingIcon: FORCED_ICON },
+      slots: { base: 'rounded-[var(--_ods-nx-field-radius,calc(var(--ui-radius)*1.5))] disabled:opacity-[var(--_ods-nx-field-disabled-opacity,0.75)]', leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON },
       variants: {
         color: roleVariants(),
         variant: {
@@ -220,7 +225,7 @@ export const zenSkin: NuxtUiSkin = {
       },
     },
     badge: {
-      slots: { base: FORCED_EDGE },
+      slots: { base: FORCED_EDGE, leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON },
       variants: {
         color: roleVariants(),
         size: {
@@ -254,7 +259,7 @@ export const zenSkin: NuxtUiSkin = {
     },
     // Nuxt UI's Alert colours are strings but it has no base slot: bindings and paint go on root.
     alert: {
-      slots: { root: `rounded-[var(--_ods-nx-alert-radius,calc(var(--ui-radius)*2))] ${FORCED_EDGE}` },
+      slots: { root: `rounded-[var(--_ods-nx-alert-radius,calc(var(--ui-radius)*2))] ${FORCED_EDGE}`, icon: FORCED_ICON },
       compoundVariants: [
         ...roleCompounds('root'),
         { color: ROLES, variant: 'solid', class: { root: 'bg-[color:var(--_ods-nx-alert-fill,var(--_ods-nx-role-ui))] text-[color:var(--_ods-nx-alert-on,var(--ui-text-inverted))]' } },

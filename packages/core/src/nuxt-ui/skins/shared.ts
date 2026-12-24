@@ -26,3 +26,6 @@ export const CHECK_LABEL = 'font-[number:var(--_ods-nx-check-label-weight,500)] 
 // colour: a real border, and a system colour for the glyph (an inline SVG follows the text colour already).
 export const FORCED_EDGE = 'forced-colors:border'
 export const FORCED_ICON = 'forced-colors:[&.iconify]:bg-[CanvasText]'
+
+// Icon-only buttons take the control height as their width.
+export const SQUARE = 'aspect-[var(--_ods-nx-button-square,auto)] justify-center'
