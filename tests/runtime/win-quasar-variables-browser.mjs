@@ -44,9 +44,12 @@ const DECLARED = new Map(CARD_FILLS.flatMap(([samples, light, dark]) => samples.
   [`dark|${sample}|background-color`, ['rgba(255, 255, 255, 0.05)', dark]],
   [`dark|${sample}|background-image`, ['none', CARD_GRADIENT]],
 ])))
+// Field icons are at least 24px on touch, so the text beside them is narrower.
+const DECLARED_TOUCH = new Map([['#field-outlined .q-field__native|width', ['924px', '916px']]])
+const touchKey = (row) => `${row.sample}|${row.property}`
 const declaredKey = (row) => `${row.scope.split('/')[1]}|${row.sample}|${row.property}`
 const declared = (row) => {
-  const values = DECLARED.get(declaredKey(row))
+  const values = (row.scope.endsWith('/coarse/core') && DECLARED_TOUCH.get(touchKey(row))) || DECLARED.get(declaredKey(row))
   return Boolean(values) && normalize(row.baseline) === normalize(values[0]) && normalize(row.candidate) === normalize(values[1])
 }
 
@@ -713,6 +716,9 @@ async function runBrowser() {
     report.staleDeclared = [...groups.keys()].flatMap((scope) => [...DECLARED.keys()]
       .filter((key) => key.startsWith(`${scope.split('/')[1]}|`) && !seen.has(`${scope}|${key}`))
       .map((key) => `${scope} ${key}`))
+    const seenTouch = new Set(report.declared.map((row) => `${row.scope}|${touchKey(row)}`))
+    report.staleDeclared.push(...[...groups.keys()].filter((scope) => scope.endsWith('/coarse/core'))
+      .flatMap((scope) => [...DECLARED_TOUCH.keys()].filter((key) => !seenTouch.has(`${scope}|${key}`)).map((key) => `${scope} ${key}`)))
     console.log(`win computed comparison: ${compared} scope pairs, ${report.drift.length} undeclared drift rows, ${report.declared.length} declared, ${report.staleDeclared.length} declared but not observed; ${unprobed.length} samples absent from the fixture DOM on the first page`)
   } finally {
     await browser.close()
