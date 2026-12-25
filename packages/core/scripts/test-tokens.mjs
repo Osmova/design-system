@@ -8,7 +8,7 @@ import { after, before, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import postcss from 'postcss'
 import * as sass from 'sass'
-import { SASS_OPTIONS, VARIANTS, checkOrphans, generateSass, ownerOf, readTokens, sassLiteral, tokenNames } from './build-tokens.mjs'
+import { SASS_OPTIONS, VARIANTS, checkOrphans, generateSass, ownerOf, readTokens, sassLiteral, statusOf, tokenNames } from './build-tokens.mjs'
 import { declarations, leaves, mask, rewriteSource, squash } from './extract-012.mjs'
 import { inventoryErrors, publishedArtifacts, tokenChanges } from './check-quasar-parity.mjs'
 import { renameText } from '../../../scripts/rename-prefix.mjs'
@@ -83,6 +83,9 @@ test('the manifest lists exactly the Quasar token-layer public names', () => {
   assert.deepEqual([...read('src/tokens.ts').matchAll(/'(--ods-[\w-]+)'/g)].map((m) => m[1]), manifest.tokens.map((t) => t.name))
   assert.equal(manifest.tokens.filter((t) => t.$extensions?.ods.contract === 'component').length, 148)
   assert.deepEqual(manifest.tokens.filter((t) => t.$extensions?.ods.hook).map((t) => t.name), ['--ods-card-shadow-value'])
+  const count = (status) => manifest.tokens.filter((t) => t.$extensions.ods.status === status).length
+  assert.deepEqual([count('stable'), count('component'), count('internal')], [281, 203, 72])
+  assert.throws(() => statusOf('unknown-name'), /--ods-unknown-name has no status/)
 })
 
 const declarationSet = (css, layer) => {

@@ -81,6 +81,8 @@ Switching variants at runtime is covered in the [guide](https://github.com/Osmov
 - **Field labels sit across the border of `outlined` fields and above the others.** In `win`, `shadcn` and `ink` they
   are above every field. `ods-field--label-top`, `--label-border`, `--label-inside` and `--label-static` change one field;
   `ods-fields--label-*` on a form or the body changes them all.
+- **Override tokens, not local names.** The `--ods-*` names in `ODS_TOKENS` are public. The CSS also sets a few names that
+  are not in that list, such as `--ods-button-fill`: they are internal and can change in any release.
 - **Accessibility is built in.** Visible focus, reduced motion and transparency, forced colours and increased
   contrast are all respected.
 

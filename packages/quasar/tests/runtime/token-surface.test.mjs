@@ -86,3 +86,28 @@ test('consumer hook tokens stay unset: only the :root fallback may assign them',
     })
   }
 })
+
+test('every --ods-* name in the whole CSS is a public token or listed in css-names.json, and no list entry is stale', () => {
+  const json = (path) => JSON.parse(readFileSync(new URL(path, root), 'utf8'))
+  const names = json('src/tokens/css-names.json')
+  const component = json('../core/dist/tokens/manifest.json').tokens.filter((t) => t.$extensions.ods.contract || t.$extensions.ods.status === 'component').map((t) => t.name)
+  const inventory = new Set(ODS_TOKENS)
+  const set = new Set(), read = new Set(), required = new Set()
+  const scan = (css) => css.walkDecls((decl) => {
+    if (decl.prop.startsWith('--ods-')) set.add(decl.prop)
+    for (const [, name, end] of decl.value.matchAll(/var\(\s*(--ods-[\w-]+)\s*([,)])/g)) {
+      read.add(name)
+      if (end === ')') required.add(name)
+    }
+  })
+  for (const path of [['index'], ['layered', 'index']]) scan(fromCompiled(...path))
+  for (const scope of VARIANT_SCOPES) for (const path of [['variants'], ['layered', 'variants']]) scan(fromCompiled(...path, scope))
+  for (const entry of ['qwindow', 'qwindow.layered']) scan(fromSource(`css/extensions/${entry}`))
+
+  const minus = (a, b) => [...a].filter((name) => !b.has(name)).sort()
+  assert.deepEqual(minus(set, inventory), [...names.component, ...names.internal].sort(), 'names the CSS sets outside the token layer')
+  assert.deepEqual(minus(minus(read, inventory), set), names.optional.toSorted(), 'names the CSS reads but never sets')
+  assert.deepEqual(names.optional.filter((name) => required.has(name)), [], 'optional names need a var() fallback')
+  assert.deepEqual(minus(component, read), Object.keys(names.unread).sort(), 'component tokens no Quasar rule reads')
+  for (const [name, reason] of Object.entries(names.unread)) assert.ok(reason, name)
+})

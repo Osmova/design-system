@@ -5,6 +5,12 @@ All notable changes to `@osmova/design-system` will be documented in this file. 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Added
+
+- **Token status** — each token in `tokens.json` is marked `stable`, `component` or `internal` in `$extensions.ods.status`.
+
 ## [1.0.0-alpha.3] — 2026-12-25
 
 ### Added

@@ -152,14 +152,33 @@ export const CONTRACT = [
   [(n) => n.startsWith('tab-') || n.startsWith('indicator-'), 'Tabs'],
 ]
 
+// Release promise of each public token, first match wins; a name no rule matches fails the build.
+const starts = (...prefixes) => (n) => prefixes.some((prefix) => n === prefix || n.startsWith(`${prefix}-`))
+export const STATUS = [
+  [(n) => SHARED.includes(n), 'stable'],
+  [(n) => [...HOOKS, 'media-frame-shadow-value'].includes(n) || CONTRACT.some(([match]) => match(n)), 'component'],
+  [(n) => /-(mix|value)$/.test(n) || /^material-(\w+-blur|saturate)$/.test(n), 'internal'],
+  [starts('bar', 'compact', 'fill', 'glass', 'handle', 'inline', 'mica', 'shadcn', 'tile'), 'internal'],
+  [starts('chat', 'chip', 'chrome', 'control', 'date', 'expansion', 'fab', 'floating', 'item', 'list', 'media', 'notification', 'notify',
+    'pagination', 'row', 'scrollbar', 'segmented', 'sidebar', 'slider', 'stepper', 'table', 'timeline', 'toolbar'), 'component'],
+  [starts('backdrop', 'bg', 'border', 'color', 'disabled', 'elevation', 'fg', 'font', 'icon', 'interactive', 'letter-spacing', 'line-height',
+    'material', 'motion', 'radius', 'shadow', 'space', 'state', 'stroke', 'surface', 'text', 'tonal'), 'stable'],
+]
+export function statusOf(short) {
+  const status = STATUS.find(([match]) => match(short))?.[1]
+  if (!status) throw new Error(`--ods-${short} has no status: add it to STATUS in scripts/build-tokens.mjs`)
+  return status
+}
+
 export const tokenNames = (css, prefix = '--ods-') => [...new Set([...css.matchAll(/(--_?ods-[\w-]+)\s*:/g)].map((m) => m[1]).filter((n) => n.startsWith(prefix)))].sort()
 
 export function manifest(css) {
   const tokens = tokenNames(css).map((name) => {
     const short = name.slice('--ods-'.length)
     const base = CONTRACT.find(([match]) => match(short))?.[1]
-    if (HOOKS.includes(short)) return { name, $extensions: { ods: { hook: true } } }
-    return base ? { name, $extensions: { ods: { contract: 'component', base } } } : { name }
+    const status = statusOf(short)
+    if (HOOKS.includes(short)) return { name, $extensions: { ods: { status, hook: true } } }
+    return { name, $extensions: { ods: base ? { status, contract: 'component', base } : { status } } }
   })
   return { variants: VARIANTS, count: tokens.length, private: tokenNames(css, '--_ods-').length, tokens }
 }
@@ -205,6 +224,7 @@ if (isMain(import.meta.url)) {
     writeFileSync(new URL('dist/tokens/manifest.json', ROOT), `${JSON.stringify(data, null, 2)}\n`)
     for (const [path, content] of sources) writeFileSync(new URL(path, ROOT), content)
     console.log(`manifest: ${data.count} public (${data.tokens.filter((t) => t.$extensions?.ods.contract).length} component contract, ${HOOKS.length} hook), ${data.private} private`)
+    console.log(`status: ${['stable', 'component', 'internal'].map((s) => `${data.tokens.filter((t) => t.$extensions.ods.status === s).length} ${s}`).join(', ')}`)
     console.log(`tokens.css ${css.length} bytes; ${VARIANTS.length} variant files`)
   }
 }

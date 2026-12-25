@@ -24,6 +24,12 @@ Tokens live in `@layer ods.tokens` and switch on attributes of `<html>`: `data-o
 and `data-ods-shadcn-base-color`, `data-ods-shadcn-accent` or `data-ods-ink` where they apply. The runtime writes
 them; you do not set them by hand. `@osmova/design-system/tokens.json` lists every public token.
 
+Each token in that file has a `$extensions.ods.status`:
+
+- `stable`: colours, text, spacing, radius, motion and the shared control tokens. From 1.0.0, a rename or removal needs a major version.
+- `component`: tokens for one kind of component. They can change in a minor version, with a changelog entry.
+- `internal`: values the other tokens are computed from. Do not read or set them; they can change in any release.
+
 ## Runtime
 
 ```ts

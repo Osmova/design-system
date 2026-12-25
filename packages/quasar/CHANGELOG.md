@@ -22,6 +22,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   separate from other ODS apps on its origin, set `storageKey` and `storageFallbacks: false`.
 - An unreadable stored preference is ignored instead of deleted, and no longer hides an older valid one.
 - With the Quasar package in dark mode, the page scrollbar and an empty page are dark too, because `<html>` carries `color-scheme`.
+- Field error text reads `--ods-field-error-size`. It has the same value as `--ods-field-hint-size` unless you override it.
 - The Quasar package's `ODS_TOKENS` is now the list from `@osmova/design-system`: same names, in alphabetical order.
 
 ### Deprecated
