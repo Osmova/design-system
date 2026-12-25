@@ -69,6 +69,11 @@
       "types": "./dist/nuxt-ui/skins/shadcn.d.ts",
       "import": "./dist/nuxt-ui/skins/shadcn.js"
     },
+    "./nuxt-ui/skins/zen.css": "./nuxt-ui/skins/zen.css",
+    "./nuxt-ui/skins/zen": {
+      "types": "./dist/nuxt-ui/skins/zen.d.ts",
+      "import": "./dist/nuxt-ui/skins/zen.js"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {

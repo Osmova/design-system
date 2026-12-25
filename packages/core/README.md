@@ -145,8 +145,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 | `./daisyui/cdn.css` | The same theme for the CDN path, loaded after daisyUI's `themes.css` |
 | `./nuxt-ui/theme.css` | Nuxt UI 4 `--ui-*` colours, text, backgrounds, borders and radius, and the focus indicator, from the ODS tokens |
 | `./nuxt-ui` | `mergeSkins()` and `odsTwMergeConfig` for Nuxt UI's `app/app.config.ts` |
-| `./nuxt-ui/skins/default`, `./nuxt-ui/skins/shadcn` | One variant's Nuxt UI skin (`ui` data) for `mergeSkins()`; Tier 1 components |
-| `./nuxt-ui/skins/default.css`, `./nuxt-ui/skins/shadcn.css` | That skin's variables, and the Tailwind `@source` for its classes |
+| `./nuxt-ui/skins/default`, `./nuxt-ui/skins/shadcn`, `./nuxt-ui/skins/zen` | One variant's Nuxt UI skin (`ui` data) for `mergeSkins()`; Tier 1 components |
+| `./nuxt-ui/skins/default.css`, `./nuxt-ui/skins/shadcn.css`, `./nuxt-ui/skins/zen.css` | That skin's variables, and the Tailwind `@source` for its classes |
 
 Every entry follows the same `<html>` attributes, so one controller themes several front ends the same way. What each one carries:
 
@@ -416,7 +416,8 @@ Tested with Nuxt 4.7.1, Nuxt UI 4.13.2 and Tailwind CSS 4.3.5, from the packed p
 `@nuxt/ui` is not a peer dependency: no ODS entry imports anything from Nuxt UI, they only produce CSS and config.
 Every variant works at theme level: Nuxt UI components keep their own shapes and read the ODS colours, surfaces,
 borders and control radius through the `--ui-*` variables. A skin also restyles component geometry and states,
-only in its own variant; the `default` and `shadcn` skins cover the 18 Tier 1 components.
+only in its own variant, except under forced colours (see "Overriding a skinned part"); the `default`, `shadcn` and
+`zen` skins cover the 18 Tier 1 components.
 The skins' `--_ods-nx-*` variables are private to the skin layer, not a consumer API: they may change in any release.
 
 ODS owns colour mode. Turn off Nuxt UI's (do not install `@nuxtjs/color-mode`), put the bootstrap in the head and
@@ -485,8 +486,16 @@ export default defineAppConfig({ ui: mergeSkins([defaultSkin], { /* your own ui 
 
 Overriding a skinned part: change the ODS tokens (`--ods-*`), which the skins read, or pass ordinary utilities in
 `class`, `:ui` or your `ui` config. A skin class is unprefixed, so your utility for the same property replaces it
-through the class merge, in every variant. The skins add no CSS rules outside their classes and variables, and use at
-most 2 variant-prefixed classes per component (the `default` and `shadcn` skins use none).
+through the class merge, in every variant. A background colour on a zen `primary` solid button also needs `bg-none`
+(`class="bg-red-700 bg-none"`), because its satin is a gradient over the fill. The skins add no CSS rules outside their classes and variables, and use at
+most 2 variant-prefixed classes per component (the `default`, `shadcn` and `zen` skins use none).
+A button at any depth inside a field (InputNumber's, or one in a `leading` or `trailing` slot) takes its size from its
+padding and content, as in Nuxt UI, not from the skin's control height; an ordinary utility (`class="h-6"`) resizes it.
+The content of a popup opened from such a slot keeps the skin's sizes, also with `:portal="false"`.
+Under forced colours only, a merged skin also acts on the variants it does not style: its `forced-colors:` classes redraw
+the edges, fills, marks and icons that the mode drops, so `win`, for example, gets a bar on the current page of a
+Pagination and a filled Progress. An ordinary utility does not override these: use a `forced-colors:` one, important
+(`forced-colors:bg-[Mark]!`) for the fills of Progress, Slider, Checkbox, RadioGroup and Tabs.
 Nuxt UI has no Spinner component: the loading glyph is Nuxt UI's `loadingIcon`, sized and coloured by its host.
 
 Under a strict CSP, allow the bootstrap by its hash. It is the same string for the same options and package
@@ -514,8 +523,9 @@ outline colour and ring colour `--ods-stroke-focus`, outline width `--ods-focus-
 Menu and listbox items (dropdown and context menus, select, select and input menus, listbox, command palette) draw the
 same outline inside their edge, because their popup or list clips it, on the item that has keyboard focus or, while a
 text field drives the list, on its active option. Any other highlighted item, under the pointer or in a list without
-focus, draws none, with one exception: in a menu opened from the keyboard, moving the pointer onto a disabled item
-leaves the outline on the previous item, because Reka UI moves focus to the menu and keeps that item highlighted. An
+focus, draws none outside forced colours (described below), with one exception: in a menu opened from the keyboard,
+moving the pointer onto a disabled item leaves the outline on the previous item, because Reka UI moves focus to the menu
+and keeps that item highlighted. An
 InputMenu whose `portal` targets an element inside another component's `data-slot="root"`, away from its input, draws no
 outline on its active option; the default portal and `:portal="false"` are fine. The rules sit in `@layer utilities`
 above Nuxt UI's `focus-visible:` classes, so change the indicator through those tokens, not `ui` classes. The selector
@@ -552,8 +562,9 @@ which in primary computes to about 2.7:1 in light on `zen` and on charcoal and n
 other variants these edges stay `--ods-border`. Nuxt UI blurs what is behind a ChatPrompt, its own edge included, so the
 stronger edge leaves a faint halo inside its rounded corners.
 
-Under forced colours, which drop the shadow that draws an edge, an outline replaces it on zen fields, checkboxes and radios,
-and on Listbox and ChatPrompt in zen and ink.
+Under forced colours, which drop the shadow that draws an edge, an outline replaces it on fields, checkboxes and radios in
+`default`, `shadcn` and `zen` (thicker when invalid, grey when disabled), and on Listbox and ChatPrompt in zen and ink. The
+highlighted item of a menu or listbox and the trigger of an open submenu draw one too in those three variants.
 
 These variables are set on the control itself, so a value set on `<html>` or on any container no longer reaches it, nor
 does one set through `class` where Nuxt UI puts `class` on a wrapper (Input, Textarea, Checkbox, Switch…). The tags,

@@ -340,9 +340,10 @@ An app that copied the zen token CSS and mapped `--ui-*` by hand:
 
 ## 11. Not possible yet
 
-- **Zen component geometry.** Zen is theme level on Nuxt UI: colours, surfaces, borders and the control radius
-  follow ODS, while sizes, paddings and shapes stay Nuxt UI's. Component skins, which restyle geometry, cover only
-  `default` and `shadcn`; there is none for zen.
+- **Zen geometry on every component.** Without a skin, zen is theme level on Nuxt UI: colours, surfaces, borders and the
+  control radius follow ODS, while sizes, paddings and shapes stay Nuxt UI's. The optional zen skin (`nuxt-ui/skins/zen`
+  and its `.css`, see the package README) restyles the 18 Tier 1 components; the others stay theme level. The fixture's
+  `skinned/` files show the setup, and its last run checks it.
 - **Numbered palette shades** (section 9) and **nested light/dark regions** (section 5).
 - **Nuxt UI colour-mode components** (`UColorModeButton`…): not offered; ODS owns the mode.
 - **Installing from npm in CI**: the fixture installs the packed tarball. The npm copy of `1.0.0-alpha.1` passed the same

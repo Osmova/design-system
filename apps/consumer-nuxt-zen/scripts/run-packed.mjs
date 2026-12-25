@@ -1,14 +1,15 @@
 // Packs core with its own pack script (prepack builds it), installs the tarball from vendor/ with the
 // pinned Nuxt stack in a fresh directory, runs `nuxt generate` and the Playwright spec against the
 // static output. --controls then rebuilds without each of five lines (three imports, the two storage
-// options) and requires the spec to fail on the matching assertion. The install is frozen to the committed lockfile unless --update-lock.
-// Usage: run-packed.mjs [--update-lock] [--controls] [--keep] [-- <playwright args>]
+// options) and requires the spec to fail on the matching assertion. Last, the files of skinned/ are laid over the
+// app, main.css imports the zen skin, and the rebuilt app runs skinned/tests only. The install is frozen to the committed lockfile unless --update-lock.
+// Usage: run-packed.mjs [--update-lock] [--controls] [--keep] [--evidence <dir>] [-- <playwright args>]
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const app = fileURLToPath(new URL('../', import.meta.url))
@@ -18,6 +19,7 @@ const split = args.indexOf('--')
 const flags = split === -1 ? args : args.slice(0, split)
 const extra = split === -1 ? [] : args.slice(split + 1)
 const updateLock = flags.includes('--update-lock')
+const evidence = flags.includes('--evidence') ? resolve(flags[flags.indexOf('--evidence') + 1]) : null
 const pkg = JSON.parse(readFileSync(join(app, 'package.json'), 'utf8'))
 const spec = pkg.dependencies['@osmova/design-system']
 const releaseAge = readFileSync(join(core, '../../pnpm-workspace.yaml'), 'utf8').match(/^minimumReleaseAge:\s*(\d+)/m)?.[1]
@@ -81,6 +83,12 @@ try {
       writeFileSync(path, original)
     }
   }
+  cpSync(join(app, 'skinned/app'), join(work, 'app'), { recursive: true })
+  cpSync(join(app, 'skinned/tests/skin.spec.ts'), join(work, 'tests/skin.spec.ts'))
+  appendFileSync(join(work, 'app/assets/main.css'), '@import "@osmova/design-system/nuxt-ui/skins/zen.css";\n')
+  run('pnpm', ['exec', 'nuxt', 'generate'])
+  if (evidence) env.ODS_EVIDENCE = evidence
+  run('pnpm', ['exec', 'playwright', 'test', 'skin.spec.ts'])
 } finally {
   if (flags.includes('--keep')) console.log(`fixture kept in ${work}`)
   else rmSync(work, { recursive: true, force: true })

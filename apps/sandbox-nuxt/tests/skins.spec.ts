@@ -1,4 +1,4 @@
-// Skin layer gates on the packed build: both skins coexist through twMerge, the built CSS holds the
+// Skin layer gates on the packed build: the skins coexist through twMerge, the built CSS holds the
 // merged skins' classes and nothing else, every var(--ods-*) the compiled skin rules read is a
 // manifest token, and private names are only the skins' --_ods-nx-* (architecture 4.3).
 import { readdirSync, readFileSync, realpathSync } from 'node:fs'
@@ -8,6 +8,7 @@ import { expect, test } from '@playwright/test'
 import { mergeSkins, odsTwMergeConfig } from '@osmova/design-system/nuxt-ui'
 import { defaultSkin } from '@osmova/design-system/nuxt-ui/skins/default'
 import { shadcnSkin } from '@osmova/design-system/nuxt-ui/skins/shadcn'
+import { zenSkin } from '@osmova/design-system/nuxt-ui/skins/zen'
 import { compiledReads, coexistence, cssClasses, cssRules, skinClasses } from './skin-checks'
 import { evidence, read } from './support'
 
@@ -20,11 +21,11 @@ const builtCss = (output: string) => {
   return readdirSync(dir).filter((f) => f.endsWith('.css')).map((f) => readFileSync(join(dir, f), 'utf8')).join('\n')
 }
 
-test('skins coexist: merging both keeps every class each skin keeps alone, per slot and variant combination', async () => {
+test('skins coexist: merging all, zen included, keeps every class each skin keeps alone, per slot and variant combination', async () => {
   const nuxtUi = join(realpathSync('node_modules/@nuxt/ui'), 'package.json')
   const require = createRequire(nuxtUi)
   const { createTV } = await import(require.resolve('tailwind-variants'))
-  const { erased, checked, renders } = await coexistence(SKINS, {
+  const { erased, checked, renders } = await coexistence([...SKINS, zenSkin], {
     tv: createTV({ twMergeConfig: odsTwMergeConfig }),
     mergeSkins,
     theme: async (name: string) => (await import(join(process.cwd(), `.nuxt/ui/${name}.ts`))).default,

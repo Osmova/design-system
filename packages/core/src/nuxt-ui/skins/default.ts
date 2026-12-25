@@ -1,6 +1,6 @@
 import type { NuxtUiSkin } from '../index.js'
 import { ROLE_COLORS, roleCompounds, roleVariants } from './roles.js'
-import { CHECK_BASE, CHECK_LABEL, DISABLED, DISABLED_ITEM, FIELD_FRAME, FIELD_INVALID, FIELD_READONLY, FOCUS, FOCUS_EDGE } from './shared.js'
+import { CHECK_BASE, CHECK_LABEL, DISABLED, DISABLED_ITEM, FIELD_FRAME, FIELD_INVALID, FIELD_READONLY, FOCUS, FOCUS_EDGE, FORCED_ACTIVE, FORCED_CHECKED, FORCED_CURRENT, FORCED_DOT, FORCED_EDGE, FORCED_FILL, FORCED_ICON, FORCED_LINK_TAB_X, FORCED_LINK_TAB_Y, FORCED_MARK, FORCED_SWITCH, FORCED_TAB, FORCED_THUMB, FORCED_TRACK, SQUARE, TABS_INSET_X, TABS_INSET_Y, TABS_PADDING } from './shared.js'
 
 // Default variant skin. Variable-first: unprefixed classes read
 // `--_ods-nx-<component>-<property>` with Nuxt UI's own value as fallback; `default.css` sets the
@@ -15,6 +15,8 @@ export const defaultSkin: NuxtUiSkin = {
     button: {
       slots: {
         base: 'rounded-[var(--_ods-nx-button-radius,calc(var(--ui-radius)*1.5))] disabled:opacity-[var(--_ods-nx-button-disabled-opacity,0.75)] aria-disabled:opacity-[var(--_ods-nx-button-disabled-opacity,0.75)]',
+        leadingIcon: FORCED_ICON,
+        trailingIcon: FORCED_ICON,
       },
       variants: {
         color: roleVariants(),
@@ -48,6 +50,8 @@ export const defaultSkin: NuxtUiSkin = {
       },
       compoundVariants: [
         { variant: ['solid', 'outline', 'soft', 'subtle', 'ghost', 'link'], class: FOCUS },
+        { variant: ['solid', 'outline', 'soft', 'subtle'], class: FORCED_EDGE },
+        { square: true, class: SQUARE },
         {
           color: ROLES,
           variant: 'solid',
@@ -94,6 +98,8 @@ export const defaultSkin: NuxtUiSkin = {
     input: {
       slots: {
         base: 'rounded-[var(--_ods-nx-field-radius,calc(var(--ui-radius)*1.5))] placeholder:text-[color:var(--_ods-nx-field-placeholder,var(--ui-text-dimmed))]',
+        leadingIcon: FORCED_ICON,
+        trailingIcon: FORCED_ICON,
       },
       variants: {
         color: roleVariants(),
@@ -113,6 +119,8 @@ export const defaultSkin: NuxtUiSkin = {
     textarea: {
       slots: {
         base: 'rounded-[var(--_ods-nx-field-radius,calc(var(--ui-radius)*1.5))] placeholder:text-[color:var(--_ods-nx-field-placeholder,var(--ui-text-dimmed))]',
+        leadingIcon: FORCED_ICON,
+        trailingIcon: FORCED_ICON,
       },
       variants: {
         color: roleVariants(),
@@ -131,7 +139,7 @@ export const defaultSkin: NuxtUiSkin = {
     },
     // Tier 1 skins the trigger; the Reka listbox stays theme level until Tier 2 (architecture 4.8).
     select: {
-      slots: { base: 'rounded-[var(--_ods-nx-field-radius,calc(var(--ui-radius)*1.5))]' },
+      slots: { base: 'rounded-[var(--_ods-nx-field-radius,calc(var(--ui-radius)*1.5))]', leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON, itemLeadingIcon: FORCED_ICON, itemTrailingIcon: FORCED_ICON },
       variants: {
         color: roleVariants(),
         variant: {
@@ -149,26 +157,36 @@ export const defaultSkin: NuxtUiSkin = {
         { color: 'error', highlight: true, class: FIELD_INVALID },
       ],
     },
+    selectMenu: { slots: { leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON, itemLeadingIcon: FORCED_ICON, itemTrailingIcon: FORCED_ICON } },
+    inputMenu: { slots: { leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON, itemLeadingIcon: FORCED_ICON, itemTrailingIcon: FORCED_ICON, tagsItemDeleteIcon: FORCED_ICON } },
+    inputTags: { slots: { leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON, itemDeleteIcon: FORCED_ICON } },
+    inputDate: { slots: { leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON } },
+    inputTime: { slots: { leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON } },
+    contextMenu: { slots: { itemLeadingIcon: FORCED_ICON, itemTrailingIcon: FORCED_ICON } },
+    listbox: { slots: { itemLeadingIcon: FORCED_ICON, itemTrailingIcon: FORCED_ICON } },
     checkbox: {
-      slots: { base: `rounded-[var(--_ods-nx-check-radius,var(--ui-radius))] ${CHECK_BASE}`, label: CHECK_LABEL },
+      slots: { base: `rounded-[var(--_ods-nx-check-radius,var(--ui-radius))] ${CHECK_BASE}`, indicator: FORCED_FILL, label: CHECK_LABEL },
       variants: { color: roleVariants('root'), disabled: { true: { root: DISABLED } } },
       compoundVariants: [
+        { indicator: ['start', 'end'], class: { icon: FORCED_MARK } },
+        { indicator: 'hidden', class: { root: FORCED_CHECKED, icon: FORCED_ICON } },
         { variant: 'list', indicator: ['start', 'end'], class: { base: `${FOCUS} ${FOCUS_EDGE}` } },
         { color: ROLES, class: { indicator: 'bg-[color:var(--_ods-nx-check-fill,var(--_ods-nx-role-ui))] text-[color:var(--_ods-nx-check-on,var(--ui-text-inverted))]' } },
       ],
     },
     radioGroup: {
-      slots: { base: CHECK_BASE, label: CHECK_LABEL },
+      slots: { base: CHECK_BASE, indicator: `${FORCED_FILL} ${FORCED_DOT}`, icon: FORCED_ICON, label: CHECK_LABEL },
       variants: { color: roleVariants('root'), disabled: { true: { item: DISABLED } } },
       compoundVariants: [
+        { indicator: 'hidden', class: { item: FORCED_CHECKED } },
         { variant: 'list', indicator: ['start', 'end'], class: { base: `${FOCUS} ${FOCUS_EDGE}` } },
         { color: ROLES, class: { indicator: 'bg-[color:var(--_ods-nx-check-fill,var(--_ods-nx-role-ui))] after:bg-[color:var(--_ods-nx-check-on,var(--ui-bg))]' } },
       ],
     },
     switch: {
       slots: {
-        base: 'data-[state=unchecked]:bg-[color:var(--_ods-nx-switch-track,var(--ui-bg-accented))]',
-        thumb: 'bg-[color:var(--_ods-nx-switch-thumb,var(--ui-bg))] shadow-[var(--_ods-nx-switch-thumb-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))]',
+        base: `data-[state=unchecked]:bg-[color:var(--_ods-nx-switch-track,var(--ui-bg-accented))] ${FORCED_SWITCH}`,
+        thumb: `bg-[color:var(--_ods-nx-switch-thumb,var(--ui-bg))] shadow-[var(--_ods-nx-switch-thumb-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))] ${FORCED_THUMB}`,
         label: CHECK_LABEL,
       },
       variants: { color: roleVariants('root'), disabled: { true: { root: DISABLED } } },
@@ -185,7 +203,7 @@ export const defaultSkin: NuxtUiSkin = {
     },
     card: {
       slots: {
-        root: 'rounded-[var(--_ods-nx-card-radius,calc(var(--ui-radius)*2))]',
+        root: `rounded-[var(--_ods-nx-card-radius,calc(var(--ui-radius)*2))] ${FORCED_EDGE}`,
         header: 'p-[var(--_ods-nx-card-bar-padding,--spacing(4))] sm:px-[var(--_ods-nx-card-bar-padding,--spacing(6))]',
         body: 'p-[var(--_ods-nx-card-padding,--spacing(4))] sm:p-[var(--_ods-nx-card-padding,--spacing(6))]',
         footer: 'p-[var(--_ods-nx-card-bar-padding,--spacing(4))] sm:px-[var(--_ods-nx-card-bar-padding,--spacing(6))]',
@@ -197,6 +215,7 @@ export const defaultSkin: NuxtUiSkin = {
       },
     },
     badge: {
+      slots: { base: FORCED_EDGE, leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON },
       variants: {
         color: roleVariants(),
         size: {
@@ -214,6 +233,7 @@ export const defaultSkin: NuxtUiSkin = {
       ],
     },
     avatar: {
+      slots: { icon: FORCED_ICON },
       variants: {
         color: {
           neutral: {
@@ -230,7 +250,7 @@ export const defaultSkin: NuxtUiSkin = {
     },
     // Nuxt UI's Alert colours are strings but it has no base slot: bindings and paint go on root.
     alert: {
-      slots: { root: 'rounded-[var(--_ods-nx-alert-radius,calc(var(--ui-radius)*2))]' },
+      slots: { root: `rounded-[var(--_ods-nx-alert-radius,calc(var(--ui-radius)*2))] ${FORCED_EDGE}`, icon: FORCED_ICON },
       compoundVariants: [
         ...roleCompounds('root'),
         { color: ROLES, variant: 'solid', class: { root: 'bg-[color:var(--_ods-nx-alert-fill,var(--_ods-nx-role-ui))] text-[color:var(--_ods-nx-alert-on,var(--ui-text-inverted))]' } },
@@ -242,23 +262,29 @@ export const defaultSkin: NuxtUiSkin = {
       ],
     },
     progress: {
-      slots: { base: 'bg-[color:var(--_ods-nx-progress-track,var(--ui-bg-accented))]' },
+      slots: { base: `bg-[color:var(--_ods-nx-progress-track,var(--ui-bg-accented))] ${FORCED_TRACK}`, indicator: FORCED_FILL },
       variants: { color: roleVariants('root') },
       compoundVariants: [{ color: ROLES, class: { indicator: 'bg-[color:var(--_ods-nx-progress-fill,var(--_ods-nx-role-ui))]' } }],
     },
+    // Forced colours only: they drop every fill and ring Nuxt UI draws it with.
+    slider: { slots: { track: FORCED_TRACK, range: FORCED_FILL, thumb: FORCED_EDGE } },
+    pagination: { slots: { item: FORCED_CURRENT } },
     tooltip: {
       slots: {
-        content: 'bg-[color:var(--_ods-nx-tooltip-bg,var(--ui-bg))] text-[color:var(--_ods-nx-tooltip-text,var(--ui-text-highlighted))] ring-[color:var(--_ods-nx-tooltip-stroke,var(--ui-border))] rounded-[var(--_ods-nx-tooltip-radius,var(--ui-radius))]',
+        content: `bg-[color:var(--_ods-nx-tooltip-bg,var(--ui-bg))] text-[color:var(--_ods-nx-tooltip-text,var(--ui-text-highlighted))] ring-[color:var(--_ods-nx-tooltip-stroke,var(--ui-border))] rounded-[var(--_ods-nx-tooltip-radius,var(--ui-radius))] ${FORCED_EDGE}`,
       },
     },
     dropdownMenu: {
       slots: {
-        content: 'bg-[color:var(--_ods-nx-menu-bg,var(--ui-bg))] ring-[color:var(--_ods-nx-menu-stroke,var(--ui-border))] rounded-[var(--_ods-nx-menu-radius,calc(var(--ui-radius)*1.5))] shadow-[var(--_ods-nx-menu-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))]',
+        content: `bg-[color:var(--_ods-nx-menu-bg,var(--ui-bg))] ring-[color:var(--_ods-nx-menu-stroke,var(--ui-border))] rounded-[var(--_ods-nx-menu-radius,calc(var(--ui-radius)*1.5))] shadow-[var(--_ods-nx-menu-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))] ${FORCED_EDGE}`,
         group: 'p-[var(--_ods-nx-menu-padding,--spacing(1))]',
         item: `before:rounded-[var(--_ods-nx-menu-item-radius,calc(var(--ui-radius)*1.5))] ${DISABLED_ITEM}`,
+        itemLeadingIcon: FORCED_ICON,
+        itemTrailingIcon: FORCED_ICON,
       },
       variants: {
         active: {
+          true: { item: FORCED_ACTIVE },
           false: { item: 'text-[color:var(--_ods-nx-menu-item-text,var(--ui-text))] data-highlighted:text-[color:var(--_ods-nx-menu-item-text-hover,var(--ui-text-highlighted))] data-highlighted:before:bg-[color:var(--_ods-nx-menu-item-hover,color-mix(in_oklab,var(--ui-bg-elevated)_50%,transparent))]' },
         },
         size: {
@@ -268,7 +294,7 @@ export const defaultSkin: NuxtUiSkin = {
     },
     modal: {
       slots: {
-        content: 'bg-[color:var(--_ods-nx-dialog-bg,var(--ui-bg))] divide-[color:var(--_ods-nx-dialog-divider,var(--ui-border))]',
+        content: `bg-[color:var(--_ods-nx-dialog-bg,var(--ui-bg))] divide-[color:var(--_ods-nx-dialog-divider,var(--ui-border))] ${FORCED_EDGE}`,
         title: 'text-[color:var(--_ods-nx-dialog-title,var(--ui-text-highlighted))]',
         footer: 'gap-[var(--_ods-nx-dialog-actions-gap,--spacing(1.5))]',
       },
@@ -282,7 +308,8 @@ export const defaultSkin: NuxtUiSkin = {
     // Pill tabs are the ODS segmented control: a neutral track and a raised neutral thumb.
     tabs: {
       slots: {
-        list: 'p-[var(--_ods-nx-tabs-padding,--spacing(1))]',
+        list: TABS_PADDING,
+        leadingIcon: FORCED_ICON,
         trigger: 'rounded-[var(--_ods-nx-tabs-radius,calc(var(--ui-radius)*1.5))] min-h-[var(--_ods-nx-tabs-min-h,auto)] data-[state=inactive]:text-[color:var(--_ods-nx-tabs-text,var(--ui-text-muted))] hover:data-[state=inactive]:not-disabled:text-[color:var(--_ods-nx-tabs-text-hover,var(--ui-text))] hover:data-[state=inactive]:not-disabled:bg-[color:var(--_ods-nx-tabs-hover,transparent)]',
       },
       variants: {
@@ -290,11 +317,16 @@ export const defaultSkin: NuxtUiSkin = {
         variant: {
           pill: {
             list: 'bg-[color:var(--_ods-nx-tabs-track,var(--ui-bg-elevated))] rounded-[var(--_ods-nx-tabs-track-radius,calc(var(--ui-radius)*2))]',
-            indicator: 'rounded-[var(--_ods-nx-tabs-radius,calc(var(--ui-radius)*1.5))] shadow-[var(--_ods-nx-tabs-thumb-shadow,0_1px_2px_0_rgb(0_0_0/0.05))]',
+            indicator: `rounded-[var(--_ods-nx-tabs-radius,calc(var(--ui-radius)*1.5))] shadow-[var(--_ods-nx-tabs-thumb-shadow,0_1px_2px_0_rgb(0_0_0/0.05))] ${FORCED_TAB}`,
           },
+          link: { indicator: FORCED_FILL },
         },
       },
       compoundVariants: [
+        { variant: 'pill', orientation: 'horizontal', class: { indicator: TABS_INSET_Y } },
+        { variant: 'pill', orientation: 'vertical', class: { indicator: TABS_INSET_X } },
+        { variant: 'link', orientation: 'horizontal', class: { indicator: FORCED_LINK_TAB_Y } },
+        { variant: 'link', orientation: 'vertical', class: { indicator: FORCED_LINK_TAB_X } },
         {
           color: [...ROLES, 'neutral'],
           variant: 'pill',

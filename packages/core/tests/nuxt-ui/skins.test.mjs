@@ -8,10 +8,11 @@ import { test } from 'node:test'
 import { ODS_TAILWIND_KEYS } from '@osmova/design-system/nuxt-ui'
 import { defaultSkin } from '@osmova/design-system/nuxt-ui/skins/default'
 import { shadcnSkin } from '@osmova/design-system/nuxt-ui/skins/shadcn'
+import { zenSkin } from '@osmova/design-system/nuxt-ui/skins/zen'
 import { ROLE } from '../../dist/nuxt-ui/skins/roles.js'
 import * as SHARED from '../../dist/nuxt-ui/skins/shared.js'
 
-const SKINS = { default: defaultSkin, shadcn: shadcnSkin }
+const SKINS = { default: defaultSkin, shadcn: shadcnSkin, zen: zenSkin }
 const manifest = new Set(JSON.parse(readFileSync(new URL('../../dist/tokens/manifest.json', import.meta.url), 'utf8')).tokens.map((t) => t.name))
 const keys = new Set(Object.values(ODS_TAILWIND_KEYS).flat())
 // Private names a skin's classes read that its CSS leaves unset on purpose: the class fallback (Nuxt UI's
@@ -60,12 +61,17 @@ test('private variables: skin CSS sets only --_ods-nx-* names, roles.ts binds --
   }))
   for (const v of css) assert.match(v, /^--_ods-nx-[a-z]+-[\w-]+$/, `${v} is not a --_ods-nx-<component>-<property> name`)
   for (const v of bound) assert.match(v, /^--_ods-nx-role-[a-z]+$/, `${v} is not a role binding`)
+  // A variant's private tokens (zen's relief) may be read by that variant's skin CSS only, and must exist in its stylesheet.
+  const ownPrivate = new Set(Object.keys(SKINS).flatMap((v) => {
+    const emitted = defined(readFileSync(new URL(`../../dist/css/variants/${v}.css`, import.meta.url), 'utf8'))
+    return reads(cssOf(v)).filter((r) => r.startsWith(`--_ods-${v}-`) && emitted.has(r))
+  }))
   const all = [...css, ...bound]
   const read = new Set([
     ...Object.values(SKINS).flatMap((s) => classes(s).flatMap(([, c]) => reads(c))),
     ...Object.keys(SKINS).flatMap((v) => reads(cssOf(v))),
   ].filter((v) => v.startsWith('--_ods-')))
-  for (const v of read) {
+  for (const v of [...read].filter((v) => !ownPrivate.has(v))) {
     assert.match(v, /^--_ods-nx-/, `a skin reads ${v}: only --_ods-nx-* private names are allowed`)
     assert.ok(all.includes(v), `${v} is read but no skin sets it`)
   }
@@ -79,7 +85,7 @@ test('private variables: skin CSS sets only --_ods-nx-* names, roles.ts binds --
   }
   // The skin CSS reads only the role bindings among private names; the rest is read by classes.
   for (const v of Object.keys(SKINS)) {
-    for (const r of reads(cssOf(v)).filter((r) => r.startsWith('--_ods-'))) assert.match(r, /^--_ods-nx-role-/, `${v}.css reads ${r}`)
+    for (const r of reads(cssOf(v)).filter((r) => r.startsWith('--_ods-') && !(r.startsWith(`--_ods-${v}-`) && ownPrivate.has(r)))) assert.match(r, /^--_ods-nx-role-/, `${v}.css reads ${r}`)
   }
 })
 
