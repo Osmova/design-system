@@ -430,7 +430,7 @@ const doubleEdges = (page: Page) => page.evaluate(() => {
 /** Fields whose last editable pixel focuses the button in their trailing slot instead. */
 async function stolenClicks(page: Page) {
   const bad: string[] = []
-  for (const name of ['link', 'ghost', 'textarea']) {
+  for (const name of ['link', 'ghost', 'textarea', 'collapsible']) {
     const input = page.locator(`[data-wrapped=${name}]`).locator('input, textarea')
     await input.scrollIntoViewIfNeeded()
     await page.mouse.click(...await input.evaluate((el) => { const r = el.getBoundingClientRect(); return [r.right - parseFloat(getComputedStyle(el).paddingRight) - 1, r.y + r.height / 2] as const }))

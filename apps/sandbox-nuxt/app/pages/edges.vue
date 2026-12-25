@@ -114,6 +114,9 @@ const Inside = () => h('div', { 'data-inside': '', 'class': 'grid justify-items-
         <div data-wrapped="textarea">
           <UTextarea model-value="Text" :rows="1" class="w-24" :ui="{ trailing: 'pe-1' }"><template #trailing><span><UButton variant="link" color="neutral" icon="i-lucide-x" aria-label="Clear" /></span></template></UTextarea>
         </div>
+        <div data-wrapped="collapsible">
+          <UInput model-value="Text" class="w-24" :ui="{ trailing: 'pe-1' }"><template #trailing><UCollapsible default-open><template #content><UButton variant="link" color="neutral" icon="i-lucide-x" aria-label="Clear" /></template></UCollapsible></template></UInput>
+        </div>
         <UInput model-value="Text" class="w-24"><template #trailing><UButton data-resized="field" variant="link" color="neutral" icon="i-lucide-x" class="h-6" aria-label="Clear" /></template></UInput>
         <UButton data-resized="alone" icon="i-lucide-x" class="h-6" aria-label="Clear" />
       </div>
