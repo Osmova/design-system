@@ -48,7 +48,7 @@ their labels stay above the control. Details are under **Changed**. Also check t
 - A field label, in error or not, is readable on a `bg-primary` or other role-coloured surface, and inside a field with a
   role `bg-color`. On such a surface an error shows on the edge and the icon, not in the colour of the label or message.
 - Hints and error messages are readable on a role-coloured surface. So are the value, icons and placeholder of a field without a fill of its own
-  there, such as `standard`, and of a field with a role `bg-color`.
+  there, such as `standard`, and of a field with a role `bg-color`. An error icon from an icon font stays red.
 - A focused `standout` field is readable in dark mode (`one`, `term`, `shadcn`); it was near-white text on white.
 - **Forced colours**: the field edge no longer runs through a label across it.
 - **shadcn**: `shadow-text` starts with the value.

@@ -290,8 +290,8 @@ $native-formatted: ":has(+ :where(.q-field__native, .q-field__input):is(:autofil
   .qds-ui :is(.qds-field--positive, .qds-field--warning) .q-field__control:hover::before,
   .qds-ui :is(.qds-field--positive, .qds-field--warning).q-field--highlighted .q-field__control::before { border-color: var(--qds-field-tone); }
 
-  .qds-ui :is(.qds-field--positive, .qds-field--warning) .q-field__append :is(.q-icon, svg) { color: var(--qds-field-tone-fg); }
-  .qds-ui :is(.qds-field--positive, .qds-field--warning) .q-field__bottom { color: var(--_qds-label-ink, var(--qds-field-tone-fg)); }
+  .qds-ui .q-field__bottom { --_qds-field-message-ink: var(--_qds-label-ink); }
+  .qds-ui :is(.qds-field--positive, .qds-field--warning) :is(.q-field__bottom, .q-field__append :is(.q-icon, svg)) { color: var(--_qds-field-message-ink, var(--qds-field-tone-fg)); }
 
   .qds-ui .q-field--disabled.q-field--outlined .q-field__control { background: var(--qds-field-bg-disabled); }
   .qds-ui .q-field--disabled .q-field__control::before { border-color: var(--qds-field-stroke); }

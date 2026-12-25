@@ -260,10 +260,22 @@ $soft-banner: (positive, negative, warning, info);
       #{$scope} :is(#{$role-surfaces}) .q-field--labeled:not(.q-field--error, .q-field--disabled, #{$elsewhere}, #{$moving}) .q-field__label { color: var(--_qds-lb-ink); }
     }
 
+    // A floating bar paints its own surface over the header's colour.
+    @if not list.index((ink, glass), $name) {
+      #{$scope} :is(.q-header, .q-footer).qds-floating > .q-toolbar:not([class*='bg-'])#{if(sass($name == default): ', #{$scope} .q-header:not(.qds-floating-off, .qds-floating-off *, .qds-inset) > .q-toolbar:not([class*="bg-"])'; else: '')} { --_qds-label-ink: initial; @include lift(false); }
+    }
+    // Dark cards here are translucent, so the colour around them still reaches their labels.
+    @if $name == win {
+      .qds-theme-dark#{$scope} :is(#{$role-surfaces}) :is(.q-card, .qds-card):not([class*='bg-']) {
+        @each $switch in (ink, lift, box, join, join-size) { --_qds-label-#{$switch}: inherit; }
+      }
+    }
+
     // The other variants fill these controls themselves.
     @if not list.index((ink, zen, glass), $name) {
-      $clear: '.q-field--standard, .q-field--borderless, .qds-field--ghost:not(.q-field--focused)';
-      @if $name == shadcn { $clear: '#{$clear}, .q-field--outlined, .qds-theme-dark .q-field--highlighted'; }
+      $opened: '.qds-field--ghost.q-field--focused';
+      $clear: ':is(.q-field--standard, .q-field--borderless):not(#{$opened})';
+      @if $name == shadcn { $clear: '#{$clear}, .q-field--outlined:not(#{$opened}), .qds-theme-dark .q-field--highlighted'; }
       @if $name == win { $clear: '#{$clear}, .qds-theme-dark .q-field--outlined:not(.q-field--focused)'; }
       @include on-role($scope, $clear, $managed);
     }

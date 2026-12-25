@@ -417,6 +417,49 @@ for (const variant of CANONICAL_VARIANTS) {
   })
 }
 
+test('default: a field in a floating header reads on the bar, not on the header colour', async ({ page }) => {
+  await page.goto('/#forms')
+  await applyTheme(page, 'light', 'default')
+  const inks = await page.evaluate(() => {
+    const source = document.querySelector('[data-test="qds-forms-variant-standard-default"]')!
+    const field = (source.matches('.q-field') ? source : source.querySelector('.q-field')!).cloneNode(true) as HTMLElement
+    const ink = (surface: string, bar: string) => {
+      const header = document.createElement('div')
+      header.className = surface
+      header.innerHTML = `<div class="${bar}"></div>`
+      header.firstElementChild!.append(field)
+      document.body.append(header)
+      const color = getComputedStyle(field.querySelector('.q-field__native')!).color
+      header.remove()
+      return color
+    }
+    return { page: ink('', ''), bar: ink('q-header bg-primary text-white', 'q-toolbar'), role: ink('bg-primary text-white', '') }
+  })
+  expect(inks.bar).toBe(inks.page)
+  expect(inks.role).not.toBe(inks.page)
+})
+
+for (const variant of ['default', 'win', 'one', 'shadcn'] as const) {
+  test(`${variant}: a ghost field with its own fill keeps the page ink on a role colour`, async ({ page }) => {
+    await page.goto('/#forms')
+    await applyTheme(page, 'light', variant)
+    const [onPage, onRole] = await page.evaluate(() => ['', 'bg-primary text-white'].map((surface) => {
+      const source = document.querySelector('[data-test="qds-forms-variant-standard-default"]')!
+      const field = (source.matches('.q-field') ? source : source.querySelector('.q-field')!).cloneNode(true) as HTMLElement
+      field.classList.replace('q-field--standard', 'q-field--borderless')
+      field.classList.add('qds-field--ghost', 'q-field--focused', 'q-field--highlighted')
+      const box = document.createElement('div')
+      box.className = surface
+      box.append(field)
+      document.body.append(box)
+      const color = getComputedStyle(field.querySelector('.q-field__native')!).color
+      box.remove()
+      return color
+    }))
+    expect(onRole).toBe(onPage)
+  })
+}
+
 test('an explicit border position wins on a role surface, and its strip matches a role fill', async ({ page }) => {
   await page.goto('/#forms')
   await applyTheme(page, 'light', 'default')
