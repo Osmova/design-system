@@ -86,7 +86,7 @@ theme.set({ variant: 'shadcn', shadcnBaseColor: 'zinc', mode: 'dark' })
 | `storageKey` | Key the choice is saved under, `ods.theme` by default. Every ODS app on the same origin shares the default. |
 | `storageFallbacks` | `false` reads `storageKey` only. By default the older `osmova.ds.theme` and 0.x keys are read when there is no newer choice. |
 | `allowedVariants` | Variants the app accepts. A stored variant outside the list falls back to `variant`; `set()` ignores one. |
-| `darkClass` | Class toggled on `<html>` while dark, for libraries that expect one (`dark` for Nuxt UI). Needs the body target. |
+| `darkClass` | Class toggled on `<html>` while dark, for libraries that expect one (often `dark`). Needs the body target. |
 
 ### With Tailwind or UnoCSS
 
@@ -94,7 +94,7 @@ With the default body target, the controller also writes `data-ods-variant`, `da
 `color-scheme` on `<html>`. The Tailwind and UnoCSS adapters of `@osmova/design-system` read those, so `dark:` and `ods-zen:` utilities follow
 the controller with nothing else to set up. `destroy()` puts back what the page had before.
 
-The daisyUI and shadcn/ui bridges are not supported next to this package yet: they read the design tokens on `<html>`, while the
+The daisyUI, shadcn/ui and Nuxt UI bridges are not supported next to this package yet: they read the design tokens on `<html>`, while the
 Quasar stylesheets set each variant's tokens on `<body>`, so their colours can come from another variant or scheme.
 
 A custom `target` never touches `<html>`; the target itself gets `data-ods-scheme`.

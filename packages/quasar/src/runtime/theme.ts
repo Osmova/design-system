@@ -37,7 +37,7 @@ export type DesignSystemResolvedMode = DesignScheme
 
 export interface DesignSystemOptions extends Omit<DesignOptions, 'darkClass'> {
   enabled?: boolean
-  /** Class toggled on `<html>` while the scheme is dark (e.g. `dark` for Nuxt UI). Needs the body target. */
+  /** Class toggled on `<html>` while the scheme is dark (often `dark`). Needs the body target. */
   darkClass?: string
   /**
    * Additional class toggled on the target alongside the package scope class

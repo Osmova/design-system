@@ -22,7 +22,7 @@ else is about `@osmova/quasar-design-system`: there, **shadcn** is the ODS varia
   `ods-field--float` and `ods-field--stacked-animated`, which only worked in `win`, now work everywhere.
 - **Quasar with Tailwind or UnoCSS** — `configureDesignSystem()` now also writes the variant, scheme and palette
   attributes and `color-scheme` on `<html>`, where these adapters read them, so `dark:` utilities follow the Quasar controller.
-  The daisyUI and shadcn/ui bridges are not supported next to the Quasar package yet.
+  The daisyUI, shadcn/ui and Nuxt UI bridges are not supported next to the Quasar package yet.
   `destroy()` restores what was there. A custom `target` does not touch `<html>`; it gets `data-ods-scheme` itself.
 - **One controller API** — the Quasar controller has `scheme` and `set(patch)` like the core one, and accepts `allowedVariants`,
   `storageFallbacks` and `darkClass`. `resolvedMode` and the `setX` methods still work.
