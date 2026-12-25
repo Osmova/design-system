@@ -23,6 +23,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - An unreadable stored preference is ignored instead of deleted, and no longer hides an older valid one.
 - With the Quasar package in dark mode, the page scrollbar and an empty page are dark too, because `<html>` carries `color-scheme`.
 - Field error text reads `--ods-field-error-size`. It has the same value as `--ods-field-hint-size` unless you override it.
+- With reduced motion, a theme change is instant: text colours no longer reach nested elements one frame at a time. Transitions there
+  last 0s, not 0.01ms, so they fire no `transitionend` event.
 - The Quasar package's `ODS_TOKENS` is now the list from `@osmova/design-system`: same names, in alphabetical order.
 
 ### Deprecated
