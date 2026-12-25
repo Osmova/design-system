@@ -121,6 +121,9 @@ test('the ODS Tailwind theme and the skins change no Nuxt UI value on theme-leve
         const p = page as typeof ods
         await seed(p, origin as string, { variant, mode: scheme })
         await p.goto(`${origin}/`, { waitUntil: 'networkidle' })
+        // The variant's own font is intended; its installed metrics must not decide the heights.
+        await p.evaluate(() => { document.body.style.fontFamily = 'sans-serif' })
+        expect(await p.locator('#btn-loading').evaluate((el) => getComputedStyle(el).fontFamily)).toBe('sans-serif')
         return snapshot(p, '#tier1')
       }))
       report[`${variant}/${scheme}`] = diff(snaps[0], snaps[1])
