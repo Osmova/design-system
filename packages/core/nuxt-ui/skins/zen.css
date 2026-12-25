@@ -201,16 +201,4 @@
     --_ods-nx-progress-well: var(--_ods-zen-inset);
     --_ods-nx-progress-track: var(--ods-bg-surface-2);
   }
-
-  /* System colours survive forced colours, so checked, on and progress stay visible. */
-  @media (forced-colors: active) {
-    :where([data-ods-variant=zen] [data-slot]) {
-      --_ods-nx-check-fill: Highlight;
-      --_ods-nx-check-on: HighlightText;
-      --_ods-nx-switch-thumb: ButtonText;
-      --_ods-nx-switch-fill: Highlight;
-      --_ods-nx-switch-thumb-on: HighlightText;
-      --_ods-nx-progress-fill: Highlight;
-    }
-  }
 }

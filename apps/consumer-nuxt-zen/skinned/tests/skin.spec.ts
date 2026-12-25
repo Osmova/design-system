@@ -46,6 +46,52 @@ const style = (locator: Locator, prop: string) => locator.evaluate((el, prop) =>
 const layers = async (locator: Locator) => ((await style(locator, 'box-shadow')).match(/(?:rgba?|color)\([^)]*\)[^,]*/g) ?? [])
   .map((l) => l.trim()).filter((l) => !/^rgba\([^)]*, 0\)/.test(l) && !/ 0px 0px 0px 0px/.test(l))
 
+/** State marks that forced colours hide: fills and glyphs under 3:1 on what they sit on, tracks, thumbs and tabs without an edge. */
+const lostStates = (page: Page) => page.evaluate(() => {
+  const { ods } = window as any
+  const canvas = getComputedStyle(document.body).backgroundColor
+  // The system highlight can be translucent.
+  const flat = (color: string) => {
+    const [top, under] = [ods.rgba(color), ods.rgba(canvas)]
+    return `rgb(${[0, 1, 2].map((i) => Math.round(top[i] * top[3] / 255 + under[i] * (1 - top[3] / 255))).join(', ')})`
+  }
+  const bg = (el: Element, pseudo?: string) => flat(getComputedStyle(el, pseudo).backgroundColor)
+  const lost: string[] = []
+  for (const row of document.querySelectorAll<HTMLElement>('[data-state-color]')) {
+    const part = (selector: string) => {
+      const el = row.querySelector(selector)
+      if (!el) throw new Error(`${row.dataset.stateColor}: ${selector} missing`)
+      return el
+    }
+    const seen = (name: string, top: string, under: string) => { if (ods.contrast(top, under) < 3) lost.push(`${row.dataset.stateColor} ${name}: ${top} on ${under}`) }
+    const check = part('[role=checkbox] [data-slot=indicator]')
+    const radio = part('[role=radio][data-state=checked] [data-slot=indicator]')
+    seen('checkbox', bg(check), canvas)
+    seen('check mark', bg(part('[role=checkbox] [data-slot=icon]')), bg(check))
+    seen('radio', bg(radio), canvas)
+    seen('radio dot', bg(radio, '::after'), bg(radio))
+    seen('switch, on', bg(part('[role=switch][data-state=checked]')), canvas)
+    for (const state of ['checked', 'unchecked']) seen(`switch thumb, ${state}`, bg(part(`[role=switch][data-state=${state}] [data-slot=thumb]`)), bg(part(`[role=switch][data-state=${state}]`)))
+    seen('progress', bg(part('[role=progressbar] [data-slot=indicator]')), canvas)
+    seen('slider', bg(part('[data-slot=range]')), canvas)
+    const link = part('[data-tabs=link] [data-slot=indicator]')
+    seen('link tab', bg(link), canvas)
+    if (link.clientHeight <= parseFloat(getComputedStyle(link.parentElement!).borderBottomWidth)) lost.push(`${row.dataset.stateColor} link tab: no thicker than the list border`)
+    for (const [name, selector, side] of [['progress track', '[role=progressbar]', 'top'], ['slider track', '[data-slot=track]', 'top'], ['slider thumb', '[role=slider]', 'top'], ['pill tab', '[data-tabs=pill] [data-slot=indicator]', 'bottom']]) {
+      const css = getComputedStyle(part(selector))
+      if (!(parseFloat(css.getPropertyValue(`border-${side}-width`)) > 0)) lost.push(`${row.dataset.stateColor} ${name}: no edge`)
+      else seen(name, flat(css.getPropertyValue(`border-${side}-color`)), canvas)
+    }
+  }
+  return lost
+})
+
+/** Pill thumb minus its active tab, on both edges across the list. */
+const thumbOffsets = (page: Page) => page.evaluate(() => [['[data-state-color=primary] [data-tabs=pill]', 'top', 'bottom'], ['[data-tabs=vertical]', 'left', 'right']].map(([root, ...sides]) => {
+  const [thumb, tab] = ['[data-slot=indicator]', '[role=tab][data-state=active]'].map((s) => document.querySelector(`${root} ${s}`)!.getBoundingClientRect() as any)
+  return sides.map((side) => Math.round((thumb[side] - tab[side]) * 100) / 100)
+}))
+
 for (const scheme of SCHEMES) {
   test(`zen skin ${scheme}: button text reaches 4.5:1 at rest, hovered and pressed`, async ({ page }) => {
     const messages = collect(page)
@@ -242,5 +288,15 @@ for (const scheme of SCHEMES) {
     await page.locator('#s-dialog').click()
     await edged(page.getByRole('dialog'), 'dialog')
     await drawn(page.getByRole('dialog').locator('button .iconify').first(), 'dialog close')
+  })
+
+  test(`zen skin ${scheme}, forced colours: checks, switches, progress, sliders and tabs show their state in every color`, async ({ page }) => {
+    await open(page, scheme, { forcedColors: 'active' })
+    expect(await lostStates(page)).toEqual([])
+  })
+
+  test(`zen skin ${scheme}: the pill tab thumb covers its tab, horizontal and vertical`, async ({ page }) => {
+    await open(page, scheme)
+    expect(await thumbOffsets(page)).toEqual([[0, 0], [0, 0]])
   })
 }

@@ -27,5 +27,21 @@ export const CHECK_LABEL = 'font-[number:var(--_ods-nx-check-label-weight,500)] 
 export const FORCED_EDGE = 'forced-colors:border'
 export const FORCED_ICON = 'forced-colors:[&.iconify]:bg-[CanvasText]'
 
+// System colours survive forced colours: a state drawn as a fill, its mark or thumb, and a selected edge.
+export const FORCED_FILL = 'forced-colors:bg-[Highlight]'
+export const FORCED_MARK = 'forced-colors:text-[color:HighlightText] forced-colors:[&.iconify]:bg-[HighlightText]'
+export const FORCED_DOT = 'forced-colors:after:bg-[HighlightText]'
+export const FORCED_SWITCH = 'forced-colors:data-[state=checked]:bg-[Highlight]'
+export const FORCED_THUMB = 'forced-colors:bg-[ButtonText] forced-colors:data-[state=checked]:bg-[HighlightText]'
+export const FORCED_TAB = 'forced-colors:border-b-2'
+// Thicker than the list border it sits on.
+export const FORCED_LINK_TAB_Y = 'forced-colors:h-[3px]'
+export const FORCED_LINK_TAB_X = 'forced-colors:w-[3px]'
+
+// Pill tabs: the thumb is inset by the list padding.
+export const TABS_PADDING = 'p-[var(--_ods-nx-tabs-padding,--spacing(1))]'
+export const TABS_INSET_Y = 'inset-y-[var(--_ods-nx-tabs-padding,--spacing(1))]'
+export const TABS_INSET_X = 'inset-x-[var(--_ods-nx-tabs-padding,--spacing(1))]'
+
 // Icon-only buttons take the control height as their width.
 export const SQUARE = 'aspect-[var(--_ods-nx-button-square,auto)] justify-center'

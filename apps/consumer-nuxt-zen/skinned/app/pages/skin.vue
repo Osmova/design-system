@@ -72,5 +72,16 @@ const tabs = [{ label: 'First', content: 'First panel' }, { label: 'Second', con
         </div>
       </section>
     </div>
+    <section class="grid gap-3">
+      <div v-for="c in colors" :key="c" :data-state-color="c" class="flex flex-wrap items-center gap-3">
+        <UCheckbox :color="c" :default-value="true" :label="c" />
+        <URadioGroup :color="c" :items="items" default-value="Two" />
+        <USwitch :color="c" label="Off" /><USwitch :color="c" label="On" :default-value="true" />
+        <UProgress :color="c" :model-value="40" class="w-24" />
+        <USlider :color="c" :default-value="40" class="w-24" :aria-label="c" />
+        <UTabs v-for="v in (['pill', 'link'] as const)" :key="v" :data-tabs="v" :color="c" :variant="v" :items="tabs" :content="false" />
+      </div>
+      <UTabs data-tabs="vertical" orientation="vertical" :items="tabs" :content="false" />
+    </section>
   </main>
 </template>

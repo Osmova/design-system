@@ -3,6 +3,7 @@
 const items = ['One', 'Two']
 const entries = items.map((label) => ({ label }))
 const groups = [entries, [{ label: 'Other' }]]
+const colors = ['primary', 'secondary', 'success', 'info', 'warning', 'error', 'neutral'] as const
 const rows = [{ name: 'Ada' }, { name: 'Grace' }]
 </script>
 
@@ -39,6 +40,17 @@ const rows = [{ name: 'Ada' }, { name: 'Grace' }]
       <UButton v-for="size in (['xs', 'sm', 'md', 'lg', 'xl'] as const)" :key="size" :size="size" icon="i-lucide-x" :data-square="size" :aria-label="`Icon ${size}`" />
       <UPagination id="edge-pagination" :total="50" :items-per-page="10" />
       <USelect id="edge-select-icon" :items="['One']" icon="i-lucide-x" aria-label="With an icon" />
+    </section>
+    <section class="grid gap-3">
+      <div v-for="c in colors" :key="c" :data-state-color="c" class="flex flex-wrap items-center gap-3">
+        <UCheckbox :color="c" :default-value="true" :label="c" />
+        <URadioGroup :color="c" :items="['One', 'Two']" default-value="Two" />
+        <USwitch :color="c" label="Off" /><USwitch :color="c" label="On" :default-value="true" />
+        <UProgress :color="c" :model-value="40" class="w-24" />
+        <USlider :color="c" :default-value="40" class="w-24" :aria-label="c" />
+        <UTabs v-for="v in (['pill', 'link'] as const)" :key="v" :data-tabs="v" :color="c" :variant="v" :items="entries" :content="false" />
+      </div>
+      <UTabs data-tabs="vertical" orientation="vertical" :items="entries" :content="false" />
     </section>
   </main>
 </template>

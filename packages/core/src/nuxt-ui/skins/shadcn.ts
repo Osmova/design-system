@@ -1,6 +1,6 @@
 import type { NuxtUiSkin } from '../index.js'
 import { ROLE_COLORS, roleCompounds, roleVariants } from './roles.js'
-import { CHECK_BASE, CHECK_LABEL, DISABLED, DISABLED_ITEM, FIELD_FRAME, FIELD_INVALID, FIELD_READONLY, FOCUS, FOCUS_EDGE, FORCED_EDGE, FORCED_ICON, SQUARE } from './shared.js'
+import { CHECK_BASE, CHECK_LABEL, DISABLED, DISABLED_ITEM, FIELD_FRAME, FIELD_INVALID, FIELD_READONLY, FOCUS, FOCUS_EDGE, FORCED_DOT, FORCED_EDGE, FORCED_FILL, FORCED_ICON, FORCED_LINK_TAB_X, FORCED_LINK_TAB_Y, FORCED_MARK, FORCED_SWITCH, FORCED_TAB, FORCED_THUMB, SQUARE, TABS_INSET_X, TABS_INSET_Y, TABS_PADDING } from './shared.js'
 
 // shadcn variant skin. Variable-first, as `default.ts`: unprefixed classes read
 // `--_ods-nx-<component>-<property>` with Nuxt UI's own value as fallback; `shadcn.css` sets the
@@ -160,7 +160,7 @@ export const shadcnSkin: NuxtUiSkin = {
       ],
     },
     checkbox: {
-      slots: { base: `rounded-[var(--_ods-nx-check-radius,var(--ui-radius))] ${CHECK_BASE}`, label: CHECK_LABEL },
+      slots: { base: `rounded-[var(--_ods-nx-check-radius,var(--ui-radius))] ${CHECK_BASE}`, indicator: FORCED_FILL, icon: FORCED_MARK, label: CHECK_LABEL },
       variants: { color: roleVariants('root'), disabled: { true: { root: DISABLED } } },
       compoundVariants: [
         { variant: 'list', indicator: ['start', 'end'], class: { base: `${FOCUS} ${FOCUS_EDGE}` } },
@@ -168,7 +168,7 @@ export const shadcnSkin: NuxtUiSkin = {
       ],
     },
     radioGroup: {
-      slots: { base: CHECK_BASE, label: CHECK_LABEL },
+      slots: { base: CHECK_BASE, indicator: `${FORCED_FILL} ${FORCED_DOT}`, label: CHECK_LABEL },
       variants: { color: roleVariants('root'), disabled: { true: { item: DISABLED } } },
       compoundVariants: [
         { variant: 'list', indicator: ['start', 'end'], class: { base: `${FOCUS} ${FOCUS_EDGE}` } },
@@ -177,8 +177,8 @@ export const shadcnSkin: NuxtUiSkin = {
     },
     switch: {
       slots: {
-        base: 'data-[state=unchecked]:bg-[color:var(--_ods-nx-switch-track,var(--ui-bg-accented))]',
-        thumb: 'bg-[color:var(--_ods-nx-switch-thumb,var(--ui-bg))] shadow-[var(--_ods-nx-switch-thumb-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))]',
+        base: `data-[state=unchecked]:bg-[color:var(--_ods-nx-switch-track,var(--ui-bg-accented))] ${FORCED_SWITCH}`,
+        thumb: `bg-[color:var(--_ods-nx-switch-thumb,var(--ui-bg))] shadow-[var(--_ods-nx-switch-thumb-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))] ${FORCED_THUMB}`,
         label: CHECK_LABEL,
       },
       variants: { color: roleVariants('root'), disabled: { true: { root: DISABLED } } },
@@ -249,10 +249,12 @@ export const shadcnSkin: NuxtUiSkin = {
       ],
     },
     progress: {
-      slots: { base: 'bg-[color:var(--_ods-nx-progress-track,var(--ui-bg-accented))]' },
+      slots: { base: `bg-[color:var(--_ods-nx-progress-track,var(--ui-bg-accented))] ${FORCED_EDGE}`, indicator: FORCED_FILL },
       variants: { color: roleVariants('root') },
       compoundVariants: [{ color: ROLES, class: { indicator: 'bg-[color:var(--_ods-nx-progress-fill,var(--_ods-nx-role-ui))]' } }],
     },
+    // Forced colours only: they drop every fill and ring Nuxt UI draws it with.
+    slider: { slots: { track: FORCED_EDGE, range: FORCED_FILL, thumb: FORCED_EDGE } },
     tooltip: {
       slots: {
         content: `bg-[color:var(--_ods-nx-tooltip-bg,var(--ui-bg))] text-[color:var(--_ods-nx-tooltip-text,var(--ui-text-highlighted))] ring-[color:var(--_ods-nx-tooltip-stroke,var(--ui-border))] rounded-[var(--_ods-nx-tooltip-radius,var(--ui-radius))] ${FORCED_EDGE}`,
@@ -290,7 +292,7 @@ export const shadcnSkin: NuxtUiSkin = {
     // Pill tabs are the ODS segmented control: a neutral track and a raised neutral thumb.
     tabs: {
       slots: {
-        list: 'p-[var(--_ods-nx-tabs-padding,--spacing(1))]',
+        list: TABS_PADDING,
         trigger: 'rounded-[var(--_ods-nx-tabs-radius,calc(var(--ui-radius)*1.5))] min-h-[var(--_ods-nx-tabs-min-h,auto)] data-[state=inactive]:text-[color:var(--_ods-nx-tabs-text,var(--ui-text-muted))]',
       },
       variants: {
@@ -298,12 +300,17 @@ export const shadcnSkin: NuxtUiSkin = {
         variant: {
           pill: {
             list: 'bg-[color:var(--_ods-nx-tabs-track,var(--ui-bg-elevated))] rounded-[var(--_ods-nx-tabs-track-radius,calc(var(--ui-radius)*2))]',
-            indicator: 'rounded-[var(--_ods-nx-tabs-radius,calc(var(--ui-radius)*1.5))] shadow-[var(--_ods-nx-tabs-thumb-shadow,0_1px_2px_0_rgb(0_0_0/0.05))]',
+            indicator: `rounded-[var(--_ods-nx-tabs-radius,calc(var(--ui-radius)*1.5))] shadow-[var(--_ods-nx-tabs-thumb-shadow,0_1px_2px_0_rgb(0_0_0/0.05))] ${FORCED_TAB}`,
           },
+          link: { indicator: FORCED_FILL },
         },
         size: { md: { trigger: 'px-[var(--_ods-nx-tabs-px,--spacing(3))] py-[var(--_ods-nx-tabs-py,--spacing(1.5))]' } },
       },
       compoundVariants: [
+        { variant: 'pill', orientation: 'horizontal', class: { indicator: TABS_INSET_Y } },
+        { variant: 'pill', orientation: 'vertical', class: { indicator: TABS_INSET_X } },
+        { variant: 'link', orientation: 'horizontal', class: { indicator: FORCED_LINK_TAB_Y } },
+        { variant: 'link', orientation: 'vertical', class: { indicator: FORCED_LINK_TAB_X } },
         {
           color: [...ROLES, 'neutral'],
           variant: 'pill',
