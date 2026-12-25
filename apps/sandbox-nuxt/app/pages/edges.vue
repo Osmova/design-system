@@ -3,6 +3,8 @@
 const items = ['One', 'Two']
 const entries = items.map((label) => ({ label }))
 const groups = [entries, [{ label: 'Other' }]]
+const barSizes = ['2xs', 'xs', 'sm', 'md', 'lg', 'xl', '2xl'] as const
+const sizes = ['xs', 'sm', 'md', 'lg', 'xl'] as const
 const colors = ['primary', 'secondary', 'success', 'info', 'warning', 'error', 'neutral'] as const
 const rows = [{ name: 'Ada' }, { name: 'Grace' }]
 </script>
@@ -51,6 +53,23 @@ const rows = [{ name: 'Ada' }, { name: 'Grace' }]
         <UTabs v-for="v in (['pill', 'link'] as const)" :key="v" :data-tabs="v" :color="c" :variant="v" :items="entries" :content="false" />
       </div>
       <UTabs data-tabs="vertical" orientation="vertical" :items="entries" :content="false" />
+    </section>
+    <section class="grid gap-4">
+      <div v-for="o in (['horizontal', 'vertical'] as const)" :key="o" class="flex flex-wrap items-start gap-4">
+        <div v-for="s in barSizes" :key="s" :data-bar="`progress ${o} ${s}`" :class="o === 'vertical' ? 'h-25' : 'w-25'"><UProgress :orientation="o" :size="s" :model-value="40" /></div>
+        <div v-for="s in sizes" :key="s" :data-bar="`slider ${o} ${s}`" :class="o === 'vertical' ? 'h-25' : 'w-25'"><USlider :orientation="o" :size="s" :default-value="40" :aria-label="s" /></div>
+      </div>
+      <UProgress id="f-progress" color="#0a7d55" :model-value="40" class="w-25" />
+      <div class="flex flex-wrap items-start gap-4">
+        <div data-choice="off"><UCheckbox variant="card" indicator="hidden" icon="i-lucide-x" label="Off" /></div>
+        <div data-choice="on"><UCheckbox variant="card" indicator="hidden" icon="i-lucide-x" label="On" :default-value="true" /></div>
+        <UCheckboxGroup id="f-checkbox-table" variant="table" indicator="hidden" :items="['One', 'Two']" :default-value="['Two']" />
+        <URadioGroup v-for="v in (['card', 'table'] as const)" :id="`f-radio-${v}`" :key="v" :variant="v" indicator="hidden" :items="[{ label: 'One', value: 'One', icon: 'i-lucide-x' }, { label: 'Two', value: 'Two', icon: 'i-lucide-x' }]" default-value="Two" />
+      </div>
+      <UPagination id="f-pagination" :total="50" :items-per-page="10" :default-page="2" />
+      <UDropdownMenu :items="['One', 'Two', 'Three'].map((label) => ({ label }))"><UButton id="f-menu" color="neutral" variant="outline">Menu</UButton></UDropdownMenu>
+      <UTabs id="f-tabs" :items="[{ label: 'One', icon: 'i-lucide-x' }, { label: 'Two', icon: 'i-lucide-x' }]" :content="false" />
+      <div class="flex gap-2"><UAvatar id="f-avatar" icon="i-lucide-x" /><UAvatar id="f-avatar-primary" color="primary" icon="i-lucide-x" /></div>
     </section>
   </main>
 </template>

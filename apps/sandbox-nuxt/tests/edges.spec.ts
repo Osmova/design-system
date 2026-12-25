@@ -1,7 +1,7 @@
 // Edges of the controls that Nuxt UI draws with the default border (WCAG 2.2 SC 1.4.11): 3:1 or more on
 // ink and zen, whose dividers are pale, and no change for dividers, cards, tables and the other variants.
 import { INK_COLORS } from '@osmova/design-system'
-import { type Page, expect, test } from '@playwright/test'
+import { type Locator, type Page, expect, test } from '@playwright/test'
 import { ODS } from '../playwright.config'
 import { SCHEMES, VARIANTS, evidence, installHelpers, seed, settle } from './support'
 
@@ -184,7 +184,7 @@ for (const variant of ['default', 'shadcn'] as const) {
   })
 }
 
-/** State marks that forced colours hide: fills and glyphs under 3:1 on what they sit on, tracks, thumbs and tabs without an edge. */
+/** State marks that forced colours hide: fills and glyphs under 3:1 on what they sit on, thumbs and tabs without an edge. */
 const lostStates = (page: Page) => page.evaluate(() => {
   const { ods } = window as any
   const canvas = getComputedStyle(document.body).backgroundColor
@@ -215,13 +215,100 @@ const lostStates = (page: Page) => page.evaluate(() => {
     const link = part('[data-tabs=link] [data-slot=indicator]')
     seen('link tab', bg(link), canvas)
     if (link.clientHeight <= parseFloat(getComputedStyle(link.parentElement!).borderBottomWidth)) lost.push(`${row.dataset.stateColor} link tab: no thicker than the list border`)
-    for (const [name, selector, side] of [['progress track', '[role=progressbar]', 'top'], ['slider track', '[data-slot=track]', 'top'], ['slider thumb', '[role=slider]', 'top'], ['pill tab', '[data-tabs=pill] [data-slot=indicator]', 'bottom']]) {
+    for (const [name, selector, side] of [['slider thumb', '[role=slider]', 'top'], ['pill tab', '[data-tabs=pill] [data-slot=indicator]', 'bottom']]) {
       const css = getComputedStyle(part(selector))
       if (!(parseFloat(css.getPropertyValue(`border-${side}-width`)) > 0)) lost.push(`${row.dataset.stateColor} ${name}: no edge`)
       else seen(name, flat(css.getPropertyValue(`border-${side}-color`)), canvas)
     }
   }
   return lost
+})
+
+/** Contrast with the page of each pixel of a clip one pixel wide, from its top or left end. */
+async function pixels(page: Page, clip: { x: number, y: number, width: number, height: number }) {
+  const png = (await page.screenshot({ clip })).toString('base64')
+  return page.evaluate(async (src) => {
+    const image = new Image()
+    image.src = `data:image/png;base64,${src}`
+    await image.decode()
+    const canvas = document.createElement('canvas')
+    canvas.width = image.width
+    canvas.height = image.height
+    const ctx = canvas.getContext('2d')!
+    ctx.drawImage(image, 0, 0)
+    const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height)
+    const { ods } = window as any
+    const ground = getComputedStyle(document.body).backgroundColor
+    return Array.from({ length: data.length / 4 }, (_, i) => ods.contrast(`rgb(${[...data.slice(i * 4, i * 4 + 3)].join(', ')})`, ground) as number)
+  }, png)
+}
+
+// Nuxt UI's track thickness, in px.
+const THICKNESS: Record<string, Record<string, number>> = { progress: { '2xs': 1, 'xs': 2, 'sm': 4, 'md': 8, 'lg': 12, 'xl': 16, '2xl': 20 }, slider: { xs: 6, sm: 7, md: 8, lg: 9, xl: 10 } }
+
+/** Tracks whose filled part is not painted over their whole thickness, or whose empty part has no edge on a side. */
+async function thinTracks(page: Page) {
+  const bad: string[] = []
+  const bars = await page.locator('[data-bar]').all()
+  for (const bar of bars) {
+    const name = (await bar.getAttribute('data-bar'))!
+    const [part, orientation, step] = name.split(' ')
+    const vertical = orientation === 'vertical'
+    const track = bar.locator('[role=progressbar], [data-slot=track]')
+    await track.scrollIntoViewIfNeeded()
+    const box = (await track.boundingBox())!
+    const size = THICKNESS[part][step]
+    if ((vertical ? box.width : box.height) !== size) bad.push(`${name}: ${box.width} x ${box.height}`)
+    const across = (at: number) => pixels(page, vertical
+      ? { x: Math.round(box.x) - 1, y: Math.round(box.y + box.height * at), width: size + 2, height: 1 }
+      : { x: Math.round(box.x + box.width * at), y: Math.round(box.y) - 1, width: 1, height: size + 2 })
+    const ends = [await across(0.15), await across(0.85)]
+    const [full, empty] = name.startsWith('slider vertical') ? ends.reverse() : ends
+    const inner = (row: number[]) => row.slice(1, -1)
+    if (!inner(full).every((c) => c >= 3)) bad.push(`${name}: fill ${full}`)
+    if (!inner(empty).every((c) => c < 1.5) || empty[0] < 3 || empty.at(-1)! < 3) bad.push(`${name}: track ${empty}`)
+  }
+  return { bad, checked: bars.length }
+}
+
+/** Whether a part draws a mark 1 to 6px inside its top or bottom edge, at mid-width. */
+async function marked(page: Page, locator: Locator, side: 'top' | 'bottom') {
+  await locator.scrollIntoViewIfNeeded()
+  const box = (await locator.boundingBox())!
+  const y = side === 'top' ? Math.round(box.y) + 1 : Math.round(box.y + box.height) - 6
+  return (await pixels(page, { x: Math.round(box.x + box.width / 2), y, width: 1, height: 5 })).some((c) => c >= 3)
+}
+
+/** Choices whose mark does not match their state in forced colours. */
+async function wrongMarks(page: Page) {
+  const out: Array<[string, boolean]> = []
+  const add = async (name: string, locator: Locator, side: 'top' | 'bottom' = 'bottom') => { out.push([name, await marked(page, locator, side)]) }
+  for (const state of ['off', 'on']) await add(`checkbox card ${state}`, page.locator(`[data-choice=${state}] > [data-slot=root]`))
+  for (const id of ['checkbox-table', 'radio-card', 'radio-table']) for (const [i, state] of ['off', 'on'].entries()) await add(`${id} ${state}`, page.locator(`#f-${id} [data-slot=item]`).nth(i))
+  for (const [i, state] of ['off', 'on'].entries()) await add(`page ${state}`, page.locator('#f-pagination [data-slot=item]').nth(i))
+  await page.locator('#f-menu').click()
+  const item = (name: string) => page.getByRole('menuitem', { name })
+  await item('Two').hover()
+  await expect(item('Two')).toHaveAttribute('data-highlighted', '')
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity))
+  await add('menu item off', item('One'), 'top')
+  await add('menu item on', item('Two'), 'top')
+  await page.keyboard.press('Escape')
+  expect(out).toHaveLength(12)
+  return out.filter(([name, mark]) => mark !== name.endsWith(' on')).map(([name]) => name)
+}
+
+/** Icons, and a progress with a CSS colour, painted in the page colour. */
+const unseen = (page: Page) => page.evaluate(() => {
+  const { ods } = window as any
+  const ground = getComputedStyle(document.body).backgroundColor
+  const parts = ['#f-progress [data-slot=indicator]', '#f-tabs [data-state=active] .iconify', '#f-tabs [data-state=inactive] .iconify',
+    '#f-avatar.iconify', '#f-avatar-primary.iconify', '[data-choice] .iconify', '#f-radio-card .iconify']
+  return parts.filter((selector) => {
+    const el = document.querySelector(selector)
+    if (!el) throw new Error(`${selector} missing`)
+    return ods.contrast(`rgb(${ods.rgba(getComputedStyle(el).backgroundColor).slice(0, 3).join(', ')})`, ground) < 3
+  })
 })
 
 /** Pill thumb minus its active tab, on both edges across the list. */
@@ -237,6 +324,26 @@ for (const variant of ['default', 'shadcn'] as const) {
       await page.emulateMedia({ colorScheme: scheme, forcedColors: 'active' })
       await settle(page)
       expect(await lostStates(page)).toEqual([])
+    })
+    test(`${variant} skin ${scheme}, forced colours: tracks keep their full thickness and an edge at every size`, async ({ page }) => {
+      await open(page, { variant }, scheme)
+      await page.emulateMedia({ colorScheme: scheme, forcedColors: 'active' })
+      await settle(page)
+      const { bad, checked } = await thinTracks(page)
+      expect(checked).toBe(24)
+      expect(bad).toEqual([])
+    })
+    test(`${variant} skin ${scheme}, forced colours: the chosen card, the current page and the highlighted menu item are marked`, async ({ page }) => {
+      await open(page, { variant }, scheme)
+      await page.emulateMedia({ colorScheme: scheme, forcedColors: 'active' })
+      await settle(page)
+      expect(await wrongMarks(page)).toEqual([])
+    })
+    test(`${variant} skin ${scheme}, forced colours: tab, avatar and card icons and a custom progress colour show`, async ({ page }) => {
+      await open(page, { variant }, scheme)
+      await page.emulateMedia({ colorScheme: scheme, forcedColors: 'active' })
+      await settle(page)
+      expect(await unseen(page)).toEqual([])
     })
   }
   test(`${variant} skin: the pill tab thumb covers its tab, horizontal and vertical`, async ({ page }) => {

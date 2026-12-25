@@ -28,7 +28,7 @@ export const FORCED_EDGE = 'forced-colors:border'
 export const FORCED_ICON = 'forced-colors:[&.iconify]:bg-[CanvasText]'
 
 // System colours survive forced colours: a state drawn as a fill, its mark or thumb, and a selected edge.
-export const FORCED_FILL = 'forced-colors:bg-[Highlight]'
+export const FORCED_FILL = 'forced-colors:bg-[Highlight]!'
 export const FORCED_MARK = 'forced-colors:text-[color:HighlightText] forced-colors:[&.iconify]:bg-[HighlightText]'
 export const FORCED_DOT = 'forced-colors:after:bg-[HighlightText]'
 export const FORCED_SWITCH = 'forced-colors:data-[state=checked]:bg-[Highlight]'
@@ -42,6 +42,13 @@ export const FORCED_LINK_TAB_X = 'forced-colors:w-[3px]'
 export const TABS_PADDING = 'p-[var(--_ods-nx-tabs-padding,--spacing(1))]'
 export const TABS_INSET_Y = 'inset-y-[var(--_ods-nx-tabs-padding,--spacing(1))]'
 export const TABS_INSET_X = 'inset-x-[var(--_ods-nx-tabs-padding,--spacing(1))]'
+
+// A track keeps its full thickness: an outline takes no room.
+export const FORCED_TRACK = 'forced-colors:outline'
+// The chosen card and the current page draw a bar, the highlighted menu item a frame; neither moves the content.
+export const FORCED_CHECKED = 'forced-colors:relative forced-colors:has-data-[state=checked]:after:absolute forced-colors:has-data-[state=checked]:after:inset-x-1/4 forced-colors:has-data-[state=checked]:after:bottom-0.5 forced-colors:has-data-[state=checked]:after:h-[3px] forced-colors:has-data-[state=checked]:after:bg-[Highlight]'
+export const FORCED_CURRENT = 'forced-colors:relative forced-colors:aria-[current=page]:after:absolute forced-colors:aria-[current=page]:after:inset-x-1/4 forced-colors:aria-[current=page]:after:bottom-0.5 forced-colors:aria-[current=page]:after:h-[3px] forced-colors:aria-[current=page]:after:bg-[Highlight]'
+export const FORCED_HIGHLIGHT = 'forced-colors:data-highlighted:before:border-2'
 
 // Icon-only buttons take the control height as their width.
 export const SQUARE = 'aspect-[var(--_ods-nx-button-square,auto)] justify-center'
