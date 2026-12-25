@@ -46,13 +46,18 @@ $light-shades: (
 );
 // Plain grey chips and badges are neutral ones, not grey fills.
 $light: '.bg-white, .bg-grey:where(:not(.q-chip, .q-badge))';
+$deep: '.bg-black, .bg-dark';
 @each $hue, $last in $light-shades {
-  @if list.nth($last, 1) > 5 and $hue != grey { $light: '#{$light}, .bg-#{$hue}'; }
-  @for $shade from 1 through list.nth($last, 2) {
-    @if $shade <= list.nth($last, 1) or $shade > 10 { $light: '#{$light}, .bg-#{$hue}-#{$shade}'; }
+  @if $hue != grey {
+    @if list.nth($last, 1) > 5 { $light: '#{$light}, .bg-#{$hue}'; }
+    @else { $deep: '#{$deep}, .bg-#{$hue}'; }
+  }
+  @for $shade from 1 through 14 {
+    @if $shade <= list.nth($last, 1) or ($shade > 10 and $shade <= list.nth($last, 2)) { $light: '#{$light}, .bg-#{$hue}-#{$shade}'; }
+    @else { $deep: '#{$deep}, .bg-#{$hue}-#{$shade}'; }
   }
 }
-$deep: ':is(.bg-black, .bg-dark, [class*=bg-red], [class*=bg-pink], [class*=bg-purple], [class*=bg-deep-], [class*=bg-indigo], [class*=bg-blue], [class*=bg-light-], [class*=bg-cyan], [class*=bg-teal], [class*=bg-green], [class*=bg-lime], [class*=bg-orange], [class*=bg-brown], [class*=bg-grey]):not(#{$light}, .bg-grey, .q-btn)';
+$deep: ':is(#{$deep}):not(.q-btn)';
 
 // Pen techniques stand in for hue; they fill both ends of the shape and leave clean paper under the text.
 @function tone($weight, $color: currentColor) { @return color-mix(in srgb, #{$color} #{$weight}, transparent); }

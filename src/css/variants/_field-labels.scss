@@ -56,6 +56,9 @@ $filled-role: '.q-field--outlined:has(#{$role-control})';
 // Banners repaint these roles as a neutral wash.
 $soft-banner: (positive, negative, warning, info);
 
+// `$rest` on a coloured surface below the variant root, or on a root that is one.
+@function on-surface($scope, $rest) { @return '#{$scope} :is(#{$inked}) #{$rest}, #{$scope}:is(#{$inked}) #{$rest}'; }
+
 // Inherited, so the nearest surface decides whether an outlined label leaves the edge.
 @mixin lift($on: true) {
   --_qds-label-lift: #{if(sass($on): 1; else: initial)};
@@ -182,7 +185,7 @@ $soft-banner: (positive, negative, warning, info);
   }
   @if $across {
     #{$scope} #{$field}.q-field--outlined:where(:not(.qds-field--start, #{$opted})) .q-field__control-container { position: var(--_qds-lb-box); }
-    #{$scope} :is(#{$inked}) #{$field}.q-field--outlined:where(:not(.q-field--error, #{$elsewhere})) .q-field__label {
+    #{on-surface($scope, $field + '.q-field--outlined:where(:not(.q-field--error, ' + $elsewhere + ')) .q-field__label')} {
       color: color-mix(in srgb, var(--_qds-lb-ink) calc(var(--_qds-lb-up) * var(--_qds-lb-above) * 100%), var(--_qds-lb-muted, var(--qds-fg-muted)));
     }
   }
@@ -204,10 +207,10 @@ $soft-banner: (positive, negative, warning, info);
   // A label above the control reads on the surface around the field, so its ink resolves on the field root.
   .qds-ui :where(:is(#{$painted}):not(.bg-transparent)) { --_qds-label-ink: initial; @include lift(false); }
   @each $role in roles.$names {
-    .qds-ui .bg-#{$role}#{if(sass(list.index($soft-banner, $role)): ':not(.q-banner)'; else: '')} { --_qds-label-ink: var(--qds-text-on-#{$role}); @include lift; }
+    .qds-ui.bg-#{$role}, .qds-ui .bg-#{$role}#{if(sass(list.index($soft-banner, $role)): ':not(.q-banner)'; else: '')} { --_qds-label-ink: var(--qds-text-on-#{$role}); @include lift; }
     .qds-ui .q-field__control.bg-#{$role} { --_qds-field-paint: var(--qds-color-#{$role}); }
   }
-  .qds-ui .bg-dark { --_qds-label-ink: white; @include lift; }
+  .qds-ui.bg-dark, .qds-ui .bg-dark { --_qds-label-ink: white; @include lift; }
   @each $theme, $plain in (light: $pale, dark: ('.bg-black', '.bg-grey-10')) {
     $black: ();
     $white: ();
@@ -217,8 +220,8 @@ $soft-banner: (positive, negative, warning, info);
         @else { $black: list.append($black, $shade, $separator: comma); }
       }
     }
-    .qds-ui.qds-theme-#{$theme} :is(#{$black}):not(.q-field__control) { --_qds-label-ink: black; @include lift; }
-    .qds-ui.qds-theme-#{$theme} :is(#{$white}):not(.q-field__control) { --_qds-label-ink: white; @include lift; }
+    .qds-ui.qds-theme-#{$theme}:is(#{$black}), .qds-ui.qds-theme-#{$theme} :is(#{$black}):not(.q-field__control) { --_qds-label-ink: black; @include lift; }
+    .qds-ui.qds-theme-#{$theme}:is(#{$white}), .qds-ui.qds-theme-#{$theme} :is(#{$white}):not(.q-field__control) { --_qds-label-ink: white; @include lift; }
   }
   .qds-ui :is(#{$inked}) :is(#{$text-surfaces}):not([class^="bg-"], [class*=" bg-"]) { --_qds-label-ink: var(--qds-text); @include lift(false); }
   // A joined button can carry a role fill of its own, so it reads the group's switches.
@@ -236,22 +239,22 @@ $soft-banner: (positive, negative, warning, info);
 // A control without a fill of its own, or with a role fill, shows its value and icons on the role colour.
 @mixin on-role($scope, $clear, $managed) {
   $enabled: '.q-field:not(.q-field--disabled)';
-  $controls: '#{$scope} :is(#{$inked}) #{$enabled}:is(#{$clear}) .q-field__control', '#{$scope} #{$enabled} .q-field__control:is(#{$role-surfaces})';
+  $controls: '#{$scope} :is(#{$inked}) #{$enabled}:is(#{$clear}) .q-field__control', '#{$scope}:is(#{$inked}) #{$enabled}:is(#{$clear}) .q-field__control', '#{$scope} #{$enabled} .q-field__control:is(#{$role-surfaces})';
   @each $control in $controls {
     #{$control} :is(.q-field__native, .q-field__input):nth-child(n) { color: var(--_qds-label-ink, var(--qds-fg-default)); }
     #{$control} :is(.q-field__prefix, .q-field__suffix, .q-field__marginal, .q-field__marginal :is(.q-icon, svg)):nth-child(n),
     #{$control} :is(.q-field__native, .q-field__input)::placeholder { color: var(--_qds-label-ink, var(--_qds-lb-icon, var(--qds-fg-muted))); }
   }
-  #{$scope} :is(#{$inked}) #{$enabled} > .q-field__marginal,
-  #{$scope} :is(#{$inked}) #{$enabled} > .q-field__marginal :is(.q-icon, svg) { color: var(--_qds-label-ink, var(--_qds-lb-icon, var(--qds-fg-muted))); }
+  #{on-surface($scope, $enabled + ' > .q-field__marginal')},
+  #{on-surface($scope, $enabled + ' > .q-field__marginal :is(.q-icon, svg)')} { color: var(--_qds-label-ink, var(--_qds-lb-icon, var(--qds-fg-muted))); }
   #{$scope} .q-field--error .q-field__marginal { --_qds-lb-icon: var(--qds-stroke-error); }
   #{$scope} .q-field:not(.q-field--error):is(.qds-field--positive, .qds-field--warning) .q-field__append { --_qds-lb-icon: var(--qds-field-tone-fg); }
 
   $label: '.q-field__control:not(#{$role-surfaces}) .q-field__label:nth-child(n):nth-child(n)';
-  #{$scope} :is(#{$inked}) #{$managed}:is(#{$clear}):not(.q-field--error, .q-field--disabled, .qds-field--start) #{$label} {
+  #{on-surface($scope, $managed + ':is(' + $clear + '):not(.q-field--error, .q-field--disabled, .qds-field--start) ' + $label)} {
     color: color-mix(in srgb, var(--_qds-lb-ink) calc(var(--_qds-lb-up) * var(--_qds-lb-above) * 100%), var(--_qds-label-ink, var(--_qds-lb-muted, var(--qds-fg-muted))));
   }
-  #{$scope} :is(#{$inked}) #{$managed}.q-field--error:is(#{$clear}):not(.q-field--disabled, .qds-field--start) #{$label} { color: var(--_qds-label-ink, var(--qds-fg-negative)); }
+  #{on-surface($scope, $managed + '.q-field--error:is(' + $clear + '):not(.q-field--disabled, .qds-field--start) ' + $label)} { color: var(--_qds-label-ink, var(--qds-fg-negative)); }
 }
 
 @mixin styles {
@@ -288,7 +291,7 @@ $soft-banner: (positive, negative, warning, info);
     }
 
     @if $name == ink {
-      #{$scope} :is(#{$palette}, :is(#{$inked}) :is(#{$text-surfaces})) .q-field--labeled.q-field--error .q-field__label { color: color-mix(in srgb, var(--_qds-lb-error) calc(var(--_qds-lb-up) * (1 - var(--_qds-lb-inside)) * 100%), var(--qds-fg-negative)); }
+      #{$scope}:is(#{$inked}) .q-field--labeled.q-field--error .q-field__label, #{$scope} :is(#{$palette}, :is(#{$inked}) :is(#{$text-surfaces})) .q-field--labeled.q-field--error .q-field__label { color: color-mix(in srgb, var(--_qds-lb-error) calc(var(--_qds-lb-up) * (1 - var(--_qds-lb-inside)) * 100%), var(--qds-fg-negative)); }
     }
 
     // A joined button lines up with the control, not with a label above it.
@@ -304,8 +307,8 @@ $soft-banner: (positive, negative, warning, info);
     #{$scope} .qds-field-group:has(> #{$labelled}.qds-field--lg) > .q-btn { height: var(--qds-field-size-lg); }
 
     @if $own {
-      #{$scope} :is(#{$inked}) .q-field--labeled.q-field--error:is(:not(#{$elsewhere}), #{$top}) .q-field__label:nth-child(n) { color: color-mix(in srgb, var(#{if(sass($name == win): --_qds-lb-ink; else: --_qds-lb-error)}) calc(var(--_qds-lb-up, 1) * 100%), var(--qds-fg-negative)); }
-      #{$scope} :is(#{$inked}) .q-field--labeled:not(.q-field--error, .q-field--disabled, #{$elsewhere}, #{$moving}) .q-field__label { color: var(--_qds-lb-ink); }
+      #{on-surface($scope, '.q-field--labeled.q-field--error:is(:not(' + $elsewhere + '), ' + $top + ') .q-field__label:nth-child(n)')} { color: color-mix(in srgb, var(#{if(sass($name == win): --_qds-lb-ink; else: --_qds-lb-error)}) calc(var(--_qds-lb-up, 1) * 100%), var(--qds-fg-negative)); }
+      #{on-surface($scope, '.q-field--labeled:not(.q-field--error, .q-field--disabled, ' + $elsewhere + ', ' + $moving + ') .q-field__label')} { color: var(--_qds-lb-ink); }
     }
 
     // A floating bar paints its own surface over the header's colour.
@@ -320,6 +323,9 @@ $soft-banner: (positive, negative, warning, info);
     @else if $name == ink {
       #{$scope} :is(#{$inked}) .q-banner:not([class*='bg-']) { --_qds-label-ink: inherit; }
     }
+
+    // Quasar paints a role on the root itself in its own colour, not in Win's.
+    @if $name == win { #{$scope}.qds-ui:is(#{$role-surfaces}):not(.bg-dark) { --_qds-label-ink: initial; } }
 
     // Translucent here, so the colour behind still shows.
     @if $name == term {

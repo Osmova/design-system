@@ -468,6 +468,26 @@ for (const variant of ['default', 'win', 'one', 'term', 'shadcn'] as const) {
   })
 }
 
+for (const variant of ['default', 'one', 'term', 'zen', 'glass', 'shadcn'] as const) {
+  test(`${variant}: a themed root with a palette background gives its labels that ink`, async ({ page }) => {
+    await page.goto('/#forms')
+    await applyTheme(page, 'light', variant)
+    const colors = await page.evaluate(() => ['outlined', 'filled'].map((style) => {
+      const root = document.createElement('div')
+      root.className = `${[...document.body.classList].filter((name) => name.startsWith('qds-')).join(' ')} bg-blue-10`
+      root.innerHTML = `<label class="q-field q-field--${style} q-field--labeled q-field--float"><div class="q-field__inner"><div class="q-field__control"><div class="q-field__control-container"><div class="q-field__label" style="transition: none">Label</div></div></div></div></label>`
+      document.body.append(root)
+      const color = getComputedStyle(root.querySelector('.q-field__label')!).color
+      root.remove()
+      const canvas = document.createElement('canvas').getContext('2d')!
+      canvas.fillStyle = color
+      canvas.fillRect(0, 0, 1, 1)
+      return [...canvas.getImageData(0, 0, 1, 1).data].slice(0, 3).join()
+    }))
+    expect(colors).toEqual(['255,255,255', '255,255,255'])
+  })
+}
+
 test('default: a field in a floating header reads on the bar, not on the header colour', async ({ page }) => {
   await page.goto('/#forms')
   await applyTheme(page, 'light', 'default')
