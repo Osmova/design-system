@@ -122,9 +122,43 @@ test('a custom or null target never touches <html>', () => {
 
 test('a disabled controller, such as the useDesignSystem() fallback, leaves <html> alone', () => {
   const env = browser({ html: { 'data-ods-variant': 'zen' } })
-  const c = start({ enabled: false })
+  env.doc.body.dataset.odsScheme = 'light'
+  const c = start({ enabled: false, mode: 'dark' })
   assert.deepEqual(attrs(env.html), { 'data-ods-variant': 'zen' })
+  assert.equal(env.doc.body.dataset.odsScheme, 'light', 'the body scheme belongs to the active controller')
   c.destroy()
+  assert.equal(env.doc.body.dataset.odsScheme, 'light')
+})
+
+test('a second controller on the same target warns until the first one is destroyed', (t) => {
+  browser()
+  const warn = t.mock.method(console, 'warn', () => {})
+  const duplicates = () => warn.mock.calls.filter((call) => /Another controller/.test(call.arguments[0])).length
+  const first = start()
+  first.initialize()
+  assert.equal(duplicates(), 0)
+  start({ enabled: false }).destroy()
+  start({ target: target() }).destroy()
+  assert.equal(duplicates(), 0, 'a disabled controller or another target is fine')
+  const second = start()
+  assert.equal(duplicates(), 1)
+  second.destroy()
+  second.destroy()
+  first.destroy()
+  start().destroy()
+  assert.equal(duplicates(), 1, 'a replacement after destroy() is fine')
+  const { NODE_ENV } = process.env
+  process.env.NODE_ENV = 'production'
+  try {
+    const a = start()
+    const b = start()
+    b.destroy()
+    a.destroy()
+  } finally {
+    if (NODE_ENV === undefined) delete process.env.NODE_ENV
+    else process.env.NODE_ENV = NODE_ENV
+  }
+  assert.equal(duplicates(), 1, 'production stays silent')
 })
 
 test('switching before initialize or after destroy leaves <html> alone', () => {

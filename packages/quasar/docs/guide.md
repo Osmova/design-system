@@ -88,13 +88,19 @@ theme.set({ variant: 'shadcn', shadcnBaseColor: 'zinc', mode: 'dark' })
 | `allowedVariants` | Variants the app accepts. A stored variant outside the list falls back to `variant`; `set()` ignores one. |
 | `darkClass` | Class toggled on `<html>` while dark, for libraries that expect one (`dark` for Nuxt UI). Needs the body target. |
 
-### With Tailwind, UnoCSS, daisyUI or shadcn/ui
+### With Tailwind or UnoCSS
 
 With the default body target, the controller also writes `data-ods-variant`, `data-ods-scheme`, the palette attributes and an inline
-`color-scheme` on `<html>`. The adapters of `@osmova/design-system` read those, so `dark:` and `ods-zen:` utilities follow
+`color-scheme` on `<html>`. The Tailwind and UnoCSS adapters of `@osmova/design-system` read those, so `dark:` and `ods-zen:` utilities follow
 the controller with nothing else to set up. `destroy()` puts back what the page had before.
 
+The daisyUI and shadcn/ui bridges are not supported next to this package yet: they read the design tokens on `<html>`, while the
+Quasar stylesheets set each variant's tokens on `<body>`, so their colours can come from another variant or scheme.
+
 A custom `target` never touches `<html>`; the target itself gets `data-ods-scheme`.
+
+Use one controller per target, and call `destroy()` before you create another. With two on `<body>`, a switch can leave `<html>` and
+`<body>` in different themes. In development the runtime warns about it.
 
 `data-ods-mode` and `data-ods-resolved` on the body are deprecated. Use `data-ods-scheme` instead of `data-ods-resolved`,
 and `theme.mode` instead of `data-ods-mode`.

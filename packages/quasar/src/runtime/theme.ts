@@ -168,6 +168,7 @@ const LEGACY_VARIANT_CLASSES = [
   'ods-variant-terminal',
 ]
 let fallbackController: DesignSystemController | null = null
+const activeTargets = new WeakMap<HTMLElement, number>()
 
 // Quasar's client icon set is module-shared: only its latest switcher may restore it.
 const iconSetOwners = new WeakMap<QuasarIconSetLike, IconSetOwner>()
@@ -313,7 +314,9 @@ export function createDesignSystemController(
     }
 
     html?.set({ ...selection(state), mode: state.scheme })
-    target.dataset.odsScheme = state.scheme
+    if (state.enabled) {
+      target.dataset.odsScheme = state.scheme
+    }
     target.dataset.odsMode = state.mode
     target.dataset.odsResolved = state.resolvedMode
     target.dataset.odsVariant = state.variant
@@ -429,6 +432,13 @@ export function createDesignSystemController(
       html.start()
     }
     applyState()
+    if (target && state.enabled) {
+      const active = activeTargets.get(target) ?? 0
+      if (active > 0 && !isProduction()) {
+        console.warn('[osmova-design-system] Another controller already uses this target. Destroy it first: two controllers overwrite each other.')
+      }
+      activeTargets.set(target, active + 1)
+    }
     state.initialized = true
   }
 
@@ -438,7 +448,12 @@ export function createDesignSystemController(
     html?.destroy()
     html = null
     if (target) {
-      delete target.dataset.odsScheme
+      if (state.enabled) {
+        if (state.initialized) {
+          activeTargets.set(target, (activeTargets.get(target) ?? 1) - 1)
+        }
+        delete target.dataset.odsScheme
+      }
       target.classList.remove(DESIGN_SYSTEM_SCOPE_CLASS, state.rootClass, 'ods-theme-light', 'ods-theme-dark')
       target.classList.remove(...LEGACY_VARIANT_CLASSES)
       Object.values(variantRegistry).forEach((variant) => target.classList.remove(variant.cssClass))
