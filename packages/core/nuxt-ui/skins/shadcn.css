@@ -137,6 +137,16 @@
     --_ods-nx-switch-thumb: var(--ods-shadcn-foreground);
   }
 
+  /* A button at any depth inside a field takes Nuxt UI's size, which the field's text padding reserves. */
+  :where([data-ods-variant=shadcn] :is([data-slot=increment], [data-slot=decrement], [data-slot=base] > [data-slot=leading], [data-slot=base] > [data-slot=trailing], :is(input, textarea) ~ [data-slot=leading], :is(input, textarea) ~ [data-slot=trailing])) {
+    --_ods-nx-button-h-xs: auto;
+    --_ods-nx-button-h-sm: auto;
+    --_ods-nx-button-h-md: auto;
+    --_ods-nx-button-h-lg: auto;
+    --_ods-nx-button-h-xl: auto;
+    --_ods-nx-button-square: auto;
+  }
+
   /* Role paint resolves on the part itself, where its role bindings (roles.ts) are set. */
   :where([data-ods-variant=shadcn] [data-slot]) {
     --_ods-nx-button-solid-text: var(--_ods-nx-role-on);

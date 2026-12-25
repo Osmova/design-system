@@ -427,6 +427,20 @@ const doubleEdges = (page: Page) => page.evaluate(() => {
   }
 })
 
+/** Fields whose last editable pixel focuses the button in their trailing slot instead. */
+async function stolenClicks(page: Page) {
+  const bad: string[] = []
+  for (const name of ['link', 'ghost', 'textarea']) {
+    const input = page.locator(`[data-wrapped=${name}]`).locator('input, textarea')
+    await input.scrollIntoViewIfNeeded()
+    await page.mouse.click(...await input.evaluate((el) => { const r = el.getBoundingClientRect(); return [r.right - parseFloat(getComputedStyle(el).paddingRight) - 1, r.y + r.height / 2] as const }))
+    if (!await input.evaluate((el) => el === document.activeElement)) bad.push(name)
+  }
+  return bad
+}
+
+const resized = (page: Page) => page.evaluate(() => ['field', 'alone'].map((name) => document.querySelector(`[data-resized=${name}]`)!.getBoundingClientRect().height))
+
 /** Pill thumb minus its active tab, on both edges across the list. */
 const thumbOffsets = (page: Page) => page.evaluate(() => [['[data-state-color=primary] [data-tabs=pill]', 'top', 'bottom'], ['[data-tabs=vertical]', 'left', 'right']].map(([root, ...sides]) => {
   const [thumb, tab] = ['[data-slot=indicator]', '[role=tab][data-state=active]'].map((s) => document.querySelector(`${root} ${s}`)!.getBoundingClientRect() as any)
@@ -490,5 +504,16 @@ for (const variant of ['default', 'shadcn'] as const) {
     const { bad, checked } = await wrongClicks(page)
     expect(checked).toEqual([10, 20])
     expect(bad).toEqual([])
+  })
+  test(`${variant} skin: a wrapped button inside a field leaves the last editable pixel to the text`, async ({ page }) => {
+    await open(page, { variant }, 'light')
+    expect(await stolenClicks(page)).toEqual([])
+  })
+}
+
+for (const variant of ['win', 'default', 'shadcn'] as const) {
+  test(`${variant}, skins merged: a height class resizes a button, inside a field or not`, async ({ page }) => {
+    await open(page, { variant }, 'light')
+    expect(await resized(page)).toEqual([24, 24])
   })
 }

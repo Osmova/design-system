@@ -127,6 +127,16 @@ const tabs = [{ label: 'First', content: 'First panel' }, { label: 'Second', con
         <div :data-in-field="`input menu ${s}`"><UInputMenu :size="s" :items="['One', 'Two']" default-value="One" clear class="w-24" /></div>
         <div :data-in-field="`select menu ${s}`"><USelectMenu :size="s" :items="['One', 'Two']" default-value="One" clear class="w-24" /></div>
       </div>
+      <div class="flex items-start gap-3">
+        <div v-for="v in (['link', 'ghost'] as const)" :key="v" :data-wrapped="v">
+          <UInput model-value="Text" class="w-24" :ui="{ trailing: 'pe-1' }"><template #trailing><span><UButton :variant="v" color="neutral" icon="i-lucide-x" aria-label="Clear" /></span></template></UInput>
+        </div>
+        <div data-wrapped="textarea">
+          <UTextarea model-value="Text" :rows="1" class="w-24" :ui="{ trailing: 'pe-1' }"><template #trailing><span><UButton variant="link" color="neutral" icon="i-lucide-x" aria-label="Clear" /></span></template></UTextarea>
+        </div>
+        <UInput model-value="Text" class="w-24"><template #trailing><UButton data-resized="field" variant="link" color="neutral" icon="i-lucide-x" class="h-6" aria-label="Clear" /></template></UInput>
+        <UButton data-resized="alone" icon="i-lucide-x" class="h-6" aria-label="Clear" />
+      </div>
       <USelectMenu id="g-select-menu" :items="['One', 'Two']" default-value="One" class="w-40" />
       <div id="g-input-menu"><UInputMenu :items="['One', 'Two']" default-value="One" class="w-40" /></div>
       <div id="g-input-menu-tags"><UInputMenu multiple :items="['One', 'Two']" :default-value="['One']" class="w-40" /></div>

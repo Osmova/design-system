@@ -50,8 +50,5 @@ export const FORCED_CHECKED = 'forced-colors:relative forced-colors:has-data-[st
 export const FORCED_CURRENT = 'forced-colors:relative forced-colors:aria-[current=page]:after:absolute forced-colors:aria-[current=page]:after:inset-x-1/4 forced-colors:aria-[current=page]:after:bottom-0.5 forced-colors:aria-[current=page]:after:h-[3px] forced-colors:aria-[current=page]:after:bg-[Highlight]'
 export const FORCED_ACTIVE = 'forced-colors:after:absolute forced-colors:after:inset-y-1.5 forced-colors:after:start-0.5 forced-colors:after:w-[3px] forced-colors:after:bg-[Highlight]'
 
-// Icon-only buttons take the control height as their width.
+// Icon-only buttons take the control height as their width, except inside a field (each skin's css).
 export const SQUARE = 'aspect-[var(--_ods-nx-button-square,auto)] justify-center'
-// Buttons inside a field keep Nuxt UI's size, which the field's text padding reserves.
-export const FIELD_BUTTON = '[&>button]:aspect-auto [&>button]:h-auto'
-export const FIELD_CLEAR = 'aspect-auto h-auto'

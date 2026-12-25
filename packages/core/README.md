@@ -359,8 +359,8 @@ Overriding a skinned part: change the ODS tokens (`--ods-*`), which the skins re
 through the class merge, in every variant. A background colour on a zen `primary` solid button also needs `bg-none`
 (`class="bg-red-700 bg-none"`), because its satin is a gradient over the fill. The skins add no CSS rules outside their classes and variables, and use at
 most 2 variant-prefixed classes per component (the `default`, `shadcn` and `zen` skins use none).
-A button inside a field (such as InputNumber's, or one in an Input's `trailing` slot) takes its size from its padding and
-content, as in Nuxt UI, not from the skin's control height; to resize it, use an important utility (`class="h-8!"`).
+A button at any depth inside a field (InputNumber's, or one in a `leading` or `trailing` slot) takes its size from its
+padding and content, as in Nuxt UI, not from the skin's control height; an ordinary utility (`class="h-6"`) resizes it.
 Under forced colours only, a merged skin also acts on the variants it does not style: its `forced-colors:` classes redraw
 the edges, fills, marks and icons that the mode drops, so `win`, for example, gets a bar on the current page of a
 Pagination and a filled Progress. An ordinary utility does not override these: use a `forced-colors:` one, important

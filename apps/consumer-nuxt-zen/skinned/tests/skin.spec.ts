@@ -289,6 +289,20 @@ const doubleEdges = (page: Page) => page.evaluate(() => {
   }
 })
 
+/** Fields whose last editable pixel focuses the button in their trailing slot instead. */
+async function stolenClicks(page: Page) {
+  const bad: string[] = []
+  for (const name of ['link', 'ghost', 'textarea']) {
+    const input = page.locator(`[data-wrapped=${name}]`).locator('input, textarea')
+    await input.scrollIntoViewIfNeeded()
+    await page.mouse.click(...await input.evaluate((el) => { const r = el.getBoundingClientRect(); return [r.right - parseFloat(getComputedStyle(el).paddingRight) - 1, r.y + r.height / 2] as const }))
+    if (!await input.evaluate((el) => el === document.activeElement)) bad.push(name)
+  }
+  return bad
+}
+
+const resized = (page: Page) => page.evaluate(() => ['field', 'alone'].map((name) => document.querySelector(`[data-resized=${name}]`)!.getBoundingClientRect().height))
+
 /** Pill thumb minus its active tab, on both edges across the list. */
 const thumbOffsets = (page: Page) => page.evaluate(() => [['[data-state-color=primary] [data-tabs=pill]', 'top', 'bottom'], ['[data-tabs=vertical]', 'left', 'right']].map(([root, ...sides]) => {
   const [thumb, tab] = ['[data-slot=indicator]', '[role=tab][data-state=active]'].map((s) => document.querySelector(`${root} ${s}`)!.getBoundingClientRect() as any)
@@ -541,5 +555,11 @@ for (const scheme of SCHEMES) {
     await open(page, scheme, { forcedColors: 'active' })
     expect(await doubleEdges(page)).toEqual({ inner: [], fields: [] })
     expect(await unseenGlyphs(page)).toEqual([])
+  })
+
+  test(`zen skin ${scheme}: a wrapped button inside a field leaves the last editable pixel to the text, and a height class resizes one`, async ({ page }) => {
+    await open(page, scheme)
+    expect(await stolenClicks(page)).toEqual([])
+    expect(await resized(page)).toEqual([24, 24])
   })
 }
