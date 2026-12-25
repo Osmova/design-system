@@ -198,10 +198,12 @@ $soft-banner: (positive, negative, warning, info);
   @each $control in $controls {
     #{$control} :is(.q-field__native, .q-field__input):nth-child(n) { color: var(--_qds-label-ink, var(--qds-fg-default)); }
     #{$control} :is(.q-field__prefix, .q-field__suffix, .q-field__marginal, .q-field__marginal :is(.q-icon, svg)):nth-child(n),
-    #{$control} :is(.q-field__native, .q-field__input)::placeholder { color: var(--_qds-label-ink, var(--qds-fg-muted)); }
+    #{$control} :is(.q-field__native, .q-field__input)::placeholder { color: var(--_qds-label-ink, var(--_qds-lb-icon, var(--qds-fg-muted))); }
   }
   #{$scope} :is(#{$role-surfaces}) #{$enabled} > .q-field__marginal,
-  #{$scope} :is(#{$role-surfaces}) #{$enabled} > .q-field__marginal :is(.q-icon, svg) { color: var(--_qds-label-ink, var(--qds-fg-muted)); }
+  #{$scope} :is(#{$role-surfaces}) #{$enabled} > .q-field__marginal :is(.q-icon, svg) { color: var(--_qds-label-ink, var(--_qds-lb-icon, var(--qds-fg-muted))); }
+  #{$scope} .q-field--error .q-field__marginal { --_qds-lb-icon: var(--qds-stroke-error); }
+  #{$scope} .q-field:not(.q-field--error):is(.qds-field--positive, .qds-field--warning) .q-field__append { --_qds-lb-icon: var(--qds-field-tone-fg); }
 
   $label: '.q-field__control:not(#{$role-surfaces}) .q-field__label:nth-child(n):nth-child(n)';
   #{$scope} :is(#{$role-surfaces}) #{$managed}:is(#{$clear}):not(.q-field--error, .q-field--disabled, .qds-field--start) #{$label} {

@@ -37,8 +37,7 @@ $native-action: ":where(a[href], button, input, select, textarea, summary, [cont
     --_qds-glass-role-quiet: color-mix(in srgb, var(--_qds-glass-surface-ink) 70%, var(--_qds-glass-role-fill));
     color: #{$ink};
   }
-  #{$glass} #{$role-fill} .bg-white { @include reset-ink; }
-  #{$glass}.qds-theme-dark #{$role-fill} .bg-white { --_qds-glass-surface-ink: black; }
+  #{$glass}.qds-theme-light #{$role-fill} .bg-white { @include reset-ink; }
   @each $role in $roles {
     #{$glass} .bg-#{$role} {
       @if $role == dark {
@@ -181,13 +180,15 @@ $boxed: ':where(:not(.q-field--borderless, .qds-field--ghost))';
   }
   #{$glass} .q-field--focused .q-field__control { outline: var(--qds-focus-ring-width) solid #{$focus}; outline-offset: 2px; }
   #{$glass} .q-field--error { --qds-stroke-error: var(--_qds-glass-surface-ink, var(--qds-fg-negative)); }
-  #{$glass} .q-field--error :is(.q-field__bottom, .q-field__marginal) { color: var(--qds-stroke-error); }
+  #{$glass} .q-field--error .q-field__marginal { color: var(--qds-stroke-error); }
+  #{$glass} .q-field--error .q-field__bottom { color: var(--_qds-label-ink, var(--qds-stroke-error)); }
   #{$glass} .q-field .q-field__focusable-action:focus-visible { --_qds-clear-ring: #{$focus}; }
   #{$glass} .q-field--labeled .q-field__label { color: var(--_qds-glass-surface-ink, var(--_qds-glass-field-label)); font-weight: var(--qds-font-weight-medium); }
   #{$glass} .q-field :is(.q-field__prefix, .q-field__suffix),
   #{$glass} .q-field :is(.q-field__native, .q-field__input)::placeholder { color: var(--_qds-glass-surface-ink, var(--_qds-glass-field-label)); }
   #{$glass} .q-field :is(.q-field__native, .q-field__input) { color: var(--_qds-glass-surface-ink, var(--qds-fg-default)); }
-  #{$glass} .q-field :is(.q-field__marginal, .q-field__bottom):not(.q-field--error *) { color: var(--_qds-glass-surface-ink, var(--qds-fg-muted)); }
+  #{$glass} .q-field .q-field__marginal:not(.q-field--error *) { color: var(--_qds-glass-surface-ink, var(--qds-fg-muted)); }
+  #{$glass} .q-field .q-field__bottom:not(.q-field--error *) { color: var(--_qds-label-ink, var(--_qds-glass-surface-ink, var(--qds-fg-muted))); }
   #{$glass} .q-field .q-field__marginal :is(.q-icon, svg):not(.q-field--error *) { color: var(--_qds-glass-surface-ink, var(--qds-fg-muted)); }
   #{$glass} .q-field .qds-field__hint { color: var(--_qds-glass-surface-ink, var(--qds-field-description-color)); }
   #{$glass} .q-field .q-field__label::after { color: var(--_qds-glass-surface-ink, var(--qds-fg-negative)); }
