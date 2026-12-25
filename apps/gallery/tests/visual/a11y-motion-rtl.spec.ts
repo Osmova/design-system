@@ -124,7 +124,7 @@ test.describe('ODS accessibility, motion, and RTL evidence', () => {
     await expect(page.locator('[data-test="qds-tree-primary"] .q-tree__node-header').first()).toBeVisible()
     await expect(page.locator('.q-skeleton').first()).toBeVisible()
 
-    // ODS' global reduced-motion rule clamps decorative transitions to 0.01ms;
+    // ODS' global reduced-motion rule removes decorative transitions;
     // the catalog loading-data override allows Quasar shimmer/spinner animations up to 1ms.
     expect(
       await maxDurationMs(page, '[data-test="qds-expansion-expanded"] .q-expansion-item__content', 'transition-duration'),

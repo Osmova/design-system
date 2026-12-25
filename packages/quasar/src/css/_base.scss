@@ -100,7 +100,7 @@ $weight-utilities: '.text-weight-thin, .text-weight-light, .text-weight-regular,
     .ods-ui *,
     .ods-ui *::before,
     .ods-ui *::after {
-      @include importance.declarations { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+      @include importance.declarations { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; }
     }
   }
 
