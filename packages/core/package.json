@@ -1,6 +1,6 @@
 {
   "name": "@osmova/design-system",
-  "version": "1.0.0-alpha.2",
+  "version": "1.0.0-alpha.3",
   "description": "Osmova Design System core: framework-neutral design tokens, CSS and runtime theme controller.",
   "type": "module",
   "sideEffects": [

@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## [Unreleased]
+## [1.0.0-alpha.3] — 2026-12-25
 
 From 0.14.0. Changes to `@osmova/design-system` are now in [its own changelog](https://github.com/Osmova/design-system/blob/develop/packages/core/CHANGELOG.md). Here, **shadcn** is the ODS variant, not
 the shadcn/ui library.

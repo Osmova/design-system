@@ -10,7 +10,7 @@
   "dependencies": {
     "@fontsource-variable/albert-sans": "5.3.1",
     "@nuxt/ui": "4.13.2",
-    "@osmova/design-system": "file:vendor/osmova-design-system-1.0.0-alpha.2.tgz",
+    "@osmova/design-system": "file:vendor/osmova-design-system-1.0.0-alpha.3.tgz",
     "nuxt": "4.7.1",
     "tailwindcss": "4.3.5",
     "vue": "3.5.47"

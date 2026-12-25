@@ -35,16 +35,16 @@ To test an unpublished commit, build the tarball from a checkout of this reposit
 ```bash
 pnpm install
 pnpm -C packages/core pack --pack-destination ../../.artifacts
-# -> .artifacts/osmova-design-system-1.0.0-alpha.2.tgz
+# -> .artifacts/osmova-design-system-1.0.0-alpha.3.tgz
 ```
 
 In the app, keep the file in the repository and add it by path (the fixture installs it from the same
 `vendor/` path):
 
 ```bash
-mkdir -p vendor && cp <path>/osmova-design-system-1.0.0-alpha.2.tgz vendor/
-pnpm add ./vendor/osmova-design-system-1.0.0-alpha.2.tgz
-# package.json: "@osmova/design-system": "file:vendor/osmova-design-system-1.0.0-alpha.2.tgz"
+mkdir -p vendor && cp <path>/osmova-design-system-1.0.0-alpha.3.tgz vendor/
+pnpm add ./vendor/osmova-design-system-1.0.0-alpha.3.tgz
+# package.json: "@osmova/design-system": "file:vendor/osmova-design-system-1.0.0-alpha.3.tgz"
 ```
 
 Only pnpm is tested; the `file:` specifier is standard, but npm, yarn and bun were not run.
@@ -55,7 +55,7 @@ The package has no dependencies. Its peers are all optional: `vue` (for `/vue`),
 **Updating the tarball.** Every build between two releases carries the same version. If you overwrite the file under the
 same name, `pnpm install --frozen-lockfile` answers "Already up to date" and keeps the old content in `node_modules`;
 a plain `pnpm install` reads the new file and rewrites the lockfile integrity. Prefer a new file name per build (for
-example with the commit: `osmova-design-system-1.0.0-alpha.2-<sha>.tgz`) and `pnpm add` it again, so the change shows
+example with the commit: `osmova-design-system-1.0.0-alpha.3-<sha>.tgz`) and `pnpm add` it again, so the change shows
 in `package.json` and the lockfile.
 
 ## 2. The four files

@@ -211,11 +211,11 @@ corner radii, field size and border width.
 <!doctype html>
 <html lang="en" data-ods-default-variant="zen" data-ods-default-mode="system">
 <head>
-  <script src="https://cdn.jsdelivr.net/npm/@osmova/design-system@1.0.0-alpha.2/dist/bootstrap.js"></script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@osmova/design-system@1.0.0-alpha.2/dist/css/tokens.css">
+  <script src="https://cdn.jsdelivr.net/npm/@osmova/design-system@1.0.0-alpha.3/dist/bootstrap.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@osmova/design-system@1.0.0-alpha.3/dist/css/tokens.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5.8.3/daisyui.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5.8.3/themes.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@osmova/design-system@1.0.0-alpha.2/daisyui/cdn.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@osmova/design-system@1.0.0-alpha.3/daisyui/cdn.css">
 </head>
 <body>
   <button class="btn btn-primary">Save</button>
