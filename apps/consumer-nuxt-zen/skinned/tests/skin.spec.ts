@@ -160,6 +160,67 @@ async function wrongMarks(page: Page) {
   return out.filter(([name, mark]) => mark !== name.endsWith(' on')).map(([name]) => name)
 }
 
+/** Edges in forced colours, as [outline width, style, colour, opacity], per field and state. */
+const fieldEdges = (page: Page) => page.evaluate(() => Object.fromEntries([...document.querySelectorAll<HTMLElement>('[data-field]')].map((group) => [group.dataset.field!,
+  Object.fromEntries(['input', 'textarea', '[role=combobox]', '[role=checkbox]', '[role=radio]'].map((selector) => {
+    const el = group.querySelector(`${selector}[data-slot]`)!
+    const css = getComputedStyle(el)
+    return [selector, css.outlineStyle === 'none' ? 'none' : `${css.outlineWidth} ${css.outlineStyle} ${css.outlineColor}`]
+  }))])))
+
+/** Fields without an edge, or whose disabled, invalid or focused edge is the one at rest. */
+async function sameEdges(page: Page) {
+  const bad: string[] = []
+  const edges = await fieldEdges(page)
+  await page.keyboard.press('Shift')
+  for (const [selector, rest] of Object.entries(edges.rest)) {
+    if (!rest.startsWith('1px solid')) bad.push(`${selector}: ${rest}`)
+    for (const state of ['disabled', 'invalid']) if (['none', rest].includes(edges[state][selector])) bad.push(`${selector}, ${state}: ${edges[state][selector]}`)
+    await page.locator(`[data-field=rest] ${selector}[data-slot]`).focus()
+    await settle(page)
+    const focused = (await fieldEdges(page)).rest[selector]
+    if (['none', rest, edges.invalid[selector]].includes(focused)) bad.push(`${selector}, focused: ${focused}`)
+  }
+  return bad
+}
+
+/** Items of open menus and listboxes whose mark does not match their state. */
+async function wrongItems(page: Page) {
+  const bad: string[] = []
+  const still = () => page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity))
+  const framed = async (name: string, item: Locator, expected: boolean) => {
+    await still()
+    if (await marked(page, item, 'top') !== expected) bad.push(`${name}: frame ${!expected}`)
+  }
+  const bar = (item: Locator) => item.evaluate((el) => { const css = getComputedStyle(el, '::after'); return css.content !== 'none' && css.backgroundColor !== getComputedStyle(document.body).backgroundColor && parseFloat(css.width) >= 3 })
+  const checked = async (name: string, item: Locator) => {
+    if (await item.locator('.iconify').evaluate((el) => getComputedStyle(el).backgroundColor === getComputedStyle(document.body).backgroundColor)) bad.push(`${name}: check mark unseen`)
+  }
+  await page.locator('#f-submenu').click()
+  const menu = (name: string) => page.getByRole('menuitem', { name })
+  if (!await bar(menu('Active'))) bad.push('active item: no bar')
+  if (await bar(menu('Plain'))) bad.push('plain item: bar')
+  await menu('More').hover()
+  await menu('Inside').hover()
+  await expect(menu('Inside')).toHaveAttribute('data-highlighted', '')
+  await expect(menu('More')).toHaveAttribute('data-state', 'open')
+  await framed('open submenu trigger', menu('More'), true)
+  await framed('its neighbour', menu('Last'), false)
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('menu')).toHaveCount(0)
+  for (const id of ['f-listbox', 'f-select']) {
+    if (id === 'f-select') await page.locator('#f-select').click()
+    const list = id === 'f-select' ? page.locator('[data-reka-popper-content-wrapper] [role=option]') : page.locator('#f-listbox [role=option]')
+    await list.nth(1).hover()
+    await expect(list.nth(1)).toHaveAttribute('data-highlighted', '')
+    await framed(`${id} highlighted option`, list.nth(1), true)
+    await framed(`${id} option`, list.nth(0), false)
+    await checked(`${id} selected option`, list.nth(2))
+  }
+  return bad
+}
+
 /** Icons, and a progress with a CSS colour, painted in the page colour. */
 const unseen = (page: Page) => page.evaluate(() => {
   const { ods } = window as any
@@ -397,6 +458,16 @@ for (const scheme of SCHEMES) {
   test(`zen skin ${scheme}, forced colours: tab, avatar and card icons and a custom progress colour show`, async ({ page }) => {
     await open(page, scheme, { forcedColors: 'active' })
     expect(await unseen(page)).toEqual([])
+  })
+
+  test(`zen skin ${scheme}, forced colours: fields, checks and select triggers have an edge, and disabled, invalid and focused ones another`, async ({ page }) => {
+    await open(page, scheme, { forcedColors: 'active' })
+    expect(await sameEdges(page)).toEqual([])
+  })
+
+  test(`zen skin ${scheme}, forced colours: the active item, an open submenu trigger and the highlighted and selected options are marked`, async ({ page }) => {
+    await open(page, scheme, { forcedColors: 'active' })
+    expect(await wrongItems(page)).toEqual([])
   })
 
   test(`zen skin ${scheme}: the pill tab thumb covers its tab, horizontal and vertical`, async ({ page }) => {

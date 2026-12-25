@@ -100,6 +100,23 @@ const tabs = [{ label: 'First', content: 'First panel' }, { label: 'Second', con
       <UDropdownMenu :items="['One', 'Two', 'Three'].map((label) => ({ label }))"><UButton id="f-menu" color="neutral" variant="outline">Menu</UButton></UDropdownMenu>
       <UTabs id="f-tabs" :items="[{ label: 'One', icon: 'i-lucide-x' }, { label: 'Two', icon: 'i-lucide-x' }]" :content="false" />
       <div class="flex gap-2"><UAvatar id="f-avatar" icon="i-lucide-x" /><UAvatar id="f-avatar-primary" color="primary" icon="i-lucide-x" /></div>
+      <div class="grid w-64 gap-3">
+        <div v-for="s in (['rest', 'disabled', 'invalid'] as const)" :key="s" :data-field="s" class="grid gap-2">
+          <UFormField :error="s === 'invalid'">
+            <div class="grid gap-2">
+              <UInput placeholder="Input" :disabled="s === 'disabled'" />
+              <UTextarea placeholder="Textarea" :rows="1" :disabled="s === 'disabled'" />
+              <USelect :items="['One', 'Two']" placeholder="Select" :disabled="s === 'disabled'" />
+              <UCheckbox label="Checkbox" :disabled="s === 'disabled'" />
+              <URadioGroup :items="['Radio']" :disabled="s === 'disabled'" />
+            </div>
+          </UFormField>
+        </div>
+      </div>
+      <UInput id="f-readonly" model-value="Read only" readonly class="w-64" />
+      <UDropdownMenu :items="[{ label: 'Plain' }, { label: 'Active', active: true, to: '#active' }, { label: 'More', children: [{ label: 'Inside' }] }, { label: 'Last' }]"><UButton id="f-submenu" color="neutral" variant="outline">Submenu</UButton></UDropdownMenu>
+      <USelect id="f-select" :items="['One', 'Two', 'Three']" default-value="Three" class="w-64" />
+      <UListbox id="f-listbox" :items="[{ label: 'One' }, { label: 'Two' }, { label: 'Three' }]" value-key="label" default-value="Three" class="w-64" />
     </section>
   </main>
 </template>

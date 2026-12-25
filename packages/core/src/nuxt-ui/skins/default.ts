@@ -1,6 +1,6 @@
 import type { NuxtUiSkin } from '../index.js'
 import { ROLE_COLORS, roleCompounds, roleVariants } from './roles.js'
-import { CHECK_BASE, CHECK_LABEL, DISABLED, DISABLED_ITEM, FIELD_FRAME, FIELD_INVALID, FIELD_READONLY, FOCUS, FOCUS_EDGE, FORCED_CHECKED, FORCED_CURRENT, FORCED_DOT, FORCED_EDGE, FORCED_FILL, FORCED_HIGHLIGHT, FORCED_ICON, FORCED_LINK_TAB_X, FORCED_LINK_TAB_Y, FORCED_MARK, FORCED_SWITCH, FORCED_TAB, FORCED_THUMB, FORCED_TRACK, SQUARE, TABS_INSET_X, TABS_INSET_Y, TABS_PADDING } from './shared.js'
+import { CHECK_BASE, CHECK_LABEL, DISABLED, DISABLED_ITEM, FIELD_FRAME, FIELD_INVALID, FIELD_READONLY, FOCUS, FOCUS_EDGE, FORCED_ACTIVE, FORCED_CHECKED, FORCED_CURRENT, FORCED_DOT, FORCED_EDGE, FORCED_FILL, FORCED_ICON, FORCED_LINK_TAB_X, FORCED_LINK_TAB_Y, FORCED_MARK, FORCED_SWITCH, FORCED_TAB, FORCED_THUMB, FORCED_TRACK, SQUARE, TABS_INSET_X, TABS_INSET_Y, TABS_PADDING } from './shared.js'
 
 // Default variant skin. Variable-first: unprefixed classes read
 // `--_ods-nx-<component>-<property>` with Nuxt UI's own value as fallback; `default.css` sets the
@@ -139,7 +139,7 @@ export const defaultSkin: NuxtUiSkin = {
     },
     // Tier 1 skins the trigger; the Reka listbox stays theme level until Tier 2 (architecture 4.8).
     select: {
-      slots: { base: 'rounded-[var(--_ods-nx-field-radius,calc(var(--ui-radius)*1.5))]', leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON },
+      slots: { base: 'rounded-[var(--_ods-nx-field-radius,calc(var(--ui-radius)*1.5))]', leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON, itemLeadingIcon: FORCED_ICON, itemTrailingIcon: FORCED_ICON },
       variants: {
         color: roleVariants(),
         variant: {
@@ -157,6 +157,9 @@ export const defaultSkin: NuxtUiSkin = {
         { color: 'error', highlight: true, class: FIELD_INVALID },
       ],
     },
+    selectMenu: { slots: { itemLeadingIcon: FORCED_ICON, itemTrailingIcon: FORCED_ICON } },
+    inputMenu: { slots: { itemLeadingIcon: FORCED_ICON, itemTrailingIcon: FORCED_ICON } },
+    listbox: { slots: { itemLeadingIcon: FORCED_ICON, itemTrailingIcon: FORCED_ICON } },
     checkbox: {
       slots: { base: `rounded-[var(--_ods-nx-check-radius,var(--ui-radius))] ${CHECK_BASE}`, indicator: FORCED_FILL, label: CHECK_LABEL },
       variants: { color: roleVariants('root'), disabled: { true: { root: DISABLED } } },
@@ -271,12 +274,13 @@ export const defaultSkin: NuxtUiSkin = {
       slots: {
         content: `bg-[color:var(--_ods-nx-menu-bg,var(--ui-bg))] ring-[color:var(--_ods-nx-menu-stroke,var(--ui-border))] rounded-[var(--_ods-nx-menu-radius,calc(var(--ui-radius)*1.5))] shadow-[var(--_ods-nx-menu-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))] ${FORCED_EDGE}`,
         group: 'p-[var(--_ods-nx-menu-padding,--spacing(1))]',
-        item: `before:rounded-[var(--_ods-nx-menu-item-radius,calc(var(--ui-radius)*1.5))] ${DISABLED_ITEM} ${FORCED_HIGHLIGHT}`,
+        item: `before:rounded-[var(--_ods-nx-menu-item-radius,calc(var(--ui-radius)*1.5))] ${DISABLED_ITEM}`,
         itemLeadingIcon: FORCED_ICON,
         itemTrailingIcon: FORCED_ICON,
       },
       variants: {
         active: {
+          true: { item: FORCED_ACTIVE },
           false: { item: 'text-[color:var(--_ods-nx-menu-item-text,var(--ui-text))] data-highlighted:text-[color:var(--_ods-nx-menu-item-text-hover,var(--ui-text-highlighted))] data-highlighted:before:bg-[color:var(--_ods-nx-menu-item-hover,color-mix(in_oklab,var(--ui-bg-elevated)_50%,transparent))]' },
         },
         size: {

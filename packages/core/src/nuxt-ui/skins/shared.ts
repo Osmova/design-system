@@ -45,10 +45,10 @@ export const TABS_INSET_X = 'inset-x-[var(--_ods-nx-tabs-padding,--spacing(1))]'
 
 // A track keeps its full thickness: an outline takes no room.
 export const FORCED_TRACK = 'forced-colors:outline'
-// The chosen card and the current page draw a bar, the highlighted menu item a frame; neither moves the content.
+// The chosen card, the current page and the active menu item draw a bar that takes no room.
 export const FORCED_CHECKED = 'forced-colors:relative forced-colors:has-data-[state=checked]:after:absolute forced-colors:has-data-[state=checked]:after:inset-x-1/4 forced-colors:has-data-[state=checked]:after:bottom-0.5 forced-colors:has-data-[state=checked]:after:h-[3px] forced-colors:has-data-[state=checked]:after:bg-[Highlight]'
 export const FORCED_CURRENT = 'forced-colors:relative forced-colors:aria-[current=page]:after:absolute forced-colors:aria-[current=page]:after:inset-x-1/4 forced-colors:aria-[current=page]:after:bottom-0.5 forced-colors:aria-[current=page]:after:h-[3px] forced-colors:aria-[current=page]:after:bg-[Highlight]'
-export const FORCED_HIGHLIGHT = 'forced-colors:data-highlighted:before:border-2'
+export const FORCED_ACTIVE = 'forced-colors:after:absolute forced-colors:after:inset-y-1.5 forced-colors:after:start-0.5 forced-colors:after:w-[3px] forced-colors:after:bg-[Highlight]'
 
 // Icon-only buttons take the control height as their width.
 export const SQUARE = 'aspect-[var(--_ods-nx-button-square,auto)] justify-center'

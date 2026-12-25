@@ -124,8 +124,16 @@ export const NUXT_UI_EDGES = [
 ]
 
 // Forced colours drop the box-shadow these edges are drawn with; an outline replaces it until focus draws its own.
+const SKINNED = 'html:is([data-ods-variant=default], [data-ods-variant=shadcn], [data-ods-variant=zen])'
+const UNFOCUSED = ':not(:focus-visible, :has(:focus-visible))'
 export const NUXT_UI_FORCED = [
-  { selector: `${ZEN} ${FIELD}:not(:focus-visible, :has(:focus-visible))`, declarations: [['outline', '1px solid'], ['outline-offset', '-1px']] },
+  { selector: `${SKINNED} ${FIELD}${UNFOCUSED}`, declarations: [['outline', '1px solid'], ['outline-offset', '-1px']] },
+  // The default and zen skins draw a read-only field with a dashed border: a solid outline would cover it.
+  { selector: `html:is([data-ods-variant=default], [data-ods-variant=zen]) [data-slot]:is(input, textarea):read-only:not(:disabled)${UNFOCUSED}`, declarations: [['outline-style', 'dashed']] },
+  { selector: `${SKINNED} ${FIELD}:is([aria-invalid=true], [aria-invalid=true] *, :has(> [aria-invalid=true]))${UNFOCUSED}`, declarations: [['outline-width', '3px'], ['outline-offset', '-3px']] },
+  { selector: `${SKINNED} ${FIELD}:is(:disabled, [data-disabled], :has(> :disabled))${UNFOCUSED}`, declarations: [['color', 'GrayText'], ['outline-color', 'GrayText']] },
+  // The highlighted item under the pointer, and the trigger of an open submenu.
+  { selector: `${SKINNED} [data-slot=item]:is([role^=menuitem], [role=option]):not([data-disabled]):is([data-highlighted], [data-state=open])${UNFOCUSED}`, declarations: [['outline', '2px solid'], ['outline-offset', '-2px']] },
   { selector: `${PALE} ${RINGED.listbox}:not(:has(:focus-visible))`, declarations: [['outline', '1px solid'], ['outline-offset', '-1px']] },
   // Its buttons do not move the focus outline to the prompt.
   { selector: `${PALE} ${RINGED.prompt}:not(:has(:is(textarea, [contenteditable]):focus-visible))`, declarations: [['outline', '1px solid'], ['outline-offset', '-1px']] },
@@ -353,7 +361,7 @@ export function generate(names) {
     'tailwind/theme.css': `${HEADER}@theme inline {\n${theme.join('\n')}\n}\n\n${variants.join('\n')}\n`,
     'tailwind/dark.css': `${HEADER}@custom-variant dark ${scope(SCHEMES.dark)};\n`,
     'daisyui/theme.css': `${HEADER}@layer base {\n  :where(:root), [data-theme=ods] {\n${daisy('    ')}\n  }\n}\n`,
-    'nuxt-ui/theme.css': `${HEADER}@layer theme {\n  ${NUXT_UI_SCOPE} {\n${nuxt}\n  }\n\n  /* Zen: muted text halfway to body text, a step above dimmed. */\n${cssRules([NUXT_UI_MUTED])}\n\n  /* Zen: edges of fields and unchecked checks, and the track of a switch that is off, at 3:1 or more.\n     Ink and zen: also the edges of file uploads, listboxes, chat prompts and cards with a hidden indicator. */\n${cssRules(NUXT_UI_EDGES)}\n}\n\n/* Focus: every Nuxt UI part draws its indicator from the ODS focus tokens (3:1 against the page). */\n@layer utilities {\n${cssRules(NUXT_UI_FOCUS)}\n\n  /* Zen, and ink for listboxes and chat prompts: forced colours drop the shadow that draws these edges. */\n  @media (forced-colors: active) {\n${cssRules(NUXT_UI_FORCED).replace(/^(?=.)/gm, '  ')}\n  }\n}\n`,
+    'nuxt-ui/theme.css': `${HEADER}@layer theme {\n  ${NUXT_UI_SCOPE} {\n${nuxt}\n  }\n\n  /* Zen: muted text halfway to body text, a step above dimmed. */\n${cssRules([NUXT_UI_MUTED])}\n\n  /* Zen: edges of fields and unchecked checks, and the track of a switch that is off, at 3:1 or more.\n     Ink and zen: also the edges of file uploads, listboxes, chat prompts and cards with a hidden indicator. */\n${cssRules(NUXT_UI_EDGES)}\n}\n\n/* Focus: every Nuxt UI part draws its indicator from the ODS focus tokens (3:1 against the page). */\n@layer utilities {\n${cssRules(NUXT_UI_FOCUS)}\n\n  /* Forced colours drop the shadows and fills that draw these edges and states. */\n  @media (forced-colors: active) {\n${cssRules(NUXT_UI_FORCED).replace(/^(?=.)/gm, '  ')}\n  }\n}\n`,
     'shadcn/theme.css': `${HEADER}/* Bridge for shadcn/ui, shadcn-vue and shadcn-svelte components, in every ODS variant. */\n@custom-variant dark (&:is(${SCHEMES.dark} *));\n\n@theme inline {\n${shadcnUiTheme}\n}\n\n${cssRules([
       { selector: SHADCN_UI_SCOPE, declarations: [...shadcnUi, ['font-family', 'var(--ods-font-family)']] },
       ...SHADCN_UI_RULES,

@@ -423,8 +423,9 @@ which in primary computes to about 2.7:1 in light on `zen` and on charcoal and n
 other variants these edges stay `--ods-border`. Nuxt UI blurs what is behind a ChatPrompt, its own edge included, so the
 stronger edge leaves a faint halo inside its rounded corners.
 
-Under forced colours, which drop the shadow that draws an edge, an outline replaces it on zen fields, checkboxes and radios,
-and on Listbox and ChatPrompt in zen and ink.
+Under forced colours, which drop the shadow that draws an edge, an outline replaces it on fields, checkboxes and radios in
+`default`, `shadcn` and `zen` (thicker when invalid, grey when disabled), and on Listbox and ChatPrompt in zen and ink. The
+highlighted item of a menu or listbox and the trigger of an open submenu draw one too in those three variants.
 
 These variables are set on the control itself, so a value set on `<html>` or on any container no longer reaches it, nor
 does one set through `class` where Nuxt UI puts `class` on a wrapper (Input, Textarea, Checkbox, Switch…). The tags,
