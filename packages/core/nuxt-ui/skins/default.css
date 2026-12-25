@@ -125,7 +125,7 @@
   }
 
   /* Button sizes, set again on a popup opened inside a field without a portal. */
-  :where([data-ods-variant=default], [data-ods-variant=default] :is([data-slot=leading], [data-slot=trailing], [data-slot=increment], [data-slot=decrement]) [data-slot=content]:is([role=dialog], [role=alertdialog], [role=menu], [role=listbox], [data-side])) {
+  :where([data-ods-variant=default], [data-ods-variant=default] :is([data-slot=leading], [data-slot=trailing], [data-slot=increment], [data-slot=decrement]) [data-slot=content]:is([role=dialog], [role=alertdialog], [role=menu], [role=listbox], [data-side], :has(> [data-slot=focusScope]))) {
     --_ods-nx-button-h-xs: var(--ods-control-size-xs);
     --_ods-nx-button-h-sm: var(--ods-button-size-sm);
     --_ods-nx-button-h-md: var(--ods-button-size-md);

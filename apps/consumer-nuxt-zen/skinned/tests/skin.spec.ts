@@ -306,8 +306,8 @@ const resized = (page: Page) => page.evaluate(() => ['field', 'alone'].map((name
 /** Buttons in popups opened inside a field without a portal: the skin's size, except in a field of the popup. */
 async function wrongInlineSizes(page: Page) {
   const bad: string[] = []
-  for (const name of ['popover', 'menu', 'select', 'modal', 'tooltip']) {
-    await page.locator(`[data-open-popup=${name}]`).evaluate((el) => (el as HTMLElement).click())
+  for (const name of ['popover', 'menu', 'select', 'select menu', 'modal', 'tooltip']) {
+    await page.locator(`[data-open-popup="${name}"]`).evaluate((el) => (el as HTMLElement).click())
     const inside = page.locator('[data-inside]:visible')
     await expect(inside, name).toHaveCount(1)
     await opened(page)
