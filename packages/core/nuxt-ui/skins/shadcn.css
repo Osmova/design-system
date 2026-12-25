@@ -14,14 +14,8 @@
 
     --_ods-nx-button-radius: var(--ods-button-radius);
     --_ods-nx-button-disabled-opacity: var(--ods-disabled-opacity);
-    --_ods-nx-button-h-xs: var(--ods-control-size-xs);
-    --_ods-nx-button-h-sm: var(--ods-button-size-sm);
-    --_ods-nx-button-h-md: var(--ods-button-size-md);
-    --_ods-nx-button-h-lg: var(--ods-button-size-lg);
-    --_ods-nx-button-h-xl: var(--ods-control-size-xl);
     --_ods-nx-button-px: var(--ods-button-padding-inline);
     --_ods-nx-button-px-dense: var(--ods-button-dense-padding-inline);
-    --_ods-nx-button-square: 1;
     --_ods-nx-button-gap: var(--ods-button-icon-gap);
     --_ods-nx-button-gap-dense: var(--ods-button-dense-icon-gap);
     --_ods-nx-button-icon: var(--ods-button-icon-size);
@@ -135,6 +129,16 @@
   /* Dark: the unchecked switch thumb is the foreground, as in shadcn. */
   :where([data-ods-variant=shadcn][data-ods-scheme=dark]) {
     --_ods-nx-switch-thumb: var(--ods-shadcn-foreground);
+  }
+
+  /* Button sizes, set again on a popup opened inside a field without a portal. */
+  :where([data-ods-variant=shadcn], [data-ods-variant=shadcn] :is([data-slot=leading], [data-slot=trailing], [data-slot=increment], [data-slot=decrement]) [data-slot=content]) {
+    --_ods-nx-button-h-xs: var(--ods-control-size-xs);
+    --_ods-nx-button-h-sm: var(--ods-button-size-sm);
+    --_ods-nx-button-h-md: var(--ods-button-size-md);
+    --_ods-nx-button-h-lg: var(--ods-button-size-lg);
+    --_ods-nx-button-h-xl: var(--ods-control-size-xl);
+    --_ods-nx-button-square: 1;
   }
 
   /* A button at any depth inside a field takes Nuxt UI's size, which the field's text padding reserves. */

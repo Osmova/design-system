@@ -361,6 +361,7 @@ through the class merge, in every variant. A background colour on a zen `primary
 most 2 variant-prefixed classes per component (the `default`, `shadcn` and `zen` skins use none).
 A button at any depth inside a field (InputNumber's, or one in a `leading` or `trailing` slot) takes its size from its
 padding and content, as in Nuxt UI, not from the skin's control height; an ordinary utility (`class="h-6"`) resizes it.
+The content of a popup opened from such a slot keeps the skin's sizes, also with `:portal="false"`.
 Under forced colours only, a merged skin also acts on the variants it does not style: its `forced-colors:` classes redraw
 the edges, fills, marks and icons that the mode drops, so `win`, for example, gets a bar on the current page of a
 Pagination and a filled Progress. An ordinary utility does not override these: use a `forced-colors:` one, important

@@ -303,6 +303,28 @@ async function stolenClicks(page: Page) {
 
 const resized = (page: Page) => page.evaluate(() => ['field', 'alone'].map((name) => document.querySelector(`[data-resized=${name}]`)!.getBoundingClientRect().height))
 
+/** Buttons in popups opened inside a field without a portal: the skin's size, except in a field of the popup. */
+async function wrongInlineSizes(page: Page) {
+  const bad: string[] = []
+  for (const name of ['popover', 'menu', 'select', 'modal', 'tooltip']) {
+    await page.locator(`[data-open-popup=${name}]`).evaluate((el) => (el as HTMLElement).click())
+    const inside = page.locator('[data-inside]:visible')
+    await expect(inside, name).toHaveCount(1)
+    await opened(page)
+    const [size, apply, icon, nested, covered] = await inside.evaluate((el) => {
+      const box = (e: Element) => [(e as HTMLElement).offsetWidth, (e as HTMLElement).offsetHeight]
+      const [apply, icon] = el.querySelectorAll(':scope > button')
+      const [input, inner] = [el.querySelector('input')!, el.querySelector(':scope input ~ * button')!]
+      const reserved = parseFloat(getComputedStyle(input).paddingRight)
+      return [box(document.querySelector('[data-inline-size]')!)[1], box(apply!)[1], box(icon!), box(inner), box(inner)[0]! + 4 > reserved] as const
+    })
+    if (apply !== size) bad.push(`${name}: ${apply}px, not ${size}px`)
+    if (icon.some((side) => side !== size)) bad.push(`${name}, icon: ${icon.join(' x ')}`)
+    if (nested[1]! >= size! || covered) bad.push(`${name}, button of a nested field: ${nested.join(' x ')}`)
+  }
+  return bad
+}
+
 /** Pill thumb minus its active tab, on both edges across the list. */
 const thumbOffsets = (page: Page) => page.evaluate(() => [['[data-state-color=primary] [data-tabs=pill]', 'top', 'bottom'], ['[data-tabs=vertical]', 'left', 'right']].map(([root, ...sides]) => {
   const [thumb, tab] = ['[data-slot=indicator]', '[role=tab][data-state=active]'].map((s) => document.querySelector(`${root} ${s}`)!.getBoundingClientRect() as any)
@@ -561,5 +583,10 @@ for (const scheme of SCHEMES) {
     await open(page, scheme)
     expect(await stolenClicks(page)).toEqual([])
     expect(await resized(page)).toEqual([24, 24])
+  })
+
+  test(`zen skin ${scheme}: a popup opened inside a field without a portal keeps the skin's button sizes`, async ({ page }) => {
+    await open(page, scheme)
+    expect(await wrongInlineSizes(page)).toEqual([])
   })
 }

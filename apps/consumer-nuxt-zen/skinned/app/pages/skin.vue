@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { h } from 'vue'
+import { UButton, UInput } from '#components'
 
 const Dot = () => h('svg', { 'viewBox': '0 0 16 16', 'data-slot': 'leadingIcon', 'class': 'glyph size-full' }, [h('circle', { cx: 8, cy: 8, r: 6, fill: 'currentColor' })])
 const barSizes = ['2xs', 'xs', 'sm', 'md', 'lg', 'xl', '2xl'] as const
@@ -9,6 +10,13 @@ const sizes = ['xs', 'sm', 'md', 'lg', 'xl'] as const
 const items = ['One', 'Two', 'Three']
 const menu = [[{ label: 'Profile' }, { label: 'Settings', children: [{ label: 'Theme' }] }, { label: 'Locked', disabled: true }], [{ label: 'Sign out', color: 'error' as const }]]
 const tabs = [{ label: 'First', content: 'First panel' }, { label: 'Second', content: 'Second panel' }, { label: 'Third', content: 'Third panel' }]
+const popups = ['popover', 'menu', 'select', 'modal', 'tooltip'] as const
+const popup = ref('')
+const Inside = () => h('div', { 'data-inside': '', 'class': 'grid justify-items-start' }, [
+  h(UButton, { label: 'Apply' }),
+  h(UButton, { 'icon': 'i-lucide-x', 'aria-label': 'Icon' }),
+  h(UInput, { modelValue: 'Text', class: 'w-24', ui: { trailing: 'pe-1' } }, { trailing: () => h('span', h(UButton, { 'variant': 'link', 'icon': 'i-lucide-x', 'aria-label': 'Clear' })) }),
+])
 </script>
 
 <template>
@@ -136,6 +144,17 @@ const tabs = [{ label: 'First', content: 'First panel' }, { label: 'Second', con
         </div>
         <UInput model-value="Text" class="w-24"><template #trailing><UButton data-resized="field" variant="link" color="neutral" icon="i-lucide-x" class="h-6" aria-label="Clear" /></template></UInput>
         <UButton data-resized="alone" icon="i-lucide-x" class="h-6" aria-label="Clear" />
+      </div>
+      <div class="flex items-start gap-3">
+        <UButton data-inline-size label="Apply" />
+        <button v-for="p in popups" :key="p" :data-open-popup="p" @click="popup = p">{{ p }}</button>
+        <UInput v-for="p in popups" :key="p" model-value="Text" class="w-24"><template #trailing>
+          <UPopover v-if="p === 'popover'" :portal="false" :open="popup === p"><i /><template #content><Inside /></template></UPopover>
+          <UDropdownMenu v-else-if="p === 'menu'" :portal="false" :open="popup === p" :items="[{ label: 'One' }]"><i /><template #content-top><Inside /></template></UDropdownMenu>
+          <USelect v-else-if="p === 'select'" :portal="false" :open="popup === p" :items="['One']"><template #content-top><Inside /></template></USelect>
+          <UModal v-else-if="p === 'modal'" :portal="false" :open="popup === p" title="Title" description="Text"><template #body><Inside /></template></UModal>
+          <UTooltip v-else :portal="false" :open="popup === p" :ui="{ content: 'h-auto' }"><i /><template #content><Inside /></template></UTooltip>
+        </template></UInput>
       </div>
       <USelectMenu id="g-select-menu" :items="['One', 'Two']" default-value="One" class="w-40" />
       <div id="g-input-menu"><UInputMenu :items="['One', 'Two']" default-value="One" class="w-40" /></div>
