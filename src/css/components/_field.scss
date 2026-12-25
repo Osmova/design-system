@@ -249,7 +249,9 @@ $native-formatted: ":has(+ :where(.q-field__native, .q-field__input):is(:autofil
   .qds-ui .q-field#{$ringed}:where(.q-field--highlighted) .q-field__control { @include focus.ring($edge: null); }
   .qds-ui .q-field:where(.q-field--filled, .q-field--standout):where(.q-field--highlighted) .q-field__control { background: var(--qds-field-bg); }
   // Quasar paints this state white in dark mode.
-  :where(.qds-ui) .q-field--standout.q-field--dark.q-field--highlighted .q-field__control { background: var(--qds-field-bg); }
+  :where(.qds-ui) .q-field--standout.q-field--dark.q-field--highlighted .q-field__control { background: var(--qds-field-fill); }
+  :where(.qds-ui) .q-field--standout.q-field--dark.q-field--highlighted:where(.q-field--focused) .q-field__control { background: var(--qds-field-bg); }
+  :where(.qds-ui) .q-field--standout.q-field--dark.q-field--highlighted:where(.qds-field--ghost:not(.q-field--focused)) .q-field__control { background: transparent; }
   .qds-ui .q-field#{$framed}:where(.q-field--highlighted) .q-field__control::before { border-color: var(--qds-stroke-focus); }
 
   .qds-ui .qds-field--ghost {

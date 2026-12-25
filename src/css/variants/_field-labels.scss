@@ -256,7 +256,7 @@ $soft-banner: (positive, negative, warning, info);
     #{$scope} .qds-field-group:has(> #{$labelled}.qds-field--lg) > .q-btn { height: var(--qds-field-size-lg); }
 
     @if $own {
-      #{$scope} :is(#{$role-surfaces}) .q-field--labeled.q-field--error:is(:not(#{$elsewhere}), #{$top}) .q-field__label:nth-child(n) { color: color-mix(in srgb, var(--_qds-lb-error) calc(var(--_qds-lb-up, 1) * 100%), var(--qds-fg-negative)); }
+      #{$scope} :is(#{$role-surfaces}) .q-field--labeled.q-field--error:is(:not(#{$elsewhere}), #{$top}) .q-field__label:nth-child(n) { color: color-mix(in srgb, var(#{if(sass($name == win): --_qds-lb-ink; else: --_qds-lb-error)}) calc(var(--_qds-lb-up, 1) * 100%), var(--qds-fg-negative)); }
       #{$scope} :is(#{$role-surfaces}) .q-field--labeled:not(.q-field--error, .q-field--disabled, #{$elsewhere}, #{$moving}) .q-field__label { color: var(--_qds-lb-ink); }
     }
 
@@ -264,19 +264,14 @@ $soft-banner: (positive, negative, warning, info);
     @if not list.index((ink, glass), $name) {
       #{$scope} :is(.q-header, .q-footer).qds-floating > .q-toolbar:not([class*='bg-'])#{if(sass($name == default): ', #{$scope} .q-header:not(.qds-floating-off, .qds-floating-off *, .qds-inset) > .q-toolbar:not([class*="bg-"])'; else: '')} { --_qds-label-ink: initial; @include lift(false); }
     }
-    // Dark cards here are translucent, so the colour around them still reaches their labels.
-    @if $name == win {
-      .qds-theme-dark#{$scope} :is(#{$role-surfaces}) :is(.q-card, .qds-card):not([class*='bg-']) {
-        @each $switch in (ink, lift, box, join, join-size) { --_qds-label-#{$switch}: inherit; }
-      }
-    }
 
     // The other variants fill these controls themselves.
     @if not list.index((ink, zen, glass), $name) {
       $opened: '.qds-field--ghost.q-field--focused';
       $clear: ':is(.q-field--standard, .q-field--borderless):not(#{$opened})';
-      @if $name == shadcn { $clear: '#{$clear}, .q-field--outlined:not(#{$opened}), .qds-theme-dark .q-field--highlighted'; }
+      @if $name == shadcn { $clear: '#{$clear}, .q-field--outlined:not(#{$opened}), .qds-theme-dark :is(.q-field--filled.q-field--highlighted, .q-field--standout.q-field--focused)'; }
       @if $name == win { $clear: '#{$clear}, .qds-theme-dark .q-field--outlined:not(.q-field--focused)'; }
+      @if list.index((win, term, shadcn), $name) { $clear: '#{$clear}, .q-field--standout.qds-field--ghost:not(.q-field--focused)'; }
       @include on-role($scope, $clear, $managed);
     }
 
