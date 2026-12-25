@@ -41,8 +41,8 @@ else is about `@osmova/quasar-design-system`: there, **shadcn** is the ODS varia
 - On touch, dense selection controls, tree checkboxes, field icons, small buttons in a field and
   breadcrumb links are at least 24px.
 - **The Quasar package saves the preference under `ods.theme`**, the same key as `@osmova/design-system`. Preferences under
-  `osmova.ds.theme` and the 0.x key are still read when `ods.theme` has none, and are never deleted. Set `storageKey` to keep an app
-  separate from other ODS apps on its origin.
+  `osmova.ds.theme` and the 0.x key are still read when `ods.theme` has none, and are never deleted. To keep an app
+  separate from other ODS apps on its origin, set `storageKey` and `storageFallbacks: false`.
 - An unreadable stored preference is ignored instead of deleted, and no longer hides an older valid one.
 - With the Quasar package in dark mode, the page scrollbar and an empty page are dark too, because `<html>` carries `color-scheme`.
 - The Quasar package's `ODS_TOKENS` is now the list from `@osmova/design-system`: same names, in alphabetical order.

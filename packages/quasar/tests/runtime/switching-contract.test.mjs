@@ -130,6 +130,42 @@ test('a disabled controller, such as the useDesignSystem() fallback, leaves <htm
   assert.equal(env.doc.body.dataset.odsScheme, 'light')
 })
 
+test('a disabled controller never changes what an active one painted', () => {
+  const env = browser()
+  const darkCalls = []
+  const active = start({ variant: 'zen' })
+  const painted = () => [{ ...env.doc.body.dataset }, [...env.doc.body.classes].sort()]
+  const before = painted()
+  assert.equal(before[1].includes('ods-ui'), true)
+  const c = createDesignSystemController({ enabled: false, persist: false, mode: 'dark', variant: 'ink' }, { dark: { set: (value) => darkCalls.push(value) } })
+  c.initialize()
+  c.setVariant('term')
+  c.destroy()
+  assert.deepEqual(painted(), before)
+  assert.deepEqual(darkCalls, [], 'Quasar dark mode stays with the active controller')
+  active.destroy()
+  assert.deepEqual(painted(), [{}, []])
+})
+
+test('a destroyed controller leaves its replacement and the body alone', () => {
+  const env = browser()
+  const painted = () => [{ ...env.doc.body.dataset }, [...env.doc.body.classes].sort()]
+  const first = start({ variant: 'zen' })
+  first.destroy()
+  first.setDark()
+  assert.deepEqual(painted(), [{}, []], 'a switch after destroy() paints nothing')
+  const second = start({ variant: 'ink' })
+  const before = painted()
+  first.destroy()
+  first.setDark()
+  assert.deepEqual(painted(), before)
+  second.destroy()
+  first.initialize()
+  assert.equal(env.doc.body.dataset.odsVariant, 'zen', 'initialize() paints again')
+  assert.equal(env.doc.body.dataset.odsScheme, 'dark')
+  first.destroy()
+})
+
 test('a second controller on the same target warns until the first one is destroyed', (t) => {
   browser()
   const warn = t.mock.method(console, 'warn', () => {})
@@ -213,6 +249,32 @@ test('allowedVariants filters options, stored records and switches', () => {
   assert.equal(c.setVariant('fluent'), 'win')
   c.destroy()
   assert.equal(createDesignSystemController({ allowedVariants: ['one'] }).variant.value, 'one')
+})
+
+test('after a restart, a stored variant outside allowedVariants gives the configured one, as in core', () => {
+  const options = { variant: 'zen', allowedVariants: ['one', 'zen'] }
+  for (const create of [createDesignSystemController, core.createDesignController]) {
+    const env = browser()
+    const c = create(options)
+    const variant = () => (c.get ? c.get().variant : c.variant.value)
+    const run = () => (c.initialize ?? c.start)()
+    run()
+    c.set({ variant: 'one' })
+    c.destroy()
+    env.map.set('ods.theme', JSON.stringify({ mode: 'light', variant: 'ink' }))
+    run()
+    assert.equal(variant(), 'zen')
+    c.destroy()
+  }
+})
+
+test('set() returns a snapshot', () => {
+  browser()
+  const c = start()
+  const result = c.set({ mode: 'light' })
+  c.setDark()
+  assert.deepEqual([result.scheme, Object.isFrozen(result), c.scheme.value], ['light', true, 'dark'])
+  c.destroy()
 })
 
 test('storageFallbacks: false reads only the configured key', () => {

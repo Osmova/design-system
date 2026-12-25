@@ -13,6 +13,7 @@ import {
   DEFAULT_DESIGN_OPTIONS,
   readStoredTheme,
   resolveOptions,
+  resolveTheme,
   STORAGE_KEYS,
   type DesignController,
   type DesignMode,
@@ -289,6 +290,7 @@ export function createDesignSystemController(
   let html: DesignController | null = null
   const checkedVariants = new Set<string>()
   let quiet = false
+  let destroyed = false
 
   core.subscribe((next) => {
     state.mode = next.mode
@@ -306,6 +308,11 @@ export function createDesignSystemController(
   })
 
   const applyState = () => {
+    // An active controller keeps its target when a disabled one shares it.
+    if (destroyed || (!state.enabled && isActive(target))) {
+      return
+    }
+
     q?.dark?.set?.(state.isDark)
     icons?.applyVariant(state.variant)
 
@@ -413,6 +420,7 @@ export function createDesignSystemController(
     // start() resolves from the creation options and the system, and its update reaches the
     // state synchronously; restore the selection taken before it.
     const current = selection(state)
+    destroyed = false
     quiet = true
     try {
       core.start()
@@ -420,6 +428,10 @@ export function createDesignSystemController(
       const stored = loadStoredState()
       if (stored !== null) {
         core.set(stored as DesignPatch)
+        // As in core, a stored variant outside the allowlist gives the configured one, not the current one.
+        if (options.allowedVariants && (stored as DesignPatch).variant != null) {
+          core.set({ variant: resolveTheme({ stored, prefersDark: false, options }).variant })
+        }
       }
     } finally {
       quiet = false
@@ -447,11 +459,13 @@ export function createDesignSystemController(
     core.destroy()
     html?.destroy()
     html = null
-    if (target) {
+    destroyed = true
+    const painted = state.enabled && state.initialized
+    if (target && (painted || !isActive(target))) {
+      if (painted) {
+        activeTargets.set(target, (activeTargets.get(target) ?? 1) - 1)
+      }
       if (state.enabled) {
-        if (state.initialized) {
-          activeTargets.set(target, (activeTargets.get(target) ?? 1) - 1)
-        }
         delete target.dataset.odsScheme
       }
       target.classList.remove(DESIGN_SYSTEM_SCOPE_CLASS, state.rootClass, 'ods-theme-light', 'ods-theme-dark')
@@ -481,7 +495,7 @@ export function createDesignSystemController(
     destroy,
     set: (patch) => {
       update(patch)
-      return controller.state
+      return Object.freeze({ ...state })
     },
     setMode,
     setLight: () => setMode('light'),
@@ -700,6 +714,10 @@ function warnIfVariantCssMissing(target: HTMLElement, variant: string): void {
   } catch {
     // Diagnostics must never break theming.
   }
+}
+
+function isActive(target: HTMLElement | null): boolean {
+  return target !== null && (activeTargets.get(target) ?? 0) > 0
 }
 
 function getDefaultTarget(): HTMLElement | null {

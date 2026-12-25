@@ -83,7 +83,7 @@ theme.set({ variant: 'shadcn', shadcnBaseColor: 'zinc', mode: 'dark' })
 
 | Option | Effect |
 | --- | --- |
-| `storageKey` | Key the choice is saved under, `ods.theme` by default. Every ODS app on the same origin shares the default. |
+| `storageKey` | Key the choice is saved under, `ods.theme` by default. Every ODS app on the same origin shares the default; to keep one separate, also set `storageFallbacks: false`. |
 | `storageFallbacks` | `false` reads `storageKey` only. By default the older `osmova.ds.theme` and 0.x keys are read when there is no newer choice. |
 | `allowedVariants` | Variants the app accepts. A stored variant outside the list falls back to `variant`; `set()` ignores one. |
 | `darkClass` | Class toggled on `<html>` while dark, for libraries that expect one (often `dark`). Needs the body target. |
