@@ -36,20 +36,20 @@ for (const [tab, label, hook] of DOC_PAGES) {
 const IMPORT_ORDER = {
   tailwind: `@import "@osmova/design-system/css";
 @import "tailwindcss";
-@import "@osmova/design-system/tailwind";
-@import "@osmova/design-system/tailwind/dark";`,
+@import "@osmova/design-system/tailwind/theme.css";
+@import "@osmova/design-system/tailwind/dark.css";`,
   daisyui: `@import "@osmova/design-system/css";
 @import "tailwindcss";
 @plugin "daisyui" {
   themes: false;
 }
-@import "@osmova/design-system/tailwind";
-@import "@osmova/design-system/tailwind/dark";
-@import "@osmova/design-system/daisyui";`,
+@import "@osmova/design-system/tailwind/theme.css";
+@import "@osmova/design-system/tailwind/dark.css";
+@import "@osmova/design-system/daisyui/theme.css";`,
   'nuxt-ui': `@import "tailwindcss";
 @import "@nuxt/ui";
 @import "@osmova/design-system/css";
-@import "@osmova/design-system/tailwind";
+@import "@osmova/design-system/tailwind/theme.css";
 @import "@osmova/design-system/nuxt-ui/theme.css";`,
   'shadcn-ui': `@import "@osmova/design-system/css";
 @import "tailwindcss";
@@ -64,7 +64,7 @@ export default defineConfig({
 })`,
   headless: `@import "@osmova/design-system/css";
 @import "tailwindcss";
-@import "@osmova/design-system/tailwind";`,
+@import "@osmova/design-system/tailwind/theme.css";`,
 }
 
 test('core adapter pages show the alpha badge, install command, import order and docs links, without support percentages or a support matrix', async ({ page }) => {

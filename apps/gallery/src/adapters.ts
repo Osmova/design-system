@@ -34,8 +34,8 @@ export const libraryAdapters: LibraryAdapter[] = [
         blocks: [{
           code: `@import "@osmova/design-system/css";
 @import "tailwindcss";
-@import "@osmova/design-system/tailwind";
-@import "@osmova/design-system/tailwind/dark";`,
+@import "@osmova/design-system/tailwind/theme.css";
+@import "@osmova/design-system/tailwind/dark.css";`,
         }],
       },
     ],
@@ -60,9 +60,9 @@ export const libraryAdapters: LibraryAdapter[] = [
 @plugin "daisyui" {
   themes: false;
 }
-@import "@osmova/design-system/tailwind";
-@import "@osmova/design-system/tailwind/dark";
-@import "@osmova/design-system/daisyui";`,
+@import "@osmova/design-system/tailwind/theme.css";
+@import "@osmova/design-system/tailwind/dark.css";
+@import "@osmova/design-system/daisyui/theme.css";`,
         }],
       },
     ],
@@ -86,7 +86,7 @@ export const libraryAdapters: LibraryAdapter[] = [
           code: `@import "tailwindcss";
 @import "@nuxt/ui";
 @import "@osmova/design-system/css";
-@import "@osmova/design-system/tailwind";
+@import "@osmova/design-system/tailwind/theme.css";
 @import "@osmova/design-system/nuxt-ui/theme.css";`,
         }],
       },
@@ -255,7 +255,7 @@ import 'virtual:uno.css'`,
         blocks: [{
           code: `@import "@osmova/design-system/css";
 @import "tailwindcss";
-@import "@osmova/design-system/tailwind";`,
+@import "@osmova/design-system/tailwind/theme.css";`,
         }],
       },
       {
