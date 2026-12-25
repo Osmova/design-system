@@ -21,18 +21,21 @@ The two packages share one version, `1.0.0-alpha.N` until 1.0.0.
 ## Publish
 
 Publish `packages/core` first, then `packages/quasar`, which depends on that exact core version. Use a clean checkout of
-the pushed commit, and run the command from inside the package directory:
+the pushed commit. For each package, run its checks, pack it, and publish the unpacked folder:
 
 ```bash
 cd packages/core
-pnpm publish --tag alpha --access public --no-git-checks
+pnpm run prepublishOnly
+out=$(mktemp -d)
+pnpm pack --pack-destination "$out" && tar -xzf "$out"/*.tgz -C "$out"
+cd "$out/package" && npm publish --ignore-scripts --tag alpha --access public
 ```
 
-- Never publish a tarball by its path: npm stores that path in the public metadata, home directory included.
-- `pnpm -C packages/core publish …` fails with `EUSAGE`: it passes its arguments to npm wrongly.
-- Use `pnpm publish`, not `npm publish`: npm would ship the Quasar package's `workspace:*` dependency as is.
-- `--no-git-checks` is needed anywhere but on an up-to-date `master` branch.
-- `prepublishOnly` runs each package's checks first. The core ones need the npm registry and a Playwright Chromium.
+- `pnpm publish` and publishing a tarball both store the local tarball path in the public metadata, home directory
+  included. `npm publish` from the unpacked folder does not. Check with `npm view <package>@<version> _resolved`: it must be empty.
+- Pack with pnpm, not npm: npm would ship the Quasar package's `workspace:*` dependency as is.
+- `--ignore-scripts` is safe only because `prepublishOnly` ran just before. The core checks need the npm registry and a
+  Playwright Chromium.
 
 ## After
 
