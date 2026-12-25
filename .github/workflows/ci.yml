@@ -42,7 +42,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # The parity gates build the token release and the frozen reference commit.
+          fetch-depth: 0 # The parity gate builds the frozen v1 commit, and the extraction tests read the release tag.
       - uses: ./.github/actions/setup
         with:
           browser: 'true'

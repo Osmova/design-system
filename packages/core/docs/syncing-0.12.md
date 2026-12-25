@@ -47,18 +47,18 @@ Commands below run from `packages/core`.
 
 ```sh
 pnpm check:sync --ref <release tag> --src src/tokens --rename
-pnpm check:quasar-parity --token-reference <release tag>
+pnpm check:quasar-parity
 ```
 
 `check:sync` compares the JSON values, their map order and key spelling, and the Sass outside the JSON against
-the release; it must report 0 differences. The parity check compares the built token CSS against a build of the
-release; gate (i) must pass.
+the release. Right after a merge, each difference must be a v1 change you know about. The parity check never reads a
+0.x release: it compares the published Quasar CSS with a build of an earlier v1 commit.
 
-## Intentional value changes and the frozen references
+## Intentional value changes and the frozen reference
 
-`scripts/frozen-quasar-artifacts.json` pins the 20 published Quasar CSS files (`reference`, gate ii) and the
-release the token layers must match (`tokenReference`, gate i). After a sync that changes values on purpose:
+`scripts/frozen-quasar-artifacts.json` pins the 20 published Quasar CSS files and the v1 commit they must match
+(`reference`). After a change to the CSS on purpose:
 
-1. Run `pnpm check:quasar-parity`. Gate (ii) fails on exactly the files the change affects; check that list.
-2. Commit the sync, then set `reference` to that commit and `tokenReference` to the release tag in a follow-up
-   commit, and rerun the parity check until both gates pass.
+1. Run `pnpm check:quasar-parity`. It fails on the files the change affects and names each changed token; check
+   both lists.
+2. Commit the change, then set `reference` to that commit in a follow-up commit, and rerun the check until it passes.

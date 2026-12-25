@@ -1,16 +1,16 @@
 // Node checks of the core token pipeline (run after build:tokens and the Quasar CSS build).
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { after, test } from 'node:test'
+import { after, before, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import postcss from 'postcss'
 import * as sass from 'sass'
 import { SASS_OPTIONS, VARIANTS, checkOrphans, generateSass, ownerOf, readTokens, sassLiteral, tokenNames } from './build-tokens.mjs'
 import { declarations, leaves, mask, rewriteSource, squash } from './extract-012.mjs'
-import { inventoryErrors, publishedArtifacts } from './check-quasar-parity.mjs'
+import { inventoryErrors, publishedArtifacts, tokenChanges } from './check-quasar-parity.mjs'
 import { renameText } from '../../../scripts/rename-prefix.mjs'
 
 const root = new URL('../', import.meta.url)
@@ -158,7 +158,7 @@ test('the token, sync and rename commands run from a path with a space and a #',
   const core = link('./', 'core dir #1'), repo = link('../../', 'repo dir #1')
   const run = (script, ...args) => spawnSync(process.execPath, [script, ...args], { encoding: 'utf8' })
   assert.match(run(join(core, 'scripts/build-tokens.mjs'), '--check').stdout, /DTCG leaves checked/)
-  assert.match(run(join(core, 'scripts/extract-012.mjs'), '--diff', ...RELEASE).stdout, /^0 differences/m)
+  assert.match(run(join(core, 'scripts/extract-012.mjs'), '--diff', ...RELEASE).stdout, /^\d+ differences between the core token sources and v0\.14\.0/m)
   assert.match(run(join(repo, 'scripts/rename-prefix.mjs'), '--check').stdout, /occurrence\(s\) left/)
 })
 
@@ -193,14 +193,34 @@ test('the frozen list must equal the CSS a reference build publishes, so it cann
   assert.deepEqual(errors, ['published by the reference build but missing from the frozen list: layered/variants/glass.css, variants/glass.css'])
   assert.match(inventoryErrors([...files, 'index.css'], publishedArtifacts(pkg))[0], /duplicated in the frozen list: index\.css/)
 })
+
+test('the parity gate names each changed, added or removed token', () => {
+  const css = (body) => `@layer ods.tokens{:root{${body}}}.ods-ui .q-btn{--ods-button-fill: red}`
+  assert.deepEqual(tokenChanges(css('--ods-a: 1;--ods-b: 2'), css('--ods-a: 1;--ods-b: 2')), [])
+  assert.deepEqual(tokenChanges(css('--ods-a: 1;--ods-b: 2'), css('--ods-a: 3;--ods-c: 4')), [
+    '--ods-a in :root: 1 -> 3', '--ods-b in :root: 2 -> (absent)', '--ods-c in :root: (absent) -> 4',
+  ])
+})
+
 const gitShow = (spec) => execFileSync('git', ['show', spec], { cwd: fileURLToPath(new URL('../../', root)), encoding: 'utf8' })
 const upstream = (path) => gitShow(`89da8b0:packages/quasar/src/tokens/${path}`)
-const { tokenReference } = JSON.parse(read('scripts/frozen-quasar-artifacts.json'))
-const RELEASE = ['--ref', tokenReference, '--src', 'src/tokens', '--rename']
+// The extraction tests run on the core sources of the commit that synced this release, so later v1 token changes do not affect them.
+const SYNCED = { release: 'v0.14.0', core: 'ec597ab070977d52fe9cd22c6aeb58cc56d8c357' }
+const RELEASE = ['--ref', SYNCED.release, '--src', 'src/tokens', '--rename']
+const synced = join(fixtures, 'synced/packages/core')
+const syncedEnv = { ...process.env, GIT_DIR: execFileSync('git', ['rev-parse', '--absolute-git-dir'], { cwd: fileURLToPath(root), encoding: 'utf8' }).trim() }
+before(() => {
+  const repo = join(fixtures, 'synced')
+  mkdirSync(repo)
+  execFileSync('sh', ['-c', 'git archive "$1" packages/core/tokens packages/core/scss | tar -x -C "$2"', 'sh', SYNCED.core, repo], { cwd: fileURLToPath(new URL('../../', root)) })
+  cpSync(fileURLToPath(new URL('../../scripts', root)), join(repo, 'scripts'), { recursive: true })
+  cpSync(fileURLToPath(new URL('scripts', root)), join(synced, 'scripts'), { recursive: true })
+  symlinkSync(fileURLToPath(new URL('node_modules', root)), join(synced, 'node_modules'))
+})
 function extractWith(path, edit) {
   const file = join(fixtures, path.replaceAll('/', '-'))
-  writeFileSync(file, edit(renameText(gitShow(`${tokenReference}:src/tokens/${path}`))))
-  return spawnSync('node', ['scripts/extract-012.mjs', '--diff', ...RELEASE, '--overlay', `${path}=${file}`], { cwd: fileURLToPath(root), encoding: 'utf8' })
+  writeFileSync(file, edit(renameText(gitShow(`${SYNCED.release}:src/tokens/${path}`))))
+  return spawnSync('node', ['scripts/extract-012.mjs', '--diff', ...RELEASE, '--overlay', `${path}=${file}`], { cwd: synced, env: syncedEnv, encoding: 'utf8' })
 }
 
 test('an overlay applies on top of the current JSON and reports only its own changes', () => {

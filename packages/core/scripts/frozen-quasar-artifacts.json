@@ -1,6 +1,5 @@
 {
   "reference": "ec597ab070977d52fe9cd22c6aeb58cc56d8c357",
-  "tokenReference": "v0.14.0",
   "files": [
     "index.css",
     "variants/default.css",

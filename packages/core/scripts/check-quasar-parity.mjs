@@ -1,17 +1,15 @@
-// Quasar parity gates on the frozen legacy artifact list; checks generated Sass is fresh and builds the candidate CSS first.
-// Usage: check-quasar-parity.mjs [--reference <commit>] [--token-reference <tag>]
-// (i)  the @layer ods.tokens content of every variant file (unlayered and layered) equals the tokenReference release after the rename map;
-// (ii) every frozen Quasar artifact is byte-identical to the build of the reference commit.
+// Quasar parity gate against a v1 commit; checks generated Sass is fresh and builds the candidate CSS first.
+// Usage: check-quasar-parity.mjs [--reference <v1 commit>]
+// Every frozen Quasar artifact is byte-identical to the build of the reference commit; a changed token is reported by name.
 // The frozen list must also equal the CSS the reference build publishes, so it cannot shrink with the core variant list.
 // Extensions are compiled from source (they ship as SCSS); everything else is read from the fresh dist/css.
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import postcss from 'postcss'
 import { isMain } from '../../../scripts/is-main.mjs'
-import { renameText } from '../../../scripts/rename-prefix.mjs'
 import { VARIANTS } from './build-tokens.mjs'
 
 const REPO = fileURLToPath(new URL('../../../', import.meta.url))
@@ -38,7 +36,6 @@ const main = isMain(import.meta.url)
 const frozen = JSON.parse(readFileSync(new URL('frozen-quasar-artifacts.json', import.meta.url), 'utf8'))
 const arg = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined)
 frozen.reference = arg('--reference') ?? frozen.reference
-frozen.tokenReference = arg('--token-reference') ?? frozen.tokenReference
 const bundles = ['index.css', ...VARIANTS.toSorted().map((v) => `variants/${v}.css`)]
 const EXPECTED = [...bundles, ...bundles.map((f) => `layered/${f}`), 'extensions/qwindow.css', 'extensions/qwindow.layered.css']
 if (main && JSON.stringify(frozen.files) !== JSON.stringify(EXPECTED)) throw new Error(`frozen list must be exactly:\n${EXPECTED.join('\n')}`)
@@ -46,12 +43,16 @@ const scratch = []
 const quiet = { stdio: ['ignore', 'ignore', 'inherit'] }
 
 // Builds a git tree's Quasar package into a scratch dir with the workspace node_modules; returns its package dir.
-function buildRef(ref, subdir) {
+function buildRef(ref) {
   const dir = mkdtempSync(join(tmpdir(), `ods-ref-${ref.replace(/[^\w.-]/g, '_')}-`))
   scratch.push(dir)
   execFileSync('sh', ['-c', 'git archive "$1" | tar -x -C "$2"', 'sh', ref, dir], { cwd: REPO })
-  const pkg = join(dir, subdir)
-  symlinkSync(join(QUASAR, 'node_modules'), join(pkg, 'node_modules'))
+  const pkg = join(dir, 'packages/quasar')
+  // The reference reads its own core, never the workspace one, or a core token change would cancel out.
+  const modules = join(QUASAR, 'node_modules')
+  mkdirSync(join(pkg, 'node_modules/@osmova'), { recursive: true })
+  for (const name of readdirSync(modules)) if (name !== '@osmova') symlinkSync(join(modules, name), join(pkg, 'node_modules', name))
+  symlinkSync(join(dir, 'packages/core'), join(pkg, 'node_modules/@osmova/design-system'))
   execFileSync('node', ['scripts/build-css.mjs'], { cwd: pkg, ...quiet })
   return pkg
 }
@@ -64,10 +65,25 @@ function artifact(pkg, file) {
   return execFileSync('node', ['--input-type=module', '-e', EXT, ext[1]], { cwd: pkg, encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] })
 }
 
-const tokenLayer = (css) => {
-  const out = []
-  postcss.parse(css).each((node) => { if (node.type === 'atrule' && node.name === 'layer' && node.params === 'ods.tokens') out.push(node.toString()) })
-  return out.join('\n')
+// Declarations of the token layer, keyed by at-rule context, selector, name and occurrence.
+function tokenDeclarations(css) {
+  const out = new Map()
+  postcss.parse(css).walkDecls(/^--/, (decl) => {
+    const context = []
+    for (let node = decl.parent; node.type !== 'root'; node = node.parent) context.unshift(node.type === 'rule' ? node.selector : `@${node.name} ${node.params}`)
+    if (!context.includes('@layer ods.tokens')) return
+    const base = `${decl.prop} in ${context.filter((part) => part !== '@layer ods.tokens').join(' > ')}`
+    let key = base
+    for (let n = 2; out.has(key); n++) key = `${base} (${n})`
+    out.set(key, decl.value)
+  })
+  return out
+}
+
+export function tokenChanges(expected, actual) {
+  const before = tokenDeclarations(expected), after = tokenDeclarations(actual)
+  return [...new Set([...before.keys(), ...after.keys()])].filter((key) => before.get(key) !== after.get(key))
+    .map((key) => `${key}: ${before.get(key) ?? '(absent)'} -> ${after.get(key) ?? '(absent)'}`)
 }
 
 function firstDiff(a, b) {
@@ -80,32 +96,25 @@ if (main) {
   execFileSync('node', ['scripts/build-tokens.mjs', '--check'], { cwd: fileURLToPath(new URL('../', import.meta.url)), ...quiet })
   execFileSync('node', ['scripts/build-css.mjs'], { cwd: QUASAR, ...quiet })
   const failures = []
-  const reference = buildRef(frozen.reference, 'packages/quasar')
+  const isV1 = execFileSync('git', ['ls-tree', '--name-only', frozen.reference, 'packages/core/tokens'], { cwd: REPO, encoding: 'utf8' }).trim()
+  if (!isV1) throw new Error(`${frozen.reference} is not a v1 commit: it has no packages/core/tokens`)
+  const reference = buildRef(frozen.reference)
   const published = publishedArtifacts(reference)
   const inventory = inventoryErrors(frozen.files, published)
   failures.push(...inventory.map((error) => `inventory: ${error}`))
   console.log(`inventory: frozen list ${inventory.length ? 'differs from' : 'equals'} the ${published.length} CSS files published by ${frozen.reference}`)
   let same = 0
+  const tokens = new Map()
   for (const file of frozen.files) {
     const expected = artifact(reference, file), actual = artifact(QUASAR, file)
     if (expected === actual) same++
-    else failures.push(`(ii) ${file}: ${firstDiff(expected, actual)}`)
+    else {
+      failures.push(`${file}: ${firstDiff(expected, actual)}`)
+      for (const change of tokenChanges(expected, actual)) tokens.set(change, (tokens.get(change) ?? 0) + 1)
+    }
   }
-  console.log(`gate (ii): ${same}/${frozen.files.length} frozen artifacts byte-identical to ${frozen.reference}`)
-
-  const legacy = buildRef(frozen.tokenReference, '.')
-  const variantFiles = frozen.files.filter((file) => /^(layered\/)?variants\//.test(file))
-  let layers = 0, decls = 0
-  for (const file of variantFiles) {
-    const expected = tokenLayer(renameText(readFileSync(join(legacy, 'dist/css', file), 'utf8')))
-    const actual = tokenLayer(readFileSync(join(QUASAR, 'dist/css', file), 'utf8'))
-    const count = (actual.match(/--_?ods-[\w-]+:/g) ?? []).length
-    decls += count
-    if (count < 500) failures.push(`(i) ${file}: only ${count} token declarations`)
-    else if (expected === actual) layers++
-    else failures.push(`(i) ${file}: ${expected ? firstDiff(expected, actual) : 'no token layer'}`)
-  }
-  console.log(`gate (i): ${layers}/${variantFiles.length} variant token layers byte-identical to ${frozen.tokenReference} after the rename map (${decls} declarations)`)
+  failures.push(...[...tokens].map(([change, count]) => `token ${change} [${count} file(s)]`))
+  console.log(`parity: ${same}/${frozen.files.length} frozen artifacts byte-identical to ${frozen.reference}, ${tokens.size} token change(s)`)
 
   for (const dir of scratch) rmSync(dir, { recursive: true, force: true })
   if (failures.length) { console.error(failures.join('\n')); process.exitCode = 1 }
