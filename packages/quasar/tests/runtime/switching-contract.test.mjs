@@ -164,6 +164,26 @@ test('a destroyed controller leaves its replacement and the body alone', () => {
   assert.equal(env.doc.body.dataset.odsVariant, 'zen', 'initialize() paints again')
   assert.equal(env.doc.body.dataset.odsScheme, 'dark')
   first.destroy()
+
+  const disabled = start({ enabled: false, variant: 'ink' })
+  const replaced = painted()
+  assert.equal(replaced[0].odsVariant, 'ink')
+  first.destroy()
+  assert.deepEqual(painted(), replaced, 'a second destroy() leaves a disabled replacement alone')
+  disabled.destroy()
+})
+
+test('a disabled controller beside an active one still switches its own icon set', () => {
+  browser()
+  const active = start({ variant: 'zen' })
+  const iconSet = { glyph: 'installed' }
+  const app = { provide() {}, config: { globalProperties: { $q: { iconSet } } } }
+  const c = quasar.configureDesignSystem(app, { enabled: false, persist: false, variant: 'ink', iconSets: { ink: { glyph: 'ink' }, one: { glyph: 'one' } } })
+  assert.equal(iconSet.glyph, 'ink')
+  c.setVariant('one')
+  assert.equal(iconSet.glyph, 'one')
+  c.destroy()
+  active.destroy()
 })
 
 test('a second controller on the same target warns until the first one is destroyed', (t) => {
@@ -266,6 +286,16 @@ test('after a restart, a stored variant outside allowedVariants gives the config
     assert.equal(variant(), 'zen')
     c.destroy()
   }
+})
+
+test('later changes to the allowedVariants array do not change a controller', () => {
+  browser({ env: { storage: { 'ods.theme': { mode: 'light', variant: 'one' } } } })
+  const allowedVariants = ['one', 'zen']
+  const c = createDesignSystemController({ variant: 'zen', allowedVariants })
+  allowedVariants.shift()
+  c.initialize()
+  assert.equal(c.variant.value, 'one')
+  c.destroy()
 })
 
 test('set() returns a snapshot', () => {

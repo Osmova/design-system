@@ -266,6 +266,8 @@ export function createDesignSystemController(
   }
 
   const resolved = resolveOptions(options)
+  // Read once, as in core: later changes to the caller's array do not change this controller.
+  const configured = { ...options, allowedVariants: Array.isArray(options.allowedVariants) ? [...options.allowedVariants] : options.allowedVariants }
   // Core owns state and system sync; the facade owns storage, Quasar and the target.
   const core = createDesignController({ ...options, persist: false, target: null })
   const initial = core.get()
@@ -308,13 +310,17 @@ export function createDesignSystemController(
   })
 
   const applyState = () => {
+    if (destroyed) {
+      return
+    }
+
+    icons?.applyVariant(state.variant)
     // An active controller keeps its target when a disabled one shares it.
-    if (destroyed || (!state.enabled && isActive(target))) {
+    if (!state.enabled && isActive(target)) {
       return
     }
 
     q?.dark?.set?.(state.isDark)
-    icons?.applyVariant(state.variant)
 
     if (!target) {
       return
@@ -429,8 +435,8 @@ export function createDesignSystemController(
       if (stored !== null) {
         core.set(stored as DesignPatch)
         // As in core, a stored variant outside the allowlist gives the configured one, not the current one.
-        if (options.allowedVariants && (stored as DesignPatch).variant != null) {
-          core.set({ variant: resolveTheme({ stored, prefersDark: false, options }).variant })
+        if (configured.allowedVariants && (stored as DesignPatch).variant != null) {
+          core.set({ variant: resolveTheme({ stored, prefersDark: false, options: configured }).variant })
         }
       }
     } finally {
@@ -459,9 +465,10 @@ export function createDesignSystemController(
     core.destroy()
     html?.destroy()
     html = null
+    const repeated = destroyed
     destroyed = true
     const painted = state.enabled && state.initialized
-    if (target && (painted || !isActive(target))) {
+    if (target && !repeated && (painted || !isActive(target))) {
       if (painted) {
         activeTargets.set(target, (activeTargets.get(target) ?? 1) - 1)
       }
