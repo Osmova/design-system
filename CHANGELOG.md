@@ -46,7 +46,8 @@ their labels stay above the control. Details are under **Changed**. Also check t
 
 - **shadcn**: the label of a disabled field lines up with the other labels.
 - A field label, in error or not, is readable on a `bg-primary` or other role-coloured surface, and inside a field with a
-  role `bg-color`. On such a surface an error shows on the edge and the icon, not in the colour of the label or message.
+  role `bg-color`. On such a surface an error shows on the edge and the icon, not in the colour of the label or message. This covers surfaces
+  inside the themed root; in `win`, a role colour on the root itself keeps its earlier text colours.
 - **ink**: an app class whose name only starts like a palette colour, such as `bg-light-panel`, no longer turns its text over.
 - A field label above its control is also readable on Quasar palette colours such as `bg-white` in dark mode, `bg-red` or `bg-blue-10`.
 - Hints and error messages are readable on a role-coloured surface. So are the value, icons and placeholder of a field without a fill of its own
