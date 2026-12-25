@@ -126,12 +126,14 @@ export const NUXT_UI_EDGES = [
 // Forced colours drop the box-shadow these edges are drawn with; an outline replaces it until focus draws its own.
 const SKINNED = 'html:is([data-ods-variant=default], [data-ods-variant=shadcn], [data-ods-variant=zen])'
 const UNFOCUSED = ':not(:focus-visible, :has(:focus-visible))'
+// The trigger of an input menu and the text input of a tags field sit inside a field that has its own edge.
+const FORCED_FIELD = `${FIELD}:not(:where([data-slot=trailing], [data-slot=tagsInput], [data-slot=input]))`
 export const NUXT_UI_FORCED = [
-  { selector: `${SKINNED} ${FIELD}${UNFOCUSED}`, declarations: [['outline', '1px solid'], ['outline-offset', '-1px']] },
+  { selector: `${SKINNED} ${FORCED_FIELD}${UNFOCUSED}`, declarations: [['outline', '1px solid'], ['outline-offset', '-1px']] },
   // The default and zen skins draw a read-only field with a dashed border: a solid outline would cover it.
   { selector: `html:is([data-ods-variant=default], [data-ods-variant=zen]) [data-slot]:is(input, textarea):read-only:not(:disabled)${UNFOCUSED}`, declarations: [['outline-style', 'dashed']] },
-  { selector: `${SKINNED} ${FIELD}:is([aria-invalid=true], [aria-invalid=true] *, :has(> [aria-invalid=true]))${UNFOCUSED}`, declarations: [['outline-width', '3px'], ['outline-offset', '-3px']] },
-  { selector: `${SKINNED} ${FIELD}:is(:disabled, [data-disabled], :has(> :disabled))${UNFOCUSED}`, declarations: [['color', 'GrayText'], ['outline-color', 'GrayText']] },
+  { selector: `${SKINNED} ${FORCED_FIELD}:is([aria-invalid=true], [aria-invalid=true] *, :has(> [aria-invalid=true]))${UNFOCUSED}`, declarations: [['outline-width', '3px'], ['outline-offset', '-3px']] },
+  { selector: `${SKINNED} ${FORCED_FIELD}:is(:disabled, [data-disabled], :has(> :disabled))${UNFOCUSED}`, declarations: [['color', 'GrayText'], ['outline-color', 'GrayText']] },
   // The highlighted item under the pointer, and the trigger of an open submenu.
   { selector: `${SKINNED} [data-slot=item]:is([role^=menuitem], [role=option]):not([data-disabled]):is([data-highlighted], [data-state=open])${UNFOCUSED}`, declarations: [['outline', '2px solid'], ['outline-offset', '-2px']] },
   { selector: `${PALE} ${RINGED.listbox}:not(:has(:focus-visible))`, declarations: [['outline', '1px solid'], ['outline-offset', '-1px']] },

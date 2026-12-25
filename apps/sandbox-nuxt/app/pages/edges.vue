@@ -88,5 +88,20 @@ const rows = [{ name: 'Ada' }, { name: 'Grace' }]
       <USelect id="f-select" :items="['One', 'Two', 'Three']" default-value="Three" class="w-64" />
       <UListbox id="f-listbox" :items="[{ label: 'One' }, { label: 'Two' }, { label: 'Three' }]" value-key="label" default-value="Three" class="w-64" />
     </section>
+    <section id="in-field" class="grid justify-items-start gap-2">
+      <div v-for="s in sizes" :key="s" class="flex items-start gap-3">
+        <div v-for="o in (['horizontal', 'vertical'] as const)" :key="o" :data-number="`${o} ${s}`"><UInputNumber :size="s" :orientation="o" :default-value="3" :class="s === 'xl' ? 'w-24' : 'w-20'" /></div>
+        <div v-for="v in (['link', 'ghost'] as const)" :key="v" :data-in-field="`input ${v} ${s}`">
+          <UInput :size="s" model-value="Text" class="w-24" :ui="{ trailing: 'pe-1' }"><template #trailing><UButton :size="s" :variant="v" color="neutral" icon="i-lucide-x" aria-label="Clear" /></template></UInput>
+        </div>
+        <div :data-in-field="`input menu ${s}`"><UInputMenu :size="s" :items="['One', 'Two']" default-value="One" clear class="w-24" /></div>
+        <div :data-in-field="`select menu ${s}`"><USelectMenu :size="s" :items="['One', 'Two']" default-value="One" clear class="w-24" /></div>
+      </div>
+      <USelectMenu id="g-select-menu" :items="['One', 'Two']" default-value="One" class="w-40" />
+      <div id="g-input-menu"><UInputMenu :items="['One', 'Two']" default-value="One" class="w-40" /></div>
+      <div id="g-input-menu-tags"><UInputMenu multiple :items="['One', 'Two']" :default-value="['One']" class="w-40" /></div>
+      <div id="g-input-tags"><UInputTags :default-value="['One']" class="w-40" /></div>
+      <UContextMenu :items="[{ label: 'Checked', type: 'checkbox', checked: true }, { label: 'More', children: [{ label: 'Inside' }] }]"><div id="g-context" class="p-2">Context</div></UContextMenu>
+    </section>
   </main>
 </template>

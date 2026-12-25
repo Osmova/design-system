@@ -52,3 +52,6 @@ export const FORCED_ACTIVE = 'forced-colors:after:absolute forced-colors:after:i
 
 // Icon-only buttons take the control height as their width.
 export const SQUARE = 'aspect-[var(--_ods-nx-button-square,auto)] justify-center'
+// Buttons inside a field keep Nuxt UI's size, which the field's text padding reserves.
+export const FIELD_BUTTON = '[&>button]:aspect-auto [&>button]:h-auto'
+export const FIELD_CLEAR = 'aspect-auto h-auto'

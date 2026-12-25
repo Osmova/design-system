@@ -1,6 +1,6 @@
 import type { NuxtUiSkin } from '../index.js'
 import { ROLE_COLORS, roleCompounds, roleVariants } from './roles.js'
-import { CHECK_BASE, CHECK_LABEL, DISABLED, DISABLED_ITEM, FIELD_FRAME, FIELD_INVALID, FIELD_READONLY, FOCUS, FOCUS_EDGE, FORCED_ACTIVE, FORCED_CHECKED, FORCED_CURRENT, FORCED_DOT, FORCED_EDGE, FORCED_FILL, FORCED_ICON, FORCED_LINK_TAB_X, FORCED_LINK_TAB_Y, FORCED_MARK, FORCED_SWITCH, FORCED_TAB, FORCED_THUMB, FORCED_TRACK, SQUARE, TABS_INSET_X, TABS_INSET_Y, TABS_PADDING } from './shared.js'
+import { CHECK_BASE, CHECK_LABEL, DISABLED, DISABLED_ITEM, FIELD_BUTTON, FIELD_CLEAR, FIELD_FRAME, FIELD_INVALID, FIELD_READONLY, FOCUS, FOCUS_EDGE, FORCED_ACTIVE, FORCED_CHECKED, FORCED_CURRENT, FORCED_DOT, FORCED_EDGE, FORCED_FILL, FORCED_ICON, FORCED_LINK_TAB_X, FORCED_LINK_TAB_Y, FORCED_MARK, FORCED_SWITCH, FORCED_TAB, FORCED_THUMB, FORCED_TRACK, SQUARE, TABS_INSET_X, TABS_INSET_Y, TABS_PADDING } from './shared.js'
 
 // Zen variant skin. Variable-first, as `default.ts`: unprefixed classes read
 // `--_ods-nx-<component>-<property>` with Nuxt UI's own value as fallback; `zen.css` sets the variables
@@ -117,6 +117,8 @@ export const zenSkin: NuxtUiSkin = {
     },
     input: {
       slots: {
+        leading: FIELD_BUTTON,
+        trailing: FIELD_BUTTON,
         base: 'rounded-[var(--_ods-nx-field-radius,calc(var(--ui-radius)*1.5))] placeholder:text-[color:var(--_ods-nx-field-placeholder,var(--ui-text-dimmed))] disabled:opacity-[var(--_ods-nx-field-disabled-opacity,0.75)]',
         leadingIcon: FORCED_ICON,
         trailingIcon: FORCED_ICON,
@@ -138,6 +140,8 @@ export const zenSkin: NuxtUiSkin = {
     },
     textarea: {
       slots: {
+        leading: FIELD_BUTTON,
+        trailing: FIELD_BUTTON,
         base: 'rounded-[var(--_ods-nx-field-radius,calc(var(--ui-radius)*1.5))] placeholder:text-[color:var(--_ods-nx-field-placeholder,var(--ui-text-dimmed))] disabled:opacity-[var(--_ods-nx-field-disabled-opacity,0.75)]',
         leadingIcon: FORCED_ICON,
         trailingIcon: FORCED_ICON,
@@ -159,7 +163,7 @@ export const zenSkin: NuxtUiSkin = {
     },
     // Tier 1 skins the trigger; the Reka listbox stays theme level until Tier 2 (architecture 4.8).
     select: {
-      slots: { base: 'rounded-[var(--_ods-nx-field-radius,calc(var(--ui-radius)*1.5))] disabled:opacity-[var(--_ods-nx-field-disabled-opacity,0.75)]', leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON, itemLeadingIcon: FORCED_ICON, itemTrailingIcon: FORCED_ICON },
+      slots: { base: 'rounded-[var(--_ods-nx-field-radius,calc(var(--ui-radius)*1.5))] disabled:opacity-[var(--_ods-nx-field-disabled-opacity,0.75)]', leading: FIELD_BUTTON, trailing: FIELD_BUTTON, leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON, itemLeadingIcon: FORCED_ICON, itemTrailingIcon: FORCED_ICON },
       variants: {
         color: roleVariants(),
         variant: {
@@ -177,8 +181,13 @@ export const zenSkin: NuxtUiSkin = {
         { color: 'error', highlight: true, class: FIELD_INVALID },
       ],
     },
-    selectMenu: { slots: { itemLeadingIcon: FORCED_ICON, itemTrailingIcon: FORCED_ICON } },
-    inputMenu: { slots: { itemLeadingIcon: FORCED_ICON, itemTrailingIcon: FORCED_ICON } },
+    selectMenu: { slots: { leading: FIELD_BUTTON, trailing: FIELD_BUTTON, trailingClear: FIELD_CLEAR, leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON, itemLeadingIcon: FORCED_ICON, itemTrailingIcon: FORCED_ICON } },
+    inputMenu: { slots: { leading: FIELD_BUTTON, trailing: FIELD_BUTTON, trailingClear: FIELD_CLEAR, leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON, itemLeadingIcon: FORCED_ICON, itemTrailingIcon: FORCED_ICON, tagsItemDeleteIcon: FORCED_ICON } },
+    inputTags: { slots: { leading: FIELD_BUTTON, trailing: FIELD_BUTTON, leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON, itemDeleteIcon: FORCED_ICON } },
+    inputDate: { slots: { leading: FIELD_BUTTON, trailing: FIELD_BUTTON, leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON } },
+    inputTime: { slots: { leading: FIELD_BUTTON, trailing: FIELD_BUTTON, leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON } },
+    inputNumber: { slots: { increment: FIELD_BUTTON, decrement: FIELD_BUTTON } },
+    contextMenu: { slots: { itemLeadingIcon: FORCED_ICON, itemTrailingIcon: FORCED_ICON } },
     listbox: { slots: { itemLeadingIcon: FORCED_ICON, itemTrailingIcon: FORCED_ICON } },
     checkbox: {
       slots: { base: `rounded-[var(--_ods-nx-check-radius,var(--ui-radius))] ${CHECK_BASE} ${CHECK_WELL}`, indicator: FORCED_FILL, label: CHECK_LABEL },

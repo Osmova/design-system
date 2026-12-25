@@ -91,7 +91,7 @@
 
   /* Forced colours drop the shadows and fills that draw these edges and states. */
   @media (forced-colors: active) {
-    html:is([data-ods-variant=default], [data-ods-variant=shadcn], [data-ods-variant=zen]) [data-slot]:is(input, textarea, [role=combobox], [aria-haspopup=listbox], [role=checkbox], [role=radio], [role=group][data-slot=base], :has(> input:is([data-slot=input], [data-slot=tagsInput]))):not(:focus-visible, :has(:focus-visible)) {
+    html:is([data-ods-variant=default], [data-ods-variant=shadcn], [data-ods-variant=zen]) [data-slot]:is(input, textarea, [role=combobox], [aria-haspopup=listbox], [role=checkbox], [role=radio], [role=group][data-slot=base], :has(> input:is([data-slot=input], [data-slot=tagsInput]))):not(:where([data-slot=trailing], [data-slot=tagsInput], [data-slot=input])):not(:focus-visible, :has(:focus-visible)) {
       outline: 1px solid;
       outline-offset: -1px;
     }
@@ -100,12 +100,12 @@
       outline-style: dashed;
     }
 
-    html:is([data-ods-variant=default], [data-ods-variant=shadcn], [data-ods-variant=zen]) [data-slot]:is(input, textarea, [role=combobox], [aria-haspopup=listbox], [role=checkbox], [role=radio], [role=group][data-slot=base], :has(> input:is([data-slot=input], [data-slot=tagsInput]))):is([aria-invalid=true], [aria-invalid=true] *, :has(> [aria-invalid=true])):not(:focus-visible, :has(:focus-visible)) {
+    html:is([data-ods-variant=default], [data-ods-variant=shadcn], [data-ods-variant=zen]) [data-slot]:is(input, textarea, [role=combobox], [aria-haspopup=listbox], [role=checkbox], [role=radio], [role=group][data-slot=base], :has(> input:is([data-slot=input], [data-slot=tagsInput]))):not(:where([data-slot=trailing], [data-slot=tagsInput], [data-slot=input])):is([aria-invalid=true], [aria-invalid=true] *, :has(> [aria-invalid=true])):not(:focus-visible, :has(:focus-visible)) {
       outline-width: 3px;
       outline-offset: -3px;
     }
 
-    html:is([data-ods-variant=default], [data-ods-variant=shadcn], [data-ods-variant=zen]) [data-slot]:is(input, textarea, [role=combobox], [aria-haspopup=listbox], [role=checkbox], [role=radio], [role=group][data-slot=base], :has(> input:is([data-slot=input], [data-slot=tagsInput]))):is(:disabled, [data-disabled], :has(> :disabled)):not(:focus-visible, :has(:focus-visible)) {
+    html:is([data-ods-variant=default], [data-ods-variant=shadcn], [data-ods-variant=zen]) [data-slot]:is(input, textarea, [role=combobox], [aria-haspopup=listbox], [role=checkbox], [role=radio], [role=group][data-slot=base], :has(> input:is([data-slot=input], [data-slot=tagsInput]))):not(:where([data-slot=trailing], [data-slot=tagsInput], [data-slot=input])):is(:disabled, [data-disabled], :has(> :disabled)):not(:focus-visible, :has(:focus-visible)) {
       color: GrayText;
       outline-color: GrayText;
     }

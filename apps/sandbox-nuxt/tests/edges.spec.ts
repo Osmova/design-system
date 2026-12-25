@@ -372,6 +372,61 @@ const unseen = (page: Page) => page.evaluate(() => {
   })
 })
 
+/** Buttons inside a field that take a click meant for its text, or miss their own. */
+async function wrongClicks(page: Page) {
+  const bad: string[] = []
+  const at = (locator: Locator) => locator.evaluate((el) => { const r = el.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2] as const })
+  await page.locator('#in-field').evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  const numbers = await page.locator('[data-number]').all()
+  for (const number of numbers) {
+    const name = await number.getAttribute('data-number')
+    const input = number.locator('input')
+    for (const [part, value] of [['base', '3'], ['increment', '4'], ['decrement', '3']]) {
+      await page.mouse.click(...await at(part === 'base' ? input : number.locator(`[data-slot=${part}] button`)))
+      await page.waitForTimeout(50)
+      if (await input.inputValue() !== value) bad.push(`number ${name}, ${part}: ${await input.inputValue()}`)
+      if (part === 'base' && !await input.evaluate((el) => el === document.activeElement)) bad.push(`number ${name}: not focused`)
+    }
+  }
+  const fields = await page.locator('[data-in-field]').all()
+  for (const field of fields) {
+    const name = await field.getAttribute('data-in-field')
+    const box = field.locator('[data-slot=base], button[role=combobox], button[aria-haspopup]').first()
+    const [x, y] = await box.evaluate((el) => { const r = el.getBoundingClientRect(); return [r.right - parseFloat(getComputedStyle(el).paddingRight) - 1, r.y + r.height / 2] as const })
+    const hit = await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('[data-slot=trailing]'), [x, y])
+    if (hit) bad.push(`${name}: the button covers the end of the text`)
+  }
+  return { bad, checked: [numbers.length, fields.length] }
+}
+
+/** Field and context menu glyphs painted in the page colour. */
+async function unseenGlyphs(page: Page) {
+  await page.locator('#g-context').click({ button: 'right' })
+  await expect(page.getByRole('menu')).toBeVisible()
+  const bad: string[] = []
+  for (const [name, icon] of Object.entries({
+    'select menu chevron': page.locator('#g-select-menu [data-slot=trailingIcon]'),
+    'input menu chevron': page.locator('#g-input-menu [data-slot=trailingIcon]'),
+    'input menu tag delete': page.locator('#g-input-menu-tags [data-slot=tagsItemDeleteIcon]'),
+    'input tags delete': page.locator('#g-input-tags [data-slot=itemDeleteIcon]'),
+    'context menu check': page.getByRole('menuitemcheckbox').locator('.iconify'),
+    'context menu arrow': page.getByRole('menuitem', { name: 'More' }).locator('.iconify'),
+  })) {
+    const ratio = await icon.evaluate((el) => { const { ods } = window as any; return ods.contrast(getComputedStyle(el).backgroundColor, getComputedStyle(document.body).backgroundColor) as number })
+    if (!(ratio >= 3)) bad.push(`${name}: ${ratio}`)
+  }
+  return bad
+}
+
+/** Parts of a field that draw a second edge inside its own, and fields without one. */
+const doubleEdges = (page: Page) => page.evaluate(() => {
+  const outline = (selector: string) => { const el = document.querySelector(selector); if (!el) throw new Error(`${selector} missing`); return getComputedStyle(el).outlineStyle }
+  return {
+    inner: ['#g-input-menu [data-slot=trailing]', '#g-input-menu-tags [data-slot=trailing]', '#g-input-menu-tags [data-slot=tagsInput]', '#g-input-tags input[data-slot=input]'].filter((s) => outline(s) !== 'none'),
+    fields: ['#g-select-menu', '#g-input-menu [data-slot=base]', '#g-input-menu-tags [data-slot=root], #g-input-menu-tags [data-slot=base]', '#g-input-tags [data-slot=root]'].filter((s) => outline(s) !== 'solid'),
+  }
+})
+
 /** Pill thumb minus its active tab, on both edges across the list. */
 const thumbOffsets = (page: Page) => page.evaluate(() => [['[data-state-color=primary] [data-tabs=pill]', 'top', 'bottom'], ['[data-tabs=vertical]', 'left', 'right']].map(([root, ...sides]) => {
   const [thumb, tab] = ['[data-slot=indicator]', '[role=tab][data-state=active]'].map((s) => document.querySelector(`${root} ${s}`)!.getBoundingClientRect() as any)
@@ -418,9 +473,22 @@ for (const variant of ['default', 'shadcn'] as const) {
       await settle(page)
       expect(await wrongItems(page)).toEqual([])
     })
+    test(`${variant} skin ${scheme}, forced colours: a field draws one edge, and its glyphs and those of a context menu show`, async ({ page }) => {
+      await open(page, { variant }, scheme)
+      await page.emulateMedia({ colorScheme: scheme, forcedColors: 'active' })
+      await settle(page)
+      expect(await doubleEdges(page)).toEqual({ inner: [], fields: [] })
+      expect(await unseenGlyphs(page)).toEqual([])
+    })
   }
   test(`${variant} skin: the pill tab thumb covers its tab, horizontal and vertical`, async ({ page }) => {
     await open(page, { variant }, 'light')
     expect(await thumbOffsets(page)).toEqual([[0, 0], [0, 0]])
+  })
+  test(`${variant} skin: buttons inside a narrow field leave its text to the pointer, at every size`, async ({ page }) => {
+    await open(page, { variant }, 'light')
+    const { bad, checked } = await wrongClicks(page)
+    expect(checked).toEqual([10, 20])
+    expect(bad).toEqual([])
   })
 }
