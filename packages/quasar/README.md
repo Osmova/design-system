@@ -37,7 +37,8 @@ configureDesignSystem(app, { mode: 'system', variant: 'default', persist: true }
 ```
 
 `./css` holds the `default` variant only. For another one, import its stylesheet instead: see [Variants](#variants).
-A variant saved earlier in the browser, by 0.x too, wins over the `variant` option, even with a new `storageKey`. If your
+A variant saved earlier in the browser, by 0.x too, wins over the `variant` option, even with a new `storageKey`
+(`storageFallbacks: false` ignores the older keys). If your
 app used another one before, load the stylesheet of the saved variant: see the
 [guide](https://github.com/Osmova/design-system/blob/develop/packages/quasar/docs/guide.md#switching-variants-at-runtime).
 
