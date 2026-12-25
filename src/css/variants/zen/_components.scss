@@ -531,6 +531,8 @@ $ease: var(--qds-motion-fast);
     }
   }
   #{$zen} #{$painted-surface}.bg-dark { --_qds-zen-surface-ink: white; --_qds-zen-surface-fill: var(--q-dark, #1d1d1d); }
+  #{$zen} #{$role-fill} .bg-white { --_qds-zen-surface-ink: initial; --_qds-zen-surface-fill: initial; }
+  #{$zen}.qds-theme-dark #{$role-fill} .bg-white { --_qds-zen-surface-ink: black; }
   #{$zen} .q-bar.q-bar--dark { color: var(--qds-bar-dark-fg); background: var(--qds-bar-dark-bg); }
   #{$zen} .q-bar--dark:not(#{$role-fill}, .bg-transparent) { --_qds-zen-surface-ink: var(--qds-bar-dark-fg); --_qds-zen-surface-fill: var(--qds-bar-dark-bg); }
   #{$zen} #{$painted-surface} { @include importance.declarations { color: #{$surface-ink} !important; } }

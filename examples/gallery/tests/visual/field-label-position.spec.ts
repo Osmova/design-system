@@ -371,7 +371,7 @@ for (const variant of CANONICAL_VARIANTS) for (const mode of ['light', 'dark'] a
       const positions: Record<string, string[]> = { default: ['', ''], inside: ['qds-fields--label-inside', ''], animated: ['qds-fields--label-animated', ''], 'top-in-inside': ['qds-fields--label-inside', 'qds-field--label-top'] }
       const states: Record<string, string[]> = { rest: [], focused: ['q-field--focused', 'q-field--highlighted'], error: ['q-field--error'] }
       for (const style of ['outlined', 'filled', 'standout', 'standard']) for (const role of ['primary', 'negative', 'dark'])
-        for (const [position, [form, own]] of Object.entries(positions)) for (const [state, names] of Object.entries(states)) for (const filled of [true, false]) for (const target of ['surface', 'control']) {
+        for (const [position, [form, own]] of Object.entries(positions)) for (const [state, names] of Object.entries(states)) for (const filled of [true, false]) for (const target of ['surface', 'control', 'white']) {
           const source = document.querySelector(`[data-test="qds-forms-variant-${style}-default"]`)!
           const field = (source.matches('.q-field') ? source : source.querySelector('.q-field')!).cloneNode(true) as HTMLElement
           field.classList.toggle('q-field--float', filled || state === 'focused')
@@ -381,23 +381,24 @@ for (const variant of CANONICAL_VARIANTS) for (const mode of ['light', 'dark'] a
           const control = field.querySelector('.q-field__control')!
           const box = document.createElement('div')
           if (target === 'surface') box.className = `bg-${role} text-white`
+          else if (target === 'white') box.className = 'bg-white'
           else control.classList.add(`bg-${role}`)
           box.append(field)
           const wrap = document.createElement('div')
-          wrap.className = form
+          wrap.className = target === 'white' ? `bg-${role} ${form}` : form
           wrap.append(box)
           host.append(wrap)
           const label = field.querySelector('.q-field__label')!
           const [l, c] = [label.getBoundingClientRect(), control.getBoundingClientRect()]
           const id = [style, role, target, position, state, filled ? 'value' : 'empty'].join(' ')
           result[`${id}: label`] = contrast(getComputedStyle(label).color, l.top + l.height / 2 > c.top + 2 ? control : box)
-          result[`${id}: value`] = contrast(getComputedStyle(field.querySelector('.q-field__native')!).color, control)
+          if (target !== 'white') result[`${id}: value`] = contrast(getComputedStyle(field.querySelector('.q-field__native')!).color, control)
           result[`${id}: message`] = contrast(getComputedStyle(field.querySelector('.q-field__messages')!).color, box)
           wrap.remove()
         }
       return result
     })
-    expect(Object.keys(measured)).toHaveLength(1728)
+    expect(Object.keys(measured)).toHaveLength(2304)
     // The default error red on its own light fill is 4.47:1 on any page.
     expect(Object.entries(measured).filter(([, ratio]) => ratio < 4.45).map(([id, ratio]) => `${id} ${ratio.toFixed(2)}`)).toEqual([])
   })

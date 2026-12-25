@@ -37,6 +37,8 @@ $native-action: ":where(a[href], button, input, select, textarea, summary, [cont
     --_qds-glass-role-quiet: color-mix(in srgb, var(--_qds-glass-surface-ink) 70%, var(--_qds-glass-role-fill));
     color: #{$ink};
   }
+  #{$glass} #{$role-fill} .bg-white { @include reset-ink; }
+  #{$glass}.qds-theme-dark #{$role-fill} .bg-white { --_qds-glass-surface-ink: black; }
   @each $role in $roles {
     #{$glass} .bg-#{$role} {
       @if $role == dark {

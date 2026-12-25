@@ -178,6 +178,7 @@ $soft-banner: (positive, negative, warning, info);
     .qds-ui .q-field__control.bg-#{$role} { --_qds-field-paint: var(--qds-color-#{$role}); }
   }
   .qds-ui .bg-dark { --_qds-label-ink: white; @include lift; }
+  .qds-ui.qds-theme-dark :is(#{$role-surfaces}) .bg-white { --_qds-label-ink: black; @include lift; }
   // A joined button can carry a role fill of its own, so it reads the group's switches.
   .qds-ui { --_qds-label-join-size: auto; }
   .qds-ui .qds-field-group { --_qds-lb-join: var(--_qds-label-join); --_qds-lb-join-size: var(--_qds-label-join-size); }

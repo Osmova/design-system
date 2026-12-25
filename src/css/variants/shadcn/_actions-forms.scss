@@ -99,7 +99,7 @@
       @include importance.declarations { outline: var(--qds-focus-ring-width) solid var(--qds-stroke-focus) !important; }
       outline-offset: var(--qds-focus-ring-offset);
     }
-    .q-field .q-field__counter { color: var(--qds-fg-muted); font-variant-numeric: tabular-nums; }
+    .q-field .q-field__counter { color: var(--_qds-label-ink, var(--qds-fg-muted)); font-variant-numeric: tabular-nums; }
     .q-field--error .q-field__label { color: var(--qds-fg-negative); }
     .q-field--error:is(.qds-field--positive, .qds-field--warning) .q-field__control::before { border-color: var(--qds-stroke-error); }
     .q-field--error:is(.qds-field--positive, .qds-field--warning) .q-field__marginal :is(.q-icon, svg) { color: var(--qds-fg-negative); }
