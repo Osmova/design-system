@@ -417,6 +417,36 @@ for (const variant of CANONICAL_VARIANTS) {
   })
 }
 
+for (const variant of ['default', 'win', 'ink', 'one', 'term', 'shadcn', 'zen', 'glass'] as const) for (const mode of ['light', 'dark'] as const) {
+  test(`${variant} ${mode}: a label above its control reads on a Quasar palette colour`, async ({ page }) => {
+    await page.goto('/#forms')
+    await applyTheme(page, mode, variant)
+    const low = await page.evaluate(() => {
+      const canvas = document.createElement('canvas')
+      canvas.width = canvas.height = 1
+      const context = canvas.getContext('2d', { willReadFrequently: true })!
+      const luminance = (...colors: string[]) => {
+        for (const color of colors) { context.fillStyle = color; context.fillRect(0, 0, 1, 1) }
+        const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map((c) => (c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4))
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+      }
+      const bad: string[] = []
+      for (const surface of ['white', 'black', 'red', 'grey-1', 'grey-6', 'grey-9', 'blue-10', 'yellow', 'light-green-7']) for (const style of ['outlined', 'filled', 'standout']) for (const state of ['', 'q-field--error q-field--highlighted']) {
+        const box = document.createElement('div')
+        box.className = `bg-${surface}`
+        box.innerHTML = `<label class="q-field q-field--${style} q-field--labeled q-field--float qds-field--label-top ${state}"><div class="q-field__inner"><div class="q-field__control"><div class="q-field__control-container"><div class="q-field__native">Value</div><div class="q-field__label" style="transition: none">Label</div></div></div></div></label>`
+        document.body.append(box)
+        const back = getComputedStyle(box).backgroundColor
+        const [a, b] = [luminance(back), luminance(back, getComputedStyle(box.querySelector('.q-field__label')!).color)].sort((x, y) => x - y)
+        if ((b + 0.05) / (a + 0.05) < 4.45) bad.push(`${surface} ${style} ${state} ${((b + 0.05) / (a + 0.05)).toFixed(2)}`)
+        box.remove()
+      }
+      return bad
+    })
+    expect(low).toEqual([])
+  })
+}
+
 test('default: a field in a floating header reads on the bar, not on the header colour', async ({ page }) => {
   await page.goto('/#forms')
   await applyTheme(page, 'light', 'default')
