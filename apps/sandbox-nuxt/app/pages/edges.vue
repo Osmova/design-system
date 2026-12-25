@@ -10,7 +10,7 @@ const barSizes = ['2xs', 'xs', 'sm', 'md', 'lg', 'xl', '2xl'] as const
 const sizes = ['xs', 'sm', 'md', 'lg', 'xl'] as const
 const colors = ['primary', 'secondary', 'success', 'info', 'warning', 'error', 'neutral'] as const
 const rows = [{ name: 'Ada' }, { name: 'Grace' }]
-const popups = ['popover', 'menu', 'select', 'modal', 'tooltip'] as const
+const popups = ['popover', 'menu', 'select', 'select menu', 'modal', 'tooltip'] as const
 const popup = ref('')
 const Inside = () => h('div', { 'data-inside': '', 'class': 'grid justify-items-start' }, [
   h(UButton, { label: 'Apply' }),
@@ -127,6 +127,7 @@ const Inside = () => h('div', { 'data-inside': '', 'class': 'grid justify-items-
           <UPopover v-if="p === 'popover'" :portal="false" :open="popup === p"><i /><template #content><Inside /></template></UPopover>
           <UDropdownMenu v-else-if="p === 'menu'" :portal="false" :open="popup === p" :items="[{ label: 'One' }]"><i /><template #content-top><Inside /></template></UDropdownMenu>
           <USelect v-else-if="p === 'select'" :portal="false" :open="popup === p" :items="['One']"><template #content-top><Inside /></template></USelect>
+          <USelectMenu v-else-if="p === 'select menu'" :portal="false" :content="{ position: 'inline' }" :search-input="false" :open="popup === p" :items="['One']"><template #content-top><Inside /></template></USelectMenu>
           <UModal v-else-if="p === 'modal'" :portal="false" :open="popup === p" title="Title" description="Text"><template #body><Inside /></template></UModal>
           <UTooltip v-else :portal="false" :open="popup === p" :ui="{ content: 'h-auto' }"><i /><template #content><Inside /></template></UTooltip>
         </template></UInput>
