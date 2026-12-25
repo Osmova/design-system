@@ -99,10 +99,10 @@
       @include importance.declarations { outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus) !important; }
       outline-offset: var(--ods-focus-ring-offset);
     }
-    .q-field .q-field__counter { color: var(--ods-fg-muted); font-variant-numeric: tabular-nums; }
+    .q-field .q-field__counter { color: var(--_ods-label-ink, var(--ods-fg-muted)); font-variant-numeric: tabular-nums; }
     .q-field--error .q-field__label { color: var(--ods-fg-negative); }
     .q-field--error:is(.ods-field--positive, .ods-field--warning) .q-field__control::before { border-color: var(--ods-stroke-error); }
-    .q-field--error:is(.ods-field--positive, .ods-field--warning) :is(.q-field__bottom, .q-field__marginal :is(.q-icon, svg)) { color: var(--ods-fg-negative); }
+    .q-field--error:is(.ods-field--positive, .ods-field--warning) :is(.q-field__bottom, .q-field__marginal :is(.q-icon, svg)) { color: var(--_ods-field-message-ink, var(--ods-fg-negative)); }
     .q-field .q-field__bottom { overflow-wrap: anywhere; }
     .q-textarea .q-field__native { resize: vertical; }
     .q-textarea.q-textarea--autogrow .q-field__native { resize: none; }

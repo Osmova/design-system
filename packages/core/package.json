@@ -1,6 +1,6 @@
 {
   "name": "@osmova/design-system",
-  "version": "1.0.0-alpha.2",
+  "version": "1.0.0-alpha.3",
   "description": "Osmova Design System core: framework-neutral design tokens, CSS and runtime theme controller.",
   "type": "module",
   "sideEffects": [
@@ -9,6 +9,7 @@
     "./dist/bootstrap.js"
   ],
   "files": [
+    "CHANGELOG.md",
     "dist",
     "scss",
     "tokens",
@@ -68,6 +69,11 @@
       "types": "./dist/nuxt-ui/skins/shadcn.d.ts",
       "import": "./dist/nuxt-ui/skins/shadcn.js"
     },
+    "./nuxt-ui/skins/zen.css": "./nuxt-ui/skins/zen.css",
+    "./nuxt-ui/skins/zen": {
+      "types": "./dist/nuxt-ui/skins/zen.d.ts",
+      "import": "./dist/nuxt-ui/skins/zen.js"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {
@@ -79,12 +85,13 @@
     "check:adapters": "node scripts/build-adapters.mjs --check",
     "extract:012": "node scripts/extract-012.mjs",
     "check:sync": "node scripts/extract-012.mjs --diff",
-    "test": "pnpm -C ../quasar build && pnpm build && pnpm test:tokens && pnpm test:runtime && pnpm test:nuxt-ui",
+    "test": "pnpm -C ../quasar build && pnpm build && pnpm test:tokens && pnpm test:runtime && pnpm test:nuxt-ui && pnpm test:docs",
     "test:tokens": "node --test scripts/test-tokens.mjs",
     "test:tokens:browser": "node scripts/test-tokens-browser.mjs",
     "test:runtime": "node --test tests/runtime/*.test.mjs && node tests/runtime/csp-browser.mjs",
     "test:adapters": "node --test scripts/test-adapters.mjs",
     "test:nuxt-ui": "node --test tests/nuxt-ui/*.test.mjs",
+    "test:docs": "node --test tests/docs/*.test.mjs",
     "verify:adapters": "node scripts/build-adapters.mjs --check && node --test scripts/test-adapters.mjs",
     "test:adapters:browser": "pnpm -C ../../apps/sandbox-daisyui test",
     "test:shadcn-ui:browser": "pnpm -C ../../apps/sandbox-shadcn test",
@@ -92,7 +99,8 @@
     "check:quasar-parity": "node scripts/check-quasar-parity.mjs",
     "check:packed-quasar-scss": "node scripts/check-packed-quasar-scss.mjs",
     "pack:dry": "npm pack --dry-run --json",
-    "prepack": "pnpm build"
+    "prepack": "pnpm build",
+    "prepublishOnly": "pnpm verify:adapters && pnpm test && pnpm test:adapters:pack"
   },
   "publishConfig": {
     "access": "public"
@@ -118,7 +126,7 @@
     "postcss": "^8.5.32",
     "sass": "^1.105.1",
     "@tailwindcss/node": "4.3.3",
-    "daisyui": "5.7.50",
+    "daisyui": "5.8.3",
     "tailwindcss": "4.3.3",
     "typescript": "^5.9.3",
     "vue": "^3.5.43"
@@ -128,7 +136,7 @@
   },
   "peerDependencies": {
     "@unocss/preset-wind4": "^66.14.0",
-    "daisyui": "~5.7.50",
+    "daisyui": "~5.8.3",
     "tailwindcss": "^4",
     "vue": "^3.4"
   },

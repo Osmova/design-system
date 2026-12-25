@@ -7,8 +7,8 @@
 > complete map. The 0.x line stays available.
 
 A calm, modern look for Quasar 2 apps. It restyles Quasar's own components with design tokens, so you keep
-writing plain Quasar markup. The default look follows Microsoft Fluent 2 (Windows 11), and seven variants offer
-other moods.
+writing plain Quasar markup. The default look is Osmova's own, and seven other variants offer different moods, from
+Windows 11 to an e-ink notebook.
 
 It is purely visual: no business logic, no extra components to learn.
 
@@ -33,8 +33,13 @@ Then set it up when your app starts:
 ```ts
 import { configureDesignSystem } from '@osmova/quasar-design-system'
 
-configureDesignSystem(app, { mode: 'system', variant: 'win', persist: true })
+configureDesignSystem(app, { mode: 'system', variant: 'default', persist: true })
 ```
+
+`./css` holds the `default` variant only. For another one, import its stylesheet instead: see [Variants](#variants).
+A variant saved earlier in the browser, by 0.x too, wins over the `variant` option, even with a new `storageKey`. If your
+app used another one before, load the stylesheet of the saved variant: see the
+[guide](https://github.com/Osmova/design-system/blob/develop/packages/quasar/docs/guide.md#switching-variants-at-runtime).
 
 This handles light, dark and system mode, keeps Quasar's dark mode in sync, and remembers the user's choice.
 

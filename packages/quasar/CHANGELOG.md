@@ -4,19 +4,28 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## [Unreleased]
+## [1.0.0-alpha.3] — 2026-12-25
 
-The shadcn/ui bridge, the UnoCSS preset, the headless examples and the Nuxt UI edges are about `@osmova/design-system`. Everything
-else is about `@osmova/quasar-design-system`: there, **shadcn** is the ODS variant, not the shadcn/ui library.
+From 0.14.0. Changes to `@osmova/design-system` are now in [its own changelog](https://github.com/Osmova/design-system/blob/develop/packages/core/CHANGELOG.md). Here, **shadcn** is the ODS variant, not
+the shadcn/ui library.
+
+Field labels get their own space, and stay readable on coloured surfaces.
+
+### Breaking
+
+Field labels move and some fields grow by about 24px. To keep the look of alpha.2 in `default`, `one`, `term`,
+`glass`, `zen` or `ink`, add `ods-fields--label-inside` to the `<body>` (or to a form). Leave it out in `win` and `shadcn`:
+their labels stay above the control. Details are under **Changed**. Also check these if you use them:
+
+- `--ods-field-size-labeled`, `--ods-field-size-dense-labeled` and `--ods-field-value-inset-block-*` now apply only to
+  labels inside the control (except in `shadcn`), and `--ods-field-float-top` no longer applies to labels in `default`, `one`, `term`, `glass`, `zen` and `ink`.
+- An `outlined` field with your own fill needs `--ods-field-bg` set to that colour, or the label shows a strip of the
+  old one. Role colours (`bg-color="primary"`) need nothing, and `glass` does not use it.
+- A button in a `.row` that must stretch needs `self-stretch` or the `stretch` prop.
+- A `QBtnToggle` that must stay on one line needs `flex-wrap: nowrap`.
 
 ### Added
 
-- **shadcn/ui bridge** — `@osmova/design-system/shadcn/theme.css` themes unmodified shadcn/ui, shadcn-vue and shadcn-svelte
-  components in all eight variants, in light and dark. It is separate from the ODS variant named `shadcn`.
-- **UnoCSS preset** — `@osmova/design-system/unocss` exports `presetOds()`, which gives `presetWind4()` the utilities and
-  variants of the Tailwind theme. `@unocss/preset-wind4` is an optional peer dependency.
-- **Headless library examples** — `apps/sandbox-headless` styles Radix, Base UI and Reka UI parts with the ODS Tailwind
-  classes only, from one shared file of class strings. They are examples to copy: there is no new package entry.
 - **Field label positions in every variant** — `ods-field--label-top`, `--label-border` and `--label-inside` on a field,
   `ods-fields--label-*` on a form or the body. `--label-static` and `--label-animated` turn the label motion off or on.
   `ods-field--float` and `ods-field--stacked-animated`, which only worked in `win`, now work everywhere.
@@ -30,7 +39,8 @@ else is about `@osmova/quasar-design-system`: there, **shadcn** is the ODS varia
 ### Changed
 
 - **Field labels no longer sit squeezed inside the control by default** (`default`, `one`, `term`, `glass`, `zen`, `ink`).
-  `outlined` fields carry the label across the top border; other styles, and all `ink` fields, have it above the control
+  `outlined` fields carry the label across the top border, or above the control when they sit on a role-coloured surface
+  or have a role `bg-color`; other styles, and all `ink` fields, have it above the control
   and are about 24px taller. Labelled controls now have the height of unlabelled ones, give or take a few pixels for
   dense fields and chips. Add `ods-fields--label-inside` to the body to keep the old position. `--ods-field-float-top`
   no longer moves these labels.
@@ -53,10 +63,16 @@ else is about `@osmova/quasar-design-system`: there, **shadcn** is the ODS varia
 
 ### Fixed
 
-- **Pale control edges on Nuxt UI, `ink` and `zen`** — FileUpload, Listbox, ChatPrompt and radio or checkbox cards with a hidden indicator now have an edge of 3:1 or more; dividers, cards and tables stay light.
 - **shadcn**: the label of a disabled field lines up with the other labels.
-- A field label is readable on a `bg-primary` or other role-coloured surface (**win**, **shadcn**), and inside a field
-  with a role `bg-color`.
+- A field label, in error or not, is readable on a `bg-primary` or other role-coloured surface, and inside a field with a
+  role `bg-color`. On such a surface an error shows on the edge and the icon, not in the colour of the label or message. This covers surfaces
+  inside the themed root; in `win`, a role colour on the root itself keeps its earlier text colours.
+- **ink**: an app class whose name only starts like a palette colour, such as `bg-light-panel`, no longer turns its text over.
+- A field label above its control is also readable on Quasar palette colours such as `bg-white` in dark mode, `bg-red` or `bg-blue-10`.
+- Hints and error messages are readable on a role-coloured surface. So are the value, icons and placeholder of a field without a fill of its own
+  there, such as `standard`, and of a field with a role `bg-color`. An error icon from an icon font stays red.
+- A focused `standout` field is readable in dark mode (`one`, `term`, `shadcn`); it was near-white text on white.
+- **Forced colours**: the field edge no longer runs through a label across it.
 - **shadcn**: `shadow-text` starts with the value.
 - **glass**: a `standard` field keeps its text off the edge of its fill.
 - Large `QBreadcrumbs` text no longer overlaps when it wraps.
@@ -583,8 +599,7 @@ not published on its own and ships in this version.
 
 - **QWindow body scrolling**: `.qds-window__body` used `min-height: 100%` inside QWindow's wrapping
   `.row` body, so content taller than the window grew its flex line past it and was clipped with no
-  scroll. It now takes `height: 100%` of the definite-height native body, so it scrolls. Found in
-  Osmolab V2's quote window.
+  scroll. It now takes `height: 100%` of the definite-height native body, so it scrolls.
 
 ## [0.8.0] — 2026-10-20
 

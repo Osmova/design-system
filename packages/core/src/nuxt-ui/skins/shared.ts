@@ -21,3 +21,34 @@ export const DISABLED_ITEM = 'data-disabled:opacity-[var(--_ods-nx-disabled-opac
 // Checkbox and radio box: control stroke, the role stroke once checked (focus keeps its ring).
 export const CHECK_BASE = 'ring-[color:var(--_ods-nx-check-stroke,var(--ui-border-accented))] not-focus-visible:data-[state=checked]:ring-[color:var(--_ods-nx-check-stroke-on,var(--ui-border-accented))]'
 export const CHECK_LABEL = 'font-[number:var(--_ods-nx-check-label-weight,500)] text-[color:var(--_ods-nx-check-label-text,var(--ui-text))]'
+
+// Forced colours drop fills and shadows, rings included, and paint Nuxt Icon's masked glyphs in the page
+// colour: a real border, and a system colour for the glyph (an inline SVG follows the text colour already).
+export const FORCED_EDGE = 'forced-colors:border'
+export const FORCED_ICON = 'forced-colors:[&.iconify]:bg-[CanvasText]'
+
+// System colours survive forced colours: a state drawn as a fill, its mark or thumb, and a selected edge.
+export const FORCED_FILL = 'forced-colors:bg-[Highlight]!'
+export const FORCED_MARK = 'forced-colors:text-[color:HighlightText] forced-colors:[&.iconify]:bg-[HighlightText]'
+export const FORCED_DOT = 'forced-colors:after:bg-[HighlightText]'
+export const FORCED_SWITCH = 'forced-colors:data-[state=checked]:bg-[Highlight]'
+export const FORCED_THUMB = 'forced-colors:bg-[ButtonText] forced-colors:data-[state=checked]:bg-[HighlightText]'
+export const FORCED_TAB = 'forced-colors:border-b-2'
+// Thicker than the list border it sits on.
+export const FORCED_LINK_TAB_Y = 'forced-colors:h-[3px]'
+export const FORCED_LINK_TAB_X = 'forced-colors:w-[3px]'
+
+// Pill tabs: the thumb is inset by the list padding.
+export const TABS_PADDING = 'p-[var(--_ods-nx-tabs-padding,--spacing(1))]'
+export const TABS_INSET_Y = 'inset-y-[var(--_ods-nx-tabs-padding,--spacing(1))]'
+export const TABS_INSET_X = 'inset-x-[var(--_ods-nx-tabs-padding,--spacing(1))]'
+
+// A track keeps its full thickness: an outline takes no room.
+export const FORCED_TRACK = 'forced-colors:outline'
+// The chosen card, the current page and the active menu item draw a bar that takes no room.
+export const FORCED_CHECKED = 'forced-colors:relative forced-colors:has-data-[state=checked]:after:absolute forced-colors:has-data-[state=checked]:after:inset-x-1/4 forced-colors:has-data-[state=checked]:after:bottom-0.5 forced-colors:has-data-[state=checked]:after:h-[3px] forced-colors:has-data-[state=checked]:after:bg-[Highlight]'
+export const FORCED_CURRENT = 'forced-colors:relative forced-colors:aria-[current=page]:after:absolute forced-colors:aria-[current=page]:after:inset-x-1/4 forced-colors:aria-[current=page]:after:bottom-0.5 forced-colors:aria-[current=page]:after:h-[3px] forced-colors:aria-[current=page]:after:bg-[Highlight]'
+export const FORCED_ACTIVE = 'forced-colors:after:absolute forced-colors:after:inset-y-1.5 forced-colors:after:start-0.5 forced-colors:after:w-[3px] forced-colors:after:bg-[Highlight]'
+
+// Icon-only buttons take the control height as their width, except inside a field (each skin's css).
+export const SQUARE = 'aspect-[var(--_ods-nx-button-square,auto)] justify-center'

@@ -248,6 +248,10 @@ $native-formatted: ":has(+ :where(.q-field__native, .q-field__input):is(:autofil
 
   .ods-ui .q-field#{$ringed}:where(.q-field--highlighted) .q-field__control { @include focus.ring($edge: null); }
   .ods-ui .q-field:where(.q-field--filled, .q-field--standout):where(.q-field--highlighted) .q-field__control { background: var(--ods-field-bg); }
+  // Quasar paints this state white in dark mode.
+  :where(.ods-ui) .q-field--standout.q-field--dark.q-field--highlighted .q-field__control { background: var(--ods-field-fill); }
+  :where(.ods-ui) .q-field--standout.q-field--dark.q-field--highlighted:where(.q-field--focused) .q-field__control { background: var(--ods-field-bg); }
+  :where(.ods-ui) .q-field--standout.q-field--dark.q-field--highlighted:where(.ods-field--ghost:not(.q-field--focused)) .q-field__control { background: transparent; }
   .ods-ui .q-field#{$framed}:where(.q-field--highlighted) .q-field__control::before { border-color: var(--ods-stroke-focus); }
 
   .ods-ui .ods-field--ghost {
@@ -288,7 +292,8 @@ $native-formatted: ":has(+ :where(.q-field__native, .q-field__input):is(:autofil
   .ods-ui :is(.ods-field--positive, .ods-field--warning) .q-field__control:hover::before,
   .ods-ui :is(.ods-field--positive, .ods-field--warning).q-field--highlighted .q-field__control::before { border-color: var(--ods-field-tone); }
 
-  .ods-ui :is(.ods-field--positive, .ods-field--warning) :is(.q-field__bottom, .q-field__append :is(.q-icon, svg)) { color: var(--ods-field-tone-fg); }
+  .ods-ui .q-field__bottom { --_ods-field-message-ink: var(--_ods-label-ink); }
+  .ods-ui :is(.ods-field--positive, .ods-field--warning) :is(.q-field__bottom, .q-field__append :is(.q-icon, svg)) { color: var(--_ods-field-message-ink, var(--ods-field-tone-fg)); }
 
   .ods-ui .q-field--disabled.q-field--outlined .q-field__control { background: var(--ods-field-bg-disabled); }
   .ods-ui .q-field--disabled .q-field__control::before { border-color: var(--ods-field-stroke); }
@@ -298,11 +303,11 @@ $native-formatted: ":has(+ :where(.q-field__native, .q-field__input):is(:autofil
     padding: var(--ods-field-help-gap) 0 0;
     font-size: var(--ods-field-hint-size);
     line-height: var(--ods-line-height-caption);
-    color: var(--ods-fg-muted);
+    color: var(--_ods-label-ink, var(--ods-fg-muted));
   }
 
   .ods-ui .q-field .q-field__messages { line-height: inherit; }
-  .ods-ui .q-field--error .q-field__bottom { color: var(--ods-fg-negative); }
+  .ods-ui .q-field--error .q-field__bottom { color: var(--_ods-label-ink, var(--ods-fg-negative)); }
   .ods-ui .q-field--error .q-field__label { animation: none; }
 
   @media (min-width: 45rem) {

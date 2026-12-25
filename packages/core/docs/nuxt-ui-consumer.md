@@ -35,27 +35,27 @@ To test an unpublished commit, build the tarball from a checkout of this reposit
 ```bash
 pnpm install
 pnpm -C packages/core pack --pack-destination ../../.artifacts
-# -> .artifacts/osmova-design-system-1.0.0-alpha.2.tgz
+# -> .artifacts/osmova-design-system-1.0.0-alpha.3.tgz
 ```
 
 In the app, keep the file in the repository and add it by path (the fixture installs it from the same
 `vendor/` path):
 
 ```bash
-mkdir -p vendor && cp <path>/osmova-design-system-1.0.0-alpha.2.tgz vendor/
-pnpm add ./vendor/osmova-design-system-1.0.0-alpha.2.tgz
-# package.json: "@osmova/design-system": "file:vendor/osmova-design-system-1.0.0-alpha.2.tgz"
+mkdir -p vendor && cp <path>/osmova-design-system-1.0.0-alpha.3.tgz vendor/
+pnpm add ./vendor/osmova-design-system-1.0.0-alpha.3.tgz
+# package.json: "@osmova/design-system": "file:vendor/osmova-design-system-1.0.0-alpha.3.tgz"
 ```
 
 Only pnpm is tested; the `file:` specifier is standard, but npm, yarn and bun were not run.
 
-The package has no dependencies. Its peers are all optional: `vue` (for `/vue`), `tailwindcss` (for `./tailwind`) and
-`daisyui` (unused here); a Nuxt UI app has the first two already. `@nuxt/ui` is not a peer: nothing in the package imports Nuxt UI.
+The package has no dependencies. Its peers are all optional: `vue` (for `/vue`), `tailwindcss` (for `./tailwind`), and
+`daisyui` and `@unocss/preset-wind4` (both unused here); a Nuxt UI app has the first two already. `@nuxt/ui` is not a peer: nothing in the package imports Nuxt UI.
 
 **Updating the tarball.** Every build between two releases carries the same version. If you overwrite the file under the
 same name, `pnpm install --frozen-lockfile` answers "Already up to date" and keeps the old content in `node_modules`;
 a plain `pnpm install` reads the new file and rewrites the lockfile integrity. Prefer a new file name per build (for
-example with the commit: `osmova-design-system-1.0.0-alpha.2-<sha>.tgz`) and `pnpm add` it again, so the change shows
+example with the commit: `osmova-design-system-1.0.0-alpha.3-<sha>.tgz`) and `pnpm add` it again, so the change shows
 in `package.json` and the lockfile.
 
 ## 2. The four files
@@ -340,9 +340,10 @@ An app that copied the zen token CSS and mapped `--ui-*` by hand:
 
 ## 11. Not possible yet
 
-- **Zen component geometry.** Zen is theme level on Nuxt UI: colours, surfaces, borders and the control radius
-  follow ODS, while sizes, paddings and shapes stay Nuxt UI's. Component skins, which restyle geometry, cover only
-  `default` and `shadcn`; there is none for zen.
+- **Zen geometry on every component.** Without a skin, zen is theme level on Nuxt UI: colours, surfaces, borders and the
+  control radius follow ODS, while sizes, paddings and shapes stay Nuxt UI's. The optional zen skin (`nuxt-ui/skins/zen`
+  and its `.css`, see the package README) restyles the 18 Tier 1 components; the others stay theme level. The fixture's
+  `skinned/` files show the setup, and its last run checks it.
 - **Numbered palette shades** (section 9) and **nested light/dark regions** (section 5).
 - **Nuxt UI colour-mode components** (`UColorModeButton`…): not offered; ODS owns the mode.
 - **Installing from npm in CI**: the fixture installs the packed tarball. The npm copy of `1.0.0-alpha.1` passed the same
