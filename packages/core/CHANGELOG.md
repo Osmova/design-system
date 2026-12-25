@@ -10,6 +10,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 ### Added
 
 - **Token status** — each token in `tokens.json` is marked `stable`, `component` or `internal` in `$extensions.ods.status`.
+- **Explicit stylesheet paths** — `./tailwind/theme.css`, `./tailwind/dark.css` and `./daisyui/theme.css`, like the shadcn/ui and
+  Nuxt UI themes. Every adapter stylesheet now has a path ending in `.css`.
+
+### Deprecated
+
+- `./tailwind`, `./tailwind/dark` and `./daisyui` still work: use the `.css` paths above.
+- `./scss/themes/*` and `./scss/tokens/*` still work. They were always internal to the Quasar package, which now reads
+  `./internal/scss/*`. `./scss` is unchanged.
 
 ## [1.0.0-alpha.3] — 2026-12-25
 

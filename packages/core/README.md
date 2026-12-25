@@ -174,8 +174,8 @@ cancels a `ring-*` class on the same element; the shadcn/ui bridge does not have
 /* style.css */
 @import "@osmova/design-system/css";
 @import "tailwindcss";
-@import "@osmova/design-system/tailwind";
-@import "@osmova/design-system/tailwind/dark"; /* optional: `dark:` follows the active scheme */
+@import "@osmova/design-system/tailwind/theme.css";
+@import "@osmova/design-system/tailwind/dark.css"; /* optional: `dark:` follows the active scheme */
 ```
 
 Then start the controller: it sets the variant and scheme on `<html>`.
@@ -203,9 +203,9 @@ You need Tailwind CSS 4 and daisyUI 5.8 (5.8.3 or later). Turn off daisyUI's own
 @plugin "daisyui" {
   themes: false;
 }
-@import "@osmova/design-system/tailwind";
-@import "@osmova/design-system/tailwind/dark";
-@import "@osmova/design-system/daisyui";
+@import "@osmova/design-system/tailwind/theme.css";
+@import "@osmova/design-system/tailwind/dark.css";
+@import "@osmova/design-system/daisyui/theme.css";
 ```
 
 Start the controller as for [Tailwind](#tailwind-v4). daisyUI's components keep their own structure and take the ODS colours,
@@ -358,7 +358,7 @@ Radix, Base UI and Reka UI ship behaviour without styles, so they need no ODS ad
 ```css
 @import "@osmova/design-system/css";
 @import "tailwindcss";
-@import "@osmova/design-system/tailwind";
+@import "@osmova/design-system/tailwind/theme.css";
 ```
 
 Start the controller as in [Runtime](#runtime). The parts used here carry the same ARIA and data attributes in the three libraries, so one set of classes serves them all:
@@ -461,7 +461,7 @@ Import order matters: the bridge must come after Nuxt UI.
 @import "tailwindcss";
 @import "@nuxt/ui";
 @import "@osmova/design-system/css";
-@import "@osmova/design-system/tailwind";
+@import "@osmova/design-system/tailwind/theme.css";
 @import "@osmova/design-system/nuxt-ui/theme.css";
 ```
 
@@ -592,9 +592,9 @@ dividers are pencil-light (about 2.1:1 in light, 2.5:1 in dark). For full-ink di
 
 ## Sass
 
-`@osmova/design-system/scss` forwards the token value maps and the variant registry. The other `./scss/<module>`
-exports are adapter-internal: they serve the Quasar adapter's Sass, are not a stable API, and may change in any
-release.
+`@osmova/design-system/scss` forwards the token value maps and the variant registry. The `./internal/scss/*` exports
+serve the Quasar package's Sass: they are not a stable API and may change in any release. The same modules under
+`./scss/themes/*` and `./scss/tokens/*` are deprecated aliases.
 
 ## License
 

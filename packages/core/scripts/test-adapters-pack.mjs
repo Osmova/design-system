@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 
 const core = fileURLToPath(new URL('../', import.meta.url))
 const pkg = JSON.parse(readFileSync(join(core, 'package.json'), 'utf8'))
-const ENTRIES = ['./tailwind', './tailwind/dark', './daisyui', './daisyui/cdn.css', './nuxt-ui', './nuxt-ui/theme.css', './shadcn/theme.css', './unocss', './css', './tokens.json',
+const ENTRIES = ['./tailwind', './tailwind/dark', './daisyui', './tailwind/theme.css', './tailwind/dark.css', './daisyui/theme.css', './daisyui/cdn.css', './nuxt-ui', './nuxt-ui/theme.css', './shadcn/theme.css', './unocss', './css', './tokens.json',
   './nuxt-ui/skins/default', './nuxt-ui/skins/default.css', './nuxt-ui/skins/shadcn', './nuxt-ui/skins/shadcn.css', './nuxt-ui/skins/zen', './nuxt-ui/skins/zen.css']
 // `pnpm publish --dry-run` passes its flag down; the nested pack and installs must still write files.
 const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^p?npm_config_dry_run$/i.test(name)))
@@ -53,7 +53,7 @@ try {
   writeFileSync(join(full, 'index.html'), '<div class="bg-ods-primary rounded-ods-field h-ods-control-md ods-win:order-1 ods-dark:order-2 dark:order-3 btn btn-primary"></div>')
   writeFileSync(join(full, 'input.css'), [
     '@import "@osmova/design-system/css";', '@import "tailwindcss";', '@plugin "daisyui" { themes: false; }',
-    '@import "@osmova/design-system/tailwind";', '@import "@osmova/design-system/tailwind/dark";', '@import "@osmova/design-system/daisyui";',
+    '@import "@osmova/design-system/tailwind/theme.css";', '@import "@osmova/design-system/tailwind/dark.css";', '@import "@osmova/design-system/daisyui/theme.css";',
   ].join('\n'))
   run(join(full, 'node_modules/.bin/tailwindcss'), ['-i', 'input.css', '-o', 'out.css', '--minify'], full)
   const out = readFileSync(join(full, 'out.css'), 'utf8')

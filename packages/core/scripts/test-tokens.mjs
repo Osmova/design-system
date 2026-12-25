@@ -28,32 +28,18 @@ test('the Quasar build and publish check run the freshness check before compilin
   assert.equal(JSON.parse(read('package.json')).scripts['check:tokens'], 'node scripts/build-tokens.mjs --check')
 })
 
-// Adapter-internal Sass keys: a key added or removed must update this list.
-const SCSS_EXPORTS = {
-  './scss': './scss/_index.scss',
-  './scss/themes/default': './scss/themes/default.scss',
-  './scss/themes/fallbacks': './scss/themes/fallbacks.scss',
-  './scss/themes/osmova': './scss/themes/_osmova.scss',
-  './scss/themes/quasar-roles': './scss/themes/_quasar-roles.scss',
-  './scss/themes/shadcn': './scss/themes/_shadcn.scss',
-  './scss/themes/variant-emitter': './scss/themes/_variant-emitter.scss',
-  './scss/tokens/default': './scss/tokens/_default.scss',
-  './scss/tokens/roles': './scss/tokens/_roles.scss',
-  './scss/tokens/shadows': './scss/tokens/_shadows.scss',
-  './scss/tokens/variants/index': './scss/tokens/variants/_index.scss',
-  './scss/tokens/variants/shadcn': './scss/tokens/variants/_shadcn.scss',
-  './scss/tokens/variants/term': './scss/tokens/variants/_term.scss',
-  './scss/tokens/variants/win': './scss/tokens/variants/_win.scss',
-}
-
-test('the ./scss export keys are exactly the pinned list, and the Quasar forwards use each one', () => {
+test('the Quasar forwards use each ./internal/scss export, and each one forwards the same module as its old ./scss path', () => {
   const { exports } = JSON.parse(read('package.json'))
-  const scss = Object.fromEntries(Object.entries(exports).filter(([key]) => key === './scss' || key.startsWith('./scss/')))
-  assert.deepEqual(scss, SCSS_EXPORTS)
-  for (const target of Object.values(scss)) assert.ok(readFileSync(new URL(target, root)), target)
-  const forwarded = execFileSync('grep', ['-rhoE', "@forward '@osmova/design-system/scss[^']*'", fileURLToPath(new URL('../quasar/src', root))], { encoding: 'utf8' })
+  const internal = Object.keys(exports).filter((key) => key.startsWith('./internal/scss/')).sort()
+  const forwarded = execFileSync('grep', ['-rhoE', "@forward '@osmova/design-system/[^']*'", fileURLToPath(new URL('../quasar/src', root))], { encoding: 'utf8' })
     .trim().split('\n').map((line) => `.${line.slice("@forward '@osmova/design-system".length, -1)}`)
-  assert.deepEqual([...new Set(forwarded)].sort(), Object.keys(SCSS_EXPORTS).filter((key) => key !== './scss').sort())
+  assert.deepEqual([...new Set(forwarded)].sort(), internal)
+  assert.deepEqual(internal.map((key) => key.replace('./internal/', './')), Object.keys(exports).filter((key) => key.startsWith('./scss/')).sort())
+  for (const key of internal) {
+    const [, target] = read(exports[key]).match(/^@forward '([^']+)';\n$/)
+    const old = new URL(exports[key.replace('./internal/', './')], root).pathname.replace(/\/_?([^/]+)\.scss$/, '/$1')
+    assert.equal(new URL(target, new URL(exports[key], root)).pathname, old, key)
+  }
 })
 
 test('the unknown-key guards reject a bad key coming from the JSON source', () => {

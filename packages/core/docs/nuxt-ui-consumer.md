@@ -151,7 +151,7 @@ stored scheme differs from the prerendered one.
 @import "tailwindcss";
 @import "@nuxt/ui";
 @import "@osmova/design-system/css/variants/zen";
-@import "@osmova/design-system/tailwind";
+@import "@osmova/design-system/tailwind/theme.css";
 @import "@osmova/design-system/nuxt-ui/theme.css";
 @import "@fontsource-variable/albert-sans";
 ```
