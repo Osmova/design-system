@@ -37,6 +37,7 @@ $native-action: ":where(a[href], button, input, select, textarea, summary, [cont
     --_ods-glass-role-quiet: color-mix(in srgb, var(--_ods-glass-surface-ink) 70%, var(--_ods-glass-role-fill));
     color: #{$ink};
   }
+  #{$glass}.ods-theme-light #{$role-fill} .bg-white { @include reset-ink; }
   @each $role in $roles {
     #{$glass} .bg-#{$role} {
       @if $role == dark {
@@ -179,13 +180,15 @@ $boxed: ':where(:not(.q-field--borderless, .ods-field--ghost))';
   }
   #{$glass} .q-field--focused .q-field__control { outline: var(--ods-focus-ring-width) solid #{$focus}; outline-offset: 2px; }
   #{$glass} .q-field--error { --ods-stroke-error: var(--_ods-glass-surface-ink, var(--ods-fg-negative)); }
-  #{$glass} .q-field--error :is(.q-field__bottom, .q-field__marginal) { color: var(--ods-stroke-error); }
+  #{$glass} .q-field--error .q-field__marginal { color: var(--ods-stroke-error); }
+  #{$glass} .q-field--error .q-field__bottom { color: var(--_ods-label-ink, var(--ods-stroke-error)); }
   #{$glass} .q-field .q-field__focusable-action:focus-visible { --_ods-clear-ring: #{$focus}; }
   #{$glass} .q-field--labeled .q-field__label { color: var(--_ods-glass-surface-ink, var(--_ods-glass-field-label)); font-weight: var(--ods-font-weight-medium); }
   #{$glass} .q-field :is(.q-field__prefix, .q-field__suffix),
   #{$glass} .q-field :is(.q-field__native, .q-field__input)::placeholder { color: var(--_ods-glass-surface-ink, var(--_ods-glass-field-label)); }
   #{$glass} .q-field :is(.q-field__native, .q-field__input) { color: var(--_ods-glass-surface-ink, var(--ods-fg-default)); }
-  #{$glass} .q-field :is(.q-field__marginal, .q-field__bottom):not(.q-field--error *) { color: var(--_ods-glass-surface-ink, var(--ods-fg-muted)); }
+  #{$glass} .q-field .q-field__marginal:not(.q-field--error *) { color: var(--_ods-glass-surface-ink, var(--ods-fg-muted)); }
+  #{$glass} .q-field .q-field__bottom:not(.q-field--error *) { color: var(--_ods-label-ink, var(--_ods-glass-surface-ink, var(--ods-fg-muted))); }
   #{$glass} .q-field .q-field__marginal :is(.q-icon, svg):not(.q-field--error *) { color: var(--_ods-glass-surface-ink, var(--ods-fg-muted)); }
   #{$glass} .q-field .ods-field__hint { color: var(--_ods-glass-surface-ink, var(--ods-field-description-color)); }
   #{$glass} .q-field .q-field__label::after { color: var(--_ods-glass-surface-ink, var(--ods-fg-negative)); }

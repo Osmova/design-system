@@ -106,7 +106,8 @@ Buttons follow a 24/32/40px scale (`size="sm"`, default, `size="lg"`); `dense` u
 ## Fields
 
 An `outlined` field carries its label across the top border; every other style, and all fields in `win`, `shadcn` and
-`ink`, have it above the control. Change it per field, or for every field below an element (a form, a page, `<body>`):
+`ink`, have it above the control. So does an `outlined` field on a role-coloured surface (`bg-primary`) or with a role
+`bg-color`, where one text colour cannot be read on both sides of the edge. Change it per field, or for every field below an element (a form, a page, `<body>`):
 
 | Position | On a field | On an ancestor |
 | --- | --- | --- |
@@ -128,8 +129,8 @@ A class on the field wins over one on an ancestor. Do not nest two `ods-fields--
 removes the transition. The older `ods-field--float` and `ods-field--stacked-animated` still work and match
 `label-border` and `label-inside` (in `win` they keep their 48px control).
 
-A label across the border hides it with the field's own fill. If you colour an `outlined` field yourself, with `bg-color`
-for example, set `--ods-field-bg` to the same colour on that field (`glass` does not use it).
+A label across the border hides it with the field's own fill. If you colour an `outlined` field with anything but a role
+colour, set `--ods-field-bg` to the same colour on that field (`glass` does not use it).
 
 In a `ods-field-group`, a joined button takes the height of the control. Leave `hint`, `counter` and error messages off
 the fields of a group, or show them below it.

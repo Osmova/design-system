@@ -14,8 +14,7 @@ const props = (css, qualifies = () => true) => {
   return names
 }
 
-// Actual var() reads from qs-notes d31884a, vendor/quasar-core. This list is
-// independent of ODS output and doesn't require that checkout to run.
+// Tokens a real consumer reads through var(), kept independent of the ODS output.
 const vendor = [
   'border', 'border-subtle',
   ...['primary', 'primary-dark', 'primary-light', 'secondary', 'accent', 'positive', 'negative', 'warning', 'info']

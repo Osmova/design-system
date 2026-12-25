@@ -154,7 +154,7 @@ $ease: var(--ods-motion-fast);
   #{$zen} .q-field--standout.q-field--focused .q-field__control { background: #{$raised}; box-shadow: #{$lift-1}, #{$edge}, #{$glow}; outline: 1px solid var(--ods-stroke-focus); outline-offset: -2px; }
   #{$zen} .q-field--standout.q-field--focused .q-field__control :is(.q-field__native, .q-field__input, .q-field__prefix, .q-field__suffix, .q-field__marginal) { color: inherit; }
   #{$zen} .q-field--standout.q-field--focused .q-field__control .q-field__label { color: color-mix(in srgb, currentColor calc(var(--_ods-lb-inside, 0) * 100%), var(--_ods-lb-ink)); }
-  #{$zen} .q-field--standout.q-field--focused.q-field--error .q-field__control .q-field__label { color: color-mix(in srgb, currentColor calc(var(--_ods-lb-inside, 0) * 100%), var(--ods-fg-negative)); }
+  #{$zen} .q-field--standout.q-field--focused.q-field--error .q-field__control .q-field__label { color: color-mix(in srgb, currentColor calc(var(--_ods-lb-inside, 0) * 100%), var(--_ods-lb-error, var(--ods-fg-negative))); }
   @each $role in $roles {
     #{$zen} .q-field--standout.q-field--focused .q-field__control.bg-#{$role} :is(.q-field__native, .q-field__input, .q-field__prefix, .q-field__suffix, .q-field__marginal) { color: var(--ods-text-on-#{$role}); }
   }
@@ -531,6 +531,8 @@ $ease: var(--ods-motion-fast);
     }
   }
   #{$zen} #{$painted-surface}.bg-dark { --_ods-zen-surface-ink: white; --_ods-zen-surface-fill: var(--q-dark, #1d1d1d); }
+  #{$zen} #{$role-fill} .bg-white { --_ods-zen-surface-ink: initial; --_ods-zen-surface-fill: initial; }
+  #{$zen}.ods-theme-dark #{$role-fill} .bg-white { --_ods-zen-surface-ink: black; }
   #{$zen} .q-bar.q-bar--dark { color: var(--ods-bar-dark-fg); background: var(--ods-bar-dark-bg); }
   #{$zen} .q-bar--dark:not(#{$role-fill}, .bg-transparent) { --_ods-zen-surface-ink: var(--ods-bar-dark-fg); --_ods-zen-surface-fill: var(--ods-bar-dark-bg); }
   #{$zen} #{$painted-surface} { @include importance.declarations { color: #{$surface-ink} !important; } }

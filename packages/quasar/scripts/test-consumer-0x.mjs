@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Installs the 0.x consumer fixture twice, outside the workspace:
-// 1. as written, on the published 0.12.1 package: the build passes and the runtime writes a stored preference;
+// 1. as written, on the published 0.14.0 package: the build passes and the runtime writes a stored preference;
 // 2. migrated with scripts/rename-prefix.mjs --dir, on the packed core and Quasar tarballs: the Node checks read
-//    the 0.12.1 record unchanged, every SCSS export compiles from node_modules, and the Vite build passes.
-// Usage: test-consumer-0x.mjs [--keep]   (needs the npm registry for 0.12.1 and the shared tools)
+//    the 0.14.0 record unchanged, every SCSS export compiles from node_modules, and the Vite build passes.
+// Usage: test-consumer-0x.mjs [--keep]   (needs the npm registry for 0.14.0 and the shared tools)
 import { execFileSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -15,7 +15,7 @@ import { renameText } from '../../../scripts/rename-prefix.mjs'
 const QUASAR = fileURLToPath(new URL('..', import.meta.url))
 const REPO = join(QUASAR, '../..')
 const FIXTURE = join(QUASAR, 'tests/consumer-0x')
-const BASELINE = '0.12.1'
+const BASELINE = '0.14.0'
 const tool = (name) => JSON.parse(readFileSync(join(QUASAR, 'node_modules', name, 'package.json'), 'utf8')).version
 const TOOLS = Object.fromEntries(['quasar', 'vue', 'sass', 'vite'].map((name) => [name, tool(name)]))
 const keep = process.argv.includes('--keep')
