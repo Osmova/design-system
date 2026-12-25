@@ -447,6 +447,27 @@ for (const variant of ['default', 'win', 'ink', 'one', 'term', 'shadcn', 'zen', 
   })
 }
 
+for (const variant of ['default', 'win', 'one', 'term', 'shadcn'] as const) {
+  test(`${variant}: a surface with its own fill gives a field its usual ink back`, async ({ page }) => {
+    await page.goto('/#forms')
+    await applyTheme(page, 'dark', variant)
+    const inks = await page.evaluate(() => {
+      const ink = (outer: string, inner: string) => {
+        const box = document.createElement('div')
+        box.className = outer
+        box.innerHTML = `<div class="${inner}"><label class="q-field q-field--filled q-field--labeled q-field--float qds-field--label-top"><div class="q-field__inner"><div class="q-field__control"><div class="q-field__control-container"><div class="q-field__label" style="transition: none">Label</div></div></div></div></label></div>`
+        document.body.append(box)
+        const color = getComputedStyle(box.querySelector('.q-field__label')!).color
+        box.remove()
+        return color
+      }
+      const surfaces = ['q-card', 'q-toolbar', 'q-header', 'qds-surface', 'qds-surface-muted', 'qds-glass', 'q-carousel']
+      return ['bg-primary', 'bg-red', 'bg-white'].flatMap((outer) => surfaces.map((inner) => [`${outer} ${inner}`, ink(outer, inner) === ink('', inner)]).concat([[`${outer} own`, ink(outer, 'app-bg-hero') === ink(outer, '')]]))
+    })
+    expect(inks.filter(([, same]) => !same)).toEqual([])
+  })
+}
+
 test('default: a field in a floating header reads on the bar, not on the header colour', async ({ page }) => {
   await page.goto('/#forms')
   await applyTheme(page, 'light', 'default')

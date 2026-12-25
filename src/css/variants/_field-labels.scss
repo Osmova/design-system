@@ -1,4 +1,5 @@
 @use 'sass:list';
+@use 'sass:map';
 @use '../selectors';
 @use '../components/field';
 @use '../../tokens/roles';
@@ -17,7 +18,8 @@ $top: ':is(.qds-field--label-top, .qds-fields--label-top :not(.qds-field--label-
 
 $role-surfaces: ('.bg-dark',);
 // Surfaces that paint their own fill, so a role around them no longer reaches their labels.
-$painted: '.q-card, .qds-card, .qds-surface, .qds-surface-muted, .q-banner, .q-menu, .q-dialog__inner, .q-select__dialog, .q-drawer__content, .q-uploader, .q-table__card, .q-stepper, [class*="bg-"]';
+$painted: '.q-card, .qds-card, .qds-surface, .qds-surface-muted, .q-banner, .q-menu, .q-dialog__inner, .q-select__dialog, .q-drawer__content, .q-uploader, .q-table__card, .q-stepper, .q-carousel, .qds-glass, .qds-surface-brand, .qds-surface-focus, [class^="bg-"], [class*=" bg-"]';
+$text-surfaces: '.qds-surface, .qds-surface-muted';
 @each $role in roles.$names { $role-surfaces: list.append($role-surfaces, '.bg-#{$role}', $separator: comma); }
 
 // Quasar palette shades that need white text, and the pale ones where light-theme text already reads.
@@ -40,6 +42,10 @@ $pale-shades: (
 }
 $deep: shades($deep-shades, ('.bg-black',));
 $pale: shades($pale-shades, ('.bg-white',));
+$shades: shades((), ('.bg-white', '.bg-black'));
+@each $hue in map.keys($deep-shades) { $shades: list.join($shades, shades((#{$hue}: '' 1 2 3 4 5 6 7 8 9 10 11 12 13 14), ()), $separator: comma); }
+@each $hue in (lime, yellow, amber, orange) { $shades: list.join($shades, shades((#{$hue}: '' 1 2 3 4 5 6 7 8 9 10 11 12 13 14), ()), $separator: comma); }
+// As ancestors these may match too much: without an ink set above, their rules fall back to the usual colours.
 $palette: ('.bg-white', '.bg-black');
 @each $hue in $hues { $palette: list.append($palette, '[class*="bg-#{$hue}"]', $separator: comma); }
 $inked: list.join($role-surfaces, $palette, $separator: comma);
@@ -203,9 +209,18 @@ $soft-banner: (positive, negative, warning, info);
   }
   .qds-ui .bg-dark { --_qds-label-ink: white; @include lift; }
   @each $theme, $plain in (light: $pale, dark: ('.bg-black', '.bg-grey-10')) {
-    .qds-ui.qds-theme-#{$theme} :is(#{$palette}):not(.q-field__control, #{$plain}) { --_qds-label-ink: black; @include lift; }
-    .qds-ui.qds-theme-#{$theme} :is(#{$deep}):not(.q-field__control, #{$plain}) { --_qds-label-ink: white; }
+    $black: ();
+    $white: ();
+    @each $shade in $shades {
+      @if not list.index($plain, $shade) {
+        @if list.index($deep, $shade) { $white: list.append($white, $shade, $separator: comma); }
+        @else { $black: list.append($black, $shade, $separator: comma); }
+      }
+    }
+    .qds-ui.qds-theme-#{$theme} :is(#{$black}):not(.q-field__control) { --_qds-label-ink: black; @include lift; }
+    .qds-ui.qds-theme-#{$theme} :is(#{$white}):not(.q-field__control) { --_qds-label-ink: white; @include lift; }
   }
+  .qds-ui :is(#{$inked}) :is(#{$text-surfaces}):not([class^="bg-"], [class*=" bg-"]) { --_qds-label-ink: var(--qds-text); @include lift(false); }
   // A joined button can carry a role fill of its own, so it reads the group's switches.
   .qds-ui { --_qds-label-join-size: auto; }
   .qds-ui .qds-field-group { --_qds-lb-join: var(--_qds-label-join); --_qds-lb-join-size: var(--_qds-label-join-size); }
@@ -241,6 +256,7 @@ $soft-banner: (positive, negative, warning, info);
 
 @mixin styles {
   #{selectors.variant(glass)} .q-field { --_qds-lb-muted: var(--_qds-glass-surface-ink, var(--_qds-glass-field-label)); --_qds-lb-rest: var(--_qds-glass-surface-ink, var(--qds-fg-default)); --_qds-lb-error: var(--_qds-label-ink, var(--_qds-glass-surface-ink, var(--qds-fg-negative))); }
+  #{selectors.variant(glass)} :is(#{$inked}) :is(#{$palette}, .qds-surface-brand, .qds-surface-focus, .qds-glass) .q-field { --_qds-lb-error: var(--_qds-label-ink, var(--qds-fg-negative)); }
   #{selectors.variant(glass)} .q-field--outlined { --_qds-field-under: var(--_qds-glass-role-wash, var(--qds-field-label-bg)); --_qds-field-paint: transparent; }
   #{selectors.variant(glass)} .q-field--outlined.q-field--readonly { --_qds-field-paint: var(--_qds-glass-role-wash, var(--qds-bg-surface-2)); }
   #{selectors.variant(zen)} .q-field { --_qds-lb-muted: var(--qds-fg-muted); }
@@ -272,7 +288,7 @@ $soft-banner: (positive, negative, warning, info);
     }
 
     @if $name == ink {
-      #{$scope} :is(#{$palette}) .q-field--labeled.q-field--error .q-field__label { color: color-mix(in srgb, var(--_qds-lb-error) calc(var(--_qds-lb-up) * (1 - var(--_qds-lb-inside)) * 100%), var(--qds-fg-negative)); }
+      #{$scope} :is(#{$palette}, :is(#{$inked}) :is(#{$text-surfaces})) .q-field--labeled.q-field--error .q-field__label { color: color-mix(in srgb, var(--_qds-lb-error) calc(var(--_qds-lb-up) * (1 - var(--_qds-lb-inside)) * 100%), var(--qds-fg-negative)); }
     }
 
     // A joined button lines up with the control, not with a label above it.
@@ -295,6 +311,19 @@ $soft-banner: (positive, negative, warning, info);
     // A floating bar paints its own surface over the header's colour.
     @if not list.index((ink, glass), $name) {
       #{$scope} :is(.q-header, .q-footer).qds-floating > .q-toolbar:not([class*='bg-'])#{if(sass($name == default): ', #{$scope} .q-header:not(.qds-floating-off, .qds-floating-off *, .qds-inset) > .q-toolbar:not([class*="bg-"])'; else: '')} { --_qds-label-ink: initial; @include lift(false); }
+    }
+
+    // So does a bar without a colour of its own; in Ink and Glass it is transparent.
+    @if not list.index((ink, glass), $name) {
+      #{$scope} :is(.q-header, .q-footer, .q-toolbar:not(.q-header *, .q-footer *)):not([class*='bg-']) { --_qds-label-ink: initial; @include lift(false); }
+    }
+    @else if $name == ink {
+      #{$scope} :is(#{$inked}) .q-banner:not([class*='bg-']) { --_qds-label-ink: inherit; }
+    }
+
+    // Translucent here, so the colour behind still shows.
+    @if $name == term {
+      #{$scope} :is(#{$inked}) :is(.qds-surface-brand, .qds-surface-focus) { @each $switch in (ink, lift, box, join, join-size) { --_qds-label-#{$switch}: inherit; } }
     }
 
     // The other variants fill these controls themselves.
