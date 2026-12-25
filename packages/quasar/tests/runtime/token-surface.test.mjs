@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { test } from 'node:test'
 import postcss from 'postcss'
 import { ODS_TOKENS } from '../../dist/tokens/index.js'
@@ -87,27 +87,55 @@ test('consumer hook tokens stay unset: only the :root fallback may assign them',
   }
 })
 
-test('every --ods-* name in the whole CSS is a public token or listed in css-names.json, and no list entry is stale', () => {
+// Public-style names a stylesheet sets, reads, and reads through a var() without a fallback.
+function scanCss(css, { set, read, required }) {
+  const values = (text) => {
+    const code = text.replace(/\/\*[\s\S]*?\*\//g, '')
+    for (const [name] of code.matchAll(/(?<![\w-])--ods-[\w-]*/g)) read.add(name)
+    for (const [, name] of code.matchAll(/var\(\s*(--ods-[\w-]*)\s*\)/gi)) required.add(name)
+  }
+  css.walk((node) => {
+    if (node.type === 'decl') {
+      if (node.prop.startsWith('--ods-')) set.add(node.prop)
+      values(node.value)
+    } else if (node.type === 'atrule') {
+      if (node.name.toLowerCase() === 'property') { if (node.params.startsWith('--ods-')) set.add(node.params.trim()) }
+      else values(node.params)
+    }
+  })
+}
+
+const scanSource = (source) => [...source.matchAll(/(?<![\w-])--ods-[\w-]*/g)].map(([name]) => name)
+
+test('the name scan sees at-rules, any var() case and comments inside var()', () => {
+  const found = { set: new Set(), read: new Set(), required: new Set() }
+  scanCss(postcss.parse(`@property --ods-a { syntax: '*'; inherits: true }
+    @container style(--ods-b: 1) { x { --ods-c: VAR( /* note */ --ods-d ); color: var(--ods-e /* note */, red); transition: --ods-f 1s } }
+    y { --_ods-private: 1; color: var(--_ods-private) }`), found)
+  assert.deepEqual([...found.set], ['--ods-a', '--ods-c'])
+  assert.deepEqual([...found.read], ['--ods-b', '--ods-d', '--ods-e', '--ods-f'])
+  assert.deepEqual([...found.required], ['--ods-d'])
+  assert.deepEqual(scanSource("a ?? 'var(--ods-card-bgg)'; `--ods-color-${role}`; '--_ods-x'"), ['--ods-card-bgg', '--ods-color-'])
+})
+
+test('every --ods-* name in the whole CSS and the runtime sources is a public token or listed in css-names.json, and no list entry is stale', () => {
   const json = (path) => JSON.parse(readFileSync(new URL(path, root), 'utf8'))
   const names = json('src/tokens/css-names.json')
   const component = json('../core/dist/tokens/manifest.json').tokens.filter((t) => t.$extensions.ods.contract || t.$extensions.ods.status === 'component').map((t) => t.name)
   const inventory = new Set(ODS_TOKENS)
   const set = new Set(), read = new Set(), required = new Set()
-  const scan = (css) => css.walkDecls((decl) => {
-    if (decl.prop.startsWith('--ods-')) set.add(decl.prop)
-    for (const [, name, end] of decl.value.matchAll(/var\(\s*(--ods-[\w-]+)\s*([,)])/g)) {
-      read.add(name)
-      if (end === ')') required.add(name)
-    }
-  })
+  const scan = (css) => scanCss(css, { set, read, required })
   for (const path of [['index'], ['layered', 'index']]) scan(fromCompiled(...path))
   for (const scope of VARIANT_SCOPES) for (const path of [['variants'], ['layered', 'variants']]) scan(fromCompiled(...path, scope))
   for (const entry of ['qwindow', 'qwindow.layered']) scan(fromSource(`css/extensions/${entry}`))
+  const sources = readdirSync(new URL('src', root), { recursive: true }).filter((file) => /\.(ts|vue)$/.test(file))
+  assert.ok(sources.includes('qwindow.ts') && sources.includes('runtime/theme.ts'), sources.join())
+  for (const file of sources) for (const name of scanSource(readFileSync(new URL(`src/${file}`, root), 'utf8'))) read.add(name)
 
   const minus = (a, b) => [...a].filter((name) => !b.has(name)).sort()
   assert.deepEqual(minus(set, inventory), [...names.component, ...names.internal].sort(), 'names the CSS sets outside the token layer')
-  assert.deepEqual(minus(minus(read, inventory), set), names.optional.toSorted(), 'names the CSS reads but never sets')
+  assert.deepEqual(minus(minus(read, inventory), set), names.optional.toSorted(), 'names read but never set')
   assert.deepEqual(names.optional.filter((name) => required.has(name)), [], 'optional names need a var() fallback')
-  assert.deepEqual(minus(component, read), Object.keys(names.unread).sort(), 'component tokens no Quasar rule reads')
+  assert.deepEqual(minus(component, read), Object.keys(names.unread).sort(), 'component tokens Quasar never reads')
   for (const [name, reason] of Object.entries(names.unread)) assert.ok(reason, name)
 })

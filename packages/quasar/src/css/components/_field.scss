@@ -307,7 +307,7 @@ $native-formatted: ":has(+ :where(.q-field__native, .q-field__input):is(:autofil
   }
 
   .ods-ui .q-field .q-field__messages { line-height: inherit; }
-  .ods-ui .q-field--error .q-field__bottom { font-size: var(--ods-field-error-size); color: var(--_ods-label-ink, var(--ods-fg-negative)); }
+  .ods-ui .q-field--error .q-field__bottom { color: var(--_ods-label-ink, var(--ods-fg-negative)); }
   .ods-ui .q-field--error .q-field__label { animation: none; }
 
   @media (min-width: 45rem) {
