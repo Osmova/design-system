@@ -31,6 +31,8 @@ configureDesignSystem(app, { mode: 'system', variant: 'default', persist: true }
 ```
 
 `./css` holds the `default` variant only. For another one, import its stylesheet instead: see [Variants](#variants).
+A variant saved earlier in the browser wins over the `variant` option. If your app used another one before, load that one's
+stylesheet too (see the [guide](https://github.com/Osmova/quasar-design-system/blob/master/docs/guide.md#switching-variants-at-runtime)), or set a new `storageKey` to start fresh.
 
 This handles light, dark and system mode, keeps Quasar's dark mode in sync, and remembers the user's choice.
 

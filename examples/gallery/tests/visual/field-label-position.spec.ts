@@ -342,6 +342,79 @@ for (const variant of CANONICAL_VARIANTS) for (const mode of ['light', 'dark'] a
   })
 }
 
+for (const variant of CANONICAL_VARIANTS) for (const mode of ['light', 'dark'] as const) {
+  test(`${variant}/${mode}: a whole field reads on a role colour`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await page.goto('/#forms')
+    await applyTheme(page, mode, variant)
+    const measured = await page.evaluate(() => {
+      const still = document.createElement('style')
+      still.textContent = '#role-fields * { transition: none !important; animation: none !important }'
+      document.head.append(still)
+      const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true })!
+      const paint = (colors: string[]) => {
+        for (const color of ['white', ...colors]) { ctx.fillStyle = color; ctx.fillRect(0, 0, 1, 1) }
+        const [r, g, b] = [...ctx.getImageData(0, 0, 1, 1).data].map(v => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4))
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+      }
+      const contrast = (color: string, on: Element) => {
+        const fills: string[] = []
+        for (let node: Element | null = on; node; node = node.parentElement) fills.unshift(getComputedStyle(node).backgroundColor)
+        const [dark, light] = [paint(fills), paint([...fills, color])].sort((a, b) => a - b)
+        return (light + 0.05) / (dark + 0.05)
+      }
+      const host = document.createElement('div')
+      host.id = 'role-fields'
+      host.style.cssText = 'position: absolute; inset: 0 auto auto 0; z-index: 9999; width: 640px; background: var(--qds-bg-canvas)'
+      document.body.append(host)
+      const result: Record<string, number> = {}
+      const positions: Record<string, string[]> = { default: ['', ''], inside: ['qds-fields--label-inside', ''], animated: ['qds-fields--label-animated', ''], 'top-in-inside': ['qds-fields--label-inside', 'qds-field--label-top'] }
+      const states: Record<string, string[]> = { rest: [], focused: ['q-field--focused', 'q-field--highlighted'], error: ['q-field--error'] }
+      for (const style of ['outlined', 'filled', 'standout', 'standard']) for (const role of ['primary', 'negative', 'dark'])
+        for (const [position, [form, own]] of Object.entries(positions)) for (const [state, names] of Object.entries(states)) for (const filled of [true, false]) for (const target of ['surface', 'control']) {
+          const source = document.querySelector(`[data-test="qds-forms-variant-${style}-default"]`)!
+          const field = (source.matches('.q-field') ? source : source.querySelector('.q-field')!).cloneNode(true) as HTMLElement
+          field.classList.toggle('q-field--float', filled || state === 'focused')
+          field.classList.add(...names, ...(own ? [own] : []))
+          field.querySelector('.q-field__bottom')?.remove()
+          field.querySelector('.q-field__inner')!.insertAdjacentHTML('beforeend', '<div class="q-field__bottom row"><div class="q-field__messages col">Message</div></div>')
+          const control = field.querySelector('.q-field__control')!
+          const box = document.createElement('div')
+          if (target === 'surface') box.className = `bg-${role} text-white`
+          else control.classList.add(`bg-${role}`)
+          box.append(field)
+          const wrap = document.createElement('div')
+          wrap.className = form
+          wrap.append(box)
+          host.append(wrap)
+          const label = field.querySelector('.q-field__label')!
+          const [l, c] = [label.getBoundingClientRect(), control.getBoundingClientRect()]
+          const id = [style, role, target, position, state, filled ? 'value' : 'empty'].join(' ')
+          result[`${id}: label`] = contrast(getComputedStyle(label).color, l.top + l.height / 2 > c.top + 2 ? control : box)
+          result[`${id}: value`] = contrast(getComputedStyle(field.querySelector('.q-field__native')!).color, control)
+          result[`${id}: message`] = contrast(getComputedStyle(field.querySelector('.q-field__messages')!).color, box)
+          wrap.remove()
+        }
+      return result
+    })
+    expect(Object.keys(measured)).toHaveLength(1728)
+    // The default error red on its own light fill is 4.47:1 on any page.
+    expect(Object.entries(measured).filter(([, ratio]) => ratio < 4.45).map(([id, ratio]) => `${id} ${ratio.toFixed(2)}`)).toEqual([])
+  })
+}
+
+for (const variant of CANONICAL_VARIANTS) {
+  test(`${variant}: a focused standout field is not white in dark mode`, async ({ page }) => {
+    await page.goto('/#forms')
+    await applyTheme(page, 'dark', variant)
+    const field = page.locator('.q-field[data-test="qds-forms-variant-standout-default"], [data-test="qds-forms-variant-standout-default"] .q-field').first()
+    await field.locator('input').focus()
+    await expect(field).toHaveClass(/q-field--highlighted/)
+    await waitForThemePaint(page)
+    expect(await field.locator('.q-field__control').evaluate(control => getComputedStyle(control).backgroundColor)).not.toBe('rgb(255, 255, 255)')
+  })
+}
+
 test('an explicit border position wins on a role surface, and its strip matches a role fill', async ({ page }) => {
   await page.goto('/#forms')
   await applyTheme(page, 'light', 'default')

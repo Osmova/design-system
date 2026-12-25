@@ -190,6 +190,25 @@ $soft-banner: (positive, negative, warning, info);
   .qds-ui .qds-field--ghost { --_qds-field-under: transparent; --_qds-field-paint: transparent; }
 }
 
+// A control without a fill of its own, or with a role fill, shows its value and icons on the role colour.
+@mixin on-role($scope, $clear, $managed) {
+  $enabled: '.q-field:not(.q-field--disabled)';
+  $controls: '#{$scope} :is(#{$role-surfaces}) #{$enabled}:is(#{$clear}) .q-field__control', '#{$scope} #{$enabled} .q-field__control:is(#{$role-surfaces})';
+  @each $control in $controls {
+    #{$control} :is(.q-field__native, .q-field__input):nth-child(n) { color: var(--_qds-label-ink, var(--qds-fg-default)); }
+    #{$control} :is(.q-field__prefix, .q-field__suffix, .q-field__marginal, .q-field__marginal :is(.q-icon, svg)):nth-child(n),
+    #{$control} :is(.q-field__native, .q-field__input)::placeholder { color: var(--_qds-label-ink, var(--qds-fg-muted)); }
+  }
+  #{$scope} :is(#{$role-surfaces}) #{$enabled} > .q-field__marginal,
+  #{$scope} :is(#{$role-surfaces}) #{$enabled} > .q-field__marginal :is(.q-icon, svg) { color: var(--_qds-label-ink, var(--qds-fg-muted)); }
+
+  $label: '.q-field__control:not(#{$role-surfaces}) .q-field__label:nth-child(n):nth-child(n)';
+  #{$scope} :is(#{$role-surfaces}) #{$managed}:is(#{$clear}):not(.q-field--error, .q-field--disabled, .qds-field--start) #{$label} {
+    color: color-mix(in srgb, var(--_qds-lb-ink) calc(var(--_qds-lb-up) * var(--_qds-lb-above) * 100%), var(--_qds-label-ink, var(--_qds-lb-muted, var(--qds-fg-muted))));
+  }
+  #{$scope} :is(#{$role-surfaces}) #{$managed}.q-field--error:is(#{$clear}):not(.q-field--disabled, .qds-field--start) #{$label} { color: var(--_qds-label-ink, var(--qds-fg-negative)); }
+}
+
 @mixin styles {
   #{selectors.variant(glass)} .q-field { --_qds-lb-muted: var(--_qds-glass-surface-ink, var(--_qds-glass-field-label)); --_qds-lb-rest: var(--_qds-glass-surface-ink, var(--qds-fg-default)); --_qds-lb-error: var(--_qds-label-ink, var(--_qds-glass-surface-ink, var(--qds-fg-negative))); }
   #{selectors.variant(glass)} .q-field--outlined { --_qds-field-under: var(--_qds-glass-role-wash, var(--qds-field-label-bg)); --_qds-field-paint: transparent; }
@@ -234,8 +253,16 @@ $soft-banner: (positive, negative, warning, info);
     #{$scope} .qds-field-group:has(> #{$labelled}.qds-field--lg) > .q-btn { height: var(--qds-field-size-lg); }
 
     @if $own {
-      #{$scope} :is(#{$role-surfaces}) .q-field--labeled.q-field--error:not(#{$elsewhere}) .q-field__label:nth-child(n) { color: color-mix(in srgb, var(--_qds-lb-error) calc(var(--_qds-lb-up, 1) * 100%), var(--qds-fg-negative)); }
+      #{$scope} :is(#{$role-surfaces}) .q-field--labeled.q-field--error:is(:not(#{$elsewhere}), #{$top}) .q-field__label:nth-child(n) { color: color-mix(in srgb, var(--_qds-lb-error) calc(var(--_qds-lb-up, 1) * 100%), var(--qds-fg-negative)); }
       #{$scope} :is(#{$role-surfaces}) .q-field--labeled:not(.q-field--error, .q-field--disabled, #{$elsewhere}, #{$moving}) .q-field__label { color: var(--_qds-lb-ink); }
+    }
+
+    // The other variants fill these controls themselves.
+    @if not list.index((ink, zen, glass), $name) {
+      $clear: '.q-field--standard, .q-field--borderless, .qds-field--ghost:not(.q-field--focused)';
+      @if $name == shadcn { $clear: '#{$clear}, .q-field--outlined, .qds-theme-dark .q-field--highlighted'; }
+      @if $name == win { $clear: '#{$clear}, .qds-theme-dark .q-field--outlined:not(.q-field--focused)'; }
+      @include on-role($scope, $clear, $managed);
     }
 
     @if not $own {

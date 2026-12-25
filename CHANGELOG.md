@@ -10,8 +10,9 @@ Field labels get their own space, and stay readable on coloured surfaces.
 
 ### Breaking
 
-Field labels move and some fields grow by about 24px. To keep the 0.13 look, add `qds-fields--label-inside` to the
-`<body>` (or to a form). Details are under **Changed**. Also check these if you use them:
+Field labels move and some fields grow by about 24px. To keep the 0.13 look in `default`, `one`, `term`,
+`glass`, `zen` or `ink`, add `qds-fields--label-inside` to the `<body>` (or to a form). Leave it out in `win` and `shadcn`:
+their labels stay above the control. Details are under **Changed**. Also check these if you use them:
 
 - `--qds-field-size-labeled`, `--qds-field-size-dense-labeled` and `--qds-field-value-inset-block-*` now apply only to
   labels inside the control (except in `shadcn`), and `--qds-field-float-top` no longer applies to labels in `default`, `one`, `term`, `glass`, `zen` and `ink`.
@@ -45,7 +46,10 @@ Field labels move and some fields grow by about 24px. To keep the 0.13 look, add
 
 - **shadcn**: the label of a disabled field lines up with the other labels.
 - A field label, in error or not, is readable on a `bg-primary` or other role-coloured surface, and inside a field with a
-  role `bg-color`. On such a surface an error shows on the edge, icon and message, not in the label's colour.
+  role `bg-color`. On such a surface an error shows on the edge and the icon, not in the colour of the label or message.
+- Hints and error messages are readable on a role-coloured surface. So are the value, icons and placeholder of a field without a fill of its own
+  there, such as `standard`, and of a field with a role `bg-color`.
+- A focused `standout` field is readable in dark mode (`one`, `term`, `shadcn`); it was near-white text on white.
 - **Forced colours**: the field edge no longer runs through a label across it.
 - **shadcn**: `shadow-text` starts with the value.
 - **glass**: a `standard` field keeps its text off the edge of its fill.
