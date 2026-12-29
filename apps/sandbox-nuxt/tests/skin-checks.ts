@@ -13,9 +13,9 @@ export const skinClasses = (ui: Record<string, any>) => Object.values(ui).flatMa
 
 /** Class names in a compiled stylesheet's selectors, unescaped. */
 export function cssClasses(css: string) {
-  const unescape = (s: string) => s.replace(/\\([0-9a-fA-F]{1,6}) ?|\\(.)/g, (_, hex, ch) => (hex ? String.fromCodePoint(parseInt(hex, 16)) : ch))
+  const decodeClass = (s: string) => s.replace(/\\([0-9a-fA-F]{1,6}) ?|\\(.)/g, (_, hex, ch) => (hex ? String.fromCodePoint(parseInt(hex, 16)) : ch))
   const out = new Set<string>()
-  for (const m of css.matchAll(/\.((?:\\[0-9a-fA-F]{1,6} ?|\\.|[\w-])+)/g)) out.add(unescape(m[1]))
+  for (const m of css.matchAll(/\.((?:\\[0-9a-fA-F]{1,6} ?|\\.|[\w-])+)/g)) out.add(decodeClass(m[1]))
   return out
 }
 
@@ -26,7 +26,7 @@ export interface CssRule { chain: string[], decls: Array<[string, string]> }
  * at-rules, outermost first), so nested rules keep their parent selectors. Comments are dropped;
  * strings, escapes and parentheses are respected.
  */
-export function cssRules(css: string): CssRule[] {
+export function cssRules(source: string): CssRule[] {
   const out: CssRule[] = []
   const open: Array<CssRule & { prelude: string }> = []
   let buf = ''
@@ -37,7 +37,7 @@ export function cssRules(css: string): CssRule[] {
     if (open.length && i > 0 && buf.trim()) open[open.length - 1].decls.push([buf.slice(0, i).trim(), buf.slice(i + 1).trim()])
     buf = ''
   }
-  css = css.replace(/\/\*[\s\S]*?\*\//g, '')
+  const css = source.replace(/\/\*[\s\S]*?\*\//g, '')
   for (let i = 0; i < css.length; i++) {
     const ch = css[i]
     if (ch === '\\') { buf += ch + (css[++i] ?? ''); continue }
@@ -90,7 +90,7 @@ export interface CoexistTools {
 }
 
 const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
-const prop = (value: string) => (value === 'true' ? true : value === 'false' ? false : value)
+const prop = (value: string) => (['true', 'false'].includes(value) ? value === 'true' : value)
 
 /**
  * Every combination of the variant values the skins touch (set or use in a compound), others at their
@@ -117,6 +117,7 @@ function combinations(theme: any, configs: any[]) {
 /** Slot -> classes of one rendering (a slotless component renders `base`). */
 const render = (component: any, props: Record<string, unknown>) => {
   const r = component(props)
+  if (typeof r === 'string') return { base: r }
   const slots: Record<string, string> = typeof r === 'function' ? { base: r() ?? '' } : Object.fromEntries(Object.entries(r).map(([s, fn]) => [s, (fn as () => string)() ?? '']))
   return slots
 }

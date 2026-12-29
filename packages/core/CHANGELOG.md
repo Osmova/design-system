@@ -13,6 +13,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   `css/variant-only/<name>` for each variant you use, in any order. Every token resolves as with `css`. Do not combine
   two `css/variants/*` files: each carries the base, and the second overrides tokens of the first.
 
+### Changed
+
+- The Nuxt UI Zen skin adds role-tinted hover and pressed states, marks open and selected actions, and extends its styling to navigation, linked cards, slideovers and toasts.
+
 ### Fixed
 
 - **Pointer cursor on Nuxt UI** — `nuxt-ui/theme.css` gives every enabled action (buttons, menu items, options, tabs, checks
