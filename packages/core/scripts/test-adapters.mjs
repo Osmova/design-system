@@ -332,8 +332,8 @@ test('the Nuxt UI bridge draws the focus indicator of every Nuxt UI part from th
       'outline: var(--ods-focus-ring-width) solid var(--ods-stroke-focus)',
       'outline-offset: calc(var(--ods-focus-ring-width) * -1)',
     ]],
-    // Ink and zen: not under the pointer, where their wash is enough. Forced colours still paint it.
-    ['html:is([data-ods-variant=ink], [data-ods-variant=zen]) [data-slot=item]:is([role^=menuitem], [role=option]):not([data-disabled]):is(:focus-visible, [data-highlighted]:not(:focus, [data-state=open], [data-slot=root]:not(:has(:is(input, textarea, [contenteditable]):focus)) *, [role=listbox]:has([role=option]:focus) *)):hover', ['outline-color: transparent']],
+    // Ink and zen: not under a pointer that moved last (the Vue plugin's marker), where their wash is enough. Forced colours still paint it.
+    ['html:is([data-ods-variant=ink], [data-ods-variant=zen])[data-ods-pointer] [data-slot=item]:is([role^=menuitem], [role=option]):not([data-disabled]):is(:focus-visible, [data-highlighted]:not(:focus, [data-state=open], [data-slot=root]:not(:has(:is(input, textarea, [contenteditable]):focus)) *, [role=listbox]:has([role=option]:focus) *)):hover', ['outline-color: transparent']],
   ])
 })
 
