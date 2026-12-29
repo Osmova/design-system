@@ -1,18 +1,19 @@
 // Skin layer gates on the packed build: the skins coexist through twMerge, the built CSS holds the
 // merged skins' classes and nothing else, every var(--ods-*) the compiled skin rules read is a
-// manifest token, and private names are only the skins' --_ods-nx-* (architecture 4.3).
+// manifest token, and private names are only the skins' --_ods-nx-* and ink's drawings (architecture 4.3).
 import { readdirSync, readFileSync, realpathSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
 import { mergeSkins, odsTwMergeConfig } from '@osmova/design-system/nuxt-ui'
 import { defaultSkin } from '@osmova/design-system/nuxt-ui/skins/default'
+import { inkSkin } from '@osmova/design-system/nuxt-ui/skins/ink'
 import { shadcnSkin } from '@osmova/design-system/nuxt-ui/skins/shadcn'
 import { zenSkin } from '@osmova/design-system/nuxt-ui/skins/zen'
 import { compiledReads, coexistence, cssClasses, cssRules, skinClasses } from './skin-checks'
 import { evidence, read } from './support'
 
-const SKINS = [defaultSkin, shadcnSkin]
+const SKINS = [defaultSkin, inkSkin, shadcnSkin]
 // Classes only a skin layer (or an app override of it) produces.
 const MARKED = /_ods-nx-|(^|:)ods-(default|shadcn|win|ink|one|term|zen|glass):/
 
@@ -79,11 +80,11 @@ test('the compiled skin rules and variable scopes read manifest --ods-* tokens a
   const manifest = new Set(JSON.parse(read('@osmova/design-system/tokens.json')).tokens.map((t: { name: string }) => t.name))
   const skins = new Set(SKINS.flatMap((s) => skinClasses(s.ui)))
   const css = builtCss('.output')
-  const { reads, rules, scopes } = compiledReads(css, skins, ['default', 'shadcn'].map((v) => read(`@osmova/design-system/nuxt-ui/skins/${v}.css`)))
+  const { reads, rules, scopes } = compiledReads(css, skins, ['default', 'ink', 'shadcn'].map((v) => read(`@osmova/design-system/nuxt-ui/skins/${v}.css`)))
   expect(rules).toBeGreaterThan(0)
   expect(scopes, 'the skins\' variable scopes are in the built CSS').toBeGreaterThan(0)
   expect([...reads].filter((v) => v.startsWith('--ods-') && !manifest.has(v)), 'reads outside the token manifest').toEqual([])
-  expect([...reads].filter((v) => v.startsWith('--_ods-') && !v.startsWith('--_ods-nx-')), 'private reads outside --_ods-nx-*').toEqual([])
+  expect([...reads].filter((v) => v.startsWith('--_ods-') && !/^--_ods-(nx|ink)-/.test(v)), 'private reads outside --_ods-nx-* and the ink drawings').toEqual([])
   // Only the skins set --_ods-nx-*: no rule outside them in the built CSS declares one.
   const declared = cssRules(css).filter((r) => r.decls.some(([p]) => p.startsWith('--_ods-nx-')))
     .map((r) => r.chain.join(' ')).filter((chain) => ![...cssClasses(chain)].some((c) => skins.has(c)) && !/data-ods-variant=/.test(chain))

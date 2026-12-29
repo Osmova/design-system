@@ -1,7 +1,7 @@
 // Focus indicators (WCAG 2.2 SC 1.4.11): on every variant, palette (shadcn base colours and accents,
 // ink colours) and scheme, each control below focused from the keyboard shows an indicator of at
 // least 3:1. The indicator is what focus adds: the outline, or a box-shadow layer absent at rest (a
-// ring that appears or grows; zero-size layers excluded). It is compared with the page under the
+// ring that appears or grows; zero-size layers excluded), or the ink skin's drawn line. It is compared with the page under the
 // control and, when it touches the control (outline offset of 0 or less, or a shadow), with the
 // control's own fill. Computed styles do not prove that nothing clips the outline: the last tests
 // sample pixels, with author colours and in forced colours.
@@ -105,6 +105,17 @@ const paints = (target: Locator) => target.evaluate((el) => {
   if (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) {
     out.push({ colour: cs.outlineColor, css: `outline ${cs.outlineColor} ${cs.outlineWidth} ${cs.outlineOffset}`, touches: parseFloat(cs.outlineOffset) <= 0 })
   }
+  // The ink skin draws a field's line with a mask, on the trigger or on the wrapper of its input.
+  for (const box of el.matches('input, textarea') ? [el, el.parentElement!] : [el]) {
+    const line = getComputedStyle(box, '::after')
+    if (line.content !== 'none' && line.maskImage.includes('data:')) {
+      out.push({ colour: line.backgroundColor, css: `line ${line.backgroundColor} ${line.height} ${line.maskSize} ${line.maskImage.length}`, touches: true })
+    }
+  }
+  // It draws the box of a check or a radio the same way, on ::before.
+  const before = getComputedStyle(el, '::before')
+  const outlined = el.matches('[role=radio], [role=checkbox]') && before.content !== 'none' && before.maskImage.includes('data:')
+  if (outlined) out.push({ colour: before.backgroundColor, css: `line ${before.backgroundColor} ${before.maskImage.length}`, touches: true })
   // Each shadow layer whole (a ring that only grows on focus is an indicator too), keyed by its colour.
   let depth = 0
   let layer = ''
@@ -127,7 +138,7 @@ const paints = (target: Locator) => target.evaluate((el) => {
   }
   const page = layers.reduceRight((acc, c) => over(c, acc), [255, 255, 255])
   // Menu items paint their fill on ::before.
-  const own = [cs, getComputedStyle(el, '::before')].reduce((acc, s) => over(ods.rgba(s.backgroundColor), acc), page)
+  const own = [cs, ...(before.content === 'none' || outlined ? [] : [before])].reduce((acc, s) => over(ods.rgba(s.backgroundColor), acc), page)
   return { paints: out, page: `rgb(${page.join(' ')})`, own: `rgb(${own.join(' ')})`, error: ods.resolve('var(--ods-stroke-error)') as string }
 })
 type Paints = Awaited<ReturnType<typeof paints>>
@@ -196,7 +207,8 @@ for (const palette of PALETTES) {
           const got = await indicator(page, rest, c.onFill ? { ...focused, page: focused.own } : focused)
           report[name] = got
           expect.soft(got.ratio, `${name}: focus indicator ${got.added.map((a) => a.css).join(', ') || 'none'} on ${got.page}, fill ${got.own}`).toBeGreaterThanOrEqual(3)
-          if (c.inner) {
+          // Ink marks the focus of a ruled field by its bold line, without the outline.
+          if (c.inner && !(palette.record.variant === 'ink' && got.added.some((a) => a.css.startsWith('line') && a.ratio >= 3))) {
             // Same outline as a field that takes focus itself, not only a passing ratio.
             const outline = await target.evaluate((el, colour) => {
               const { ods } = window as any
@@ -209,7 +221,7 @@ for (const palette of PALETTES) {
           // A focused invalid field still shows the error colour, on its edge.
           const edges = await page.evaluate(([list, error, own]) => {
             const { same, contrast } = (window as any).ods
-            return list.filter((p) => p.css.startsWith('shadow') && p.css.includes('inset') && same(p.colour, error)).map((p) => contrast(p.colour, own) as number)
+            return list.filter((p) => (p.css.startsWith('line') || (p.css.startsWith('shadow') && p.css.includes('inset'))) && same(p.colour, error)).map((p) => contrast(p.colour, own) as number)
           }, [focused.paints, focused.error, focused.own] as const)
           expect.soft(Math.max(0, ...edges), `${name}: error edge ${focused.error} while focused, among ${focused.paints.map((p) => p.css).join(', ')}`).toBeGreaterThanOrEqual(3)
         }
@@ -324,7 +336,7 @@ for (const scheme of SCHEMES) {
           await settle(page)
           expect(await button.evaluate((el) => el.matches(':focus-visible')), `${variant} ${root} button focused`).toBe(true)
           const { paints: list, error } = await paints(field)
-          const edge = await page.evaluate(([layers, colour]) => layers.some((p) => p.css.startsWith('shadow') && p.css.includes('inset') && (window as any).ods.same(p.colour, colour)), [list, error] as const)
+          const edge = await page.evaluate(([layers, colour]) => layers.some((p) => (p.css.startsWith('line') || (p.css.startsWith('shadow') && p.css.includes('inset'))) && (window as any).ods.same(p.colour, colour)), [list, error] as const)
           expect.soft(edge, `${variant} ${root}: error edge ${error} among ${list.map((p) => p.css).join(', ')}`).toBe(true)
         }
       })

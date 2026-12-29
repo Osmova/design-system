@@ -2,6 +2,7 @@
 import { expect, test } from '@playwright/test'
 import { CONTROL, ODS } from '../playwright.config'
 import { defaultSkin } from '@osmova/design-system/nuxt-ui/skins/default'
+import { inkSkin } from '@osmova/design-system/nuxt-ui/skins/ink'
 import { shadcnSkin } from '@osmova/design-system/nuxt-ui/skins/shadcn'
 import { ROLES, SCHEMES, VARIANTS, bridgePairs, collect, diff, evidence, installHelpers, seed, snapshot, switchTo } from './support'
 
@@ -11,7 +12,7 @@ const ZEN_MUTED = 'color-mix(in srgb, var(--ods-text), var(--ods-text-muted))'
 const pairsOf = (variant: string) => pairs.map(([name, expr]): [string, string] => [name, variant === 'zen' && name === '--ui-text-muted' ? ZEN_MUTED : expr])
 // Rendered Nuxt UI parts that read a bridged variable at theme level: every variant whose skin does
 // not skin that component (the skin's own gates cover it there).
-const SKINS: Record<string, { ui: Record<string, unknown> }> = { default: defaultSkin, shadcn: shadcnSkin }
+const SKINS: Record<string, { ui: Record<string, unknown> }> = { default: defaultSkin, ink: inkSkin, shadcn: shadcnSkin }
 const skinned = (variant: string, component: string) => Boolean(SKINS[variant]?.ui[component])
 const COMPONENT: Record<string, string> = { btn: 'button', badge: 'badge', card: 'card', alert: 'alert' }
 const PAINT = [
