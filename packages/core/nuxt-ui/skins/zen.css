@@ -179,16 +179,17 @@
     --_ods-nx-tabs-thumb: var(--ods-bg-card);
     --_ods-nx-tabs-thumb-text: var(--ods-fg-strong);
     --_ods-nx-tabs-thumb-shadow: var(--ods-shadow-sm), var(--_ods-zen-edge);
-    --_ods-nx-tabs-thumb-sheen: var(--_ods-zen-sheen);
-    --_ods-nx-tabs-thumb-sheen-size: auto;
-    --_ods-nx-tabs-thumb-sheen-at: 0 0;
+    /* A short accent bar marks the active tab, over the sheen. */
+    --_ods-nx-tabs-thumb-sheen: linear-gradient(var(--ods-fg-accent), var(--ods-fg-accent)), var(--_ods-zen-sheen);
+    --_ods-nx-tabs-thumb-sheen-size: 1.25rem 2px, auto;
+    --_ods-nx-tabs-thumb-sheen-at: 50% calc(100% - 3px), 0 0;
     --_ods-nx-tabs-well: var(--_ods-zen-inset);
     --_ods-nx-tabs-active-weight: var(--ods-font-weight-semibold);
-    --_ods-nx-tabs-mark: 2px;
+    --_ods-nx-tabs-mark: 0px;
   }
 
   /* In the dark no shadow draws a light rim. Popups, the active tab and the current page are lighter than the card;
-     a popup has a soft edge, the active tab a short bar. */
+     a popup has a soft edge. */
   :where([data-ods-variant=zen][data-ods-scheme=dark]) {
     --_ods-nx-button-lift: var(--ods-shadow-sm);
     --_ods-nx-button-solid-shadow: var(--ods-shadow-sm);
@@ -214,10 +215,7 @@
     --_ods-nx-nav-current: var(--ods-shadow-sm);
     --_ods-nx-nav-current-bg: color-mix(in srgb, var(--ods-surface-3) 70%, var(--ods-surface-0));
     --_ods-nx-tabs-thumb: color-mix(in srgb, var(--ods-surface-3) 70%, var(--ods-surface-0));
-    --_ods-nx-tabs-mark: 0px;
     --_ods-nx-tabs-thumb-sheen: linear-gradient(var(--ods-fg-accent), var(--ods-fg-accent));
-    --_ods-nx-tabs-thumb-sheen-size: 1.25rem 2px;
-    --_ods-nx-tabs-thumb-sheen-at: 50% calc(100% - 3px);
     --_ods-nx-menu-bg: color-mix(in srgb, var(--ods-surface-3) 70%, var(--ods-surface-0));
     --_ods-nx-menu-stroke: var(--_ods-zen-rest-edge, color-mix(in srgb, var(--ods-stroke-strong) 32%, var(--ods-surface-0)));
     --_ods-nx-popup-bg: color-mix(in srgb, var(--ods-surface-3) 70%, var(--ods-surface-0));

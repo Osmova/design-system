@@ -552,7 +552,22 @@ for (const scheme of SCHEMES) {
     }
   })
 
-  if (scheme === 'dark') test('zen skin dark: no shadow or rim is lighter than the card, and a short bar marks the active tab', async ({ page }) => {
+  test(`zen skin ${scheme}: a short centred accent bar marks the active tab`, async ({ page }) => {
+    await open(page, scheme)
+    const thumb = page.locator('#s-tabs [data-slot=indicator]')
+    expect(await style(thumb, 'border-bottom-width'), 'no line along the thumb').toBe('0px')
+    expect((await style(thumb, 'background-size')).split(',')[0]).toBe('20px 2px')
+    expect((await style(thumb, 'background-position')).split(',')[0]).toMatch(/^50% /)
+    expect(await thumb.evaluate((el) => {
+      const { ods } = window as any
+      const css = getComputedStyle(el)
+      const bar = ods.resolve('var(--ods-fg-accent)')
+      const first = css.backgroundImage.slice(0, css.backgroundImage.indexOf('))'))
+      return { painted: first.startsWith('linear-gradient(') && first.includes(bar.slice(0, bar.indexOf(')'))), contrast: ods.contrast(bar, css.backgroundColor) >= 3 }
+    })).toEqual({ painted: true, contrast: true })
+  })
+
+  if (scheme === 'dark') test('zen skin dark: no shadow or rim is lighter than the card', async ({ page }) => {
     await open(page, 'dark')
     /** Shadow layers lighter than the card, but for the 1px ring that draws an edge. */
     const light = (name: string) => page.evaluate((name) => {
@@ -574,11 +589,6 @@ for (const scheme of SCHEMES) {
         await key.evaluate((el, name) => el.removeAttribute(name), name)
       }
     }
-    const thumb = page.locator('#s-tabs [data-slot=indicator]')
-    expect(await style(thumb, 'border-bottom-width'), 'no line along the thumb').toBe('0px')
-    expect(await style(thumb, 'background-size')).toBe('20px 2px')
-    const bar = (await style(thumb, 'background-image')).match(/gradient\((.+\)|[^,]+),/)?.[1] ?? ''
-    expect(await page.evaluate(([bar, bg]) => (window as any).ods.contrast(bar, bg) as number, [bar.slice(0, bar.indexOf(')') + 1), await style(thumb, 'background-color')])).toBeGreaterThanOrEqual(3)
   })
 
   test(`zen skin ${scheme}: text of the other parts reaches 4.5:1`, async ({ page }) => {

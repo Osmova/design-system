@@ -601,6 +601,19 @@ On the `ink` variant every role but `error` uses its single ink, so Nuxt UI colo
 dividers are pencil-light (about 2.1:1 in light, 2.5:1 in dark). For full-ink dividers, set
 `--ods-border: var(--ods-stroke-strong)` in an unlayered `html[data-ods-variant=ink]` rule.
 
+The page of a Nuxt UI app is plain: the bridge does not paint `--ods-backdrop`, the page background of the variant. On `zen`
+it is a soft gradient with a honey light in the top corner. To paint it, add to your unlayered CSS:
+
+```css
+body {
+  background: var(--ods-backdrop);
+  background-attachment: fixed;
+}
+```
+
+To paint it on the other variants and keep the zen page plain, add
+`[data-ods-variant=zen] { --ods-backdrop: var(--ods-surface-1); }`. Increased contrast does the same by itself.
+
 ## Sass
 
 `@osmova/design-system/scss` forwards the token value maps and the variant registry. The other `./scss/<module>`
