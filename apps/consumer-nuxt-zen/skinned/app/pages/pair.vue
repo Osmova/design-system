@@ -15,13 +15,23 @@ function merge(name: keyof typeof SETS) {
   for (const key of components) config.ui[key] = ui[key]
   merged.value = name
 }
+// The page, or one open popup or panel in its place. The test drives it through `window.pair`, since a panel covers the buttons.
+const part = ref('page')
+const toast = useToast()
+function show(name: string) {
+  part.value = name
+  if (name === 'toast') for (const color of ['success', 'error', 'neutral'] as const) toast.add({ title: 'Saved', description: 'Two pages kept.', color, duration: 0, actions: [{ label: 'Undo' }] })
+}
+onMounted(() => Object.assign(window, { pair: { merge, show, variant: (variant: 'zen' | 'ink') => ds.set({ variant }) } }))
 const colors = ['primary', 'success', 'warning', 'error', 'neutral'] as const
 const variants = ['solid', 'outline', 'soft', 'subtle', 'ghost', 'link'] as const
 const items = ['One', 'Two', 'Three']
+const options = [...items.map((label) => ({ label, value: label })), { label: 'Locked', value: 'Locked', disabled: true }]
 const tabs = [{ label: 'First' }, { label: 'Second' }]
 const nav = [{ label: 'Inbox', active: true }, { label: 'Archive' }]
-const menu = [{ label: 'Rename' }, { label: 'Locked', disabled: true }, { label: 'Delete', color: 'error' as const }]
+const menu = [{ label: 'Rename' }, { label: 'Move to', children: [{ label: 'Archive' }] }, { label: 'Pinned', active: true }, { label: 'Shown', type: 'checkbox' as const, checked: true }, { label: 'Locked', disabled: true }, { label: 'Delete', color: 'error' as const }]
 const inline = { portal: false, modal: false } as const
+const open = { portal: false, open: true } as const
 </script>
 
 <template>
@@ -31,7 +41,18 @@ const inline = { portal: false, modal: false } as const
       <button v-for="(_, name) in SETS" :id="`merge-${name}`" :key="name" type="button" @click="merge(name)">{{ name }}</button>
       <output id="merged">{{ merged }}</output>
     </nav>
-    <div id="pair" :key="merged" class="grid gap-5">
+    <div v-if="part === 'popups'" id="pair" :key="merged" class="grid grid-cols-3 gap-x-6 gap-y-56 pb-56">
+      <USelect v-bind="open" model-value="Two" value-key="value" :items="options" class="w-48" />
+      <USelectMenu v-bind="open" model-value="Two" value-key="value" :items="options" class="w-48" />
+      <UInputMenu v-bind="open" model-value="Two" value-key="value" :items="options" class="w-48" />
+      <UPopover v-bind="open"><UButton variant="outline">Popover</UButton><template #content><p class="p-4">A note.</p></template></UPopover>
+      <UTooltip v-bind="open" text="Rename" :kbds="['F2']"><UButton variant="soft">Tooltip</UButton></UTooltip>
+      <UCommandPalette :groups="[{ id: 'pages', label: 'Pages', items: items.map((label) => ({ label })) }]" />
+      <UContextMenu :items="menu" :modal="false"><p id="context">Right-click</p></UContextMenu>
+    </div>
+    <div v-else-if="part === 'modal'" id="pair" :key="merged"><UModal v-bind="open" title="Delete the page?" description="It cannot be restored."><template #body>Body</template><template #footer><UButton color="error">Delete</UButton></template></UModal></div>
+    <div v-else-if="part === 'slideover'" id="pair" :key="merged"><USlideover v-bind="open" title="Details" description="Of the page"><template #body>Body</template><template #footer><UButton>Close</UButton></template></USlideover></div>
+    <div v-else-if="part === 'page'" id="pair" :key="merged" class="grid gap-5">
       <div v-for="c in colors" :key="c" class="flex flex-wrap gap-3">
         <UButton v-for="v in variants" :key="v" :color="c" :variant="v">{{ c }} {{ v }}</UButton>
         <UButton :color="c" variant="ghost" icon="i-lucide-x" aria-label="Icon" />

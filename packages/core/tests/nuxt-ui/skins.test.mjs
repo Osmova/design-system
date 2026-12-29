@@ -116,9 +116,10 @@ test('a property the shared strings cover is spelled with them in every skin (sh
       if (first && owned.has(first)) assert.ok(sharedTokens.has(c), `${path}: ${c} re-spells a shared property (${first}); use shared.ts`)
     }
   }
-  // The default skin is built from them: every shared class appears in it.
+  // The default skin is built from them: every shared class appears in it, except the rows only ink and zen draw.
   const used = new Set(classes(SKINS.default).map(([, c]) => c))
-  for (const c of sharedTokens) assert.ok(used.has(c), `shared class ${c} is unused by the default skin`)
+  const rows = new Set(tokens(SHARED.ITEM_STATES))
+  for (const c of sharedTokens) assert.ok(used.has(c) || rows.has(c), `shared class ${c} is unused by the default skin`)
 })
 
 test('ODS utility names in skin classes are registered theme keys', () => {
@@ -212,5 +213,23 @@ test('ink-only classes fall back to a value that draws nothing in another varian
   for (const [path, c] of classes(inkSkin)) {
     if (others.has(c) || !/content-\[|\[(?:mask|border-image|position|overflow)/.test(c)) continue
     assert.match(c, /(?:,none|,static|,hidden)\)\]!?$|^focus-visible:before:\[mask:none\]$/, `${path}: ${c}`)
+  }
+})
+
+test('zen and ink: a class only one of them has reads no name the other sets', () => {
+  // Under the other variant it would paint there what that variant alone does not. These paint nothing in ink:
+  // a transparent fill, a link's fill (ink.css clears it) and the colour of a border without width. A field keeps its shadow.
+  const HARMLESS = /button-outline-fill,transparent|action-(wash|down),transparent|button-neutral-stroke,currentColor|field-(lift|focus),var/
+  for (const [mine, other] of [['zen', 'ink'], ['ink', 'zen']]) {
+    const names = defined(cssOf(other))
+    for (const [name, ui] of Object.entries(SKINS[mine].ui)) {
+      const own = (value) => new Set([...strings(value, '')].flatMap(([, s]) => tokens(s)))
+      const theirs = own(SKINS[other].ui[name] ?? {})
+      for (const c of own(ui)) {
+        if (theirs.has(c) || HARMLESS.test(c)) continue
+        const leaks = reads(c).filter((v) => names.has(v) && !v.startsWith('--_ods-nx-role-'))
+        assert.deepEqual(leaks, [], `${mine} ${name}: ${c} is painted by ${other}.css`)
+      }
+    }
   }
 })

@@ -131,6 +131,8 @@
     --_ods-nx-menu-item-hover: var(--ods-surface-warning-soft);
     --_ods-nx-popup-item-hover: var(--ods-surface-warning-soft);
     --_ods-nx-popup-item-selected: var(--ods-surface-brand-soft);
+    --_ods-nx-row-hover: var(--ods-surface-warning-soft);
+    --_ods-nx-row-selected: var(--ods-surface-brand-soft);
     --_ods-nx-nav-focus: solid;
     --_ods-nx-nav-inner: 0px;
     --_ods-nx-nav-current: var(--ods-shadow-sm), var(--_ods-zen-edge), inset 0 -2px var(--ods-stroke-strong);
@@ -145,6 +147,7 @@
     --_ods-nx-popup-item-px: 0.625rem;
     --_ods-nx-item-frame-radius: calc(var(--ods-radius-control) + 1px);
     --_ods-nx-tile-bg: var(--ods-bg-card);
+    --_ods-nx-toast-bg: var(--ods-bg-card);
     --_ods-nx-tile-hover: color-mix(in srgb, var(--ods-surface-warning-soft) 26%, var(--ods-bg-card));
     --_ods-nx-tile-radius: var(--ods-radius-lg);
     --_ods-nx-tile-shadow: var(--ods-shadow-8), var(--_ods-zen-edge);
@@ -221,6 +224,7 @@
     --_ods-nx-popup-bg: color-mix(in srgb, var(--ods-surface-3) 70%, var(--ods-surface-0));
     --_ods-nx-popup-stroke: var(--_ods-zen-rest-edge, color-mix(in srgb, var(--ods-stroke-strong) 32%, var(--ods-surface-0)));
     --_ods-nx-popup-item-selected: color-mix(in srgb, var(--ods-surface-brand-soft) 84%, var(--ods-stroke-strong));
+    --_ods-nx-row-selected: color-mix(in srgb, var(--ods-surface-brand-soft) 84%, var(--ods-stroke-strong));
   }
 
   @media (prefers-contrast: more), (forced-colors: active) {

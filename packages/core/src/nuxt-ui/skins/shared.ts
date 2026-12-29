@@ -17,6 +17,8 @@ export const FIELD_INVALID = 'ring-[color:var(--_ods-nx-field-invalid-stroke,var
 // Disabled dimming: on the part itself, or on a Reka item marked data-disabled.
 export const DISABLED = 'opacity-[var(--_ods-nx-disabled-opacity,0.75)]'
 export const DISABLED_ITEM = 'data-disabled:opacity-[var(--_ods-nx-disabled-opacity,0.75)]'
+// The row of a list or menu that is highlighted, open or chosen.
+export const ITEM_STATES = 'data-highlighted:not-data-disabled:before:bg-[color:var(--_ods-nx-popup-item-hover,color-mix(in_oklab,var(--ui-bg-elevated)_50%,transparent))] data-[state=open]:before:bg-[color:var(--_ods-nx-popup-item-hover,color-mix(in_oklab,var(--ui-bg-elevated)_50%,transparent))] aria-selected:before:bg-[color:var(--_ods-nx-popup-item-selected,transparent)] data-[state=checked]:before:bg-[color:var(--_ods-nx-popup-item-selected,transparent)]'
 
 // Checkbox and radio box: control stroke, the role stroke once checked (focus keeps its ring).
 export const CHECK_BASE = 'ring-[color:var(--_ods-nx-check-stroke,var(--ui-border-accented))] not-focus-visible:data-[state=checked]:ring-[color:var(--_ods-nx-check-stroke-on,var(--ui-border-accented))]'

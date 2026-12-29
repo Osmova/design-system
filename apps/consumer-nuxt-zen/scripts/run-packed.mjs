@@ -2,7 +2,9 @@
 // pinned Nuxt stack in a fresh directory, runs `nuxt generate` and the Playwright spec against the
 // static output. --controls then rebuilds without each of five lines (three imports, the two storage
 // options) and requires the spec to fail on the matching assertion. Last, the files of skinned/ are laid over the
-// app, main.css imports the zen and ink skins, and the rebuilt app runs skinned/tests only. The install is frozen to the committed lockfile unless --update-lock.
+// app, which is rebuilt four times: with zen alone and with ink alone, to record how each looks, then with both, in
+// each order, to compare. Every one loads css/base and its css/variant-only files, and runs skinned/tests only.
+// The install is frozen to the committed lockfile unless --update-lock.
 // Usage: run-packed.mjs [--update-lock] [--controls] [--keep] [--evidence <dir>] [-- <playwright args>]
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
@@ -85,10 +87,20 @@ try {
   }
   cpSync(join(app, 'skinned/app'), join(work, 'app'), { recursive: true })
   for (const spec of ['skin.spec.ts', 'pair.spec.ts']) cpSync(join(app, 'skinned/tests', spec), join(work, 'tests', spec))
-  appendFileSync(join(work, 'app/assets/main.css'), '@import "@osmova/design-system/nuxt-ui/skins/zen.css";\n@import "@osmova/design-system/nuxt-ui/skins/ink.css";\n')
-  run('pnpm', ['exec', 'nuxt', 'generate'])
   if (evidence) env.ODS_EVIDENCE = evidence
-  run('pnpm', ['exec', 'playwright', 'test', 'skin.spec.ts', 'pair.spec.ts'])
+  env.ODS_PAIR_REFERENCE = join(work, 'pair-reference')
+  const main = join(work, 'app/assets/main.css')
+  const plain = readFileSync(main, 'utf8')
+  const base = '@import "@osmova/design-system/css/variants/zen";\n'
+  assert.ok(plain.includes(base), 'main.css no longer imports css/variants/zen')
+  for (const [order, specs] of [[['zen'], ['pair.spec.ts']], [['ink'], ['pair.spec.ts']], [['zen', 'ink'], ['skin.spec.ts', 'pair.spec.ts']], [['ink', 'zen'], ['pair.spec.ts']]]) {
+    const lines = (path) => order.map((v) => `@import "@osmova/design-system/${path(v)}";\n`).join('')
+    writeFileSync(main, plain.replace(base, `@import "@osmova/design-system/css/base";\n${lines((v) => `css/variant-only/${v}`)}`) + lines((v) => `nuxt-ui/skins/${v}.css`))
+    console.log(`skinned app: ${order.join(' then ')}`)
+    run('pnpm', ['exec', 'nuxt', 'generate'])
+    env.ODS_PAIR_ALONE = order.length === 1 ? order[0] : ''
+    run('pnpm', ['exec', 'playwright', 'test', ...specs])
+  }
 } finally {
   if (flags.includes('--keep')) console.log(`fixture kept in ${work}`)
   else rmSync(work, { recursive: true, force: true })

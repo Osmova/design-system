@@ -12,7 +12,6 @@
     --_ods-nx-focus-width: var(--ods-focus-ring-width);
     --_ods-nx-focus-edge: transparent;
 
-    --_ods-nx-shadow-color: transparent;
     --_ods-nx-button-radius: 10px;
     --_ods-nx-button-disabled-opacity: 0.55;
     --_ods-nx-button-px: calc(var(--ods-button-padding-inline) + 0.125rem);
@@ -32,11 +31,12 @@
     --_ods-nx-button-outline-fill: transparent;
     --_ods-nx-button-outline-hover: transparent;
     --_ods-nx-button-outline-stroke: transparent;
-    --_ods-nx-button-plain-fill: var(--ods-surface-brand-soft);
-    --_ods-nx-button-plain-hover: var(--_ods-ink-wash-strong);
-    --_ods-nx-button-plain-pressed: var(--_ods-ink-shade-strong);
+    --_ods-nx-action-fill: var(--ods-surface-brand-soft);
+    --_ods-nx-action-hover: var(--_ods-ink-wash-strong);
+    --_ods-nx-action-pressed: var(--_ods-ink-shade-strong);
     --_ods-nx-button-ghost-hover: transparent;
-    --_ods-nx-button-word-hover: transparent;
+    --_ods-nx-action-wash: transparent;
+    --_ods-nx-action-down: var(--ods-surface-brand-soft);
     --_ods-nx-button-underline: var(--_ods-ink-on);
     --_ods-nx-button-underline-mask: var(--_ods-ink-stroke) 0 0 / 100% 100% no-repeat;
     --_ods-nx-button-circle-mask: var(--_ods-ink-enso) 50% / contain no-repeat;
@@ -98,6 +98,7 @@
     --_ods-nx-check-fill: transparent;
     --_ods-nx-check-neutral: transparent;
     --_ods-nx-check-neutral-on: var(--ods-fg-strong);
+    --_ods-nx-choice-stroke: var(--ods-stroke-strong);
     --_ods-nx-check-label-weight: var(--ods-font-weight-regular);
     --_ods-nx-check-label-text: var(--ods-fg-default);
     --_ods-nx-switch-track: transparent;
@@ -133,7 +134,8 @@
     --_ods-nx-alert-plain: var(--ods-surface-brand-soft);
     --_ods-nx-alert-stroke: transparent;
     --_ods-nx-note-ring: 0px;
-    --_ods-nx-note-radius: 13px;
+    --_ods-nx-toast-radius: 13px;
+    --_ods-nx-toast-bg: var(--ods-surface-0);
     --_ods-nx-progress-track: var(--_ods-ink-wash-strong);
     --_ods-nx-slider-track: var(--_ods-ink-wash-strong);
 
@@ -145,13 +147,14 @@
     --_ods-nx-popup-frame: var(--_ods-ink-sheet) 20 28 28 20 / 20px 28px 28px 20px / 4px 12px 12px 4px round;
     --_ods-nx-popup-ring: 0px;
     --_ods-nx-popup-bg: var(--ods-surface-0);
+    --_ods-nx-popup-shadow: 0 0 #0000;
     --_ods-nx-popup-radius: 11px;
-    --_ods-nx-popup-forced: 1px;
     --_ods-nx-popup-padding: 0.375rem;
     --_ods-nx-option-wash: var(--_ods-ink-wash) 0 0 / 100% 100% no-repeat;
-    --_ods-nx-option-radius: 7px;
+    --_ods-nx-item-frame-radius: 7px;
+    --_ods-nx-popup-item-hover: var(--ods-surface-brand-soft);
+    --_ods-nx-popup-item-selected: var(--_ods-ink-wash-strong);
     --_ods-nx-option-min-h: var(--ods-menu-item-min-height);
-    --_ods-nx-option-hover: var(--ods-surface-brand-soft);
     --_ods-nx-option-chosen: var(--_ods-ink-wash-strong);
     --_ods-nx-option-frame: var(--_ods-ink-frame) 14 / 14px / 0 stretch;
     --_ods-nx-option-frame-radius: 10px;
@@ -186,9 +189,10 @@
     --_ods-nx-dialog-radius: 11px;
     --_ods-nx-dialog-stroke: transparent;
     --_ods-nx-dialog-shadow: 0 0 #0000;
-    --_ods-nx-slideover-overlay: color-mix(in srgb, var(--ods-surface-1) 74%, transparent);
+    --_ods-nx-panel-overlay: color-mix(in srgb, var(--ods-surface-1) 74%, transparent);
     --_ods-nx-slideover-gap: var(--ods-space-sm);
     --_ods-nx-slideover-ring: 0px;
+    --_ods-nx-slideover-radius: 11px;
     --_ods-nx-slideover-top: var(--_ods-ink-frame-bold) 14 / 14px / 16px 16px 2px stretch;
     --_ods-nx-slideover-right: var(--_ods-ink-frame-bold) 14 / 14px / 16px 16px 16px 2px stretch;
     --_ods-nx-slideover-bottom: var(--_ods-ink-frame-bold) 14 / 14px / 2px 16px 16px stretch;
@@ -249,11 +253,7 @@
     --_ods-nx-button-soft-fill: var(--ods-surface-brand-soft);
     --_ods-nx-button-soft-hover: var(--_ods-ink-wash-strong);
     --_ods-nx-button-soft-pressed: var(--_ods-ink-shade-strong);
-    --_ods-nx-button-subtle-fill: var(--ods-surface-brand-soft);
-    --_ods-nx-button-subtle-hover: var(--ods-surface-brand-soft);
-    --_ods-nx-button-subtle-pressed: var(--_ods-ink-wash-strong);
     --_ods-nx-button-ghost-pressed: var(--ods-surface-brand-soft);
-    --_ods-nx-button-word-pressed: var(--ods-surface-brand-soft);
     --_ods-nx-button-link-hover: var(--_ods-nx-role-fg);
     --_ods-nx-check-paint: var(--ods-fg-strong);
     --_ods-nx-check-on: var(--_ods-nx-role-fg);
@@ -279,6 +279,15 @@
     --_ods-nx-note-pattern: none;
     --_ods-nx-note-pattern-mask: none;
     --_ods-nx-progress-fill: var(--_ods-nx-role-fg);
+  }
+
+  /* A role's subtle button changes less than a neutral one: its frame turns bold too. Words take no fill when pressed. */
+  :where([data-ods-variant=ink] [class*="role-ui:var(--ui-"]) {
+    --_ods-nx-action-hover: var(--ods-surface-brand-soft);
+    --_ods-nx-action-pressed: var(--_ods-ink-wash-strong);
+  }
+  :where([data-ods-variant=ink] [class*="nx-action-down,transparent"]) {
+    --_ods-nx-action-down: transparent;
   }
 
   /* One ink for every role but errors: the others are paper, told apart by a pattern or a sign. */
@@ -325,11 +334,10 @@
     --_ods-nx-button-soft-fill: var(--_ods-ink-red-soft);
     --_ods-nx-button-soft-hover: var(--_ods-ink-red-wash);
     --_ods-nx-button-soft-pressed: var(--_ods-ink-red-strong);
-    --_ods-nx-button-subtle-fill: var(--_ods-ink-red-soft);
-    --_ods-nx-button-subtle-hover: var(--_ods-ink-red-soft);
-    --_ods-nx-button-subtle-pressed: var(--_ods-ink-red-wash);
+    --_ods-nx-action-fill: var(--_ods-ink-red-soft);
+    --_ods-nx-action-hover: var(--_ods-ink-red-soft);
+    --_ods-nx-action-pressed: var(--_ods-ink-red-wash);
     --_ods-nx-button-ghost-pressed: var(--_ods-ink-red-soft);
-    --_ods-nx-button-word-pressed: var(--_ods-ink-red-soft);
     --_ods-nx-badge-soft: var(--_ods-ink-red-wash);
     --_ods-nx-badge-subtle: var(--_ods-ink-red-soft);
     --_ods-nx-button-pattern: none;
@@ -366,6 +374,7 @@
     --_ods-nx-field-line-height: 9px;
     --_ods-nx-field-line-bottom: -4px;
     --_ods-nx-field-shadow: 2px 3px 0 var(--_ods-ink-shade-strong);
+    --_ods-nx-field-invalid-halo: 2px 3px 0 var(--_ods-ink-shade-strong);
     --_ods-nx-combo-shadow: 2px 3px 0 var(--_ods-ink-shade-strong);
   }
   :where([data-ods-variant=ink] [class*="nx-field-line,"]:has(> :is(input, textarea):read-only)) {
@@ -440,7 +449,7 @@
       --_ods-nx-separator-stroke: var(--ods-stroke-strong);
       --_ods-nx-separator-text: var(--ods-fg-strong);
       --_ods-nx-dialog-overlay: var(--ods-surface-1);
-      --_ods-nx-slideover-overlay: var(--ods-surface-1);
+      --_ods-nx-panel-overlay: var(--ods-surface-1);
     }
   }
 
