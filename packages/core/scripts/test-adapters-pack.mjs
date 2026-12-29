@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 
 const core = fileURLToPath(new URL('../', import.meta.url))
 const pkg = JSON.parse(readFileSync(join(core, 'package.json'), 'utf8'))
-const ENTRIES = ['./tailwind', './tailwind/dark', './daisyui', './daisyui/cdn.css', './nuxt-ui', './nuxt-ui/theme.css', './shadcn/theme.css', './unocss', './css', './tokens.json',
+const ENTRIES = ['./tailwind', './tailwind/dark', './daisyui', './daisyui/cdn.css', './nuxt-ui', './nuxt-ui/theme.css', './shadcn/theme.css', './unocss', './css', './css/base', './css/variants/zen', './css/variant-only/zen', './css/variant-only/ink', './tokens.json',
   './nuxt-ui/skins/default', './nuxt-ui/skins/default.css', './nuxt-ui/skins/shadcn', './nuxt-ui/skins/shadcn.css', './nuxt-ui/skins/zen', './nuxt-ui/skins/zen.css']
 // `pnpm publish --dry-run` passes its flag down; the nested pack and installs must still write files.
 const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^p?npm_config_dry_run$/i.test(name)))
@@ -33,7 +33,7 @@ try {
   run('pnpm', ['pack', '--pack-destination', work], core)
   const tarball = join(work, readdirSync(work).find((f) => f.endsWith('.tgz')))
   const listing = run('tar', ['-tzf', tarball])
-  for (const file of ['tailwind/theme.css', 'tailwind/dark.css', 'daisyui/theme.css', 'daisyui/cdn.css', 'nuxt-ui/theme.css', 'shadcn/theme.css', 'dist/unocss/index.js', 'dist/unocss/index.d.ts', 'dist/nuxt-ui/index.js', 'dist/css/tokens.css',
+  for (const file of ['tailwind/theme.css', 'tailwind/dark.css', 'daisyui/theme.css', 'daisyui/cdn.css', 'nuxt-ui/theme.css', 'shadcn/theme.css', 'dist/unocss/index.js', 'dist/unocss/index.d.ts', 'dist/nuxt-ui/index.js', 'dist/css/tokens.css', 'dist/css/base.css', 'dist/css/variant-only/zen.css',
     'nuxt-ui/skins/default.css', 'nuxt-ui/skins/shadcn.css', 'nuxt-ui/skins/zen.css', 'dist/nuxt-ui/skins/default.js', 'dist/nuxt-ui/skins/shadcn.js', 'dist/nuxt-ui/skins/zen.js']) assert.ok(listing.includes(`package/${file}\n`), file)
 
   const bare = project('without-peer', [tarball])

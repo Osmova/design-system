@@ -5,6 +5,14 @@ All notable changes to `@osmova/design-system` will be documented in this file. 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Added
+
+- **Several variants without repeating the base** — import `@osmova/design-system/css/base` once, then
+  `css/variant-only/<name>` for each variant you use, in any order. Every token resolves as with `css`. Do not combine
+  two `css/variants/*` files: each carries the base, and the second overrides tokens of the first.
+
 ## [1.0.0-alpha.3] — 2026-12-25
 
 ### Added

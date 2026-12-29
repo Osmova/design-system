@@ -20,6 +20,18 @@ import '@osmova/design-system/css'                  // all eight variants
 import '@osmova/design-system/css/variants/shadcn'  // or one variant, complete on its own
 ```
 
+For several variants but not all, import the base once, then each variant without its base, in any order:
+
+```ts
+import '@osmova/design-system/css/base'
+import '@osmova/design-system/css/variant-only/zen'
+import '@osmova/design-system/css/variant-only/ink'
+```
+
+Never combine two `css/variants/*` files: each repeats the base on `:root`, so the second one overrides tokens of the
+first. A `css/variant-only/*` file needs `css/base`. Every token resolves as with `css`; base, zen and ink together are
+10 KB gzipped instead of 28 KB. Limit the runtime to the variants you import with `allowedVariants: ['zen', 'ink']`.
+
 Tokens live in `@layer ods.tokens` and switch on attributes of `<html>`: `data-ods-variant`, `data-ods-scheme`,
 and `data-ods-shadcn-base-color`, `data-ods-shadcn-accent` or `data-ods-ink` where they apply. The runtime writes
 them; you do not set them by hand. `@osmova/design-system/tokens.json` lists every public token.
@@ -458,6 +470,8 @@ Import order matters: the bridge must come after Nuxt UI.
 @import "@osmova/design-system/tailwind";
 @import "@osmova/design-system/nuxt-ui/theme.css";
 ```
+
+To ship only some variants, replace the `css` line as described in [Tokens](#tokens).
 
 `./tailwind` is optional; it adds the `ods`-namespaced utilities. If you use them in Nuxt UI's `ui` props or
 `app/app.config.ts`, register them with Nuxt UI's class merge so `text-ods-caption` is not taken for a colour:

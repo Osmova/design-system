@@ -126,6 +126,32 @@ test('every core variant file holds the combined stylesheet rules it owns, selec
   }
 })
 
+test('base.css and the variant-only files split the combined stylesheet: the base has no variant rule, the others only their own', () => {
+  const base = read('dist/css/base.css')
+  assert.deepEqual([...new Set([...base.matchAll(/@layer ([\w.]+)/g)].map((m) => m[1]))], ['ods.tokens.base'], 'a sublayer, so that a variant wins in any import order')
+  const all = read('dist/css/tokens.css')
+  assert.deepEqual(ruleSet(base.replaceAll('ods.tokens.base', 'ods.tokens')), ruleSet(all, (selector) => ownerOf(selector) === null))
+  for (const variant of VARIANTS) {
+    const css = read(`dist/css/variant-only/${variant}.css`)
+    assert.ok(css.length < read(`dist/css/variants/${variant}.css`).length - 45_000, `${variant}: ${css.length} bytes`)
+    assert.deepEqual(ruleSet(css), ruleSet(all, (selector) => ownerOf(selector) === variant), variant)
+  }
+  // The sublayer changes nothing only as long as every base rule comes before every variant rule.
+  const owners = []
+  postcss.parse(all).walkRules((rule) => owners.push(...rule.selectors.map(ownerOf)))
+  assert.ok(owners.lastIndexOf(null) < owners.findIndex(Boolean))
+})
+
+test('the ./css export keys are exactly the pinned list', () => {
+  const { exports } = JSON.parse(read('package.json'))
+  assert.deepEqual(Object.fromEntries(Object.entries(exports).filter(([key]) => /^\.\/css(\/|$)/.test(key))), {
+    './css': './dist/css/tokens.css',
+    './css/base': './dist/css/base.css',
+    './css/variants/*': './dist/css/variants/*.css',
+    './css/variant-only/*': './dist/css/variant-only/*.css',
+  })
+})
+
 test('core CSS is attribute-scoped, layered, carries color-scheme and one sentinel per variant', () => {
   const all = read('dist/css/tokens.css')
   assert.equal(tokenNames(all).length, 556)

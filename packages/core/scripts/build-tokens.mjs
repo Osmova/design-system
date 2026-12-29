@@ -1,5 +1,6 @@
 // Builds the core token outputs from tokens/*.tokens.json:
-// generated Sass leaves, dist/css/tokens.css (all variants), dist/css/variants/<v>.css (base + one) and dist/tokens/manifest.json.
+// generated Sass leaves, dist/css/tokens.css (all variants), dist/css/variants/<v>.css (base + one),
+// dist/css/base.css, dist/css/variant-only/<v>.css (one, without the base) and dist/tokens/manifest.json.
 // Usage: build-tokens.mjs [--check]   (--check: fail on any stale generated file, write nothing)
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -26,24 +27,26 @@ export function ownerOf(selector) {
   return [...owners][0] ?? null
 }
 
-// Same rule as the Quasar partition: original order minus every other variant's rules.
-export function partition(css) {
-  const keep = (name) => {
-    const root = postcss.parse(css)
-    root.walkRules((rule) => {
-      const selectors = rule.selectors.filter((selector) => [null, name].includes(ownerOf(selector)))
-      if (!selectors.length) rule.remove()
-      else if (selectors.length !== rule.selectors.length) rule.selectors = selectors
-    })
-    let pruned = true
-    while (pruned) {
-      pruned = false
-      root.walkAtRules((at) => { if (at.nodes && !at.nodes.length) { at.remove(); pruned = true } })
-    }
-    return root.toString()
+// Same rule as the Quasar partition: original order minus the rules of every owner not listed (null: the base).
+function keep(css, owners) {
+  const root = postcss.parse(css)
+  root.walkRules((rule) => {
+    const selectors = rule.selectors.filter((selector) => owners.includes(ownerOf(selector)))
+    if (!selectors.length) rule.remove()
+    else if (selectors.length !== rule.selectors.length) rule.selectors = selectors
+  })
+  let pruned = true
+  while (pruned) {
+    pruned = false
+    root.walkAtRules((at) => { if (at.nodes && !at.nodes.length) { at.remove(); pruned = true } })
   }
-  return Object.fromEntries(VARIANTS.map((name) => [name, keep(name)]))
+  return root.toString()
 }
+
+export const partition = (css) => Object.fromEntries(VARIANTS.map((name) => [name, keep(css, [null, name])]))
+export const variantOnly = (css) => Object.fromEntries(VARIANTS.map((name) => [name, keep(css, [name])]))
+// A sublayer loses to its parent layer: a variant-only file wins over the base in any import order.
+export const baseOnly = (css) => keep(css, [null]).replaceAll('@layer ods.tokens{', '@layer ods.tokens.base{')
 
 export function compileTokens() {
   return sass.compile(fileURLToPath(new URL('scss/entries/_tokens.scss', ROOT)), SASS_OPTIONS).css
@@ -198,9 +201,13 @@ if (isMain(import.meta.url)) {
   if (!check) {
     const out = fileURLToPath(new URL('dist/css/', ROOT))
     rmSync(out, { recursive: true, force: true })
-    mkdirSync(`${out}variants`, { recursive: true })
+    mkdirSync(out, { recursive: true })
     writeFileSync(`${out}tokens.css`, css)
-    for (const [name, part] of Object.entries(partition(css))) writeFileSync(`${out}variants/${name}.css`, part)
+    writeFileSync(`${out}base.css`, baseOnly(css))
+    for (const [dir, parts] of [['variants', partition(css)], ['variant-only', variantOnly(css)]]) {
+      mkdirSync(`${out}${dir}`)
+      for (const [name, part] of Object.entries(parts)) writeFileSync(`${out}${dir}/${name}.css`, part)
+    }
     mkdirSync(fileURLToPath(new URL('dist/tokens/', ROOT)), { recursive: true })
     writeFileSync(new URL('dist/tokens/manifest.json', ROOT), `${JSON.stringify(data, null, 2)}\n`)
     for (const [path, content] of sources) writeFileSync(new URL(path, ROOT), content)

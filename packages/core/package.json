@@ -30,6 +30,8 @@
     "./bootstrap.js": "./dist/bootstrap.js",
     "./tokens.json": "./dist/tokens/manifest.json",
     "./css": "./dist/css/tokens.css",
+    "./css/base": "./dist/css/base.css",
+    "./css/variant-only/*": "./dist/css/variant-only/*.css",
     "./css/variants/*": "./dist/css/variants/*.css",
     "./scss": "./scss/_index.scss",
     "./scss/themes/default": "./scss/themes/default.scss",
