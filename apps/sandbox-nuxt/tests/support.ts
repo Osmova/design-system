@@ -34,13 +34,18 @@ export async function seed(page: Page, origin: string, record: object | null, os
   }, record)
 }
 
+const LATE_PAYLOAD: Record<string, RegExp> = {
+  firefox: /\/_payload\.json\b\S* preloaded with link preload was not used/,
+  webkit: /\/_payload\.json\b\S* was preloaded using link preload but not used/,
+}
+
 /** Every console message and page error, for the zero-warning gates. */
 export function collect(page: Page) {
   const messages: string[] = []
-  const firefox = page.context().browser()?.browserType().name() === 'firefox'
+  const late = LATE_PAYLOAD[page.context().browser()?.browserType().name() ?? '']
   page.on('console', (m) => {
-    // Firefox warns about the page's payload, which Nuxt preloads and reads later; any other preload counts.
-    if (firefox && m.type() === 'warning' && /\/_payload\.json\b[^\s]* preloaded with link preload was not used/.test(m.text())) return
+    // Firefox and WebKit warn about the page's payload, which Nuxt preloads and reads later; any other preload counts.
+    if (late && m.type() === 'warning' && late.test(m.text())) return
     if (['warning', 'error'].includes(m.type()) || /hydrat/i.test(m.text())) messages.push(`${m.type()}: ${m.text()}`)
   })
   page.on('pageerror', (e) => messages.push(`pageerror: ${e.message}`))

@@ -18,7 +18,8 @@ export default defineConfig({
   projects: [
     { name: 'chromium' },
     { name: 'firefox', testMatch: SKINNED, grepInvert: CHROMIUM_ONLY, use: { ...devices['Desktop Firefox'] } },
-    { name: 'webkit', testMatch: SKINNED, grepInvert: CHROMIUM_ONLY, use: { ...devices['Desktop Safari'] } },
+    // Twice as slow as the others in CI.
+    { name: 'webkit', timeout: 300_000, testMatch: SKINNED, grepInvert: CHROMIUM_ONLY, use: { ...devices['Desktop Safari'] } },
   ],
   webServer: { command: 'node scripts/serve.mjs', url: `${ORIGIN}/`, env: { PORT: new URL(ORIGIN).port }, reuseExistingServer: false },
 })

@@ -376,7 +376,7 @@ test('ink: an open or chosen button keeps its sign under the pointer', async ({ 
 })
 
 test('ink, forced colours: an open or chosen button has a thicker system edge', async ({ page, browserName }) => {
-  test.skip(browserName === 'firefox', 'Playwright does not emulate forced colours in Firefox')
+  test.skip(browserName !== 'chromium', 'media emulation is checked in Chromium')
   await open(page, 'light', 'charcoal', { forcedColors: 'active' })
   for (const name of ['neutral/ghost', 'primary/solid', 'primary/link', 'error/outline']) {
     const button = page.locator(`[data-button="${name}"]`)

@@ -25,6 +25,8 @@ const read = (page: Page, selector: string, prefix: string, own = false) => page
       // Layers that paint nothing are written in several ways.
       const same = (p: string, v: string) => {
         if (p === 'box-shadow') return v.split(/,(?![^(]*\))/).map((l) => l.trim()).filter((l) => !/^rgba\(0, 0, 0, 0\)|^none$|(^| )0px 0px 0px 0px( inset)?$/.test(l)).join(', ')
+        // WebKit lays out in 1/64 px: the same box can be 378px or 377.953px high.
+        if (/^(width|height|top|right|bottom|left)$/.test(p)) return v.replace(/[\d.]+(?=px)/g, (n) => `${Math.round(Number(n) * 10) / 10}`)
         if (v === 'none' && (p === 'scale' || p === 'translate')) return p === 'scale' ? '1' : '0px'
         const unseen = /^background-(size|position|repeat)$/.test(p) ? cs.backgroundImage === 'none' : /^border-.*-color$/.test(p) ? cs.getPropertyValue(p.replace('color', 'width')) === '0px' : p.startsWith('outline-') && cs.outlineStyle === 'none'
         return unseen ? '' : v

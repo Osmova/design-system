@@ -125,7 +125,7 @@ function watchPointer(): () => void {
   if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return () => {}
   const root = document.documentElement
   let at: { x: number, y: number } | null = null
-  const move = ({ screenX: x, screenY: y }: PointerEvent) => {
+  const move = ({ clientX: x, clientY: y }: PointerEvent) => {
     // A list that scrolls or opens under a still pointer also sends the event.
     if (at && (at.x !== x || at.y !== y) && root.getAttribute('data-ods-pointer') === null) root.setAttribute('data-ods-pointer', '')
     at = { x, y }

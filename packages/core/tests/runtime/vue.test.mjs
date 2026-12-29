@@ -288,7 +288,7 @@ test('/vue marks <html> while the pointer moved last, until a key is pressed or 
   app.use(createDesignSystem())
   app.mount({ children: [] })
   const marked = () => env.html.getAttribute('data-ods-pointer') !== null
-  const move = (screenX, screenY) => listeners.get('pointermove')({ screenX, screenY })
+  const move = (clientX, clientY) => listeners.get('pointermove')({ clientX, clientY })
   const press = (key) => listeners.get('keydown')({ key })
   move(5, 5)
   assert.equal(marked(), false, 'the first event only tells where the pointer is')
