@@ -233,6 +233,7 @@ export const zenSkin: NuxtUiSkin = {
     inputTime: { slots: { leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON } },
     contextMenu: { slots: { content: POPUP, ...OPTIONS }, variants: { size: { md: { item: OPTION_SIZE } } } },
     listbox: { slots: { ...OPTIONS }, variants: { size: { md: { item: OPTION_SIZE } } } },
+    commandPalette: { slots: OPTIONS },
     checkbox: {
       slots: { base: `rounded-[var(--_ods-nx-check-radius,var(--ui-radius))] ${CHECK_BASE} ${CHECK_WELL} ${CHOICE}`, indicator: FORCED_FILL, label: CHECK_LABEL },
       variants: { color: roleVariants('root'), disabled: { true: { root: DISABLED } } },
@@ -277,7 +278,7 @@ export const zenSkin: NuxtUiSkin = {
     },
     navigationMenu: {
       slots: { link: ROW, childLink: ROW, linkLeadingIcon: FORCED_ICON, childLinkIcon: FORCED_ICON },
-      variants: { active: { true: { link: 'shadow-[var(--_ods-nx-nav-current,0_0_#0000)] bg-[color:var(--_ods-nx-tile-bg,transparent)]' } } },
+      variants: { active: { true: { link: 'shadow-[var(--_ods-nx-nav-current,0_0_#0000)] bg-[color:var(--_ods-nx-nav-current-bg,transparent)]' } } },
     },
     link: {
       compoundVariants: [{ disabled: false, class: `${MOTION} hover:bg-[color:var(--_ods-nx-popup-item-hover,transparent)] active:bg-[color:var(--_ods-nx-popup-item-selected,transparent)] hover:[text-decoration-line:var(--_ods-nx-button-link-line,none)]` }],
@@ -424,7 +425,7 @@ export const zenSkin: NuxtUiSkin = {
         variant: {
           pill: {
             list: 'bg-[color:var(--_ods-nx-tabs-track,var(--ui-bg-elevated))] rounded-[var(--_ods-nx-tabs-track-radius,calc(var(--ui-radius)*2))] shadow-[var(--_ods-nx-tabs-well,0_0_#0000)]',
-            indicator: `rounded-[var(--_ods-nx-tabs-radius,calc(var(--ui-radius)*1.5))] shadow-[shadow:var(--_ods-nx-tabs-thumb-shadow,0_1px_2px_0_rgb(0_0_0/0.05))] bg-[image:var(--_ods-nx-tabs-thumb-sheen,none)] border-b-[length:var(--_ods-nx-tabs-mark,0px)] border-b-[color:currentColor] ${FORCED_TAB}`,
+            indicator: `rounded-[var(--_ods-nx-tabs-radius,calc(var(--ui-radius)*1.5))] shadow-[shadow:var(--_ods-nx-tabs-thumb-shadow,0_1px_2px_0_rgb(0_0_0/0.05))] bg-[image:var(--_ods-nx-tabs-thumb-sheen,none)] bg-[length:var(--_ods-nx-tabs-thumb-sheen-size,auto)] bg-[position:var(--_ods-nx-tabs-thumb-sheen-at,0_0)] bg-no-repeat border-b-[length:var(--_ods-nx-tabs-mark,0px)] border-b-[color:currentColor] ${FORCED_TAB}`,
           },
           link: { indicator: FORCED_FILL },
         },

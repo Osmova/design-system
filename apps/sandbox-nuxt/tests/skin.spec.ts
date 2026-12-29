@@ -128,6 +128,32 @@ for (const { variant } of SKINS) {
   })
 }
 
+test('zen: the keyboard frame of list items is rounded and inside the item, in every kind of list', async ({ page }) => {
+  await seed(page, ODS, { variant: 'zen', mode: 'dark' })
+  await page.goto('/focus', { waitUntil: 'networkidle' })
+  const framed = async (name: string) => {
+    const item = page.locator('[data-slot=item][data-highlighted]:visible').last()
+    await expect(item, name).toBeVisible()
+    await settle(page)
+    const css = await item.evaluate((el) => { const c = getComputedStyle(el); return { line: c.outlineStyle, inside: parseFloat(c.outlineOffset) < 0, round: parseFloat(c.borderTopLeftRadius) > 8 } })
+    expect(css, name).toEqual({ line: 'solid', inside: true, round: true })
+  }
+  for (const [name, selector] of [['command palette', '#focus-palette input'], ['listbox with a filter', '#focus-filter input']]) {
+    await page.locator(selector).focus()
+    await page.keyboard.press('ArrowDown')
+    await framed(name)
+  }
+  for (const id of ['focus-select-menu', 'focus-select-plain']) {
+    await page.locator(`#${id}`).focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('listbox').last()).toBeVisible()
+    await page.keyboard.press('ArrowDown')
+    await framed(id)
+    await page.keyboard.press('Escape')
+    await expect(page.locator(`#${id}`)).toHaveAttribute('aria-expanded', 'false')
+  }
+})
+
 test('consumer overrides: unprefixed classes and the ui prop replace skin classes; token overrides reach them', async ({ page }) => {
   await seed(page, ODS, { variant: 'default', mode: 'light' })
   await page.goto('/skin', { waitUntil: 'networkidle' })

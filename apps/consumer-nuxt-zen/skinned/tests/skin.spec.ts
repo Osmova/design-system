@@ -392,7 +392,9 @@ for (const scheme of SCHEMES) {
         }
         if (attr === 'aria-expanded' || attr === 'aria-pressed') {
           marks.add(await style(button, 'box-shadow'))
-          if (!name.endsWith('/solid')) {
+          // In the dark a lighter fill and a dark shadow show the state; increased contrast adds the ring.
+          if (scheme === 'dark') expect.soft(await style(button, '--_ods-nx-button-mark'), name).toBe('0px')
+          else if (!name.endsWith('/solid')) {
             const edge = await button.evaluate((el) => {
               const css = getComputedStyle(el)
               return (window as any).ods.contrast(css.getPropertyValue('--tw-inset-ring-color'), css.backgroundColor)
@@ -534,6 +536,49 @@ for (const scheme of SCHEMES) {
       expect(far(await rgb(await style(menu, 'background-color')), await rgb(under)), 'lighter than the card').toBeGreaterThan(20)
       expect((await layers(menu)).some((l) => / 0px 0px 0px 1px$/.test(l)), 'a soft edge').toBe(true)
     }
+  })
+
+  if (scheme === 'dark') test('zen skin dark, prefers-contrast: more: open and pressed buttons keep a 3:1 ring', async ({ page }) => {
+    await open(page, 'dark', { contrast: 'more' })
+    for (const name of ['neutral/outline', 'success/soft', 'primary/ghost']) {
+      const button = page.locator(`[data-button="${name}"]`)
+      for (const attr of ['aria-expanded', 'aria-pressed']) {
+        await button.evaluate((el, attr) => el.setAttribute(attr, 'true'), attr)
+        await settle(page)
+        expect(await style(button, '--_ods-nx-button-mark'), `${name} ${attr}`).toBe('1px')
+        expect(await button.evaluate((el) => { const css = getComputedStyle(el); return (window as any).ods.contrast(css.getPropertyValue('--tw-inset-ring-color'), css.backgroundColor) as number }), `${name} ${attr}`).toBeGreaterThanOrEqual(3)
+        await button.evaluate((el, attr) => el.removeAttribute(attr), attr)
+      }
+    }
+  })
+
+  if (scheme === 'dark') test('zen skin dark: no shadow or rim is lighter than the card, and a short bar marks the active tab', async ({ page }) => {
+    await open(page, 'dark')
+    /** Shadow layers lighter than the card, but for the 1px ring that draws an edge. */
+    const light = (name: string) => page.evaluate((name) => {
+      const { ods } = window as any
+      const lum = (c: string) => { const [r, g, b, a] = ods.rgba(c); return a ? 0.2126 * r + 0.7152 * g + 0.0722 * b : 0 }
+      const card = lum(ods.resolve('var(--ods-bg-card)'))
+      return [...document.querySelectorAll('[data-button], [role=tablist], [role=tablist] [data-slot], [role=checkbox], [role=radio], [role=switch], #s-progress, #s-card, [data-slot=root]:has(#s-linked)')].flatMap((el) =>
+        (getComputedStyle(el).boxShadow.match(/[a-z]+\([^)]*\)[^,]*/g) ?? []).map((l) => l.trim())
+          .filter((l) => !/ 0px 0px 0px [01]px( inset)?$/.test(l) && lum(l.slice(0, l.indexOf(')') + 1)) > card)
+          .map((l) => `${name} ${(el as HTMLElement).dataset.button ?? el.id ?? el.getAttribute('data-slot')}: ${l}`))
+    }, name)
+    expect(await light('rest')).toEqual([])
+    for (const button of ['primary/solid', 'neutral/solid', 'neutral/outline', 'success/soft']) {
+      const key = page.locator(`[data-button="${button}"]`)
+      for (const [name, value] of [['aria-pressed', 'true'], ['aria-expanded', 'true']] as const) {
+        await key.evaluate((el, [name, value]) => el.setAttribute(name, value), [name, value] as const)
+        await settle(page)
+        expect(await light(name)).toEqual([])
+        await key.evaluate((el, name) => el.removeAttribute(name), name)
+      }
+    }
+    const thumb = page.locator('#s-tabs [data-slot=indicator]')
+    expect(await style(thumb, 'border-bottom-width'), 'no line along the thumb').toBe('0px')
+    expect(await style(thumb, 'background-size')).toBe('20px 2px')
+    const bar = (await style(thumb, 'background-image')).match(/gradient\((.+\)|[^,]+),/)?.[1] ?? ''
+    expect(await page.evaluate(([bar, bg]) => (window as any).ods.contrast(bar, bg) as number, [bar.slice(0, bar.indexOf(')') + 1), await style(thumb, 'background-color')])).toBeGreaterThanOrEqual(3)
   })
 
   test(`zen skin ${scheme}: text of the other parts reaches 4.5:1`, async ({ page }) => {

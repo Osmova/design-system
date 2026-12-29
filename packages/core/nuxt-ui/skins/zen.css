@@ -134,6 +134,7 @@
     --_ods-nx-nav-focus: solid;
     --_ods-nx-nav-inner: 0px;
     --_ods-nx-nav-current: var(--ods-shadow-sm), var(--_ods-zen-edge), inset 0 -2px var(--ods-stroke-strong);
+    --_ods-nx-nav-current-bg: var(--ods-bg-card);
     --_ods-nx-row-mark: inset 3px 0 var(--ods-fg-strong);
     --_ods-nx-toast-radius: var(--ods-notification-radius);
     --_ods-nx-popup-bg: var(--ods-bg-card);
@@ -179,13 +180,44 @@
     --_ods-nx-tabs-thumb-text: var(--ods-fg-strong);
     --_ods-nx-tabs-thumb-shadow: var(--ods-shadow-sm), var(--_ods-zen-edge);
     --_ods-nx-tabs-thumb-sheen: var(--_ods-zen-sheen);
+    --_ods-nx-tabs-thumb-sheen-size: auto;
+    --_ods-nx-tabs-thumb-sheen-at: 0 0;
     --_ods-nx-tabs-well: var(--_ods-zen-inset);
     --_ods-nx-tabs-active-weight: var(--ods-font-weight-semibold);
     --_ods-nx-tabs-mark: 2px;
   }
 
-  /* In the dark a popup is lighter than the card under it, with a soft edge. */
+  /* In the dark no shadow draws a light rim. Popups, the active tab and the current page are lighter than the card;
+     a popup has a soft edge, the active tab a short bar. */
   :where([data-ods-variant=zen][data-ods-scheme=dark]) {
+    --_ods-nx-button-lift: var(--ods-shadow-sm);
+    --_ods-nx-button-solid-shadow: var(--ods-shadow-sm);
+    --_ods-nx-button-solid-shadow-hover: var(--_ods-zen-lift-2);
+    --_ods-nx-button-neutral-shadow: var(--ods-shadow-sm);
+    --_ods-nx-button-neutral-shadow-hover: var(--_ods-zen-lift-2);
+    --_ods-nx-card-shadow: var(--ods-shadow-8);
+    --_ods-nx-card-lift: var(--ods-shadow-md);
+    --_ods-nx-tile-shadow: var(--ods-shadow-8);
+    --_ods-nx-menu-shadow: var(--ods-shadow-md);
+    --_ods-nx-popup-shadow: var(--ods-shadow-md);
+    --_ods-nx-panel-shadow: var(--ods-shadow-lg);
+    --_ods-nx-dialog-shadow: var(--ods-shadow-lg);
+    --_ods-nx-field-shadow: inset 0 1px 4px rgb(0 0 0 / 0.53);
+    --_ods-nx-field-lift: inset 0 1px 4px rgb(0 0 0 / 0.53), 0 0 0 3px var(--ods-surface-warning-soft);
+    --_ods-nx-field-focus: inset 0 1px 4px rgb(0 0 0 / 0.53), 0 0 0 4px var(--ods-surface-info-soft);
+    --_ods-nx-field-invalid-halo: inset 0 1px 4px rgb(0 0 0 / 0.53);
+    --_ods-nx-check-well: inset 0 1px 4px rgb(0 0 0 / 0.53);
+    --_ods-nx-check-lift: inset 0 1px 4px rgb(0 0 0 / 0.53), var(--ods-shadow-sm);
+    --_ods-nx-switch-well: inset 0 1px 4px rgb(0 0 0 / 0.53);
+    --_ods-nx-tabs-well: inset 0 1px 4px rgb(0 0 0 / 0.53);
+    --_ods-nx-tabs-thumb-shadow: var(--ods-shadow-sm);
+    --_ods-nx-nav-current: var(--ods-shadow-sm);
+    --_ods-nx-nav-current-bg: color-mix(in srgb, var(--ods-surface-3) 70%, var(--ods-surface-0));
+    --_ods-nx-tabs-thumb: color-mix(in srgb, var(--ods-surface-3) 70%, var(--ods-surface-0));
+    --_ods-nx-tabs-mark: 0px;
+    --_ods-nx-tabs-thumb-sheen: linear-gradient(var(--ods-fg-accent), var(--ods-fg-accent));
+    --_ods-nx-tabs-thumb-sheen-size: 1.25rem 2px;
+    --_ods-nx-tabs-thumb-sheen-at: 50% calc(100% - 3px);
     --_ods-nx-menu-bg: color-mix(in srgb, var(--ods-surface-3) 70%, var(--ods-surface-0));
     --_ods-nx-menu-stroke: var(--_ods-zen-rest-edge, color-mix(in srgb, var(--ods-stroke-strong) 32%, var(--ods-surface-0)));
     --_ods-nx-popup-bg: color-mix(in srgb, var(--ods-surface-3) 70%, var(--ods-surface-0));
@@ -270,6 +302,10 @@
     --_ods-nx-progress-fill: var(--_ods-nx-role-fg);
     --_ods-nx-progress-well: var(--_ods-zen-inset);
     --_ods-nx-progress-track: var(--ods-bg-surface-2);
+  }
+
+  :where([data-ods-variant=zen][data-ods-scheme=dark] [data-slot]) {
+    --_ods-nx-progress-well: inset 0 1px 4px rgb(0 0 0 / 0.53);
   }
 
   /* A disabled field lies flat and pale, like a disabled button. */
@@ -370,6 +406,27 @@
     --_ods-nx-button-neutral-shadow: 0 0 0 3px var(--_ods-nx-role-soft, var(--ods-surface-warning-soft)), var(--ods-shadow-sm);
     --_ods-nx-button-outline-shadow: 0 0 0 3px var(--_ods-nx-role-soft, var(--ods-surface-warning-soft)), var(--ods-shadow-sm);
     --_ods-nx-button-solid-shadow: 0 0 0 3px var(--_ods-nx-role-soft, var(--ods-surface-warning-soft)), var(--ods-shadow-sm);
+  }
+
+  /* Pressed and open keys in the dark: a lighter fill and a dark shadow, no ring or halo. Increased contrast keeps the ring. */
+  :where([data-ods-variant=zen][data-ods-scheme=dark] .ods-nx-key:is([aria-pressed=true], [aria-selected=true], [aria-current=page], [data-state=on], [data-state=checked], [data-selected=true])) {
+    --_ods-nx-button-solid-shadow: var(--_ods-zen-press);
+    --_ods-nx-button-flat-shadow: inset 0 1px 4px rgb(0 0 0 / 0.53);
+    --_ods-nx-button-neutral-shadow: inset 0 1px 4px rgb(0 0 0 / 0.53);
+    --_ods-nx-button-outline-shadow: inset 0 1px 4px rgb(0 0 0 / 0.53);
+  }
+
+  :where([data-ods-variant=zen][data-ods-scheme=dark] .ods-nx-key:is([aria-expanded=true], [data-state=open])) {
+    --_ods-nx-button-flat-shadow: var(--ods-shadow-sm);
+    --_ods-nx-button-neutral-shadow: var(--ods-shadow-sm);
+    --_ods-nx-button-outline-shadow: var(--ods-shadow-sm);
+    --_ods-nx-button-solid-shadow: var(--ods-shadow-sm);
+  }
+
+  @media (prefers-contrast: no-preference), (prefers-contrast: less) {
+    :where([data-ods-variant=zen][data-ods-scheme=dark] .ods-nx-key) {
+      --_ods-nx-button-mark: 0px;
+    }
   }
 
   :where([data-ods-variant=zen] .ods-nx-key:is(:disabled, [aria-disabled=true])) {

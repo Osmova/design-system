@@ -19,6 +19,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - The Nuxt UI Zen skin gives a linked card a light wash and a deeper shadow under the pointer, centres the text of menu items,
   pads options like menu items, and draws disabled fields, checks and items paler. In dark, popups are lighter than the card
   under them, with a soft edge.
+- In dark, the Nuxt UI Zen skin draws no light rim, line or halo on buttons, tabs, checks, cards, navigation and progress bars:
+  an active part is a lighter surface with a dark shadow, and a short accent bar marks the active pill tab. Increased contrast
+  keeps the strong edges. The skin now covers the items of the command palette.
 - In `ink` and `zen`, `nuxt-ui/theme.css` draws no focus frame on a menu or listbox item under the pointer; the Zen skin rounds
   the frame that the keyboard shows.
 
