@@ -148,7 +148,7 @@ test('zen: the keyboard frame of list items is rounded and inside the item, in e
     await page.keyboard.press('Enter')
     await expect(page.getByRole('listbox').last()).toBeVisible()
     await page.keyboard.press('ArrowDown')
-    await framed(id, '[data-side]')
+    await framed(id, '[data-side][data-state=open]') // the list before it may still be closing
     await page.keyboard.press('Escape')
     await expect(page.locator(`#${id}`)).toHaveAttribute('aria-expanded', 'false')
   }
