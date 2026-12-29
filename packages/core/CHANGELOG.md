@@ -5,6 +5,15 @@ All notable changes to `@osmova/design-system` will be documented in this file. 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Added
+
+- **Ink skin for Nuxt UI** — merge `@osmova/design-system/nuxt-ui/skins/ink` and import `skins/ink.css` for the pen-drawn
+  notebook look: fine drawn frames, ruled fields, brush washes and hatched sheets, in the charcoal, black and navy inks. It covers
+  the 18 Tier 1 components and the select menus, popups, lists and navigation of a notes app. It is opt-in and can be merged with
+  the other skins.
+
 ## [1.0.0-alpha.3] — 2026-12-25
 
 ### Added
