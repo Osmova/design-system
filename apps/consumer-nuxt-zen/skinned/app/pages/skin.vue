@@ -11,6 +11,7 @@ const items = ['One', 'Two', 'Three']
 const menu = [[{ label: 'Profile' }, { label: 'Settings', children: [{ label: 'Theme' }] }, { label: 'Locked', disabled: true }], [{ label: 'Sign out', color: 'error' as const }]]
 const tabs = [{ label: 'First', content: 'First panel' }, { label: 'Second', content: 'Second panel' }, { label: 'Third', content: 'Third panel' }]
 const popups = ['popover', 'menu', 'select', 'select menu', 'modal', 'tooltip'] as const
+const toast = useToast()
 const popup = ref('')
 const Inside = () => h('div', { 'data-inside': '', 'class': 'grid justify-items-start' }, [
   h(UButton, { label: 'Apply' }),
@@ -81,6 +82,12 @@ const Inside = () => h('div', { 'data-inside': '', 'class': 'grid justify-items-
         </div>
       </section>
     </div>
+    <section class="flex items-center gap-4">
+      <UNavigationMenu id="s-nav" :items="[{ label: 'Inbox', to: '/skin' }, { label: 'Archive', to: '/' }]" />
+      <UPageCard id="s-linked" title="Read entry" to="/" />
+      <USlideover title="Details" description="More information"><UButton id="s-panel">Details</UButton></USlideover>
+      <UButton id="s-toast" @click="toast.add({ title: 'Saved', description: 'Changes saved', duration: 0 })">Notify</UButton>
+    </section>
     <section class="grid gap-3">
       <div v-for="c in colors" :key="c" :data-state-color="c" class="flex flex-wrap items-center gap-3">
         <UCheckbox :color="c" :default-value="true" :label="c" />

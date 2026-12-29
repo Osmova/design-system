@@ -79,8 +79,8 @@ const lostStates = (page: Page) => page.evaluate(() => {
     if (link.clientHeight <= parseFloat(getComputedStyle(link.parentElement!).borderBottomWidth)) lost.push(`${row.dataset.stateColor} link tab: no thicker than the list border`)
     for (const [name, selector, side] of [['slider thumb', '[role=slider]', 'top'], ['pill tab', '[data-tabs=pill] [data-slot=indicator]', 'bottom']]) {
       const css = getComputedStyle(part(selector))
-      if (!(parseFloat(css.getPropertyValue(`border-${side}-width`)) > 0)) lost.push(`${row.dataset.stateColor} ${name}: no edge`)
-      else seen(name, flat(css.getPropertyValue(`border-${side}-color`)), canvas)
+      if (parseFloat(css.getPropertyValue(`border-${side}-width`)) > 0) seen(name, flat(css.getPropertyValue(`border-${side}-color`)), canvas)
+      else lost.push(`${row.dataset.stateColor} ${name}: no edge`)
     }
   }
   return lost
@@ -331,28 +331,108 @@ const thumbOffsets = (page: Page) => page.evaluate(() => [['[data-state-color=pr
   return sides.map((side) => Math.round((thumb[side] - tab[side]) * 100) / 100)
 }))
 
+test('touch leaves no hover tint on a ghost action', async ({ browser }) => {
+  const page = await browser.newPage({ hasTouch: true, isMobile: true })
+  await open(page, 'light')
+  expect(await page.evaluate(() => matchMedia('(hover: hover)').matches)).toBe(false)
+  const action = page.locator('[data-button="success/ghost"]')
+  const rest = await style(action, 'background-color')
+  await action.tap()
+  await settle(page)
+  expect(await style(action, 'background-color')).toBe(rest)
+  await page.close()
+})
+
 for (const scheme of SCHEMES) {
-  test(`zen skin ${scheme}: button text reaches 4.5:1 at rest, hovered and pressed`, async ({ page }) => {
+  test(`zen skin ${scheme}: every button has distinct states with 4.5:1 text`, async ({ page }) => {
     const messages = collect(page)
-    await open(page, scheme)
+    await open(page, scheme, { reducedMotion: 'reduce' })
     if (process.env.ODS_EVIDENCE) await page.screenshot({ path: join(process.env.ODS_EVIDENCE, `zen-skin-${scheme}.png`) })
     const ratios: Record<string, number[]> = {}
+    const washes = new Set<string>()
     for (const button of await page.locator('[data-button]').all()) {
+      const name = (await button.getAttribute('data-button'))!
+      const rest = await style(button, 'background-color')
+      const shadow = await style(button, 'box-shadow')
       const row = [await textContrast(button)]
       await button.hover()
       await settle(page)
+      const hover = await style(button, 'background-color')
+      expect.soft(hover, name).not.toBe(rest)
+      expect.soft(await style(button, 'box-shadow'), name).not.toBe(shadow)
+      if (name.endsWith('/ghost')) washes.add(hover)
       row.push(await textContrast(button))
       await page.mouse.down()
       await settle(page)
+      expect.soft(await style(button, 'background-color'), name).not.toBe(hover)
+      expect.soft(await style(button, 'box-shadow'), name).toContain('inset')
       row.push(await textContrast(button))
       await page.mouse.up()
       await page.mouse.move(0, 0)
-      ratios[(await button.getAttribute('data-button'))!] = row
+      await settle(page)
+      for (const attr of ['aria-expanded', 'aria-pressed', 'aria-selected', 'data-state', 'aria-disabled', 'disabled']) {
+        await button.evaluate((el, attr) => el.setAttribute(attr, attr === 'data-state' ? 'open' : 'true'), attr)
+        await settle(page)
+        expect.soft(await style(button, 'background-color'), `${name} ${attr}`).not.toBe(rest)
+        row.push(await textContrast(button))
+        await button.evaluate((el, attr) => el.removeAttribute(attr), attr)
+      }
+      ratios[name] = row
     }
-    console.log(`zen skin ${scheme}, rest/hover/pressed: ${JSON.stringify(ratios)}`)
+    expect(washes.size).toBeGreaterThanOrEqual(5)
+    console.log(`zen skin ${scheme}, rest/hover/pressed/expanded/toggled/selected/open/aria-disabled/disabled: ${JSON.stringify(ratios)}`)
     expect(Object.keys(ratios)).toHaveLength(42)
     expect(Object.entries(ratios).filter(([, row]) => Math.min(...row) < 4.5)).toEqual([])
     expect(messages).toEqual([])
+  })
+
+  test(`zen skin ${scheme}: actions and fields respond to the pointer and respect reduced motion`, async ({ page }) => {
+    await open(page, scheme)
+    for (const selector of ['[data-square=md]', '#s-input', '#s-textarea', '#s-select', '#s-check', '#s-radio [role=radio]', '#s-switch', '#s-nav [data-slot=link]', '[data-slot=root]:has(> #s-linked)', '#s-tabs [role=tab][data-state=inactive]']) {
+      const part = page.locator(selector).last()
+      const rest = await style(part, 'box-shadow')
+      await part.hover()
+      await settle(page)
+      expect.soft(await style(part, 'box-shadow'), selector).not.toBe(rest)
+      await page.mouse.move(0, 0)
+      await settle(page)
+    }
+    const duration = await style(page.locator('[data-square=md]'), 'transition-duration')
+    expect(parseFloat(duration)).toBeGreaterThanOrEqual(0.12)
+    expect(parseFloat(duration)).toBeLessThanOrEqual(0.18)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    for (const selector of ['[data-button]', '#s-input', '#s-switch', '[data-slot=root]:has(> #s-linked)', '#s-tabs [role=tab]']) {
+      expect.soft(await style(page.locator(selector).first(), 'transition-duration'), selector).toBe('0s')
+    }
+  })
+
+  test(`zen skin ${scheme}: popups keep their relief and highlight, also from the keyboard`, async ({ page }) => {
+    await open(page, scheme)
+    for (const [id, role] of [['s-select', 'option'], ['s-menu', 'menuitem']] as const) {
+      await page.locator(`#${id}`).click()
+      const first = page.getByRole(role).first()
+      await first.hover()
+      await expect(first).toHaveAttribute('data-highlighted', '')
+      await settle(page)
+      const paint = () => first.evaluate((el) => getComputedStyle(el, '::before').backgroundColor)
+      const highlight = await paint()
+      expect(highlight).not.toBe('rgba(0, 0, 0, 0)')
+      await page.keyboard.press('ArrowDown')
+      await expect(first).not.toHaveAttribute('data-highlighted', '')
+      await settle(page)
+      expect(await paint()).not.toBe(highlight)
+      await page.keyboard.press('Escape')
+    }
+    await page.locator('#s-panel').click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toBeVisible()
+    expect((await layers(dialog)).length).toBeGreaterThan(1)
+    await page.keyboard.press('Escape')
+    await page.locator('#s-toast').click()
+    const toast = page.locator('[data-slot=root]').filter({ has: page.getByText('Changes saved', { exact: true }) }).last()
+    await expect(toast).toBeVisible()
+    expect((await layers(toast)).length).toBeGreaterThan(1)
+    expect(await textContrast(toast.locator('[data-slot=description]'))).toBeGreaterThanOrEqual(4.5)
   })
 
   test(`zen skin ${scheme}: text of the other parts reaches 4.5:1`, async ({ page }) => {

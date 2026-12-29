@@ -61,6 +61,38 @@ test('default variant: skinned sizes, fill and radius read ODS tokens; theme var
   await control.close()
 })
 
+for (const mode of ['light', 'dark'] as const) {
+  test(`merged zen ${mode}: neutral key lifts, sinks and flattens when disabled`, async ({ page }) => {
+    await seed(page, ODS, { variant: 'zen', mode })
+    await page.goto('/skin', { waitUntil: 'networkidle' })
+    const key = page.locator('#skin-neutral')
+    const paint = async () => {
+      await settle(page)
+      return key.evaluate(box)
+    }
+    const rest = await paint()
+    await key.hover()
+    const hover = await paint()
+    expect(hover.bg).not.toBe(rest.bg)
+    expect(hover.shadow).not.toBe(rest.shadow)
+    await page.mouse.down()
+    const press = await paint()
+    expect(press.bg).not.toBe(hover.bg)
+    expect(press.shadow).toContain('inset')
+    await page.mouse.up()
+    await page.mouse.move(0, 0)
+    await page.keyboard.press('Shift')
+    await key.focus()
+    await settle(page)
+    expect(await key.evaluate((el) => getComputedStyle(el).outlineWidth)).toBe('2px')
+    await key.evaluate((el) => el.setAttribute('disabled', ''))
+    const disabled = await paint()
+    expect(disabled.bg).not.toBe(rest.bg)
+    await key.hover({ force: true })
+    expect(await paint()).toEqual(disabled)
+  })
+}
+
 test('consumer overrides: unprefixed classes and the ui prop replace skin classes; token overrides reach them', async ({ page }) => {
   await seed(page, ODS, { variant: 'default', mode: 'light' })
   await page.goto('/skin', { waitUntil: 'networkidle' })
