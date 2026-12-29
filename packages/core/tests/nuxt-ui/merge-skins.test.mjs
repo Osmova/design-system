@@ -114,3 +114,17 @@ test('every dictionary mergeSkins builds has a null prototype', () => {
   assert.equal(Object.getPrototypeOf(slots), null)
   assert.equal(slots.polluted, undefined)
 })
+
+test('an app config written for a component before a skin covered it keeps its compound slots, in order', async () => {
+  // Valid in Nuxt UI; alpha.3 passed it through because no skin styled NavigationMenu.
+  const mine = [{ slots: ['link'], orientation: 'vertical', class: 'underline' }, { slots: ['link', 'item'], class: 'app' }]
+  for (const variant of ['zen', 'ink']) {
+    const { [`${variant}Skin`]: skin } = await import(`@osmova/design-system/nuxt-ui/skins/${variant}`)
+    assert.ok(skin.ui.navigationMenu, `${variant} styles NavigationMenu`)
+    const ui = mergeSkins([skin], { navigationMenu: { compoundSlots: mine } })
+    assert.deepEqual(plain(ui.navigationMenu.compoundSlots), mine)
+    assert.deepEqual(plain(ui.navigationMenu.slots), plain(mergeSkins([skin]).navigationMenu.slots))
+  }
+  const first = { variant: 'default', ui: { button: { compoundSlots: [{ slots: ['base'], class: 'skin' }] } } }
+  assert.deepEqual(mergeSkins([first], { button: { compoundSlots: [{ slots: ['base'], class: 'app' }] } }).button.compoundSlots.map((c) => c.class), ['skin', 'app'])
+})

@@ -66,6 +66,7 @@ const edges = (page: Page, parts: Array<readonly [string, string, string?]>) => 
     // The ink skin draws the frame as an image: its own colour is the edge.
     const drawn = /fill='%23([0-9a-f]{6})'/.exec(cs.borderImageSource)
     if (from === 'ring' && drawn) {
+      if (!(parseFloat(cs.borderImageWidth) > 0) || cs.borderTopStyle === 'none') throw new Error(`${name}: the frame has no width (${cs.borderImageWidth}, ${cs.borderTopStyle})`)
       colour = ods.resolve(`#${drawn[1]}`)
     } else if (from === 'ring') {
       const rings = (cs.boxShadow.match(/(?:rgba?|color|oklab|oklch|lab|lch)\([^)]*\)[^,]*/g) ?? []).filter((l) => /\b0px 0px 0px 1px( inset)?$/.test(l.trim()))
@@ -78,6 +79,28 @@ const edges = (page: Page, parts: Array<readonly [string, string, string?]>) => 
     return [name, { colour, ratios: [0, 1, 2, 3].map((n) => ods.contrast(colour, `var(--ods-surface-${n})`) as number) }]
   }))
 }, parts)
+/** Drawn frames that paint nothing of their colour in the middle of their left edge. */
+async function unpainted(page: Page, parts: Array<readonly [string, string, string?]>) {
+  const bad: string[] = []
+  for (const [name, selector] of parts) {
+    const part = page.locator(selector).first()
+    const colour = await part.evaluate((el) => /fill='%23([0-9a-f]{6})'/.exec(getComputedStyle(el).borderImageSource)?.[1])
+    if (!colour) continue
+    await part.scrollIntoViewIfNeeded()
+    const box = (await part.boundingBox())!
+    const png = (await page.screenshot({ clip: { x: Math.floor(box.x) - 1, y: Math.round(box.y + box.height / 2) - 2, width: 6, height: 4 } })).toString('base64')
+    const near = await page.evaluate(async ([src, hex]) => {
+      const image = await createImageBitmap(new Blob([Uint8Array.from(atob(src), (c) => c.charCodeAt(0))], { type: 'image/png' }))
+      const ctx = new OffscreenCanvas(image.width, image.height).getContext('2d')!
+      ctx.drawImage(image, 0, 0)
+      const { data } = ctx.getImageData(0, 0, image.width, image.height)
+      const want = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16))
+      return Math.min(...Array.from({ length: data.length / 4 }, (_, i) => Math.max(...want.map((v, c) => Math.abs(v - data[i * 4 + c])))))
+    }, [png, colour] as const)
+    if (near > 64) bad.push(`${name}: #${colour} missing by ${near}`)
+  }
+  return bad
+}
 const named = (parts: Record<string, readonly [string, string] | string>) => Object.entries(parts).map(([name, p]) => (typeof p === 'string' ? [name, p] : [name, ...p]) as [string, string, string?])
 const same = (page: Page, colour: string, expr: string) => page.evaluate(([a, b]) => (window as any).ods.same(a, (window as any).ods.resolve(b)) as boolean, [colour, expr])
 
@@ -110,6 +133,7 @@ for (const { label, record } of PALETTES) {
       }
       const states = await edges(page, Object.entries(STATES).map(([name, [selector]]) => [name, selector] as const))
       for (const [name, [, expr]] of Object.entries(STATES)) expect.soft(await same(page, states[name].colour, expr), `${name}: ${states[name].colour}`).toBe(true)
+      if (record.variant === 'ink') expect.soft(await unpainted(page, [...named(CONTROLS), ...named(QUIET), ...Object.entries(STATES).map(([name, [selector]]) => [name, selector] as const)])).toEqual([])
       expect.soft(await page.locator('#edge-prompt-soft > [data-slot=root]').evaluate((el) => (window as any).ods.rgba(getComputedStyle(el).getPropertyValue('--tw-ring-color') || 'transparent')[3]), 'a soft prompt has no ring').toBe(0)
       expect.soft(await page.locator('#edge-file-disabled [data-slot=base]').evaluate((el) => getComputedStyle(el).opacity), 'a disabled file upload is dimmed').toBe('0.75')
 
@@ -567,4 +591,24 @@ for (const variant of ['win', 'default', 'shadcn'] as const) {
     await open(page, { variant }, 'light')
     expect(await resized(page)).toEqual([24, 24])
   })
+}
+
+for (const { label, record } of PALETTES.filter((p) => ['ink', 'zen'].includes(p.record.variant))) {
+  for (const scheme of SCHEMES) {
+    test(`${label} ${scheme}: a slider shows its whole track by a fine 3:1 line, also at 0%`, async ({ page }) => {
+      await open(page, record, scheme)
+      const bad: string[] = []
+      for (const [name, at] of [['zero', 0.5], ['horizontal', 0.85], ['vertical', 0.15]] as const) {
+        const track = page.locator(`[data-rail=${name}] [data-slot=track]`)
+        await track.scrollIntoViewIfNeeded()
+        const box = (await track.boundingBox())!
+        const upright = name === 'vertical'
+        const row = await pixels(page, upright
+          ? { x: Math.round(box.x), y: Math.round(box.y + box.height * at), width: Math.round(box.width), height: 1 }
+          : { x: Math.round(box.x + box.width * at), y: Math.round(box.y), width: 1, height: Math.round(box.height) })
+        if (row[0] < 3 || row.at(-1)! < 3 || !row.slice(2, -2).every((c) => c < 3)) bad.push(`${name}: ${row}`)
+      }
+      expect(bad).toEqual([])
+    })
+  }
 }

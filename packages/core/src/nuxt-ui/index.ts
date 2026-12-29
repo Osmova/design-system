@@ -12,6 +12,7 @@ export interface NuxtUiComponentSkin {
   slots?: Record<string, Classes>
   variants?: Record<string, Record<string, Classes | Record<string, Classes>>>
   compoundVariants?: Array<Record<string, unknown>>
+  compoundSlots?: Array<Record<string, unknown>>
 }
 
 /** Plain `ui` data for one variant; its classes read variables its `.css` sets in that variant. */
@@ -33,12 +34,12 @@ export const odsTwMergeConfig: OdsTwMergeConfig = {
   extend: { theme: Object.fromEntries(Object.entries(ODS_TAILWIND_KEYS).map(([group, keys]) => [group, [...keys]])) },
 }
 
-const COMPONENT_KEYS = ['base', 'slots', 'variants', 'compoundVariants', 'defaultVariants']
+const COMPONENT_KEYS = ['base', 'slots', 'variants', 'compoundVariants', 'compoundSlots', 'defaultVariants']
 const UNSAFE_KEYS = ['__proto__', 'constructor', 'prototype']
 
 /**
  * Builds `appConfig.ui` from skins: slot and variant classes are concatenated in canonical variant
- * order (Nuxt UI's own theme comes first through its `extend`), compound variants are appended,
+ * order (Nuxt UI's own theme comes first through its `extend`), compound variants and slots are appended,
  * and `ui` (the app's own config) is merged last the same way. Only `ui` may set `defaultVariants`.
  */
 export function mergeSkins(skins: readonly NuxtUiSkin[], ui: Record<string, unknown> = {}): Record<string, unknown> {
@@ -87,6 +88,7 @@ function mergeComponent(into: NuxtUiComponentConfig | undefined, add: NuxtUiComp
     out.variants = variants
   }
   if (add.compoundVariants) out.compoundVariants = [...(out.compoundVariants ?? []), ...add.compoundVariants]
+  if (add.compoundSlots) out.compoundSlots = [...(out.compoundSlots ?? []), ...add.compoundSlots]
   if (add.defaultVariants) out.defaultVariants = Object.assign(dict(out.defaultVariants), add.defaultVariants)
   return out
 }

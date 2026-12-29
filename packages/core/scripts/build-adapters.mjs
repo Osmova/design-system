@@ -198,12 +198,14 @@ export const NUXT_UI_FOCUS = [
       ['outline-offset', 'calc(var(--ods-focus-ring-width) * -1)'],
     ],
   },
-  // Ink and zen mark the item under the pointer with a clear wash. Forced colours paint a transparent outline.
-  { selector: `${PALE} ${ACTIVE_ITEM}:hover`, declarations: [['outline-color', 'transparent']] },
+  // Ink and zen mark the item under the pointer with a clear wash, without the frame, while the pointer moved last:
+  // the Vue plugin then sets data-ods-pointer. An arrow key brings the frame back, also on the item under a still
+  // pointer, and without the plugin it stays. Forced colours paint a transparent outline.
+  { selector: `${PALE}[data-ods-pointer] ${ACTIVE_ITEM}:hover`, declarations: [['outline-color', 'transparent']] },
 ]
 
 // In @layer base at zero specificity, so that every cursor class or app rule wins over the hand.
-const ENABLED = ':not(:disabled, [aria-disabled=true], [data-disabled], [data-unavailable], [aria-readonly=true], [aria-readonly=true] *, [data-dragging][tabindex="-1"])'
+const ENABLED = ':not(:disabled, [aria-disabled=true], [data-disabled], [data-unavailable], [aria-disabled=true] *, [aria-readonly=true], [aria-readonly=true] *, [data-dragging][tabindex="-1"])'
 const CHECK = `:is([role=checkbox], [role=radio], [role=switch])${ENABLED}`
 export const NUXT_UI_CURSOR = {
   selector: `:where(${NUXT_UI_SCOPE}) :where(${[
@@ -213,7 +215,7 @@ export const NUXT_UI_CURSOR = {
     `label:has(${CHECK})`,
     `:has(> [data-slot=container] > ${CHECK}) > [data-slot=wrapper] > label`,
     // A Table row with `on-select`.
-    'tr[data-slot=tr][tabindex="0"]',
+    `tr[data-slot=tr][tabindex="0"]${ENABLED}`,
   ].join(', ')})`,
   declarations: [['cursor', 'pointer']],
 }

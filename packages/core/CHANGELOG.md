@@ -27,11 +27,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   an active part is a lighter surface with a dark shadow. Increased contrast keeps the strong edges.
 - A short accent bar marks the active pill tab of the Nuxt UI Zen skin, in place of a line along the tab. The skin now covers the
   items of the command palette.
-- In `ink` and `zen`, `nuxt-ui/theme.css` draws no focus frame on a menu or listbox item under the pointer; the Zen skin rounds
-  the frame that the keyboard shows.
+- In `ink` and `zen`, `nuxt-ui/theme.css` draws no focus frame on a menu or listbox item under the pointer while the pointer
+  moved last. The first key pressed brings it back: the Vue plugin sets `data-ods-pointer` on `<html>` to tell the two apart.
+  The Zen skin rounds the frame that the keyboard shows.
+- The Ink and Zen skins draw the whole track of a Slider with a fine line of 3:1 or more.
 
 ### Fixed
 
+- **`compoundSlots` in the app's `ui`** — `mergeSkins` refused this Nuxt UI option on a component that a skin covers.
 - **Shadows of the Nuxt UI skins** — the `default`, `shadcn` and `zen` shadows now replace Nuxt UI's own on dialogs, menus,
   switch thumbs and pill tab thumbs, and zen's on tooltips, option lists, slideovers and toasts. Nuxt UI's used to win.
 - **Zen and ink skins merged in one app** — each looks as it does alone, in either merge order, and changing the variant at run
@@ -39,7 +42,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - **Slideover in the Nuxt UI Zen skin** — the page behind it now takes zen's veil, as behind a dialog.
 - **Pointer cursor on Nuxt UI** — `nuxt-ui/theme.css` gives every enabled action (buttons, menu items, options, tabs, checks
   and their labels, calendar days, slider thumbs, selectable table rows) a hand, in every variant. Disabled and read-only
-  parts, Nuxt UI's own cursors, text fields and `cursor-*` classes keep theirs.
+  parts, anything in an `aria-disabled` group, Nuxt UI's own cursors, text fields and `cursor-*` classes keep theirs.
 
 ## [1.0.0-alpha.3] — 2026-12-25
 

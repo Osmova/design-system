@@ -37,9 +37,10 @@ export async function seed(page: Page, origin: string, record: object | null, os
 /** Every console message and page error, for the zero-warning gates. */
 export function collect(page: Page) {
   const messages: string[] = []
+  const firefox = page.context().browser()?.browserType().name() === 'firefox'
   page.on('console', (m) => {
-    // Firefox reports a payload that Nuxt preloads and reads later.
-    if (/preloaded with link preload was not used/.test(m.text())) return
+    // Firefox warns about the page's payload, which Nuxt preloads and reads later; any other preload counts.
+    if (firefox && m.type() === 'warning' && /\/_payload\.json\b[^\s]* preloaded with link preload was not used/.test(m.text())) return
     if (['warning', 'error'].includes(m.type()) || /hydrat/i.test(m.text())) messages.push(`${m.type()}: ${m.text()}`)
   })
   page.on('pageerror', (e) => messages.push(`pageerror: ${e.message}`))
@@ -182,19 +183,40 @@ export const crop = async (page: Page, target: Locator) => {
   const box = (await target.boundingBox())!
   return page.screenshot({ caret: 'hide', clip: { x: Math.floor(box.x) - 2, y: Math.floor(box.y) - 2, width: Math.ceil(box.width) + 4, height: Math.ceil(box.height) + 12 } })
 }
-/** Thickness, in CSS pixels over the control's whole width, of what changed by 3:1 or more between two crops. */
-export const grown = (target: Locator, before: Buffer, after: Buffer) => target.evaluate(async (el, shots) => {
+/**
+ * Thickness, in CSS pixels over the control's whole width, of what changed by 3:1 or more between two crops,
+ * or of what has `colour` in both. `band` keeps only what is that near the control's edge or just outside, where a line is drawn:
+ * a change of its text or icon does not count.
+ */
+export const grown = (target: Locator, before: Buffer, after: Buffer, { band = Infinity, colour = '' } = {}) => target.evaluate(async (el, [before, after, band, colour]) => {
+  const shots = [before, after]
+  let width = 0
+  let height = 0
   const [a, b] = await Promise.all(shots.map(async (b64) => {
     const image = await createImageBitmap(new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type: 'image/png' }))
     const ctx = new OffscreenCanvas(image.width, image.height).getContext('2d')!
     ctx.drawImage(image, 0, 0)
+    ;[width, height] = [image.width, image.height]
     return ctx.getImageData(0, 0, image.width, image.height).data
   }))
-  const { contrast } = (window as any).ods
+  const { contrast, rgba } = (window as any).ods
+  const want = colour && rgba(colour)
+  const ground = rgba(getComputedStyle(document.body).backgroundColor)
   let count = 0
   for (let i = 0; i < a.length; i += 4) {
+    // `crop` adds 2px on three sides and 10px under the control.
+    const [x, y] = [i / 4 % width - 2, Math.floor(i / 4 / width) - 2]
+    const inside = Math.min(x, width - 5 - x, y, height - 13 - y)
+    if (band !== Infinity && (inside < -7 || inside >= band)) continue
+    if (want) {
+      // Smoothed pixels of a thin line lie between the page and its colour: each counts for its share of the way.
+      const way = [0, 1, 2].map((c) => want[c] - ground[c])
+      const share = [0, 1, 2].reduce((sum, c) => sum + (b[i + c] - ground[c]) * way[c], 0) / way.reduce((sum, v) => sum + v * v, 0)
+      if (share > 0.2 && share < 1.2 && way.every((v, c) => Math.abs(ground[c] + v * share - b[i + c]) <= 24)) count += share
+      continue
+    }
     if (a[i] === b[i] && a[i + 1] === b[i + 1] && a[i + 2] === b[i + 2]) continue
     if (contrast(`rgb(${a[i]} ${a[i + 1]} ${a[i + 2]})`, `rgb(${b[i]} ${b[i + 1]} ${b[i + 2]})`) >= 3) count++
   }
   return count / el.getBoundingClientRect().width
-}, [before.toString('base64'), after.toString('base64')])
+}, [before.toString('base64'), after.toString('base64'), band, colour] as const)

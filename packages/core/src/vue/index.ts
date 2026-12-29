@@ -48,6 +48,7 @@ export function createDesignSystem(source: ControllerOptions | DesignController 
       // The server never mounts: its state stays live so request-time set() calls render.
       let mounted = Boolean(app._container) || typeof window === 'undefined'
       let cleaned = false
+      const unwatch = watchPointer()
       const state = shallowRef(requested())
       const unsubscribe = controller.subscribe((value) => {
         state.value = mounted ? value : requested()
@@ -72,6 +73,7 @@ export function createDesignSystem(source: ControllerOptions | DesignController 
         if (cleaned) return
         cleaned = true
         unsubscribe()
+        unwatch()
         if (--installs === 0 && owned) controller.destroy()
       })
     },
@@ -113,6 +115,32 @@ function contextOf(controller: DesignController, state: Readonly<Ref<Readonly<De
 function isController(value: unknown): value is DesignController {
   const candidate = value as Partial<DesignController> | null
   return Boolean(candidate) && typeof candidate?.get === 'function' && typeof candidate?.subscribe === 'function'
+}
+
+/**
+ * `data-ods-pointer` on <html> while the pointer moved last, until a key is pressed. In a list driven by a text
+ * field, CSS alone cannot tell the option the arrows reached from the one under the pointer.
+ */
+function watchPointer(): () => void {
+  if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return () => {}
+  const root = document.documentElement
+  let at: { x: number, y: number } | null = null
+  const move = ({ screenX: x, screenY: y }: PointerEvent) => {
+    // A list that scrolls or opens under a still pointer also sends the event.
+    if (at && (at.x !== x || at.y !== y) && root.getAttribute('data-ods-pointer') === null) root.setAttribute('data-ods-pointer', '')
+    at = { x, y }
+  }
+  const press = ({ key }: KeyboardEvent) => {
+    if (!['Shift', 'Control', 'Alt', 'Meta'].includes(key)) root.removeAttribute('data-ods-pointer')
+  }
+  // Capture: before the list moves its highlight.
+  window.addEventListener('pointermove', move, { capture: true, passive: true })
+  window.addEventListener('keydown', press, true)
+  return () => {
+    window.removeEventListener('pointermove', move, true)
+    window.removeEventListener('keydown', press, true)
+    root.removeAttribute('data-ods-pointer')
+  }
 }
 
 function onUnmount(app: App, fn: () => void): void {

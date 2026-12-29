@@ -26,6 +26,25 @@ const PAINT = [
   ['#alert-error', 'color', '--ui-error'],
 ] as const
 
+/** The bridge alone, on the control build: Nuxt UI's own classes, no skin, no ODS Tailwind theme. */
+test('without a skin, every variant paints Nuxt UI parts from the bridged variables', async ({ page }) => {
+  const failures: string[] = []
+  for (const variant of VARIANTS) for (const mode of SCHEMES) {
+    await seed(page, CONTROL, { variant, mode })
+    await page.goto(`${CONTROL}/`, { waitUntil: 'networkidle' })
+    await installHelpers(page)
+    expect(await page.evaluate(() => [document.documentElement.dataset.odsVariant, document.documentElement.dataset.odsScheme])).toEqual([variant, mode])
+    failures.push(...await page.evaluate(([paint, at]) => {
+      const { ods } = window as any
+      const out = paint.filter(([selector, prop, name]) => !ods.same(getComputedStyle(document.querySelector(selector)!).getPropertyValue(prop), ods.resolve(`var(${name})`))).map(([selector, prop]) => `${at} ${selector} ${prop}`)
+      const radius = parseFloat(getComputedStyle(document.querySelector('#btn-outline')!).borderTopLeftRadius)
+      if (Math.abs(radius - ods.length('var(--ods-radius-control)')) > 0.5) out.push(`${at} button radius ${radius}`)
+      return out
+    }, [PAINT, `${variant}/${mode}`] as const))
+  }
+  expect(failures).toEqual([])
+})
+
 test('the bridge computes every --ui-* from its ODS token on 8 variants x 2 schemes, switched without reload', async ({ page }) => {
   expect(pairs.length).toBe(22)
   await seed(page, ODS, null)
@@ -83,9 +102,10 @@ test('the bridge computes every --ui-* from its ODS token on 8 variants x 2 sche
 })
 
 test('the bridge changes no computed value except through the bridged variables', async ({ page }) => {
-  for (const [variant, scheme] of [['default', 'light'], ['shadcn', 'dark'], ['term', 'light'], ['glass', 'dark']] as const) {
-    await seed(page, ODS, { variant, mode: scheme })
-    await page.goto('/', { waitUntil: 'networkidle' })
+  // Ink and zen on the control build, without their skins.
+  for (const [variant, scheme, origin] of [['default', 'light', ODS], ['shadcn', 'dark', ODS], ['term', 'light', ODS], ['glass', 'dark', ODS], ['ink', 'light', CONTROL], ['zen', 'dark', CONTROL]] as const) {
+    await seed(page, origin, { variant, mode: scheme })
+    await page.goto(`${origin}/`, { waitUntil: 'networkidle' })
     const bridged = await snapshot(page, '#tier1')
     // Remove the bridge rules, then apply the same --ui-* values inline: everything must match again.
     const changed = await page.evaluate((names) => {

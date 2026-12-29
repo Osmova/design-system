@@ -509,7 +509,9 @@ Listbox, CommandPalette, NavigationMenu and Pagination. Things to know:
 - An open or chosen button (`aria-expanded`, `aria-pressed`, `aria-current`) has a grey wash on a bold base line; a pressed one has no such line.
 - A focused field has a bold line and no outline; the outline comes back under more contrast and forced colours.
 - Buttons of a FieldGroup keep a small gap, since drawn frames cannot be joined.
-- A border utility does not remove a drawn frame: use `[border-image:none]`.
+- A border utility does not remove a drawn frame: use `[border-image-source:none]!`. It is important because hover, open and
+  disabled have a frame of their own, and names the source because Lightning CSS, which minifies a Nuxt build, drops
+  `border-image: none`.
 
 Overriding a skinned part: change the ODS tokens (`--ods-*`), which the skins read, or pass ordinary utilities in
 `class`, `:ui` or your `ui` config. A skin class is unprefixed, so your utility for the same property replaces it
@@ -523,6 +525,8 @@ Under forced colours only, a merged skin also acts on the variants it does not s
 the edges, fills, marks and icons that the mode drops, so `win`, for example, gets a bar on the current page of a
 Pagination and a filled Progress. An ordinary utility does not override these: use a `forced-colors:` one, important
 (`forced-colors:bg-[Mark]!`) for the fills of Progress, Slider, Checkbox, RadioGroup and Tabs.
+The `ink` and `zen` skins draw the whole track of a Slider with a fine 3:1 line. A Progress keeps a pale track, under 3:1:
+write its value beside it, or give the track the same line with `:ui="{ base: 'inset-ring inset-ring-ods-stroke-strong' }"`.
 Nuxt UI has no Spinner component: the loading glyph is Nuxt UI's `loadingIcon`, sized and coloured by its host.
 
 Under a strict CSP, allow the bootstrap by its hash. It is the same string for the same options and package
@@ -543,7 +547,7 @@ script, with the options as `data-ods-*` attributes on `<html>`, works under `sc
 but is not tested in a Nuxt app.
 
 The bridge applies on `<html>` only: Nuxt UI's nested `.dark` / `.light` regions are not supported.
-It gives every enabled action a hand cursor, from `@layer base` at zero specificity: a `cursor-*` class or a rule of your
+It gives every enabled action, outside any `aria-disabled="true"` group, a hand cursor, from `@layer base` at zero specificity: a `cursor-*` class or a rule of your
 own replaces it. A PageCard or User with only an `onClick` renders a plain `<div>` and gets none: add `cursor-pointer`.
 It also draws the keyboard focus indicator of Nuxt UI parts (`[data-slot]:focus-visible`), on every variant and skin:
 outline colour and ring colour `--ods-stroke-focus`, outline width `--ods-focus-ring-width`, offset
@@ -553,7 +557,9 @@ Menu and listbox items (dropdown and context menus, select, select and input men
 same outline inside their edge, because their popup or list clips it, on the item that has keyboard focus or, while a
 text field drives the list, on its active option. Any other highlighted item, under the pointer or in a list without
 focus, draws none outside forced colours (described below). In `ink` and `zen` that holds for any item under the
-pointer, also the active option of a list driven by a text field or a menu opened from the keyboard. In the other
+pointer, also the active option of a list driven by a text field or a menu opened from the keyboard, as long as the
+pointer moved last: the first key pressed brings the outline back. The Vue plugin (`createDesignSystem`) tells the two
+apart with a `data-ods-pointer` attribute on `<html>`; without the plugin the outline stays under the pointer. In the other
 variants there is one exception: in a menu opened from the keyboard, moving the pointer onto a disabled item leaves the
 outline on the previous item, because Reka UI moves focus to the menu and keeps that item highlighted. An InputMenu
 whose `portal` targets an element inside another component's `data-slot="root"`, away from its input, draws no outline
@@ -586,15 +592,16 @@ On `zen` and `ink`, whose dividers are pale, the edges of FileUpload, Listbox, C
 radio or checkbox card or table with `indicator="hidden"` read `--ods-stroke-strong` too: 3.5:1 or more on zen and 9.4:1 or
 more on ink, on `--ods-surface-0` to `--ods-surface-3`, in both schemes and every ink colour. The bridge rebinds
 `--ui-border` on those controls, with `--ui-border-accented` for a card's hover edge, and resets both on what they contain.
-Dividers, cards, tables and cards that show their indicator keep the pale `--ods-border`. A disabled control keeps the strong
+Dividers, cards, tables and cards that show their indicator keep the pale `--ods-border`; the `ink` skin draws the edge of
+those choice cards at 3:1 or more. A disabled control keeps the strong
 edge at Nuxt UI's reduced opacity, and a checked card Nuxt UI's half-strength role colour,
 which in primary computes to about 2.7:1 in light on `zen` and on charcoal and navy `ink`; `highlight` gives it the full colour. On the
 other variants these edges stay `--ods-border`. Nuxt UI blurs what is behind a ChatPrompt, its own edge included, so the
 stronger edge leaves a faint halo inside its rounded corners.
 
 Under forced colours, which drop the shadow that draws an edge, an outline replaces it on fields, checkboxes and radios in
-`default`, `shadcn` and `zen` (thicker when invalid, grey when disabled), and on Listbox and ChatPrompt in zen and ink. The
-highlighted item of a menu or listbox and the trigger of an open submenu draw one too in those three variants.
+`default`, `ink`, `shadcn` and `zen` (thicker when invalid, grey when disabled), and on Listbox and ChatPrompt in zen and ink.
+The highlighted item of a menu or listbox and the trigger of an open submenu draw one too in those four variants.
 
 These variables are set on the control itself, so a value set on `<html>` or on any container no longer reaches it, nor
 does one set through `class` where Nuxt UI puts `class` on a wrapper (Input, Textarea, Checkbox, Switch…). The tags,

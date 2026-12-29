@@ -115,7 +115,9 @@ for (const { variant } of SKINS) {
         return { got: getComputedStyle(el).boxShadow, want }
       }, name)
       expect(await part.getAttribute('class'), `${name}: Nuxt UI's shadow class is replaced`).not.toMatch(/(^| )shadow-(xs|sm|md|lg)( |$)/)
-      if (want) expect(paintedShadow(got).endsWith(paintedShadow(want)) || paintedShadow(want) === 'none', `${name}: ${got} ends with ${want}`).toBe(true)
+      if (!want) return
+      if (paintedShadow(want) === 'none') expect(paintedShadow(got), `${name}: flat`).toBe('none')
+      else expect(paintedShadow(got).endsWith(paintedShadow(want)), `${name}: ${got} ends with ${want}`).toBe(true)
     }
     await check('#t1-switch [data-slot=thumb]', '--_ods-nx-switch-thumb-shadow')
     await check('#t1-tabs [data-slot=indicator]', '--_ods-nx-tabs-thumb-shadow')

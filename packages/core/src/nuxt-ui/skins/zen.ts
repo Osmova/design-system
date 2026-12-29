@@ -359,7 +359,7 @@ export const zenSkin: NuxtUiSkin = {
       compoundVariants: [{ color: ROLES, class: { indicator: 'bg-[color:var(--_ods-nx-progress-fill,var(--_ods-nx-role-ui))]' } }],
     },
     // Forced colours only: they drop every fill and ring Nuxt UI draws it with.
-    slider: { slots: { track: FORCED_TRACK, range: FORCED_FILL, thumb: FORCED_EDGE } },
+    slider: { slots: { track: `shadow-[var(--_ods-nx-slider-line,0_0_#0000)] ${FORCED_TRACK}`, range: FORCED_FILL, thumb: FORCED_EDGE } },
     pagination: { slots: { item: FORCED_CURRENT } },
     tooltip: {
       slots: {

@@ -69,6 +69,9 @@ const Inside = () => h('div', { 'data-inside': '', 'class': 'grid justify-items-
         <div v-for="s in barSizes" :key="s" :data-bar="`progress ${o} ${s}`" :class="o === 'vertical' ? 'h-25' : 'w-25'"><UProgress :orientation="o" :size="s" :model-value="40" /></div>
         <div v-for="s in sizes" :key="s" :data-bar="`slider ${o} ${s}`" :class="o === 'vertical' ? 'h-25' : 'w-25'"><USlider :orientation="o" :size="s" :default-value="40" :aria-label="s" /></div>
       </div>
+      <div data-rail="zero" class="w-25"><USlider :default-value="0" aria-label="Zero" /></div>
+      <div data-rail="horizontal" class="w-25"><USlider :default-value="40" aria-label="Horizontal" /></div>
+      <div data-rail="vertical" class="h-25"><USlider orientation="vertical" :default-value="40" aria-label="Vertical" /></div>
       <UProgress id="f-progress" color="#0a7d55" :model-value="40" class="w-25" />
       <div class="flex flex-wrap items-start gap-4">
         <div data-choice="off"><UCheckbox variant="card" indicator="hidden" icon="i-lucide-x" label="Off" /></div>

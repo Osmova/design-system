@@ -138,6 +138,8 @@
     --_ods-nx-toast-bg: var(--ods-surface-0);
     --_ods-nx-progress-track: var(--_ods-ink-wash-strong);
     --_ods-nx-slider-track: var(--_ods-ink-wash-strong);
+    /* The whole path, also at 0%. */
+    --_ods-nx-slider-line: inset 0 0 0 1px color-mix(in srgb, var(--ods-stroke-strong) 58%, var(--ods-surface-0));
 
     --_ods-nx-tooltip-bg: var(--ods-fg-strong);
     --_ods-nx-tooltip-text: var(--ods-surface-0);

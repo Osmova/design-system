@@ -146,6 +146,9 @@ for (const variant of VARIANTS) {
     const hands = await page.locator('#c-off').evaluate((root) => [...root.querySelectorAll('*:not([data-slot=heading] *)')]
       .filter((el) => getComputedStyle(el).cursor === 'pointer').map((el) => el.outerHTML.slice(0, 160)))
     expect.soft(hands, `${variant} disabled controls`).toEqual([])
+    const group = page.locator('#c-group-off')
+    await expect(group.locator('tr[tabindex="0"]').first()).toBeVisible()
+    expect.soft(await group.evaluate((root) => [...root.querySelectorAll('*')].filter((el) => getComputedStyle(el).cursor === 'pointer').map((el) => el.outerHTML.slice(0, 160))), `${variant} group with aria-disabled`).toEqual([])
     for (const { trigger, button, expected } of POPUPS) {
       await page.locator(trigger).first().click({ button: button ?? 'left' })
       await expect(page.locator(POPUP)).toBeVisible()

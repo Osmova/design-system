@@ -213,7 +213,7 @@ for (const palette of PALETTES) {
           expect.soft(got.ratio, `${name}: focus indicator ${got.added.map((a) => a.css).join(', ') || 'none'} on ${got.page}, fill ${got.own}`).toBeGreaterThanOrEqual(3)
           // Ink marks the focus of a ruled field by its bold line, without the outline: the line must really grow.
           const lined = shot && !got.added.some((a) => a.css.startsWith('outline'))
-          if (lined) expect.soft(await grown(target, shot, await crop(page, target)), `${name}: pixels the drawn line gains, as a thickness`).toBeGreaterThanOrEqual(1)
+          if (lined) expect.soft(await grown(target, shot, await crop(page, target), { band: 5 }), `${name}: pixels the drawn line gains, as a thickness`).toBeGreaterThanOrEqual(1)
           if (c.inner && !lined) {
             // Same outline as a field that takes focus itself, not only a passing ratio.
             const outline = await target.evaluate((el, colour) => {
@@ -230,6 +230,11 @@ for (const palette of PALETTES) {
             return list.filter((p) => (p.css.startsWith('line') || (p.css.startsWith('shadow') && p.css.includes('inset'))) && same(p.colour, error)).map((p) => contrast(p.colour, own) as number)
           }, [focused.paints, focused.error, focused.own] as const)
           expect.soft(Math.max(0, ...edges), `${name}: error edge ${focused.error} while focused, among ${focused.paints.map((p) => p.css).join(', ')}`).toBeGreaterThanOrEqual(3)
+          // A drawn line can be set and yet clipped: its pixels are read.
+          if (focused.paints.some((p) => p.css.startsWith('line'))) {
+            const now = await crop(page, target)
+            expect.soft(await grown(target, now, now, { band: 5, colour: focused.error }), `${name}: painted error line, as a thickness`).toBeGreaterThanOrEqual(1)
+          }
         }
       }
       evidence(`focus/${palette.label.replaceAll('/', '-')}-${scheme}.json`, JSON.stringify(report, null, 2))
@@ -370,7 +375,7 @@ const outlined = async (page: Page) => {
   await settle(page)
   return page.locator('[data-slot=item]').evaluateAll((els) => els.filter((el) => {
     const cs = getComputedStyle(el)
-    return cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0
+    return cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0 && (window as any).ods.rgba(cs.outlineColor)[3] > 0
   }).map((el) => el.textContent!.trim()))
 }
 const active = (page: Page) => page.evaluate(() => document.activeElement?.textContent?.trim())
@@ -470,3 +475,65 @@ test.describe('list items show one indicator, only where the keyboard is', () =>
     expect(await outlined(page)).toEqual(['Plain'])
   })
 })
+
+for (const variant of ['ink', 'zen'] as const) {
+  test.describe(`${variant}: the pointer hides the frame of the item under it, the keyboard brings it back`, () => {
+    test.beforeEach(async ({ page }) => {
+      await open(page, '/focus', { label: variant, record: { variant }, markers: {} }, 'light')
+      await blur(page)
+    })
+    const hovered = async (page: Page, item: Locator, name: string) => {
+      await item.hover()
+      await expect(item).toHaveAttribute('data-highlighted', '')
+      expect(await outlined(page), `${name} hovered`).toEqual([])
+    }
+    /** Leaves the item with the keyboard and comes back to it; the pointer does not move. */
+    const revisited = async (page: Page, item: Locator, name: string, [away, back] = ['ArrowUp', 'ArrowDown']) => {
+      await page.keyboard.press(away)
+      await expect(item).not.toHaveAttribute('data-highlighted', '')
+      expect(await outlined(page), `${name} left`).toHaveLength(1)
+      await page.keyboard.press(back)
+      await expect(item).toHaveAttribute('data-highlighted', '')
+      expect(await item.evaluate((el) => el.matches(':hover')), `${name} still under the pointer`).toBe(true)
+      expect(await outlined(page), `${name} reached with the arrows`).toEqual([(await item.textContent())!.trim()])
+    }
+
+    test('CommandPalette and a filtered SelectMenu, whose field keeps focus', async ({ page }) => {
+      await page.locator('#focus-palette input').click()
+      const two = option(page, '#focus-palette', 'Two')
+      await hovered(page, two, 'palette')
+      await revisited(page, two, 'palette')
+      await hovered(page, option(page, '#focus-palette', 'Three'), 'palette, pointer again')
+      await blur(page)
+      await page.locator('#focus-input-menu').click()
+      await page.keyboard.press('ArrowDown')
+      await expect(page.locator(ITEM).nth(1)).toBeVisible()
+      await hovered(page, page.locator(ITEM).nth(1), 'input menu')
+      await revisited(page, page.locator(ITEM).nth(1), 'input menu')
+    })
+
+    test('Listbox and DropdownMenu, whose items take focus', async ({ page }) => {
+      await page.locator('#focus-menu-trigger').click()
+      const last = menuitem(page, 'Last')
+      await hovered(page, last, 'menu')
+      await revisited(page, last, 'menu')
+      await blur(page)
+      await page.keyboard.press('Shift')
+      await option(page, '#focus-listbox', 'One').focus()
+      const two = option(page, '#focus-listbox', 'Two')
+      await two.hover()
+      await expect(two).toHaveAttribute('data-highlighted', '')
+      expect(await outlined(page), 'listbox hovered').toEqual(['One'])
+      await revisited(page, two, 'listbox', ['ArrowDown', 'ArrowUp'])
+    })
+
+    test('without the marker of the Vue plugin the frame stays while the field has focus', async ({ page }) => {
+      await page.locator('#focus-palette input').click()
+      await option(page, '#focus-palette', 'Two').hover()
+      await page.evaluate(() => document.documentElement.removeAttribute('data-ods-pointer'))
+      expect(await outlined(page)).toEqual(['Two'])
+      await page.evaluate(() => (document.activeElement as HTMLElement).blur())
+      expect(await outlined(page), 'a plain hover, no focus').toEqual([])
+    })
+  })
+}

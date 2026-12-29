@@ -48,6 +48,7 @@ const inline = { portal: false, modal: false } as const
         <UButton v-for="s in sizes" :key="`i-${s}`" :size="s" variant="outline" icon="i-lucide-plus" :aria-label="s" />
         <UButton loading>Saving</UButton>
         <UButton class="rounded-full" variant="outline" data-pill>Pill</UButton>
+        <UButton id="ink-frameless" class="[border-image-source:none]!" variant="outline">Frameless</UButton>
         <UFieldGroup data-group><UButton variant="outline">Day</UButton><UButton variant="outline">Week</UButton><UButton>Month</UButton></UFieldGroup>
       </div>
     </section>

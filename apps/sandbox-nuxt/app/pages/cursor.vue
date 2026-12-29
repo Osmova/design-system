@@ -104,6 +104,11 @@ const day = (n: number) => (date: { day: number }) => date.day === n
 
     <UTable id="c-table" :data="rows" class="w-72" />
     <UTable id="c-table-select" :data="rows" class="w-72" :on-select="() => {}" />
+    <!-- An app announces a whole group as unavailable and keeps its buttons in the tab order. -->
+    <div id="c-group-off" role="group" aria-label="Unavailable" aria-disabled="true">
+      <button type="button">Plain</button><UButton label="Button" /><USwitch label="Switch" />
+      <UTable :data="rows" class="w-72" :on-select="() => {}" />
+    </div>
     <!-- Its rail is a button with a resize cursor. -->
     <div class="relative h-40 w-72 translate-x-0 overflow-hidden"><USidebar id="c-sidebar" rail title="Sidebar" /></div>
   </main>

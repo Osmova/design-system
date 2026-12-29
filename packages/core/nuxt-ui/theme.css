@@ -57,7 +57,7 @@
 
 /* A hand on every enabled action; any cursor class or app rule wins. */
 @layer base {
-  :where(html[data-ods-variant]) :where(:is(button, summary, [role=button], [role^=menuitem], [role=option], [role=tab], [role=treeitem], [role=slider]):not(:disabled, [aria-disabled=true], [data-disabled], [data-unavailable], [aria-readonly=true], [aria-readonly=true] *, [data-dragging][tabindex="-1"]), :is([role=checkbox], [role=radio], [role=switch]):not(:disabled, [aria-disabled=true], [data-disabled], [data-unavailable], [aria-readonly=true], [aria-readonly=true] *, [data-dragging][tabindex="-1"]), label:has(:is([role=checkbox], [role=radio], [role=switch]):not(:disabled, [aria-disabled=true], [data-disabled], [data-unavailable], [aria-readonly=true], [aria-readonly=true] *, [data-dragging][tabindex="-1"])), :has(> [data-slot=container] > :is([role=checkbox], [role=radio], [role=switch]):not(:disabled, [aria-disabled=true], [data-disabled], [data-unavailable], [aria-readonly=true], [aria-readonly=true] *, [data-dragging][tabindex="-1"])) > [data-slot=wrapper] > label, tr[data-slot=tr][tabindex="0"]) {
+  :where(html[data-ods-variant]) :where(:is(button, summary, [role=button], [role^=menuitem], [role=option], [role=tab], [role=treeitem], [role=slider]):not(:disabled, [aria-disabled=true], [data-disabled], [data-unavailable], [aria-disabled=true] *, [aria-readonly=true], [aria-readonly=true] *, [data-dragging][tabindex="-1"]), :is([role=checkbox], [role=radio], [role=switch]):not(:disabled, [aria-disabled=true], [data-disabled], [data-unavailable], [aria-disabled=true] *, [aria-readonly=true], [aria-readonly=true] *, [data-dragging][tabindex="-1"]), label:has(:is([role=checkbox], [role=radio], [role=switch]):not(:disabled, [aria-disabled=true], [data-disabled], [data-unavailable], [aria-disabled=true] *, [aria-readonly=true], [aria-readonly=true] *, [data-dragging][tabindex="-1"])), :has(> [data-slot=container] > :is([role=checkbox], [role=radio], [role=switch]):not(:disabled, [aria-disabled=true], [data-disabled], [data-unavailable], [aria-disabled=true] *, [aria-readonly=true], [aria-readonly=true] *, [data-dragging][tabindex="-1"])) > [data-slot=wrapper] > label, tr[data-slot=tr][tabindex="0"]:not(:disabled, [aria-disabled=true], [data-disabled], [data-unavailable], [aria-disabled=true] *, [aria-readonly=true], [aria-readonly=true] *, [data-dragging][tabindex="-1"])) {
     cursor: pointer;
   }
 }
@@ -96,7 +96,7 @@
     outline-offset: calc(var(--ods-focus-ring-width) * -1);
   }
 
-  html:is([data-ods-variant=ink], [data-ods-variant=zen]) [data-slot=item]:is([role^=menuitem], [role=option]):not([data-disabled]):is(:focus-visible, [data-highlighted]:not(:focus, [data-state=open], [data-slot=root]:not(:has(:is(input, textarea, [contenteditable]):focus)) *, [role=listbox]:has([role=option]:focus) *)):hover {
+  html:is([data-ods-variant=ink], [data-ods-variant=zen])[data-ods-pointer] [data-slot=item]:is([role^=menuitem], [role=option]):not([data-disabled]):is(:focus-visible, [data-highlighted]:not(:focus, [data-state=open], [data-slot=root]:not(:has(:is(input, textarea, [contenteditable]):focus)) *, [role=listbox]:has([role=option]:focus) *)):hover {
     outline-color: transparent;
   }
 

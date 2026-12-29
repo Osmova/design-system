@@ -3,7 +3,7 @@
 // manifest token, and private names belong to skins, Zen relief or ink's drawings (architecture 4.3).
 import { readdirSync, readFileSync, realpathSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { expect, test } from '@playwright/test'
 import { mergeSkins, odsTwMergeConfig } from '@osmova/design-system/nuxt-ui'
 import { SKINS } from '../app/skins/merged'
@@ -12,6 +12,9 @@ import { evidence, read } from './support'
 
 // Classes only a skin layer (or an app override of it) produces.
 const MARKED = /_ods-nx-|(^|:)ods-(default|shadcn|win|ink|one|term|zen|glass):/
+
+// Left to their fallback on purpose (packages/core/tests/nuxt-ui/skins.test.mjs, FALLBACK_BY_DESIGN), and set by no skin.
+const UNSET = new Set<string>()
 
 const builtCss = (output: string) => {
   const dir = join(output, 'public/_nuxt')
@@ -81,8 +84,12 @@ test('the compiled skin rules and variable scopes read manifest --ods-* tokens a
   expect(rules).toBeGreaterThan(0)
   expect(scopes, 'the skins\' variable scopes are in the built CSS').toBeGreaterThan(0)
   expect([...reads].filter((v) => v.startsWith('--ods-') && !manifest.has(v)), 'reads outside the token manifest').toEqual([])
-  const relief = new Set(read('@osmova/design-system/nuxt-ui/skins/zen.css').match(/--_ods-zen-[\w-]+/g))
-  expect([...reads].filter((v) => v.startsWith('--_ods-') && !/^--_ods-(nx|ink)-/.test(v) && !relief.has(v)), 'unowned private reads').toEqual([])
+  // A private name must be set somewhere: by a published stylesheet, or by a class of a skin (the role variables).
+  const file = (path: string): string => readFileSync(path, 'utf8').replace(/@import "(\.\/[^"]+)";/g, (_, next) => file(join(dirname(path), next)))
+  const resolve = createRequire(join(process.cwd(), 'package.json')).resolve
+  const sheets = [...SKINS.map(({ variant: v }) => `nuxt-ui/skins/${v}.css`), 'nuxt-ui/theme.css', 'css'].map((name) => file(resolve(`@osmova/design-system/${name}`))).join('\n')
+  const set = new Set([...sheets.matchAll(/(--_ods-[\w-]+)\s*:/g), ...[...skins].join(' ').matchAll(/\[(--_ods-nx-role-[\w-]+):/g)].map((m) => m[1]))
+  expect([...reads].filter((v) => v.startsWith('--_ods-') && !set.has(v) && !UNSET.has(v)), 'private names nothing sets').toEqual([])
   // Only the skins set --_ods-nx-*: no rule outside them in the built CSS declares one.
   const declared = cssRules(css).filter((r) => r.decls.some(([p]) => p.startsWith('--_ods-nx-')))
     .map((r) => r.chain.join(' ')).filter((chain) => ![...cssClasses(chain)].some((c) => skins.has(c)) && !/data-ods-variant=/.test(chain))

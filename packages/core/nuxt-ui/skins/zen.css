@@ -304,6 +304,8 @@
     --_ods-nx-progress-fill: var(--_ods-nx-role-fg);
     --_ods-nx-progress-well: var(--_ods-zen-inset);
     --_ods-nx-progress-track: var(--ods-bg-surface-2);
+    /* The whole path, also at 0%. */
+    --_ods-nx-slider-line: inset 0 0 0 1px color-mix(in srgb, var(--ods-stroke-strong) 78%, var(--ods-surface-0));
   }
 
   :where([data-ods-variant=zen][data-ods-scheme=dark] [data-slot]) {

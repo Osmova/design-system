@@ -360,3 +360,65 @@ test('ink, forced colours: no drawing is needed, every control has a system edge
     expect.soft(await css(page.locator(selector).first(), 'border-image-source'), selector).toBe('none')
   }
 })
+
+test('ink: an open or chosen button keeps its sign under the pointer', async ({ page }) => {
+  await open(page, 'light')
+  for (const [name, state] of [['neutral/ghost', 'aria-pressed'], ['primary/link', 'aria-expanded'], ['primary/solid', 'aria-pressed'], ['error/outline', 'aria-expanded']] as const) {
+    const button = page.locator(`[data-button="${name}"]`)
+    await button.evaluate((el) => { el.style.color = 'transparent' })
+    await button.hover()
+    await settle(page)
+    const rest = await crop(page, button)
+    await button.evaluate((el, state) => el.setAttribute(state, 'true'), state)
+    await settle(page)
+    expect(await grown(button, rest, await crop(page, button)), `${name}, hovered`).toBeGreaterThanOrEqual(1)
+  }
+})
+
+test('ink, forced colours: an open or chosen button has a thicker system edge', async ({ page, browserName }) => {
+  test.skip(browserName === 'firefox', 'Playwright does not emulate forced colours in Firefox')
+  await open(page, 'light', 'charcoal', { forcedColors: 'active' })
+  for (const name of ['neutral/ghost', 'primary/solid', 'primary/link', 'error/outline']) {
+    const button = page.locator(`[data-button="${name}"]`)
+    for (const [state, value] of [['aria-pressed', 'true'], ['aria-expanded', 'true'], ['aria-selected', 'true'], ['aria-current', 'page'], ['data-state', 'on'], ['data-state', 'open']]) {
+      const rest = await crop(page, button)
+      await button.evaluate((el, [state, value]) => el.setAttribute(state, value), [state, value])
+      await settle(page)
+      expect.soft(await grown(button, rest, await crop(page, button), { band: 5 }), `${name} ${state}=${value}`).toBeGreaterThanOrEqual(1)
+      await button.evaluate((el, state) => el.removeAttribute(state), state)
+      await settle(page)
+    }
+  }
+})
+
+test('ink: a select draws a bolder line while its list is open', async ({ page }) => {
+  await open(page, 'light')
+  for (const id of ['ink-select', 'ink-select-menu']) {
+    const trigger = page.locator(`button#${id}`)
+    const rest = await crop(page, trigger)
+    await trigger.click()
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    await settle(page)
+    expect.soft(await grown(trigger, rest, await crop(page, trigger), { band: 5 }), id).toBeGreaterThanOrEqual(1)
+    await page.keyboard.press('Escape')
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    await page.mouse.move(0, 0)
+    await settle(page)
+  }
+})
+
+test('ink: one important utility removes a drawn frame in every state', async ({ page }) => {
+  await open(page, 'light')
+  const button = page.locator('#ink-frameless')
+  const drawn = () => css(button, 'border-image-source')
+  expect(await drawn()).toBe('none')
+  await button.hover()
+  await settle(page)
+  expect(await drawn(), 'hovered').toBe('none')
+  for (const state of ['aria-expanded', 'aria-pressed', 'aria-disabled']) {
+    await button.evaluate((el, state) => el.setAttribute(state, 'true'), state)
+    await settle(page)
+    expect(await drawn(), state).toBe('none')
+    await button.evaluate((el, state) => el.removeAttribute(state), state)
+  }
+})
