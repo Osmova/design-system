@@ -89,7 +89,12 @@ for (const { label, record } of PALETTES) {
       for (const [name, { colour, ratios }] of Object.entries(quiet)) {
         // The `shadcn` skin draws no line under a card's header.
         if (record.variant === 'shadcn' && name === 'card header') continue
-        expect.soft(await same(page, colour, 'var(--ods-border)'), `${name}: ${colour}`).toBe(true)
+        const zen = record.variant === 'zen'
+        let expected = 'var(--ods-border)'
+        if (zen && name === 'card') expected = 'transparent'
+        if (zen && name === 'card header') expected = 'var(--ods-stroke-subtle)'
+        if (zen && name.startsWith('separator')) expected = 'var(--ods-separator-color)'
+        expect.soft(await same(page, colour, expected), `${name}: ${colour}`).toBe(true)
         if (strong) expect.soft(Math.max(...ratios), name).toBeLessThan(3)
       }
       const states = await edges(page, Object.entries(STATES).map(([name, [selector]]) => [name, selector] as const))

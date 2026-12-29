@@ -8,13 +8,21 @@ import { expect, test } from '@playwright/test'
 import { mergeSkins, odsTwMergeConfig, type NuxtUiSkin } from '@osmova/design-system/nuxt-ui'
 import { ODS } from '../playwright.config'
 import { compiledReads, coexistence } from './skin-checks'
-import { installHelpers, read, seed } from './support'
+import { installHelpers, paintedShadow, read, seed } from './support'
 import { CASES } from './tier1/cases'
 import { componentResult, problems, verify } from './tier1/check'
 import { expectations as defaultExpectations } from './tier1/expect/default'
 import { expectations as shadcnExpectations } from './tier1/expect/shadcn'
 
 const manifest = new Set<string>(JSON.parse(read('@osmova/design-system/tokens.json')).tokens.map((t: { name: string }) => t.name))
+
+test('shadow comparisons keep even a one-pixel ring or lift', () => {
+  const empty = 'rgb(0, 0, 0) 0px 0px 0px 0px inset'
+  expect(paintedShadow(empty)).toBe('none')
+  for (const layer of ['rgb(0, 0, 0) 0px 0px 0px 1px inset', 'rgb(0, 0, 0) 0px 1px 0px 0px']) {
+    expect(paintedShadow(`${empty}, ${layer}, ${empty}`)).toBe(layer)
+  }
+})
 
 test('an expectation that asserts nothing is a problem, and a case without assertions never passes', () => {
   expect.soft(problems({ 'button/primary': {} }, CASES, manifest).join('\n')).toMatch(/button\/primary: no assertion/)

@@ -124,11 +124,18 @@ export async function snapshot(page: Page, root: string) {
   }, [root, COMPARED] as const)
 }
 
+// Tailwind reserves zero-sized shadow layers for rings and elevation; compare every layer that paints.
+export const paintedShadow = (value: string) => value.split(/, (?=[a-z]+\()/).filter((layer) => !/ 0px 0px 0px 0px( inset)?$/.test(layer)).join(', ') || 'none'
+
 export function diff(a: Record<string, Record<string, string>>, b: Record<string, Record<string, string>>) {
   const out: string[] = []
   for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {
     if (!a[key] || !b[key]) { out.push(`${key}: only in one rendering`); continue }
-    for (const [prop, value] of Object.entries(a[key])) if (b[key][prop] !== value) out.push(`${key} ${prop}: ${value} != ${b[key][prop]}`)
+    for (const [prop, value] of Object.entries(a[key])) {
+      const other = b[key][prop]
+      if (value === other || (prop === 'box-shadow' && other && paintedShadow(value) === paintedShadow(other))) continue
+      out.push(`${key} ${prop}: ${value} != ${other}`)
+    }
   }
   return out
 }

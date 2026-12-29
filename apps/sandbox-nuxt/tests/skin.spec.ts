@@ -4,7 +4,7 @@ import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
 import { CONTROL, ODS } from '../playwright.config'
-import { collect, installHelpers, seed, settle } from './support'
+import { collect, installHelpers, paintedShadow, seed, settle } from './support'
 
 const box = (el: Element) => {
   const cs = getComputedStyle(el)
@@ -54,8 +54,8 @@ test('default variant: skinned sizes, fill and radius read ODS tokens; theme var
     await Promise.all([settle(page), settle(control)])
     for (const id of ['skin-sm', 'skin-md', 'skin-lg', 'skin-input']) {
       const [a, b] = await Promise.all([page.$eval(`#${id}`, box), control.$eval(`#${id}`, box)])
-      expect({ h: a.h, px: a.px, radius: a.radius, bg: a.bg, color: a.color, shadow: a.shadow }, `${variant} ${id}`)
-        .toEqual({ h: b.h, px: b.px, radius: b.radius, bg: b.bg, color: b.color, shadow: b.shadow })
+      expect({ h: a.h, px: a.px, radius: a.radius, bg: a.bg, color: a.color, shadow: paintedShadow(a.shadow) }, `${variant} ${id}`)
+        .toEqual({ h: b.h, px: b.px, radius: b.radius, bg: b.bg, color: b.color, shadow: paintedShadow(b.shadow) })
     }
   }
   await control.close()

@@ -84,7 +84,7 @@ const Inside = () => h('div', { 'data-inside': '', 'class': 'grid justify-items-
     </div>
     <section class="flex items-center gap-4">
       <UNavigationMenu id="s-nav" :items="[{ label: 'Inbox', to: '/skin' }, { label: 'Archive', to: '/' }]" />
-      <UPageCard id="s-linked" title="Read entry" to="/" />
+      <UPageCard id="s-linked" title="Workshop notes" description="Ideas for the next design review" to="/" />
       <USlideover title="Details" description="More information"><UButton id="s-panel">Details</UButton></USlideover>
       <UButton id="s-toast" @click="toast.add({ title: 'Saved', description: 'Changes saved', duration: 0 })">Notify</UButton>
     </section>

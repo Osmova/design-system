@@ -3,7 +3,7 @@
 // (win) against the control build; default <-> shadcn <-> theme-only switched without reload.
 import { type Locator, type Page, expect, test } from '@playwright/test'
 import { CONTROL, ODS } from '../playwright.config'
-import { COMPARED, evidence, installHelpers, read, seed, settle, switchTo } from './support'
+import { COMPARED, evidence, installHelpers, paintedShadow, read, seed, settle, switchTo } from './support'
 import { CASES, STATE_CHECK, TIER1, type Tier1Case } from './tier1/cases'
 import { componentResult, problems, verify } from './tier1/check'
 import { expectations as defaultExpectations } from './tier1/expect/default'
@@ -55,7 +55,7 @@ async function drive(page: Page, c: Tier1Case): Promise<{ target: Locator, probe
 const measure = (target: Locator) => target.evaluate((el, props) => {
   const cs = getComputedStyle(el)
   return Object.fromEntries(props.map((p) => [p, cs.getPropertyValue(p)]))
-}, COMPARED)
+}, COMPARED).then((values) => ({ ...values, 'box-shadow': paintedShadow(values['box-shadow']) }))
 
 const shotOf = (page: Page, c: Tier1Case, target: Locator) => (c.open ? target : page.locator(`[data-t1=${c.component}]`))
 const file = (id: string) => id.replace('/', '--')

@@ -339,7 +339,7 @@ test('touch leaves no hover tint on a ghost action', async ({ browser }) => {
   const rest = await style(action, 'background-color')
   await action.tap()
   await settle(page)
-  expect(await style(action, 'background-color')).toBe(rest)
+  await expect.poll(() => style(action, 'background-color')).toBe(rest)
   await page.close()
 })
 
@@ -353,6 +353,7 @@ for (const scheme of SCHEMES) {
     for (const button of await page.locator('[data-button]').all()) {
       const name = (await button.getAttribute('data-button'))!
       const rest = await style(button, 'background-color')
+      const ink = await style(button, 'color')
       const shadow = await style(button, 'box-shadow')
       const row = [await textContrast(button)]
       await button.hover()
@@ -367,19 +368,46 @@ for (const scheme of SCHEMES) {
       expect.soft(await style(button, 'background-color'), name).not.toBe(hover)
       expect.soft(await style(button, 'box-shadow'), name).toContain('inset')
       row.push(await textContrast(button))
+      if (name.endsWith('/outline') || name.endsWith('/subtle')) {
+        const edge = await button.evaluate((el) => {
+          const css = getComputedStyle(el)
+          return (window as any).ods.contrast(css.getPropertyValue('--tw-ring-color'), css.backgroundColor)
+        })
+        expect.soft(edge, `${name} pressed edge`).toBeGreaterThanOrEqual(3)
+      }
       await page.mouse.up()
       await page.mouse.move(0, 0)
       await settle(page)
+      const marks = new Set<string>()
       for (const attr of ['aria-expanded', 'aria-pressed', 'aria-selected', 'data-state', 'aria-disabled', 'disabled']) {
         await button.evaluate((el, attr) => el.setAttribute(attr, attr === 'data-state' ? 'open' : 'true'), attr)
         await settle(page)
-        expect.soft(await style(button, 'background-color'), `${name} ${attr}`).not.toBe(rest)
+        const paint = await style(button, 'background-color')
+        if (attr.endsWith('disabled') && /\/(ghost|link)$/.test(name)) {
+          expect.soft(paint, `${name} ${attr}`).toBe('rgba(0, 0, 0, 0)')
+          expect.soft(await layers(button), name).toEqual([])
+          expect.soft(await style(button, 'color'), name).not.toBe(ink)
+        } else {
+          expect.soft(paint, `${name} ${attr}`).not.toBe(rest)
+        }
+        if (attr === 'aria-expanded' || attr === 'aria-pressed') {
+          marks.add(await style(button, 'box-shadow'))
+          if (!name.endsWith('/solid')) {
+            const edge = await button.evaluate((el) => {
+              const css = getComputedStyle(el)
+              return (window as any).ods.contrast(css.getPropertyValue('--tw-inset-ring-color'), css.backgroundColor)
+            })
+            expect.soft(edge, `${name} ${attr} mark`).toBeGreaterThanOrEqual(3)
+            expect.soft(await style(button, '--_ods-nx-button-mark'), name).toBe('1px')
+          }
+        }
         row.push(await textContrast(button))
         await button.evaluate((el, attr) => el.removeAttribute(attr), attr)
       }
+      expect.soft(marks.size, `${name} open vs selected`).toBe(2)
       ratios[name] = row
     }
-    expect(washes.size).toBeGreaterThanOrEqual(5)
+    expect(washes.size).toBe(7)
     console.log(`zen skin ${scheme}, rest/hover/pressed/expanded/toggled/selected/open/aria-disabled/disabled: ${JSON.stringify(ratios)}`)
     expect(Object.keys(ratios)).toHaveLength(42)
     expect(Object.entries(ratios).filter(([, row]) => Math.min(...row) < 4.5)).toEqual([])
@@ -403,6 +431,14 @@ for (const scheme of SCHEMES) {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     for (const selector of ['[data-button]', '#s-input', '#s-switch', '[data-slot=root]:has(> #s-linked)', '#s-tabs [role=tab]']) {
       expect.soft(await style(page.locator(selector).first(), 'transition-duration'), selector).toBe('0s')
+    }
+    for (const [trigger, role] of [['s-menu', 'menu'], ['s-select', 'listbox'], ['s-dialog', 'dialog'], ['s-panel', 'dialog']] as const) {
+      await page.locator(`#${trigger}`).click()
+      const popup = page.getByRole(role).and(page.locator('[data-state=open]'))
+      await expect(popup).toBeVisible()
+      expect.soft(await style(popup, 'animation-duration'), trigger).toBe('0s')
+      await page.keyboard.press('Escape')
+      await expect(popup).toBeHidden()
     }
   })
 
@@ -429,8 +465,9 @@ for (const scheme of SCHEMES) {
     expect((await layers(dialog)).length).toBeGreaterThan(1)
     await page.keyboard.press('Escape')
     await page.locator('#s-toast').click()
-    const toast = page.locator('[data-slot=root]').filter({ has: page.getByText('Changes saved', { exact: true }) }).last()
+    const toast = page.locator('[data-slot=base]').filter({ has: page.getByText('Changes saved', { exact: true }) }).last()
     await expect(toast).toBeVisible()
+    await opened(page)
     expect((await layers(toast)).length).toBeGreaterThan(1)
     expect(await textContrast(toast.locator('[data-slot=description]'))).toBeGreaterThanOrEqual(4.5)
   })
@@ -541,13 +578,14 @@ for (const scheme of SCHEMES) {
       if (!await at.count()) break
       await settle(page)
       const name = await at.evaluate((el) => (el as HTMLElement).dataset.button ?? (el.getAttribute('role') === 'tab' ? 'tab' : el.id || el.tagName))
-      const [line, width, colour] = [await style(at, 'outline-style'), parseFloat(await style(at, 'outline-width')), await style(at, 'outline-color')]
+      const frame = name === 's-linked' ? at.locator('..') : at
+      const [line, width, colour] = [await style(frame, 'outline-style'), parseFloat(await style(frame, 'outline-width')), await style(frame, 'outline-color')]
       expect.soft([line, width >= 2], `${name}: outline`).toEqual(['solid', true])
       expect.soft(await against(colour), `${name}: outline contrast`).toBeGreaterThanOrEqual(3)
       seen.add(name)
       await page.keyboard.press('Tab')
     }
-    for (const name of [...ROLES.flatMap((r) => ['solid', 'outline', 'soft', 'ghost', 'link'].map((v) => `${r}/${v}`)), 's-input', 's-select', 's-check', 's-switch', 'tab']) expect([...seen], name).toContain(name)
+    for (const name of [...[...ROLES, 'neutral'].flatMap((r) => ['solid', 'outline', 'soft', 'subtle', 'ghost', 'link'].map((v) => `${r}/${v}`)), 's-input', 's-select', 's-check', 's-switch', 'tab']) expect([...seen], name).toContain(name)
   })
 
   for (const [mode, media] of [['prefers-contrast: more', { contrast: 'more' }], ['forced colours', { forcedColors: 'active' }]] as const) {
@@ -562,7 +600,7 @@ for (const scheme of SCHEMES) {
         return border ?? outline ?? ring ?? null
       }
       const missing: string[] = []
-      const names = [...ROLES, 'neutral'].flatMap((c) => ['solid', 'outline', ...(mode === 'forced colours' || c !== 'neutral' ? ['soft'] : []), ...(mode === 'forced colours' ? ['subtle'] : [])].map((v) => `[data-button="${c}/${v}"]`))
+      const names = [...ROLES, 'neutral'].flatMap((c) => ['solid', 'outline', 'soft', 'subtle'].map((v) => `[data-button="${c}/${v}"]`))
       const surfaces = mode === 'forced colours' ? ['#s-card', '#s-alert', '#s-alert-soft', '#s-badge', '#s-badge-soft', '#s-badge-subtle', '#s-badge-neutral'] : []
       for (const selector of [...names, ...surfaces, '#s-input', '#s-textarea', '#s-select', '#s-check', '#s-switch']) {
         const colour = await edge(page.locator(selector))
