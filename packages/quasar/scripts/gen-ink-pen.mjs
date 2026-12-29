@@ -286,7 +286,9 @@ const palettes = ['light', 'dark'].flatMap((scheme) => Object.entries(inks).map(
   return [`[data-ods-variant=ink]${name === 'charcoal' ? '' : `[data-ods-ink=${name}]`}${dark ? '[data-ods-scheme=dark]' : ''}`, {
     'wash-strong': mix(ink, dark ? sheetColor : paper, dark ? 0.19 : 0.13),
     shade: dark ? mix('#000000', paper, 0.45) : mix(ink, paper, 0.1),
-    'shade-strong': mix(ink, paper, 0.18),
+    // A shadow stays darker than the sheet; a pressed fill moves away from it.
+    'shade-strong': dark ? mix('#000000', paper, 0.7) : mix(ink, paper, 0.18),
+    press: dark ? mix(ink, sheetColor, 0.27) : mix(ink, paper, 0.18),
     'red-soft': mix(danger, sheetColor, 0.06),
     'red-wash': mix(danger, sheetColor, 0.13),
     'red-strong': mix(danger, sheetColor, 0.18),

@@ -26,6 +26,7 @@
     --_ods-ink-wash-strong: #dad9d5;
     --_ods-ink-shade: #e0dfdb;
     --_ods-ink-shade-strong: #d0cfcb;
+    --_ods-ink-press: #d0cfcb;
     --_ods-ink-red-soft: #f7edea;
     --_ods-ink-red-wash: #f2dedb;
     --_ods-ink-red-strong: #eed4d0;
@@ -39,6 +40,7 @@
     --_ods-ink-wash-strong: #d8d8d5;
     --_ods-ink-shade: #dfdfdc;
     --_ods-ink-shade-strong: #cdcdca;
+    --_ods-ink-press: #cdcdca;
     --_ods-ink-red-soft: #f9f0ee;
     --_ods-ink-red-wash: #f3e1de;
     --_ods-ink-red-strong: #f0d6d3;
@@ -50,6 +52,7 @@
     --_ods-ink-wash-strong: #d7d7dc;
     --_ods-ink-shade: #dedcde;
     --_ods-ink-shade-strong: #cdcdd8;
+    --_ods-ink-press: #cdcdd8;
     --_ods-ink-red-soft: #f6ebe6;
     --_ods-ink-red-wash: #f1ddd7;
     --_ods-ink-red-strong: #edd2cd;
@@ -60,7 +63,8 @@
   :where([data-ods-variant=ink][data-ods-scheme=dark]) {
     --_ods-ink-wash-strong: #484846;
     --_ods-ink-shade: #0e0e0e;
-    --_ods-ink-shade-strong: #3f3e3c;
+    --_ods-ink-shade-strong: #080808;
+    --_ods-ink-press: #585755;
     --_ods-ink-red-soft: #302a29;
     --_ods-ink-red-wash: #3e3230;
     --_ods-ink-red-strong: #493836;
@@ -73,7 +77,8 @@
   :where([data-ods-variant=ink][data-ods-ink=black][data-ods-scheme=dark]) {
     --_ods-ink-wash-strong: #3f3e3e;
     --_ods-ink-shade: #060606;
-    --_ods-ink-shade-strong: #343332;
+    --_ods-ink-shade-strong: #030303;
+    --_ods-ink-press: #50504e;
     --_ods-ink-red-soft: #231e1d;
     --_ods-ink-red-wash: #332726;
     --_ods-ink-red-strong: #3e2e2c;
@@ -84,7 +89,8 @@
   :where([data-ods-variant=ink][data-ods-ink=navy][data-ods-scheme=dark]) {
     --_ods-ink-wash-strong: #40465c;
     --_ods-ink-shade: #080d1a;
-    --_ods-ink-shade-strong: #373c4e;
+    --_ods-ink-shade-strong: #05070e;
+    --_ods-ink-press: #515668;
     --_ods-ink-red-soft: #252844;
     --_ods-ink-red-wash: #35314a;
     --_ods-ink-red-strong: #40374e;

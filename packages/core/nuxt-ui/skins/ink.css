@@ -33,7 +33,7 @@
     --_ods-nx-button-outline-stroke: transparent;
     --_ods-nx-action-fill: var(--ods-surface-brand-soft);
     --_ods-nx-action-hover: var(--_ods-ink-wash-strong);
-    --_ods-nx-action-pressed: var(--_ods-ink-shade-strong);
+    --_ods-nx-action-pressed: var(--_ods-ink-press);
     --_ods-nx-button-ghost-hover: transparent;
     --_ods-nx-action-wash: transparent;
     --_ods-nx-action-down: var(--ods-surface-brand-soft);
@@ -253,7 +253,7 @@
     --_ods-nx-button-outline-pressed: var(--ods-surface-brand-soft);
     --_ods-nx-button-soft-fill: var(--ods-surface-brand-soft);
     --_ods-nx-button-soft-hover: var(--_ods-ink-wash-strong);
-    --_ods-nx-button-soft-pressed: var(--_ods-ink-shade-strong);
+    --_ods-nx-button-soft-pressed: var(--_ods-ink-press);
     --_ods-nx-button-ghost-pressed: var(--ods-surface-brand-soft);
     --_ods-nx-button-link-hover: var(--_ods-nx-role-fg);
     --_ods-nx-check-paint: var(--ods-fg-strong);
