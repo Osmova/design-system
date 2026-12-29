@@ -108,6 +108,8 @@ async function show(page: Page, variant: string, skins: string) {
   await page.evaluate((s) => (window as any).pair.merge(s), skins)
   await expect(page.locator('#merged')).toHaveText(skins)
   await expect(page.locator('html')).toHaveAttribute('data-ods-variant', variant)
+  // Nuxt Icon fetches its icons: one that is not there yet has no mask and no colour.
+  await page.waitForFunction(() => [...document.querySelectorAll('.iconify')].every((el) => getComputedStyle(el).maskImage !== 'none'))
   await page.waitForTimeout(150)
 }
 
