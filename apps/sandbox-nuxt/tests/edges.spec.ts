@@ -61,7 +61,11 @@ const edges = (page: Page, parts: Array<readonly [string, string, string?]>) => 
     const cs = getComputedStyle(el)
     const from = side ?? (parseFloat(cs.borderTopWidth) ? 'top' : 'ring')
     let colour: string
-    if (from === 'ring') {
+    // The ink skin draws the frame as an image: its own colour is the edge.
+    const drawn = /fill='%23([0-9a-f]{6})'/.exec(cs.borderImageSource)
+    if (from === 'ring' && drawn) {
+      colour = ods.resolve(`#${drawn[1]}`)
+    } else if (from === 'ring') {
       const rings = (cs.boxShadow.match(/(?:rgba?|color|oklab|oklch|lab|lch)\([^)]*\)[^,]*/g) ?? []).filter((l) => /\b0px 0px 0px 1px( inset)?$/.test(l.trim()))
       if (rings.length !== 1) throw new Error(`${name}: ${rings.length} rings in ${cs.boxShadow}`)
       colour = rings[0].match(/^[a-z]+\([^)]*\)/)![0]

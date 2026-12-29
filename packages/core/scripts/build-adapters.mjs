@@ -124,7 +124,7 @@ export const NUXT_UI_EDGES = [
 ]
 
 // Forced colours drop the box-shadow these edges are drawn with; an outline replaces it until focus draws its own.
-const SKINNED = 'html:is([data-ods-variant=default], [data-ods-variant=shadcn], [data-ods-variant=zen])'
+const SKINNED = 'html:is([data-ods-variant=default], [data-ods-variant=ink], [data-ods-variant=shadcn], [data-ods-variant=zen])'
 const UNFOCUSED = ':not(:focus-visible, :has(:focus-visible))'
 // The trigger of an input menu and the text input of a tags field sit inside a field that has its own edge.
 const FORCED_FIELD = `${FIELD}:not(:where([data-slot=trailing], [data-slot=tagsInput], [data-slot=input]))`

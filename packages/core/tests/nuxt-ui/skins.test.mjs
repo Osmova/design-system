@@ -1,18 +1,20 @@
 // Static token scan of the shipped Nuxt UI skins (architecture 4.3): what each skin's classes and
 // `.css` read must be manifest tokens, ODS theme keys or the skin layer's own private variables.
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
-import { ODS_TAILWIND_KEYS } from '@osmova/design-system/nuxt-ui'
+import { ODS_TAILWIND_KEYS, mergeSkins } from '@osmova/design-system/nuxt-ui'
 import { defaultSkin } from '@osmova/design-system/nuxt-ui/skins/default'
+import { inkSkin } from '@osmova/design-system/nuxt-ui/skins/ink'
 import { shadcnSkin } from '@osmova/design-system/nuxt-ui/skins/shadcn'
 import { zenSkin } from '@osmova/design-system/nuxt-ui/skins/zen'
 import { ROLE } from '../../dist/nuxt-ui/skins/roles.js'
 import * as SHARED from '../../dist/nuxt-ui/skins/shared.js'
 
-const SKINS = { default: defaultSkin, shadcn: shadcnSkin, zen: zenSkin }
+const SKINS = { default: defaultSkin, ink: inkSkin, shadcn: shadcnSkin, zen: zenSkin }
 const manifest = new Set(JSON.parse(readFileSync(new URL('../../dist/tokens/manifest.json', import.meta.url), 'utf8')).tokens.map((t) => t.name))
 const keys = new Set(Object.values(ODS_TAILWIND_KEYS).flat())
 // Private names a skin's classes read that its CSS leaves unset on purpose: the class fallback (Nuxt UI's
@@ -22,6 +24,8 @@ const FALLBACK_BY_DESIGN = {
   shadcn: ['--_ods-nx-field-readonly-ring', '--_ods-nx-field-readonly-border', '--_ods-nx-field-readonly-style', '--_ods-nx-field-readonly-stroke'],
 }
 const cssOf = (v) => readFileSync(new URL(`../../nuxt-ui/skins/${v}.css`, import.meta.url), 'utf8')
+
+const inkPen = readFileSync(new URL('../../nuxt-ui/skins/ink-pen.css', import.meta.url), 'utf8')
 
 /** Every class string in a skin's `ui` data, with its path. */
 function* strings(value, path) {
@@ -61,9 +65,9 @@ test('private variables: skin CSS sets only --_ods-nx-* names, roles.ts binds --
   }))
   for (const v of css) assert.match(v, /^--_ods-nx-[a-z]+-[\w-]+$/, `${v} is not a --_ods-nx-<component>-<property> name`)
   for (const v of bound) assert.match(v, /^--_ods-nx-role-[a-z]+$/, `${v} is not a role binding`)
-  // A variant's private tokens (zen's relief) may be read by that variant's skin CSS only, and must exist in its stylesheet.
+  // A variant's private tokens (zen's relief, ink's drawings) may be read by that variant's skin CSS only, and must exist in its stylesheet.
   const ownPrivate = new Set(Object.keys(SKINS).flatMap((v) => {
-    const emitted = defined(readFileSync(new URL(`../../dist/css/variants/${v}.css`, import.meta.url), 'utf8'))
+    const emitted = defined(readFileSync(new URL(`../../dist/css/variants/${v}.css`, import.meta.url), 'utf8') + (v === 'ink' ? inkPen : ''))
     return reads(cssOf(v)).filter((r) => r.startsWith(`--_ods-${v}-`) && emitted.has(r))
   }))
   const all = [...css, ...bound]
@@ -161,4 +165,52 @@ test('the reads scanner sees names after spaces, class underscores, comments and
   assert.deepEqual(reads(text), ['--ods-a', '--ods-b', '--_ods-nx-c', '--ods-d'])
   // Tailwind v4 shorthand: bg-(--x) and bg-(color:--x) read var(--x).
   assert.deepEqual(reads('bg-(--ods-e) text-(color:--_ods-nx-f) hover:p-(--ods-g)'), ['--ods-e', '--_ods-nx-f', '--ods-g'])
+})
+
+test('ink: the generated drawings are up to date, take the token colours and are all used', () => {
+  // The generator lives with the Quasar variant, which draws with the same shapes.
+  execFileSync(process.execPath, [fileURLToPath(new URL('../../../quasar/scripts/gen-ink-pen.mjs', import.meta.url)), '--check'], { stdio: 'pipe' })
+  assert.match(cssOf('ink'), /@import "\.\/ink-pen\.css";/)
+  // Bundlers rewrite a reference found inside a data URI.
+  assert.doesNotMatch(inkPen, /url\((?!"data:)/)
+  const { inks } = JSON.parse(readFileSync(new URL('../../tokens/variants/ink.tokens.json', import.meta.url), 'utf8')).ink
+  const block = (selector) => inkPen.split('\n  :where(').filter((b) => b.startsWith(`${selector})`)).join('')
+  for (const [name, schemes] of Object.entries(inks)) {
+    for (const scheme of ['light', 'dark']) {
+      const colors = schemes[scheme]
+      const css = block(`[data-ods-variant=ink]${name === 'charcoal' ? '' : `[data-ods-ink=${name}]`}${scheme === 'dark' ? '[data-ods-scheme=dark]' : ''}`)
+      for (const drawing of ['frame', 'frame-bold', 'sheet']) {
+        assert.ok(css.includes(`--_ods-ink-${drawing}: url("data:image/svg+xml,%3Csvg fill='${colors.ink.$value.replace('#', '%23')}'`), `${name} ${scheme} ${drawing}`)
+      }
+      // One red for every ink.
+      assert.equal(colors.danger.$value, inks.charcoal[scheme].danger.$value)
+    }
+  }
+  const used = new Set(reads(cssOf('ink')))
+  for (const v of defined(inkPen)) assert.ok(used.has(v), `${v} is drawn but unused`)
+})
+
+test('ink: no color-mix() takes two colours that are not plain, which crashes WebKit', () => {
+  const css = cssOf('ink')
+  for (const [mix] of css.matchAll(/color-mix\((?:[^()]|\([^()]*\))*\)/g)) {
+    assert.doesNotMatch(mix.slice(9), /color-mix|currentcolor/i, mix)
+    for (const name of reads(mix)) assert.match(name, /^--(ods-surface-[01]|_ods-nx-role-(fill|on))$/, `${mix}: check that ${name} is a plain colour in ink`)
+  }
+})
+
+test('ink merges with zen, alone or with every skin, and leaves the classes of each one in place', () => {
+  const words = (ui) => new Set([...strings(ui, 'ui')].flatMap(([, s]) => tokens(s)))
+  for (const skins of [[zenSkin, inkSkin], [inkSkin, zenSkin], Object.values(SKINS)]) {
+    const merged = words(mergeSkins(skins))
+    for (const skin of skins) for (const [path, c] of classes(skin)) assert.ok(merged.has(c), `${path}: ${c}`)
+  }
+  assert.deepEqual(JSON.stringify(mergeSkins([zenSkin, inkSkin])), JSON.stringify(mergeSkins([inkSkin, zenSkin])))
+})
+
+test('ink-only classes fall back to a value that draws nothing in another variant', () => {
+  const others = new Set(Object.values(SKINS).filter((s) => s !== inkSkin).flatMap((s) => classes(s).map(([, c]) => c)))
+  for (const [path, c] of classes(inkSkin)) {
+    if (others.has(c) || !/content-\[|\[(?:mask|border-image|position|overflow)/.test(c)) continue
+    assert.match(c, /(?:,none|,static|,hidden)\)\]!?$|^focus-visible:before:\[mask:none\]$/, `${path}: ${c}`)
+  }
 })

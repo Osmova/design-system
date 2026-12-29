@@ -17,5 +17,11 @@ export default defineConfig({
   reporter: [['list']],
   outputDir: 'test-results',
   use: { ...devices['Desktop Chrome'], baseURL: ODS, actionTimeout: 10_000 },
+  projects: [
+    { name: 'chromium' },
+    // The drawings are masks and border images: checked in every engine.
+    { name: 'firefox', testMatch: 'ink.spec.ts', use: { ...devices['Desktop Firefox'] } },
+    { name: 'webkit', testMatch: 'ink.spec.ts', use: { ...devices['Desktop Safari'] } },
+  ],
   webServer: [server('.output', ODS), server('.output-control', CONTROL)],
 })

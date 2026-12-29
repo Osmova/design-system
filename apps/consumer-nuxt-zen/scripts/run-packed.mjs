@@ -2,7 +2,7 @@
 // pinned Nuxt stack in a fresh directory, runs `nuxt generate` and the Playwright spec against the
 // static output. --controls then rebuilds without each of five lines (three imports, the two storage
 // options) and requires the spec to fail on the matching assertion. Last, the files of skinned/ are laid over the
-// app, main.css imports the zen skin, and the rebuilt app runs skinned/tests only. The install is frozen to the committed lockfile unless --update-lock.
+// app, main.css imports the zen and ink skins, and the rebuilt app runs skinned/tests only. The install is frozen to the committed lockfile unless --update-lock.
 // Usage: run-packed.mjs [--update-lock] [--controls] [--keep] [--evidence <dir>] [-- <playwright args>]
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
@@ -84,11 +84,11 @@ try {
     }
   }
   cpSync(join(app, 'skinned/app'), join(work, 'app'), { recursive: true })
-  cpSync(join(app, 'skinned/tests/skin.spec.ts'), join(work, 'tests/skin.spec.ts'))
-  appendFileSync(join(work, 'app/assets/main.css'), '@import "@osmova/design-system/nuxt-ui/skins/zen.css";\n')
+  for (const spec of ['skin.spec.ts', 'pair.spec.ts']) cpSync(join(app, 'skinned/tests', spec), join(work, 'tests', spec))
+  appendFileSync(join(work, 'app/assets/main.css'), '@import "@osmova/design-system/nuxt-ui/skins/zen.css";\n@import "@osmova/design-system/nuxt-ui/skins/ink.css";\n')
   run('pnpm', ['exec', 'nuxt', 'generate'])
   if (evidence) env.ODS_EVIDENCE = evidence
-  run('pnpm', ['exec', 'playwright', 'test', 'skin.spec.ts'])
+  run('pnpm', ['exec', 'playwright', 'test', 'skin.spec.ts', 'pair.spec.ts'])
 } finally {
   if (flags.includes('--keep')) console.log(`fixture kept in ${work}`)
   else rmSync(work, { recursive: true, force: true })

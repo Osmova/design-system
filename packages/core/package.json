@@ -66,6 +66,11 @@
       "types": "./dist/nuxt-ui/skins/default.d.ts",
       "import": "./dist/nuxt-ui/skins/default.js"
     },
+    "./nuxt-ui/skins/ink.css": "./nuxt-ui/skins/ink.css",
+    "./nuxt-ui/skins/ink": {
+      "types": "./dist/nuxt-ui/skins/ink.d.ts",
+      "import": "./dist/nuxt-ui/skins/ink.js"
+    },
     "./nuxt-ui/skins/shadcn.css": "./nuxt-ui/skins/shadcn.css",
     "./nuxt-ui/skins/shadcn": {
       "types": "./dist/nuxt-ui/skins/shadcn.d.ts",

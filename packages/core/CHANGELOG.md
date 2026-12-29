@@ -12,6 +12,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - **Several variants without repeating the base** — import `@osmova/design-system/css/base` once, then
   `css/variant-only/<name>` for each variant you use, in any order. Every token resolves as with `css`. Do not combine
   two `css/variants/*` files: each carries the base, and the second overrides tokens of the first.
+- **Ink skin for Nuxt UI** — merge `@osmova/design-system/nuxt-ui/skins/ink` and import `skins/ink.css` for the pen-drawn
+  notebook look: fine drawn frames, ruled fields, brush washes and hatched sheets, in the charcoal, black and navy inks. It covers
+  the 18 Tier 1 components and the select menus, popups, lists and navigation of a notes app. It is opt-in and can be merged with
+  the other skins.
 
 ### Changed
 

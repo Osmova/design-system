@@ -1,0 +1,72 @@
+<script setup lang="ts">
+// The parts both skins paint, with the merged skins chosen at run time: a skin merged alone is the reference.
+import { mergeSkins } from '@osmova/design-system/nuxt-ui'
+import { inkSkin } from '@osmova/design-system/nuxt-ui/skins/ink'
+import { zenSkin } from '@osmova/design-system/nuxt-ui/skins/zen'
+import { useDesignSystem } from '@osmova/design-system/vue'
+
+const ds = useDesignSystem()
+const config = useAppConfig() as { ui: Record<string, unknown> }
+const SETS = { both: [zenSkin, inkSkin], zen: [zenSkin], ink: [inkSkin] }
+const merged = ref<keyof typeof SETS>('both')
+const components = Object.keys(mergeSkins(SETS.both))
+function merge(name: keyof typeof SETS) {
+  const ui = mergeSkins(SETS[name]) as Record<string, unknown>
+  for (const key of components) config.ui[key] = ui[key]
+  merged.value = name
+}
+const colors = ['primary', 'success', 'warning', 'error', 'neutral'] as const
+const variants = ['solid', 'outline', 'soft', 'subtle', 'ghost', 'link'] as const
+const items = ['One', 'Two', 'Three']
+const tabs = [{ label: 'First' }, { label: 'Second' }]
+const nav = [{ label: 'Inbox', active: true }, { label: 'Archive' }]
+const menu = [{ label: 'Rename' }, { label: 'Locked', disabled: true }, { label: 'Delete', color: 'error' as const }]
+const inline = { portal: false, modal: false } as const
+</script>
+
+<template>
+  <main class="grid gap-5 p-6">
+    <nav class="flex gap-2">
+      <button v-for="v in (['zen', 'ink'] as const)" :id="`v-${v}`" :key="v" type="button" @click="ds.set({ variant: v })">{{ v }}</button>
+      <button v-for="(_, name) in SETS" :id="`merge-${name}`" :key="name" type="button" @click="merge(name)">{{ name }}</button>
+      <output id="merged">{{ merged }}</output>
+    </nav>
+    <div id="pair" :key="merged" class="grid gap-5">
+      <div v-for="c in colors" :key="c" class="flex flex-wrap gap-3">
+        <UButton v-for="v in variants" :key="v" :color="c" :variant="v">{{ c }} {{ v }}</UButton>
+        <UButton :color="c" variant="ghost" icon="i-lucide-x" aria-label="Icon" />
+        <UBadge v-for="v in variants.slice(0, 4)" :key="v" :color="c" :variant="v as 'solid'">{{ c }}</UBadge>
+      </div>
+      <div class="flex gap-3"><UButton disabled>Disabled</UButton><UButton loading>Loading</UButton><UFieldGroup><UButton>Left</UButton><UButton variant="outline">Right</UButton></UFieldGroup></div>
+      <div class="grid grid-cols-4 gap-4">
+        <UFormField label="Name" description="Shown" help="Help"><UInput model-value="Text" /></UFormField>
+        <UFormField label="Mail" error="Missing"><UInput icon="i-lucide-mail" /></UFormField>
+        <UInput model-value="Disabled" disabled />
+        <UInput model-value="Read only" readonly />
+        <UInput v-for="v in (['soft', 'subtle', 'ghost', 'none'] as const)" :key="v" :variant="v" :model-value="v" />
+        <UTextarea model-value="Lines" />
+        <USelect model-value="Two" :items="items" class="w-40" />
+        <USelectMenu model-value="Two" :items="items" class="w-40" />
+        <UInputMenu model-value="Two" :items="items" class="w-40" />
+        <UInputNumber :model-value="3" class="w-40" />
+      </div>
+      <div class="flex flex-wrap gap-6">
+        <UCheckbox label="Off" /><UCheckbox :model-value="true" label="On" /><UCheckbox model-value="indeterminate" label="Part" /><UCheckbox :model-value="true" disabled label="Disabled" />
+        <URadioGroup model-value="One" :items="items" />
+        <USwitch label="Off" /><USwitch :model-value="true" label="On" />
+        <UAvatar alt="Ada Lovelace" />
+        <UProgress :model-value="40" class="w-40" /><USlider :model-value="40" class="w-40" />
+        <USeparator label="or" class="w-40" />
+      </div>
+      <div class="grid grid-cols-4 gap-4">
+        <UAlert v-for="v in variants.slice(0, 4)" :key="v" :variant="v as 'solid'" color="warning" title="Title" description="Text" />
+        <UCard><template #header>Header</template>Body<template #footer>Footer</template></UCard>
+        <UTabs :items="tabs" :content="false" /><UTabs :items="tabs" :content="false" variant="link" />
+        <UNavigationMenu :items="nav" orientation="vertical" />
+        <UListbox :items="items" model-value="Two" />
+        <UPagination :total="50" />
+      </div>
+      <div class="relative h-56"><UDropdownMenu v-bind="inline" default-open :items="menu"><UButton color="neutral" variant="outline">Menu</UButton></UDropdownMenu></div>
+    </div>
+  </main>
+</template>
