@@ -84,7 +84,7 @@ const inline = { portal: false, modal: false } as const
         <UCheckbox disabled :default-value="true" label="Disabled, done" />
       </div>
       <URadioGroup id="ink-radio" v-model="radio" legend="Paper" :items="[{ label: 'Ruled', value: 'a' }, { label: 'Dotted', value: 'b' }, { label: 'Sold out', value: 'c', disabled: true }]" />
-      <URadioGroup model-value="a" variant="card" :items="[{ label: 'Card, chosen', value: 'a' }, { label: 'Card', value: 'b' }]" />
+      <URadioGroup id="ink-radio-card" model-value="a" variant="card" :items="[{ label: 'Card, chosen', value: 'a' }, { label: 'Card', value: 'b' }]" />
       <div class="grid gap-3">
         <USwitch id="ink-switch" label="Off" />
         <USwitch id="ink-switch-on" :default-value="true" label="On" />

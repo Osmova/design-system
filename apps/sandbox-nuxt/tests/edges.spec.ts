@@ -30,6 +30,8 @@ const QUIET = {
   'checkbox card, visible indicator': ['#edge-checkbox-visible > [data-slot=root]', 'top'],
   'radio card, visible indicator': ['#edge-radio-visible [data-slot=item]', 'top'],
 } as const
+// A card whose indicator shows keeps a pale edge, except in ink, where every control is drawn.
+const CHOICES = ['checkbox card, visible indicator', 'radio card, visible indicator']
 const STATES = {
   'file upload, highlighted': ['#edge-file-highlight [data-slot=base]', 'var(--ui-primary)'],
   'file upload, invalid': ['#edge-file-invalid [data-slot=base]', 'var(--ui-error)'],
@@ -91,11 +93,16 @@ for (const { label, record } of PALETTES) {
         else expect.soft(await same(page, colour, 'var(--ods-border)'), `${name}: ${colour}`).toBe(true)
       }
       for (const [name, { colour, ratios }] of Object.entries(quiet)) {
+        if (record.variant === 'ink' && CHOICES.includes(name)) {
+          expect.soft(Math.min(...ratios), name).toBeGreaterThanOrEqual(3)
+          continue
+        }
         // The `shadcn` skin draws no line under a card's header.
         if (record.variant === 'shadcn' && name === 'card header') continue
         const zen = record.variant === 'zen'
         let expected = 'var(--ods-border)'
-        if (zen && name === 'card') expected = 'transparent'
+        // A sheet marked by its shadow.
+        if ((zen || record.variant === 'ink') && name === 'card') expected = 'transparent'
         if (zen && name === 'card header') expected = 'var(--ods-stroke-subtle)'
         if (zen && name.startsWith('separator')) expected = 'var(--ods-separator-color)'
         expect.soft(await same(page, colour, expected), `${name}: ${colour}`).toBe(true)
@@ -114,6 +121,13 @@ for (const { label, record } of PALETTES) {
       const hover = (await edges(page, [['hover', CONTROLS['checkbox card, hidden indicator']]])).hover
       if (strong) expect.soft(Math.min(...hover.ratios), 'card edge on hover').toBeGreaterThanOrEqual(3)
       else expect.soft(await same(page, hover.colour, 'var(--ods-field-border)'), `card edge on hover: ${hover.colour}`).toBe(true)
+
+      if (record.variant === 'ink') for (const name of CHOICES as Array<keyof typeof QUIET>) {
+        const [selector, side] = QUIET[name]
+        await page.locator(selector).first().hover()
+        await settle(page)
+        expect.soft(Math.min(...(await edges(page, [[name, selector, side]]))[name].ratios), `${name} on hover`).toBeGreaterThanOrEqual(3)
+      }
 
       await page.mouse.move(0, 0)
       await page.keyboard.press('Shift')

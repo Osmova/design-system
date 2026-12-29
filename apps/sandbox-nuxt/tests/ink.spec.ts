@@ -116,6 +116,8 @@ for (const ink of INKS) for (const scheme of SCHEMES) {
     for (const id of ['ink-select', 'ink-select-invalid', 'ink-select-menu', 'ink-textarea']) await at(id, id === 'ink-textarea' ? field(page, id) : page.locator(`#${id}`), under)
     for (const id of ['ink-check', 'ink-switch']) await at(id, page.locator(`#${id}`), (b) => b)
     await at('radio', page.locator('#ink-radio [role=radio]').nth(1), (b) => b)
+    await at('listbox', page.locator('#ink-list'), edge)
+    for (const [i, name] of ['chosen card', 'card'].entries()) await at(name, page.locator('#ink-radio-card [data-slot=item]').nth(i), edge)
     evidence(`ink/${ink}-${scheme}-edges.json`, JSON.stringify(seen, null, 2))
     // Disabled controls are exempt; the line must still show.
     expect(Object.entries(seen).filter(([name, r]) => !(r >= (name === 'ink-disabled' ? 1.5 : 3)))).toEqual([])
@@ -211,7 +213,7 @@ test('ink: the check, the radio dot and the switch are drawn, and change with th
   expect(off).toBeGreaterThanOrEqual(3)
   await box.click()
   await expect(box).toHaveAttribute('data-state', 'checked')
-  expect(await css(box.locator('[data-slot=indicator]'), 'mask-image', '::before')).toContain('data:image/svg+xml')
+  expect(await css(box.locator('[data-slot=indicator]'), 'mask-image', '::after'), 'the tick').toContain('data:image/svg+xml')
   const toggle = page.locator('#ink-switch')
   const thumb = toggle.locator('[data-slot=thumb]')
   const from = (await thumb.boundingBox())!.x
@@ -227,10 +229,11 @@ test('ink: the check, the radio dot and the switch are drawn, and change with th
 test('ink: a button group keeps its row in every variant, and is spaced only in ink', async ({ page }) => {
   await open(page, 'light')
   const group = page.locator('[data-group]')
+  // An inline-flex group computes to flex here: its parent is a flex row.
   for (const [variant, gap] of [['ink', '6px'], ['default', 'normal'], ['shadcn', 'normal'], ['zen', 'normal'], ['win', 'normal']]) {
     await page.click(`#v-${variant}`)
     await expect(page.locator('html')).toHaveAttribute('data-ods-variant', variant)
-    expect([await css(group, 'display'), await css(group, 'column-gap')], variant).toEqual(['inline-flex', gap])
+    expect([await css(group, 'display'), await css(group, 'column-gap')], variant).toEqual(['flex', gap])
   }
 })
 

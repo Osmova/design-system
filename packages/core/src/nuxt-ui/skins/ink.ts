@@ -56,7 +56,7 @@ const NOTE_FRAME = '[border-image:var(--_ods-nx-note-frame,none)]'
 const NOTE_RING = 'ring-[length:var(--_ods-nx-note-ring,1px)]'
 
 // The edge of a choice card that is not chosen; the chosen one keeps Nuxt UI's.
-const CHOICE = 'border-[color:var(--_ods-nx-choice-stroke,var(--ui-border))]'
+const CHOICE = 'border-[color:var(--_ods-nx-choice-stroke,var(--ui-border))] hover:not-has-disabled:not-has-aria-disabled:not-has-focus-visible:not-has-data-[state=checked]:border-[color:var(--_ods-nx-choice-stroke,var(--ui-border-accented))]'
 const BOX = '[position:var(--_ods-nx-check-position,static)] ring-[length:var(--_ods-nx-check-ring,1px)] before:content-[var(--_ods-nx-check-drawn,none)] before:absolute before:inset-0 before:bg-[color:var(--_ods-nx-check-paint,currentColor)]'
 
 export const inkSkin: NuxtUiSkin = {
@@ -297,7 +297,7 @@ export const inkSkin: NuxtUiSkin = {
       variants: { color: roleVariants('root'), disabled: { true: { item: DISABLED } } },
       compoundVariants: [
         { indicator: 'hidden', class: { item: FORCED_CHECKED } },
-        { variant: ['card', 'table'], indicator: ['start', 'end'], class: { item: CHOICE } },
+        { variant: 'card', indicator: ['start', 'end'], class: { item: CHOICE } },
         { variant: 'list', indicator: ['start', 'end'], class: { base: `${FOCUS} ${FOCUS_EDGE}` } },
         { indicator: ['start', 'end'], class: { base: `${BOX} before:[mask:var(--_ods-nx-check-ring-mask,none)]`, indicator: 'after:[mask:var(--_ods-nx-check-dot,none)] after:scale-[var(--_ods-nx-check-dot-scale,1)]' } },
         { color: ROLES, class: { indicator: 'bg-[color:var(--_ods-nx-check-fill,var(--_ods-nx-role-ui))] after:bg-[color:var(--_ods-nx-check-on,var(--ui-bg))]' } },
@@ -437,6 +437,7 @@ export const inkSkin: NuxtUiSkin = {
     },
     listbox: {
       slots: { root: '[border-image:var(--_ods-nx-option-frame,none)] rounded-[var(--_ods-nx-option-frame-radius,calc(var(--ui-radius)*2))] ring-[length:var(--_ods-nx-option-ring,1px)]', item: OPTION, itemLeadingIcon: FORCED_ICON, itemTrailingIcon: FORCED_ICON },
+      compoundVariants: [{ color: 'error', highlight: true, class: { root: '[border-image:var(--_ods-nx-option-frame-error,none)]' } }],
     },
     commandPalette: { slots: { item: OPTION, itemLeadingIcon: FORCED_ICON, itemTrailingIcon: FORCED_ICON } },
     navigationMenu: {

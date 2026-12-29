@@ -157,6 +157,7 @@
     --_ods-nx-option-min-h: var(--ods-menu-item-min-height);
     --_ods-nx-option-chosen: var(--_ods-ink-wash-strong);
     --_ods-nx-option-frame: var(--_ods-ink-frame) 14 / 14px / 0 stretch;
+    --_ods-nx-option-frame-error: var(--_ods-ink-frame-red) 14 / 14px / 0 stretch;
     --_ods-nx-option-frame-radius: 10px;
     --_ods-nx-option-ring: -1px;
     --_ods-nx-menu-bg: var(--ods-surface-0);
