@@ -16,9 +16,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 ### Changed
 
 - The Nuxt UI Zen skin adds role-tinted hover and pressed states, marks open and selected actions, and extends its styling to navigation, linked cards, slideovers and toasts.
+- The Nuxt UI Zen skin gives a linked card a light wash and a deeper shadow under the pointer, centres the text of menu items,
+  pads options like menu items, and draws disabled fields, checks and items paler. In dark, popups are lighter than the card
+  under them, with a soft edge.
+- In `ink` and `zen`, `nuxt-ui/theme.css` draws no focus frame on a menu or listbox item under the pointer; the Zen skin rounds
+  the frame that the keyboard shows.
 
 ### Fixed
 
+- **Shadows of the Nuxt UI skins** — the `default`, `shadcn` and `zen` shadows now replace Nuxt UI's own on dialogs, menus,
+  switch thumbs and pill tab thumbs, and zen's on tooltips, option lists, slideovers and toasts. Nuxt UI's used to win.
 - **Pointer cursor on Nuxt UI** — `nuxt-ui/theme.css` gives every enabled action (buttons, menu items, options, tabs, checks
   and their labels, calendar days, slider thumbs, selectable table rows) a hand, in every variant. Disabled and read-only
   parts, Nuxt UI's own cursors, text fields and `cursor-*` classes keep theirs.

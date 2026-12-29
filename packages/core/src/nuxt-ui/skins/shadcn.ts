@@ -188,7 +188,7 @@ export const shadcnSkin: NuxtUiSkin = {
     switch: {
       slots: {
         base: `data-[state=unchecked]:bg-[color:var(--_ods-nx-switch-track,var(--ui-bg-accented))] ${FORCED_SWITCH}`,
-        thumb: `bg-[color:var(--_ods-nx-switch-thumb,var(--ui-bg))] shadow-[var(--_ods-nx-switch-thumb-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))] ${FORCED_THUMB}`,
+        thumb: `bg-[color:var(--_ods-nx-switch-thumb,var(--ui-bg))] shadow-[shadow:var(--_ods-nx-switch-thumb-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))] ${FORCED_THUMB}`,
         label: CHECK_LABEL,
       },
       variants: { color: roleVariants('root'), disabled: { true: { root: DISABLED } } },
@@ -274,7 +274,7 @@ export const shadcnSkin: NuxtUiSkin = {
     },
     dropdownMenu: {
       slots: {
-        content: `bg-[color:var(--_ods-nx-menu-bg,var(--ui-bg))] ring-[color:var(--_ods-nx-menu-stroke,var(--ui-border))] rounded-[var(--_ods-nx-menu-radius,calc(var(--ui-radius)*1.5))] shadow-[var(--_ods-nx-menu-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))] ${FORCED_EDGE}`,
+        content: `bg-[color:var(--_ods-nx-menu-bg,var(--ui-bg))] ring-[color:var(--_ods-nx-menu-stroke,var(--ui-border))] rounded-[var(--_ods-nx-menu-radius,calc(var(--ui-radius)*1.5))] shadow-[shadow:var(--_ods-nx-menu-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))] ${FORCED_EDGE}`,
         group: 'p-[var(--_ods-nx-menu-padding,--spacing(1))]',
         item: `before:rounded-[var(--_ods-nx-menu-item-radius,calc(var(--ui-radius)*1.5))] ${DISABLED_ITEM}`,
         itemLeadingIcon: FORCED_ICON,
@@ -298,7 +298,7 @@ export const shadcnSkin: NuxtUiSkin = {
       variants: {
         overlay: { true: { overlay: 'bg-[color:var(--_ods-nx-dialog-overlay,color-mix(in_oklab,var(--ui-bg-elevated)_75%,transparent))]' } },
         fullscreen: {
-          false: { content: 'rounded-[var(--_ods-nx-dialog-radius,calc(var(--ui-radius)*2))] ring-[color:var(--_ods-nx-dialog-stroke,var(--ui-border))] shadow-[var(--_ods-nx-dialog-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))]' },
+          false: { content: 'rounded-[var(--_ods-nx-dialog-radius,calc(var(--ui-radius)*2))] ring-[color:var(--_ods-nx-dialog-stroke,var(--ui-border))] shadow-[shadow:var(--_ods-nx-dialog-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))]' },
         },
       },
     },
@@ -314,7 +314,7 @@ export const shadcnSkin: NuxtUiSkin = {
         variant: {
           pill: {
             list: 'bg-[color:var(--_ods-nx-tabs-track,var(--ui-bg-elevated))] rounded-[var(--_ods-nx-tabs-track-radius,calc(var(--ui-radius)*2))]',
-            indicator: `rounded-[var(--_ods-nx-tabs-radius,calc(var(--ui-radius)*1.5))] shadow-[var(--_ods-nx-tabs-thumb-shadow,0_1px_2px_0_rgb(0_0_0/0.05))] ${FORCED_TAB}`,
+            indicator: `rounded-[var(--_ods-nx-tabs-radius,calc(var(--ui-radius)*1.5))] shadow-[shadow:var(--_ods-nx-tabs-thumb-shadow,0_1px_2px_0_rgb(0_0_0/0.05))] ${FORCED_TAB}`,
           },
           link: { indicator: FORCED_FILL },
         },

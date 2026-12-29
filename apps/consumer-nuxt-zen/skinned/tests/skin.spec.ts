@@ -472,6 +472,70 @@ for (const scheme of SCHEMES) {
     expect(await textContrast(toast.locator('[data-slot=description]'))).toBeGreaterThanOrEqual(4.5)
   })
 
+  test(`zen skin ${scheme}: popup items are centred, pale when disabled, and framed for the keyboard only`, async ({ page }) => {
+    await open(page, scheme)
+    /** How far the middle of an item's text is from the middle of the item. */
+    const offset = (item: Locator) => item.evaluate((el) => {
+      const range = document.createRange()
+      range.selectNodeContents(el.querySelector('[data-slot=itemLabel]')!)
+      const [text, box] = [range.getBoundingClientRect(), el.getBoundingClientRect()]
+      return Math.abs((text.top + text.bottom - box.top - box.bottom) / 2)
+    })
+    const frame = async (item: Locator) => {
+      await settle(page)
+      return item.evaluate((el) => {
+        const css = getComputedStyle(el)
+        const { rgba } = (window as any).ods
+        return { painted: css.outlineStyle !== 'none' && parseFloat(css.outlineWidth) > 0 && rgba(css.outlineColor)[3] > 0, inside: parseFloat(css.outlineOffset) < 0, round: parseFloat(css.borderTopLeftRadius) > 8 }
+      })
+    }
+    for (const [id, role] of [['s-menu', 'menuitem'], ['s-select', 'option']] as const) {
+      await page.locator(`#${id}`).click()
+      const all = page.getByRole(role)
+      await expect(all.first()).toBeVisible()
+      await opened(page)
+      for (const item of await all.all()) expect.soft(await offset(item), `${id}: ${await item.textContent()}`).toBeLessThanOrEqual(1)
+      await all.first().hover()
+      await expect(all.first()).toHaveAttribute('data-highlighted', '')
+      expect.soft((await frame(all.first())).painted, `${id}: no frame under the pointer`).toBe(false)
+      await page.mouse.move(0, 0)
+      await page.keyboard.press('ArrowDown')
+      const next = page.locator(`[role=${role}][data-highlighted]`)
+      await expect(next).toHaveCount(1)
+      expect.soft(await frame(next), `${id}: a rounded frame inside the item`).toEqual({ painted: true, inside: true, round: true })
+      await page.keyboard.press('Escape')
+      await expect(all.first()).toBeHidden()
+    }
+    await page.locator('#s-menu').click()
+    await opened(page)
+    const [locked, enabled] = [page.getByRole('menuitem', { name: 'Locked' }), page.getByRole('menuitem', { name: 'Profile' })]
+    expect(await textContrast(locked)).toBeLessThan(0.6 * await textContrast(enabled))
+  })
+
+  test(`zen skin ${scheme}: a linked card lifts with a light wash, and an open menu stands out from a card`, async ({ page }) => {
+    await open(page, scheme)
+    const card = page.locator('[data-slot=root]:has(> #s-linked), [data-slot=root]:has(> * > #s-linked)').last()
+    const rgb = (colour: string) => page.evaluate((c) => { const { ods } = window as any; return ods.rgba(ods.resolve(c)).slice(0, 3) as number[] }, colour)
+    const far = (a: number[], b: number[]) => Math.hypot(...a.map((v, i) => v - b[i]))
+    const [rest, shadow] = [await style(card, 'background-color'), await layers(card)]
+    await card.hover()
+    await settle(page)
+    const [wash, honey, base] = await Promise.all([await style(card, 'background-color'), 'var(--ods-surface-warning-soft)', rest].map(rgb))
+    expect(far(wash, base), 'a wash').toBeGreaterThan(0)
+    expect(far(wash, base), 'much lighter than honey').toBeLessThan(far(honey, base) * 0.35)
+    expect(await layers(card), 'the shadow lifts').not.toEqual(shadow)
+    await page.locator('#s-menu').click()
+    const menu = page.getByRole('menu')
+    await expect(menu).toBeVisible()
+    await opened(page)
+    expect((await layers(menu)).filter((l) => !l.includes('inset')).length, 'its own shadow').toBeGreaterThan(1)
+    if (scheme === 'dark') {
+      const under = await style(page.locator('#s-card'), 'background-color')
+      expect(far(await rgb(await style(menu, 'background-color')), await rgb(under)), 'lighter than the card').toBeGreaterThan(20)
+      expect((await layers(menu)).some((l) => / 0px 0px 0px 1px$/.test(l)), 'a soft edge').toBe(true)
+    }
+  })
+
   test(`zen skin ${scheme}: text of the other parts reaches 4.5:1`, async ({ page }) => {
     await open(page, scheme)
     const ratios: Record<string, number> = {}

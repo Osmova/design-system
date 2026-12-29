@@ -96,6 +96,10 @@
     outline-offset: calc(var(--ods-focus-ring-width) * -1);
   }
 
+  html:is([data-ods-variant=ink], [data-ods-variant=zen]) [data-slot=item]:is([role^=menuitem], [role=option]):not([data-disabled]):is(:focus-visible, [data-highlighted]:not(:focus, [data-state=open], [data-slot=root]:not(:has(:is(input, textarea, [contenteditable]):focus)) *, [role=listbox]:has([role=option]:focus) *)):hover {
+    outline-color: transparent;
+  }
+
   /* Forced colours drop the shadows and fills that draw these edges and states. */
   @media (forced-colors: active) {
     html:is([data-ods-variant=default], [data-ods-variant=shadcn], [data-ods-variant=zen]) [data-slot]:is(input, textarea, [role=combobox], [aria-haspopup=listbox], [role=checkbox], [role=radio], [role=group][data-slot=base], :has(> input:is([data-slot=input], [data-slot=tagsInput]))):not(:where([data-slot=trailing], [data-slot=tagsInput], [data-slot=input])):not(:focus-visible, :has(:focus-visible)) {

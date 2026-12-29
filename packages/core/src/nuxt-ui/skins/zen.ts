@@ -27,12 +27,14 @@ const MARK = 'forced-colors:[&:is([aria-selected=true],[aria-pressed=true],[aria
 
 const FIELD = `${MOTION} hover:not-disabled:shadow-[var(--_ods-nx-field-lift,0_0_#0000)] focus:shadow-[var(--_ods-nx-field-focus,0_0_#0000)] aria-expanded:shadow-[var(--_ods-nx-field-focus,0_0_#0000)]`
 const CHOICE = `${MOTION} hover:not-disabled:shadow-[var(--_ods-nx-check-lift,0_0_#0000)] active:not-disabled:shadow-[var(--_ods-nx-button-press,0_0_#0000)]`
+// `shadow-[shadow:…]` where Nuxt UI sets a shadow of its own: without the hint twMerge reads a colour and keeps both.
 const FLOAT = '[&[data-state]]:[animation-duration:var(--_ods-nx-motion-duration,100ms)]'
 const PANEL = '[&[data-state]]:[animation-duration:var(--_ods-nx-motion-duration,200ms)]'
-const MENU = `${FLOAT} bg-[color:var(--_ods-nx-menu-bg,var(--ui-bg))] ring-[color:var(--_ods-nx-menu-stroke,var(--ui-border))] rounded-[var(--_ods-nx-menu-radius,calc(var(--ui-radius)*1.5))] shadow-[var(--_ods-nx-menu-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))] ${FORCED_EDGE}`
-const POPUP = `${FLOAT} bg-[color:var(--_ods-nx-popup-bg,var(--ui-bg))] ring-[color:var(--_ods-nx-popup-stroke,var(--ui-border))] rounded-[var(--_ods-nx-popup-radius,calc(var(--ui-radius)*1.5))] shadow-[var(--_ods-nx-popup-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))] ${FORCED_EDGE}`
-const ITEM = `${DISABLED_ITEM} duration-[var(--_ods-nx-motion-duration,150ms)] before:duration-[var(--_ods-nx-motion-duration,150ms)] data-highlighted:not-data-disabled:before:bg-[color:var(--_ods-nx-popup-item-hover,color-mix(in_oklab,var(--ui-bg-elevated)_50%,transparent))] data-[state=open]:before:bg-[color:var(--_ods-nx-popup-item-hover,color-mix(in_oklab,var(--ui-bg-elevated)_50%,transparent))] aria-selected:before:bg-[color:var(--_ods-nx-popup-item-selected,transparent)] data-[state=checked]:before:bg-[color:var(--_ods-nx-popup-item-selected,transparent)] active:not-data-disabled:before:shadow-[var(--_ods-nx-button-press,0_0_#0000)]`
+const MENU = `${FLOAT} bg-[color:var(--_ods-nx-menu-bg,var(--ui-bg))] ring-[color:var(--_ods-nx-menu-stroke,var(--ui-border))] rounded-[var(--_ods-nx-menu-radius,calc(var(--ui-radius)*1.5))] shadow-[shadow:var(--_ods-nx-menu-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))] ${FORCED_EDGE}`
+const POPUP = `${FLOAT} bg-[color:var(--_ods-nx-popup-bg,var(--ui-bg))] ring-[color:var(--_ods-nx-popup-stroke,var(--ui-border))] rounded-[var(--_ods-nx-popup-radius,calc(var(--ui-radius)*1.5))] shadow-[shadow:var(--_ods-nx-popup-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))] ${FORCED_EDGE}`
+const ITEM = `${DISABLED_ITEM} rounded-[var(--_ods-nx-item-frame-radius,0px)] duration-[var(--_ods-nx-motion-duration,150ms)] before:duration-[var(--_ods-nx-motion-duration,150ms)] data-highlighted:not-data-disabled:before:bg-[color:var(--_ods-nx-popup-item-hover,color-mix(in_oklab,var(--ui-bg-elevated)_50%,transparent))] data-[state=open]:before:bg-[color:var(--_ods-nx-popup-item-hover,color-mix(in_oklab,var(--ui-bg-elevated)_50%,transparent))] aria-selected:before:bg-[color:var(--_ods-nx-popup-item-selected,transparent)] data-[state=checked]:before:bg-[color:var(--_ods-nx-popup-item-selected,transparent)] active:not-data-disabled:before:shadow-[var(--_ods-nx-button-press,0_0_#0000)]`
 const OPTIONS = { item: `${ITEM} before:rounded-[var(--_ods-nx-popup-item-radius,calc(var(--ui-radius)*1.5))]`, itemLeadingIcon: FORCED_ICON, itemTrailingIcon: FORCED_ICON }
+const OPTION_SIZE = 'px-[var(--_ods-nx-popup-item-px,--spacing(1.5))]'
 const ROW = `${MOTION} [&:focus-visible]:[outline-style:var(--_ods-nx-nav-focus,none)] focus-visible:before:outline-[length:var(--_ods-nx-nav-inner,3px)] rounded-[var(--_ods-nx-popup-item-radius,0px)] hover:not-aria-disabled:bg-[color:var(--_ods-nx-popup-item-hover,transparent)] hover:not-aria-disabled:shadow-[var(--_ods-nx-button-lift,0_0_#0000)] active:not-aria-disabled:shadow-[var(--_ods-nx-button-press,0_0_#0000)] data-[state=open]:bg-[color:var(--_ods-nx-popup-item-selected,transparent)]`
 const TILE = `${MOTION} hover:shadow-[var(--_ods-nx-card-lift,0_0_#0000)] active:shadow-[var(--_ods-nx-button-press,0_0_#0000)]`
 
@@ -214,7 +216,7 @@ export const zenSkin: NuxtUiSkin = {
         },
         size: {
           sm: { base: 'h-[var(--_ods-nx-field-h-sm,auto)] px-[var(--_ods-nx-field-px,--spacing(2.5))]' },
-          md: { base: 'h-[var(--_ods-nx-field-h-md,auto)] px-[var(--_ods-nx-field-px,--spacing(2.5))]' },
+          md: { base: 'h-[var(--_ods-nx-field-h-md,auto)] px-[var(--_ods-nx-field-px,--spacing(2.5))]', item: OPTION_SIZE },
           lg: { base: 'h-[var(--_ods-nx-field-h-lg,auto)] px-[var(--_ods-nx-field-px,--spacing(3))]' },
         },
       },
@@ -224,13 +226,13 @@ export const zenSkin: NuxtUiSkin = {
         { color: 'error', highlight: true, class: FIELD_INVALID },
       ],
     },
-    selectMenu: { slots: { leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON, content: POPUP, ...OPTIONS } },
-    inputMenu: { slots: { leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON, content: POPUP, ...OPTIONS, tagsItemDeleteIcon: FORCED_ICON } },
+    selectMenu: { slots: { leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON, content: POPUP, ...OPTIONS }, variants: { size: { md: { item: OPTION_SIZE } } } },
+    inputMenu: { slots: { leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON, content: POPUP, ...OPTIONS, tagsItemDeleteIcon: FORCED_ICON }, variants: { size: { md: { item: OPTION_SIZE } } } },
     inputTags: { slots: { leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON, itemDeleteIcon: FORCED_ICON } },
     inputDate: { slots: { leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON } },
     inputTime: { slots: { leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON } },
-    contextMenu: { slots: { content: POPUP, ...OPTIONS } },
-    listbox: { slots: { ...OPTIONS } },
+    contextMenu: { slots: { content: POPUP, ...OPTIONS }, variants: { size: { md: { item: OPTION_SIZE } } } },
+    listbox: { slots: { ...OPTIONS }, variants: { size: { md: { item: OPTION_SIZE } } } },
     checkbox: {
       slots: { base: `rounded-[var(--_ods-nx-check-radius,var(--ui-radius))] ${CHECK_BASE} ${CHECK_WELL} ${CHOICE}`, indicator: FORCED_FILL, label: CHECK_LABEL },
       variants: { color: roleVariants('root'), disabled: { true: { root: DISABLED } } },
@@ -253,7 +255,7 @@ export const zenSkin: NuxtUiSkin = {
     switch: {
       slots: {
         base: `data-[state=unchecked]:bg-[color:var(--_ods-nx-switch-track,var(--ui-bg-accented))] data-[state=unchecked]:border-[color:var(--_ods-nx-switch-stroke,transparent)] shadow-[var(--_ods-nx-switch-well,0_0_#0000)] ${FORCED_SWITCH} ${CHOICE}`,
-        thumb: `bg-[color:var(--_ods-nx-switch-thumb,var(--ui-bg))] shadow-[var(--_ods-nx-switch-thumb-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))] ${FORCED_THUMB} duration-[var(--_ods-nx-motion-duration,200ms)]`,
+        thumb: `bg-[color:var(--_ods-nx-switch-thumb,var(--ui-bg))] shadow-[shadow:var(--_ods-nx-switch-thumb-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))] ${FORCED_THUMB} duration-[var(--_ods-nx-motion-duration,200ms)]`,
         label: CHECK_LABEL,
       },
       variants: { color: roleVariants('root'), disabled: { true: { root: DISABLED } } },
@@ -271,7 +273,7 @@ export const zenSkin: NuxtUiSkin = {
     pageCard: {
       slots: { root: 'rounded-[var(--_ods-nx-tile-radius,calc(var(--ui-radius)*2))]' },
       variants: { to: { true: { root: TILE } } },
-      compoundVariants: [{ to: true, variant: 'outline', class: { root: 'bg-[color:var(--_ods-nx-tile-bg,var(--ui-bg))] ring-[color:var(--_ods-nx-tile-stroke,var(--ui-border))] shadow-[var(--_ods-nx-tile-shadow,0_0_#0000)] hover:bg-[color:var(--_ods-nx-popup-item-hover,color-mix(in_oklab,var(--ui-bg-elevated)_50%,transparent))]' } }],
+      compoundVariants: [{ to: true, variant: 'outline', class: { root: 'bg-[color:var(--_ods-nx-tile-bg,var(--ui-bg))] ring-[color:var(--_ods-nx-tile-stroke,var(--ui-border))] shadow-[var(--_ods-nx-tile-shadow,0_0_#0000)] hover:bg-[color:var(--_ods-nx-tile-hover,color-mix(in_oklab,var(--ui-bg-elevated)_50%,transparent))]' } }],
     },
     navigationMenu: {
       slots: { link: ROW, childLink: ROW, linkLeadingIcon: FORCED_ICON, childLinkIcon: FORCED_ICON },
@@ -359,7 +361,7 @@ export const zenSkin: NuxtUiSkin = {
     pagination: { slots: { item: FORCED_CURRENT } },
     tooltip: {
       slots: {
-        content: `${FLOAT} bg-[color:var(--_ods-nx-tooltip-bg,var(--ui-bg))] text-[color:var(--_ods-nx-tooltip-text,var(--ui-text-highlighted))] ring-[color:var(--_ods-nx-tooltip-stroke,var(--ui-border))] rounded-[var(--_ods-nx-tooltip-radius,var(--ui-radius))] shadow-[var(--_ods-nx-tooltip-shadow,0_1px_3px_0_rgb(0_0_0/0.1),0_1px_2px_-1px_rgb(0_0_0/0.1))] ${FORCED_EDGE}`,
+        content: `${FLOAT} bg-[color:var(--_ods-nx-tooltip-bg,var(--ui-bg))] text-[color:var(--_ods-nx-tooltip-text,var(--ui-text-highlighted))] ring-[color:var(--_ods-nx-tooltip-stroke,var(--ui-border))] rounded-[var(--_ods-nx-tooltip-radius,var(--ui-radius))] shadow-[shadow:var(--_ods-nx-tooltip-shadow,0_1px_3px_0_rgb(0_0_0/0.1),0_1px_2px_-1px_rgb(0_0_0/0.1))] ${FORCED_EDGE}`,
       },
     },
     dropdownMenu: {
@@ -382,14 +384,14 @@ export const zenSkin: NuxtUiSkin = {
     },
     toast: {
       slots: {
-        root: `bg-[color:var(--_ods-nx-tile-bg,var(--ui-bg))] rounded-[var(--_ods-nx-toast-radius,calc(var(--ui-radius)*2))] ring-[color:var(--_ods-nx-popup-stroke,var(--ui-border))] shadow-[var(--_ods-nx-popup-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))] ${FORCED_EDGE}`,
+        root: `bg-[color:var(--_ods-nx-tile-bg,var(--ui-bg))] rounded-[var(--_ods-nx-toast-radius,calc(var(--ui-radius)*2))] ring-[color:var(--_ods-nx-popup-stroke,var(--ui-border))] shadow-[shadow:var(--_ods-nx-popup-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))] ${FORCED_EDGE}`,
         title: 'text-[color:var(--_ods-nx-panel-title,var(--ui-text-highlighted))]',
         icon: FORCED_ICON,
       },
     },
     slideover: {
       slots: {
-        content: `${PANEL} bg-[color:var(--_ods-nx-panel-bg,var(--ui-bg))] divide-[color:var(--_ods-nx-panel-divider,var(--ui-border))] sm:shadow-[var(--_ods-nx-panel-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))] ${FORCED_EDGE}`,
+        content: `${PANEL} bg-[color:var(--_ods-nx-panel-bg,var(--ui-bg))] divide-[color:var(--_ods-nx-panel-divider,var(--ui-border))] sm:shadow-[shadow:var(--_ods-nx-panel-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))] ${FORCED_EDGE}`,
         title: 'text-[color:var(--_ods-nx-panel-title,var(--ui-text-highlighted))]',
       },
       variants: {
@@ -405,7 +407,7 @@ export const zenSkin: NuxtUiSkin = {
       variants: {
         overlay: { true: { overlay: `${PANEL} bg-[color:var(--_ods-nx-dialog-overlay,color-mix(in_oklab,var(--ui-bg-elevated)_75%,transparent))]` } },
         fullscreen: {
-          false: { content: 'rounded-[var(--_ods-nx-dialog-radius,calc(var(--ui-radius)*2))] ring-[color:var(--_ods-nx-dialog-stroke,var(--ui-border))] shadow-[var(--_ods-nx-dialog-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))]' },
+          false: { content: 'rounded-[var(--_ods-nx-dialog-radius,calc(var(--ui-radius)*2))] ring-[color:var(--_ods-nx-dialog-stroke,var(--ui-border))] shadow-[shadow:var(--_ods-nx-dialog-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))]' },
         },
       },
     },
@@ -422,7 +424,7 @@ export const zenSkin: NuxtUiSkin = {
         variant: {
           pill: {
             list: 'bg-[color:var(--_ods-nx-tabs-track,var(--ui-bg-elevated))] rounded-[var(--_ods-nx-tabs-track-radius,calc(var(--ui-radius)*2))] shadow-[var(--_ods-nx-tabs-well,0_0_#0000)]',
-            indicator: `rounded-[var(--_ods-nx-tabs-radius,calc(var(--ui-radius)*1.5))] shadow-[var(--_ods-nx-tabs-thumb-shadow,0_1px_2px_0_rgb(0_0_0/0.05))] bg-[image:var(--_ods-nx-tabs-thumb-sheen,none)] border-b-[length:var(--_ods-nx-tabs-mark,0px)] border-b-[color:currentColor] ${FORCED_TAB}`,
+            indicator: `rounded-[var(--_ods-nx-tabs-radius,calc(var(--ui-radius)*1.5))] shadow-[shadow:var(--_ods-nx-tabs-thumb-shadow,0_1px_2px_0_rgb(0_0_0/0.05))] bg-[image:var(--_ods-nx-tabs-thumb-sheen,none)] border-b-[length:var(--_ods-nx-tabs-mark,0px)] border-b-[color:currentColor] ${FORCED_TAB}`,
           },
           link: { indicator: FORCED_FILL },
         },

@@ -4,6 +4,7 @@ import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
 import { CONTROL, ODS } from '../playwright.config'
+import { SKINS } from '../app/skins/merged'
 import { collect, installHelpers, paintedShadow, seed, settle } from './support'
 
 const box = (el: Element) => {
@@ -90,6 +91,39 @@ for (const mode of ['light', 'dark'] as const) {
     expect(disabled.bg).not.toBe(rest.bg)
     await key.hover({ force: true })
     expect(await paint()).toEqual(disabled)
+  })
+}
+
+// Nuxt UI gives these parts a shadow class of its own; each skin's variable must replace it (twMerge keeps
+// both when it cannot tell a shadow from a shadow colour).
+for (const { variant } of SKINS) {
+  test(`${variant}: thumbs and popups paint the shadow their skin sets, not Nuxt UI's`, async ({ page }) => {
+    await seed(page, ODS, { variant, mode: 'light' })
+    await page.goto('/tier1', { waitUntil: 'networkidle' })
+    const check = async (selector: string, name: string) => {
+      const part = page.locator(selector).first()
+      await expect(part).toBeVisible()
+      await settle(page)
+      const { got, want } = await part.evaluate((el, name) => {
+        const probe = document.createElement('i')
+        const set = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+        probe.style.boxShadow = set
+        document.body.append(probe)
+        const want = set && getComputedStyle(probe).boxShadow
+        probe.remove()
+        return { got: getComputedStyle(el).boxShadow, want }
+      }, name)
+      expect(await part.getAttribute('class'), `${name}: Nuxt UI's shadow class is replaced`).not.toMatch(/(^| )shadow-(xs|sm|md|lg)( |$)/)
+      if (want) expect(paintedShadow(got).endsWith(paintedShadow(want)) || paintedShadow(want) === 'none', `${name}: ${got} ends with ${want}`).toBe(true)
+    }
+    await check('#t1-switch [data-slot=thumb]', '--_ods-nx-switch-thumb-shadow')
+    await check('#t1-tabs [data-slot=indicator]', '--_ods-nx-tabs-thumb-shadow')
+    await page.locator('#t1-menu-trigger').click()
+    await check('[role=menu]', '--_ods-nx-menu-shadow')
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('menu')).toBeHidden()
+    await page.locator('#t1-dialog-trigger').click()
+    await check('[role=dialog]', '--_ods-nx-dialog-shadow')
   })
 }
 

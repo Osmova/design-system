@@ -159,6 +159,12 @@ const FOCUS_OUTLINE = [
   ['--tw-ring-color', 'var(--ods-stroke-focus)'],
 ]
 
+// A highlighted item without DOM focus is a combobox's active option; one with DOM focus but not
+// :focus-visible is under the pointer, and an open submenu's trigger has handed focus on. Reka's Listbox
+// also highlights without focus, on mount and on hover: no indicator in a root whose text field does not
+// have focus, nor in a list where another option has it.
+const ACTIVE_ITEM = '[data-slot=item]:is([role^=menuitem], [role=option]):not([data-disabled]):is(:focus-visible, [data-highlighted]:not(:focus, [data-state=open], [data-slot=root]:not(:has(:is(input, textarea, [contenteditable]):focus)) *, [role=listbox]:has([role=option]:focus) *))'
+
 // Focus indicator of every Nuxt UI part (each renders data-slot), from the ODS focus tokens. Nuxt UI
 // draws focus as a 25% role-colour outline or a role ring, often under 3:1 against the page. In
 // @layer utilities at (0,3,1) or more, these rules outweigh Nuxt UI's `focus-visible:*` (0,2,0) and
@@ -184,18 +190,16 @@ export const NUXT_UI_FOCUS = [
       ['outline-offset', 'calc(var(--ods-focus-ring-width) * -1)'],
     ],
   },
-  // Menu and listbox items: Nuxt UI resets their outline, and the popup clips what is drawn outside
-  // them. A highlighted item without DOM focus is a combobox's active option; one with DOM focus but
-  // not :focus-visible is under the pointer, and an open submenu's trigger has handed focus on. Reka's
-  // Listbox also highlights without focus, on mount and on hover: no indicator in a root whose text
-  // field does not have focus, nor in a list where another option has it.
+  // Menu and listbox items: Nuxt UI resets their outline, and the popup clips what is drawn outside them.
   {
-    selector: `${NUXT_UI_SCOPE} [data-slot=item]:is([role^=menuitem], [role=option]):not([data-disabled]):is(:focus-visible, [data-highlighted]:not(:focus, [data-state=open], [data-slot=root]:not(:has(:is(input, textarea, [contenteditable]):focus)) *, [role=listbox]:has([role=option]:focus) *))`,
+    selector: `${NUXT_UI_SCOPE} ${ACTIVE_ITEM}`,
     declarations: [
       ['outline', 'var(--ods-focus-ring-width) solid var(--ods-stroke-focus)'],
       ['outline-offset', 'calc(var(--ods-focus-ring-width) * -1)'],
     ],
   },
+  // Ink and zen mark the item under the pointer with a clear wash. Forced colours paint a transparent outline.
+  { selector: `${PALE} ${ACTIVE_ITEM}:hover`, declarations: [['outline-color', 'transparent']] },
 ]
 
 // In @layer base at zero specificity, so that every cursor class or app rule wins over the hand.
