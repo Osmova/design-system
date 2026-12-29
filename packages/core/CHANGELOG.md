@@ -15,7 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - **Ink skin for Nuxt UI** — merge `@osmova/design-system/nuxt-ui/skins/ink` and import `skins/ink.css` for the pen-drawn
   notebook look: fine drawn frames, ruled fields, brush washes and hatched sheets, in the charcoal, black and navy inks. It covers
   the 18 Tier 1 components and the select menus, popups, lists and navigation of a notes app. It is opt-in and can be merged with
-  the other skins.
+  the other skins. An open or chosen button takes a grey wash on a bold base line.
 
 ### Changed
 

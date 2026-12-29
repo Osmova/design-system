@@ -1,6 +1,6 @@
 import type { NuxtUiSkin } from '../index.js'
 import { ROLE_COLORS, roleCompounds, roleVariants } from './roles.js'
-import { CHECK_BASE, CHECK_LABEL, DISABLED, DISABLED_ITEM, FIELD_FRAME, FIELD_INVALID, FIELD_READONLY, FOCUS, FOCUS_EDGE, FORCED_ACTIVE, FORCED_CHECKED, FORCED_CURRENT, FORCED_DOT, FORCED_EDGE, FORCED_FILL, FORCED_ICON, FORCED_LINK_TAB_X, FORCED_LINK_TAB_Y, FORCED_MARK, FORCED_SWITCH, FORCED_TAB, FORCED_THUMB, FORCED_TRACK, ITEM_STATES, SQUARE, TABS_INSET_X, TABS_INSET_Y, TABS_PADDING } from './shared.js'
+import { CHECK_BASE, CHECK_LABEL, DISABLED, DISABLED_ITEM, FIELD_FRAME, FIELD_INVALID, FIELD_READONLY, FOCUS, FOCUS_EDGE, FORCED_ACTIVE, FORCED_CHECKED, FORCED_CURRENT, FORCED_DOT, FORCED_EDGE, FORCED_FILL, FORCED_ICON, FORCED_LINK_TAB_X, FORCED_LINK_TAB_Y, FORCED_MARK, FORCED_SWITCH, FORCED_TAB, FORCED_THUMB, FORCED_TRACK, ITEM_STATES, MARK, PLAIN, PLAIN_DARK, PLAIN_HOVER, SQUARE, TABS_INSET_X, TABS_INSET_Y, TABS_PADDING } from './shared.js'
 
 // Zen variant skin. Variable-first, as `default.ts`: unprefixed classes read
 // `--_ods-nx-<component>-<property>` with Nuxt UI's own value as fallback; `zen.css` sets the variables
@@ -22,8 +22,6 @@ const FILL_EDGE = 'border-[length:var(--_ods-nx-button-fill-edge,0px)] border-[c
 
 const MOTION = 'transition-[var(--_ods-nx-motion-properties,color,background-color,border-color,outline-color,text-decoration-color,fill,stroke)] duration-[var(--_ods-nx-motion-duration,150ms)]'
 const LIFT = 'hover:shadow-[var(--_ods-nx-button-lift,0_0_#0000)]'
-const PLAIN = 'bg-[color:var(--_ods-nx-button-plain-fill,transparent)] disabled:bg-[color:var(--_ods-nx-button-plain-fill,transparent)] aria-disabled:bg-[color:var(--_ods-nx-button-plain-fill,transparent)]'
-const MARK = 'forced-colors:[&:is([aria-selected=true],[aria-pressed=true],[aria-expanded=true],[data-state=open])]:border-b-[3px] inset-ring-[length:var(--_ods-nx-button-mark,0px)] inset-ring-[color:var(--_ods-nx-button-mark-color,currentColor)]'
 
 const FIELD = `${MOTION} hover:not-disabled:shadow-[var(--_ods-nx-field-lift,0_0_#0000)] focus:shadow-[var(--_ods-nx-field-focus,0_0_#0000)] aria-expanded:shadow-[var(--_ods-nx-field-focus,0_0_#0000)]`
 // The frame that has a shadow at rest keeps it in a variant without these two.
@@ -90,7 +88,7 @@ export const zenSkin: NuxtUiSkin = {
         { variant: ['soft', 'subtle', 'ghost', 'link'], class: LIFT },
         { variant: ['ghost', 'link'], class: PLAIN },
         { variant: 'outline', color: ROLES, class: 'dark:disabled:bg-[color:var(--_ods-nx-button-outline-fill,transparent)] dark:aria-disabled:bg-[color:var(--_ods-nx-button-outline-fill,transparent)]' },
-        { variant: 'ghost', color: ROLES, class: 'dark:disabled:bg-[color:var(--_ods-nx-button-plain-fill,transparent)] dark:aria-disabled:bg-[color:var(--_ods-nx-button-plain-fill,transparent)]' },
+        { variant: 'ghost', color: ROLES, class: PLAIN_DARK },
         { variant: 'subtle', color: ROLES, class: 'ring-[color:var(--_ods-nx-button-subtle-stroke,color-mix(in_oklab,var(--_ods-nx-role-ui)_25%,transparent))]' },
         {
           color: ROLES,
@@ -135,7 +133,7 @@ export const zenSkin: NuxtUiSkin = {
         {
           color: 'neutral',
           variant: 'ghost',
-          class: 'text-[color:var(--_ods-nx-action-text,var(--ui-text))] hover:bg-[color:var(--_ods-nx-action-wash,var(--ui-bg-elevated))] active:bg-[color:var(--_ods-nx-action-down,var(--ui-bg-elevated))] hover:disabled:bg-[color:var(--_ods-nx-button-plain-fill,transparent)] hover:aria-disabled:bg-[color:var(--_ods-nx-button-plain-fill,transparent)] dark:hover:disabled:bg-[color:var(--_ods-nx-button-plain-fill,transparent)] dark:hover:aria-disabled:bg-[color:var(--_ods-nx-button-plain-fill,transparent)]',
+          class: `text-[color:var(--_ods-nx-action-text,var(--ui-text))] hover:bg-[color:var(--_ods-nx-action-wash,var(--ui-bg-elevated))] active:bg-[color:var(--_ods-nx-action-down,var(--ui-bg-elevated))] ${PLAIN_HOVER}`,
         },
         {
           color: 'neutral',

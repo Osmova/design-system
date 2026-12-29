@@ -54,3 +54,10 @@ export const FORCED_ACTIVE = 'forced-colors:after:absolute forced-colors:after:i
 
 // Icon-only buttons take the control height as their width, except inside a field (each skin's css).
 export const SQUARE = 'aspect-[var(--_ods-nx-button-square,auto)] justify-center'
+
+// An open or chosen button: a line inside the edge, and the fill of a button that has none at rest.
+export const MARK = 'forced-colors:[&:is([aria-selected=true],[aria-pressed=true],[aria-expanded=true],[data-state=open])]:border-b-[3px] inset-ring-[length:var(--_ods-nx-button-mark,0px)] inset-ring-[color:var(--_ods-nx-button-mark-color,currentColor)]'
+export const PLAIN = 'bg-[color:var(--_ods-nx-button-plain-fill,transparent)] disabled:bg-[color:var(--_ods-nx-button-plain-fill,transparent)] aria-disabled:bg-[color:var(--_ods-nx-button-plain-fill,transparent)]'
+// Nuxt UI clears a disabled one in the dark, and under the pointer.
+export const PLAIN_DARK = 'dark:disabled:bg-[color:var(--_ods-nx-button-plain-fill,transparent)] dark:aria-disabled:bg-[color:var(--_ods-nx-button-plain-fill,transparent)]'
+export const PLAIN_HOVER = 'hover:disabled:bg-[color:var(--_ods-nx-button-plain-fill,transparent)] hover:aria-disabled:bg-[color:var(--_ods-nx-button-plain-fill,transparent)] dark:hover:disabled:bg-[color:var(--_ods-nx-button-plain-fill,transparent)] dark:hover:aria-disabled:bg-[color:var(--_ods-nx-button-plain-fill,transparent)]'

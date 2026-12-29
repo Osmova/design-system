@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 export const VARIANTS = ['default', 'win', 'ink', 'one', 'term', 'shadcn', 'zen', 'glass'] as const
 export const SCHEMES = ['light', 'dark'] as const
@@ -175,3 +175,26 @@ export const FIRST_FRAME = () => {
     }
   })
 }
+
+/** The control with the margin its drawn line overflows into. */
+export const crop = async (page: Page, target: Locator) => {
+  await target.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  const box = (await target.boundingBox())!
+  return page.screenshot({ caret: 'hide', clip: { x: Math.floor(box.x) - 2, y: Math.floor(box.y) - 2, width: Math.ceil(box.width) + 4, height: Math.ceil(box.height) + 12 } })
+}
+/** Thickness, in CSS pixels over the control's whole width, of what changed by 3:1 or more between two crops. */
+export const grown = (target: Locator, before: Buffer, after: Buffer) => target.evaluate(async (el, shots) => {
+  const [a, b] = await Promise.all(shots.map(async (b64) => {
+    const image = await createImageBitmap(new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type: 'image/png' }))
+    const ctx = new OffscreenCanvas(image.width, image.height).getContext('2d')!
+    ctx.drawImage(image, 0, 0)
+    return ctx.getImageData(0, 0, image.width, image.height).data
+  }))
+  const { contrast } = (window as any).ods
+  let count = 0
+  for (let i = 0; i < a.length; i += 4) {
+    if (a[i] === b[i] && a[i + 1] === b[i + 1] && a[i + 2] === b[i + 2]) continue
+    if (contrast(`rgb(${a[i]} ${a[i + 1]} ${a[i + 2]})`, `rgb(${b[i]} ${b[i + 1]} ${b[i + 2]})`) >= 3) count++
+  }
+  return count / el.getBoundingClientRect().width
+}, [before.toString('base64'), after.toString('base64')])

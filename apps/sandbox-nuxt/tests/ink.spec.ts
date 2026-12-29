@@ -2,7 +2,7 @@
 // from the drawing (border image, mask) and from pixels, not from borders and shadows.
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { ODS } from '../playwright.config'
-import { ROLES, SCHEMES, collect, evidence, installHelpers, seed, settle, snapshot } from './support'
+import { ROLES, SCHEMES, collect, crop, evidence, grown, installHelpers, seed, settle, snapshot } from './support'
 
 const INKS = ['charcoal', 'black', 'navy'] as const
 
@@ -121,6 +121,52 @@ for (const ink of INKS) for (const scheme of SCHEMES) {
     evidence(`ink/${ink}-${scheme}-edges.json`, JSON.stringify(seen, null, 2))
     // Disabled controls are exempt; the line must still show.
     expect(Object.entries(seen).filter(([name, r]) => !(r >= (name === 'ink-disabled' ? 1.5 : 3)))).toEqual([])
+  })
+}
+
+for (const ink of INKS) for (const scheme of SCHEMES) {
+  test(`ink ${ink} ${scheme}: an open or chosen button shows it at 3:1, unlike a press, and keeps its text at 4.5:1`, async ({ page }) => {
+    await open(page, scheme, ink)
+    const seen: Record<string, Record<string, number>> = {}
+    const words = (on: boolean) => page.evaluate((on) => document.querySelectorAll<HTMLElement>('[data-ink=button] button').forEach((b) => { b.style.color = on ? '' : 'transparent' }), on)
+    // The first button of each row carries the state as `aria-expanded`, the others as `aria-pressed`.
+    const hold = (button: Locator, name: string, on: boolean) => button.evaluate((el, [state, on]) => { if (on) el.setAttribute(state, 'true'); else el.removeAttribute(state) }, [name.endsWith('solid') ? 'aria-expanded' : 'aria-pressed', on] as const)
+    // The other roles are drawn as success, with their own pattern or sign.
+    for (const button of await page.locator(':is([data-button^=primary], [data-button^=neutral], [data-button^=success], [data-button^=error], [data-icon-button^=primary])').all()) {
+      const name = (await button.getAttribute('data-button')) ?? `${await button.getAttribute('data-icon-button')} icon`
+      // The drawing alone: a change of the words does not count.
+      await words(false)
+      await page.mouse.move(0, 0)
+      await settle(page)
+      const rest = await crop(page, button)
+      await button.hover()
+      await page.mouse.down()
+      await settle(page)
+      const pressed = await crop(page, button)
+      await page.mouse.up()
+      await page.mouse.move(0, 0)
+      const place = await box(button)
+      await hold(button, name.replace(' icon', ''), true)
+      await settle(page)
+      const held = await crop(page, button)
+      expect(await box(button), `${name}: no layout shift`).toEqual(place)
+      seen[name] = { rest: await grown(button, rest, held), press: await grown(button, pressed, held) }
+      await words(true)
+      if (!name.endsWith('icon')) {
+        await settle(page)
+        seen[name].text = await textContrast(button)
+        await button.hover()
+        await settle(page)
+        seen[name].hover = await textContrast(button)
+        await page.mouse.down()
+        await settle(page)
+        seen[name].down = await textContrast(button)
+        await page.mouse.up()
+      }
+      await hold(button, name.replace(' icon', ''), false)
+    }
+    evidence(`ink/${ink}-${scheme}-held.json`, JSON.stringify(seen, null, 2))
+    expect(Object.entries(seen).filter(([, r]) => !(r.rest >= 1 && r.press >= 1 && Math.min(r.text ?? 21, r.hover ?? 21, r.down ?? 21) >= 4.5))).toEqual([])
   })
 }
 

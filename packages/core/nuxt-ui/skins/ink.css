@@ -356,6 +356,75 @@
   :where([data-ods-variant=ink] [data-slot]:has(> [data-slot=wrapper])) {
     --_ods-nx-note-sign-size: 1.25rem;
   }
+  /* Open or chosen: the wash of a pressed button on a bold base line, as an open field. A press is darker and has no line. */
+  :where([data-ods-variant=ink] .ods-nx-key:is([aria-pressed=true], [aria-selected=true], [aria-current=page], [data-state=on], [data-state=checked], [data-selected=true], [aria-expanded=true], [data-state=open])) {
+    --_ods-nx-button-underline: none;
+    --_ods-nx-button-frame: var(--_ods-ink-frame-held) 14 / 14px / 0 stretch;
+    --_ods-nx-button-frame-bold: var(--_ods-ink-frame-held) 14 / 14px / 0 stretch;
+    --_ods-nx-button-held-frame: var(--_ods-ink-frame-held) 14 / 14px / 0 stretch;
+    --_ods-nx-button-solid-fill: var(--_ods-ink-wash-strong);
+    --_ods-nx-button-neutral-fill: var(--_ods-ink-wash-strong);
+    --_ods-nx-button-outline-fill: var(--_ods-ink-wash-strong);
+    --_ods-nx-button-soft-fill: var(--_ods-ink-wash-strong);
+    --_ods-nx-button-plain-fill: var(--_ods-ink-wash-strong);
+    --_ods-nx-action-fill: var(--_ods-ink-wash-strong);
+    --_ods-nx-button-solid-hover: color-mix(in srgb, var(--_ods-ink-wash-strong), var(--_ods-ink-press));
+    --_ods-nx-button-neutral-hover: color-mix(in srgb, var(--_ods-ink-wash-strong), var(--_ods-ink-press));
+    --_ods-nx-button-outline-hover: color-mix(in srgb, var(--_ods-ink-wash-strong), var(--_ods-ink-press));
+    --_ods-nx-button-soft-hover: color-mix(in srgb, var(--_ods-ink-wash-strong), var(--_ods-ink-press));
+    --_ods-nx-button-ghost-hover: color-mix(in srgb, var(--_ods-ink-wash-strong), var(--_ods-ink-press));
+    --_ods-nx-action-hover: color-mix(in srgb, var(--_ods-ink-wash-strong), var(--_ods-ink-press));
+    --_ods-nx-action-wash: color-mix(in srgb, var(--_ods-ink-wash-strong), var(--_ods-ink-press));
+    --_ods-nx-button-solid-pressed: var(--_ods-ink-press);
+    --_ods-nx-button-neutral-pressed: var(--_ods-ink-press);
+    --_ods-nx-button-outline-pressed: var(--_ods-ink-press);
+    --_ods-nx-button-soft-pressed: var(--_ods-ink-press);
+    --_ods-nx-button-ghost-pressed: var(--_ods-ink-press);
+    --_ods-nx-action-pressed: var(--_ods-ink-press);
+    --_ods-nx-action-down: var(--_ods-ink-press);
+  }
+  :where([data-ods-variant=ink] .ods-nx-key[class*="role-ui:var(--ui-error)"]:is([aria-pressed=true], [aria-selected=true], [aria-current=page], [data-state=on], [data-state=checked], [data-selected=true], [aria-expanded=true], [data-state=open])) {
+    --_ods-nx-button-frame: var(--_ods-ink-frame-red-held) 14 / 14px / 0 stretch;
+    --_ods-nx-button-frame-bold: var(--_ods-ink-frame-red-held) 14 / 14px / 0 stretch;
+    --_ods-nx-button-held-frame: var(--_ods-ink-frame-red-held) 14 / 14px / 0 stretch;
+    --_ods-nx-button-solid-fill: var(--_ods-ink-red-wash);
+    --_ods-nx-button-neutral-fill: var(--_ods-ink-red-wash);
+    --_ods-nx-button-outline-fill: var(--_ods-ink-red-wash);
+    --_ods-nx-button-soft-fill: var(--_ods-ink-red-wash);
+    --_ods-nx-button-plain-fill: var(--_ods-ink-red-wash);
+    --_ods-nx-action-fill: var(--_ods-ink-red-wash);
+    --_ods-nx-button-solid-hover: color-mix(in srgb, var(--_ods-ink-red-wash), var(--_ods-ink-red-strong));
+    --_ods-nx-button-neutral-hover: color-mix(in srgb, var(--_ods-ink-red-wash), var(--_ods-ink-red-strong));
+    --_ods-nx-button-outline-hover: color-mix(in srgb, var(--_ods-ink-red-wash), var(--_ods-ink-red-strong));
+    --_ods-nx-button-soft-hover: color-mix(in srgb, var(--_ods-ink-red-wash), var(--_ods-ink-red-strong));
+    --_ods-nx-button-ghost-hover: color-mix(in srgb, var(--_ods-ink-red-wash), var(--_ods-ink-red-strong));
+    --_ods-nx-action-hover: color-mix(in srgb, var(--_ods-ink-red-wash), var(--_ods-ink-red-strong));
+    --_ods-nx-action-wash: color-mix(in srgb, var(--_ods-ink-red-wash), var(--_ods-ink-red-strong));
+    --_ods-nx-button-solid-pressed: var(--_ods-ink-red-strong);
+    --_ods-nx-button-neutral-pressed: var(--_ods-ink-red-strong);
+    --_ods-nx-button-outline-pressed: var(--_ods-ink-red-strong);
+    --_ods-nx-button-soft-pressed: var(--_ods-ink-red-strong);
+    --_ods-nx-button-ghost-pressed: var(--_ods-ink-red-strong);
+    --_ods-nx-action-pressed: var(--_ods-ink-red-strong);
+    --_ods-nx-action-down: var(--_ods-ink-red-strong);
+  }
+  :where([data-ods-variant=ink] .ods-nx-key[class*="button-solid-fill"][class*="role-ui:var(--ui-primary)"]:is([aria-pressed=true], [aria-selected=true], [aria-current=page], [data-state=on], [data-state=checked], [data-selected=true], [aria-expanded=true], [data-state=open])) {
+    --_ods-nx-button-frame: var(--_ods-ink-line-held) 14 / 14px / 0 stretch;
+    --_ods-nx-button-frame-bold: var(--_ods-ink-line-held) 14 / 14px / 0 stretch;
+    --_ods-nx-button-solid-fill: color-mix(in srgb, var(--_ods-nx-role-fill) 82%, var(--_ods-nx-role-on));
+    --_ods-nx-button-solid-hover: color-mix(in srgb, var(--_ods-nx-role-fill) 78%, var(--_ods-nx-role-on));
+    --_ods-nx-button-solid-pressed: color-mix(in srgb, var(--_ods-nx-role-fill) 74%, var(--_ods-nx-role-on));
+  }
+  /* A muted word takes full ink on the wash. */
+  :where([data-ods-variant=ink] .ods-nx-key[class*="action-text,var(--ui-text-muted)"]:is([aria-pressed=true], [aria-selected=true], [aria-current=page], [data-state=on], [data-state=checked], [data-selected=true], [aria-expanded=true], [data-state=open])) {
+    --_ods-nx-action-text: var(--ods-fg-strong);
+  }
+  :where([data-ods-variant=ink] .ods-nx-key:is([aria-pressed=true], [aria-selected=true], [aria-current=page], [data-state=on], [data-state=checked], [data-selected=true], [aria-expanded=true], [data-state=open]):active) {
+    --_ods-nx-button-plain-fill: var(--_ods-ink-press);
+  }
+  :where([data-ods-variant=ink] .ods-nx-key[class*="role-ui:var(--ui-error)"]:is([aria-pressed=true], [aria-selected=true], [aria-current=page], [data-state=on], [data-state=checked], [data-selected=true], [aria-expanded=true], [data-state=open]):active) {
+    --_ods-nx-button-plain-fill: var(--_ods-ink-red-strong);
+  }
   :where([data-ods-variant=ink] [data-slot]:is(:disabled, [aria-disabled=true])) {
     --_ods-nx-button-solid-fill: transparent;
     --_ods-nx-button-solid-text: var(--_ods-nx-role-fg);
@@ -439,6 +508,12 @@
     --_ods-nx-button-ring: 1.25px;
     --_ods-nx-button-neutral-stroke: var(--ods-stroke-strong);
     --_ods-nx-button-outline-stroke: var(--_ods-nx-role-fg);
+  }
+
+  :where([data-ods-variant=ink] .ods-nx-key[class~="rounded-full"]:is([aria-pressed=true], [aria-selected=true], [aria-current=page], [data-state=on], [data-state=checked], [data-selected=true], [aria-expanded=true], [data-state=open])) {
+    --_ods-nx-button-held-frame: none;
+    --_ods-nx-button-mark: 1.5px;
+    --_ods-nx-button-mark-color: currentColor;
   }
 
   /* The outline comes back next to the bold line, and soft edges take full ink. */

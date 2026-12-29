@@ -506,6 +506,7 @@ Listbox, CommandPalette, NavigationMenu and Pagination. Things to know:
 - Every role but `error` shares one ink. `success`, `info`, `warning` and `error` get a drawn sign or a pattern, and a part with
   its own icon shows that icon instead of the sign.
 - A solid `error` button is paper with a red frame and red text, not a red fill.
+- An open or chosen button (`aria-expanded`, `aria-pressed`, `aria-current`) has a grey wash on a bold base line; a pressed one has no such line.
 - A focused field has a bold line and no outline; the outline comes back under more contrast and forced colours.
 - Buttons of a FieldGroup keep a small gap, since drawn frames cannot be joined.
 - A border utility does not remove a drawn frame: use `[border-image:none]`.

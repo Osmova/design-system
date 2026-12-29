@@ -20,6 +20,8 @@ const keys = new Set(Object.values(ODS_TAILWIND_KEYS).flat())
 // Private names a skin's classes read that its CSS leaves unset on purpose: the class fallback (Nuxt UI's
 // value) is that variant's design.
 const FALLBACK_BY_DESIGN = {
+  // ink underlines a link with the pen, not with a text decoration.
+  ink: ['--_ods-nx-button-link-line'],
   // shadcn draws a read-only field like an editable one (Nuxt UI's 1px ring, no dashed border).
   shadcn: ['--_ods-nx-field-readonly-ring', '--_ods-nx-field-readonly-border', '--_ods-nx-field-readonly-style', '--_ods-nx-field-readonly-stroke'],
 }
@@ -116,9 +118,9 @@ test('a property the shared strings cover is spelled with them in every skin (sh
       if (first && owned.has(first)) assert.ok(sharedTokens.has(c), `${path}: ${c} re-spells a shared property (${first}); use shared.ts`)
     }
   }
-  // The default skin is built from them: every shared class appears in it, except the rows only ink and zen draw.
+  // The default skin is built from them: every shared class appears in it, except the rows and the open buttons only ink and zen draw.
   const used = new Set(classes(SKINS.default).map(([, c]) => c))
-  const rows = new Set(tokens(SHARED.ITEM_STATES))
+  const rows = new Set([SHARED.ITEM_STATES, SHARED.MARK, SHARED.PLAIN, SHARED.PLAIN_DARK, SHARED.PLAIN_HOVER].flatMap(tokens))
   for (const c of sharedTokens) assert.ok(used.has(c) || rows.has(c), `shared class ${c} is unused by the default skin`)
 })
 
@@ -195,7 +197,7 @@ test('ink: no color-mix() takes two colours that are not plain, which crashes We
   const css = cssOf('ink')
   for (const [mix] of css.matchAll(/color-mix\((?:[^()]|\([^()]*\))*\)/g)) {
     assert.doesNotMatch(mix.slice(9), /color-mix|currentcolor/i, mix)
-    for (const name of reads(mix)) assert.match(name, /^--(ods-surface-[01]|ods-stroke-strong|_ods-nx-role-(fill|on))$/, `${mix}: check that ${name} is a plain colour in ink`)
+    for (const name of reads(mix)) assert.match(name, /^--(ods-surface-[01]|ods-stroke-strong|_ods-nx-role-(fill|on)|_ods-ink-(wash-strong|press|red-wash|red-strong))$/, `${mix}: check that ${name} is a plain colour in ink`)
   }
 })
 
@@ -218,8 +220,8 @@ test('ink-only classes fall back to a value that draws nothing in another varian
 
 test('zen and ink: a class only one of them has reads no name the other sets', () => {
   // Under the other variant it would paint there what that variant alone does not. These paint nothing in ink:
-  // a transparent fill, a link's fill (ink.css clears it) and the colour of a border without width. A field keeps its shadow.
-  const HARMLESS = /button-outline-fill,transparent|action-(wash|down),transparent|button-neutral-stroke,currentColor|field-(lift|focus),var/
+  // a transparent fill, a link's fill (ink.css clears it), the text colour ink.css sets on a neutral link only, and the colour of a border without width. A field keeps its shadow.
+  const HARMLESS = /button-outline-fill,transparent|action-(wash|down),transparent|button-neutral-stroke,currentColor|action-text,var\(--(ui-text\)|_ods-nx-role-ui)|field-(lift|focus),var/
   for (const [mine, other] of [['zen', 'ink'], ['ink', 'zen']]) {
     const names = defined(cssOf(other))
     for (const [name, ui] of Object.entries(SKINS[mine].ui)) {

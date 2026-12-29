@@ -41,12 +41,13 @@ function roundedSquare(size, inset, radius, perCorner = 9) {
 }
 
 // Pen frame for border-image: the stroke swells and thins, the corners stay clean.
-function framePaths({ size, radius, width, swell = 0.45, waver = 0.35, seed }) {
+// `foot` weighs down the bottom edge, inwards.
+function framePaths({ size, radius, width, swell = 0.45, waver = 0.35, foot = 0, seed }) {
   const points = roundedSquare(size, width / 2 + 0.6, radius)
   const offset = noise(seed), weight = noise(seed + 7)
   const edge = (side) => points.map(([x, y, nx, ny], i) => {
     const t = i / points.length * TAU
-    const distance = offset(t) * waver + side * width * (1 + weight(t) * swell) / 2
+    const distance = offset(t) * waver + side * width * (1 + weight(t) * swell) / 2 - (side < 0 ? foot * Math.max(0, ny) ** 3 : 0)
     return [x + nx * distance, y + ny * distance]
   })
   return [outline(edge(1), 2), outline(edge(-1).reverse(), 2)]
@@ -278,6 +279,9 @@ const core = new URL('../core/', root)
 const inks = JSON.parse(await readFile(new URL('tokens/variants/ink.tokens.json', core), 'utf8')).ink.inks
 const mix = (a, b, share) => `#${[1, 3, 5].map((at) => Math.round(parseInt(a.slice(at, at + 2), 16) * share + parseInt(b.slice(at, at + 2), 16) * (1 - share)).toString(16).padStart(2, '0')).join('')}`
 const uri = (markup) => `url("data:image/svg+xml,${encode(markup)}")`
+// An open or chosen button rests on a bold line; on a filled one the line is paper, inside the fill.
+images['frame-held'] = frame({ size: 48, radius: 9, width: 1.2, foot: 2, seed: 1 })
+images['line-held'] = svg(48, 48, fill('M8 42.6C14 41.4 34 41.3 40 42.3 40.8 42.5 40.8 43.2 40 43.4 34 44 14 44.2 8 43.7 7.3 43.5 7.3 42.8 8 42.6z'))
 const drawn = (name, ink, hatch) => uri(images[name].replace(/<svg /, `<svg fill='${ink}' `).replace('{hatch}', hatch))
 const block = (selector, values, indent = '  ') => `${indent}:where(${selector}) {\n${Object.entries(values).map(([name, value]) => `${indent}  --_ods-ink-${name}: ${value};`).join('\n')}\n${indent}}`
 const palettes = ['light', 'dark'].flatMap((scheme) => Object.entries(inks).map(([name, schemes]) => {
@@ -294,9 +298,11 @@ const palettes = ['light', 'dark'].flatMap((scheme) => Object.entries(inks).map(
     'red-strong': mix(danger, sheetColor, 0.18),
     frame: drawn('frame', ink),
     'frame-bold': drawn('frame-bold', ink),
+    'frame-held': drawn('frame-held', ink),
+    'line-held': drawn('line-held', paper),
     // Empty margin: a repeated slice samples its opposite edge.
     sheet: drawn('menu', ink, mix(ink, paper, 0.3)).replace("width='116' height='116' viewBox='0 0 116 116'", "width='120' height='120' viewBox='-2 -2 120 120'"),
-    ...(name === 'charcoal' && { 'frame-red': drawn('frame', danger), 'frame-red-bold': drawn('frame-bold', danger) }),
+    ...(name === 'charcoal' && { 'frame-red': drawn('frame', danger), 'frame-red-bold': drawn('frame-bold', danger), 'frame-red-held': drawn('frame-held', danger) }),
   }]
 }))
 const maskNames = ['rule', 'rule-bold', 'stroke', 'short', 'wave', 'dash', 'box', 'ring', 'enso', 'blot', 'tick', 'dashmark', 'wash']
@@ -311,7 +317,7 @@ ${block('[data-ods-variant=ink]', Object.fromEntries([
 ]))}
 ${palettes.map(([selector, values]) => block(selector, values)).join('\n')}
   @media (forced-colors: active) {
-${block('[data-ods-variant=ink]', Object.fromEntries(['on', 'frame', 'frame-bold', 'sheet', 'frame-red', 'frame-red-bold'].map((name) => [name, 'none'])), '    ')}
+${block('[data-ods-variant=ink]', Object.fromEntries(['on', 'frame', 'frame-bold', 'frame-held', 'line-held', 'sheet', 'frame-red', 'frame-red-bold', 'frame-red-held'].map((name) => [name, 'none'])), '    ')}
   }
 }
 `

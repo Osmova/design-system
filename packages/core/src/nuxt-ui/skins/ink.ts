@@ -1,6 +1,6 @@
 import type { NuxtUiSkin } from '../index.js'
 import { ROLE_COLORS, roleCompounds, roleVariants } from './roles.js'
-import { CHECK_BASE, CHECK_LABEL, DISABLED, DISABLED_ITEM, FIELD_FRAME, FIELD_INVALID, FIELD_READONLY, FOCUS, FOCUS_EDGE, FORCED_ACTIVE, FORCED_CHECKED, FORCED_CURRENT, FORCED_DOT, FORCED_EDGE, FORCED_FILL, FORCED_ICON, FORCED_LINK_TAB_X, FORCED_LINK_TAB_Y, FORCED_MARK, FORCED_SWITCH, FORCED_TAB, FORCED_THUMB, FORCED_TRACK, ITEM_STATES, SQUARE, TABS_INSET_X, TABS_INSET_Y, TABS_PADDING } from './shared.js'
+import { CHECK_BASE, CHECK_LABEL, DISABLED, DISABLED_ITEM, FIELD_FRAME, FIELD_INVALID, FIELD_READONLY, FOCUS, FOCUS_EDGE, FORCED_ACTIVE, FORCED_CHECKED, FORCED_CURRENT, FORCED_DOT, FORCED_EDGE, FORCED_FILL, FORCED_ICON, FORCED_LINK_TAB_X, FORCED_LINK_TAB_Y, FORCED_MARK, FORCED_SWITCH, FORCED_TAB, FORCED_THUMB, FORCED_TRACK, ITEM_STATES, MARK, PLAIN, PLAIN_DARK, PLAIN_HOVER, SQUARE, TABS_INSET_X, TABS_INSET_Y, TABS_PADDING } from './shared.js'
 
 // Ink variant skin: a paper notebook drawn with a pen. Variable-first, as `default.ts`: `ink.css` sets the
 // variables under [data-ods-variant=ink] and each class falls back to Nuxt UI's own value. A drawing is a
@@ -13,6 +13,8 @@ const ROLES = [...ROLE_COLORS]
 const COLORS = [...ROLES, 'neutral']
 
 const FRAME = '[border-image:var(--_ods-nx-button-frame,none)] hover:[border-image:var(--_ods-nx-button-frame-bold,none)] disabled:[border-image:var(--_ods-nx-button-frame,none)] aria-disabled:[border-image:var(--_ods-nx-button-frame,none)]'
+// Open or chosen, a button without a frame takes one.
+const HELD = '[border-image:var(--_ods-nx-button-held-frame,none)]'
 // A role other than the main one fills both ends of the shape with its pattern.
 const PATTERN = '[position:var(--_ods-nx-button-position,static)] before:content-[var(--_ods-nx-button-pattern,none)] before:absolute before:inset-px before:rounded-[inherit] before:bg-current before:[mask:var(--_ods-nx-button-pattern-mask,none)] before:pointer-events-none'
 // Plain words: the pen underlines them; the role sign comes first.
@@ -64,7 +66,7 @@ export const inkSkin: NuxtUiSkin = {
   ui: {
     button: {
       slots: {
-        base: 'rounded-[var(--_ods-nx-button-radius,calc(var(--ui-radius)*1.5))] disabled:opacity-[var(--_ods-nx-button-disabled-opacity,0.75)] aria-disabled:opacity-[var(--_ods-nx-button-disabled-opacity,0.75)]',
+        base: `ods-nx-key ${MARK} rounded-[var(--_ods-nx-button-radius,calc(var(--ui-radius)*1.5))] disabled:opacity-[var(--_ods-nx-button-disabled-opacity,0.75)] aria-disabled:opacity-[var(--_ods-nx-button-disabled-opacity,0.75)]`,
         leadingIcon: FORCED_ICON,
         trailingIcon: FORCED_ICON,
       },
@@ -110,6 +112,10 @@ export const inkSkin: NuxtUiSkin = {
         { variant: ['outline', 'subtle'], class: 'ring-[length:var(--_ods-nx-button-ring,1px)]' },
         { variant: 'soft', class: PATTERN },
         { variant: ['ghost', 'link'], class: WORD },
+        { variant: ['ghost', 'link'], class: PLAIN },
+        { variant: 'outline', color: ROLES, class: 'dark:disabled:bg-[color:var(--_ods-nx-button-outline-fill,transparent)] dark:aria-disabled:bg-[color:var(--_ods-nx-button-outline-fill,transparent)]' },
+        { variant: 'ghost', color: ROLES, class: PLAIN_DARK },
+        { variant: ['soft', 'ghost', 'link'], class: HELD },
         { variant: ['ghost', 'link'], square: true, class: CIRCLED },
         {
           color: ROLES,
@@ -160,7 +166,12 @@ export const inkSkin: NuxtUiSkin = {
         {
           color: 'neutral',
           variant: 'ghost',
-          class: 'hover:bg-[color:var(--_ods-nx-action-wash,var(--ui-bg-elevated))] active:bg-[color:var(--_ods-nx-action-down,var(--ui-bg-elevated))]',
+          class: `hover:bg-[color:var(--_ods-nx-action-wash,var(--ui-bg-elevated))] active:bg-[color:var(--_ods-nx-action-down,var(--ui-bg-elevated))] ${PLAIN_HOVER}`,
+        },
+        {
+          color: 'neutral',
+          variant: 'link',
+          class: 'text-[color:var(--_ods-nx-action-text,var(--ui-text-muted))] disabled:text-[color:var(--_ods-nx-action-text,var(--ui-text-muted))] aria-disabled:text-[color:var(--_ods-nx-action-text,var(--ui-text-muted))] hover:bg-[color:var(--_ods-nx-action-wash,transparent)] active:bg-[color:var(--_ods-nx-action-down,transparent)] hover:[text-decoration-line:var(--_ods-nx-button-link-line,none)]',
         },
       ],
     },
