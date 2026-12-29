@@ -82,7 +82,8 @@ for (const mode of ['light', 'dark'] as const) {
     expect(press.shadow).toContain('inset')
     await page.mouse.up()
     await page.mouse.move(0, 0)
-    await page.keyboard.press('Shift')
+    // A real key: after a click, a modifier alone does not make Firefox show focus.
+    await page.keyboard.press('Tab')
     await key.focus()
     await settle(page)
     expect(await key.evaluate((el) => getComputedStyle(el).outlineWidth)).toBe('2px')

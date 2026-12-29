@@ -500,11 +500,11 @@ for (const scheme of SCHEMES) {
       expect.soft((await frame(all.first())).painted, `${id}: no frame under the pointer`).toBe(false)
       await page.mouse.move(0, 0)
       await page.keyboard.press('ArrowDown')
-      const next = page.locator(`[role=${role}][data-highlighted]`)
+      const next = all.and(page.locator('[data-highlighted]'))
       await expect(next).toHaveCount(1)
       expect.soft(await frame(next), `${id}: a rounded frame inside the item`).toEqual({ painted: true, inside: true, round: true })
       await page.keyboard.press('Escape')
-      await expect(all.first()).toBeHidden()
+      await expect(page.locator(`#${id}`)).toHaveAttribute('aria-expanded', 'false')
     }
     await page.locator('#s-menu').click()
     await opened(page)

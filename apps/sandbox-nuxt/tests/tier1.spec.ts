@@ -32,7 +32,9 @@ test('every Tier 1 component renders on 8 variants x 2 schemes; overlays paint f
       const menu = page.locator('[role=menu]')
       await expect(menu).toBeVisible()
       await settle(page)
-      const menuBg = SKINNED.includes(variant) && variant !== 'zen' ? 'var(--ods-menu-bg)' : 'var(--ui-bg)'
+      // Zen in dark: a popup lighter than the card under it.
+      const menuBg = state === 'zen/dark' ? 'color-mix(in srgb, var(--ods-surface-3) 70%, var(--ods-surface-0))'
+        : SKINNED.includes(variant) && variant !== 'zen' ? 'var(--ods-menu-bg)' : 'var(--ui-bg)'
       expect(await menu.evaluate((el, bg) => (window as any).ods.same(getComputedStyle(el).backgroundColor, (window as any).ods.resolve(bg)), menuBg), `${state} menu bg`).toBe(true)
       await page.keyboard.press('Escape')
       await expect(menu).toBeHidden()
