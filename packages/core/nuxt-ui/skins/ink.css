@@ -98,7 +98,7 @@
     --_ods-nx-check-fill: transparent;
     --_ods-nx-check-neutral: transparent;
     --_ods-nx-check-neutral-on: var(--ods-fg-strong);
-    --_ods-nx-choice-stroke: var(--ods-stroke-strong);
+    --_ods-nx-choice-stroke: color-mix(in srgb, var(--ods-stroke-strong) 58%, var(--ods-surface-0));
     --_ods-nx-check-label-weight: var(--ods-font-weight-regular);
     --_ods-nx-check-label-text: var(--ods-fg-default);
     --_ods-nx-switch-track: transparent;
@@ -445,6 +445,7 @@
     :where([data-ods-variant=ink]) {
       --_ods-nx-field-outline: solid;
       --_ods-nx-card-stroke: var(--ods-stroke-strong);
+      --_ods-nx-choice-stroke: var(--ods-stroke-strong);
       --_ods-nx-card-divider: var(--ods-stroke-strong);
       --_ods-nx-dialog-divider: var(--ods-stroke-strong);
       --_ods-nx-separator-stroke: var(--ods-stroke-strong);

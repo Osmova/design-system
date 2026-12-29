@@ -195,7 +195,7 @@ test('ink: no color-mix() takes two colours that are not plain, which crashes We
   const css = cssOf('ink')
   for (const [mix] of css.matchAll(/color-mix\((?:[^()]|\([^()]*\))*\)/g)) {
     assert.doesNotMatch(mix.slice(9), /color-mix|currentcolor/i, mix)
-    for (const name of reads(mix)) assert.match(name, /^--(ods-surface-[01]|_ods-nx-role-(fill|on))$/, `${mix}: check that ${name} is a plain colour in ink`)
+    for (const name of reads(mix)) assert.match(name, /^--(ods-surface-[01]|ods-stroke-strong|_ods-nx-role-(fill|on))$/, `${mix}: check that ${name} is a plain colour in ink`)
   }
 })
 
