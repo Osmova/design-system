@@ -13,6 +13,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   `css/variant-only/<name>` for each variant you use, in any order. Every token resolves as with `css`. Do not combine
   two `css/variants/*` files: each carries the base, and the second overrides tokens of the first.
 
+### Fixed
+
+- **Pointer cursor on Nuxt UI** — `nuxt-ui/theme.css` gives every enabled action (buttons, menu items, options, tabs, checks
+  and their labels, calendar days, slider thumbs, selectable table rows) a hand, in every variant. Disabled and read-only
+  parts, Nuxt UI's own cursors, text fields and `cursor-*` classes keep theirs.
+
 ## [1.0.0-alpha.3] — 2026-12-25
 
 ### Added

@@ -13,7 +13,7 @@ import { parse, walk } from 'css-tree'
 import { build as bundle } from 'esbuild'
 import postcss from 'postcss'
 import { PALETTE_ATTRS, PINNED_CASES, paletteCases, scanPalettes } from '../../../apps/sandbox-daisyui/tests/cases.mjs'
-import { CDN_FONTS, DAISYUI, NUXT_UI, NUXT_UI_EDGES, NUXT_UI_FOCUS, NUXT_UI_FORCED, NUXT_UI_MUTED, NUXT_UI_SCOPE, SHADCN_UI, SHADCN_UI_FONTS, SHADCN_UI_HOOKS, SHADCN_UI_RULES, SHADCN_UI_SCOPE, TAILWIND_DEFAULTS, generate, isEntry, shadcnUiHook, tailwindEntries, tokenSets } from './build-adapters.mjs'
+import { CDN_FONTS, DAISYUI, NUXT_UI, NUXT_UI_CURSOR, NUXT_UI_EDGES, NUXT_UI_FOCUS, NUXT_UI_FORCED, NUXT_UI_MUTED, NUXT_UI_SCOPE, SHADCN_UI, SHADCN_UI_FONTS, SHADCN_UI_HOOKS, SHADCN_UI_RULES, SHADCN_UI_SCOPE, TAILWIND_DEFAULTS, generate, isEntry, shadcnUiHook, tailwindEntries, tokenSets } from './build-adapters.mjs'
 import { VARIANTS, compileTokens } from './build-tokens.mjs'
 import { cascade, color, contrast, over, resolve } from './css-cascade.mjs'
 
@@ -244,7 +244,7 @@ test('the Nuxt UI bridge sets every --ui-* of the table once, in @layer theme, o
   const tree = postcss.parse(read('nuxt-ui/theme.css'))
   const rules = []
   tree.walkRules((rule) => rules.push(rule))
-  assert.deepEqual(rules.map((r) => r.selector), [NUXT_UI_SCOPE, NUXT_UI_MUTED.selector, ...NUXT_UI_EDGES.map((r) => r.selector), ...NUXT_UI_FOCUS.map((r) => r.selector), ...NUXT_UI_FORCED.map((r) => r.selector)])
+  assert.deepEqual(rules.map((r) => r.selector), [NUXT_UI_SCOPE, NUXT_UI_MUTED.selector, ...NUXT_UI_EDGES.map((r) => r.selector), NUXT_UI_CURSOR.selector, ...NUXT_UI_FOCUS.map((r) => r.selector), ...NUXT_UI_FORCED.map((r) => r.selector)])
   for (const rule of rules.slice(0, 2 + NUXT_UI_EDGES.length)) assert.equal(`${rule.parent.name} ${rule.parent.params}`, 'layer theme')
   for (const rule of rules.slice(-NUXT_UI_FORCED.length)) {
     assert.equal(rule.parent.params, '(forced-colors: active)')
@@ -255,6 +255,16 @@ test('the Nuxt UI bridge sets every --ui-* of the table once, in @layer theme, o
   assert.deepEqual(bridge.nodes.map((d) => d.prop), NUXT_UI.map(([name]) => name))
   assert.equal(bridge.nodes.find((d) => d.prop === '--ui-radius').value, 'calc(var(--ods-radius-control) / 1.5)')
   assert.deepEqual(muted.nodes.map((d) => `${d.prop}: ${d.value}`), ['--ui-text-muted: color-mix(in srgb, var(--ods-text), var(--ods-text-muted))'])
+})
+
+test('the Nuxt UI bridge sets the hand cursor in the base layer, at zero specificity: any `cursor-*` class wins', () => {
+  const tree = postcss.parse(read('nuxt-ui/theme.css'))
+  const rules = []
+  tree.walkDecls('cursor', (decl) => rules.push(decl.parent))
+  assert.deepEqual(rules.map((r) => r.nodes.map(String)), [['cursor: pointer']])
+  assert.equal(`${rules[0].parent.name} ${rules[0].parent.params}`, 'layer base')
+  const { children } = parse(rules[0].selector, { context: 'selectorList' })
+  for (const selector of children) for (const node of selector.children) assert.ok(node.type === 'Combinator' || (node.type === 'PseudoClassSelector' && node.name === 'where'), rules[0].selector)
 })
 
 test('the Nuxt UI bridge strengthens control edges in ink and zen only, on the control itself', () => {

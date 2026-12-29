@@ -198,6 +198,22 @@ export const NUXT_UI_FOCUS = [
   },
 ]
 
+// In @layer base at zero specificity, so that every cursor class or app rule wins over the hand.
+const ENABLED = ':not(:disabled, [aria-disabled=true], [data-disabled], [data-unavailable], [aria-readonly=true], [aria-readonly=true] *, [data-dragging][tabindex="-1"])'
+const CHECK = `:is([role=checkbox], [role=radio], [role=switch])${ENABLED}`
+export const NUXT_UI_CURSOR = {
+  selector: `:where(${NUXT_UI_SCOPE}) :where(${[
+    `:is(button, summary, [role=button], [role^=menuitem], [role=option], [role=tab], [role=treeitem], [role=slider])${ENABLED}`,
+    CHECK,
+    // Labels: around the control in a card, else beside it.
+    `label:has(${CHECK})`,
+    `:has(> [data-slot=container] > ${CHECK}) > [data-slot=wrapper] > label`,
+    // A Table row with `on-select`.
+    'tr[data-slot=tr][tabindex="0"]',
+  ].join(', ')})`,
+  declarations: [['cursor', 'pointer']],
+}
+
 // shadcn/ui (the component library, for React, Vue and Svelte; not the ODS variant `shadcn`): its CSS variable contract.
 // Its `accent` and `muted` are hover and quiet washes, not brand colours.
 export const SHADCN_UI = [
@@ -363,7 +379,7 @@ export function generate(names) {
     'tailwind/theme.css': `${HEADER}@theme inline {\n${theme.join('\n')}\n}\n\n${variants.join('\n')}\n`,
     'tailwind/dark.css': `${HEADER}@custom-variant dark ${scope(SCHEMES.dark)};\n`,
     'daisyui/theme.css': `${HEADER}@layer base {\n  :where(:root), [data-theme=ods] {\n${daisy('    ')}\n  }\n}\n`,
-    'nuxt-ui/theme.css': `${HEADER}@layer theme {\n  ${NUXT_UI_SCOPE} {\n${nuxt}\n  }\n\n  /* Zen: muted text halfway to body text, a step above dimmed. */\n${cssRules([NUXT_UI_MUTED])}\n\n  /* Zen: edges of fields and unchecked checks, and the track of a switch that is off, at 3:1 or more.\n     Ink and zen: also the edges of file uploads, listboxes, chat prompts and cards with a hidden indicator. */\n${cssRules(NUXT_UI_EDGES)}\n}\n\n/* Focus: every Nuxt UI part draws its indicator from the ODS focus tokens (3:1 against the page). */\n@layer utilities {\n${cssRules(NUXT_UI_FOCUS)}\n\n  /* Forced colours drop the shadows and fills that draw these edges and states. */\n  @media (forced-colors: active) {\n${cssRules(NUXT_UI_FORCED).replace(/^(?=.)/gm, '  ')}\n  }\n}\n`,
+    'nuxt-ui/theme.css': `${HEADER}@layer theme {\n  ${NUXT_UI_SCOPE} {\n${nuxt}\n  }\n\n  /* Zen: muted text halfway to body text, a step above dimmed. */\n${cssRules([NUXT_UI_MUTED])}\n\n  /* Zen: edges of fields and unchecked checks, and the track of a switch that is off, at 3:1 or more.\n     Ink and zen: also the edges of file uploads, listboxes, chat prompts and cards with a hidden indicator. */\n${cssRules(NUXT_UI_EDGES)}\n}\n\n/* A hand on every enabled action; any cursor class or app rule wins. */\n@layer base {\n${cssRules([NUXT_UI_CURSOR])}\n}\n\n/* Focus: every Nuxt UI part draws its indicator from the ODS focus tokens (3:1 against the page). */\n@layer utilities {\n${cssRules(NUXT_UI_FOCUS)}\n\n  /* Forced colours drop the shadows and fills that draw these edges and states. */\n  @media (forced-colors: active) {\n${cssRules(NUXT_UI_FORCED).replace(/^(?=.)/gm, '  ')}\n  }\n}\n`,
     'shadcn/theme.css': `${HEADER}/* Bridge for shadcn/ui, shadcn-vue and shadcn-svelte components, in every ODS variant. */\n@custom-variant dark (&:is(${SCHEMES.dark} *));\n\n@theme inline {\n${shadcnUiTheme}\n}\n\n${cssRules([
       { selector: SHADCN_UI_SCOPE, declarations: [...shadcnUi, ['font-family', 'var(--ods-font-family)']] },
       ...SHADCN_UI_RULES,
