@@ -124,12 +124,12 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.waitForFunction(() => typeof (window as any).pair?.show === 'function')
       await page.evaluate((name) => (window as any).pair.show(name), part)
       await page.addStyleTag({ content: '*, ::before, ::after { transition: none !important; animation: none !important; caret-color: transparent !important }' })
-      const file = (variant: string) => join(reference, `${variant}-${scheme}-${part}.json`)
+      const file = (variant: string) => join(reference, test.info().project.name, `${variant}-${scheme}-${part}.json`)
       if (alone) {
         await show(page, alone, alone)
         const paint = await look(page, part)
         expect(Object.keys(paint).length).toBeGreaterThan(part === 'page' ? 30_000 : 500)
-        mkdirSync(reference, { recursive: true })
+        mkdirSync(join(reference, test.info().project.name), { recursive: true })
         writeFileSync(file(alone), JSON.stringify(paint))
         return
       }

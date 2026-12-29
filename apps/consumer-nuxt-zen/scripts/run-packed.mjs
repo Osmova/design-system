@@ -2,10 +2,13 @@
 // pinned Nuxt stack in a fresh directory, runs `nuxt generate` and the Playwright spec against the
 // static output. --controls then rebuilds without each of five lines (three imports, the two storage
 // options) and requires the spec to fail on the matching assertion. Last, the files of skinned/ are laid over the
-// app, which is rebuilt four times: with zen alone and with ink alone, to record how each looks, then with both, in
-// each order, to compare. Every one loads css/base and its css/variant-only files, and runs skinned/tests only.
+// app, which is rebuilt five times: first with zen on the css/variants/zen file it already had, the upgrade path from
+// alpha.3; then with zen alone and with ink alone, to record how each looks, and with both, in each order, to compare.
+// These four load css/base and their css/variant-only files. All five run skinned/tests only.
 // The install is frozen to the committed lockfile unless --update-lock.
-// Usage: run-packed.mjs [--update-lock] [--controls] [--keep] [--evidence <dir>] [-- <playwright args>]
+// Usage: run-packed.mjs [--update-lock] [--controls] [--keep] [--evidence <dir>] [--browsers chromium,firefox,webkit]
+//   [-- <playwright args>]
+// Only the four last apps run in the other browsers; the rest is Chromium.
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -22,6 +25,8 @@ const flags = split === -1 ? args : args.slice(0, split)
 const extra = split === -1 ? [] : args.slice(split + 1)
 const updateLock = flags.includes('--update-lock')
 const evidence = flags.includes('--evidence') ? resolve(flags[flags.indexOf('--evidence') + 1]) : null
+const browsers = flags.includes('--browsers') ? flags[flags.indexOf('--browsers') + 1].split(',') : ['chromium']
+const project = (name) => `--project=${name}`
 const pkg = JSON.parse(readFileSync(join(app, 'package.json'), 'utf8'))
 const spec = pkg.dependencies['@osmova/design-system']
 const releaseAge = readFileSync(join(core, '../../pnpm-workspace.yaml'), 'utf8').match(/^minimumReleaseAge:\s*(\d+)/m)?.[1]
@@ -69,7 +74,7 @@ try {
   console.log(`fixture versions: ${JSON.stringify(versions)}`)
   if (updateLock) cpSync(lock, join(app, 'pnpm-lock.yaml'))
   run('pnpm', ['exec', 'nuxt', 'generate'])
-  run('pnpm', ['exec', 'playwright', 'test', ...extra])
+  run('pnpm', ['exec', 'playwright', 'test', project('chromium'), ...extra])
   if (flags.includes('--controls')) {
     for (const [file, line, grep, expected] of CONTROLS) {
       const path = join(work, file)
@@ -77,7 +82,7 @@ try {
       assert.ok(original.includes(line), `${line} not in ${file}`)
       writeFileSync(path, original.split('\n').filter((l) => !l.includes(line)).join('\n'))
       run('pnpm', ['exec', 'nuxt', 'generate'])
-      const res = spawnSync('pnpm', ['exec', 'playwright', 'test', '-g', grep], { cwd: work, env, encoding: 'utf8' })
+      const res = spawnSync('pnpm', ['exec', 'playwright', 'test', project('chromium'), '-g', grep], { cwd: work, env, encoding: 'utf8' })
       const out = `${res.stdout}${res.stderr}`
       assert.notEqual(res.status, 0, `control without ${line}: the spec still passes`)
       assert.ok(out.includes(expected), `control without ${line}: failed, but not on "${expected}"\n${out}`)
@@ -93,13 +98,24 @@ try {
   const plain = readFileSync(main, 'utf8')
   const base = '@import "@osmova/design-system/css/variants/zen";\n'
   assert.ok(plain.includes(base), 'main.css no longer imports css/variants/zen')
+  // An alpha.3 app merges the zen skin only.
+  const config = join(work, 'app/app.config.ts')
+  const both = readFileSync(config, 'utf8')
+  const single = both.replace(/^import .*skins\/ink'\n/m, '').replace('[zenSkin, inkSkin]', '[zenSkin]')
+  assert.ok(!single.includes('ink'), 'app.config.ts still merges the ink skin')
+  writeFileSync(config, single)
+  writeFileSync(main, `${plain}@import "@osmova/design-system/nuxt-ui/skins/zen.css";\n`)
+  console.log('skinned app: zen on css/variants/zen')
+  run('pnpm', ['exec', 'nuxt', 'generate'])
+  run('pnpm', ['exec', 'playwright', 'test', project('chromium'), 'skin.spec.ts'])
+  writeFileSync(config, both)
   for (const [order, specs] of [[['zen'], ['pair.spec.ts']], [['ink'], ['pair.spec.ts']], [['zen', 'ink'], ['skin.spec.ts', 'pair.spec.ts']], [['ink', 'zen'], ['pair.spec.ts']]]) {
     const lines = (path) => order.map((v) => `@import "@osmova/design-system/${path(v)}";\n`).join('')
     writeFileSync(main, plain.replace(base, `@import "@osmova/design-system/css/base";\n${lines((v) => `css/variant-only/${v}`)}`) + lines((v) => `nuxt-ui/skins/${v}.css`))
     console.log(`skinned app: ${order.join(' then ')}`)
     run('pnpm', ['exec', 'nuxt', 'generate'])
     env.ODS_PAIR_ALONE = order.length === 1 ? order[0] : ''
-    run('pnpm', ['exec', 'playwright', 'test', ...specs])
+    run('pnpm', ['exec', 'playwright', 'test', ...browsers.map(project), ...specs])
   }
 } finally {
   if (flags.includes('--keep')) console.log(`fixture kept in ${work}`)

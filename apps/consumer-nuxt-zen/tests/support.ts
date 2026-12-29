@@ -16,9 +16,10 @@ export async function seed(page: Page, record: object | null, os: 'light' | 'dar
 /** Every console warning or error, any hydration message, and page errors. */
 export function collect(page: Page) {
   const messages: string[] = []
+  const firefox = page.context().browser()?.browserType().name() === 'firefox'
   page.on('console', (m) => {
-    // Firefox reports a payload that Nuxt preloads and reads later.
-    if (/preloaded with link preload was not used/.test(m.text())) return
+    // Firefox warns about the page's payload, which Nuxt preloads and reads later; any other preload counts.
+    if (firefox && m.type() === 'warning' && /\/_payload\.json\b[^\s]* preloaded with link preload was not used/.test(m.text())) return
     if (['warning', 'error'].includes(m.type()) || /hydrat/i.test(m.text())) messages.push(`${m.type()}: ${m.text()}`)
   })
   page.on('pageerror', (e) => messages.push(`pageerror: ${e.message}`))

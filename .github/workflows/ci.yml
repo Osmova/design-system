@@ -117,8 +117,9 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           browser: 'true'
+      - run: pnpm -C apps/gallery exec playwright install --with-deps firefox webkit
       # Packs core, installs it as a consumer app would, tests the generated site, then the negative controls.
-      - run: pnpm consumer-nuxt:test --controls
+      - run: pnpm consumer-nuxt:test --controls --browsers chromium,firefox,webkit
 
   runtime-browser:
     runs-on: ubuntu-latest
