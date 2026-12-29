@@ -476,7 +476,7 @@ export const inkSkin: NuxtUiSkin = {
     slideover: {
       slots: {
         overlay: 'bg-[color:var(--_ods-nx-panel-overlay,color-mix(in_oklab,var(--ui-bg-elevated)_75%,transparent))]',
-        content: `sm:ring-[length:var(--_ods-nx-slideover-ring,1px)] ${FORCED_EDGE}`,
+        content: `sm:ring-[length:var(--_ods-nx-slideover-ring,1px)] sm:shadow-[shadow:var(--_ods-nx-panel-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))] ${FORCED_EDGE}`,
         footer: 'gap-[var(--_ods-nx-slideover-gap,--spacing(1.5))]',
       },
       variants: {

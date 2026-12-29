@@ -191,6 +191,7 @@
     --_ods-nx-dialog-stroke: transparent;
     --_ods-nx-dialog-shadow: 0 0 #0000;
     --_ods-nx-panel-overlay: color-mix(in srgb, var(--ods-surface-1) 74%, transparent);
+    --_ods-nx-panel-shadow: 0 0 #0000;
     --_ods-nx-slideover-gap: var(--ods-space-sm);
     --_ods-nx-slideover-ring: 0px;
     --_ods-nx-slideover-radius: 11px;

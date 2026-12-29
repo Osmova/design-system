@@ -500,7 +500,7 @@ export default defineAppConfig({ ui: mergeSkins([defaultSkin], { /* your own ui 
 
 The `ink` skin draws with a pen: frames, field lines, checks and washes are SVG drawings held in `skins/ink.css`, used as
 border images and masks. It also covers SelectMenu, InputMenu, InputNumber, ContextMenu, Popover, Slideover, Toast, Slider,
-Listbox, NavigationMenu and Pagination. Things to know:
+Listbox, CommandPalette, NavigationMenu and Pagination. Things to know:
 
 - Its font is Literata, which the package does not bundle: load it in your app, or the text falls back to a system serif.
 - Every role but `error` shares one ink. `success`, `info`, `warning` and `error` get a drawn sign or a pattern, and a part with

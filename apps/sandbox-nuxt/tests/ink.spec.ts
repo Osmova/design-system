@@ -255,6 +255,20 @@ test('ink: menu and dialog are sheets with a drawn frame, and a hovered row is w
   expect(await css(dialog, 'border-image-source')).toContain('data:image/svg+xml')
 })
 
+test('ink: no soft shadow is left under a dialog or a side sheet', async ({ page }) => {
+  await open(page, 'light')
+  for (const [id, name] of [['ink-modal', 'Delete the note?'], ['ink-slideover', 'Details']]) {
+    await page.locator(`#${id}`).click()
+    const dialog = page.getByRole('dialog', { name })
+    await expect(dialog).toBeVisible()
+    // Every layer, less its colour, is 0 wide: nothing is painted.
+    const lengths = (await css(dialog, 'box-shadow')).replace(/rgba?\([^)]*\)|color\([^)]*\)/g, '').match(/-?[\d.]+px/g) ?? []
+    expect(lengths.filter((l) => parseFloat(l) !== 0), id).toEqual([])
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+  }
+})
+
 test('ink: leaving the variant and coming back needs no reload and leaves nothing drawn elsewhere', async ({ page }) => {
   await open(page, 'light')
   const before = await snapshot(page, '[data-ink=button]')

@@ -34,6 +34,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 - **Shadows of the Nuxt UI skins** — the `default`, `shadcn` and `zen` shadows now replace Nuxt UI's own on dialogs, menus,
   switch thumbs and pill tab thumbs, and zen's on tooltips, option lists, slideovers and toasts. Nuxt UI's used to win.
+- **Zen and ink skins merged in one app** — each looks as it does alone, in either merge order, and changing the variant at run
+  time needs no reload.
+- **Slideover in the Nuxt UI Zen skin** — the page behind it now takes zen's veil, as behind a dialog.
 - **Pointer cursor on Nuxt UI** — `nuxt-ui/theme.css` gives every enabled action (buttons, menu items, options, tabs, checks
   and their labels, calendar days, slider thumbs, selectable table rows) a hand, in every variant. Disabled and read-only
   parts, Nuxt UI's own cursors, text fields and `cursor-*` classes keep theirs.
