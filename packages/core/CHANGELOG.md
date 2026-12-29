@@ -5,6 +5,12 @@ All notable changes to `@osmova/design-system` will be documented in this file. 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Changed
+
+- The Nuxt UI Zen skin adds role-tinted hover and pressed states, marks open and selected actions, and extends its styling to navigation, linked cards, slideovers and toasts.
+
 ## [1.0.0-alpha.3] — 2026-12-25
 
 ### Added
