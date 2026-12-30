@@ -235,8 +235,8 @@ $ease: var(--ods-motion-fast);
 @mixin menu {
   // Overlays teleport to the body, which also carries the variant class.
   #{$zen} :is(.q-menu, .q-notification, .q-popup-edit),
-  #{$zen} .q-loading .q-loading__box { border: 1px solid #{$soft-edge}; border-radius: var(--ods-radius-lg); background: #{$pane}; color: var(--ods-fg-default); box-shadow: #{$lift-5}; backdrop-filter: none; }
-  #{$zen} .q-menu { padding: 0.375rem; border-color: #{$rest-edge}; border-radius: calc(var(--ods-radius-control) + 0.375rem); }
+  #{$zen} .q-loading .q-loading__box { border: 1px solid #{$rest-edge}; border-radius: var(--ods-radius-lg); background: #{$pane}; color: var(--ods-fg-default); box-shadow: #{$lift-5}; backdrop-filter: none; }
+  #{$zen} .q-menu { padding: 0.375rem; border-radius: calc(var(--ods-radius-control) + 0.375rem); }
   #{$zen} .q-menu.q-menu--square:not(:has(> [role='listbox'])) { border-radius: var(--ods-radius-md); }
   #{$zen} .q-menu .q-item { min-height: var(--ods-menu-item-min-height); color: var(--ods-fg-default); }
   #{$zen} .q-menu .q-item:not(.disabled):is(:hover, :focus-visible) { background: #{$tint}; }
