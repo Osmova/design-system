@@ -19,8 +19,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - **Zen palettes** — the colours of zen are apart from its design. `zenPalette` in the options, the stored choice, `ZEN_PALETTES` and
   `data-ods-zen-palette` select one; there is one for now, `calm`.
 - **Colours for your own categories** — `--ods-kind-blue-soft`, `--ods-kind-blue-ink` and the same for `lilac` and `rose`, in light and dark, in every variant.
-
-- **A raised card under the pointer** — `--ods-bg-card-hover` (`bg-ods-bg-card-hover` in Tailwind and UnoCSS) is lighter than the card in zen, in light and dark.
 - **Native checkboxes in the Nuxt UI adapter** — `<input type="checkbox" class="ods-native-checkbox">` opts into the active skin,
   including Ink's drawn box and tick. Other native inputs keep their browser styling.
 
@@ -28,20 +26,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 - **Zen has a new look**, in Quasar and Nuxt UI: raised, sunken and floating shapes with soft shadows, light at rest and clearly stronger under the pointer, on a warm light grey or a dark graphite
   without yellow, green or brown. The main colour is a slate blue, flat; controls have a radius of 15px and cards 20px. Nothing has a line at
-  rest but checkboxes, radios and switches; increased contrast and forced colours draw every edge. The coral marks, the honey
-  washes, the satin of the main button and the gradient behind the page are gone.
+  rest but checkboxes, radios and switches. Increased contrast and forced colours restore outlines to fields and other controls that rely on shadows.
+  The coral marks, honey washes, satin of the main button and gradient behind the page are gone.
 - **States of zen** — hover lifts a raised part and gives a row a quiet grey, never the warning colour. A chosen button, tab, row, option, page or
-  choice card goes down into one powder rose, with a tick, a heavier text or an edge beside the colour. Muted text turns to the main text colour there.
-- The Nuxt UI Zen skin now also covers select menus, input menus, number, tag, date, time and pin fields, choice cards, listboxes, navigation,
-  linked cards, slideovers, toasts and the command palette. A bar no longer marks the active pill tab.
-- The radii, colours, shadows and `--ods-backdrop` of `zen` changed. The Sass key `sage` of its schemes is now `focus`, and its
-  colours moved under `$palettes`.
-- **The hash of the inline bootstrap changes**, with the new `zenPalette` option. An app with a hard-coded CSP hash must update it.
+  choice card goes down into one powder rose. Some also show a tick, heavier text or an edge. Muted text takes the main text colour there.
+- The existing `--ods-bg-card-hover` token (`bg-ods-bg-card-hover` in Tailwind and UnoCSS) is now lighter than the card in zen, in light and dark.
+- The radii, colours, shadows and `--ods-backdrop` of `zen` changed.
 - In `ink` and `zen`, `nuxt-ui/theme.css` draws no focus frame on a menu or listbox item under the pointer while the pointer
   moved last. The first key pressed brings it back: the Vue plugin sets `data-ods-pointer` on `<html>` to tell the two apart.
   The Zen skin rounds the frame that the keyboard shows.
 - The Ink and Zen skins draw the whole track of a Slider with a fine line of 3:1 or more.
 - Zen checkboxes in Nuxt UI round to one third of their size; the selected fill follows the box, and the hover shadow stays inside its edge.
+
+### Breaking changes
+
+- The zen Sass key `edge` was removed, `sage` was renamed to `focus`, and scheme colours moved under `$palettes`.
+- The hash of the inline bootstrap changes with `zenPalette`. Update any hard-coded CSP hash.
+- The Nuxt UI Zen skin now styles select menus, input menus, number, tag, date, time and PIN fields, choice cards, listboxes, navigation,
+  linked cards, slideovers, toasts and the command palette. Review overrides on those components. A bar no longer marks the active pill tab.
 
 ### Fixed
 
@@ -63,6 +65,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - **Pointer cursor on Nuxt UI** — `nuxt-ui/theme.css` gives every enabled action (buttons, menu items, options, tabs, checks
   and their labels, calendar days, slider thumbs, selectable table rows) a hand, in every variant. Disabled and read-only
   parts, anything in an `aria-disabled` group, Nuxt UI's own cursors, text fields and `cursor-*` classes keep theirs.
+
+### Known Nuxt UI issues to revisit for alpha.5
+
+- Ink navigation links and solid alert close buttons/actions can show low-contrast focus rings. Under forced colours, linked cards can lack an edge,
+  navigation can lack a distinct current-page mark or submenu arrow, and active CommandPalette rows can lack a mark in Ink.
+- Zen buttons can miss clicks at their top edge in Firefox, and fixed-height Zen and Ink buttons can clip wrapped labels.
+- Ink choice cards can have a weaker edge when selected, and selected table rows can be hard to distinguish. Zen checkbox and radio tables style
+  selection differently.
+- Horizontal text padding differs between some fields of the same size. In Firefox with Literata, some Ink XS fields are taller than XS buttons,
+  including without the Ink skin.
 
 ## [1.0.0-alpha.3] — 2026-12-25
 

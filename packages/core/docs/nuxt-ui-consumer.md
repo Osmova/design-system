@@ -157,7 +157,7 @@ stored scheme differs from the prerendered one.
 ```
 
 - Order: Tailwind, then Nuxt UI, then the ODS files. The bridge (`nuxt-ui/theme.css`) must come after `@nuxt/ui`.
-- `css/variants/zen` holds the `:root` fallbacks plus the zen tokens, scoped to `[data-ods-variant=zen]` (75 KB).
+- `css/variants/zen` holds the `:root` fallbacks plus the zen tokens, scoped to `[data-ods-variant=zen]` (about 87 KB).
   To let users switch to other variants, import `@osmova/design-system/css` (all eight, 300 KB) instead.
   With only the zen file, any other variant renders with the `:root` fallbacks.
 - `./tailwind` adds the `ods`-namespaced utilities and sets Tailwind's default font family to `var(--ods-font-family)`.
@@ -228,8 +228,8 @@ button is that stack and that `Albert Sans Variable` is loaded (it fails without
 ## 6. Strict CSP
 
 The bootstrap string depends only on the options and the package version, so its hash can be computed in
-`nuxt.config.ts`. Do not hard-code it: it can change with any release. It changed for every app in `1.0.0-alpha.2`,
-where the script became minified; the core tests pin it, so that it never changes unnoticed.
+`nuxt.config.ts`. Do not hard-code it: it can change with any release. It changed for every app in `1.0.0-alpha.2`
+when the script became minified, and again in `1.0.0-alpha.4` with `zenPalette`. The core tests pin it so changes are caught.
 
 ```ts
 import { createHash } from 'node:crypto'
@@ -316,8 +316,9 @@ Nuxt UI's injected `:root` / `.dark` colour rules wherever they load):
 | `--ui-text` | `--ods-text` | | `--ui-border-inverted` | `--ods-text-strong` |
 | `--ui-text-highlighted` | `--ods-text-strong` | | `--ui-radius` | `calc(var(--ods-radius-control) / 1.5)` |
 
-Three exceptions, in zen; the last one also in ink. In zen, `--ui-text-muted` is halfway between `--ods-text` and `--ods-text-muted`, so that muted and
-dimmed text can be told apart. Fields, checkboxes and radios read `--ui-border-accented`, and a switch that is off reads
+In zen, `--ui-text-muted` is halfway between `--ods-text` and `--ods-text-muted`, so muted and dimmed text can be told apart.
+The root `--ui-border-accented` mixes `--ods-border` 40% towards `--ods-stroke-strong`, making it distinct from `--ui-border`.
+Zen fields, checkboxes and radios read `--ui-border-accented`, and a switch that is off reads
 `--ui-bg-accented`, as `--ods-stroke-strong`, set on those controls only, so that their edges reach 3:1; forced
 colours, which drop that shadow, draw an outline instead. FileUpload, Listbox, ChatPrompt and radio or checkbox cards with a
 hidden indicator read `--ui-border` and `--ui-border-accented` as `--ods-stroke-strong` too, in zen and in ink. The zen skin replaces

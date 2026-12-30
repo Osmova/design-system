@@ -547,10 +547,11 @@ If you use a Content Security Policy, allow `data:` in `img-src` for the SVG mas
 
 What you press is raised, what you fill in is sunken, what floats is higher, and what is pressed, ticked or chosen has gone
 down. Cards, buttons and fields have no line at rest. Checkboxes, radios and switches keep an edge of 3:1 or more, and
-increased contrast and forced colours draw every edge again. Hover lifts a raised part and lightens it, or gives a row a quiet
-grey; it never takes the warning colour. For a card of your own that can be pressed, use `bg-ods-bg-card hover:bg-ods-bg-card-hover`
-(`--ods-bg-card-hover`): `bg-elevated` is darker than the card, so it would look sunken. A chosen part has one rose of its own and always a second sign: a tick, a heavier text or an edge.
-On that rose, muted text takes the main text colour, because muted would fall under 4.5:1 in dark.
+increased contrast restores stronger control edges. Forced colours restore outlines on fields, checkboxes and radios, but not every
+component has an edge. Hover lifts a raised part and lightens it, or gives a row a quiet grey; it never takes the warning colour.
+For a card of your own that can be pressed, use `bg-ods-bg-card hover:bg-ods-bg-card-hover` (`--ods-bg-card-hover`):
+`bg-elevated` is darker than the card, so it would look sunken. A chosen part uses powder rose. Only the rose and the inset shadow mark some selected buttons
+in dark mode at ordinary contrast. On that rose, muted text takes the main text colour, because muted would fall under 4.5:1 in dark.
 
 The colours are a palette, apart from the design: `zenPalette` in the options (`calm`, the only one today), stored with the
 rest and written as `data-ods-zen-palette` on zen only. Shapes, relief and states do not change with it.
