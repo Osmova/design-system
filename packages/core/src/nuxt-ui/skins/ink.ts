@@ -58,7 +58,7 @@ const COMBO_SIZES = {
   sm: { ...TAG_SIZES.sm, ...OPTION_SIZES.sm },
   md: { ...TAG_SIZES.md, ...OPTION_SIZES.md },
   lg: { ...TAG_SIZES.lg, ...OPTION_SIZES.lg },
-  xl: OPTION_SIZES.xl,
+  xl: { ...TAG_SIZES.xl, ...OPTION_SIZES.xl },
 }
 
 // A sign before the words of a note, unless it brings its own icon.
@@ -208,6 +208,7 @@ export const inkSkin: NuxtUiSkin = {
           sm: { base: 'h-[var(--_ods-nx-field-h-sm,auto)] px-[var(--_ods-nx-field-px,--spacing(2.5))]' },
           md: { base: 'h-[var(--_ods-nx-field-h-md,auto)] px-[var(--_ods-nx-field-px,--spacing(2.5))]' },
           lg: { base: 'h-[var(--_ods-nx-field-h-lg,auto)] px-[var(--_ods-nx-field-px,--spacing(3))]' },
+          xl: { base: 'h-[var(--_ods-nx-field-h-xl,auto)]' },
         },
       },
       compoundVariants: [
@@ -247,7 +248,7 @@ export const inkSkin: NuxtUiSkin = {
           sm: { base: 'h-[var(--_ods-nx-field-h-sm,auto)] px-[var(--_ods-nx-field-px,--spacing(2.5))]', ...OPTION_SIZES.sm },
           md: { base: 'h-[var(--_ods-nx-field-h-md,auto)] px-[var(--_ods-nx-field-px,--spacing(2.5))]', ...OPTION_SIZES.md },
           lg: { base: 'h-[var(--_ods-nx-field-h-lg,auto)] px-[var(--_ods-nx-field-px,--spacing(3))]', ...OPTION_SIZES.lg },
-          xl: OPTION_SIZES.xl,
+          xl: { base: 'h-[var(--_ods-nx-field-h-xl,auto)]', ...OPTION_SIZES.xl },
         },
       },
       compoundVariants: [
@@ -278,7 +279,7 @@ export const inkSkin: NuxtUiSkin = {
       ],
     },
     inputNumber: {
-      variants: { color: roleVariants(), size: { sm: 'min-h-[var(--_ods-nx-combo-h-sm,auto)]', md: 'min-h-[var(--_ods-nx-combo-h-md,auto)]', lg: 'min-h-[var(--_ods-nx-combo-h-lg,auto)]' } },
+      variants: { color: roleVariants(), size: { sm: 'min-h-[var(--_ods-nx-combo-h-sm,auto)]', md: 'min-h-[var(--_ods-nx-combo-h-md,auto)]', lg: 'min-h-[var(--_ods-nx-combo-h-lg,auto)]', xl: 'min-h-[var(--_ods-nx-combo-h-xl,auto)]' } },
       compoundVariants: [
         { variant: 'outline', class: COMBO },
         { variant: LINED, class: { root: LINE, base: FIELD_FOCUS } },

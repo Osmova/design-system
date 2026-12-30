@@ -564,7 +564,7 @@ but is not tested in a Nuxt app.
 
 The bridge applies on `<html>` only: Nuxt UI's nested `.dark` / `.light` regions are not supported.
 It gives every enabled action, outside any `aria-disabled="true"` group, a hand cursor, from `@layer base` at zero specificity: a `cursor-*` class or a rule of your
-own replaces it. A PageCard or User with only an `onClick` renders a plain `<div>` and gets none: add `cursor-pointer`.
+own replaces it. It leaves links out: the browser gives them the hand itself, and WebKit still reports their cursor as `auto`. A PageCard or User with only an `onClick` renders a plain `<div>` and gets none: add `cursor-pointer`.
 It also draws the keyboard focus indicator of Nuxt UI parts (`[data-slot]:focus-visible`), on every variant and skin:
 outline colour and ring colour `--ods-stroke-focus`, outline width `--ods-focus-ring-width`, offset
 `--ods-focus-ring-offset` but at least 1px, so the outline never merges with a solid fill. A focused invalid field keeps

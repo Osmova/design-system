@@ -49,7 +49,8 @@
     --_ods-nx-field-radius: var(--ods-radius-control);
     --_ods-nx-field-h-sm: var(--ods-field-size-sm);
     --_ods-nx-field-h-md: var(--ods-field-size-md);
-    --_ods-nx-field-h-lg: var(--ods-field-size-lg);
+    --_ods-nx-field-h-lg: var(--ods-button-size-lg);
+    --_ods-nx-field-h-xl: var(--ods-control-size-xl);
     --_ods-nx-field-px: var(--ods-field-padding-inline);
     --_ods-nx-field-bg: var(--ods-field-bg);
     --_ods-nx-field-bg-hover: color-mix(in srgb, var(--ods-field-bg) 72%, var(--ods-surface-0));
@@ -85,7 +86,8 @@
     --_ods-nx-combo-radius: var(--ods-radius-control);
     --_ods-nx-combo-h-sm: var(--ods-field-size-sm);
     --_ods-nx-combo-h-md: var(--ods-field-size-md);
-    --_ods-nx-combo-h-lg: var(--ods-field-size-lg);
+    --_ods-nx-combo-h-lg: var(--ods-button-size-lg);
+    --_ods-nx-combo-h-xl: var(--ods-control-size-xl);
     --_ods-nx-tag-input-min: 3rem;
     --_ods-nx-well-bg: var(--ods-field-bg);
     --_ods-nx-well-stroke: var(--_ods-zen-rest-edge, transparent);

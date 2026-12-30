@@ -42,6 +42,7 @@ export const TAG_SIZES = {
   sm: { base: 'min-h-[var(--_ods-nx-combo-h-sm,auto)]' },
   md: { base: 'min-h-[var(--_ods-nx-combo-h-md,auto)]' },
   lg: { base: 'min-h-[var(--_ods-nx-combo-h-lg,auto)]' },
+  xl: { base: 'min-h-[var(--_ods-nx-combo-h-xl,auto)]' },
 }
 // The empty input after the tags stays on their line: its own default width would send it alone to the next one.
 export const TAG_INPUT = 'min-w-[var(--_ods-nx-tag-input-min,auto)] basis-[var(--_ods-nx-tag-input-basis,0%)] [field-sizing:var(--_ods-nx-tag-input-sizing,fixed)]'

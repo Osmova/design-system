@@ -379,6 +379,25 @@ for (const [pointer, touch] of [['mouse', false], ['touch', true]] as const) {
 
 for (const variant of ['zen', 'ink'] as const) {
   for (const pointer of ['mouse', 'touch'] as const) {
+    test(`${variant} skin, ${pointer}: a field on one line is as high as the button of its size`, async ({ browser }) => {
+      const page = await browser.newPage(pointer === 'touch' ? { hasTouch: true, isMobile: true } : {})
+      await open(page, 'light', { reducedMotion: 'reduce' })
+      await choose(page, variant)
+      await settle(page)
+      const buttons = await page.locator('[data-row]').evaluateAll((rows) => Object.fromEntries(rows.map((row) => [(row as HTMLElement).dataset.row, Math.round(row.querySelector('button')!.getBoundingClientRect().height * 10) / 10])))
+      // The first nine of each row: input (outline, soft), text area (plain, autoresize), select, select menu, input menu, number, tags.
+      const fields = await page.locator('[data-line]').evaluateAll((rows) => rows.map((row) => [(row as HTMLElement).dataset.line!, [...row.children].slice(0, 9).map((el) => Math.round(el.getBoundingClientRect().height * 10) / 10)] as const))
+      expect(fields.map(([size]) => size)).toEqual(['xs', 'sm', 'md', 'lg', 'xl'])
+      for (const [size, heights] of fields) expect.soft(heights, `${size}: fields and button`).toEqual(Array(9).fill(buttons[size]))
+      const sizes = pointer === 'touch' ? { xs: 24, sm: 40, md: 48, lg: 56, xl: 56 } : { xs: 24, sm: 32, md: 40, lg: 48, xl: 56 }
+      expect(buttons, 'the button is the reference').toEqual(sizes)
+      await page.close()
+    })
+  }
+}
+
+for (const variant of ['zen', 'ink'] as const) {
+  for (const pointer of ['mouse', 'touch'] as const) {
     test(`${variant} skin, ${pointer}: words stay whole and level: tag fields, chosen values, close buttons, menu rows`, async ({ browser }) => {
       const page = await browser.newPage(pointer === 'touch' ? { hasTouch: true, isMobile: true } : {})
       await open(page, 'light', { reducedMotion: 'reduce' })

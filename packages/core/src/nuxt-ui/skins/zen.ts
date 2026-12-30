@@ -206,6 +206,7 @@ export const zenSkin: NuxtUiSkin = {
           sm: { base: 'h-[var(--_ods-nx-field-h-sm,auto)] px-[var(--_ods-nx-field-px,--spacing(2.5))]' },
           md: { base: 'h-[var(--_ods-nx-field-h-md,auto)] px-[var(--_ods-nx-field-px,--spacing(2.5))]' },
           lg: { base: 'h-[var(--_ods-nx-field-h-lg,auto)] px-[var(--_ods-nx-field-px,--spacing(3))]' },
+          xl: { base: 'h-[var(--_ods-nx-field-h-xl,auto)]' },
         },
       },
       compoundVariants: [
@@ -242,6 +243,7 @@ export const zenSkin: NuxtUiSkin = {
           sm: { base: 'h-[var(--_ods-nx-field-h-sm,auto)] px-[var(--_ods-nx-field-px,--spacing(2.5))]' },
           md: { base: 'h-[var(--_ods-nx-field-h-md,auto)] px-[var(--_ods-nx-field-px,--spacing(2.5))]', item: OPTION_SIZE },
           lg: { base: 'h-[var(--_ods-nx-field-h-lg,auto)] px-[var(--_ods-nx-field-px,--spacing(3))]' },
+          xl: { base: 'h-[var(--_ods-nx-field-h-xl,auto)]' },
         },
       },
       compoundVariants: [
@@ -252,16 +254,16 @@ export const zenSkin: NuxtUiSkin = {
     },
     selectMenu: {
       slots: { leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON, content: POPUP, ...OPTIONS },
-      variants: { size: { sm: { base: 'min-h-[var(--_ods-nx-combo-h-sm,auto)]' }, md: { base: 'min-h-[var(--_ods-nx-combo-h-md,auto)]', item: OPTION_SIZE }, lg: { base: 'min-h-[var(--_ods-nx-combo-h-lg,auto)]' } } },
+      variants: { size: { sm: { base: 'min-h-[var(--_ods-nx-combo-h-sm,auto)]' }, md: { base: 'min-h-[var(--_ods-nx-combo-h-md,auto)]', item: OPTION_SIZE }, lg: { base: 'min-h-[var(--_ods-nx-combo-h-lg,auto)]' }, xl: { base: 'min-h-[var(--_ods-nx-combo-h-xl,auto)]' } } },
       compoundVariants: [{ variant: 'outline', class: `${COMBO} ${COMBO_TRIGGER} ${COMBO_LIFT}` }, ...COMBO_ERROR],
     },
     inputMenu: {
       slots: { leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON, content: POPUP, ...OPTIONS, tagsItemDeleteIcon: FORCED_ICON, tagsInput: TAG_INPUT },
-      variants: { size: { sm: { base: 'min-h-[var(--_ods-nx-combo-h-sm,auto)]' }, md: { base: 'min-h-[var(--_ods-nx-combo-h-md,auto)]', item: OPTION_SIZE }, lg: { base: 'min-h-[var(--_ods-nx-combo-h-lg,auto)]' } } },
+      variants: { size: { sm: { base: 'min-h-[var(--_ods-nx-combo-h-sm,auto)]' }, md: { base: 'min-h-[var(--_ods-nx-combo-h-md,auto)]', item: OPTION_SIZE }, lg: { base: 'min-h-[var(--_ods-nx-combo-h-lg,auto)]' }, xl: { base: 'min-h-[var(--_ods-nx-combo-h-xl,auto)]' } } },
       compoundVariants: [{ variant: 'outline', class: `${COMBO} ${COMBO_LIFT}` }, ...COMBO_ERROR],
     },
     inputNumber: {
-      variants: { size: { sm: 'min-h-[var(--_ods-nx-combo-h-sm,auto)]', md: 'min-h-[var(--_ods-nx-combo-h-md,auto)]', lg: 'min-h-[var(--_ods-nx-combo-h-lg,auto)]' } },
+      variants: { size: { sm: 'min-h-[var(--_ods-nx-combo-h-sm,auto)]', md: 'min-h-[var(--_ods-nx-combo-h-md,auto)]', lg: 'min-h-[var(--_ods-nx-combo-h-lg,auto)]', xl: 'min-h-[var(--_ods-nx-combo-h-xl,auto)]' } },
       compoundVariants: [{ variant: 'outline', class: `${COMBO} ${COMBO_LIFT}` }, ...COMBO_ERROR],
     },
     inputTags: { slots: { leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON, itemDeleteIcon: FORCED_ICON, input: TAG_INPUT }, variants: { size: TAG_SIZES, variant: { outline: `${COMBO} ${COMBO_LIFT}` } }, compoundVariants: [{ color: 'error', highlight: true, class: WELL_INVALID }] },
