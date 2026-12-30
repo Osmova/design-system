@@ -16,6 +16,12 @@ async function open(page: Page, scheme: 'light' | 'dark', media: Parameters<Page
   await installHelpers(page)
 }
 
+/** Chooses the variant once the page is mounted: before, `window.skin` is the element of that id. */
+async function choose(page: Page, variant: 'zen' | 'ink') {
+  await page.waitForFunction(() => typeof (window as any).skin?.variant === 'function')
+  await page.evaluate((v) => (window as any).skin.variant(v), variant)
+}
+
 /** WCAG contrast of an element's text (its opacity included) on everything painted under it, colours composited. */
 const textContrast = (locator: Locator, pseudo?: string) => locator.evaluate((el, pseudo) => {
   const { rgba } = (window as any).ods
@@ -339,7 +345,7 @@ for (const [pointer, touch] of [['mouse', false], ['touch', true]] as const) {
     test(`${variant} skin, ${pointer}: a one-row text area is as high as the button of its size, with its text and icons in the middle`, async ({ browser }) => {
       const page = await browser.newPage({ ...(touch && { hasTouch: true, isMobile: true }), viewport: { width: 1200, height: 1100 } })
       await page.goto('/skin', { waitUntil: 'networkidle' })
-      await page.evaluate((v) => (window as any).skin.variant(v), variant)
+      await choose(page, variant)
       await expect(page.locator('html')).toHaveAttribute('data-ods-variant', variant)
       await settle(page)
       const rows = await page.locator('[data-row]').evaluateAll((all) => all.map((row) => {
@@ -376,7 +382,7 @@ for (const variant of ['zen', 'ink'] as const) {
     test(`${variant} skin, ${pointer}: words stay whole and level: tag fields, chosen values, close buttons, menu rows`, async ({ browser }) => {
       const page = await browser.newPage(pointer === 'touch' ? { hasTouch: true, isMobile: true } : {})
       await open(page, 'light', { reducedMotion: 'reduce' })
-      await page.evaluate((v) => (window as any).skin.variant(v), variant)
+      await choose(page, variant)
       await settle(page)
       const middle = (root: Locator, part?: string) => root.evaluate((el, part) => {
         const target = part ? el.querySelector(part)! : el
@@ -693,7 +699,7 @@ for (const scheme of SCHEMES) {
     expect(sum(hover), 'lighter').toBeGreaterThan(sum(rest))
     expect(far(hover, warning), 'far from the warning colour').toBeGreaterThanOrEqual(18)
     expect(await blur(card), 'a wider shadow').toBeGreaterThan(shadow)
-    expect(await style(card, 'translate'), 'it rises').toBe('0px -2px')
+    await expect(card, 'it rises').toHaveCSS('translate', '0px -2px')
     await page.locator('#s-menu').click()
     const menu = page.getByRole('menu')
     await expect(menu).toBeVisible()
