@@ -91,7 +91,7 @@ try {
     }
   }
   cpSync(join(app, 'skinned/app'), join(work, 'app'), { recursive: true })
-  for (const spec of ['skin.spec.ts', 'pair.spec.ts']) cpSync(join(app, 'skinned/tests', spec), join(work, 'tests', spec))
+  for (const spec of ['skin.spec.ts', 'pair.spec.ts', 'checkbox.spec.ts']) cpSync(join(app, 'skinned/tests', spec), join(work, 'tests', spec))
   if (evidence) env.ODS_EVIDENCE = evidence
   env.ODS_PAIR_REFERENCE = join(work, 'pair-reference')
   const main = join(work, 'app/assets/main.css')
@@ -108,9 +108,9 @@ try {
   console.log('skinned app: zen on css/variants/zen')
   run('pnpm', ['exec', 'nuxt', 'generate'])
   // This app has no ink: its tests run on the merged app below.
-  run('pnpm', ['exec', 'playwright', 'test', project('chromium'), 'skin.spec.ts', '--grep-invert', 'ink skin'])
+  run('pnpm', ['exec', 'playwright', 'test', project('chromium'), 'skin.spec.ts', 'checkbox.spec.ts', '--grep-invert', 'ink skin'])
   writeFileSync(config, both)
-  for (const [order, specs] of [[['zen'], ['pair.spec.ts']], [['ink'], ['pair.spec.ts']], [['zen', 'ink'], ['skin.spec.ts', 'pair.spec.ts']], [['ink', 'zen'], ['pair.spec.ts']]]) {
+  for (const [order, specs] of [[['zen'], ['pair.spec.ts']], [['ink'], ['pair.spec.ts']], [['zen', 'ink'], ['skin.spec.ts', 'pair.spec.ts', 'checkbox.spec.ts']], [['ink', 'zen'], ['pair.spec.ts']]]) {
     const lines = (path) => order.map((v) => `@import "@osmova/design-system/${path(v)}";\n`).join('')
     writeFileSync(main, plain.replace(base, `@import "@osmova/design-system/css/base";\n${lines((v) => `css/variant-only/${v}`)}`) + lines((v) => `nuxt-ui/skins/${v}.css`))
     console.log(`skinned app: ${order.join(' then ')}`)

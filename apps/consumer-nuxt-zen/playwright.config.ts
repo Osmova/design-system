@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test'
 
 export const ORIGIN = 'http://127.0.0.1:4420'
 
-const SKINNED = ['skin.spec.ts', 'pair.spec.ts']
+const SKINNED = ['skin.spec.ts', 'pair.spec.ts', 'checkbox.spec.ts']
 const CHROMIUM_ONLY = /forced colours|touch leaves/
 // Playwright emulates no mobile device in Firefox.
 const NOT_FIREFOX = /forced colours|touch leaves|, touch:/

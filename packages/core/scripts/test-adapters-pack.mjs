@@ -34,7 +34,7 @@ try {
   const tarball = join(work, readdirSync(work).find((f) => f.endsWith('.tgz')))
   const listing = run('tar', ['-tzf', tarball])
   for (const file of ['tailwind/theme.css', 'tailwind/dark.css', 'daisyui/theme.css', 'daisyui/cdn.css', 'nuxt-ui/theme.css', 'shadcn/theme.css', 'dist/unocss/index.js', 'dist/unocss/index.d.ts', 'dist/nuxt-ui/index.js', 'dist/css/tokens.css', 'dist/css/base.css', 'dist/css/variant-only/zen.css',
-    'nuxt-ui/skins/default.css', 'nuxt-ui/skins/ink.css', 'nuxt-ui/skins/ink-pen.css', 'nuxt-ui/skins/shadcn.css', 'nuxt-ui/skins/zen.css', 'dist/nuxt-ui/skins/default.js', 'dist/nuxt-ui/skins/ink.js', 'dist/nuxt-ui/skins/shadcn.js', 'dist/nuxt-ui/skins/zen.js']) assert.ok(listing.includes(`package/${file}\n`), file)
+    'nuxt-ui/skins/checkbox.css', 'nuxt-ui/skins/default.css', 'nuxt-ui/skins/ink.css', 'nuxt-ui/skins/ink-pen.css', 'nuxt-ui/skins/shadcn.css', 'nuxt-ui/skins/zen.css', 'dist/nuxt-ui/skins/default.js', 'dist/nuxt-ui/skins/ink.js', 'dist/nuxt-ui/skins/shadcn.js', 'dist/nuxt-ui/skins/zen.js']) assert.ok(listing.includes(`package/${file}\n`), file)
 
   const bare = project('without-peer', [tarball])
   assert.ok(!existsSync(join(bare, 'node_modules/tailwindcss')), 'tailwindcss was installed without being asked for')

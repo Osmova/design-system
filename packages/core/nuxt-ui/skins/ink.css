@@ -273,10 +273,7 @@
     --_ods-nx-button-soft-pressed: var(--_ods-ink-press);
     --_ods-nx-button-ghost-pressed: var(--ods-surface-brand-soft);
     --_ods-nx-button-link-hover: var(--_ods-nx-role-fg);
-    --_ods-nx-check-paint: var(--ods-fg-strong);
     --_ods-nx-check-on: var(--_ods-nx-role-fg);
-    --_ods-nx-check-tick: var(--_ods-ink-tick) 0 0 / 100% 100% no-repeat;
-    --_ods-nx-check-tick-inset: -35% -40% 5% 0;
     --_ods-nx-switch-paint: var(--ods-fg-strong);
     --_ods-nx-switch-dot: var(--_ods-ink-ring) 0 0 / 100% 100% no-repeat;
     --_ods-nx-badge-fill: var(--_ods-nx-role-fill);
@@ -499,17 +496,31 @@
     --_ods-nx-combo-bg: transparent;
   }
 
-  :where([data-ods-variant=ink] [data-slot]:is([role=checkbox], [role=radio]):hover:not(:disabled)) {
+  :where([data-ods-variant=ink] :is([data-slot], input.ods-native-checkbox[type=checkbox])) {
+    --_ods-nx-check-paint: var(--ods-fg-strong);
+    --_ods-nx-check-tick: var(--_ods-ink-tick) 0 0 / 100% 100% no-repeat;
+    --_ods-nx-check-tick-inset: -35% -40% 5% 0;
+  }
+  :where([data-ods-variant=ink] input.ods-native-checkbox[type=checkbox]) {
+    --_ods-nx-check-on: var(--ui-primary);
+    --_ods-nx-check-invalid-stroke: transparent;
+    --_ods-nx-check-hover: 0 0 transparent;
+    --_ods-nx-check-press: 0 0 transparent;
+  }
+  :where([data-ods-variant=ink] :is([data-slot]:is([role=checkbox], [role=radio]), input.ods-native-checkbox[type=checkbox]):hover:not(:disabled)) {
     --_ods-nx-check-box: var(--_ods-ink-box) 0 0 / 100% 100% no-repeat, linear-gradient(#0002, #0002) 50% / 60% 60% no-repeat;
     --_ods-nx-check-ring-mask: var(--_ods-ink-ring) 0 0 / 100% 100% no-repeat, radial-gradient(#0002 55%, #0000 57%) 50% / 100% no-repeat;
+  }
+  :where([data-ods-variant=ink] :is([data-slot][role=checkbox], input.ods-native-checkbox[type=checkbox]):active:not(:disabled)) {
+    --_ods-nx-check-box: var(--_ods-ink-box) 0 0 / 100% 100% no-repeat, linear-gradient(#0004, #0004) 50% / 60% 60% no-repeat;
   }
   :where([data-ods-variant=ink] [data-slot=indicator]) {
     --_ods-nx-check-paint: var(--_ods-nx-role-ui);
   }
-  :where([data-ods-variant=ink] :is([role=checkbox], [role=radio]):is([aria-invalid=true], [aria-invalid=true] *)) {
+  :where([data-ods-variant=ink] :is([role=checkbox], [role=radio], input.ods-native-checkbox[type=checkbox]):is(:invalid, [aria-invalid=true], [aria-invalid=true] *)) {
     --_ods-nx-check-paint: var(--ods-stroke-error);
   }
-  :where([data-ods-variant=ink] [data-slot=indicator][data-state=indeterminate]) {
+  :where([data-ods-variant=ink] :is([data-slot=indicator][data-state=indeterminate], input.ods-native-checkbox[type=checkbox]:indeterminate)) {
     --_ods-nx-check-tick: var(--_ods-ink-dashmark) 0 0 / 100% 100% no-repeat;
     --_ods-nx-check-tick-inset: 0px;
   }

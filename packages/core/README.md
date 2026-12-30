@@ -517,7 +517,7 @@ Listbox, CommandPalette, NavigationMenu and Pagination. Things to know:
 
 Overriding a skinned part: change the ODS tokens (`--ods-*`), which the skins read, or pass ordinary utilities in
 `class`, `:ui` or your `ui` config. A skin class is unprefixed, so your utility for the same property replaces it
-through the class merge, in every variant. The skins add no CSS rules outside their classes and variables, and use at
+through the class merge, in every variant. The skins scope their styles to their own variants and use at
 most 2 variant-prefixed classes per component (the `default`, `ink`, `shadcn` and `zen` skins use none).
 A button at any depth inside a field (InputNumber's, or one in a `leading` or `trailing` slot) takes its size from its
 padding and content, as in Nuxt UI, not from the skin's control height; an ordinary utility (`class="h-6"`) resizes it.
@@ -529,6 +529,19 @@ Pagination and a filled Progress. An ordinary utility does not override these: u
 The `ink` and `zen` skins draw the whole track of a Slider with a fine 3:1 line. A Progress keeps a pale track, under 3:1:
 write its value beside it, or give the track the same line with `:ui="{ base: 'inset-ring inset-ring-ods-stroke-strong' }"`.
 Nuxt UI has no Spinner component: the loading glyph is Nuxt UI's `loadingIcon`, sized and coloured by its host.
+
+### Native checkboxes
+
+For rendered Markdown or other HTML where you cannot use `UCheckbox`, add `ods-native-checkbox` to the input.
+Import `nuxt-ui/theme.css` and the CSS of the skin you want to use. The class uses the active variant’s paint;
+inputs without the class are untouched. It starts at `1em` square: set both dimensions to resize it.
+
+```html
+<label><input type="checkbox" class="ods-native-checkbox" style="width: 20px; height: 20px" checked> Draft reviewed</label>
+```
+
+Set the input’s `indeterminate` DOM property for a mixed state. Forced colours and print use the browser’s widget.
+If you use a Content Security Policy, allow `data:` in `img-src` for the SVG masks used by the marks.
 
 ### Zen: relief, states and palettes
 

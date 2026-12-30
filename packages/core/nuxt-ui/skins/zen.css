@@ -109,8 +109,8 @@
     --_ods-nx-choice-press: var(--_ods-zen-press);
 
     --_ods-nx-disabled-opacity: 0.5;
-    --_ods-nx-check-radius: 0.3125rem;
-    --_ods-nx-check-mark-radius: 0.3125rem;
+    --_ods-nx-check-radius: 33%;
+    --_ods-nx-check-mark-radius: var(--_ods-nx-check-radius);
     --_ods-nx-check-dot-radius: 50%;
     --_ods-nx-check-stroke: var(--ods-stroke-strong);
     --_ods-nx-check-bg: var(--ods-bg-card);
@@ -311,7 +311,6 @@
     --_ods-nx-badge-ink: var(--_ods-nx-role-fg);
     --_ods-nx-alert-wash: var(--_ods-nx-role-soft);
     --_ods-nx-alert-ink: var(--_ods-nx-role-fg);
-    --_ods-nx-check-on: color-mix(in srgb, var(--_ods-nx-role-fill) 55%, var(--ods-fg-strong));
     --_ods-nx-switch-thumb-on: var(--_ods-nx-role-fill);
     --_ods-nx-badge-fill: var(--_ods-nx-role-fill);
     --_ods-nx-badge-on: var(--_ods-nx-role-on);
@@ -327,6 +326,32 @@
     --_ods-nx-progress-track: var(--ods-bg-surface-2);
     /* The whole path, also at 0%. */
     --_ods-nx-slider-line: inset 0 0 0 1px var(--ods-stroke-strong), var(--_ods-zen-inset);
+  }
+
+  :where([data-ods-variant=zen] :is([data-slot], input.ods-native-checkbox[type=checkbox])) {
+    --_ods-nx-check-on: color-mix(in srgb, var(--_ods-nx-role-fill, var(--ods-color-primary)) 55%, var(--ods-fg-strong));
+  }
+
+  /* Checkbox relief stays inside its edge, including under the pointer. Radios keep their own relief. */
+  :where([data-ods-variant=zen] :is([role=checkbox][data-slot=base], input.ods-native-checkbox[type=checkbox])) {
+    --_ods-nx-check-lift: var(--_ods-zen-inset-lift);
+    --_ods-nx-check-press: var(--_ods-zen-press);
+    --_ods-nx-check-selected-edge: color-mix(in srgb, var(--ods-stroke-strong) 60%, var(--ods-fg-strong));
+    --_ods-nx-check-depth: var(--_ods-zen-inset);
+    --_ods-nx-check-sink: inset 0 0 0 1px var(--_ods-nx-check-selected-edge), var(--_ods-nx-check-depth);
+  }
+  @media (hover: hover) {
+    :where([data-ods-variant=zen] :is([role=checkbox][data-slot=base], input.ods-native-checkbox[type=checkbox]):hover:not(:disabled)) {
+      --_ods-nx-check-depth: var(--_ods-zen-inset-lift);
+    }
+  }
+  :where([data-ods-variant=zen] :is([role=checkbox][data-slot=base], input.ods-native-checkbox[type=checkbox]):active:not(:disabled)) {
+    --_ods-nx-check-depth: var(--_ods-zen-press);
+  }
+  :where([data-ods-variant=zen] :is([role=checkbox][data-slot=base], input.ods-native-checkbox[type=checkbox]):is(:invalid, [aria-invalid=true], [aria-invalid=true] *)) {
+    --_ods-nx-check-stroke: var(--ods-stroke-error);
+    --_ods-nx-check-stroke-on: var(--ods-stroke-error);
+    --_ods-nx-check-selected-edge: var(--ods-stroke-error);
   }
 
   /* A disabled field lies flat and pale, like a disabled button. */

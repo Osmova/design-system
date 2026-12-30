@@ -24,7 +24,8 @@ const pkg = JSON.parse(read('package.json'))
 const tokenCss = compileTokens()
 const sets = tokenSets(tokenCss)
 const names = sets.universal
-const FILES = ['tailwind/theme.css', 'tailwind/dark.css', 'daisyui/theme.css', 'daisyui/cdn.css', 'nuxt-ui/theme.css', 'shadcn/theme.css']
+const CHECKBOX_SKIN = 'nuxt-ui/skins/checkbox.css'
+const FILES = ['tailwind/theme.css', 'tailwind/dark.css', 'daisyui/theme.css', 'daisyui/cdn.css', 'nuxt-ui/theme.css', CHECKBOX_SKIN, 'shadcn/theme.css']
 
 async function build(css, candidates) {
   const compiler = await compile(css, { base, onDependency: () => {} })
@@ -39,10 +40,11 @@ test('generated adapter themes are fresh', () => {
 test('every ODS name the adapter files read is a public manifest name declared in all 8 variants', () => {
   assert.ok(names.length > 400 && names.length < sets.manifest.length, `${names.length} of ${sets.manifest.length}`)
   for (const path of FILES) {
-    const used = [...read(path).matchAll(/var\((--_?ods-[\w-]+)\)/g)].map((m) => m[1])
+    const css = read(path)
+    const used = [...css.matchAll(/var\(--ods-([\w-]+)(?=[,)])/g)].map((m) => m[1])
     assert.ok(path === 'tailwind/dark.css' || used.length > 0, path)
-    for (const name of used) assert.ok(names.includes(name.slice('--ods-'.length)), `${path}: ${name}`)
-    assert.doesNotMatch(read(path), /--_ods-/, path)
+    for (const name of used) assert.ok(names.includes(name), `${path}: --ods-${name}`)
+    if (path !== CHECKBOX_SKIN) assert.doesNotMatch(css, /--_ods-/, path)
   }
 })
 
@@ -268,6 +270,17 @@ test('the Nuxt UI bridge sets the hand cursor in the base layer, at zero specifi
   assert.equal(`${rules[0].parent.name} ${rules[0].parent.params}`, 'layer base')
   const { children } = parse(rules[0].selector, { context: 'selectorList' })
   for (const selector of children) for (const node of selector.children) assert.ok(node.type === 'Combinator' || (node.type === 'PseudoClassSelector' && node.name === 'where'), rules[0].selector)
+})
+
+test('native checkbox paint in the Nuxt UI bridge is opt-in and does not apply to print', () => {
+  assert.match(read('nuxt-ui/theme.css'), /^@import "\.\/skins\/checkbox\.css";/m)
+  const checkbox = postcss.parse(read(CHECKBOX_SKIN))
+  checkbox.walkRules((rule) => {
+    for (const selector of rule.selectors) assert.match(selector, /^:where\(html\[data-ods-variant\] input\.ods-native-checkbox\[type=checkbox\]/)
+  })
+  checkbox.walkDecls('appearance', (decl) => {
+    assert.equal(decl.parent.parent.params, decl.value === 'none' ? 'screen' : '(forced-colors: active)')
+  })
 })
 
 test('the Nuxt UI bridge strengthens control edges in ink and zen only, on the control itself', () => {

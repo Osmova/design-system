@@ -67,7 +67,8 @@ test('every var(--ods-*) a skin reads, in its classes or its .css, is a manifest
 })
 
 test('private variables: skin CSS sets only --_ods-nx-* names, roles.ts binds --_ods-nx-role-*', () => {
-  const css = Object.keys(SKINS).flatMap((v) => [...defined(cssOf(v))])
+  const nativeCheckbox = cssOf('checkbox')
+  const css = [...Object.keys(SKINS).flatMap((v) => [...defined(cssOf(v))]), ...defined(nativeCheckbox)]
   const roleTokens = new Set(Object.values(ROLE).flatMap(tokens))
   const bound = Object.values(SKINS).flatMap((s) => classes(s).flatMap(([path, c]) => {
     const name = /^\[(--_?ods-[\w-]+):/.exec(c)?.[1]
@@ -85,6 +86,7 @@ test('private variables: skin CSS sets only --_ods-nx-* names, roles.ts binds --
   const read = new Set([
     ...Object.values(SKINS).flatMap((s) => classes(s).flatMap(([, c]) => reads(c))),
     ...Object.keys(SKINS).flatMap((v) => reads(cssOf(v))),
+    ...reads(nativeCheckbox),
   ].filter((v) => v.startsWith('--_ods-')))
   for (const v of [...read].filter((v) => !ownPrivate.has(v))) {
     assert.match(v, /^--_ods-nx-/, `a skin reads ${v}: only --_ods-nx-* private names are allowed`)
@@ -98,9 +100,13 @@ test('private variables: skin CSS sets only --_ods-nx-* names, roles.ts binds --
     const unset = [...new Set(classes(skin).flatMap(([, c]) => reads(c)))].filter((v) => v.startsWith('--_ods-nx-') && !own.has(v))
     assert.deepEqual(unset.sort(), [...(FALLBACK_BY_DESIGN[name] ?? [])].sort(), `${name} reads private names its CSS does not set`)
   }
-  // The skin CSS reads only the role bindings among private names; the rest is read by classes.
+  // Apart from role bindings, zen aliases its own checkbox geometry and depth for the two renderers.
+  const zenCheck = ['--_ods-nx-check-radius', '--_ods-nx-check-selected-edge', '--_ods-nx-check-depth']
   for (const v of Object.keys(SKINS)) {
-    for (const r of reads(cssOf(v)).filter((r) => r.startsWith('--_ods-') && !(r.startsWith(`--_ods-${v}-`) && ownPrivate.has(r)))) assert.match(r, /^--_ods-nx-role-/, `${v}.css reads ${r}`)
+    for (const r of reads(cssOf(v)).filter((r) => r.startsWith('--_ods-'))) {
+      if ((r.startsWith(`--_ods-${v}-`) && ownPrivate.has(r)) || (v === 'zen' && zenCheck.includes(r))) continue
+      assert.match(r, /^--_ods-nx-role-/, `${v}.css reads ${r}`)
+    }
   }
 })
 

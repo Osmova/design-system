@@ -21,6 +21,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - **Colours for your own categories** — `--ods-kind-blue-soft`, `--ods-kind-blue-ink` and the same for `lilac` and `rose`, in light and dark, in every variant.
 
 - **A raised card under the pointer** — `--ods-bg-card-hover` (`bg-ods-bg-card-hover` in Tailwind and UnoCSS) is lighter than the card in zen, in light and dark.
+- **Native checkboxes in the Nuxt UI adapter** — `<input type="checkbox" class="ods-native-checkbox">` opts into the active skin,
+  including Ink's drawn box and tick. Other native inputs keep their browser styling.
 
 ### Changed
 
@@ -39,6 +41,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   moved last. The first key pressed brings it back: the Vue plugin sets `data-ods-pointer` on `<html>` to tell the two apart.
   The Zen skin rounds the frame that the keyboard shows.
 - The Ink and Zen skins draw the whole track of a Slider with a fine line of 3:1 or more.
+- Zen checkboxes in Nuxt UI round to one third of their size; the selected fill follows the box, and the hover shadow stays inside its edge.
 
 ### Fixed
 
