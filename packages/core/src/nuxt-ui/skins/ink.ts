@@ -1,6 +1,6 @@
 import type { NuxtUiSkin } from '../index.js'
 import { ROLE_COLORS, roleCompounds, roleVariants } from './roles.js'
-import { CHECK_BASE, CHECK_LABEL, CHOICE_EDGE, COMBO, COMBO_TRIGGER, DISABLED, DISABLED_ITEM, FIELD_FRAME, FIELD_INVALID, FIELD_READONLY, FOCUS, FOCUS_EDGE, FORCED_ACTIVE, FORCED_CHECKED, FORCED_CURRENT, FORCED_DOT, FORCED_EDGE, FORCED_FILL, FORCED_ICON, FORCED_LINK_TAB_X, FORCED_LINK_TAB_Y, FORCED_MARK, FORCED_SWITCH, FORCED_TAB, FORCED_THUMB, FORCED_TRACK, ITEM_STATES, MARK, PLAIN, PLAIN_DARK, PLAIN_HOVER, SQUARE, TABS_INSET_X, TABS_INSET_Y, TABS_PADDING } from './shared.js'
+import { AREA_SIZES, CHECK_BASE, CHECK_LABEL, CHOICE_EDGE, COMBO, COMBO_TRIGGER, DISABLED, DISABLED_ITEM, FIELD_FRAME, FIELD_INVALID, FIELD_READONLY, FOCUS, FOCUS_EDGE, FORCED_ACTIVE, FORCED_CHECKED, FORCED_CURRENT, FORCED_DOT, FORCED_EDGE, FORCED_FILL, FORCED_ICON, FORCED_LINK_TAB_X, FORCED_LINK_TAB_Y, FORCED_MARK, FORCED_SWITCH, FORCED_TAB, FORCED_THUMB, FORCED_TRACK, ITEM_STATES, MARK, PLAIN, PLAIN_DARK, PLAIN_HOVER, SQUARE, TABS_INSET_X, TABS_INSET_Y, TABS_PADDING } from './shared.js'
 
 // Ink variant skin: a paper notebook drawn with a pen. Variable-first, as `default.ts`: `ink.css` sets the
 // variables under [data-ods-variant=ink] and each class falls back to Nuxt UI's own value. A drawing is a
@@ -213,11 +213,7 @@ export const inkSkin: NuxtUiSkin = {
       variants: {
         color: roleVariants(),
         variant: { outline: `${FIELD_FRAME} ${FIELD_READONLY} text-[color:var(--_ods-nx-field-text,var(--ui-text-highlighted))]` },
-        size: {
-          sm: { base: 'px-[var(--_ods-nx-field-px,--spacing(2.5))]' },
-          md: { base: 'px-[var(--_ods-nx-field-px,--spacing(2.5))]' },
-          lg: { base: 'px-[var(--_ods-nx-field-px,--spacing(3))]' },
-        },
+        size: AREA_SIZES,
       },
       compoundVariants: [
         ...FIELD_COMPOUNDS,

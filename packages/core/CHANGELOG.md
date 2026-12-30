@@ -45,6 +45,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   switch thumbs and pill tab thumbs, and zen's on tooltips, option lists, slideovers and toasts. Nuxt UI's used to win.
 - **Zen and ink skins merged in one app** — each looks as it does alone, in either merge order, and changing the variant at run
   time needs no reload.
+- **One-row text areas in the Zen and Ink skins of Nuxt UI** — a `UTextarea` with `:rows="1"` is as high as the button of its size, with a
+  mouse and on touch, and grows by whole lines with `autoresize`. An autoresizing one that starts with more rows takes the same padding.
 - **Slideover in the Nuxt UI Zen skin** — the page behind it now takes zen's veil, as behind a dialog.
 - **Pointer cursor on Nuxt UI** — `nuxt-ui/theme.css` gives every enabled action (buttons, menu items, options, tabs, checks
   and their labels, calendar days, slider thumbs, selectable table rows) a hand, in every variant. Disabled and read-only

@@ -118,7 +118,8 @@ test('no other shipped file sets or reads a --_ods-nx-* name', () => {
 })
 
 test('a property the shared strings cover is spelled with them in every skin (shared.ts, roles.ts)', () => {
-  const sharedTokens = new Set(Object.values(SHARED).flatMap(tokens))
+  const all = (values) => [...strings(values, '')].flatMap(([, s]) => tokens(s))
+  const sharedTokens = new Set(all(SHARED))
   const owned = new Set([...sharedTokens].flatMap((c) => reads(c).filter((v) => v.startsWith('--_ods-nx-')).slice(0, 1)))
   assert.ok(owned.size > 0)
   for (const skin of Object.values(SKINS)) {
@@ -127,9 +128,9 @@ test('a property the shared strings cover is spelled with them in every skin (sh
       if (first && owned.has(first)) assert.ok(sharedTokens.has(c), `${path}: ${c} re-spells a shared property (${first}); use shared.ts`)
     }
   }
-  // The default skin is built from them: every shared class appears in it, except the rows, the open buttons, the combined fields and the choice cards only ink and zen draw.
+  // The default skin is built from them: every shared class appears in it, except the rows, the one-row text areas, the open buttons, the combined fields and the choice cards only ink and zen draw.
   const used = new Set(classes(SKINS.default).map(([, c]) => c))
-  const rows = new Set([SHARED.ITEM_STATES, SHARED.MARK, SHARED.PLAIN, SHARED.PLAIN_DARK, SHARED.PLAIN_HOVER, SHARED.COMBO, SHARED.COMBO_TRIGGER, SHARED.CHOICE_EDGE].flatMap(tokens))
+  const rows = new Set(all([SHARED.AREA_SIZES, SHARED.ITEM_STATES, SHARED.MARK, SHARED.PLAIN, SHARED.PLAIN_DARK, SHARED.PLAIN_HOVER, SHARED.COMBO, SHARED.COMBO_TRIGGER, SHARED.CHOICE_EDGE]))
   for (const c of sharedTokens) assert.ok(used.has(c) || rows.has(c), `shared class ${c} is unused by the default skin`)
 })
 

@@ -4,6 +4,8 @@ export const ORIGIN = 'http://127.0.0.1:4420'
 
 const SKINNED = ['skin.spec.ts', 'pair.spec.ts']
 const CHROMIUM_ONLY = /forced colours|touch leaves/
+// Playwright emulates no mobile device in Firefox.
+const NOT_FIREFOX = /forced colours|touch leaves|, touch:/
 
 export default defineConfig({
   testDir: './tests',
@@ -17,7 +19,7 @@ export default defineConfig({
   // Chromium only.
   projects: [
     { name: 'chromium' },
-    { name: 'firefox', testMatch: SKINNED, grepInvert: CHROMIUM_ONLY, use: { ...devices['Desktop Firefox'] } },
+    { name: 'firefox', testMatch: SKINNED, grepInvert: NOT_FIREFOX, use: { ...devices['Desktop Firefox'] } },
     // Twice as slow as the others in CI.
     { name: 'webkit', timeout: 300_000, testMatch: SKINNED, grepInvert: CHROMIUM_ONLY, use: { ...devices['Desktop Safari'] } },
   ],

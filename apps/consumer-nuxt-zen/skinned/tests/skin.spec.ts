@@ -334,6 +334,43 @@ const thumbOffsets = (page: Page) => page.evaluate(() => [['[data-state-color=pr
   return sides.map((side) => Math.round((thumb[side] - tab[side]) * 100) / 100)
 }))
 
+for (const [pointer, touch] of [['mouse', false], ['touch', true]] as const) {
+  for (const variant of ['zen', 'ink'] as const) {
+    test(`${variant} skin, ${pointer}: a one-row text area is as high as the button of its size, with its text and icons in the middle`, async ({ browser }) => {
+      const page = await browser.newPage({ ...(touch && { hasTouch: true, isMobile: true }), viewport: { width: 1200, height: 1100 } })
+      await page.goto('/skin', { waitUntil: 'networkidle' })
+      await page.evaluate((v) => (window as any).skin.variant(v), variant)
+      await expect(page.locator('html')).toHaveAttribute('data-ods-variant', variant)
+      await settle(page)
+      const rows = await page.locator('[data-row]').evaluateAll((all) => all.map((row) => {
+        const box = (el: Element) => { const { top, height } = el.getBoundingClientRect(); return { top, height: Math.round(height * 10) / 10 } }
+        const area = (name: string) => {
+          const el = row.querySelector<HTMLTextAreaElement>(`textarea[data-rows=${name}]`)!, css = getComputedStyle(el), at = box(el)
+          const icons = [...el.parentElement!.querySelectorAll('.iconify')].map((i) => { const r = i.getBoundingClientRect(); return Math.round((r.top + r.height / 2 - at.top) * 10) / 10 })
+          return { height: at.height, rows: el.rows, top: parseFloat(css.paddingTop), bottom: parseFloat(css.paddingBottom), line: parseFloat(css.lineHeight), icons }
+        }
+        return { size: (row as HTMLElement).dataset.row, button: box(row.querySelector('button')!).height, one: area('one'), grown: area('grown'), three: area('three') }
+      }))
+      expect(rows).toHaveLength(5)
+      const plain = { xs: 4, sm: 6, md: 6, lg: 8, xl: 8 } as Record<string, number>
+      for (const { size, button, one, grown, three } of rows) {
+        expect.soft(one.height, `${size} one row against the button`).toBeCloseTo(button, 0)
+        expect.soft(one.top, `${size} text in the middle`).toBeCloseTo(one.bottom, 1)
+        expect.soft(one.icons.length, `${size} icons`).toBe(2)
+        for (const y of one.icons) expect.soft(Math.abs(y - button / 2), `${size} icon in the middle`).toBeLessThanOrEqual(1)
+        // It grows by whole lines from the same first line.
+        expect.soft(grown.rows, `${size} grown`).toBe(2)
+        expect.soft(grown.top, `${size} first line stays in place`).toBeCloseTo(one.top, 1)
+        expect.soft(grown.height, `${size} two rows`).toBeCloseTo(button + grown.line, 0)
+        // A field of several rows from the start keeps Nuxt UI's own padding.
+        expect.soft(three.top, `${size} three rows`).toBe(plain[size!])
+        expect.soft(three.height, `${size} three rows`).toBeCloseTo(3 * three.line + 2 * plain[size!], 0)
+      }
+      await page.close()
+    })
+  }
+}
+
 test('touch leaves no hover tint on a ghost action', async ({ browser }) => {
   const page = await browser.newPage({ hasTouch: true, isMobile: true })
   await open(page, 'light')
@@ -713,7 +750,7 @@ for (const scheme of SCHEMES) {
     expect(await against(await style(page.locator('#s-switch'), 'border-top-color')), 'switch').toBeGreaterThanOrEqual(3)
     const seen = new Set<string>()
     await page.locator('body').press('Tab')
-    for (let i = 0; i < 80; i++) {
+    for (let i = 0; i < 110; i++) {
       const at = page.locator(':focus')
       if (!await at.count()) break
       await settle(page)

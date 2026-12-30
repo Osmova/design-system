@@ -26,6 +26,14 @@ export const DISABLED_ITEM = 'data-disabled:opacity-[var(--_ods-nx-disabled-opac
 // The row of a list or menu that is highlighted, open or chosen.
 export const ITEM_STATES = 'data-highlighted:not-data-disabled:before:bg-[color:var(--_ods-nx-popup-item-hover,color-mix(in_oklab,var(--ui-bg-elevated)_50%,transparent))] data-[state=open]:before:bg-[color:var(--_ods-nx-popup-item-hover,color-mix(in_oklab,var(--ui-bg-elevated)_50%,transparent))] aria-selected:before:bg-[color:var(--_ods-nx-popup-item-selected,transparent)] data-[state=checked]:before:bg-[color:var(--_ods-nx-popup-item-selected,transparent)]'
 
+// A text area of one row is as high as the button of its size: the .css sets the padding there.
+export const AREA_SIZES = {
+  sm: { base: 'px-[var(--_ods-nx-field-px,--spacing(2.5))] py-[var(--_ods-nx-area-py-sm,--spacing(1.5))]', leading: 'inset-y-[var(--_ods-nx-area-py-sm,--spacing(1.5))]', trailing: 'inset-y-[var(--_ods-nx-area-py-sm,--spacing(1.5))]' },
+  md: { base: 'px-[var(--_ods-nx-field-px,--spacing(2.5))] py-[var(--_ods-nx-area-py-md,--spacing(1.5))]', leading: 'inset-y-[var(--_ods-nx-area-py-md,--spacing(1.5))]', trailing: 'inset-y-[var(--_ods-nx-area-py-md,--spacing(1.5))]' },
+  lg: { base: 'px-[var(--_ods-nx-field-px,--spacing(3))] py-[var(--_ods-nx-area-py-lg,--spacing(2))]', leading: 'inset-y-[var(--_ods-nx-area-py-lg,--spacing(2))]', trailing: 'inset-y-[var(--_ods-nx-area-py-lg,--spacing(2))]' },
+  xl: { base: 'py-[var(--_ods-nx-area-py-xl,--spacing(2))]', leading: 'inset-y-[var(--_ods-nx-area-py-xl,--spacing(2))]', trailing: 'inset-y-[var(--_ods-nx-area-py-xl,--spacing(2))]' },
+}
+
 // Checkbox and radio box: control stroke, the role stroke once checked (focus keeps its ring).
 export const CHECK_BASE = 'ring-[color:var(--_ods-nx-check-stroke,var(--ui-border-accented))] not-focus-visible:data-[state=checked]:ring-[color:var(--_ods-nx-check-stroke-on,var(--ui-border-accented))]'
 export const CHECK_LABEL = 'font-[number:var(--_ods-nx-check-label-weight,500)] text-[color:var(--_ods-nx-check-label-text,var(--ui-text))]'

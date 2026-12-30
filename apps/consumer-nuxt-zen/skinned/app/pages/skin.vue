@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { h } from 'vue'
 import { UButton, UInput } from '#components'
+import { useDesignSystem } from '@osmova/design-system/vue'
 
 const Dot = () => h('svg', { 'viewBox': '0 0 16 16', 'data-slot': 'leadingIcon', 'class': 'glyph size-full' }, [h('circle', { cx: 8, cy: 8, r: 6, fill: 'currentColor' })])
 const barSizes = ['2xs', 'xs', 'sm', 'md', 'lg', 'xl', '2xl'] as const
@@ -12,6 +13,8 @@ const menu = [[{ label: 'Profile' }, { label: 'Settings', children: [{ label: 'T
 const tabs = [{ label: 'First', content: 'First panel' }, { label: 'Second', content: 'Second panel' }, { label: 'Third', content: 'Third panel' }]
 const popups = ['popover', 'menu', 'select', 'select menu', 'modal', 'tooltip'] as const
 const toast = useToast()
+const ds = useDesignSystem()
+onMounted(() => Object.assign(window, { skin: { variant: (variant: 'zen' | 'ink') => ds.set({ variant }) } }))
 const popup = ref('')
 const Inside = () => h('div', { 'data-inside': '', 'class': 'grid justify-items-start' }, [
   h(UButton, { label: 'Apply' }),
@@ -32,6 +35,15 @@ const Inside = () => h('div', { 'data-inside': '', 'class': 'grid justify-items-
           <template #leading="{ ui }"><span data-icon :class="ui.leadingIcon()"><Dot /></span></template>
           Size {{ s }}
         </UButton>
+      </div>
+    </section>
+    <section class="grid gap-3">
+      <div v-for="s in sizes" :key="s" :data-row="s" class="flex items-start gap-3">
+        <UButton :size="s">Send</UButton>
+        <UInput :size="s" model-value="One line" aria-label="One line" />
+        <UTextarea :size="s" :rows="1" icon="i-lucide-x" trailing-icon="i-lucide-x" model-value="One row" aria-label="One row" data-rows="one" />
+        <UTextarea :size="s" :rows="1" autoresize :model-value="'First\nSecond'" aria-label="It grows" data-rows="grown" />
+        <UTextarea :size="s" :rows="3" model-value="Three rows" aria-label="Three rows" data-rows="three" />
       </div>
     </section>
     <section class="flex items-center gap-3">

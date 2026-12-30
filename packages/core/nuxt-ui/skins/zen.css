@@ -261,6 +261,14 @@
     --_ods-nx-button-square: 1;
   }
 
+  /* A text area of one row, or one that grows from it, is as high as the button of its size: half of what its line leaves. */
+  :where([data-ods-variant=zen] [data-slot=root]:has(> textarea:is([rows="1"], .resize-none))) {
+    --_ods-nx-area-py-sm: calc((var(--ods-button-size-sm) - 1rem) / 2);
+    --_ods-nx-area-py-md: calc((var(--ods-button-size-md) - 1.25rem) / 2);
+    --_ods-nx-area-py-lg: calc((var(--ods-button-size-lg) - 1.25rem) / 2);
+    --_ods-nx-area-py-xl: calc((var(--ods-control-size-xl) - 1.5rem) / 2);
+  }
+
   /* A button at any depth inside a field takes Nuxt UI's size, which the field's text padding reserves. */
   :where([data-ods-variant=zen] :is([data-slot=increment], [data-slot=decrement], [data-slot=base] > [data-slot=leading], [data-slot=base] > [data-slot=trailing], :is(input, textarea) ~ [data-slot=leading], :is(input, textarea) ~ [data-slot=trailing])) {
     --_ods-nx-button-h-xs: auto;
