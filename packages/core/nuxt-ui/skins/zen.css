@@ -6,6 +6,12 @@
 @source "../../dist/nuxt-ui/skins/roles.js";
 @source "../../dist/nuxt-ui/skins/shared.js";
 
+@property --_ods-nx-tile-shift {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
 @layer theme {
   :where([data-ods-variant=zen]) {
     --_ods-nx-focus-paint: var(--ods-stroke-focus);
@@ -385,6 +391,23 @@
     --_ods-nx-action-down: var(--ods-state-hover);
   }
 
+  :where([data-ods-variant=zen] .ods-nx-alert-solid) {
+    --_ods-nx-alert-close-color: var(--_ods-nx-alert-on, var(--ui-text-inverted));
+  }
+  :where([data-ods-variant=zen] .ods-nx-alert-solid > [data-slot=actions] > [data-slot=close]) {
+    --ui-text: var(--_ods-nx-alert-close-color);
+    --_ods-nx-action-text: var(--_ods-nx-alert-close-color);
+    --_ods-nx-action-wash: color-mix(in srgb, var(--_ods-nx-alert-close-color) 12%, transparent);
+    --_ods-nx-action-down: var(--_ods-nx-action-wash);
+  }
+
+  /* Neutral and outline buttons sit above the floating surface, not in it. */
+  :where([data-ods-variant=zen][data-ods-scheme=dark] .ods-nx-floating-surface) {
+    --_ods-nx-button-neutral-fill: color-mix(in srgb, var(--ods-surface-transient) 95%, var(--ods-fg-strong));
+    --_ods-nx-button-neutral-hover: color-mix(in srgb, var(--ods-surface-transient) 92%, var(--ods-fg-strong));
+    --_ods-nx-button-outline-fill: var(--_ods-nx-button-neutral-fill);
+  }
+
   /* Open: the button went down and stays grey. Chosen: it went down and turned to the chosen colour.
      In the light a 3:1 line inside the edge doubles the fill; in the dark the fill is enough, but for increased contrast. */
   :where([data-ods-variant=zen] .ods-nx-key:is([aria-pressed=true], [aria-selected=true], [aria-current=page], [data-state=on], [data-state=checked], [data-selected=true], [aria-expanded=true], [data-state=open])) {
@@ -423,6 +446,7 @@
   :where([data-ods-variant=zen] .ods-nx-solid.ods-nx-primary:is([aria-pressed=true], [aria-selected=true], [aria-current=page], [data-state=on], [data-state=checked], [data-selected=true])) {
     --_ods-nx-button-solid-fill: var(--ods-surface-focus-block);
     --_ods-nx-button-solid-hover: color-mix(in srgb, var(--ods-surface-focus-block) 90%, var(--ods-surface-0));
+    --_ods-nx-button-solid-pressed: color-mix(in srgb, var(--ods-surface-focus-block) 90%, var(--ods-fg-strong));
     --_ods-nx-button-solid-text: var(--ods-fg-strong);
     --_ods-nx-button-mark-color: var(--ods-stroke-strong);
     --_ods-nx-button-mark: 1px;
@@ -466,6 +490,24 @@
     --_ods-nx-button-soft-fill: var(--ods-surface-2);
     --_ods-nx-action-fill: var(--ods-surface-2);
     --_ods-nx-button-plain-fill: transparent;
+  }
+
+  /* The card moves; its stretched link counter-moves by the same animated offset. */
+  :where([data-ods-variant=zen] .ods-nx-tile-lift) {
+    --_ods-nx-tile-shift: 0px;
+    --_ods-nx-tile-motion: color, background-color, border-color, box-shadow, --_ods-nx-tile-shift;
+    translate: 0 var(--_ods-nx-tile-shift);
+  }
+  :where([data-ods-variant=zen] .ods-nx-tile-lift > a > span[aria-hidden=true]) {
+    translate: 0 calc(-1 * var(--_ods-nx-tile-shift));
+  }
+  @media (hover: hover) {
+    :where([data-ods-variant=zen] .ods-nx-tile-lift:hover) {
+      --_ods-nx-tile-shift: var(--_ods-nx-card-rise);
+    }
+  }
+  :where([data-ods-variant=zen] .ods-nx-tile-lift:active) {
+    --_ods-nx-tile-shift: var(--_ods-nx-button-press-shift);
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -445,6 +445,16 @@
     --_ods-nx-button-neutral-fill: transparent;
   }
 
+  :where([data-ods-variant=ink] .ods-nx-alert-solid) {
+    --_ods-nx-alert-close-color: var(--_ods-nx-alert-on, var(--ui-text-inverted));
+  }
+  :where([data-ods-variant=ink] .ods-nx-alert-solid > [data-slot=actions] > [data-slot=close]) {
+    --ui-text: var(--_ods-nx-alert-close-color);
+    --_ods-nx-action-text: var(--_ods-nx-alert-close-color);
+    --_ods-nx-action-wash: color-mix(in srgb, var(--_ods-nx-alert-close-color) 12%, transparent);
+    --_ods-nx-action-down: var(--_ods-nx-action-wash);
+  }
+
   /* The ruled line: heavier under the pointer, bold with focus, a wave on error, dashed when disabled. */
   :where([data-ods-variant=ink] [class*="nx-field-line,"]) {
     --_ods-nx-field-line-mask: var(--_ods-ink-rule) 0 0 / 100% 100% no-repeat;
@@ -455,12 +465,14 @@
     --_ods-nx-field-invalid-halo: 2px 3px 0 var(--_ods-ink-shade);
     --_ods-nx-combo-shadow: 2px 3px 0 var(--_ods-ink-shade);
   }
-  :where([data-ods-variant=ink] [class*="nx-field-line,"]:hover) {
-    --_ods-nx-field-line-height: 9px;
-    --_ods-nx-field-line-bottom: -4px;
-    --_ods-nx-field-shadow: 2px 3px 0 var(--_ods-ink-shade-strong);
-    --_ods-nx-field-invalid-halo: 2px 3px 0 var(--_ods-ink-shade-strong);
-    --_ods-nx-combo-shadow: 2px 3px 0 var(--_ods-ink-shade-strong);
+  @media (hover: hover) {
+    :where([data-ods-variant=ink] [class*="nx-field-line,"]:hover) {
+      --_ods-nx-field-line-height: 9px;
+      --_ods-nx-field-line-bottom: -4px;
+      --_ods-nx-field-shadow: 2px 3px 0 var(--_ods-ink-shade-strong);
+      --_ods-nx-field-invalid-halo: 2px 3px 0 var(--_ods-ink-shade-strong);
+      --_ods-nx-combo-shadow: 2px 3px 0 var(--_ods-ink-shade-strong);
+    }
   }
   :where([data-ods-variant=ink] [class*="nx-field-line,"]:has(> :is(input, textarea):read-only)) {
     --_ods-nx-field-line-paint: var(--ods-fg-muted);
@@ -507,9 +519,11 @@
     --_ods-nx-check-hover: 0 0 transparent;
     --_ods-nx-check-press: 0 0 transparent;
   }
-  :where([data-ods-variant=ink] :is([data-slot]:is([role=checkbox], [role=radio]), input.ods-native-checkbox[type=checkbox]):hover:not(:disabled)) {
-    --_ods-nx-check-box: var(--_ods-ink-box) 0 0 / 100% 100% no-repeat, linear-gradient(#0002, #0002) 50% / 60% 60% no-repeat;
-    --_ods-nx-check-ring-mask: var(--_ods-ink-ring) 0 0 / 100% 100% no-repeat, radial-gradient(#0002 55%, #0000 57%) 50% / 100% no-repeat;
+  @media (hover: hover) {
+    :where([data-ods-variant=ink] :is([data-slot]:is([role=checkbox], [role=radio]), input.ods-native-checkbox[type=checkbox]):hover:not(:disabled)) {
+      --_ods-nx-check-box: var(--_ods-ink-box) 0 0 / 100% 100% no-repeat, linear-gradient(#0002, #0002) 50% / 60% 60% no-repeat;
+      --_ods-nx-check-ring-mask: var(--_ods-ink-ring) 0 0 / 100% 100% no-repeat, radial-gradient(#0002 55%, #0000 57%) 50% / 100% no-repeat;
+    }
   }
   :where([data-ods-variant=ink] :is([data-slot][role=checkbox], input.ods-native-checkbox[type=checkbox]):active:not(:disabled)) {
     --_ods-nx-check-box: var(--_ods-ink-box) 0 0 / 100% 100% no-repeat, linear-gradient(#0004, #0004) 50% / 60% 60% no-repeat;
@@ -556,6 +570,12 @@
       --_ods-nx-separator-text: var(--ods-fg-strong);
       --_ods-nx-dialog-overlay: var(--ods-surface-1);
       --_ods-nx-panel-overlay: var(--ods-surface-1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where([data-ods-variant=ink]) {
+      --_ods-nx-motion-duration: 0ms;
     }
   }
 

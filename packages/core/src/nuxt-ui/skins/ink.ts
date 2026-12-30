@@ -1,6 +1,6 @@
 import type { NuxtUiSkin } from '../index.js'
 import { ROLE_COLORS, roleCompounds, roleVariants } from './roles.js'
-import { AREA_SIZES, CHECK_BASE, CHECK_LABEL, CHOICE_EDGE, CLOSE, COMBO, COMBO_TRIGGER, DISABLED, DISABLED_ITEM, FIELD_FRAME, FIELD_INVALID, FIELD_READONLY, FOCUS, FOCUS_EDGE, FORCED_ACTIVE, FORCED_CHECKED, FORCED_CURRENT, FORCED_DOT, FORCED_EDGE, FORCED_FILL, FORCED_ICON, FORCED_LINK_TAB_X, FORCED_LINK_TAB_Y, FORCED_MARK, FORCED_SWITCH, FORCED_TAB, FORCED_THUMB, FORCED_TRACK, ITEM_STATES, MARK, NOTE_CLOSE, PLAIN, PLAIN_DARK, PLAIN_HOVER, SQUARE, TABS_INSET_X, TABS_INSET_Y, TABS_PADDING, TAG_INPUT, TAG_SIZES } from './shared.js'
+import { AREA_SIZES, CHECK_BASE, CHECK_LABEL, CHOICE_EDGE, CLOSE, COMBO, COMBO_TRIGGER, DISABLED, DISABLED_ITEM, FIELD_FRAME, FIELD_INVALID, FIELD_READONLY, FLOAT, FOCUS, FOCUS_EDGE, FORCED_ACTIVE, FORCED_CHECKED, FORCED_CURRENT, FORCED_DOT, FORCED_EDGE, FORCED_FILL, FORCED_ICON, FORCED_LINK_TAB_X, FORCED_LINK_TAB_Y, FORCED_MARK, FORCED_SWITCH, FORCED_TAB, FORCED_THUMB, FORCED_TRACK, ITEM_STATES, MARK, NOTE_CLOSE, PANEL, PLAIN, PLAIN_DARK, PLAIN_HOVER, SQUARE, TABS_INSET_X, TABS_INSET_Y, TABS_PADDING, TAG_INPUT, TAG_SIZES } from './shared.js'
 
 // Ink variant skin: a paper notebook drawn with a pen. Variable-first, as `default.ts`: `ink.css` sets the
 // variables under [data-ods-variant=ink] and each class falls back to Nuxt UI's own value. A drawing is a
@@ -38,7 +38,7 @@ const LINED = ['outline', 'subtle', 'soft']
 
 // Menus, dialogs and notes: a drawn frame with its hatched shadow.
 const SHEET = '[border-image:var(--_ods-nx-popup-frame,none)] ring-[length:var(--_ods-nx-popup-ring,1px)]'
-const POPUP = `shadow-[shadow:var(--_ods-nx-popup-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))] bg-[color:var(--_ods-nx-popup-bg,var(--ui-bg))] rounded-[var(--_ods-nx-popup-radius,calc(var(--ui-radius)*1.5))] ${FORCED_EDGE} ${SHEET}`
+const POPUP = `${FLOAT} shadow-[shadow:var(--_ods-nx-popup-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))] bg-[color:var(--_ods-nx-popup-bg,var(--ui-bg))] rounded-[var(--_ods-nx-popup-radius,calc(var(--ui-radius)*1.5))] ${FORCED_EDGE} ${SHEET}`
 // A brush wash behind the row.
 const OPTION = `${DISABLED_ITEM} rounded-[var(--_ods-nx-item-frame-radius,0px)] before:[mask:var(--_ods-nx-option-wash,none)] min-h-[var(--_ods-nx-option-min-h,auto)] ${ITEM_STATES}`
 const MENU_WASH = `${DISABLED_ITEM} ${ITEM_STATES} rounded-[var(--_ods-nx-item-frame-radius,0px)] before:[mask:var(--_ods-nx-option-wash,none)]`
@@ -260,9 +260,8 @@ export const inkSkin: NuxtUiSkin = {
     },
     selectMenu: {
       slots: { value: WORDS, placeholder: WORDS, ...PICKER },
-      variants: { color: roleVariants(), size: COMBO_SIZES },
+      variants: { color: roleVariants(), size: COMBO_SIZES, variant: { outline: `${COMBO} ${COMBO_TRIGGER}` } },
       compoundVariants: [
-        { variant: 'outline', class: `${COMBO} ${COMBO_TRIGGER}` },
         { variant: LINED, class: `${LINE} ${FIELD_FOCUS}` },
         { variant: ['outline', 'subtle'], class: FIELD_RING },
         { color: 'error', highlight: true, class: LINE_INVALID },
@@ -270,18 +269,16 @@ export const inkSkin: NuxtUiSkin = {
     },
     inputMenu: {
       slots: { ...PICKER, tagsItemDeleteIcon: FORCED_ICON, tagsInput: TAG_INPUT },
-      variants: { color: roleVariants(), size: COMBO_SIZES },
+      variants: { color: roleVariants(), size: COMBO_SIZES, variant: { outline: COMBO } },
       compoundVariants: [
-        { variant: 'outline', class: COMBO },
         { variant: LINED, class: { root: LINE, base: FIELD_FOCUS } },
         { variant: ['outline', 'subtle'], class: { base: FIELD_RING } },
         { color: 'error', highlight: true, class: { root: LINE_INVALID } },
       ],
     },
     inputNumber: {
-      variants: { color: roleVariants(), size: { sm: 'min-h-[var(--_ods-nx-combo-h-sm,auto)]', md: 'min-h-[var(--_ods-nx-combo-h-md,auto)]', lg: 'min-h-[var(--_ods-nx-combo-h-lg,auto)]', xl: 'min-h-[var(--_ods-nx-combo-h-xl,auto)]' } },
+      variants: { color: roleVariants(), size: { sm: 'min-h-[var(--_ods-nx-combo-h-sm,auto)]', md: 'min-h-[var(--_ods-nx-combo-h-md,auto)]', lg: 'min-h-[var(--_ods-nx-combo-h-lg,auto)]', xl: 'min-h-[var(--_ods-nx-combo-h-xl,auto)]' }, variant: { outline: COMBO } },
       compoundVariants: [
-        { variant: 'outline', class: COMBO },
         { variant: LINED, class: { root: LINE, base: FIELD_FOCUS } },
         { variant: ['outline', 'subtle'], class: { base: FIELD_RING } },
         { color: 'error', highlight: true, class: { root: LINE_INVALID } },
@@ -409,7 +406,7 @@ export const inkSkin: NuxtUiSkin = {
       slots: { root: `rounded-[var(--_ods-nx-alert-radius,calc(var(--ui-radius)*2))] ${FORCED_EDGE} ${SIGN} ${NOTE_FRAME}`, icon: FORCED_ICON, close: NOTE_CLOSE },
       compoundVariants: [
         ...roleCompounds('root'),
-        { variant: 'solid', class: { root: NOTE_PATTERN } },
+        { variant: 'solid', class: { root: `ods-nx-alert-solid ${NOTE_PATTERN}` } },
         { variant: ['outline', 'subtle'], class: { root: NOTE_RING } },
         { color: ROLES, variant: 'solid', class: { root: 'bg-[color:var(--_ods-nx-alert-fill,var(--_ods-nx-role-ui))] text-[color:var(--_ods-nx-alert-on,var(--ui-text-inverted))]' } },
         {
@@ -417,7 +414,7 @@ export const inkSkin: NuxtUiSkin = {
           variant: 'subtle',
           class: { root: 'bg-[color:var(--_ods-nx-alert-soft,color-mix(in_oklab,var(--_ods-nx-role-ui)_10%,transparent))] text-[color:var(--_ods-nx-alert-tint,var(--_ods-nx-role-ui))] ring-[color:var(--_ods-nx-alert-stroke,color-mix(in_oklab,var(--_ods-nx-role-ui)_25%,transparent))]' },
         },
-        { color: 'neutral', variant: ['soft', 'subtle'], class: { root: 'bg-[color:var(--_ods-nx-alert-plain,var(--ui-bg-elevated))]' } },
+        { color: 'neutral', variant: ['soft', 'subtle'], class: { root: 'bg-[color:var(--_ods-nx-alert-plain,color-mix(in_oklab,var(--ui-bg-elevated)_50%,transparent))]' } },
       ],
     },
     toast: {
@@ -433,7 +430,7 @@ export const inkSkin: NuxtUiSkin = {
     pagination: { slots: { item: FORCED_CURRENT } },
     tooltip: {
       slots: {
-        content: `bg-[color:var(--_ods-nx-tooltip-bg,var(--ui-bg))] text-[color:var(--_ods-nx-tooltip-text,var(--ui-text-highlighted))] ring-[color:var(--_ods-nx-tooltip-stroke,var(--ui-border))] rounded-[var(--_ods-nx-tooltip-radius,var(--ui-radius))] shadow-[shadow:var(--_ods-nx-tooltip-shadow,0_1px_3px_0_rgb(0_0_0/0.1),0_1px_2px_-1px_rgb(0_0_0/0.1))] ${FORCED_EDGE}`,
+        content: `${FLOAT} bg-[color:var(--_ods-nx-tooltip-bg,var(--ui-bg))] text-[color:var(--_ods-nx-tooltip-text,var(--ui-text-highlighted))] ring-[color:var(--_ods-nx-tooltip-stroke,var(--ui-border))] rounded-[var(--_ods-nx-tooltip-radius,var(--ui-radius))] shadow-[shadow:var(--_ods-nx-tooltip-shadow,0_1px_3px_0_rgb(0_0_0/0.1),0_1px_2px_-1px_rgb(0_0_0/0.1))] ${FORCED_EDGE}`,
       },
     },
     popover: { slots: { content: POPUP } },
@@ -448,7 +445,7 @@ export const inkSkin: NuxtUiSkin = {
     },
     dropdownMenu: {
       slots: {
-        content: `bg-[color:var(--_ods-nx-menu-bg,var(--ui-bg))] ring-[color:var(--_ods-nx-menu-stroke,var(--ui-border))] rounded-[var(--_ods-nx-menu-radius,calc(var(--ui-radius)*1.5))] shadow-[shadow:var(--_ods-nx-menu-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))] ${FORCED_EDGE} ${SHEET}`,
+        content: `${FLOAT} bg-[color:var(--_ods-nx-menu-bg,var(--ui-bg))] ring-[color:var(--_ods-nx-menu-stroke,var(--ui-border))] rounded-[var(--_ods-nx-menu-radius,calc(var(--ui-radius)*1.5))] shadow-[shadow:var(--_ods-nx-menu-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))] ${FORCED_EDGE} ${SHEET}`,
         group: 'p-[var(--_ods-nx-menu-padding,--spacing(1))]',
         item: `before:rounded-[var(--_ods-nx-menu-item-radius,calc(var(--ui-radius)*1.5))] ${MENU_WASH}`,
         itemLeadingIcon: FORCED_ICON,
@@ -491,13 +488,13 @@ export const inkSkin: NuxtUiSkin = {
     },
     modal: {
       slots: {
-        content: `bg-[color:var(--_ods-nx-dialog-bg,var(--ui-bg))] divide-[color:var(--_ods-nx-dialog-divider,var(--ui-border))] ${FORCED_EDGE}`,
+        content: `${PANEL} bg-[color:var(--_ods-nx-dialog-bg,var(--ui-bg))] divide-[color:var(--_ods-nx-dialog-divider,var(--ui-border))] ${FORCED_EDGE}`,
         title: 'text-[color:var(--_ods-nx-dialog-title,var(--ui-text-highlighted))]',
         footer: 'gap-[var(--_ods-nx-dialog-actions-gap,--spacing(1.5))]',
         close: CLOSE,
       },
       variants: {
-        overlay: { true: { overlay: 'bg-[color:var(--_ods-nx-dialog-overlay,color-mix(in_oklab,var(--ui-bg-elevated)_75%,transparent))]' } },
+        overlay: { true: { overlay: `${PANEL} bg-[color:var(--_ods-nx-dialog-overlay,color-mix(in_oklab,var(--ui-bg-elevated)_75%,transparent))]` } },
         fullscreen: {
           false: { content: 'rounded-[var(--_ods-nx-dialog-radius,calc(var(--ui-radius)*2))] ring-[color:var(--_ods-nx-dialog-stroke,var(--ui-border))] shadow-[shadow:var(--_ods-nx-dialog-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))] [border-image:var(--_ods-nx-dialog-frame,none)] ring-[length:var(--_ods-nx-popup-ring,1px)]' },
         },
@@ -506,8 +503,8 @@ export const inkSkin: NuxtUiSkin = {
     // A side sheet shows the one frame edge that crosses the page; the others are drawn off screen.
     slideover: {
       slots: {
-        overlay: 'bg-[color:var(--_ods-nx-panel-overlay,color-mix(in_oklab,var(--ui-bg-elevated)_75%,transparent))]',
-        content: `sm:ring-[length:var(--_ods-nx-slideover-ring,1px)] sm:shadow-[shadow:var(--_ods-nx-panel-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))] ${FORCED_EDGE}`,
+        overlay: `${PANEL} bg-[color:var(--_ods-nx-panel-overlay,color-mix(in_oklab,var(--ui-bg-elevated)_75%,transparent))]`,
+        content: `${PANEL} sm:ring-[length:var(--_ods-nx-slideover-ring,1px)] sm:shadow-[shadow:var(--_ods-nx-panel-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))] ${FORCED_EDGE}`,
         footer: 'gap-[var(--_ods-nx-slideover-gap,--spacing(1.5))]',
         close: CLOSE,
       },

@@ -37,6 +37,10 @@ export const AREA_SIZES = {
 // The close button takes the height of the controls: it stays level with the title, and a one-line note keeps its height.
 export const CLOSE = 'top-[var(--_ods-nx-dialog-close-top,--spacing(4))]'
 export const NOTE_CLOSE = 'my-[var(--_ods-nx-note-close-my,0px)]'
+
+export const FLOAT = '[&[data-state]]:[animation-duration:var(--_ods-nx-motion-duration,100ms)]'
+export const PANEL = '[&[data-state]]:[animation-duration:var(--_ods-nx-motion-duration,200ms)]'
+
 // A field that holds several tags grows from the height of the others.
 export const TAG_SIZES = {
   sm: { base: 'min-h-[var(--_ods-nx-combo-h-sm,auto)]' },
