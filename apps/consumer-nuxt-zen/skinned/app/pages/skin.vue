@@ -56,7 +56,14 @@ const Inside = () => h('div', { 'data-inside': '', 'class': 'grid justify-items-
         <UInputTags :size="s" placeholder="Typography" aria-label="Typography" class="w-40" />
         <UButton :size="s" class="max-w-20" color="neutral" variant="outline">Typography</UButton>
       </div>
-      <div v-for="s in sizes" :key="s" :data-line="s" class="flex flex-wrap items-start gap-3">
+      <div v-for="s in (['sm', 'md', 'lg'] as const)" :key="s" :data-tags="s" :inert="s !== 'md'" class="flex flex-wrap items-start gap-3">
+        <UInput :size="s" aria-label="Field" class="w-64" />
+        <UInputMenu multiple :size="s" :items="['Oak', 'Linen']" :default-value="['Oak', 'Linen']" aria-label="Tags" class="w-64" />
+        <UInputTags :size="s" :default-value="['Oak', 'Linen']" aria-label="Tags" class="w-64" />
+        <UInputMenu multiple :size="s" :items="['Oak', 'Linen', 'Cotton']" :default-value="['Oak', 'Linen', 'Cotton']" aria-label="Tags" class="w-48" />
+        <UInputTags :size="s" :default-value="['Oak', 'Linen', 'Cotton']" aria-label="Tags" class="w-44" />
+      </div>
+      <div v-for="s in sizes" :key="s" :data-line="s" :inert="s !== 'md'" class="flex flex-wrap items-start gap-3">
         <UInput :size="s" model-value="One line" aria-label="Line" class="w-32" />
         <UInput :size="s" placeholder="One line" variant="soft" aria-label="Line" class="w-32" />
         <UTextarea :size="s" :rows="1" model-value="One line" aria-label="Line" class="w-32" />

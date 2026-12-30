@@ -130,7 +130,7 @@ test('a property the shared strings cover is spelled with them in every skin (sh
   }
   // The default skin is built from them: every shared class appears in it, except the rows, the one-row text areas, the open buttons, the combined fields, the choice cards and the close buttons only ink and zen draw.
   const used = new Set(classes(SKINS.default).map(([, c]) => c))
-  const rows = new Set(all([SHARED.AREA_SIZES, SHARED.ITEM_STATES, SHARED.MARK, SHARED.PLAIN, SHARED.PLAIN_DARK, SHARED.PLAIN_HOVER, SHARED.COMBO, SHARED.COMBO_TRIGGER, SHARED.CHOICE_EDGE, SHARED.TAG_SIZES, SHARED.CLOSE, SHARED.NOTE_CLOSE]))
+  const rows = new Set(all([SHARED.AREA_SIZES, SHARED.ITEM_STATES, SHARED.MARK, SHARED.PLAIN, SHARED.PLAIN_DARK, SHARED.PLAIN_HOVER, SHARED.COMBO, SHARED.COMBO_TRIGGER, SHARED.CHOICE_EDGE, SHARED.TAG_INPUT, SHARED.TAG_SIZES, SHARED.CLOSE, SHARED.NOTE_CLOSE]))
   for (const c of sharedTokens) assert.ok(used.has(c) || rows.has(c), `shared class ${c} is unused by the default skin`)
 })
 

@@ -1,6 +1,6 @@
 import type { NuxtUiSkin } from '../index.js'
 import { ROLE_COLORS, roleCompounds, roleVariants } from './roles.js'
-import { AREA_SIZES, CHECK_BASE, CHECK_LABEL, CHOICE_EDGE, CLOSE, COMBO, COMBO_TRIGGER, DISABLED, DISABLED_ITEM, FIELD_FRAME, FIELD_INVALID, FIELD_READONLY, FOCUS, FOCUS_EDGE, FORCED_ACTIVE, FORCED_CHECKED, FORCED_CURRENT, FORCED_DOT, FORCED_EDGE, FORCED_FILL, FORCED_ICON, FORCED_LINK_TAB_X, FORCED_LINK_TAB_Y, FORCED_MARK, FORCED_SWITCH, FORCED_TAB, FORCED_THUMB, FORCED_TRACK, ITEM_STATES, MARK, NOTE_CLOSE, PLAIN, PLAIN_DARK, PLAIN_HOVER, SQUARE, TABS_INSET_X, TABS_INSET_Y, TABS_PADDING, TAG_SIZES } from './shared.js'
+import { AREA_SIZES, CHECK_BASE, CHECK_LABEL, CHOICE_EDGE, CLOSE, COMBO, COMBO_TRIGGER, DISABLED, DISABLED_ITEM, FIELD_FRAME, FIELD_INVALID, FIELD_READONLY, FOCUS, FOCUS_EDGE, FORCED_ACTIVE, FORCED_CHECKED, FORCED_CURRENT, FORCED_DOT, FORCED_EDGE, FORCED_FILL, FORCED_ICON, FORCED_LINK_TAB_X, FORCED_LINK_TAB_Y, FORCED_MARK, FORCED_SWITCH, FORCED_TAB, FORCED_THUMB, FORCED_TRACK, ITEM_STATES, MARK, NOTE_CLOSE, PLAIN, PLAIN_DARK, PLAIN_HOVER, SQUARE, TABS_INSET_X, TABS_INSET_Y, TABS_PADDING, TAG_INPUT, TAG_SIZES } from './shared.js'
 
 // Zen variant skin. Variable-first, as `default.ts`: unprefixed classes read
 // `--_ods-nx-<component>-<property>` with Nuxt UI's own value as fallback; `zen.css` sets the variables
@@ -256,7 +256,7 @@ export const zenSkin: NuxtUiSkin = {
       compoundVariants: [{ variant: 'outline', class: `${COMBO} ${COMBO_TRIGGER} ${COMBO_LIFT}` }, ...COMBO_ERROR],
     },
     inputMenu: {
-      slots: { leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON, content: POPUP, ...OPTIONS, tagsItemDeleteIcon: FORCED_ICON },
+      slots: { leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON, content: POPUP, ...OPTIONS, tagsItemDeleteIcon: FORCED_ICON, tagsInput: TAG_INPUT },
       variants: { size: { sm: { base: 'min-h-[var(--_ods-nx-combo-h-sm,auto)]' }, md: { base: 'min-h-[var(--_ods-nx-combo-h-md,auto)]', item: OPTION_SIZE }, lg: { base: 'min-h-[var(--_ods-nx-combo-h-lg,auto)]' } } },
       compoundVariants: [{ variant: 'outline', class: `${COMBO} ${COMBO_LIFT}` }, ...COMBO_ERROR],
     },
@@ -264,7 +264,7 @@ export const zenSkin: NuxtUiSkin = {
       variants: { size: { sm: 'min-h-[var(--_ods-nx-combo-h-sm,auto)]', md: 'min-h-[var(--_ods-nx-combo-h-md,auto)]', lg: 'min-h-[var(--_ods-nx-combo-h-lg,auto)]' } },
       compoundVariants: [{ variant: 'outline', class: `${COMBO} ${COMBO_LIFT}` }, ...COMBO_ERROR],
     },
-    inputTags: { slots: { leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON, itemDeleteIcon: FORCED_ICON }, variants: { size: TAG_SIZES, variant: { outline: `${COMBO} ${COMBO_LIFT}` } }, compoundVariants: [{ color: 'error', highlight: true, class: WELL_INVALID }] },
+    inputTags: { slots: { leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON, itemDeleteIcon: FORCED_ICON, input: TAG_INPUT }, variants: { size: TAG_SIZES, variant: { outline: `${COMBO} ${COMBO_LIFT}` } }, compoundVariants: [{ color: 'error', highlight: true, class: WELL_INVALID }] },
     inputDate: { slots: { leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON }, ...WELLS },
     inputTime: { slots: { leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON }, ...WELLS },
     pinInput: { ...WELLS, slots: { base: 'rounded-[var(--_ods-nx-pin-radius,calc(var(--ui-radius)*1.5))]' }, compoundVariants: [{ variant: 'outline', class: WELL.replace(/ rounded-\S+/, '') }, WELLS.compoundVariants[1]] },

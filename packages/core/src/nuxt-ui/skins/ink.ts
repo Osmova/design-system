@@ -1,6 +1,6 @@
 import type { NuxtUiSkin } from '../index.js'
 import { ROLE_COLORS, roleCompounds, roleVariants } from './roles.js'
-import { AREA_SIZES, CHECK_BASE, CHECK_LABEL, CHOICE_EDGE, CLOSE, COMBO, COMBO_TRIGGER, DISABLED, DISABLED_ITEM, FIELD_FRAME, FIELD_INVALID, FIELD_READONLY, FOCUS, FOCUS_EDGE, FORCED_ACTIVE, FORCED_CHECKED, FORCED_CURRENT, FORCED_DOT, FORCED_EDGE, FORCED_FILL, FORCED_ICON, FORCED_LINK_TAB_X, FORCED_LINK_TAB_Y, FORCED_MARK, FORCED_SWITCH, FORCED_TAB, FORCED_THUMB, FORCED_TRACK, ITEM_STATES, MARK, NOTE_CLOSE, PLAIN, PLAIN_DARK, PLAIN_HOVER, SQUARE, TABS_INSET_X, TABS_INSET_Y, TABS_PADDING, TAG_SIZES } from './shared.js'
+import { AREA_SIZES, CHECK_BASE, CHECK_LABEL, CHOICE_EDGE, CLOSE, COMBO, COMBO_TRIGGER, DISABLED, DISABLED_ITEM, FIELD_FRAME, FIELD_INVALID, FIELD_READONLY, FOCUS, FOCUS_EDGE, FORCED_ACTIVE, FORCED_CHECKED, FORCED_CURRENT, FORCED_DOT, FORCED_EDGE, FORCED_FILL, FORCED_ICON, FORCED_LINK_TAB_X, FORCED_LINK_TAB_Y, FORCED_MARK, FORCED_SWITCH, FORCED_TAB, FORCED_THUMB, FORCED_TRACK, ITEM_STATES, MARK, NOTE_CLOSE, PLAIN, PLAIN_DARK, PLAIN_HOVER, SQUARE, TABS_INSET_X, TABS_INSET_Y, TABS_PADDING, TAG_INPUT, TAG_SIZES } from './shared.js'
 
 // Ink variant skin: a paper notebook drawn with a pen. Variable-first, as `default.ts`: `ink.css` sets the
 // variables under [data-ods-variant=ink] and each class falls back to Nuxt UI's own value. A drawing is a
@@ -268,7 +268,7 @@ export const inkSkin: NuxtUiSkin = {
       ],
     },
     inputMenu: {
-      slots: { ...PICKER, tagsItemDeleteIcon: FORCED_ICON },
+      slots: { ...PICKER, tagsItemDeleteIcon: FORCED_ICON, tagsInput: TAG_INPUT },
       variants: { color: roleVariants(), size: COMBO_SIZES },
       compoundVariants: [
         { variant: 'outline', class: COMBO },
@@ -287,7 +287,7 @@ export const inkSkin: NuxtUiSkin = {
       ],
     },
     inputTags: {
-      slots: { leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON, itemDeleteIcon: FORCED_ICON },
+      slots: { leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON, itemDeleteIcon: FORCED_ICON, input: TAG_INPUT },
       // The frame is under Nuxt UI's highlight and error lines, which the other variants keep.
       variants: { color: roleVariants(), size: TAG_SIZES, variant: { outline: COMBO } },
       compoundVariants: [

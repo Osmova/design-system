@@ -400,6 +400,22 @@ for (const variant of ['zen', 'ink'] as const) {
         for (const look of looks.slice(1)) expect.soft(look, `${size} tags beside a field`).toEqual(looks[0])
       }
 
+      // Two tags on one line keep the height of a field and sit in its middle, with the input beside them; a second line of tags makes it grow.
+      for (const row of await page.locator('[data-tags]').all()) {
+        const size = await row.getAttribute('data-tags')
+        const [field, ...tagged] = await row.evaluate((el) => [...el.children].map((root) => {
+          const box = root.getBoundingClientRect()
+          const parts = [...root.querySelectorAll('[data-slot=tagsItem], [data-slot=item], input:not([aria-hidden=true])')].map((part) => part.getBoundingClientRect())
+          return { height: Math.round(box.height), lines: new Set(parts.map((part) => Math.round(part.top + part.height / 2))).size, above: Math.min(...parts.map((part) => part.top)) - box.top, below: box.bottom - Math.max(...parts.map((part) => part.bottom)) }
+        }))
+        expect(tagged).toHaveLength(4)
+        for (const [i, { height, lines, above, below }] of tagged.entries()) {
+          if (i < 2) expect.soft([lines, height], `${size} tags ${i}: one line`).toEqual([1, field!.height])
+          else expect.soft([lines, height > field!.height], `${size} tags ${i}: two lines`).toEqual([2, true])
+          expect.soft(Math.abs(above - below), `${size} tags ${i}: centred`).toBeLessThanOrEqual(1)
+        }
+      }
+
       // One line of text sits in the middle of its field: 1px of difference at most between the room above and below it.
       const lines = await page.locator('[data-line]').evaluateAll((rows) => rows.flatMap((row) => [...row.children].flatMap((field) => {
         const name = `${row.getAttribute('data-line')} ${field.outerHTML.match(/data-slot="[^"]+"|id="[^"]+"/)?.[0]} ${[...row.children].indexOf(field)}`
@@ -865,13 +881,13 @@ for (const scheme of SCHEMES) {
     expect(await against(await style(page.locator('#s-switch'), 'border-top-color')), 'switch').toBeGreaterThanOrEqual(3)
     const seen = new Set<string>()
     await page.locator('body').press('Tab')
-    for (let i = 0; i < 180; i++) {
+    for (let i = 0; i < 220; i++) {
       const at = page.locator(':focus')
       if (!await at.count()) break
       await settle(page)
       const name = await at.evaluate((el) => (el as HTMLElement).dataset.button ?? (el.getAttribute('role') === 'tab' ? 'tab' : el.id || el.tagName))
-      // A linked field and a field of tags draw it around the whole field.
-      const frame = name === 's-linked' || await at.evaluate((el) => el.matches('[data-slot=root] > input[data-slot=input]')) ? at.locator('..') : at
+      // A linked field, a field of tags, a date and a time draw it around the whole field.
+      const frame = name === 's-linked' || await at.evaluate((el) => el.matches('[data-slot=root] > input[data-slot=input], [data-slot=segment]')) ? at.locator('..') : at
       const [line, width, colour] = [await style(frame, 'outline-style'), parseFloat(await style(frame, 'outline-width')), await style(frame, 'outline-color')]
       expect.soft([line, width >= 2], `${name}: outline`).toEqual(['solid', true])
       expect.soft(await against(colour), `${name}: outline contrast`).toBeGreaterThanOrEqual(3)

@@ -81,6 +81,7 @@
     --_ods-nx-combo-h-sm: var(--ods-field-size-sm);
     --_ods-nx-combo-h-md: var(--ods-field-size-md);
     --_ods-nx-combo-h-lg: var(--ods-field-size-lg);
+    --_ods-nx-tag-input-min: 3rem;
 
     --_ods-nx-disabled-opacity: 0.6;
     --_ods-nx-check-radius: 4px;
@@ -557,6 +558,15 @@
       --_ods-nx-nav-wash: none;
       --_ods-nx-nav-stroke: none;
       --_ods-nx-tabs-stroke: none;
+    }
+  }
+
+  /* The input of a tag field is as wide as its text, and goes to a new line only when that text needs it. */
+  @supports (field-sizing: content) {
+    :where([data-ods-variant=ink]) {
+      --_ods-nx-tag-input-min: 1rem;
+      --_ods-nx-tag-input-basis: auto;
+      --_ods-nx-tag-input-sizing: content;
     }
   }
 }

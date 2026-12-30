@@ -50,7 +50,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - **One-row text areas in the Zen and Ink skins of Nuxt UI** — a `UTextarea` with `:rows="1"` is as high as the button of its size, with a
   mouse and on touch, and grows by whole lines with `autoresize`. An autoresizing one that starts with more rows takes the same padding.
 - **Tag fields, close buttons and menu rows in the Zen and Ink skins of Nuxt UI** — `UInputTags` has the frame and the height of the other
-  fields. The close button of a dialog, slideover, toast or alert is level with the title, and a one-line toast or alert is 52px high again.
+  fields. One line of tags, there and in a multiple `UInputMenu`, keeps that height: the empty input stays beside them, and a second line makes the
+  field grow. The close button of a dialog, slideover, toast or alert is level with the title, and a one-line toast or alert is 52px high again.
   Ink keeps the words of a menu or list row in its middle, and no longer cuts the tails of the letters in a select or a small button.
 - **`--ui-border-accented` in zen** is a step darker than `--ui-border` (lighter in dark): they were the same colour, so `hover:border-accented` did not show.
 - **Slideover in the Nuxt UI Zen skin** — the page behind it now takes zen's veil, as behind a dialog.
