@@ -244,7 +244,7 @@
   @each $step, $level in (2: --ods-shadow-sm, 4: --ods-shadow-sm, 8: --_ods-zen-lift-3, 16: --_ods-zen-lift-3, 28: --ods-shadow-md, 64: --ods-shadow-lg) {
     $d: map.set($d, '--ods-shadow-#{$step}', 'var(#{$level})');
   }
-  @each $level in lift-2, lift-3, lift-4, inset, press {
+  @each $level in lift-2, lift-3, lift-4, inset, inset-lift, press {
     $d: map.set($d, '--_ods-zen-#{$level}', '#{map.get($values, $level)}');
   }
   // A raised face under the pointer: a little lighter.

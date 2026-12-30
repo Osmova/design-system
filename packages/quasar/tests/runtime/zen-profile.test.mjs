@@ -241,7 +241,7 @@ test('with the compatibility grammar removed the Zen field still paints its own 
   const css = compile(zenProgram())
   for (const expected of [
     /\.q-field__control\{[^}]*background:var\(--ods-control-fill-default\)/,
-    /\.q-field__control:hover\{background:var\(--ods-control-fill-default\)\}/,
+    /\.q-field__control:hover\{background:var\(--ods-control-fill-default\);box-shadow:var\(--_ods-zen-sink, ?var\(--_ods-zen-inset-lift\)\)\}/,
     /\.q-field--focused \.q-field__control\{[^}]*background:var\(--ods-control-fill-default\)/,
   ]) assert.match(css, expected)
 })
@@ -263,9 +263,14 @@ for (const dark of [false, true]) {
       assert.ok(scope[lift], `${lift} is emitted`)
       assert.doesNotMatch(scope[lift], /inset/, `${lift} lifts`)
     }
-    for (const recess of ['--_ods-zen-inset', '--_ods-zen-press']) {
+    for (const recess of ['--_ods-zen-inset', '--_ods-zen-inset-lift', '--_ods-zen-press']) {
       assert.ok(scope[recess], `${recess} is emitted`)
       for (const layer of selectorList(scope[recess])) assert.match(layer, /inset/, `${recess} recesses: ${layer}`)
+    }
+    // Quiet at rest, clearly stronger under the pointer.
+    const strength = (name) => Math.max(...[...scope[name].matchAll(/zen-shade\),\s*([\d.]+)\)/g)].map((m) => Number(m[1])))
+    for (const [rest, over] of [['--ods-shadow-sm', '--_ods-zen-lift-2'], ['--_ods-zen-lift-3', '--_ods-zen-lift-4'], ['--_ods-zen-inset', '--_ods-zen-inset-lift']]) {
+      assert.ok(strength(over) >= strength(rest) * 1.3, `${over} ${strength(over)} against ${rest} ${strength(rest)}`)
     }
   })
 }

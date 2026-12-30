@@ -24,7 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Changed
 
-- **Zen has a new look**, in Quasar and Nuxt UI: raised, sunken and floating shapes with soft shadows, on a warm light grey or a dark graphite
+- **Zen has a new look**, in Quasar and Nuxt UI: raised, sunken and floating shapes with soft shadows, light at rest and clearly stronger under the pointer, on a warm light grey or a dark graphite
   without yellow, green or brown. The main colour is a slate blue, flat; controls have a radius of 15px and cards 20px. Nothing has a line at
   rest but checkboxes, radios and switches; increased contrast and forced colours draw every edge. The coral marks, the honey
   washes, the satin of the main button and the gradient behind the page are gone.

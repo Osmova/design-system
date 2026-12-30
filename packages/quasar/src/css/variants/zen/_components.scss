@@ -18,6 +18,7 @@ $lift-3: var(--_ods-zen-lift-3);
 $lift-4: var(--ods-shadow-lg);
 $lift-5: var(--ods-shadow-md);
 $well: var(--_ods-zen-sink, var(--_ods-zen-inset));
+$well-lift: var(--_ods-zen-sink, var(--_ods-zen-inset-lift));
 $face: $raised;
 $key: $lift-1;
 // What floats sits a tone above the cards.
@@ -130,7 +131,7 @@ $ease: var(--ods-motion-fast);
   #{$zen} .ods-pin .q-field { --ods-field-padding-inline: 0; }
   #{$zen} .q-field--auto-height .q-field__native { min-height: calc(var(--ods-field-height) - 2 * var(--ods-border-width-control)); }
   #{$zen} .q-textarea .q-field__native { scrollbar-width: thin; scrollbar-color: var(--ods-stroke-strong) transparent; }
-  #{$zen} .q-field__control:hover { background: #{$field-fill}; }
+  #{$zen} .q-field__control:hover { background: #{$field-fill}; box-shadow: #{$well-lift}; }
   #{$zen} .q-field__control::before,
   #{$zen} .q-field__control::after { content: none; }
   #{$zen} .q-field--focused .q-field__control {
@@ -280,7 +281,7 @@ $ease: var(--ods-motion-fast);
   #{$zen} .q-slider .q-slider__track { isolation: isolate; }
   #{$zen} .q-slider .q-slider__selection { z-index: 1; border-radius: var(--ods-radius-full); }
   #{$zen} .q-slider .q-slider__markers { color: color-mix(in srgb, var(--ods-stroke-strong) 60%, transparent); }
-  #{$zen} .q-slider .q-slider__thumb { border: 1px solid var(--_ods-zen-thumb-edge); background: var(--_ods-zen-thumb); box-shadow: #{$lift-2}; }
+  #{$zen} .q-slider .q-slider__thumb { border: 1px solid var(--_ods-zen-thumb-edge); background: var(--_ods-zen-thumb); box-shadow: #{$lift-1}; }
   #{$zen} .q-slider .q-slider__thumb-shape path { fill: transparent; }
   #{$zen} .q-slider .q-slider__text-container { border-radius: var(--ods-radius-full); padding-inline: 0.625rem; }
   // On a painted surface the ring moves inside the thumb face, away from the well and the fill.
@@ -355,6 +356,7 @@ $ease: var(--ods-motion-fast);
 @mixin blocks {
   // Blocks are raised sheets; a nested block is a flat tone instead of a second shadow.
   #{$zen} :is(.q-card, .ods-card, .ods-tile, .ods-settings-card, .q-stepper, .q-uploader, .q-editor, .q-splitter, .q-date, .q-time, .q-color-picker) { border: 1px solid #{$rest-edge}; border-radius: var(--ods-radius-lg); background: #{$face}; box-shadow: #{$lift-3}; }
+  #{$zen} .q-card:where(.cursor-pointer, a, [tabindex='0']):where(:hover) { background: var(--ods-bg-card-hover); box-shadow: var(--_ods-zen-lift-4); }
   #{$zen} .q-color-picker__header-tabs { border-color: transparent; border-radius: 0; box-shadow: none; }
   #{$zen} .q-color-picker__header-banner { background: #{$raised}; }
   #{$zen} .q-uploader__file { overflow: hidden; }
@@ -608,7 +610,7 @@ $ease: var(--ods-motion-fast);
   #{$zen} .q-notification[class*='bg-'] { border-color: transparent; }
   #{$zen} .q-notification:not([class*='bg-']) .q-notification__message { color: var(--ods-fg-default); }
   // Tooltips invert into a quiet ink pill.
-  #{$zen} .q-tooltip { border: 1px solid transparent; border-radius: var(--ods-radius-md); background: var(--ods-fg-strong); color: #{$raised}; box-shadow: #{$lift-2}; backdrop-filter: none; }
+  #{$zen} .q-tooltip { border: 1px solid transparent; border-radius: var(--ods-radius-md); background: var(--ods-fg-strong); color: #{$raised}; box-shadow: #{$lift-5}; backdrop-filter: none; }
 }
 
 // Frosted panes float over content; without blur, or when the user asks for less, they stay opaque.
@@ -721,7 +723,7 @@ $ease: var(--ods-motion-fast);
     --_ods-zen-row-end: 0;
     --ods-backdrop: var(--ods-surface-1);
     @each $depth in '--ods-shadow-xs', '--ods-shadow-sm', '--ods-shadow-md', '--ods-shadow-lg', '--_ods-zen-lift-2', '--_ods-zen-lift-3', '--_ods-zen-lift-4',
-      '--_ods-zen-inset', '--_ods-zen-painted-sink', '--_ods-zen-press' { #{$depth}: 0 0 transparent; }
+      '--_ods-zen-inset', '--_ods-zen-inset-lift', '--_ods-zen-painted-sink', '--_ods-zen-press' { #{$depth}: 0 0 transparent; }
   }
   // What the grammar draws without a depth token.
   #{$reading} :is(.q-btn, .q-field__control, .q-stepper__dot, .q-toggle .q-toggle__inner--truthy .q-toggle__track) { box-shadow: none; transform: none; }

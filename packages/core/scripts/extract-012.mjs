@@ -33,7 +33,7 @@ export const MODULES = [
 // Changed here on purpose since that release, so kept as it is and left out of --diff: the zen module, unless an overlay names it,
 // the leaves below (from the released node, or undefined, and the current one), and Sass between `// own:` and `// end own` lines.
 const OWN_MODULES = ['variants/_zen.scss']
-const swap = (text) => text.replace(' sage,', ' focus, hover, shade,').replace(' lift-3,', ' lift-3, lift-4,')
+const swap = (text) => text.replace(' sage,', ' focus, hover, shade,').replace(' lift-3,', ' lift-3, lift-4,').replace(' inset,', ' inset, inset-lift,')
 const OWN_LEAVES = {
   '_default.scss': { kinds: (released, current) => current },
   'variants/_index.scss': { 'scheme-params': (released) => ({ ...released, $value: swap(released.$value), $extensions: { ods: { ...released.$extensions.ods, sass: swap(released.$extensions.ods.sass) } } }) },

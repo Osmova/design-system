@@ -56,6 +56,20 @@ const Inside = () => h('div', { 'data-inside': '', 'class': 'grid justify-items-
         <UInputTags :size="s" placeholder="Typography" aria-label="Typography" class="w-40" />
         <UButton :size="s" class="max-w-20" color="neutral" variant="outline">Typography</UButton>
       </div>
+      <div v-for="s in sizes" :key="s" :data-line="s" class="flex flex-wrap items-start gap-3">
+        <UInput :size="s" model-value="One line" aria-label="Line" class="w-32" />
+        <UInput :size="s" placeholder="One line" variant="soft" aria-label="Line" class="w-32" />
+        <UTextarea :size="s" :rows="1" model-value="One line" aria-label="Line" class="w-32" />
+        <UTextarea :size="s" :rows="1" autoresize placeholder="One line" aria-label="Line" class="w-32" />
+        <USelect :size="s" :items="['One line']" default-value="One line" aria-label="Line" class="w-32" />
+        <USelectMenu :size="s" :items="['One line']" default-value="One line" aria-label="Line" class="w-32" />
+        <UInputMenu :size="s" :items="['One line']" default-value="One line" aria-label="Line" class="w-32" />
+        <UInputNumber :size="s" :default-value="1" aria-label="Line" class="w-32" />
+        <UInputTags :size="s" placeholder="One line" aria-label="Line" class="w-40" />
+        <UInputDate :size="s" aria-label="Line" />
+        <UInputTime :size="s" aria-label="Line" />
+        <UPinInput :size="s" :length="2" :default-value="['1', '2']" aria-label="Line" />
+      </div>
       <div class="flex flex-wrap items-start gap-3">
         <UButton id="s-line-toast" @click="toast.add({ title: 'Typography', duration: 0 })">One line</UButton>
         <UModal title="Typography"><UButton id="s-line-modal">One line</UButton><template #body>Text</template></UModal>

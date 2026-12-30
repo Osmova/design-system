@@ -276,37 +276,37 @@
       "light": {
         "shadow-sm": {
           "$type": "string",
-          "$value": "\"0 1px 2px rgba(var(--_ods-zen-shade), 0.17), 0 4px 9px -2px rgba(var(--_ods-zen-shade), 0.2)\"",
+          "$value": "\"0 1px 2px rgba(var(--_ods-zen-shade), 0.12), 0 3px 7px -2px rgba(var(--_ods-zen-shade), 0.15)\"",
           "$extensions": {
             "ods": {
-              "sass": "\"0 1px 2px rgba(var(--_ods-zen-shade), 0.17), 0 4px 9px -2px rgba(var(--_ods-zen-shade), 0.2)\""
+              "sass": "\"0 1px 2px rgba(var(--_ods-zen-shade), 0.12), 0 3px 7px -2px rgba(var(--_ods-zen-shade), 0.15)\""
             }
           }
         },
         "lift-2": {
           "$type": "string",
-          "$value": "\"0 1px 3px rgba(var(--_ods-zen-shade), 0.17), 0 8px 16px -4px rgba(var(--_ods-zen-shade), 0.28)\"",
+          "$value": "\"0 2px 4px rgba(var(--_ods-zen-shade), 0.18), 0 12px 22px -5px rgba(var(--_ods-zen-shade), 0.36)\"",
           "$extensions": {
             "ods": {
-              "sass": "\"0 1px 3px rgba(var(--_ods-zen-shade), 0.17), 0 8px 16px -4px rgba(var(--_ods-zen-shade), 0.28)\""
+              "sass": "\"0 2px 4px rgba(var(--_ods-zen-shade), 0.18), 0 12px 22px -5px rgba(var(--_ods-zen-shade), 0.36)\""
             }
           }
         },
         "lift-3": {
           "$type": "string",
-          "$value": "\"0 1px 2px rgba(var(--_ods-zen-shade), 0.13), 0 10px 22px -6px rgba(var(--_ods-zen-shade), 0.22)\"",
+          "$value": "\"0 1px 2px rgba(var(--_ods-zen-shade), 0.1), 0 8px 18px -6px rgba(var(--_ods-zen-shade), 0.17)\"",
           "$extensions": {
             "ods": {
-              "sass": "\"0 1px 2px rgba(var(--_ods-zen-shade), 0.13), 0 10px 22px -6px rgba(var(--_ods-zen-shade), 0.22)\""
+              "sass": "\"0 1px 2px rgba(var(--_ods-zen-shade), 0.1), 0 8px 18px -6px rgba(var(--_ods-zen-shade), 0.17)\""
             }
           }
         },
         "lift-4": {
           "$type": "string",
-          "$value": "\"0 2px 4px rgba(var(--_ods-zen-shade), 0.13), 0 18px 32px -8px rgba(var(--_ods-zen-shade), 0.32)\"",
+          "$value": "\"0 3px 6px rgba(var(--_ods-zen-shade), 0.15), 0 22px 38px -9px rgba(var(--_ods-zen-shade), 0.4)\"",
           "$extensions": {
             "ods": {
-              "sass": "\"0 2px 4px rgba(var(--_ods-zen-shade), 0.13), 0 18px 32px -8px rgba(var(--_ods-zen-shade), 0.32)\""
+              "sass": "\"0 3px 6px rgba(var(--_ods-zen-shade), 0.15), 0 22px 38px -9px rgba(var(--_ods-zen-shade), 0.4)\""
             }
           }
         },
@@ -330,10 +330,19 @@
         },
         "inset": {
           "$type": "string",
-          "$value": "\"inset 0 2px 5px rgba(var(--_ods-zen-shade), 0.22), inset 0 0 0 1px rgba(var(--_ods-zen-shade), 0.08)\"",
+          "$value": "\"inset 0 1px 3px rgba(var(--_ods-zen-shade), 0.16), inset 0 0 0 1px rgba(var(--_ods-zen-shade), 0.08)\"",
           "$extensions": {
             "ods": {
-              "sass": "\"inset 0 2px 5px rgba(var(--_ods-zen-shade), 0.22), inset 0 0 0 1px rgba(var(--_ods-zen-shade), 0.08)\""
+              "sass": "\"inset 0 1px 3px rgba(var(--_ods-zen-shade), 0.16), inset 0 0 0 1px rgba(var(--_ods-zen-shade), 0.08)\""
+            }
+          }
+        },
+        "inset-lift": {
+          "$type": "string",
+          "$value": "\"inset 0 2px 5px rgba(var(--_ods-zen-shade), 0.24), inset 0 0 0 1px rgba(var(--_ods-zen-shade), 0.24)\"",
+          "$extensions": {
+            "ods": {
+              "sass": "\"inset 0 2px 5px rgba(var(--_ods-zen-shade), 0.24), inset 0 0 0 1px rgba(var(--_ods-zen-shade), 0.24)\""
             }
           }
         },
@@ -350,37 +359,37 @@
       "dark": {
         "shadow-sm": {
           "$type": "string",
-          "$value": "\"0 1px 2px rgba(var(--_ods-zen-shade), 0.45), 0 4px 10px -1px rgba(var(--_ods-zen-shade), 0.5)\"",
+          "$value": "\"0 1px 2px rgba(var(--_ods-zen-shade), 0.36), 0 3px 8px -1px rgba(var(--_ods-zen-shade), 0.4)\"",
           "$extensions": {
             "ods": {
-              "sass": "\"0 1px 2px rgba(var(--_ods-zen-shade), 0.45), 0 4px 10px -1px rgba(var(--_ods-zen-shade), 0.5)\""
+              "sass": "\"0 1px 2px rgba(var(--_ods-zen-shade), 0.36), 0 3px 8px -1px rgba(var(--_ods-zen-shade), 0.4)\""
             }
           }
         },
         "lift-2": {
           "$type": "string",
-          "$value": "\"0 1px 3px rgba(var(--_ods-zen-shade), 0.45), 0 9px 18px -3px rgba(var(--_ods-zen-shade), 0.65)\"",
+          "$value": "\"0 2px 4px rgba(var(--_ods-zen-shade), 0.5), 0 13px 24px -4px rgba(var(--_ods-zen-shade), 0.78)\"",
           "$extensions": {
             "ods": {
-              "sass": "\"0 1px 3px rgba(var(--_ods-zen-shade), 0.45), 0 9px 18px -3px rgba(var(--_ods-zen-shade), 0.65)\""
+              "sass": "\"0 2px 4px rgba(var(--_ods-zen-shade), 0.5), 0 13px 24px -4px rgba(var(--_ods-zen-shade), 0.78)\""
             }
           }
         },
         "lift-3": {
           "$type": "string",
-          "$value": "\"0 1px 2px rgba(var(--_ods-zen-shade), 0.35), 0 11px 24px -5px rgba(var(--_ods-zen-shade), 0.55)\"",
+          "$value": "\"0 1px 2px rgba(var(--_ods-zen-shade), 0.28), 0 9px 20px -5px rgba(var(--_ods-zen-shade), 0.45)\"",
           "$extensions": {
             "ods": {
-              "sass": "\"0 1px 2px rgba(var(--_ods-zen-shade), 0.35), 0 11px 24px -5px rgba(var(--_ods-zen-shade), 0.55)\""
+              "sass": "\"0 1px 2px rgba(var(--_ods-zen-shade), 0.28), 0 9px 20px -5px rgba(var(--_ods-zen-shade), 0.45)\""
             }
           }
         },
         "lift-4": {
           "$type": "string",
-          "$value": "\"0 2px 4px rgba(var(--_ods-zen-shade), 0.4), 0 20px 34px -8px rgba(var(--_ods-zen-shade), 0.75)\"",
+          "$value": "\"0 3px 6px rgba(var(--_ods-zen-shade), 0.45), 0 24px 40px -8px rgba(var(--_ods-zen-shade), 0.85)\"",
           "$extensions": {
             "ods": {
-              "sass": "\"0 2px 4px rgba(var(--_ods-zen-shade), 0.4), 0 20px 34px -8px rgba(var(--_ods-zen-shade), 0.75)\""
+              "sass": "\"0 3px 6px rgba(var(--_ods-zen-shade), 0.45), 0 24px 40px -8px rgba(var(--_ods-zen-shade), 0.85)\""
             }
           }
         },
@@ -404,10 +413,19 @@
         },
         "inset": {
           "$type": "string",
-          "$value": "\"inset 0 2px 6px rgba(var(--_ods-zen-shade), 0.6), inset 0 0 0 1px color-mix(in srgb, var(--ods-text-muted) 10%, transparent)\"",
+          "$value": "\"inset 0 1px 4px rgba(var(--_ods-zen-shade), 0.48), inset 0 0 0 1px color-mix(in srgb, var(--ods-text-muted) 10%, transparent)\"",
           "$extensions": {
             "ods": {
-              "sass": "\"inset 0 2px 6px rgba(var(--_ods-zen-shade), 0.6), inset 0 0 0 1px color-mix(in srgb, var(--ods-text-muted) 10%, transparent)\""
+              "sass": "\"inset 0 1px 4px rgba(var(--_ods-zen-shade), 0.48), inset 0 0 0 1px color-mix(in srgb, var(--ods-text-muted) 10%, transparent)\""
+            }
+          }
+        },
+        "inset-lift": {
+          "$type": "string",
+          "$value": "\"inset 0 2px 6px rgba(var(--_ods-zen-shade), 0.65), inset 0 0 0 1px color-mix(in srgb, var(--ods-text-muted) 60%, transparent)\"",
+          "$extensions": {
+            "ods": {
+              "sass": "\"inset 0 2px 6px rgba(var(--_ods-zen-shade), 0.65), inset 0 0 0 1px color-mix(in srgb, var(--ods-text-muted) 60%, transparent)\""
             }
           }
         },

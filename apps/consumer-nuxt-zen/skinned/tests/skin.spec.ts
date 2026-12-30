@@ -400,6 +400,26 @@ for (const variant of ['zen', 'ink'] as const) {
         for (const look of looks.slice(1)) expect.soft(look, `${size} tags beside a field`).toEqual(looks[0])
       }
 
+      // One line of text sits in the middle of its field: 1px of difference at most between the room above and below it.
+      const lines = await page.locator('[data-line]').evaluateAll((rows) => rows.flatMap((row) => [...row.children].flatMap((field) => {
+        const name = `${row.getAttribute('data-line')} ${field.outerHTML.match(/data-slot="[^"]+"|id="[^"]+"/)?.[0]} ${[...row.children].indexOf(field)}`
+        const frame = field.matches('[data-slot=root]') && !getComputedStyle(field).boxShadow.includes('inset') ? field.querySelector('[data-slot=base]') ?? field : field
+        const outer = frame.getBoundingClientRect()
+        const boxes = [...field.querySelectorAll('input:not([type=hidden], [aria-hidden=true], [tabindex="-1"]), textarea, [data-slot=segment], [data-slot=value]')].concat(field.matches('input, textarea') ? [field] : [])
+        return boxes.filter((el) => el.getBoundingClientRect().height > 1).map((el) => {
+          const css = getComputedStyle(el)
+          const box = el.getBoundingClientRect()
+          // A pin has one frame for each figure.
+          const around = el.matches('[data-slot=base]') ? box : outer
+          const above = box.top - around.top + parseFloat(css.borderTopWidth) + parseFloat(css.paddingTop)
+          // The browser centres the line of an input between its paddings; a text area starts it at the top.
+          const below = el.matches('textarea') ? around.height - above - parseFloat(css.lineHeight) : around.bottom - box.bottom + parseFloat(css.borderBottomWidth) + parseFloat(css.paddingBottom)
+          return { name, above, below }
+        })
+      })))
+      expect(new Set(lines.map((l) => l.name)).size, 'every field is measured').toBe(5 * 12)
+      for (const { name, above, below } of lines) expect.soft(Math.abs(above - below), `${name}: ${above} above, ${below} below`).toBeLessThanOrEqual(1)
+
       // A text face with tall letters, as the one of ink: nothing that is cut at its line may be higher than its box.
       if (variant === 'ink') {
         await page.evaluate(async () => {

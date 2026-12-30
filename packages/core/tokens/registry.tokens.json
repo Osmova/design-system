@@ -38,10 +38,10 @@
     },
     "scheme-params": {
       "$type": "string",
-      "$value": "tertiary, stroke-strong, fg-disabled, scrim, fg-brand, fg-secondary, fg-accent, fg-tertiary, fg-positive, fg-negative, fg-warning, field-edge, filter-edge, filter-fill, filter-text, filter-idle, tag-muted, tag-warning, field-muted, field-stroke, focus, hover, shade, lift-2, lift-3, lift-4, edge, inset, press, hc-primary, thin-opacity, regular-opacity, thick-opacity, thin-brightness, regular-brightness, thick-brightness, button-fill, field-fill, filled-fill, standout-fill, selection-fill, field-label, selection-label, segmented-thumb, overlay-shadow",
+      "$value": "tertiary, stroke-strong, fg-disabled, scrim, fg-brand, fg-secondary, fg-accent, fg-tertiary, fg-positive, fg-negative, fg-warning, field-edge, filter-edge, filter-fill, filter-text, filter-idle, tag-muted, tag-warning, field-muted, field-stroke, focus, hover, shade, lift-2, lift-3, lift-4, edge, inset, inset-lift, press, hc-primary, thin-opacity, regular-opacity, thick-opacity, thin-brightness, regular-brightness, thick-brightness, button-fill, field-fill, filled-fill, standout-fill, selection-fill, field-label, selection-label, segmented-thumb, overlay-shadow",
       "$extensions": {
         "ods": {
-          "sass": "tertiary, stroke-strong, fg-disabled, scrim, fg-brand, fg-secondary, fg-accent, fg-tertiary, fg-positive, fg-negative, fg-warning, field-edge, filter-edge, filter-fill, filter-text, filter-idle, tag-muted, tag-warning, field-muted, field-stroke, focus, hover, shade, lift-2, lift-3, lift-4, edge, inset, press, hc-primary, thin-opacity, regular-opacity, thick-opacity, thin-brightness, regular-brightness, thick-brightness, button-fill, field-fill, filled-fill, standout-fill, selection-fill, field-label, selection-label, segmented-thumb, overlay-shadow"
+          "sass": "tertiary, stroke-strong, fg-disabled, scrim, fg-brand, fg-secondary, fg-accent, fg-tertiary, fg-positive, fg-negative, fg-warning, field-edge, filter-edge, filter-fill, filter-text, filter-idle, tag-muted, tag-warning, field-muted, field-stroke, focus, hover, shade, lift-2, lift-3, lift-4, edge, inset, inset-lift, press, hc-primary, thin-opacity, regular-opacity, thick-opacity, thin-brightness, regular-brightness, thick-brightness, button-fill, field-fill, filled-fill, standout-fill, selection-fill, field-label, selection-label, segmented-thumb, overlay-shadow"
         }
       }
     }

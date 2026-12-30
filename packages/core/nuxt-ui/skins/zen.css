@@ -57,7 +57,7 @@
     --_ods-nx-field-disabled-opacity: 1;
     --_ods-nx-field-stroke: var(--_ods-zen-rest-edge, transparent);
     --_ods-nx-field-shadow: var(--_ods-zen-inset);
-    --_ods-nx-field-lift: var(--_ods-zen-inset), inset 0 0 0 1px color-mix(in srgb, var(--ods-stroke-strong) 60%, transparent);
+    --_ods-nx-field-lift: var(--_ods-zen-inset-lift);
     --_ods-nx-field-focus: var(--_ods-zen-inset);
     --_ods-nx-field-text: var(--ods-fg-default);
     --_ods-nx-field-placeholder: var(--ods-field-placeholder);
@@ -81,7 +81,7 @@
     --_ods-nx-combo-hover: color-mix(in srgb, var(--ods-field-bg) 72%, var(--ods-surface-0));
     --_ods-nx-combo-stroke: var(--_ods-zen-rest-edge, transparent);
     --_ods-nx-combo-shadow: var(--_ods-zen-inset);
-    --_ods-nx-combo-lift: var(--_ods-zen-inset), inset 0 0 0 1px color-mix(in srgb, var(--ods-stroke-strong) 60%, transparent);
+    --_ods-nx-combo-lift: var(--_ods-zen-inset-lift);
     --_ods-nx-combo-radius: var(--ods-radius-control);
     --_ods-nx-combo-h-sm: var(--ods-field-size-sm);
     --_ods-nx-combo-h-md: var(--ods-field-size-md);
@@ -89,7 +89,7 @@
     --_ods-nx-well-bg: var(--ods-field-bg);
     --_ods-nx-well-stroke: var(--_ods-zen-rest-edge, transparent);
     --_ods-nx-well-shadow: var(--_ods-zen-inset);
-    --_ods-nx-well-lift: var(--_ods-zen-inset), inset 0 0 0 1px color-mix(in srgb, var(--ods-stroke-strong) 60%, transparent);
+    --_ods-nx-well-lift: var(--_ods-zen-inset-lift);
     --_ods-nx-well-radius: var(--ods-radius-control);
     --_ods-nx-pin-radius: 0.625rem;
     --_ods-nx-well-invalid: var(--ods-stroke-error);
@@ -147,7 +147,7 @@
     --_ods-nx-tooltip-text: var(--ods-bg-card);
     --_ods-nx-tooltip-stroke: transparent;
     --_ods-nx-tooltip-radius: var(--ods-radius-md);
-    --_ods-nx-tooltip-shadow: var(--_ods-zen-lift-2);
+    --_ods-nx-tooltip-shadow: var(--ods-shadow-md);
     --_ods-nx-menu-bg: var(--ods-surface-transient);
     --_ods-nx-menu-stroke: var(--_ods-zen-rest-edge, transparent);
     --_ods-nx-menu-radius: calc(var(--ods-radius-control) + 0.375rem);
