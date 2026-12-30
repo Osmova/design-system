@@ -253,10 +253,12 @@ for (const name of NAMES) {
     await page.keyboard.press('Enter')
     await expect(page.getByTestId('select')).toContainText('Pear')
 
-    await page.getByRole('button', { name: 'Actions' }).press('Enter')
+    const actions = page.getByRole('button', { name: 'Actions' })
+    await actions.press('Enter')
     await expect(page.getByRole('menuitem', { name: 'Rename' })).toBeFocused()
     await page.keyboard.press('Enter')
     await expect(page.getByRole('menu')).toBeHidden()
+    await expect(actions).toBeFocused()
 
     await page.getByRole('button', { name: 'Delete' }).press('Enter')
     await expect(page.getByRole('dialog', { name: 'Delete this file?' })).toHaveAccessibleDescription('You cannot undo this.')

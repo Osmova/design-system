@@ -11,6 +11,8 @@ async function open(page: Page, scheme: 'light' | 'dark', media: Parameters<Page
   await seed(page, { mode: scheme }, scheme)
   await page.emulateMedia({ colorScheme: scheme, ...media })
   await page.goto('/skin', { waitUntil: 'networkidle' })
+  // Prerendered controls exist before WebKit has attached their Vue handlers.
+  await page.waitForFunction(() => typeof (window as any).skin?.variant === 'function')
   await expect(page.locator('html')).toHaveAttribute('data-ods-scheme', scheme)
   await settle(page)
   await installHelpers(page)
