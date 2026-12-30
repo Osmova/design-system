@@ -33,7 +33,7 @@ first. A `css/variant-only/*` file needs `css/base`. Every token resolves as wit
 10 KB gzipped instead of 28 KB. Limit the runtime to the variants you import with `allowedVariants: ['zen', 'ink']`.
 
 Tokens live in `@layer ods.tokens` and switch on attributes of `<html>`: `data-ods-variant`, `data-ods-scheme`,
-and `data-ods-shadcn-base-color`, `data-ods-shadcn-accent` or `data-ods-ink` where they apply. The runtime writes
+and `data-ods-shadcn-base-color`, `data-ods-shadcn-accent`, `data-ods-ink` or `data-ods-zen-palette` where they apply. The runtime writes
 them; you do not set them by hand. `@osmova/design-system/tokens.json` lists every public token.
 
 ## Runtime
@@ -169,8 +169,8 @@ Every entry follows the same `<html>` attributes, so one controller themes sever
 | `./daisyui` | all components | box, field, selector | none (`--depth: 0`) | with `./tailwind`, or `cdn.css` | control height only |
 | `./nuxt-ui/theme.css` | all components | from one base radius | Nuxt UI's own | with `./tailwind` | Nuxt UI's own |
 
-None of these themes redraws components: the hand-drawn strokes and fill patterns of `ink` and the full relief of `zen` (raised keys,
-sunken tracks) exist only in the Quasar adapter. The core loads no font files; load the fonts your variants name yourself.
+None of these themes redraws components: the hand-drawn strokes and fill patterns of `ink` and the relief of `zen` (raised keys,
+sunken tracks) come from the Quasar adapter or, on Nuxt UI, from their optional skins. The core loads no font files; load the fonts your variants name yourself.
 Where a shadow token is `none` (nearly all of them in `ink` and `term`, `sm` and `4` in `one`), a `shadow-ods-*` class also
 cancels a `ring-*` class on the same element; the shadcn/ui bridge does not have this limit.
 
@@ -517,8 +517,7 @@ Listbox, CommandPalette, NavigationMenu and Pagination. Things to know:
 
 Overriding a skinned part: change the ODS tokens (`--ods-*`), which the skins read, or pass ordinary utilities in
 `class`, `:ui` or your `ui` config. A skin class is unprefixed, so your utility for the same property replaces it
-through the class merge, in every variant. A background colour on a zen `primary` solid button also needs `bg-none`
-(`class="bg-red-700 bg-none"`), because its satin is a gradient over the fill. The skins add no CSS rules outside their classes and variables, and use at
+through the class merge, in every variant. The skins add no CSS rules outside their classes and variables, and use at
 most 2 variant-prefixed classes per component (the `default`, `ink`, `shadcn` and `zen` skins use none).
 A button at any depth inside a field (InputNumber's, or one in a `leading` or `trailing` slot) takes its size from its
 padding and content, as in Nuxt UI, not from the skin's control height; an ordinary utility (`class="h-6"`) resizes it.
@@ -530,6 +529,20 @@ Pagination and a filled Progress. An ordinary utility does not override these: u
 The `ink` and `zen` skins draw the whole track of a Slider with a fine 3:1 line. A Progress keeps a pale track, under 3:1:
 write its value beside it, or give the track the same line with `:ui="{ base: 'inset-ring inset-ring-ods-stroke-strong' }"`.
 Nuxt UI has no Spinner component: the loading glyph is Nuxt UI's `loadingIcon`, sized and coloured by its host.
+
+### Zen: relief, states and palettes
+
+What you press is raised, what you fill in is sunken, what floats is higher, and what is pressed, ticked or chosen has gone
+down. Cards, buttons and fields have no line at rest. Checkboxes, radios and switches keep an edge of 3:1 or more, and
+increased contrast and forced colours draw every edge again. Hover lifts a raised part and lightens it, or gives a row a quiet
+grey; it never takes the warning colour. A chosen part has one rose of its own and always a second sign: a tick, a heavier text or an edge.
+On that rose, muted text takes the main text colour, because muted would fall under 4.5:1 in dark.
+
+The colours are a palette, apart from the design: `zenPalette` in the options (`calm`, the only one today), stored with the
+rest and written as `data-ods-zen-palette` on zen only. Shapes, relief and states do not change with it.
+
+`--ods-kind-blue-*`, `--ods-kind-lilac-*` and `--ods-kind-rose-*` give an app three pastels for its own categories: a `soft`
+fill and an `ink` readable on it (4.5:1 or more), in light and dark, in every variant. They carry no status: pair them with an icon or a word.
 
 Under a strict CSP, allow the bootstrap by its hash. It is the same string for the same options and package
 version, so compute the hash in `nuxt.config.ts` and it follows upgrades. Do not hard-code it: it can change with any
@@ -586,20 +599,20 @@ outline in addition to that of the item or box inside them. A focus colour class
 parts are not tested, and those that draw focus on a pseudo-element (such as NavigationMenu and Tree) keep Nuxt UI's own
 indicator.
 
-On `zen` the edges of input and select fields, unchecked checkboxes and radios, and the track of a switch that is off, read
-`--ods-stroke-strong` (4.83:1 against the page in light, 5.05:1 in dark), because zen's `--ods-field-border` and
+Without a skin, on `zen` the edges of input and select fields, unchecked checkboxes and radios, and the track of a switch that is off, read
+`--ods-stroke-strong` (4.03:1 against the page in light, 4.24:1 in dark), because zen's `--ods-field-border` and
 `--ods-surface-3` are under 3:1. The bridge rebinds `--ui-border-accented` and `--ui-bg-accented` on those controls, and
 resets the first on what they contain: neutral buttons, badges and tags, inside a field or not, and progress tracks keep
 the mapped colours. A button that an app gives `aria-haspopup="listbox"` counts as a select and gets the strong edge.
 
 On `zen` and `ink`, whose dividers are pale, the edges of FileUpload, Listbox, ChatPrompt (`outline` and `subtle`) and a
-radio or checkbox card or table with `indicator="hidden"` read `--ods-stroke-strong` too: 3.5:1 or more on zen and 9.4:1 or
+radio or checkbox card or table with `indicator="hidden"` read `--ods-stroke-strong` too: 3:1 or more on zen and 9.4:1 or
 more on ink, on `--ods-surface-0` to `--ods-surface-3`, in both schemes and every ink colour. The bridge rebinds
 `--ui-border` on those controls, with `--ui-border-accented` for a card's hover edge, and resets both on what they contain.
 Dividers, cards, tables and cards that show their indicator keep the pale `--ods-border`; the `ink` skin draws the edge of
 those choice cards at 3:1 or more. A disabled control keeps the strong
 edge at Nuxt UI's reduced opacity, and a checked card Nuxt UI's half-strength role colour,
-which in primary computes to about 2.7:1 in light on `zen` and on charcoal and navy `ink`; `highlight` gives it the full colour. On the
+which in primary computes to about 2.2:1 in light on `zen` and 2.7:1 on charcoal and navy `ink`; `highlight` gives it the full colour. On the
 other variants these edges stay `--ods-border`. Nuxt UI blurs what is behind a ChatPrompt, its own edge included, so the
 stronger edge leaves a faint halo inside its rounded corners.
 
@@ -618,15 +631,15 @@ The hover edge of a card is `--ui-border-accented`, on the same slot.
 `--ui-text-dimmed` reads `--ods-field-placeholder`, which equals `--ods-text-muted` in every shipped variant, so dimmed
 and muted text look the same: intended, because ODS has no text grade below muted that keeps 4.5:1 against the page.
 On `zen` the bridge separates them the other way: `--ui-text-muted` is halfway between `--ods-text` and
-`--ods-text-muted` (about 8.4:1 against the page in light, 9.1:1 in dark), so there it is stronger than `--ods-text-muted`.
+`--ods-text-muted` (about 7.5:1 against the page in light, 9.5:1 in dark), so there it is stronger than `--ods-text-muted`.
 To go back, set `--ui-text-muted: var(--ods-text-muted)` in an unlayered `html[data-ods-variant=zen]` rule.
 A variant that sets a lighter placeholder changes dimmed text with it. `--ui-text-toned` equals `--ui-text` the same way.
 On the `ink` variant every role but `error` uses its single ink, so Nuxt UI colour props do not tell them apart. Its
 dividers are pencil-light (about 2.1:1 in light, 2.5:1 in dark). For full-ink dividers, set
 `--ods-border: var(--ods-stroke-strong)` in an unlayered `html[data-ods-variant=ink]` rule.
 
-The page of a Nuxt UI app is plain: the bridge does not paint `--ods-backdrop`, the page background of the variant. On `zen`
-it is a soft gradient with a honey light in the top corner. To paint it, add to your unlayered CSS:
+The page of a Nuxt UI app is plain: the bridge does not paint `--ods-backdrop`, the page background of the variant. It is one flat colour
+on `zen`, where cards and shadows do the work. To paint it, add to your unlayered CSS:
 
 ```css
 body {
@@ -635,8 +648,13 @@ body {
 }
 ```
 
-To paint it on the other variants and keep the zen page plain, add
-`[data-ods-variant=zen] { --ods-backdrop: var(--ods-surface-1); }`. Increased contrast does the same by itself.
+A variant that wants a light behind the page sets its own backdrop, for instance:
+
+```css
+[data-ods-variant=zen] {
+  --ods-backdrop: radial-gradient(circle at 100% -4rem, var(--ods-kind-blue-soft), transparent 29rem) var(--ods-surface-1);
+}
+```
 
 ## Sass
 

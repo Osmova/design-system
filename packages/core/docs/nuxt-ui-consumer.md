@@ -194,7 +194,7 @@ only the app's `lang="en"` (asserted). Before first paint the bootstrap adds, fo
 | `style="color-scheme: …"` | native form controls and scrollbars follow the scheme |
 | `data-ods-boot` | the bootstrap's record of what it wrote, read by the runtime when it takes over |
 
-`data-ods-shadcn-base-color`, `data-ods-shadcn-accent` and `data-ods-ink` appear only on those variants.
+`data-ods-shadcn-base-color`, `data-ods-shadcn-accent`, `data-ods-ink` and `data-ods-zen-palette` appear only on those variants.
 
 ## 4. Fonts
 
@@ -320,7 +320,8 @@ Three exceptions, in zen; the last one also in ink. In zen, `--ui-text-muted` is
 dimmed text can be told apart. Fields, checkboxes and radios read `--ui-border-accented`, and a switch that is off reads
 `--ui-bg-accented`, as `--ods-stroke-strong`, set on those controls only, so that their edges reach 3:1; forced
 colours, which drop that shadow, draw an outline instead. FileUpload, Listbox, ChatPrompt and radio or checkbox cards with a
-hidden indicator read `--ui-border` and `--ui-border-accented` as `--ods-stroke-strong` too, in zen and in ink.
+hidden indicator read `--ui-border` and `--ui-border-accented` as `--ods-stroke-strong` too, in zen and in ink. The zen skin replaces
+those edges at rest by a sunken surface, except on checkboxes, radios and switches; increased contrast draws them again.
 
 Not bridged: the numbered palettes `--ui-color-<colour>-50` … `-950`. In zen dark, `--ui-color-primary-500` is still
 Nuxt UI's green (observed), so utilities such as `text-primary-500` do not follow ODS. Use the role utilities

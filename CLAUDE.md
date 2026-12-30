@@ -12,8 +12,8 @@ Quasar component overrides, and a runtime light/dark/system + variant controller
 The fifth variant, `shadcn`, provides opaque New York-inspired native Quasar styling with
 Neutral/Gray/Zinc/Stone/Slate palettes. It requires Quasar >=2.35; the existing ^2.0.0 peer range
 remains for existing variants. No mandatory Tailwind/Reka dependency is introduced. The sixth,
-`zen`, is the calm reading surface: warm ivory and charcoal, rare coral accents, generous radii, soft neutral depth, and frost
-on floating panes only (opaque without `backdrop-filter` and in every calmer mode). Increased contrast restores strong control edges, and `.ods-reading` removes decorative depth and motion. The seventh,
+`zen`, is soft and calm: what you press is raised, what you fill in is sunken, what is chosen went down in one powder rose, on a warm light
+grey or a dark graphite; flat fills, no line at rest, generous radii, and frost on floating panes only (opaque without `backdrop-filter` and in every calmer mode). Increased contrast restores strong control edges, and `.ods-reading` removes decorative depth and motion. The seventh,
 `glass`, is inspired by Apple's design language: controls and bars float on a translucent functional
 layer above opaque content, prominent controls are capsules, nested shapes are concentric (private
 `--_ods-glass-*` geometry tokens), and tint is reserved for role fills and selection. Translucency is
@@ -120,6 +120,8 @@ and `@include` it in `index.scss` (and the layered entry).
 - Applies the `variant` as a body class (`ods-variant-win|ink|one|term|shadcn|zen|glass`; legacy `fluent`/`air`/`studio` normalize to `win`; legacy `feather` normalizes to `ink`; legacy `mobile`/`terminal` normalize to `one`/`term`).
 - Exposes `inkColor` (`charcoal` default, `black`, `navy`) the same way: `setInkColor()`, `INK_COLORS`, `InkColor`,
   `data-ods-ink` written only while ink is active.
+- Exposes `zenPalette` (`calm`, the only one) the same way: `setZenPalette()`, `ZEN_PALETTES`, `ZenPalette`, `data-ods-zen-palette` written only
+  while zen is active. A palette is colours only: values under `zen.palettes` in `packages/core/tokens/variants/zen.tokens.json`, and its name in the lists.
 - Exposes `shadcnBaseColor` in options/state/computed refs and `setShadcnBaseColor()`; exports
   `SHADCN_BASE_COLORS` and `ShadcnBaseColor`. Invalid palettes normalize to Neutral. Selection survives
   other variants, while the active palette attribute exists only on shadcn.

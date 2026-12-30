@@ -194,7 +194,8 @@ import { configureDesignSystem, odsIconSet, odsInkIconSet } from '@osmova/quasar
 configureDesignSystem(app, { variant: 'ink', iconSet: odsIconSet, iconSets: { ink: odsInkIconSet } })
 ```
 
-**zen** has an opt-in `.ods-reading` class that removes decorative depth and motion. It reads in Albert Sans when
+**zen** keeps its colours in a palette (`zenPalette`, `setZenPalette()`, `ZEN_PALETTES`; `calm` is the only one today), apart from
+its shapes and states. It has an opt-in `.ods-reading` class that removes decorative depth and motion. It reads in Albert Sans when
 `fonts/zen.css` is loaded. A lighter icon set is optional; map it to zen and the other variants keep their own icons:
 
 ```ts

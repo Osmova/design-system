@@ -57,7 +57,7 @@ For deeper integration, use the Sass variables in your app's `quasar.variables.s
 | `win` | Windows 11: neutral greys, one blue for the main action, acrylic menus. |
 | `glass` | Inspired by Apple: translucent bars and controls over opaque content, capsule buttons. |
 | `one` | Inspired by Samsung One UI: rounded blocks, pill controls, true-black dark mode. |
-| `zen` | Calm reading surface: warm ivory and charcoal, rare coral accents, generous radii, soft neutral depth. Optional font in `fonts/zen.css`, optional light icons in `icons/zen-icon-set`. |
+| `zen` | Soft raised and sunken shapes on a warm light grey or a dark graphite, a slate-blue main colour, a powder rose for what is chosen, generous radii. Optional font in `fonts/zen.css`, optional light icons in `icons/zen-icon-set`. |
 | `ink` | A paper notebook on an e-reader: pen-drawn edges and patterns in one ink, no colour except red for errors. Optional fonts in `fonts/ink.css`, optional hand-drawn icons in `icons/ink-icon-set`. |
 | `term` | Developer UI: amber on cream or near-black, monospace feel. |
 | `shadcn` | shadcn/ui New York look, with five base palettes. Needs Quasar 2.35+. |
@@ -77,8 +77,8 @@ Switching variants at runtime is covered in the [guide](https://github.com/Osmov
 - **Card and tab treatments.** `.ods-card--borderless` gives a content `QCard` a tinted surface without a border or
   shadow. `.ods-tabs--ink` gives `QTabs` a solid ink pill, `.ods-tabs--line` an underline without an active fill. They
   work across variants.
-- **The page background is `--ods-backdrop`.** On `zen` it is a soft gradient with a honey light in the top corner. For a
-  plain page, add `[data-ods-variant=zen] { --ods-backdrop: var(--ods-surface-1); }` to your CSS.
+- **The page background is `--ods-backdrop`.** On `zen` it is one flat colour. For a light behind the page, set it to a
+  gradient over `var(--ods-surface-1)` in your CSS.
 - **Field labels sit across the border of `outlined` fields and above the others.** In `win`, `shadcn` and `ink` they
   are above every field. `ods-field--label-top`, `--label-border`, `--label-inside` and `--label-static` change one field;
   `ods-fields--label-*` on a form or the body changes them all.
