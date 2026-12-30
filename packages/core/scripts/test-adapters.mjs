@@ -283,6 +283,35 @@ test('native checkbox paint in the Nuxt UI bridge is opt-in and does not apply t
   })
 })
 
+test('the native checkbox fallback stays readable in default and shadcn', () => {
+  const tree = postcss.parse(read(CHECKBOX_SKIN))
+  const paint = (prop, state = '', pseudo = '') => {
+    let value
+    tree.walkDecls(prop, (decl) => {
+      if (decl.parent.selector === `:where(html[data-ods-variant] input.ods-native-checkbox[type=checkbox]${state})${pseudo}`) {
+        value = decl.value
+      }
+    })
+    assert.ok(value, `${prop} ${state}${pseudo}`)
+    return value
+  }
+  const checkedState = ':is(:checked, :indeterminate)'
+  const edge = paint('--_ods-nx-native-edge')
+  const fill = paint('background-color', checkedState)
+  const mark = paint('background-color', checkedState, '::after')
+  const cases = everyCase().filter(({ variant }) => variant === 'default' || variant === 'shadcn')
+  assert.ok(cases.length >= 4)
+  for (const c of cases) {
+    const values = cascade([tokenCss, read(`nuxt-ui/skins/${c.variant}.css`)], htmlOf(c, c.scheme))
+    const paintColor = (value) => color(resolve(values, value))
+    const page = paintColor('var(--ods-surface-0)')
+    const checked = over(paintColor(fill), page)
+    assert.ok(contrast(over(paintColor(edge), page), page) >= 3, `${c.label} unchecked edge`)
+    assert.ok(contrast(checked, page) >= 3, `${c.label} checked fill`)
+    assert.ok(contrast(over(paintColor(mark), checked), checked) >= 3, `${c.label} checked mark`)
+  }
+})
+
 test('the Nuxt UI bridge strengthens control edges in ink and zen only, on the control itself', () => {
   assert.ok(NUXT_UI_EDGES.length > 0)
   const edges = NUXT_UI_EDGES.filter(({ declarations }) => declarations.some(([prop]) => prop === '--ui-border'))

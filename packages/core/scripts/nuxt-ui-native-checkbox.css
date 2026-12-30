@@ -2,7 +2,7 @@
 @layer components {
   @media screen {
     :where(html[data-ods-variant] input.ods-native-checkbox[type=checkbox]) {
-      --_ods-nx-native-edge: var(--_ods-nx-check-stroke, var(--ods-control-stroke-strong));
+      --_ods-nx-native-edge: var(--ods-stroke-strong);
       --_ods-nx-native-depth: var(--_ods-nx-check-well, 0 0 transparent);
       appearance: none;
       position: relative;
@@ -18,6 +18,11 @@
       box-shadow: inset 0 0 0 1px var(--_ods-nx-native-edge), var(--_ods-nx-native-depth);
       transition: background-color var(--_ods-nx-motion-duration, var(--ods-motion-duration-fast)),
         box-shadow var(--_ods-nx-motion-duration, var(--ods-motion-duration-fast));
+    }
+
+    /* Keep the shared Zen edge and Ink drawing; the other skins' component borders can be too pale. */
+    :where(html[data-ods-variant] input.ods-native-checkbox[type=checkbox]):where(html[data-ods-variant=zen] *, html[data-ods-variant=ink] *) {
+      --_ods-nx-native-edge: var(--_ods-nx-check-stroke, var(--ods-stroke-strong));
     }
 
     /* The ink skin draws its frame and mark with the same masks as UCheckbox. */
