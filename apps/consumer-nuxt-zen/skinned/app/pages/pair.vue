@@ -7,7 +7,7 @@ import { useDesignSystem } from '@osmova/design-system/vue'
 
 const ds = useDesignSystem()
 const config = useAppConfig() as { ui: Record<string, unknown> }
-const SETS = { both: [zenSkin, inkSkin], zen: [zenSkin], ink: [inkSkin] }
+const SETS = { both: [zenSkin, inkSkin], zen: [zenSkin], ink: [inkSkin], none: [] }
 const merged = ref<keyof typeof SETS>('both')
 const components = Object.keys(mergeSkins(SETS.both))
 function merge(name: keyof typeof SETS) {
@@ -22,7 +22,7 @@ function show(name: string) {
   part.value = name
   if (name === 'toast') for (const color of ['success', 'error', 'neutral'] as const) toast.add({ title: 'Saved', description: 'Two pages kept.', color, duration: 0, actions: [{ label: 'Undo' }] })
 }
-onMounted(() => Object.assign(window, { pair: { merge, show, variant: (variant: 'zen' | 'ink') => ds.set({ variant }) } }))
+onMounted(() => Object.assign(window, { pair: { merge, show, variant: (variant: 'zen' | 'ink' | 'default') => ds.set({ variant }) } }))
 const colors = ['primary', 'success', 'warning', 'error', 'neutral'] as const
 const variants = ['solid', 'outline', 'soft', 'subtle', 'ghost', 'link'] as const
 const items = ['One', 'Two', 'Three']
@@ -32,6 +32,8 @@ const nav = [{ label: 'Inbox', active: true }, { label: 'Archive' }]
 const menu = [{ label: 'Rename' }, { label: 'Move to', children: [{ label: 'Archive' }] }, { label: 'Pinned', active: true }, { label: 'Shown', type: 'checkbox' as const, checked: true }, { label: 'Locked', disabled: true }, { label: 'Delete', color: 'error' as const }]
 const inline = { portal: false, modal: false } as const
 const open = { portal: false, open: true } as const
+const fieldProps = [{ error: 'Check the value' }, {}]
+const highlightProps = [{}, { color: 'success', highlight: true }] as const
 </script>
 
 <template>
@@ -41,11 +43,47 @@ const open = { portal: false, open: true } as const
       <button v-for="(_, name) in SETS" :id="`merge-${name}`" :key="name" type="button" @click="merge(name)">{{ name }}</button>
       <output id="merged">{{ merged }}</output>
     </nav>
-    <div v-if="part === 'popups'" id="pair" :key="merged" class="grid grid-cols-3 gap-x-6 gap-y-56 pb-56">
+    <div v-if="part === 'highlights'" class="grid grid-cols-2 gap-6" :key="merged">
+      <div v-for="(props, i) in highlightProps" :key="i" :data-highlight="i" class="grid justify-items-start gap-4">
+        <UFormField v-bind="fieldProps[i]"><USelectMenu v-bind="props" :items="items" /></UFormField>
+        <UFormField v-bind="fieldProps[i]"><UInputMenu v-bind="props" :items="items" /></UFormField>
+        <UFormField v-bind="fieldProps[i]"><UInputNumber v-bind="props" :increment="false" :decrement="false" /></UFormField>
+        <UFormField v-bind="fieldProps[i]"><UInputDate v-bind="props" /></UFormField>
+        <UFormField v-bind="fieldProps[i]"><UInputTime v-bind="props" /></UFormField>
+        <UFormField v-bind="fieldProps[i]"><UPinInput v-bind="props" :length="3" /></UFormField>
+      </div>
+    </div>
+    <div v-else-if="part === 'states'" :key="merged" class="grid max-w-2xl gap-5">
+      <div id="chosen-buttons" class="flex items-center gap-4 p-4">
+        <UButton aria-pressed="true">Pinned</UButton>
+        <UPagination :page="2" :total="30" />
+      </div>
+      <div id="solid-alerts" class="grid grid-cols-2 gap-3 p-4">
+        <UAlert v-for="c in colors" :key="c" :color="c" :title="c" variant="solid" close />
+      </div>
+      <div id="linked-cards" class="grid max-w-sm gap-6 p-4">
+        <UPageCard title="Notebook" description="Open the notebook" to="#notebook" />
+      </div>
+      <div id="touch-controls" class="grid justify-items-start gap-4">
+        <UInput placeholder="A field" />
+        <UCheckbox label="A checkbox" />
+        <URadioGroup :items="items" legend="A choice" />
+      </div>
+    </div>
+    <div v-else-if="part === 'surfaces'" :key="merged">
+      <UModal v-bind="open" title="Edit the note" description="Review the changes.">
+        <template #body><UInput placeholder="Name" /></template>
+        <template #footer><UButton color="neutral" variant="outline">Cancel</UButton><UButton color="neutral">Save</UButton></template>
+      </UModal>
+    </div>
+    <div v-else-if="part === 'motion-tooltip'" :key="merged">
+      <UTooltip :portal="false" :delay-duration="50" text="Rename"><UButton>Tooltip</UButton></UTooltip>
+    </div>
+    <div v-else-if="part === 'popups'" id="pair" :key="merged" class="grid grid-cols-3 gap-x-6 gap-y-56 pb-56">
       <USelect v-bind="open" model-value="Two" value-key="value" :items="options" class="w-48" />
       <USelectMenu v-bind="open" model-value="Two" value-key="value" :items="options" class="w-48" />
       <UInputMenu v-bind="open" model-value="Two" value-key="value" :items="options" class="w-48" />
-      <UPopover v-bind="open"><UButton variant="outline">Popover</UButton><template #content><p class="p-4">A note.</p></template></UPopover>
+      <UPopover v-bind="open"><UButton variant="outline">Popover</UButton><template #content><p class="p-4">A note.</p><div class="flex gap-2 p-4"><UButton color="neutral" variant="outline">Cancel</UButton><UButton color="neutral">Save</UButton></div></template></UPopover>
       <UTooltip v-bind="open" text="Rename" :kbds="['F2']"><UButton variant="soft">Tooltip</UButton></UTooltip>
       <UCommandPalette :groups="[{ id: 'pages', label: 'Pages', items: items.map((label) => ({ label })) }]" />
       <UContextMenu :items="menu" :modal="false"><p id="context">Right-click</p></UContextMenu>
@@ -90,6 +128,7 @@ const open = { portal: false, open: true } as const
       </div>
       <div class="grid grid-cols-4 gap-4">
         <UAlert v-for="v in variants.slice(0, 4)" :key="v" :variant="v as 'solid'" color="warning" title="Title" description="Text" />
+        <UAlert v-for="v in (['soft', 'subtle'] as const)" :key="v" :data-neutral-alert="v" :variant="v" color="neutral" title="Title" />
         <UCard><template #header>Header</template>Body<template #footer>Footer</template></UCard>
         <UTabs :items="tabs" :content="false" /><UTabs :items="tabs" :content="false" variant="link" />
         <UNavigationMenu :items="nav" orientation="vertical" />
