@@ -80,7 +80,9 @@ test('the compiled skin rules and variable scopes read manifest --ods-* tokens a
   const manifest = new Set(JSON.parse(read('@osmova/design-system/tokens.json')).tokens.map((t: { name: string }) => t.name))
   const skins = new Set(SKINS.flatMap((s) => skinClasses(s.ui)))
   const css = builtCss('.output')
-  const { reads, rules, scopes } = compiledReads(css, skins, SKINS.map(({ variant: v }) => read(`@osmova/design-system/nuxt-ui/skins/${v}.css`)))
+  // Unlike UCheckbox's slot classes, the native checkbox skin is emitted directly as CSS.
+  const painted = new Set([...skins, 'ods-native-checkbox'])
+  const { reads, rules, scopes } = compiledReads(css, painted, SKINS.map(({ variant: v }) => read(`@osmova/design-system/nuxt-ui/skins/${v}.css`)))
   expect(rules).toBeGreaterThan(0)
   expect(scopes, 'the skins\' variable scopes are in the built CSS').toBeGreaterThan(0)
   expect([...reads].filter((v) => v.startsWith('--ods-') && !manifest.has(v)), 'reads outside the token manifest').toEqual([])
@@ -90,8 +92,13 @@ test('the compiled skin rules and variable scopes read manifest --ods-* tokens a
   const sheets = [...SKINS.map(({ variant: v }) => `nuxt-ui/skins/${v}.css`), 'nuxt-ui/theme.css', 'css'].map((name) => file(resolve(`@osmova/design-system/${name}`))).join('\n')
   const set = new Set([...sheets.matchAll(/(--_ods-[\w-]+)\s*:/g), ...[...skins].join(' ').matchAll(/\[(--_ods-nx-role-[\w-]+):/g)].map((m) => m[1]))
   expect([...reads].filter((v) => v.startsWith('--_ods-') && !set.has(v) && !UNSET.has(v)), 'private names nothing sets').toEqual([])
-  // Only the skins set --_ods-nx-*: no rule outside them in the built CSS declares one.
+  // Allow one opt-in input selector, including its state pseudos, not a grouped selector that also styles other parts.
+  const native = /^:where\(html\[data-ods-variant\] input\.ods-native-checkbox\[type=checkbox\](?::[\w-]+(?:\([^()]*\))?)*\)$/
   const declared = cssRules(css).filter((r) => r.decls.some(([p]) => p.startsWith('--_ods-nx-')))
-    .map((r) => r.chain.join(' ')).filter((chain) => ![...cssClasses(chain)].some((c) => skins.has(c)) && !/data-ods-variant=/.test(chain))
-  expect(declared, 'rules outside the skins that set --_ods-nx-*').toEqual([])
+  expect(declared.some(({ chain }) => native.test(chain.at(-1) ?? '')), 'native checkbox skin is in the built CSS').toBe(true)
+  const stray = declared.flatMap(({ chain }) => {
+    const scope = chain.join(' ')
+    return [...cssClasses(scope)].some((c) => skins.has(c)) || /data-ods-variant=/.test(scope) || native.test(chain.at(-1) ?? '') ? [] : [scope]
+  })
+  expect(stray, 'rules outside the skins that set --_ods-nx-*').toEqual([])
 })
