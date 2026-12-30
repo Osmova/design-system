@@ -506,7 +506,9 @@ Listbox, CommandPalette, NavigationMenu and Pagination. Things to know:
 - Every role but `error` shares one ink. `success`, `info`, `warning` and `error` get a drawn sign or a pattern, and a part with
   its own icon shows that icon instead of the sign.
 - A solid `error` button is paper with a red frame and red text, not a red fill.
-- An open or chosen button (`aria-expanded`, `aria-pressed`, `aria-current`) has a grey wash on a bold base line; a pressed one has no such line.
+- An open or chosen button has a grey wash on a bold base line; a pressed one has no such line. The states are `aria-expanded`,
+  `aria-pressed` or `aria-selected` `="true"`, `aria-current="page"` (no other value), `data-state` `on`, `checked` or `open`, and
+  `data-selected="true"`.
 - A focused field has a bold line and no outline; the outline comes back under more contrast and forced colours.
 - Buttons of a FieldGroup keep a small gap, since drawn frames cannot be joined.
 - A border utility does not remove a drawn frame: use `[border-image-source:none]!`. It is important because hover, open and
@@ -559,10 +561,12 @@ text field drives the list, on its active option. Any other highlighted item, un
 focus, draws none outside forced colours (described below). In `ink` and `zen` that holds for any item under the
 pointer, also the active option of a list driven by a text field or a menu opened from the keyboard, as long as the
 pointer moved last: the first key pressed brings the outline back. The Vue plugin (`createDesignSystem`) tells the two
-apart with a `data-ods-pointer` attribute on `<html>`; without the plugin the outline stays under the pointer. In the other
-variants there is one exception: in a menu opened from the keyboard, moving the pointer onto a disabled item leaves the
-outline on the previous item, because Reka UI moves focus to the menu and keeps that item highlighted. An InputMenu
-whose `portal` targets an element inside another component's `data-slot="root"`, away from its input, draws no outline
+apart with a `data-ods-pointer` attribute on `<html>`; without the plugin the outline stays under the pointer. The
+first move of a pointer only tells where it is, so the outline leaves at the second; a finger, or a pen that touches
+the screen, never hides it. In the other variants there is one exception: in a menu opened from the keyboard, moving
+the pointer onto a disabled item leaves the outline on the previous item, because Reka UI moves focus to the menu and
+keeps that item highlighted. An InputMenu whose `portal` targets an element inside another component's
+`data-slot="root"`, away from its input, draws no outline
 on its active option; the default portal and `:portal="false"` are fine. The rules sit in `@layer utilities` above Nuxt
 UI's `focus-visible:` classes, so change the indicator through those tokens, not `ui` classes. The selector is any
 `[data-slot]` element: in an ODS-themed app it also restyles the focus outline of other components that use `data-slot`,

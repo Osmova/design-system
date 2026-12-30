@@ -498,6 +498,19 @@ for (const variant of ['ink', 'zen'] as const) {
       expect(await outlined(page), `${name} reached with the arrows`).toEqual([(await item.textContent())!.trim()])
     }
 
+    test('a finger or a pen on the screen leaves the frame the arrows brought back', async ({ page }) => {
+      await page.locator('#focus-palette input').click()
+      const two = option(page, '#focus-palette', 'Two')
+      await hovered(page, two, 'palette')
+      await revisited(page, two, 'palette')
+      for (const [pointerType, pointerId] of [['touch', 21], ['pen', 22]] as const) {
+        for (const clientY of [3, 9]) {
+          await page.evaluate((init) => document.body.dispatchEvent(new PointerEvent('pointermove', { ...init, bubbles: true, clientX: 3, buttons: 1 })), { pointerType, pointerId, clientY })
+        }
+        expect(await outlined(page), pointerType).toEqual(['Two'])
+      }
+    })
+
     test('CommandPalette and a filtered SelectMenu, whose field keeps focus', async ({ page }) => {
       await page.locator('#focus-palette input').click()
       const two = option(page, '#focus-palette', 'Two')

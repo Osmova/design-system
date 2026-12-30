@@ -220,18 +220,42 @@ test('ink-only classes fall back to a value that draws nothing in another varian
 
 test('zen and ink: a class only one of them has reads no name the other sets', () => {
   // Under the other variant it would paint there what that variant alone does not. These paint nothing in ink:
-  // a transparent fill, a link's fill (ink.css clears it), the text colour ink.css sets on a neutral link only, and the colour of a border without width. A field keeps its shadow.
-  const HARMLESS = /button-outline-fill,transparent|action-(wash|down),transparent|button-neutral-stroke,currentColor|action-text,var\(--(ui-text\)|_ods-nx-role-ui)|field-(lift|focus),var/
-  for (const [mine, other] of [['zen', 'ink'], ['ink', 'zen']]) {
+  // a transparent fill, a link's fill (ink.css clears it) and the colour of a border without width. A field keeps its shadow.
+  const HARMLESS = /button-outline-fill,transparent|action-(wash|down),transparent|button-neutral-stroke,currentColor|field-(lift|focus),var/
+  // ink.css sets the text colour of a muted action only, the neutral link: these buttons of zen are not muted.
+  const TEXT = { soft: 'ui-text', ghost: 'ui-text', subtle: 'ui-text|_ods-nx-role-ui', link: '_ods-nx-role-ui' }
+  const ownText = (c, name, ui, path) => {
+    const entry = name === 'button' && ui.compoundVariants?.[/^\.compoundVariants\[(\d+)\]\.class/.exec(path)?.[1]]
+    return Boolean(entry) && [entry.variant].flat().every((v) => TEXT[v]
+      && new RegExp(`^((aria-)?disabled:)?text-\\[color:var\\(--_ods-nx-action-text,var\\(--(${TEXT[v]})\\)\\)\\]$`).test(c))
+  }
+  const leaks = (name, ui, other) => {
     const names = defined(cssOf(other))
-    for (const [name, ui] of Object.entries(SKINS[mine].ui)) {
-      const own = (value) => new Set([...strings(value, '')].flatMap(([, s]) => tokens(s)))
-      const theirs = own(SKINS[other].ui[name] ?? {})
-      for (const c of own(ui)) {
-        if (theirs.has(c) || HARMLESS.test(c)) continue
-        const leaks = reads(c).filter((v) => names.has(v) && !v.startsWith('--_ods-nx-role-'))
-        assert.deepEqual(leaks, [], `${mine} ${name}: ${c} is painted by ${other}.css`)
-      }
-    }
+    const theirs = new Set([...strings(SKINS[other].ui[name] ?? {}, '')].flatMap(([, s]) => tokens(s)))
+    return [...strings(ui, '')].flatMap(([path, s]) => tokens(s).map((c) => [path, c]))
+      .filter(([path, c]) => !theirs.has(c) && !HARMLESS.test(c) && !ownText(c, name, ui, path) && reads(c).some((v) => names.has(v) && !v.startsWith('--_ods-nx-role-')))
+      .map(([path, c]) => `${name}${path}: ${c}`)
+  }
+  for (const [mine, other] of [['zen', 'ink'], ['ink', 'zen']]) {
+    for (const [name, ui] of Object.entries(SKINS[mine].ui)) assert.deepEqual(leaks(name, ui, other), [], `${mine} classes painted by ${other}.css`)
+  }
+  const muted = [...cssOf('ink').matchAll(/([^{}]*)\{[^{}]*--_ods-nx-action-text:/g)].map((m) => m[1])
+  assert.ok(muted.length > 0 && muted.every((selector) => selector.includes('[class*="action-text,var(--ui-text-muted)"]')), 'ink.css sets it on a muted action only')
+  // The exception holds for that property of those buttons, and for nothing else.
+  const text = 'text-[color:var(--_ods-nx-action-text,var(--ui-text))]'
+  const button = (variant, c) => ({ compoundVariants: [{ color: 'neutral', variant, class: c }] })
+  assert.deepEqual(leaks('button', button('ghost', text), 'ink'), [])
+  for (const [name, ui] of [['card', { slots: { title: text } }], ['button', { slots: { base: text } }], ['button', button('solid', text)], ['button', button(['ghost', 'solid'], text)], ['button', button('ghost', text.replace('text-', 'bg-'))]]) {
+    assert.equal(leaks(name, ui, 'ink').length, 1, JSON.stringify(ui))
+  }
+})
+
+test('zen and ink: forced colours mark a button in every state their .css shows as open or chosen', () => {
+  const states = (text) => new Set([...text.matchAll(/\[(?:aria|data)-[a-z-]+=\w+\]/g)].map((m) => m[0]))
+  const marked = states(SHARED.MARK)
+  for (const variant of ['zen', 'ink']) {
+    const shown = states([...cssOf(variant).matchAll(/\.ods-nx-key[^{,]*?:is\((\[[^)]*)\)/g)].map((m) => m[1]).join())
+    assert.ok(shown.size >= 8, `${variant}: ${[...shown]}`)
+    assert.deepEqual([...shown].filter((s) => !marked.has(s)), [], variant)
   }
 })

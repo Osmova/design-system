@@ -380,13 +380,36 @@ test('ink, forced colours: an open or chosen button has a thicker system edge', 
   await open(page, 'light', 'charcoal', { forcedColors: 'active' })
   for (const name of ['neutral/ghost', 'primary/solid', 'primary/link', 'error/outline']) {
     const button = page.locator(`[data-button="${name}"]`)
-    for (const [state, value] of [['aria-pressed', 'true'], ['aria-expanded', 'true'], ['aria-selected', 'true'], ['aria-current', 'page'], ['data-state', 'on'], ['data-state', 'open']]) {
+    for (const [state, value] of [['aria-pressed', 'true'], ['aria-expanded', 'true'], ['aria-selected', 'true'], ['aria-current', 'page'], ['data-state', 'on'], ['data-state', 'checked'], ['data-state', 'open'], ['data-selected', 'true']]) {
       const rest = await crop(page, button)
       await button.evaluate((el, [state, value]) => el.setAttribute(state, value), [state, value])
       await settle(page)
       expect.soft(await grown(button, rest, await crop(page, button), { band: 5 }), `${name} ${state}=${value}`).toBeGreaterThanOrEqual(1)
       await button.evaluate((el, state) => el.removeAttribute(state), state)
       await settle(page)
+    }
+  }
+})
+
+test('ink: a chosen button that is disabled has a bolder line of ink than the disabled one', async ({ page }) => {
+  await open(page, 'light')
+  for (const name of ['primary/solid', 'primary/outline', 'neutral/solid', 'neutral/ghost']) {
+    const button = page.locator(`[data-button="${name}"]`)
+    for (const off of ['disabled', 'aria-disabled']) {
+      await button.evaluate((el, off) => el.setAttribute(off, 'true'), off)
+      await settle(page)
+      // The ink as the disabled button's opacity shows it on the page.
+      const colour = await button.evaluate((el) => {
+        const { rgba } = (window as any).ods
+        const [ink, paper, opacity] = [rgba(getComputedStyle(el).color), rgba(getComputedStyle(document.body).backgroundColor), Number(getComputedStyle(el).opacity)]
+        return `rgb(${[0, 1, 2].map((c) => Math.round(ink[c] * opacity + paper[c] * (1 - opacity))).join(' ')})`
+      })
+      const line = async () => { const shot = await crop(page, button); return grown(button, shot, shot, { band: 5, colour }) }
+      const rest = await line()
+      await button.evaluate((el) => el.setAttribute('aria-pressed', 'true'))
+      await settle(page)
+      expect.soft(await line() - rest, `${name}, ${off}`).toBeGreaterThanOrEqual(0.5)
+      await button.evaluate((el, off) => ['aria-pressed', off].forEach((a) => el.removeAttribute(a)), off)
     }
   }
 })

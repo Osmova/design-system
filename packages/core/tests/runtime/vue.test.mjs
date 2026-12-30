@@ -278,18 +278,34 @@ test('/vue: useDesignSystem() called from onActivated in a KeepAlive follows the
   app.unmount()
 })
 
-test('/vue marks <html> while the pointer moved last, until a key is pressed or the app unmounts', () => {
+/** An environment whose window keeps its listeners, and what a test does with them. */
+function pointerEnvironment() {
   const env = environment({})
   install(env)
-  const listeners = new Map()
-  globalThis.window.addEventListener = (type, fn) => listeners.set(type, fn)
-  globalThis.window.removeEventListener = (type, fn) => { if (listeners.get(type) === fn) listeners.delete(type) }
-  const app = renderer.createApp({ render: () => null })
-  app.use(createDesignSystem())
-  app.mount({ children: [] })
-  const marked = () => env.html.getAttribute('data-ods-pointer') !== null
-  const move = (clientX, clientY) => listeners.get('pointermove')({ clientX, clientY })
-  const press = (key) => listeners.get('keydown')({ key })
+  const listeners = []
+  globalThis.window.addEventListener = (type, fn) => { if (!listeners.some((l) => l.type === type && l.fn === fn)) listeners.push({ type, fn }) }
+  globalThis.window.removeEventListener = (type, fn) => {
+    const i = listeners.findIndex((l) => l.type === type && l.fn === fn)
+    if (i >= 0) listeners.splice(i, 1)
+  }
+  const send = (type, event) => { for (const l of [...listeners]) if (l.type === type) l.fn(event) }
+  return {
+    listeners,
+    marked: () => env.html.getAttribute('data-ods-pointer') !== null,
+    move: (clientX, clientY, event = {}) => send('pointermove', { pointerId: 1, pointerType: 'mouse', buttons: 0, clientX, clientY, ...event }),
+    press: (key) => send('keydown', { key }),
+    start: (use = createDesignSystem) => {
+      const app = renderer.createApp({ render: () => null })
+      app.use(use())
+      app.mount({ children: [] })
+      return app
+    },
+  }
+}
+
+test('/vue marks <html> while the pointer moved last, until a key is pressed or the app unmounts', () => {
+  const { listeners, marked, move, press, start } = pointerEnvironment()
+  const app = start()
   move(5, 5)
   assert.equal(marked(), false, 'the first event only tells where the pointer is')
   move(6, 5)
@@ -304,5 +320,53 @@ test('/vue marks <html> while the pointer moved last, until a key is pressed or 
   assert.equal(marked(), true)
   app.unmount()
   assert.equal(marked(), false)
-  assert.equal(listeners.size, 0)
+  assert.equal(listeners.length, 0)
+})
+
+test('/vue: a finger, a pen that touches or another pointer does not take the keyboard\'s place', () => {
+  const { marked, move, press, start } = pointerEnvironment()
+  const app = start()
+  move(5, 5)
+  move(6, 5)
+  press('ArrowDown')
+  for (const [name, event] of [['a finger', { pointerId: 2, pointerType: 'touch', buttons: 1 }], ['a pen on the screen', { pointerId: 3, pointerType: 'pen', buttons: 1 }]]) {
+    move(80, 90, event)
+    move(80, 120, event)
+    assert.equal(marked(), false, name)
+  }
+  move(200, 200, { pointerId: 4, pointerType: 'pen' })
+  assert.equal(marked(), false, 'the first event of a pen above the screen only tells where it is')
+  move(6, 5)
+  assert.equal(marked(), false, 'the mouse has not moved since')
+  move(201, 200, { pointerId: 4, pointerType: 'pen' })
+  assert.equal(marked(), true, 'a pen above the screen hovers')
+  press('ArrowDown')
+  move(7, 5)
+  assert.equal(marked(), true, 'the mouse moved')
+  app.unmount()
+})
+
+test('/vue: the apps of a page share one pointer marker, which leaves with the last of them', async () => {
+  // A second copy of the package, as a panel with its own bundle has.
+  const copy = await import(`${new URL('../../dist/vue/index.js', import.meta.url).href}?copy`)
+  const { listeners, marked, move, press, start } = pointerEnvironment()
+  const shell = start()
+  const panels = [start(), start(copy.createDesignSystem)]
+  assert.deepEqual(listeners.map((l) => l.type).sort(), ['keydown', 'pointermove'], 'one listener of each kind')
+  move(5, 5)
+  move(6, 5)
+  for (const panel of panels) {
+    panel.unmount()
+    assert.equal(marked(), true, 'the shell is still there')
+  }
+  press('ArrowDown')
+  assert.equal(marked(), false)
+  move(7, 5)
+  assert.equal(marked(), true)
+  shell.unmount()
+  assert.equal(marked(), false)
+  assert.equal(listeners.length, 0)
+  const again = start()
+  assert.equal(listeners.length, 2)
+  again.unmount()
 })

@@ -56,7 +56,7 @@ export const FORCED_ACTIVE = 'forced-colors:after:absolute forced-colors:after:i
 export const SQUARE = 'aspect-[var(--_ods-nx-button-square,auto)] justify-center'
 
 // An open or chosen button: a line inside the edge, and the fill of a button that has none at rest.
-export const MARK = 'forced-colors:[&:is([aria-selected=true],[aria-pressed=true],[aria-expanded=true],[aria-current=page],[data-state=on],[data-state=open])]:border-b-[3px] inset-ring-[length:var(--_ods-nx-button-mark,0px)] inset-ring-[color:var(--_ods-nx-button-mark-color,currentColor)]'
+export const MARK = 'forced-colors:[&:is([aria-selected=true],[aria-pressed=true],[aria-expanded=true],[aria-current=page],[data-state=on],[data-state=checked],[data-state=open],[data-selected=true])]:border-b-[3px] inset-ring-[length:var(--_ods-nx-button-mark,0px)] inset-ring-[color:var(--_ods-nx-button-mark-color,currentColor)]'
 export const PLAIN = 'bg-[color:var(--_ods-nx-button-plain-fill,transparent)] disabled:bg-[color:var(--_ods-nx-button-plain-fill,transparent)] aria-disabled:bg-[color:var(--_ods-nx-button-plain-fill,transparent)]'
 // Nuxt UI clears a disabled one in the dark, and under the pointer.
 export const PLAIN_DARK = 'dark:disabled:bg-[color:var(--_ods-nx-button-plain-fill,transparent)] dark:aria-disabled:bg-[color:var(--_ods-nx-button-plain-fill,transparent)]'

@@ -117,18 +117,37 @@ function isController(value: unknown): value is DesignController {
   return Boolean(candidate) && typeof candidate?.get === 'function' && typeof candidate?.subscribe === 'function'
 }
 
+// On the document, not in this module: apps bundled apart each have their own copy of it.
+const POINTER = Symbol.for('osmova-design-system.pointer')
+
 /**
  * `data-ods-pointer` on <html> while the pointer moved last, until a key is pressed. In a list driven by a text
  * field, CSS alone cannot tell the option the arrows reached from the one under the pointer.
+ * The apps of a document share the listeners; the last one to unmount removes them.
  */
 function watchPointer(): () => void {
   if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return () => {}
+  const shared = document as Document & { [POINTER]?: { apps: number, stop: () => void } }
+  const watch = shared[POINTER] ??= { apps: 0, stop: listenPointer() }
+  watch.apps++
+  return () => {
+    if (--watch.apps > 0) return
+    watch.stop()
+    delete shared[POINTER]
+  }
+}
+
+function listenPointer(): () => void {
   const root = document.documentElement
-  let at: { x: number, y: number } | null = null
-  const move = ({ clientX: x, clientY: y }: PointerEvent) => {
+  const last = new Map<number, { x: number, y: number }>()
+  const move = ({ pointerId, pointerType, buttons, clientX: x, clientY: y }: PointerEvent) => {
+    if (pointerType === 'touch') return
+    const at = last.get(pointerId)
+    last.set(pointerId, { x, y })
+    // A pen on the screen writes or scrolls, it does not hover.
+    if (pointerType === 'pen' && buttons) return
     // A list that scrolls or opens under a still pointer also sends the event.
     if (at && (at.x !== x || at.y !== y) && root.getAttribute('data-ods-pointer') === null) root.setAttribute('data-ods-pointer', '')
-    at = { x, y }
   }
   const press = ({ key }: KeyboardEvent) => {
     if (!['Shift', 'Control', 'Alt', 'Meta'].includes(key)) root.removeAttribute('data-ods-pointer')

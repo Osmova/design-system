@@ -15,7 +15,7 @@ const reference = process.env.ODS_PAIR_REFERENCE
 if (!reference) throw new Error('ODS_PAIR_REFERENCE is not set: run scripts/run-packed.mjs')
 
 /** Computed paint and boxes of the elements that match (with their descendants unless `own`), and of their pseudo-elements. */
-const read = (page: Page, selector: string, prefix: string, own = false) => page.evaluate(([selector, prefix, own]) => {
+const read = (page: Page, selector: string, prefix: string, own = false) => page.evaluate(([selector, prefix, own, webkit]) => {
   const PROPS = ['color', 'background-color', 'background-image', 'background-size', 'background-position', 'background-repeat', 'border-image-source', 'border-image-width', 'border-image-outset', 'border-top-width', 'border-top-style', 'border-top-color', 'border-bottom-width', 'border-bottom-color', 'border-radius', 'box-shadow', 'outline-style', 'outline-color', 'outline-width', 'outline-offset', 'opacity', 'filter', 'backdrop-filter', 'padding', 'margin', 'gap', 'font-family', 'font-size', 'font-weight', 'line-height', 'text-align', 'justify-content', 'width', 'height', 'min-height', 'display', 'position', 'overflow-x', 'translate', 'scale', 'top', 'left', 'text-decoration-line', 'z-index', 'cursor']
   const out: Record<string, string> = {}
   const walk = (el: Element, path: string) => {
@@ -25,8 +25,8 @@ const read = (page: Page, selector: string, prefix: string, own = false) => page
       // Layers that paint nothing are written in several ways.
       const same = (p: string, v: string) => {
         if (p === 'box-shadow') return v.split(/,(?![^(]*\))/).map((l) => l.trim()).filter((l) => !/^rgba\(0, 0, 0, 0\)|^none$|(^| )0px 0px 0px 0px( inset)?$/.test(l)).join(', ')
-        // WebKit lays out in 1/64 px: the same box can be 378px or 377.953px high.
-        if (/^(width|height|top|right|bottom|left)$/.test(p)) return v.replace(/[\d.]+(?=px)/g, (n) => `${Math.round(Number(n) * 10) / 10}`)
+        // WebKit places the same box at 378px or 377.953px. The others are compared exactly.
+        if (webkit && /^(width|height|top|right|bottom|left)$/.test(p)) return v.replace(/[\d.]+(?=px)/g, (n) => `${Math.round(Number(n) * 10) / 10}`)
         if (v === 'none' && (p === 'scale' || p === 'translate')) return p === 'scale' ? '1' : '0px'
         const unseen = /^background-(size|position|repeat)$/.test(p) ? cs.backgroundImage === 'none' : /^border-.*-color$/.test(p) ? cs.getPropertyValue(p.replace('color', 'width')) === '0px' : p.startsWith('outline-') && cs.outlineStyle === 'none'
         return unseen ? '' : v
@@ -37,7 +37,7 @@ const read = (page: Page, selector: string, prefix: string, own = false) => page
   }
   document.querySelectorAll(selector).forEach((el, i) => walk(el, `${prefix}${i}`))
   return out
-}, [selector, prefix, own] as const)
+}, [selector, prefix, own, page.context().browser()!.browserType().name() === 'webkit'] as const)
 
 const CONTROL = '#pair :is(button, a, input, textarea, [role=option], [role=menuitem])'
 /** The page at rest, then each control under the pointer, held down and focused from the keyboard. */
