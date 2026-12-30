@@ -1,6 +1,6 @@
 import type { NuxtUiSkin } from '../index.js'
 import { ROLE_COLORS, roleCompounds, roleVariants } from './roles.js'
-import { AREA_SIZES, CHECK_BASE, CHECK_LABEL, CHOICE_EDGE, COMBO, COMBO_TRIGGER, DISABLED, DISABLED_ITEM, FIELD_FRAME, FIELD_INVALID, FIELD_READONLY, FOCUS, FOCUS_EDGE, FORCED_ACTIVE, FORCED_CHECKED, FORCED_CURRENT, FORCED_DOT, FORCED_EDGE, FORCED_FILL, FORCED_ICON, FORCED_LINK_TAB_X, FORCED_LINK_TAB_Y, FORCED_MARK, FORCED_SWITCH, FORCED_TAB, FORCED_THUMB, FORCED_TRACK, ITEM_STATES, MARK, PLAIN, PLAIN_DARK, PLAIN_HOVER, SQUARE, TABS_INSET_X, TABS_INSET_Y, TABS_PADDING } from './shared.js'
+import { AREA_SIZES, CHECK_BASE, CHECK_LABEL, CHOICE_EDGE, CLOSE, COMBO, COMBO_TRIGGER, DISABLED, DISABLED_ITEM, FIELD_FRAME, FIELD_INVALID, FIELD_READONLY, FOCUS, FOCUS_EDGE, FORCED_ACTIVE, FORCED_CHECKED, FORCED_CURRENT, FORCED_DOT, FORCED_EDGE, FORCED_FILL, FORCED_ICON, FORCED_LINK_TAB_X, FORCED_LINK_TAB_Y, FORCED_MARK, FORCED_SWITCH, FORCED_TAB, FORCED_THUMB, FORCED_TRACK, ITEM_STATES, MARK, NOTE_CLOSE, PLAIN, PLAIN_DARK, PLAIN_HOVER, SQUARE, TABS_INSET_X, TABS_INSET_Y, TABS_PADDING, TAG_SIZES } from './shared.js'
 
 // Ink variant skin: a paper notebook drawn with a pen. Variable-first, as `default.ts`: `ink.css` sets the
 // variables under [data-ods-variant=ink] and each class falls back to Nuxt UI's own value. A drawing is a
@@ -35,11 +35,6 @@ const FIELD_COMPOUNDS = [
 ]
 const LINED = ['outline', 'subtle', 'soft']
 // The same paper for the fields the default and shadcn skins leave to the bridge.
-const COMBO_SIZES = {
-  sm: { base: 'min-h-[var(--_ods-nx-combo-h-sm,auto)]' },
-  md: { base: 'min-h-[var(--_ods-nx-combo-h-md,auto)]' },
-  lg: { base: 'min-h-[var(--_ods-nx-combo-h-lg,auto)]' },
-}
 
 // Menus, dialogs and notes: a drawn frame with its hatched shadow.
 const SHEET = '[border-image:var(--_ods-nx-popup-frame,none)] ring-[length:var(--_ods-nx-popup-ring,1px)]'
@@ -47,7 +42,24 @@ const POPUP = `shadow-[shadow:var(--_ods-nx-popup-shadow,0_10px_15px_-3px_rgb(0_
 // A brush wash behind the row.
 const OPTION = `${DISABLED_ITEM} rounded-[var(--_ods-nx-item-frame-radius,0px)] before:[mask:var(--_ods-nx-option-wash,none)] min-h-[var(--_ods-nx-option-min-h,auto)] ${ITEM_STATES}`
 const MENU_WASH = `${DISABLED_ITEM} ${ITEM_STATES} rounded-[var(--_ods-nx-item-frame-radius,0px)] before:[mask:var(--_ods-nx-option-wash,none)]`
+// The words of a chosen value or a button are cut at their line, which is lower than the letters of the ink face.
+const WORDS = 'py-[var(--_ods-nx-text-bleed,0px)] -my-[var(--_ods-nx-text-bleed,0px)]'
+// A row higher than its words keeps them in the middle.
+const OPTION_SIZES = {
+  xs: { item: 'py-[max(--spacing(1),(var(--_ods-nx-option-min-h,0px)-1lh)/2)]' },
+  sm: { item: 'py-[max(--spacing(1.5),(var(--_ods-nx-option-min-h,0px)-1lh)/2)]' },
+  md: { item: 'py-[max(--spacing(1.5),(var(--_ods-nx-option-min-h,0px)-1lh)/2)]' },
+  lg: { item: 'py-[max(--spacing(2),(var(--_ods-nx-option-min-h,0px)-1lh)/2)]' },
+  xl: { item: 'py-[max(--spacing(2),(var(--_ods-nx-option-min-h,0px)-1lh)/2)]' },
+}
 const PICKER = { content: POPUP, item: OPTION, leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON, itemLeadingIcon: FORCED_ICON, itemTrailingIcon: FORCED_ICON }
+const COMBO_SIZES = {
+  xs: OPTION_SIZES.xs,
+  sm: { ...TAG_SIZES.sm, ...OPTION_SIZES.sm },
+  md: { ...TAG_SIZES.md, ...OPTION_SIZES.md },
+  lg: { ...TAG_SIZES.lg, ...OPTION_SIZES.lg },
+  xl: OPTION_SIZES.xl,
+}
 
 // A sign before the words of a note, unless it brings its own icon.
 const SIGN = 'before:content-[var(--_ods-nx-note-sign,none)] before:shrink-0 before:size-[var(--_ods-nx-note-sign-size,0px)] before:bg-current before:[mask:var(--_ods-nx-note-sign-mask,none)]'
@@ -63,6 +75,7 @@ export const inkSkin: NuxtUiSkin = {
     button: {
       slots: {
         base: `ods-nx-key ${MARK} rounded-[var(--_ods-nx-button-radius,calc(var(--ui-radius)*1.5))] disabled:opacity-[var(--_ods-nx-button-disabled-opacity,0.75)] aria-disabled:opacity-[var(--_ods-nx-button-disabled-opacity,0.75)]`,
+        label: WORDS,
         leadingIcon: FORCED_ICON,
         trailingIcon: FORCED_ICON,
       },
@@ -223,16 +236,18 @@ export const inkSkin: NuxtUiSkin = {
       ],
     },
     select: {
-      slots: { base: 'rounded-[var(--_ods-nx-field-radius,calc(var(--ui-radius)*1.5))] disabled:opacity-[var(--_ods-nx-field-disabled-opacity,0.75)]', ...PICKER },
+      slots: { base: 'rounded-[var(--_ods-nx-field-radius,calc(var(--ui-radius)*1.5))] disabled:opacity-[var(--_ods-nx-field-disabled-opacity,0.75)]', value: WORDS, placeholder: WORDS, ...PICKER },
       variants: {
         color: roleVariants(),
         variant: {
           outline: `${FIELD_FRAME} text-[color:var(--_ods-nx-field-text,var(--ui-text-highlighted))] hover:bg-[color:var(--_ods-nx-field-bg-hover,var(--ui-bg-elevated))]`,
         },
         size: {
-          sm: { base: 'h-[var(--_ods-nx-field-h-sm,auto)] px-[var(--_ods-nx-field-px,--spacing(2.5))]' },
-          md: { base: 'h-[var(--_ods-nx-field-h-md,auto)] px-[var(--_ods-nx-field-px,--spacing(2.5))]' },
-          lg: { base: 'h-[var(--_ods-nx-field-h-lg,auto)] px-[var(--_ods-nx-field-px,--spacing(3))]' },
+          xs: OPTION_SIZES.xs,
+          sm: { base: 'h-[var(--_ods-nx-field-h-sm,auto)] px-[var(--_ods-nx-field-px,--spacing(2.5))]', ...OPTION_SIZES.sm },
+          md: { base: 'h-[var(--_ods-nx-field-h-md,auto)] px-[var(--_ods-nx-field-px,--spacing(2.5))]', ...OPTION_SIZES.md },
+          lg: { base: 'h-[var(--_ods-nx-field-h-lg,auto)] px-[var(--_ods-nx-field-px,--spacing(3))]', ...OPTION_SIZES.lg },
+          xl: OPTION_SIZES.xl,
         },
       },
       compoundVariants: [
@@ -243,7 +258,7 @@ export const inkSkin: NuxtUiSkin = {
       ],
     },
     selectMenu: {
-      slots: PICKER,
+      slots: { value: WORDS, placeholder: WORDS, ...PICKER },
       variants: { color: roleVariants(), size: COMBO_SIZES },
       compoundVariants: [
         { variant: 'outline', class: `${COMBO} ${COMBO_TRIGGER}` },
@@ -271,7 +286,16 @@ export const inkSkin: NuxtUiSkin = {
         { color: 'error', highlight: true, class: { root: LINE_INVALID } },
       ],
     },
-    inputTags: { slots: { leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON, itemDeleteIcon: FORCED_ICON } },
+    inputTags: {
+      slots: { leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON, itemDeleteIcon: FORCED_ICON },
+      // The frame is under Nuxt UI's highlight and error lines, which the other variants keep.
+      variants: { color: roleVariants(), size: TAG_SIZES, variant: { outline: COMBO } },
+      compoundVariants: [
+        { variant: LINED, class: { root: LINE, base: FIELD_FOCUS } },
+        { variant: ['outline', 'subtle'], class: { base: FIELD_RING } },
+        { color: 'error', highlight: true, class: { root: LINE_INVALID } },
+      ],
+    },
     inputDate: { slots: { leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON } },
     inputTime: { slots: { leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON } },
     checkbox: {
@@ -381,7 +405,7 @@ export const inkSkin: NuxtUiSkin = {
     },
     // Nuxt UI's Alert colours are strings but it has no base slot: bindings and paint go on root.
     alert: {
-      slots: { root: `rounded-[var(--_ods-nx-alert-radius,calc(var(--ui-radius)*2))] ${FORCED_EDGE} ${SIGN} ${NOTE_FRAME}`, icon: FORCED_ICON },
+      slots: { root: `rounded-[var(--_ods-nx-alert-radius,calc(var(--ui-radius)*2))] ${FORCED_EDGE} ${SIGN} ${NOTE_FRAME}`, icon: FORCED_ICON, close: NOTE_CLOSE },
       compoundVariants: [
         ...roleCompounds('root'),
         { variant: 'solid', class: { root: NOTE_PATTERN } },
@@ -396,7 +420,7 @@ export const inkSkin: NuxtUiSkin = {
       ],
     },
     toast: {
-      slots: { root: `shadow-[shadow:var(--_ods-nx-popup-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))] bg-[color:var(--_ods-nx-toast-bg,var(--ui-bg))] rounded-[var(--_ods-nx-toast-radius,calc(var(--ui-radius)*2))] ${FORCED_EDGE} ${SHEET} ${SIGN}`, icon: FORCED_ICON },
+      slots: { root: `shadow-[shadow:var(--_ods-nx-popup-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))] bg-[color:var(--_ods-nx-toast-bg,var(--ui-bg))] rounded-[var(--_ods-nx-toast-radius,calc(var(--ui-radius)*2))] ${FORCED_EDGE} ${SHEET} ${SIGN}`, icon: FORCED_ICON, close: NOTE_CLOSE },
       variants: { color: roleVariants('root') },
     },
     progress: {
@@ -415,6 +439,7 @@ export const inkSkin: NuxtUiSkin = {
     contextMenu: {
       slots: { content: POPUP, group: 'p-[var(--_ods-nx-popup-padding,--spacing(1))]', item: `${MENU_WASH} min-h-[var(--_ods-nx-option-min-h,auto)]`, itemLeadingIcon: FORCED_ICON, itemTrailingIcon: FORCED_ICON },
       variants: {
+        size: OPTION_SIZES,
         active: {
           true: { item: 'before:bg-[color:var(--_ods-nx-option-chosen,var(--ui-bg-elevated))]' },
         },
@@ -440,9 +465,10 @@ export const inkSkin: NuxtUiSkin = {
     },
     listbox: {
       slots: { root: '[border-image:var(--_ods-nx-option-frame,none)] rounded-[var(--_ods-nx-option-frame-radius,calc(var(--ui-radius)*2))] ring-[length:var(--_ods-nx-option-ring,1px)]', item: OPTION, itemLeadingIcon: FORCED_ICON, itemTrailingIcon: FORCED_ICON },
+      variants: { size: OPTION_SIZES },
       compoundVariants: [{ color: 'error', highlight: true, class: { root: '[border-image:var(--_ods-nx-option-frame-error,none)]' } }],
     },
-    commandPalette: { slots: { item: OPTION, itemLeadingIcon: FORCED_ICON, itemTrailingIcon: FORCED_ICON } },
+    commandPalette: { slots: { item: OPTION, itemLeadingIcon: FORCED_ICON, itemTrailingIcon: FORCED_ICON }, variants: { size: OPTION_SIZES } },
     navigationMenu: {
       slots: {
         link: 'before:[mask:var(--_ods-nx-nav-wash,none)] focus-visible:before:[mask:none] min-h-[var(--_ods-nx-nav-min-h,auto)] forced-colors:aria-[current=page]:[text-decoration-line:var(--_ods-nx-nav-forced,none)]',
@@ -467,6 +493,7 @@ export const inkSkin: NuxtUiSkin = {
         content: `bg-[color:var(--_ods-nx-dialog-bg,var(--ui-bg))] divide-[color:var(--_ods-nx-dialog-divider,var(--ui-border))] ${FORCED_EDGE}`,
         title: 'text-[color:var(--_ods-nx-dialog-title,var(--ui-text-highlighted))]',
         footer: 'gap-[var(--_ods-nx-dialog-actions-gap,--spacing(1.5))]',
+        close: CLOSE,
       },
       variants: {
         overlay: { true: { overlay: 'bg-[color:var(--_ods-nx-dialog-overlay,color-mix(in_oklab,var(--ui-bg-elevated)_75%,transparent))]' } },
@@ -481,6 +508,7 @@ export const inkSkin: NuxtUiSkin = {
         overlay: 'bg-[color:var(--_ods-nx-panel-overlay,color-mix(in_oklab,var(--ui-bg-elevated)_75%,transparent))]',
         content: `sm:ring-[length:var(--_ods-nx-slideover-ring,1px)] sm:shadow-[shadow:var(--_ods-nx-panel-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))] ${FORCED_EDGE}`,
         footer: 'gap-[var(--_ods-nx-slideover-gap,--spacing(1.5))]',
+        close: CLOSE,
       },
       variants: {
         side: {

@@ -1,6 +1,6 @@
 import type { NuxtUiSkin } from '../index.js'
 import { ROLE_COLORS, roleCompounds, roleVariants } from './roles.js'
-import { AREA_SIZES, CHECK_BASE, CHECK_LABEL, CHOICE_EDGE, COMBO, COMBO_TRIGGER, DISABLED, DISABLED_ITEM, FIELD_FRAME, FIELD_INVALID, FIELD_READONLY, FOCUS, FOCUS_EDGE, FORCED_ACTIVE, FORCED_CHECKED, FORCED_CURRENT, FORCED_DOT, FORCED_EDGE, FORCED_FILL, FORCED_ICON, FORCED_LINK_TAB_X, FORCED_LINK_TAB_Y, FORCED_MARK, FORCED_SWITCH, FORCED_TAB, FORCED_THUMB, FORCED_TRACK, ITEM_STATES, MARK, PLAIN, PLAIN_DARK, PLAIN_HOVER, SQUARE, TABS_INSET_X, TABS_INSET_Y, TABS_PADDING } from './shared.js'
+import { AREA_SIZES, CHECK_BASE, CHECK_LABEL, CHOICE_EDGE, CLOSE, COMBO, COMBO_TRIGGER, DISABLED, DISABLED_ITEM, FIELD_FRAME, FIELD_INVALID, FIELD_READONLY, FOCUS, FOCUS_EDGE, FORCED_ACTIVE, FORCED_CHECKED, FORCED_CURRENT, FORCED_DOT, FORCED_EDGE, FORCED_FILL, FORCED_ICON, FORCED_LINK_TAB_X, FORCED_LINK_TAB_Y, FORCED_MARK, FORCED_SWITCH, FORCED_TAB, FORCED_THUMB, FORCED_TRACK, ITEM_STATES, MARK, NOTE_CLOSE, PLAIN, PLAIN_DARK, PLAIN_HOVER, SQUARE, TABS_INSET_X, TABS_INSET_Y, TABS_PADDING, TAG_SIZES } from './shared.js'
 
 // Zen variant skin. Variable-first, as `default.ts`: unprefixed classes read
 // `--_ods-nx-<component>-<property>` with Nuxt UI's own value as fallback; `zen.css` sets the variables
@@ -51,9 +51,9 @@ const OPTION_SIZE = 'px-[var(--_ods-nx-popup-item-px,--spacing(1.5))]'
 const ROW = `${MOTION} [&:focus-visible]:[outline-style:var(--_ods-nx-nav-focus,none)] focus-visible:before:outline-[length:var(--_ods-nx-nav-inner,3px)] rounded-[var(--_ods-nx-popup-item-radius,0px)] hover:not-aria-disabled:bg-[color:var(--_ods-nx-row-hover,transparent)] active:not-aria-disabled:shadow-[var(--_ods-nx-button-press,0_0_#0000)] data-[state=open]:bg-[color:var(--_ods-nx-row-open,transparent)]`
 // The fields no other skin paints.
 const WELL_INVALID = 'ring-[color:var(--_ods-nx-well-invalid,var(--ui-error))]'
-// A combo's outline has a stroke of its own in every skin: ink draws the error with its frame.
+// A combo's outline has a stroke of its own in ink, which draws the error with its frame: here a second line says it.
 const COMBO_ERROR = [
-  { variant: 'outline', color: 'error', highlight: true, class: 'ring-[color:var(--_ods-nx-well-invalid,var(--_ods-nx-combo-stroke,var(--ui-border-accented)))]' },
+  { variant: 'outline', color: 'error', highlight: true, class: 'inset-ring-[length:var(--_ods-nx-combo-invalid-line,0px)] inset-ring-[color:var(--_ods-nx-well-invalid,transparent)]' },
   { variant: ['soft', 'subtle', 'ghost', 'none'], color: 'error', highlight: true, class: WELL_INVALID },
 ]
 const WELL = 'bg-[color:var(--_ods-nx-well-bg,var(--ui-bg))] ring-[color:var(--_ods-nx-well-stroke,var(--ui-border-accented))] shadow-[var(--_ods-nx-well-shadow,0_0_#0000)] rounded-[var(--_ods-nx-well-radius,calc(var(--ui-radius)*1.5))] hover:not-disabled:not-has-disabled:shadow-[var(--_ods-nx-well-lift,var(--_ods-nx-well-shadow,0_0_#0000))]'
@@ -64,7 +64,7 @@ const WELLS = { compoundVariants: [{ variant: 'outline', class: WELL }, { color:
 // A card without a tick keeps the page's own border colour in ink: a name of its own.
 const CHOICE_EDGE_PLAIN = 'border-[color:var(--_ods-nx-choice-plain-stroke,var(--ui-border))] hover:not-has-disabled:not-has-aria-disabled:not-has-focus-visible:not-has-data-[state=checked]:border-[color:var(--_ods-nx-choice-plain-stroke,var(--ui-border-accented))]'
 const CHOICE_CARD = `bg-[color:var(--_ods-nx-choice-bg,transparent)] shadow-[var(--_ods-nx-choice-shadow,0_0_#0000)] hover:not-has-disabled:not-has-aria-disabled:not-has-focus-visible:not-has-data-[state=checked]:bg-[color:var(--_ods-nx-choice-hover,color-mix(in_oklab,var(--ui-bg-elevated)_50%,transparent))] hover:not-has-disabled:not-has-aria-disabled:not-has-focus-visible:not-has-data-[state=checked]:shadow-[var(--_ods-nx-choice-lift,0_0_#0000)]`
-const CHOICE_ROW = 'border-[color:var(--_ods-nx-choice-line,var(--ui-border))] hover:not-has-disabled:not-has-aria-disabled:not-has-focus-visible:not-has-data-[state=checked]:bg-[color:var(--_ods-nx-choice-hover,color-mix(in_oklab,var(--ui-bg-elevated)_50%,transparent))]'
+const CHOICE_ROW = 'hover:not-has-disabled:not-has-aria-disabled:not-has-focus-visible:not-has-data-[state=checked]:bg-[color:var(--_ods-nx-choice-hover,color-mix(in_oklab,var(--ui-bg-elevated)_50%,transparent))]'
 const CHOICE_DOWN = 'has-data-[state=checked]:shadow-[var(--_ods-nx-choice-press,0_0_#0000)] has-data-[state=checked]:[--ui-text-muted:var(--_ods-nx-chosen-text,inherit)] has-data-[state=checked]:[--ui-text-dimmed:var(--_ods-nx-chosen-text,inherit)] has-data-[state=checked]:[--ui-text-toned:var(--_ods-nx-chosen-text,inherit)]'
 const CHOICE_ROLE = 'has-data-[state=checked]:bg-[color:var(--_ods-nx-choice-chosen,color-mix(in_oklab,var(--_ods-nx-role-ui)_10%,transparent))] has-data-[state=checked]:border-[color:var(--_ods-nx-choice-chosen-stroke,color-mix(in_oklab,var(--_ods-nx-role-ui)_50%,transparent))]'
 const CHOICE_NEUTRAL = 'has-data-[state=checked]:bg-[color:var(--_ods-nx-choice-chosen,var(--ui-bg-elevated))] has-data-[state=checked]:border-[color:var(--_ods-nx-choice-chosen-stroke,color-mix(in_oklab,var(--ui-border-inverted)_50%,transparent))]'
@@ -264,7 +264,7 @@ export const zenSkin: NuxtUiSkin = {
       variants: { size: { sm: 'min-h-[var(--_ods-nx-combo-h-sm,auto)]', md: 'min-h-[var(--_ods-nx-combo-h-md,auto)]', lg: 'min-h-[var(--_ods-nx-combo-h-lg,auto)]' } },
       compoundVariants: [{ variant: 'outline', class: `${COMBO} ${COMBO_LIFT}` }, ...COMBO_ERROR],
     },
-    inputTags: { slots: { leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON, itemDeleteIcon: FORCED_ICON }, ...WELLS },
+    inputTags: { slots: { leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON, itemDeleteIcon: FORCED_ICON }, variants: { size: TAG_SIZES, variant: { outline: `${COMBO} ${COMBO_LIFT}` } }, compoundVariants: [{ color: 'error', highlight: true, class: WELL_INVALID }] },
     inputDate: { slots: { leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON }, ...WELLS },
     inputTime: { slots: { leadingIcon: FORCED_ICON, trailingIcon: FORCED_ICON }, ...WELLS },
     pinInput: { ...WELLS, slots: { base: 'rounded-[var(--_ods-nx-pin-radius,calc(var(--ui-radius)*1.5))]' }, compoundVariants: [{ variant: 'outline', class: WELL.replace(/ rounded-\S+/, '') }, WELLS.compoundVariants[1]] },
@@ -273,7 +273,7 @@ export const zenSkin: NuxtUiSkin = {
     listbox: { slots: { root: LIST_WELL, ...OPTIONS }, variants: { size: { md: { item: OPTION_SIZE } } } },
     commandPalette: { slots: OPTIONS, variants: { active: { true: { item: `before:bg-[color:var(--_ods-nx-item-active,var(--ui-bg-elevated))] ${ACTIVE_TEXT}` } } } },
     checkbox: {
-      slots: { base: `rounded-[var(--_ods-nx-check-radius,var(--ui-radius))] ${CHECK_BASE} ${CHECK_WELL} ${CHOICE}`, indicator: `${FORCED_FILL} ${CHECK_SINK}`, label: CHECK_LABEL },
+      slots: { base: `rounded-[var(--_ods-nx-check-radius,var(--ui-radius))] ${CHECK_BASE} ${CHECK_WELL} ${CHOICE}`, indicator: `${FORCED_FILL} ${CHECK_SINK} rounded-[var(--_ods-nx-check-mark-radius,0px)]`, label: CHECK_LABEL },
       variants: { color: roleVariants('root'), disabled: { true: { root: DISABLED } } },
       compoundVariants: [
         { variant: 'card', indicator: ['start', 'end'], class: { root: CHOICE_EDGE } },
@@ -289,7 +289,7 @@ export const zenSkin: NuxtUiSkin = {
       ],
     },
     radioGroup: {
-      slots: { base: `${CHECK_BASE} ${CHECK_WELL} ${CHOICE}`, indicator: `${FORCED_FILL} ${FORCED_DOT} ${CHECK_SINK}`, icon: FORCED_ICON, label: CHECK_LABEL },
+      slots: { base: `${CHECK_BASE} ${CHECK_WELL} ${CHOICE}`, indicator: `${FORCED_FILL} ${FORCED_DOT} ${CHECK_SINK} rounded-[var(--_ods-nx-check-dot-radius,0px)]`, icon: FORCED_ICON, label: CHECK_LABEL },
       variants: { color: roleVariants('root'), disabled: { true: { item: DISABLED } } },
       compoundVariants: [
         { variant: 'card', indicator: ['start', 'end'], class: { item: CHOICE_EDGE } },
@@ -401,7 +401,7 @@ export const zenSkin: NuxtUiSkin = {
     },
     // Nuxt UI's Alert colours are strings but it has no base slot: bindings and paint go on root.
     alert: {
-      slots: { root: `rounded-[var(--_ods-nx-alert-radius,calc(var(--ui-radius)*2))] ${FORCED_EDGE}`, description: 'opacity-[var(--_ods-nx-alert-opacity,0.9)]', icon: FORCED_ICON },
+      slots: { root: `rounded-[var(--_ods-nx-alert-radius,calc(var(--ui-radius)*2))] ${FORCED_EDGE}`, description: 'opacity-[var(--_ods-nx-alert-opacity,0.9)]', icon: FORCED_ICON, close: NOTE_CLOSE },
       compoundVariants: [
         ...roleCompounds('root'),
         { color: ROLES, variant: 'soft', class: { root: 'bg-[color:var(--_ods-nx-alert-wash,color-mix(in_oklab,var(--_ods-nx-role-ui)_10%,transparent))] text-[color:var(--_ods-nx-alert-ink,var(--_ods-nx-role-ui))]' } },
@@ -448,6 +448,7 @@ export const zenSkin: NuxtUiSkin = {
         root: `bg-[color:var(--_ods-nx-toast-bg,var(--ui-bg))] rounded-[var(--_ods-nx-toast-radius,calc(var(--ui-radius)*2))] ring-[color:var(--_ods-nx-popup-stroke,var(--ui-border))] shadow-[shadow:var(--_ods-nx-popup-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))] ${FORCED_EDGE}`,
         title: 'text-[color:var(--_ods-nx-panel-title,var(--ui-text-highlighted))]',
         icon: FORCED_ICON,
+        close: NOTE_CLOSE,
       },
     },
     slideover: {
@@ -455,6 +456,7 @@ export const zenSkin: NuxtUiSkin = {
         overlay: `${PANEL} bg-[color:var(--_ods-nx-panel-overlay,color-mix(in_oklab,var(--ui-bg-elevated)_75%,transparent))]`,
         content: `${PANEL} bg-[color:var(--_ods-nx-panel-bg,var(--ui-bg))] divide-[color:var(--_ods-nx-panel-divider,var(--ui-border))] sm:shadow-[shadow:var(--_ods-nx-panel-shadow,0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1))] ${FORCED_EDGE}`,
         title: 'text-[color:var(--_ods-nx-panel-title,var(--ui-text-highlighted))]',
+        close: CLOSE,
       },
     },
     modal: {
@@ -462,6 +464,7 @@ export const zenSkin: NuxtUiSkin = {
         content: `${PANEL} bg-[color:var(--_ods-nx-dialog-bg,var(--ui-bg))] divide-[color:var(--_ods-nx-dialog-divider,var(--ui-border))] ${FORCED_EDGE}`,
         title: 'text-[color:var(--_ods-nx-dialog-title,var(--ui-text-highlighted))]',
         footer: 'gap-[var(--_ods-nx-dialog-actions-gap,--spacing(1.5))]',
+        close: CLOSE,
       },
       variants: {
         overlay: { true: { overlay: `${PANEL} bg-[color:var(--_ods-nx-dialog-overlay,color-mix(in_oklab,var(--ui-bg-elevated)_75%,transparent))]` } },

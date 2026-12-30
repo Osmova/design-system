@@ -128,9 +128,9 @@ test('a property the shared strings cover is spelled with them in every skin (sh
       if (first && owned.has(first)) assert.ok(sharedTokens.has(c), `${path}: ${c} re-spells a shared property (${first}); use shared.ts`)
     }
   }
-  // The default skin is built from them: every shared class appears in it, except the rows, the one-row text areas, the open buttons, the combined fields and the choice cards only ink and zen draw.
+  // The default skin is built from them: every shared class appears in it, except the rows, the one-row text areas, the open buttons, the combined fields, the choice cards and the close buttons only ink and zen draw.
   const used = new Set(classes(SKINS.default).map(([, c]) => c))
-  const rows = new Set(all([SHARED.AREA_SIZES, SHARED.ITEM_STATES, SHARED.MARK, SHARED.PLAIN, SHARED.PLAIN_DARK, SHARED.PLAIN_HOVER, SHARED.COMBO, SHARED.COMBO_TRIGGER, SHARED.CHOICE_EDGE]))
+  const rows = new Set(all([SHARED.AREA_SIZES, SHARED.ITEM_STATES, SHARED.MARK, SHARED.PLAIN, SHARED.PLAIN_DARK, SHARED.PLAIN_HOVER, SHARED.COMBO, SHARED.COMBO_TRIGGER, SHARED.CHOICE_EDGE, SHARED.TAG_SIZES, SHARED.CLOSE, SHARED.NOTE_CLOSE]))
   for (const c of sharedTokens) assert.ok(used.has(c) || rows.has(c), `shared class ${c} is unused by the default skin`)
 })
 
@@ -231,8 +231,8 @@ test('ink-only classes fall back to a value that draws nothing in another varian
 test('zen and ink: a class only one of them has reads no name the other sets', () => {
   // Under the other variant it would paint there what that variant alone does not. These paint nothing in ink:
   // a transparent fill, a link's fill (ink.css clears it) and the colour of a border without width. A field keeps its shadow.
-  // The last four fall back to the value ink gives the same part without them.
-  const HARMLESS = /button-outline-fill,transparent|action-(wash|down),transparent|button-neutral-stroke,currentColor|field-(lift|focus),var|combo-lift,var|item-chosen-hover,var|switch-thumb-shadow-on,var|switch-neutral-on,var|well-invalid,var\(--_ods-nx-combo/
+  // The last three fall back to the value ink gives the same part without them.
+  const HARMLESS = /button-outline-fill,transparent|action-(wash|down),transparent|button-neutral-stroke,currentColor|field-(lift|focus),var|combo-lift,var|item-chosen-hover,var|switch-thumb-shadow-on,var|switch-neutral-on,var/
   // ink.css sets the text colour of a muted action only, the neutral link: these buttons of zen are not muted.
   const TEXT = { soft: 'ui-text', ghost: 'ui-text', subtle: 'ui-text|_ods-nx-role-ui', link: '_ods-nx-role-ui' }
   const ownText = (c, name, ui, path) => {

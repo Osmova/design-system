@@ -46,6 +46,26 @@ const Inside = () => h('div', { 'data-inside': '', 'class': 'grid justify-items-
         <UTextarea :size="s" :rows="3" model-value="Three rows" aria-label="Three rows" data-rows="three" />
       </div>
     </section>
+    <section class="grid gap-3">
+      <div v-for="s in sizes" :key="s" :data-fit="s" class="flex flex-wrap items-start gap-3">
+        <UInput :size="s" model-value="Typography" aria-label="Typography" class="w-32" />
+        <USelect :size="s" :items="['Typography']" default-value="Typography" aria-label="Typography" class="w-40" />
+        <USelect :size="s" :items="['Typography']" placeholder="Typography" aria-label="Typography" class="w-40" />
+        <USelectMenu :size="s" :items="['Typography']" default-value="Typography" aria-label="Typography" class="w-40" />
+        <UInputTags :size="s" :default-value="['Typography']" aria-label="Typography" class="w-96" />
+        <UInputTags :size="s" placeholder="Typography" aria-label="Typography" class="w-40" />
+        <UButton :size="s" class="max-w-20" color="neutral" variant="outline">Typography</UButton>
+      </div>
+      <div class="flex flex-wrap items-start gap-3">
+        <UButton id="s-line-toast" @click="toast.add({ title: 'Typography', duration: 0 })">One line</UButton>
+        <UModal title="Typography"><UButton id="s-line-modal">One line</UButton><template #body>Text</template></UModal>
+        <USlideover title="Typography"><UButton id="s-line-slideover">One line</UButton><template #body>Text</template></USlideover>
+        <UDropdownMenu :items="[{ label: 'Typography', icon: 'i-lucide-x' }, { label: 'Without icon' }]"><UButton id="s-line-menu">Menu</UButton></UDropdownMenu>
+        <USelect id="s-line-select" :items="['Typography', 'Other']" default-value="Typography" aria-label="Typography" class="w-40" />
+        <UAlert id="s-line-alert" title="Typography" close class="w-60" />
+        <div id="s-card-hover" class="w-24 bg-ods-bg-card hover:bg-ods-bg-card-hover">Card</div>
+      </div>
+    </section>
     <section class="flex items-center gap-3">
       <UButton v-for="s in sizes" :key="s" :size="s" icon="i-lucide-chevron-down" :data-square="s" :aria-label="`Icon ${s}`" />
       <UPagination id="s-pagination" :total="50" :items-per-page="10" />

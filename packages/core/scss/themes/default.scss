@@ -248,6 +248,7 @@
     $d: map.set($d, '--_ods-zen-#{$level}', '#{map.get($values, $level)}');
   }
   // A raised face under the pointer: a little lighter.
+  $d: map.set($d, '--ods-bg-card-hover', 'var(--_ods-zen-raise)');
   $d: map.set($d, '--_ods-zen-raise', 'color-mix(in srgb, var(--ods-surface-0) #{if(sass($dark): 95%; else: 70%)}, white)');
   $d: map.set($d, '--_ods-zen-frost', 'color-mix(in srgb, var(--ods-surface-transient) #{if(sass($dark): 84%; else: 72%)}, transparent)');
   $d: map.set($d, '--ods-backdrop', 'var(--ods-surface-1)');

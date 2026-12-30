@@ -92,8 +92,10 @@ export const NUXT_UI_SCOPE = 'html[data-ods-variant]'
 const ZEN = 'html[data-ods-variant=zen]'
 
 // Zen's muted text is halfway between body and dimmed, so that the two quiet levels can be told apart.
+// Its accented border is a step above the default one, which it equals otherwise: a hover edge shows.
 // Dimmed cannot be lighter instead: it would fall under 4.5:1 on the raised surfaces.
-export const NUXT_UI_MUTED = { selector: ZEN, declarations: [['--ui-text-muted', 'color-mix(in srgb, var(--ods-text), var(--ods-text-muted))']] }
+const ZEN_ACCENTED = ['--ui-border-accented', 'color-mix(in srgb, var(--ods-border), var(--ods-stroke-strong) 40%)']
+export const NUXT_UI_MUTED = { selector: ZEN, declarations: [['--ui-text-muted', 'color-mix(in srgb, var(--ods-text), var(--ods-text-muted))'], ZEN_ACCENTED] }
 
 // Zen's field border and accented surface are under 3:1 against the page, so a field, an unchecked check
 // or a switch that is off could not be told from it. Nuxt UI reads both roles on the element that
@@ -116,11 +118,12 @@ export const NUXT_UI_EDGES = [
   { selector: `${ZEN} ${FIELD}`, declarations: [['--ui-border-accented', 'var(--ods-stroke-strong)']] },
   // Tags, buttons and badges inside a field inherit the rebound role: they are not fields. `:where` keeps
   // this under the rule above, for a text input that is itself such a child.
-  { selector: `${ZEN} :where(${FIELD}) > *`, declarations: [['--ui-border-accented', 'var(--ods-field-border)']] },
+  { selector: `${ZEN} :where(${FIELD}) > *`, declarations: [ZEN_ACCENTED] },
   { selector: `${ZEN} [data-slot][role=switch][data-state=unchecked]`, declarations: [['--ui-bg-accented', 'var(--ods-stroke-strong)']] },
   // The accented role is a card's hover edge, which zen would otherwise paint paler than the edge at rest.
   { selector: `${PALE} ${FRAME}`, declarations: [['--ui-border', 'var(--ods-stroke-strong)'], ['--ui-border-accented', 'var(--ods-stroke-strong)']] },
   { selector: `${PALE} :where(${FRAME}) > *`, declarations: [['--ui-border', 'var(--ods-border)'], ['--ui-border-accented', 'var(--ods-field-border)']] },
+  { selector: `${ZEN} :where(${FRAME}) > *`, declarations: [ZEN_ACCENTED] },
 ]
 
 // Forced colours drop the box-shadow these edges are drawn with; an outline replaces it until focus draws its own.
@@ -385,7 +388,7 @@ export function generate(names) {
     'tailwind/theme.css': `${HEADER}@theme inline {\n${theme.join('\n')}\n}\n\n${variants.join('\n')}\n`,
     'tailwind/dark.css': `${HEADER}@custom-variant dark ${scope(SCHEMES.dark)};\n`,
     'daisyui/theme.css': `${HEADER}@layer base {\n  :where(:root), [data-theme=ods] {\n${daisy('    ')}\n  }\n}\n`,
-    'nuxt-ui/theme.css': `${HEADER}@layer theme {\n  ${NUXT_UI_SCOPE} {\n${nuxt}\n  }\n\n  /* Zen: muted text halfway to body text, a step above dimmed. */\n${cssRules([NUXT_UI_MUTED])}\n\n  /* Zen: edges of fields and unchecked checks, and the track of a switch that is off, at 3:1 or more.\n     Ink and zen: also the edges of file uploads, listboxes, chat prompts and cards with a hidden indicator. */\n${cssRules(NUXT_UI_EDGES)}\n}\n\n/* A hand on every enabled action; any cursor class or app rule wins. */\n@layer base {\n${cssRules([NUXT_UI_CURSOR])}\n}\n\n/* Focus: every Nuxt UI part draws its indicator from the ODS focus tokens (3:1 against the page). */\n@layer utilities {\n${cssRules(NUXT_UI_FOCUS)}\n\n  /* Forced colours drop the shadows and fills that draw these edges and states. */\n  @media (forced-colors: active) {\n${cssRules(NUXT_UI_FORCED).replace(/^(?=.)/gm, '  ')}\n  }\n}\n`,
+    'nuxt-ui/theme.css': `${HEADER}@layer theme {\n  ${NUXT_UI_SCOPE} {\n${nuxt}\n  }\n\n  /* Zen: muted text halfway to body text, a step above dimmed, and an accented border a step above the default one. */\n${cssRules([NUXT_UI_MUTED])}\n\n  /* Zen: edges of fields and unchecked checks, and the track of a switch that is off, at 3:1 or more.\n     Ink and zen: also the edges of file uploads, listboxes, chat prompts and cards with a hidden indicator. */\n${cssRules(NUXT_UI_EDGES)}\n}\n\n/* A hand on every enabled action; any cursor class or app rule wins. */\n@layer base {\n${cssRules([NUXT_UI_CURSOR])}\n}\n\n/* Focus: every Nuxt UI part draws its indicator from the ODS focus tokens (3:1 against the page). */\n@layer utilities {\n${cssRules(NUXT_UI_FOCUS)}\n\n  /* Forced colours drop the shadows and fills that draw these edges and states. */\n  @media (forced-colors: active) {\n${cssRules(NUXT_UI_FORCED).replace(/^(?=.)/gm, '  ')}\n  }\n}\n`,
     'shadcn/theme.css': `${HEADER}/* Bridge for shadcn/ui, shadcn-vue and shadcn-svelte components, in every ODS variant. */\n@custom-variant dark (&:is(${SCHEMES.dark} *));\n\n@theme inline {\n${shadcnUiTheme}\n}\n\n${cssRules([
       { selector: SHADCN_UI_SCOPE, declarations: [...shadcnUi, ['font-family', 'var(--ods-font-family)']] },
       ...SHADCN_UI_RULES,

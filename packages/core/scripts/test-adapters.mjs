@@ -254,7 +254,10 @@ test('the Nuxt UI bridge sets every --ui-* of the table once, in @layer theme, o
   const [bridge, muted] = rules
   assert.deepEqual(bridge.nodes.map((d) => d.prop), NUXT_UI.map(([name]) => name))
   assert.equal(bridge.nodes.find((d) => d.prop === '--ui-radius').value, 'calc(var(--ods-radius-control) / 1.5)')
-  assert.deepEqual(muted.nodes.map((d) => `${d.prop}: ${d.value}`), ['--ui-text-muted: color-mix(in srgb, var(--ods-text), var(--ods-text-muted))'])
+  assert.deepEqual(muted.nodes.map((d) => `${d.prop}: ${d.value}`), [
+    '--ui-text-muted: color-mix(in srgb, var(--ods-text), var(--ods-text-muted))',
+    '--ui-border-accented: color-mix(in srgb, var(--ods-border), var(--ods-stroke-strong) 40%)',
+  ])
 })
 
 test('the Nuxt UI bridge sets the hand cursor in the base layer, at zero specificity: any `cursor-*` class wins', () => {
@@ -273,7 +276,7 @@ test('the Nuxt UI bridge strengthens control edges in ink and zen only, on the c
   assert.equal(edges.length, 2, 'the controls, and what they contain')
   for (const { selector } of edges) assert.match(selector, /^html:is\(\[data-ods-variant=ink\], \[data-ods-variant=zen\]\) (:where\()?:is\(\[data-slot/)
   for (const { selector, declarations } of NUXT_UI_EDGES.filter((r) => !edges.includes(r))) {
-    assert.match(selector, /^html\[data-ods-variant=zen\] (:where\()?\[data-slot\]/)
+    assert.match(selector, /^html\[data-ods-variant=zen\] (:where\()?(:is\()?\[data-slot[\]=]/)
     for (const [prop] of declarations) assert.ok(['--ui-border-accented', '--ui-bg-accented'].includes(prop), prop)
   }
 })

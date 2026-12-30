@@ -93,10 +93,10 @@
     --_ods-nx-well-radius: var(--ods-radius-control);
     --_ods-nx-pin-radius: 0.625rem;
     --_ods-nx-well-invalid: var(--ods-stroke-error);
+    --_ods-nx-combo-invalid-line: 1px;
 
     --_ods-nx-choice-stroke: var(--_ods-zen-rest-edge, transparent);
     --_ods-nx-choice-plain-stroke: var(--_ods-zen-rest-edge, transparent);
-    --_ods-nx-choice-line: var(--ods-stroke-default);
     --_ods-nx-choice-bg: var(--ods-bg-card);
     --_ods-nx-choice-shadow: var(--ods-shadow-sm);
     --_ods-nx-choice-hover: var(--_ods-zen-raise);
@@ -107,6 +107,8 @@
 
     --_ods-nx-disabled-opacity: 0.5;
     --_ods-nx-check-radius: 0.3125rem;
+    --_ods-nx-check-mark-radius: 0.3125rem;
+    --_ods-nx-check-dot-radius: 50%;
     --_ods-nx-check-stroke: var(--ods-stroke-strong);
     --_ods-nx-check-bg: var(--ods-bg-card);
     --_ods-nx-check-well: var(--_ods-zen-inset);
@@ -197,6 +199,8 @@
     --_ods-nx-dialog-title: var(--ods-fg-strong);
     --_ods-nx-dialog-actions-gap: var(--ods-space-sm);
     --_ods-nx-dialog-overlay: var(--ods-bg-overlay);
+    --_ods-nx-dialog-close-top: calc((max(var(--ui-header-height, 4rem), 3.5rem) - var(--ods-button-size-md)) / 2);
+    --_ods-nx-note-close-my: calc((1.25rem - var(--ods-button-size-md)) / 2);
     --_ods-nx-dialog-radius: var(--ods-radius-xl);
     --_ods-nx-dialog-stroke: var(--_ods-zen-rest-edge, transparent);
     --_ods-nx-dialog-shadow: var(--ods-shadow-lg);
@@ -319,7 +323,7 @@
     --_ods-nx-progress-well: var(--_ods-zen-inset);
     --_ods-nx-progress-track: var(--ods-bg-surface-2);
     /* The whole path, also at 0%. */
-    --_ods-nx-slider-line: var(--_ods-zen-inset), inset 0 0 0 1px color-mix(in srgb, var(--ods-stroke-strong) 78%, var(--ods-surface-0));
+    --_ods-nx-slider-line: inset 0 0 0 1px var(--ods-stroke-strong), var(--_ods-zen-inset);
   }
 
   /* A disabled field lies flat and pale, like a disabled button. */

@@ -371,6 +371,98 @@ for (const [pointer, touch] of [['mouse', false], ['touch', true]] as const) {
   }
 }
 
+for (const variant of ['zen', 'ink'] as const) {
+  for (const pointer of ['mouse', 'touch'] as const) {
+    test(`${variant} skin, ${pointer}: words stay whole and level: tag fields, chosen values, close buttons, menu rows`, async ({ browser }) => {
+      const page = await browser.newPage(pointer === 'touch' ? { hasTouch: true, isMobile: true } : {})
+      await open(page, 'light', { reducedMotion: 'reduce' })
+      await page.evaluate((v) => (window as any).skin.variant(v), variant)
+      await settle(page)
+      const middle = (root: Locator, part?: string) => root.evaluate((el, part) => {
+        const target = part ? el.querySelector(part)! : el
+        const range = document.createRange()
+        range.selectNodeContents(target)
+        const { top, height } = part?.includes('button') || !part ? target.getBoundingClientRect() : range.getBoundingClientRect()
+        return top + height / 2
+      }, part)
+
+      // A field of tags is a field like the others, empty or with one row of tags.
+      for (const size of ['sm', 'md', 'lg']) {
+        const looks = await page.locator(`[data-fit=${size}]`).evaluate((row) => {
+          const look = (box: Element, frame: Element) => {
+            const css = getComputedStyle(box)
+            return { height: Math.round(frame.getBoundingClientRect().height), fill: css.backgroundColor, radius: css.borderRadius, shadow: css.boxShadow.split(/, (?=\S+\()/).filter((l) => !/^rgba\(0, 0, 0, 0\)/.test(l)), line: getComputedStyle(frame, '::after').content }
+          }
+          const input = row.querySelector('[data-slot=root]')!
+          return [look(input.querySelector('input')!, input), ...[...row.querySelectorAll('[data-slot=root]:has(> [data-slot=input])')].map((el) => look(el, el))]
+        })
+        expect(looks).toHaveLength(3)
+        for (const look of looks.slice(1)) expect.soft(look, `${size} tags beside a field`).toEqual(looks[0])
+      }
+
+      // A text face with tall letters, as the one of ink: nothing that is cut at its line may be higher than its box.
+      if (variant === 'ink') {
+        await page.evaluate(async () => {
+          const face = [...document.styleSheets].flatMap((s) => [...s.cssRules]).find((r): r is CSSFontFaceRule => r instanceof CSSFontFaceRule && /latin-wght-normal/.test(r.cssText))!
+          const url = new URL(/url\("?([^")]+)/.exec(face.style.getPropertyValue('src'))![1], [...document.styleSheets].find((s) => [...s.cssRules].includes(face))!.href ?? location.href)
+          const tall = new FontFace('Tall', `url(${url})`, { ascentOverride: '118%', descentOverride: '31%' })
+          document.fonts.add(await tall.load())
+          document.body.style.fontFamily = 'Tall'
+        })
+        const cut = () => page.locator('[data-fit] :is([data-slot=value], [data-slot=placeholder], [data-slot=label])').evaluateAll((all) => all.filter((el) => el.scrollHeight > el.clientHeight).map((el) => `${el.closest('[data-fit]')!.getAttribute('data-fit')} ${el.getAttribute('data-slot')}`))
+        const heights = () => page.locator('[data-fit] > *').evaluateAll((all) => all.map((el) => el.getBoundingClientRect().height))
+        expect(await cut(), 'cut words').toEqual([])
+        const before = await heights()
+        await page.addStyleTag({ content: '[data-fit] * { --_ods-nx-text-bleed: 0px }' })
+        expect(await heights(), 'the room for the letters takes none in the row').toEqual(before)
+        // Safari does not know the metrics of the test face: nothing is cut there.
+        if (test.info().project.name !== 'webkit') expect((await cut()).length, 'the check sees cut words').toBeGreaterThan(0)
+      }
+
+      const alert = page.locator('#s-line-alert')
+      expect.soft(Math.abs(await middle(alert, '[data-slot=title]') - await middle(alert, 'button')), 'alert').toBeLessThanOrEqual(1)
+      expect.soft((await alert.boundingBox())!.height, 'a one-line alert').toBeCloseTo(52, 0)
+      for (const part of ['modal', 'slideover', 'toast']) {
+        const opener = page.locator(`#s-line-${part}`)
+        await opener.focus()
+        await page.keyboard.press('Enter')
+        const pane = part === 'toast' ? page.locator('[data-slot=viewport] > [data-swipe-direction]') : page.locator('[role=dialog]')
+        await expect(pane).toBeVisible()
+        await settle(page)
+        const away = Math.abs(await middle(pane, '[data-slot=title]') - await middle(pane, 'button'))
+        expect.soft(away, `${part}: close button against the title`).toBeLessThanOrEqual(1)
+        if (part === 'toast') expect.soft((await pane.boundingBox())!.height, 'a one-line toast').toBeCloseTo(52, 0)
+        else await page.keyboard.press('Escape')
+        if (part !== 'toast') await expect(pane).toBeHidden()
+      }
+      for (const [opener, row, words] of [['#s-line-menu', '[role=menuitem]', '[data-slot=itemLabel]'], ['#s-line-select', '[role=listbox][data-state=open] [role=option]', '[data-slot=itemLabel]']]) {
+        await page.locator(opener).focus()
+        await page.keyboard.press('Enter')
+        await expect(page.locator(row).first()).toBeVisible()
+        await settle(page)
+        for (const item of await page.locator(row).all()) expect.soft(Math.abs(await middle(item) - await middle(item, words)), `${row} words in the middle`).toBeLessThanOrEqual(1)
+        await page.keyboard.press('Escape')
+        await expect(page.locator(row).first()).toBeHidden()
+      }
+      await page.close()
+    })
+  }
+}
+
+for (const scheme of SCHEMES) {
+  test(`zen ${scheme}: a card under the pointer is lighter than at rest, and an accented border is told from the default one`, async ({ page }) => {
+    await open(page, scheme, { reducedMotion: 'reduce' })
+    const light = (expr: string) => page.evaluate((c) => { const [r, g, b] = (window as any).ods.rgba((window as any).ods.resolve(c)); return 0.2126 * r + 0.7152 * g + 0.0722 * b }, expr)
+    const card = page.locator('#s-card-hover')
+    const rest = await style(card, 'background-color')
+    await card.hover()
+    await settle(page)
+    const over = await style(card, 'background-color')
+    expect(await light(over)).toBeGreaterThan(await light(rest))
+    expect(Math.abs(await light('var(--ui-border-accented)') - await light('var(--ui-border)')), 'accented border').toBeGreaterThan(20)
+  })
+}
+
 test('touch leaves no hover tint on a ghost action', async ({ browser }) => {
   const page = await browser.newPage({ hasTouch: true, isMobile: true })
   await open(page, 'light')
@@ -747,15 +839,19 @@ for (const scheme of SCHEMES) {
       expect(ring, `${id} has an edge`).toBeTruthy()
       expect(await against(ring!), id).toBeGreaterThanOrEqual(3)
     }
+    // The edge of a ticked box is drawn on its fill, which needs the shape of the box: a square one loses it in the corners.
+    expect(await style(page.locator('#s-check-on [data-slot=indicator]'), 'border-radius'), 'ticked box').toBe(await style(page.locator('#s-check-on'), 'border-radius'))
+    expect(await style(page.locator('#s-radio [data-state=checked] [data-slot=indicator]').first(), 'border-radius'), 'ticked radio').toBe('50%')
     expect(await against(await style(page.locator('#s-switch'), 'border-top-color')), 'switch').toBeGreaterThanOrEqual(3)
     const seen = new Set<string>()
     await page.locator('body').press('Tab')
-    for (let i = 0; i < 110; i++) {
+    for (let i = 0; i < 180; i++) {
       const at = page.locator(':focus')
       if (!await at.count()) break
       await settle(page)
       const name = await at.evaluate((el) => (el as HTMLElement).dataset.button ?? (el.getAttribute('role') === 'tab' ? 'tab' : el.id || el.tagName))
-      const frame = name === 's-linked' ? at.locator('..') : at
+      // A linked field and a field of tags draw it around the whole field.
+      const frame = name === 's-linked' || await at.evaluate((el) => el.matches('[data-slot=root] > input[data-slot=input]')) ? at.locator('..') : at
       const [line, width, colour] = [await style(frame, 'outline-style'), parseFloat(await style(frame, 'outline-width')), await style(frame, 'outline-color')]
       expect.soft([line, width >= 2], `${name}: outline`).toEqual(['solid', true])
       expect.soft(await against(colour), `${name}: outline contrast`).toBeGreaterThanOrEqual(3)

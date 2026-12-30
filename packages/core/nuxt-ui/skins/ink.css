@@ -152,6 +152,7 @@
     --_ods-nx-popup-shadow: 0 0 #0000;
     --_ods-nx-popup-radius: 11px;
     --_ods-nx-popup-padding: 0.375rem;
+    --_ods-nx-text-bleed: 0.2em;
     --_ods-nx-option-wash: var(--_ods-ink-wash) 0 0 / 100% 100% no-repeat;
     --_ods-nx-item-frame-radius: 7px;
     --_ods-nx-popup-item-hover: var(--ods-surface-brand-soft);
@@ -172,7 +173,7 @@
     --_ods-nx-menu-item-text-hover: var(--ods-fg-strong);
     --_ods-nx-menu-item-hover: var(--ods-surface-brand-soft);
     --_ods-nx-menu-item-min-h: var(--ods-menu-item-min-height);
-    --_ods-nx-menu-item-py: var(--ods-menu-item-padding-block);
+    --_ods-nx-menu-item-py: max(var(--ods-menu-item-padding-block), (var(--ods-menu-item-min-height) - 1lh) / 2);
     --_ods-nx-menu-item-px: var(--ods-menu-item-padding-inline);
     --_ods-nx-nav-wash: var(--_ods-ink-wash) 0 0 / 100% 100% no-repeat;
     --_ods-nx-nav-min-h: var(--ods-menu-item-min-height);
@@ -189,6 +190,8 @@
     --_ods-nx-dialog-title: var(--ods-fg-strong);
     --_ods-nx-dialog-actions-gap: var(--ods-space-sm);
     --_ods-nx-dialog-overlay: color-mix(in srgb, var(--ods-surface-1) 74%, transparent);
+    --_ods-nx-dialog-close-top: calc((max(var(--ui-header-height, 4rem), 3.5rem) - var(--ods-button-size-md)) / 2);
+    --_ods-nx-note-close-my: calc((1.25rem - var(--ods-button-size-md)) / 2);
     --_ods-nx-dialog-radius: 11px;
     --_ods-nx-dialog-stroke: transparent;
     --_ods-nx-dialog-shadow: 0 0 #0000;

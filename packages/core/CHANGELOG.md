@@ -20,6 +20,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   `data-ods-zen-palette` select one; there is one for now, `calm`.
 - **Colours for your own categories** — `--ods-kind-blue-soft`, `--ods-kind-blue-ink` and the same for `lilac` and `rose`, in light and dark, in every variant.
 
+- **A raised card under the pointer** — `--ods-bg-card-hover` (`bg-ods-bg-card-hover` in Tailwind and UnoCSS) is lighter than the card in zen, in light and dark.
+
 ### Changed
 
 - **Zen has a new look**, in Quasar and Nuxt UI: raised, sunken and floating shapes with soft shadows, on a warm light grey or a dark graphite
@@ -47,6 +49,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   time needs no reload.
 - **One-row text areas in the Zen and Ink skins of Nuxt UI** — a `UTextarea` with `:rows="1"` is as high as the button of its size, with a
   mouse and on touch, and grows by whole lines with `autoresize`. An autoresizing one that starts with more rows takes the same padding.
+- **Tag fields, close buttons and menu rows in the Zen and Ink skins of Nuxt UI** — `UInputTags` has the frame and the height of the other
+  fields. The close button of a dialog, slideover, toast or alert is level with the title, and a one-line toast or alert is 52px high again.
+  Ink keeps the words of a menu or list row in its middle, and no longer cuts the tails of the letters in a select or a small button.
+- **`--ui-border-accented` in zen** is a step darker than `--ui-border` (lighter in dark): they were the same colour, so `hover:border-accented` did not show.
 - **Slideover in the Nuxt UI Zen skin** — the page behind it now takes zen's veil, as behind a dialog.
 - **Pointer cursor on Nuxt UI** — `nuxt-ui/theme.css` gives every enabled action (buttons, menu items, options, tabs, checks
   and their labels, calendar days, slider thumbs, selectable table rows) a hand, in every variant. Disabled and read-only

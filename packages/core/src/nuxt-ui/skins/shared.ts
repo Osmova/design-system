@@ -34,6 +34,16 @@ export const AREA_SIZES = {
   xl: { base: 'py-[var(--_ods-nx-area-py-xl,--spacing(2))]', leading: 'inset-y-[var(--_ods-nx-area-py-xl,--spacing(2))]', trailing: 'inset-y-[var(--_ods-nx-area-py-xl,--spacing(2))]' },
 }
 
+// The close button takes the height of the controls: it stays level with the title, and a one-line note keeps its height.
+export const CLOSE = 'top-[var(--_ods-nx-dialog-close-top,--spacing(4))]'
+export const NOTE_CLOSE = 'my-[var(--_ods-nx-note-close-my,0px)]'
+// A field that holds several tags grows from the height of the others.
+export const TAG_SIZES = {
+  sm: { base: 'min-h-[var(--_ods-nx-combo-h-sm,auto)]' },
+  md: { base: 'min-h-[var(--_ods-nx-combo-h-md,auto)]' },
+  lg: { base: 'min-h-[var(--_ods-nx-combo-h-lg,auto)]' },
+}
+
 // Checkbox and radio box: control stroke, the role stroke once checked (focus keeps its ring).
 export const CHECK_BASE = 'ring-[color:var(--_ods-nx-check-stroke,var(--ui-border-accented))] not-focus-visible:data-[state=checked]:ring-[color:var(--_ods-nx-check-stroke-on,var(--ui-border-accented))]'
 export const CHECK_LABEL = 'font-[number:var(--_ods-nx-check-label-weight,500)] text-[color:var(--_ods-nx-check-label-text,var(--ui-text))]'
