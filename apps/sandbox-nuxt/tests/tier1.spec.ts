@@ -33,8 +33,8 @@ test('every Tier 1 component renders on 8 variants x 2 schemes; overlays paint f
       await expect(menu).toBeVisible()
       await settle(page)
       // Zen in dark: a popup lighter than the card under it.
-      const menuBg = state === 'zen/dark' ? 'color-mix(in srgb, var(--ods-surface-3) 70%, var(--ods-surface-0))'
-        : SKINNED.includes(variant) && variant !== 'zen' ? 'var(--ods-menu-bg)' : 'var(--ui-bg)'
+      const menuBg = variant === 'zen' ? 'var(--ods-surface-transient)'
+        : SKINNED.includes(variant) ? 'var(--ods-menu-bg)' : 'var(--ui-bg)'
       expect(await menu.evaluate((el, bg) => (window as any).ods.same(getComputedStyle(el).backgroundColor, (window as any).ods.resolve(bg)), menuBg), `${state} menu bg`).toBe(true)
       await page.keyboard.press('Escape')
       await expect(menu).toBeHidden()
@@ -43,11 +43,12 @@ test('every Tier 1 component renders on 8 variants x 2 schemes; overlays paint f
       const dialog = page.locator('[role=dialog]')
       await expect(dialog).toBeVisible()
       await settle(page)
-      const paint = await dialog.evaluate((el) => {
+      const paint = await dialog.evaluate((el, bg) => {
         const { ods } = window as any
         const cs = getComputedStyle(el)
-        return { bg: ods.same(cs.backgroundColor, ods.resolve('var(--ui-bg)')), text: ods.same(cs.color, ods.resolve('var(--ui-text)')), html: document.documentElement.dataset.odsVariant }
-      })
+        return { bg: ods.same(cs.backgroundColor, ods.resolve(bg)), text: ods.same(cs.color, ods.resolve('var(--ui-text)')), html: document.documentElement.dataset.odsVariant }
+        // A floating pane of zen has the fill of its menus.
+      }, variant === 'zen' ? 'var(--ods-surface-transient)' : 'var(--ui-bg)')
       expect(paint, `${state} dialog`).toEqual({ bg: true, text: true, html: variant })
       evidence(`tier1-${variant}-${scheme}.png`, await page.screenshot({ fullPage: true }))
       await page.keyboard.press('Escape')

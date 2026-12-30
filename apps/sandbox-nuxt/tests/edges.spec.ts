@@ -1,5 +1,6 @@
 // Edges of the controls that Nuxt UI draws with the default border (WCAG 2.2 SC 1.4.11): 3:1 or more on
 // ink and zen, whose dividers are pale, and no change for dividers, cards, tables and the other variants.
+// Zen tells some of them by relief instead: they have a depth at rest, and their 3:1 edge in increased contrast.
 import { INK_COLORS } from '@osmova/design-system'
 import { type Locator, type Page, expect, test } from '@playwright/test'
 import { ODS } from '../playwright.config'
@@ -32,6 +33,7 @@ const QUIET = {
 } as const
 // A card whose indicator shows keeps a pale edge, except in ink, where every control is drawn.
 const CHOICES = ['checkbox card, visible indicator', 'radio card, visible indicator']
+const RELIEF = ['listbox with a filter', 'listbox', 'checkbox card, hidden indicator', 'radio card, hidden indicator']
 const STATES = {
   'file upload, highlighted': ['#edge-file-highlight [data-slot=base]', 'var(--ui-primary)'],
   'file upload, invalid': ['#edge-file-invalid [data-slot=base]', 'var(--ui-error)'],
@@ -70,6 +72,8 @@ const edges = (page: Page, parts: Array<readonly [string, string, string?]>) => 
       colour = ods.resolve(`#${drawn[1]}`)
     } else if (from === 'ring') {
       const rings = (cs.boxShadow.match(/(?:rgba?|color|oklab|oklch|lab|lch)\([^)]*\)[^,]*/g) ?? []).filter((l) => /\b0px 0px 0px 1px( inset)?$/.test(l.trim()))
+      // The faint line of a well is its shade, not its edge.
+      if (rings.length > 1) rings.splice(0, rings.length, ...rings.filter((l) => ods.rgba(l.match(/^[a-z]+\([^)]*\)/)![0])[3] > 64))
       if (rings.length !== 1) throw new Error(`${name}: ${rings.length} rings in ${cs.boxShadow}`)
       colour = rings[0].match(/^[a-z]+\([^)]*\)/)![0]
     } else {
@@ -79,6 +83,9 @@ const edges = (page: Page, parts: Array<readonly [string, string, string?]>) => 
     return [name, { colour, ratios: [0, 1, 2, 3].map((n) => ods.contrast(colour, `var(--ods-surface-${n})`) as number) }]
   }))
 }, parts)
+/** A shadow with a blur, in or out, that paints something. */
+const depth = (page: Page, selector: string) => page.locator(selector).first().evaluate((el) => (getComputedStyle(el).boxShadow.match(/(?:rgba?|color)\([^)]*\)[^,]*/g) ?? [])
+  .some((l) => (window as any).ods.rgba(l.match(/^[a-z]+\([^)]*\)/)![0])[3] > 0 && /px \d+px ([1-9]\d*)px/.test(l)))
 /** Drawn frames that paint nothing of their colour in the middle of their left edge. */
 async function unpainted(page: Page, parts: Array<readonly [string, string, string?]>) {
   const bad: string[] = []
@@ -109,8 +116,10 @@ for (const { label, record } of PALETTES) {
   for (const scheme of SCHEMES) {
     test(`${label} ${scheme}: ${strong ? 'control edges reach 3:1, dividers and cards stay light' : 'every edge keeps the default border'}`, async ({ page }) => {
       await open(page, record, scheme)
-      const controls = await edges(page, named(CONTROLS))
+      const zen = record.variant === 'zen'
+      const controls = await edges(page, named(CONTROLS).filter(([name]) => !zen || !RELIEF.includes(name)))
       const quiet = await edges(page, named(QUIET))
+      if (zen) for (const name of RELIEF) expect.soft(await depth(page, CONTROLS[name as keyof typeof CONTROLS]), `${name} has a depth`).toBe(true)
       for (const [name, { colour, ratios }] of Object.entries(controls)) {
         if (strong) for (const [n, ratio] of ratios.entries()) expect.soft(ratio, `${name} on --ods-surface-${n}`).toBeGreaterThanOrEqual(3)
         else expect.soft(await same(page, colour, 'var(--ods-border)'), `${name}: ${colour}`).toBe(true)
@@ -122,17 +131,18 @@ for (const { label, record } of PALETTES) {
         }
         // The `shadcn` skin draws no line under a card's header.
         if (record.variant === 'shadcn' && name === 'card header') continue
-        const zen = record.variant === 'zen'
         let expected = 'var(--ods-border)'
         // A sheet marked by its shadow.
         if ((zen || record.variant === 'ink') && name === 'card') expected = 'transparent'
+        if (zen && CHOICES.includes(name)) expected = 'transparent'
         if (zen && name === 'card header') expected = 'var(--ods-stroke-subtle)'
         if (zen && name.startsWith('separator')) expected = 'var(--ods-separator-color)'
         expect.soft(await same(page, colour, expected), `${name}: ${colour}`).toBe(true)
         if (strong) expect.soft(Math.max(...ratios), name).toBeLessThan(3)
       }
       const states = await edges(page, Object.entries(STATES).map(([name, [selector]]) => [name, selector] as const))
-      for (const [name, [, expr]] of Object.entries(STATES)) expect.soft(await same(page, states[name].colour, expr), `${name}: ${states[name].colour}`).toBe(true)
+      // The chosen card of zen keeps the edge of 3:1.
+      for (const [name, [, own]] of Object.entries(STATES)) for (const expr of [zen && name === 'checkbox card, checked' ? 'var(--ods-stroke-strong)' : own]) expect.soft(await same(page, states[name].colour, expr), `${name}: ${states[name].colour}`).toBe(true)
       if (record.variant === 'ink') expect.soft(await unpainted(page, [...named(CONTROLS), ...named(QUIET), ...Object.entries(STATES).map(([name, [selector]]) => [name, selector] as const)])).toEqual([])
       expect.soft(await page.locator('#edge-prompt-soft > [data-slot=root]').evaluate((el) => (window as any).ods.rgba(getComputedStyle(el).getPropertyValue('--tw-ring-color') || 'transparent')[3]), 'a soft prompt has no ring').toBe(0)
       expect.soft(await page.locator('#edge-file-disabled [data-slot=base]').evaluate((el) => getComputedStyle(el).opacity), 'a disabled file upload is dimmed').toBe('0.75')
@@ -143,7 +153,8 @@ for (const { label, record } of PALETTES) {
       await settle(page)
       expect.soft(await card.evaluate((el) => getComputedStyle(el).backgroundColor), 'the hover wash shows').not.toBe(rest)
       const hover = (await edges(page, [['hover', CONTROLS['checkbox card, hidden indicator']]])).hover
-      if (strong) expect.soft(Math.min(...hover.ratios), 'card edge on hover').toBeGreaterThanOrEqual(3)
+      if (zen) expect.soft(await depth(page, CONTROLS['checkbox card, hidden indicator']), 'the card keeps a depth on hover').toBe(true)
+      else if (strong) expect.soft(Math.min(...hover.ratios), 'card edge on hover').toBeGreaterThanOrEqual(3)
       else expect.soft(await same(page, hover.colour, 'var(--ods-field-border)'), `card edge on hover: ${hover.colour}`).toBe(true)
 
       if (record.variant === 'ink') for (const name of CHOICES as Array<keyof typeof QUIET>) {
@@ -162,6 +173,12 @@ for (const { label, record } of PALETTES) {
         const focused = (await edges(page, [[name, CONTROLS[name]]]).catch(() => null))?.[name]
         const expected = name === 'file upload' ? 'var(--ui-primary)' : 'var(--ods-stroke-focus)'
         expect.soft(focused && await same(page, focused.colour, expected), `${name}, focused: ${focused?.colour}`).toBe(true)
+      }
+      if (zen) {
+        await page.locator('body').click({ position: { x: 1, y: 1 } })
+        await page.emulateMedia({ colorScheme: scheme, contrast: 'more' })
+        await settle(page)
+        for (const [name, { ratios }] of Object.entries(await edges(page, named(CONTROLS)))) expect.soft(Math.min(...ratios), `${name}, increased contrast`).toBeGreaterThanOrEqual(3)
       }
       evidence(`edges/${label.replaceAll('/', '-')}-${scheme}.json`, JSON.stringify({ controls, quiet, hover }, null, 2))
     })

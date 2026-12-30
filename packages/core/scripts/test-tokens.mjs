@@ -423,6 +423,22 @@ test('a zen palette is values only: its name in the lists, and colours that rebi
   assert.equal(squash(css.toString()), squash(shipped.toString()))
 })
 
+test('the three kind colours exist in light and dark, and their ink reads at 4.5:1 on their soft fill', () => {
+  const light = (hex) => { const [r, g, b] = hex.match(/[0-9a-f]{2}/gi).map((h) => { const s = parseInt(h, 16) / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4 }); return 0.2126 * r + 0.7152 * g + 0.0722 * b }
+  const values = {}
+  postcss.parse(read('dist/css/tokens.css')).walkDecls(/^--ods-kind-/, (d) => { (values[d.prop] ??= []).push(d.value) })
+  assert.deepEqual(Object.keys(values).sort(), ['blue', 'lilac', 'rose'].flatMap((k) => [`--ods-kind-${k}-ink`, `--ods-kind-${k}-soft`]))
+  for (const kind of ['blue', 'lilac', 'rose']) {
+    const [ink, soft] = ['ink', 'soft'].map((part) => values[`--ods-kind-${kind}-${part}`])
+    assert.equal(ink.length, 2, `${kind}: light, then dark`)
+    assert.equal(soft.length, 2)
+    for (const i of [0, 1]) {
+      const [low, high] = [light(ink[i]), light(soft[i])].sort((a, b) => a - b)
+      assert.ok((high + 0.05) / (low + 0.05) >= 4.5, `${kind} ${i ? 'dark' : 'light'}: ${ink[i]} on ${soft[i]}`)
+    }
+  }
+})
+
 test('the Quasar parity gate forgives the declared differences and nothing else', () => {
   const allow = { redesigned: 'zen', newTokens: ['--ods-kind-'] }
   const old = ':root{--ods-a:1;}.ods-variant-zen .q-btn{color:red;}@media print{.ods-variant-zen .q-btn{color:red;}}.q-btn{color:blue;}'

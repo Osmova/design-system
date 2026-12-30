@@ -5,9 +5,12 @@ import { SKINS as merged } from '../app/skins/merged'
 import { ROLES, SCHEMES, VARIANTS, bridgePairs, collect, diff, evidence, installHelpers, seed, snapshot, switchTo } from './support'
 
 const pairs = bridgePairs()
-// Zen's own muted text, a step above dimmed (its edges are set on the controls, not here).
-const ZEN_MUTED = 'color-mix(in srgb, var(--ods-text), var(--ods-text-muted))'
-const pairsOf = (variant: string) => pairs.map(([name, expr]): [string, string] => [name, variant === 'zen' && name === '--ui-text-muted' ? ZEN_MUTED : expr])
+// Zen's own muted text, a step above dimmed, and accented border, a step above the default one (the edges of its controls are set on them, not here).
+const ZEN: Record<string, string> = {
+  '--ui-text-muted': 'color-mix(in srgb, var(--ods-text), var(--ods-text-muted))',
+  '--ui-border-accented': 'color-mix(in srgb, var(--ods-border), var(--ods-stroke-strong) 40%)',
+}
+const pairsOf = (variant: string) => pairs.map(([name, expr]): [string, string] => [name, (variant === 'zen' && ZEN[name]) || expr])
 // Rendered Nuxt UI parts that read a bridged variable at theme level: every variant whose skin does
 // not skin that component (the skin's own gates cover it there).
 const SKINS: Record<string, { ui: Record<string, unknown> }> = Object.fromEntries(merged.map((skin) => [skin.variant, skin]))

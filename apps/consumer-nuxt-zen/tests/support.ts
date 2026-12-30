@@ -23,6 +23,8 @@ export function collect(page: Page) {
   const messages: string[] = []
   const late = LATE_PAYLOAD[page.context().browser()?.browserType().name() ?? '']
   page.on('console', (m) => {
+    // Firefox's advice about popups that follow a scroll: Reka UI places them so, with or without a skin.
+    if (m.type() === 'warning' && /appears to use a scroll-linked positioning effect/.test(m.text())) return
     // Firefox and WebKit warn about the page's payload, which Nuxt preloads and reads later; any other preload counts.
     if (late && m.type() === 'warning' && late.test(m.text())) return
     if (['warning', 'error'].includes(m.type()) || /hydrat/i.test(m.text())) messages.push(`${m.type()}: ${m.text()}`)
