@@ -7,7 +7,8 @@ import { FIRST_FRAME, KEY, collect, installHelpers, seed, settle } from './suppo
 type Scheme = 'light' | 'dark'
 const SCHEMES: Scheme[] = ['light', 'dark']
 // Source of the expected zen values: the token file inside the installed tarball.
-const zen = JSON.parse(readFileSync('node_modules/@osmova/design-system/tokens/variants/zen.tokens.json', 'utf8')).zen.values
+const { values, palettes } = JSON.parse(readFileSync('node_modules/@osmova/design-system/tokens/variants/zen.tokens.json', 'utf8')).zen
+const zen = { ...values, ...palettes.calm }
 const ZEN_FONT = zen['font-family'].$value as string
 
 // [selector, computed property, expected CSS expression]; the expressions are the ODS tokens the
@@ -138,6 +139,8 @@ for (const scheme of SCHEMES) {
         if (visible.length !== 1) throw new Error(`${selector}: ${visible.length} edges in ${css(selector).boxShadow}`)
         return visible[0].match(/^[a-z]+\([^)]*\)/)![0]
       }
+      // `--ui-border-accented` of zen, a step stronger than the quiet border and weaker than the edge of a field.
+      const accented = ods.resolve('color-mix(in srgb, var(--ods-border), var(--ods-stroke-strong) 40%)')
       const track = (selector: string) => css(selector).backgroundColor
       const ratios = (colour: string) => Object.fromEntries(surfaces.map((s) => [s, ods.contrast(colour, ods.resolve(`var(--ods-${s})`)) as number]))
       return {
@@ -153,12 +156,12 @@ for (const scheme of SCHEMES) {
         step: ods.contrast(css('#muted').color, css('#dimmed').color) as number,
         unchanged: {
           'switch, on': ods.same(track('#switch-on'), ods.resolve('var(--ods-fg-primary)')),
-          'neutral outline button': ods.same(ring('#m-light'), ods.resolve('var(--ods-field-border)')),
-          'tag in a tags field': ods.same(ring('.tags [data-slot=item]'), ods.resolve('var(--ods-field-border)')),
-          'tag in an input menu': ods.same(ring('#input-menu-multiple [data-slot=tagsItem]'), ods.resolve('var(--ods-field-border)')),
-          'button in a date field': ods.same(ring('#date-button'), ods.resolve('var(--ods-field-border)')),
-          'badge in a select menu': ods.same(ring('#badge-in-select-menu'), ods.resolve('var(--ods-field-border)')),
-          'badge in a select': ods.same(ring('#badge-in-select'), ods.resolve('var(--ods-field-border)')),
+          'neutral outline button': ods.same(ring('#m-light'), accented),
+          'tag in a tags field': ods.same(ring('.tags [data-slot=item]'), accented),
+          'tag in an input menu': ods.same(ring('#input-menu-multiple [data-slot=tagsItem]'), accented),
+          'button in a date field': ods.same(ring('#date-button'), accented),
+          'badge in a select menu': ods.same(ring('#badge-in-select-menu'), accented),
+          'badge in a select': ods.same(ring('#badge-in-select'), accented),
           'edge set through ui.base': ods.same(ring('#ui-base'), 'rgb(255, 0, 0)'),
           'progress track': ods.same(track('#progress [data-slot=base]'), ods.resolve('var(--ods-surface-3)')),
         },

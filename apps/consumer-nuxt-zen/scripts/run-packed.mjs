@@ -107,7 +107,8 @@ try {
   writeFileSync(main, `${plain}@import "@osmova/design-system/nuxt-ui/skins/zen.css";\n`)
   console.log('skinned app: zen on css/variants/zen')
   run('pnpm', ['exec', 'nuxt', 'generate'])
-  run('pnpm', ['exec', 'playwright', 'test', project('chromium'), 'skin.spec.ts'])
+  // This app has no ink: its tests run on the merged app below.
+  run('pnpm', ['exec', 'playwright', 'test', project('chromium'), 'skin.spec.ts', '--grep-invert', 'ink skin'])
   writeFileSync(config, both)
   for (const [order, specs] of [[['zen'], ['pair.spec.ts']], [['ink'], ['pair.spec.ts']], [['zen', 'ink'], ['skin.spec.ts', 'pair.spec.ts']], [['ink', 'zen'], ['pair.spec.ts']]]) {
     const lines = (path) => order.map((v) => `@import "@osmova/design-system/${path(v)}";\n`).join('')

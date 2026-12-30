@@ -893,7 +893,7 @@ for (const scheme of SCHEMES) {
       await settle(page)
       const name = await at.evaluate((el) => (el as HTMLElement).dataset.button ?? (el.getAttribute('role') === 'tab' ? 'tab' : el.id || el.tagName))
       // A linked field, a field of tags, a date and a time draw it around the whole field.
-      const frame = name === 's-linked' || await at.evaluate((el) => el.matches('[data-slot=root] > input[data-slot=input], [data-slot=segment]')) ? at.locator('..') : at
+      const frame = name === 's-linked' || await at.evaluate((el) => el.matches('[data-slot=root] > input[data-slot=input], [data-slot=tagsInput], [data-slot=segment]')) ? at.locator('..') : at
       const [line, width, colour] = [await style(frame, 'outline-style'), parseFloat(await style(frame, 'outline-width')), await style(frame, 'outline-color')]
       expect.soft([line, width >= 2], `${name}: outline`).toEqual(['solid', true])
       expect.soft(await against(colour), `${name}: outline contrast`).toBeGreaterThanOrEqual(3)
