@@ -186,7 +186,7 @@ export const FIRST_FRAME = () => {
 export const crop = async (page: Page, target: Locator) => {
   await target.evaluate((el) => el.scrollIntoView({ block: 'center' }))
   const box = (await target.boundingBox())!
-  return page.screenshot({ caret: 'hide', clip: { x: Math.floor(box.x) - 2, y: Math.floor(box.y) - 2, width: Math.ceil(box.width) + 4, height: Math.ceil(box.height) + 12 } })
+  return page.screenshot({ caret: 'hide', scale: 'css', clip: { x: Math.floor(box.x) - 2, y: Math.floor(box.y) - 2, width: Math.ceil(box.width) + 4, height: Math.ceil(box.height) + 12 } })
 }
 /**
  * Thickness, in CSS pixels over the control's whole width, of what changed by 3:1 or more between two crops,
