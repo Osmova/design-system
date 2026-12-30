@@ -16,17 +16,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   notebook look: fine drawn frames, ruled fields, brush washes and hatched sheets, in the charcoal, black and navy inks. It covers
   the 18 Tier 1 components and the select menus, popups, lists and navigation of a notes app. It is opt-in and can be merged with
   the other skins. An open or chosen button takes a grey wash on a bold base line.
+- **Zen palettes** — the colours of zen are apart from its design. `zenPalette` in the options, the stored choice, `ZEN_PALETTES` and
+  `data-ods-zen-palette` select one; there is one for now, `calm`.
+- **Colours for your own categories** — `--ods-kind-blue-soft`, `--ods-kind-blue-ink` and the same for `lilac` and `rose`, in light and dark, in every variant.
 
 ### Changed
 
-- The Nuxt UI Zen skin adds role-tinted hover and pressed states, marks open and selected actions, and extends its styling to navigation, linked cards, slideovers and toasts.
-- The Nuxt UI Zen skin gives a linked card a light wash and a deeper shadow under the pointer, centres the text of menu items,
-  pads options like menu items, and draws disabled fields, checks and items paler. In dark, popups are lighter than the card
-  under them, with a soft edge.
-- In dark, the Nuxt UI Zen skin draws no light rim, line or halo on buttons, tabs, checks, cards, navigation and progress bars:
-  an active part is a lighter surface with a dark shadow. Increased contrast keeps the strong edges.
-- A short accent bar marks the active pill tab of the Nuxt UI Zen skin, in place of a line along the tab. The skin now covers the
-  items of the command palette.
+- **Zen has a new look**, in Quasar and Nuxt UI: raised, sunken and floating shapes with soft shadows, on a warm light grey or a dark graphite
+  without yellow, green or brown. The main colour is a slate blue, flat; controls have a radius of 15px and cards 20px. Nothing has a line at
+  rest but checkboxes, radios and switches; increased contrast and forced colours draw every edge. The coral marks, the honey
+  washes, the satin of the main button and the gradient behind the page are gone.
+- **States of zen** — hover lifts a raised part and gives a row a quiet grey, never the warning colour. A chosen button, tab, row, option, page or
+  choice card goes down into one powder rose, with a tick, a heavier text or an edge beside the colour. Muted text turns to the main text colour there.
+- The Nuxt UI Zen skin now also covers select menus, input menus, number, tag, date, time and pin fields, choice cards, listboxes, navigation,
+  linked cards, slideovers, toasts and the command palette. A bar no longer marks the active pill tab.
+- The radii, colours, shadows and `--ods-backdrop` of `zen` changed. The Sass key `sage` of its schemes is now `focus`, and its
+  colours moved under `$palettes`.
+- **The hash of the inline bootstrap changes**, with the new `zenPalette` option. An app with a hard-coded CSP hash must update it.
 - In `ink` and `zen`, `nuxt-ui/theme.css` draws no focus frame on a menu or listbox item under the pointer while the pointer
   moved last. The first key pressed brings it back: the Vue plugin sets `data-ods-pointer` on `<html>` to tell the two apart.
   The Zen skin rounds the frame that the keyboard shows.

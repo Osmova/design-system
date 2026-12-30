@@ -194,12 +194,13 @@
 
 @mixin ods-ink-colour($name, $scheme) { @include fallbacks.emit(ods-ink-colour($name, $scheme)); }
 
-// Zen's depth is decorative and its edges are soft at rest; increased contrast and
-// forced colours rebind both borders to the 3:1 stroke-strong value.
-@function ods-zen-scheme($scheme) {
+// Zen's depth carries meaning: raised is pressed, sunken is filled in or chosen, higher floats. No line is drawn at rest;
+// increased contrast and forced colours rebind the borders to the 3:1 stroke-strong value.
+// `$values` are one palette's colours with the shared relief: the default palette's, or another one's.
+@function ods-zen-scheme($scheme, $values: map.get(variants.$variants, zen, $scheme)) {
   $dark: $scheme == dark;
-  $d: fallbacks.merge(emitter.scheme(zen, $scheme), fallbacks.ods-material-tokens(solid));
-  $d: map.set($d, '--ods-stroke-strong', '#{emitter.token(zen, stroke-strong, $scheme)}');
+  $d: fallbacks.merge(emitter.scheme(zen, $scheme, $values), fallbacks.ods-material-tokens(solid));
+  $d: map.set($d, '--ods-stroke-strong', '#{map.get($values, stroke-strong)}');
   @each $token in control-stroke-default, control-stroke-secondary, control-stroke-strong, control-stroke-top, control-stroke-bottom, material-stroke, menu-border {
     $d: map.set($d, '--ods-#{$token}', 'var(--ods-stroke-default)');
   }
@@ -209,19 +210,21 @@
   $d: map.set($d, '--ods-control-fill-disabled', 'var(--ods-bg-surface-2)');
   $d: map.set($d, '--ods-control-fill-input-active', 'var(--ods-bg-surface-2)');
   $d: map.set($d, '--ods-card-stroke', 'var(--ods-stroke-subtle)');
+  $d: map.set($d, '--ods-state-hover', '#{map.get($values, hover)}');
+  $d: map.set($d, '--ods-state-selected', 'var(--ods-surface-focus-block)');
   // A dark bar inverts on a light page; in the dark scheme it is one more raised sheet.
   $d: map.set($d, '--ods-bar-dark-bg', if(sass($dark): 'var(--ods-bg-card)'; else: 'var(--ods-fg-strong)'));
   $d: map.set($d, '--ods-bar-dark-fg', if(sass($dark): 'var(--ods-fg-default)'; else: 'var(--ods-bg-card)'));
-  $d: map.set($d, '--ods-bg-overlay', '#{emitter.token(zen, scrim, $scheme)}');
-  $d: map.set($d, '--ods-fg-disabled', '#{emitter.token(zen, fg-disabled, $scheme)}');
+  $d: map.set($d, '--ods-bg-overlay', '#{map.get($values, scrim)}');
+  $d: map.set($d, '--ods-fg-disabled', '#{map.get($values, fg-disabled)}');
   $d: map.set($d, '--ods-fg-on-brand', 'var(--ods-text-on-primary)');
-  $d: map.set($d, '--ods-text-on-solid', '#{map.get(emitter.token(zen, on-fill, $scheme), primary)}');
+  $d: map.set($d, '--ods-text-on-solid', '#{map.get($values, on-fill, primary)}');
   $d: map.set($d, '--ods-fg-brand', 'color-mix(in srgb, var(--ods-color-primary) 80%, var(--ods-text-strong))');
   @each $role in secondary, accent, positive, negative, warning, info {
     $d: map.set($d, '--ods-fg-#{$role}', 'color-mix(in srgb, var(--ods-color-#{$role}) 80%, var(--ods-text-strong))');
   }
   $d: map.set($d, '--ods-stroke-error', 'var(--ods-fg-negative)');
-  $d: map.set($d, '--_ods-zen-focus', '#{emitter.token(zen, sage, $scheme)}');
+  $d: map.set($d, '--_ods-zen-focus', '#{map.get($values, focus)}');
   $d: map.set($d, '--ods-stroke-focus', 'var(--_ods-zen-focus)');
   $d: map.set($d, '--ods-segmented-track-bg', if(sass($dark): 'var(--ods-surface-2)'; else: 'var(--ods-surface-3)'));
   $d: map.set($d, '--ods-segmented-thumb-bg', 'var(--ods-surface-0)');
@@ -236,26 +239,32 @@
   $d: map.set($d, '--ods-slider-label-bg', 'var(--ods-text-strong)');
   $d: map.set($d, '--ods-slider-label-text', 'var(--ods-surface-0)');
   $d: map.set($d, '--ods-slider-label-border', 'var(--ods-text-strong)');
+  // Every shadow is one tint of the palette at the relief's own opacities.
+  $d: map.set($d, '--_ods-zen-shade', emitter.channels(map.get($values, shade)));
   @each $step, $level in (2: --ods-shadow-sm, 4: --ods-shadow-sm, 8: --_ods-zen-lift-3, 16: --_ods-zen-lift-3, 28: --ods-shadow-md, 64: --ods-shadow-lg) {
     $d: map.set($d, '--ods-shadow-#{$step}', 'var(#{$level})');
   }
-  @each $level in lift-2, lift-3, edge, inset, press {
-    $d: map.set($d, '--_ods-zen-#{$level}', '#{emitter.token(zen, $level, $scheme)}');
+  @each $level in lift-2, lift-3, lift-4, inset, press {
+    $d: map.set($d, '--_ods-zen-#{$level}', '#{map.get($values, $level)}');
   }
-  // Light falling on a neutral face, on the primary fill and on any filled edge, and the floating pane's veil.
-  $d: map.set($d, '--_ods-zen-sheen', if(sass($dark): 'linear-gradient(165deg, #ffffff0e, #ffffff00)'; else: 'linear-gradient(165deg, #ffffff99, #cbb8930f)'));
-  // The satin stays clear of the label's band, so an app's own primary keeps its contrast.
-  $d: map.set($d, '--_ods-zen-satin', if(sass($dark): 'linear-gradient(#ffffff4d, #ffffff00 30%, #5a463a00 55%, #5a463a2e)'; else: 'linear-gradient(#ffffff1a, #ffffff00 30%, #00000000 70%, #00000040)'));
-  $d: map.set($d, '--_ods-zen-fill-edge', 'inset 0 1px 0 #{if(sass($dark): '#ffffff66'; else: '#ffffff38')}');
-  $d: map.set($d, '--_ods-zen-frost', 'color-mix(in srgb, var(--ods-surface-0) #{if(sass($dark): 84%; else: 72%)}, transparent)');
-  // Honey light from the top corner of the window; increased contrast and reading mode return to the plain page.
-  $d: map.set($d, '--ods-backdrop', 'radial-gradient(ellipse 52rem 29rem at 84% -4rem, #{if(sass($dark): '#d99a4533'; else: '#f0b86633')}, transparent), linear-gradient(150deg, color-mix(in srgb, var(--ods-surface-0) 45%, var(--ods-surface-1)), var(--ods-surface-1) 55%)');
-  // 1 lightens coral marks that carry no text; 0 keeps the accent itself.
-  $d: map.set($d, '--_ods-zen-lit', if(sass($dark): 0; else: 1));
+  // A raised face under the pointer: a little lighter.
+  $d: map.set($d, '--_ods-zen-raise', 'color-mix(in srgb, var(--ods-surface-0) #{if(sass($dark): 95%; else: 70%)}, white)');
+  $d: map.set($d, '--_ods-zen-frost', 'color-mix(in srgb, var(--ods-surface-transient) #{if(sass($dark): 84%; else: 72%)}, transparent)');
+  $d: map.set($d, '--ods-backdrop', 'var(--ods-surface-1)');
   // Slider parts: the groove sits 3:1 under every fill, the knob is light in both schemes.
-  $d: map.set($d, '--_ods-zen-groove', '#{emitter.token(zen, if(sass($dark): surface-3; else: surface-2), $scheme)}');
+  $d: map.set($d, '--_ods-zen-groove', 'var(--ods-surface-#{if(sass($dark): 3; else: 2)})');
   $d: map.set($d, '--_ods-zen-thumb', if(sass($dark): 'var(--ods-fg-default)'; else: 'var(--ods-bg-card)'));
   $d: map.set($d, '--_ods-zen-thumb-edge', if(sass($dark): 'var(--ods-bg-card)'; else: 'var(--ods-stroke-strong)'));
+  @return $d;
+}
+
+// Another palette names only what differs from the default one.
+@function ods-zen-palette($name, $scheme) {
+  $own: ods-zen-scheme($scheme);
+  $d: ();
+  @each $property, $value in ods-zen-scheme($scheme, map.get(variants.$zen-palettes, $name, $scheme)) {
+    @if map.get($own, $property) != $value { $d: map.set($d, $property, $value); }
+  }
   @return $d;
 }
 
@@ -265,14 +274,22 @@
     --ods-border-subtle: var(--ods-stroke-strong);
     --_ods-zen-outline-mix: 100%;
     --_ods-zen-rest-edge: var(--ods-stroke-strong);
-    --_ods-zen-lit: 0;
-    --ods-backdrop: var(--ods-surface-1);
   }
 }
 
 @mixin ods-zen-scheme($scheme) {
   @include fallbacks.emit(ods-zen-scheme($scheme));
   @include ods-zen-contrast;
+}
+
+@mixin ods-zen-palettes($scheme) {
+  @each $name in map.keys(variants.$zen-palettes) {
+    $suffix: '[data-ods-zen-palette="#{$name}"]';
+    #{if(sass($scheme == dark): scope.dark(zen, $suffix); else: scope.variant(zen, $suffix))} {
+      @include fallbacks.emit(ods-zen-palette($name, $scheme));
+      @include ods-zen-contrast;
+    }
+  }
 }
 
 @mixin ods-ink-scopes {
@@ -349,9 +366,14 @@
     @include emitter.touch-rows(zen, list-item, menu-item);
   }
 
+  // Listed before the dark scopes, which outrank them only by order.
+  @include ods-zen-palettes(light);
+
   #{scope.dark(zen)} {
     @include ods-zen-scheme(dark);
   }
+
+  @include ods-zen-palettes(dark);
   }
 }
 
@@ -643,6 +665,7 @@ $ods-material-scopes: '#{$ods-one-scopes}, #{scope.variant(term)}, #{scope.dark(
       $d: map.set($d, '--ods-button-#{$key}', map.get($button, dark-#{$key}));
     }
     $d: map.set($d, '--ods-card-acrylic-tint-rgb', map.get($card, dark-acrylic-tint-rgb));
+    $d: fallbacks.merge($d, fallbacks.ods-kinds(dark));
     @include fallbacks.emit(fallbacks.merge($d, fallbacks.ods-derived-tokens(), fallbacks.ods-semantic-tokens(tokens.$dark-semantic),
       fallbacks.ods-role-fg(tokens.$dark-role-fg), fallbacks.ods-material-tokens(solid), ('--ods-material-stroke': 'var(--ods-border-subtle)')));
   }

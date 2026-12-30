@@ -1,6 +1,6 @@
 import type { NuxtUiSkin } from '../index.js'
 import { ROLE_COLORS, roleCompounds, roleVariants } from './roles.js'
-import { CHECK_BASE, CHECK_LABEL, DISABLED, DISABLED_ITEM, FIELD_FRAME, FIELD_INVALID, FIELD_READONLY, FOCUS, FOCUS_EDGE, FORCED_ACTIVE, FORCED_CHECKED, FORCED_CURRENT, FORCED_DOT, FORCED_EDGE, FORCED_FILL, FORCED_ICON, FORCED_LINK_TAB_X, FORCED_LINK_TAB_Y, FORCED_MARK, FORCED_SWITCH, FORCED_TAB, FORCED_THUMB, FORCED_TRACK, ITEM_STATES, MARK, PLAIN, PLAIN_DARK, PLAIN_HOVER, SQUARE, TABS_INSET_X, TABS_INSET_Y, TABS_PADDING } from './shared.js'
+import { CHECK_BASE, CHECK_LABEL, CHOICE_EDGE, COMBO, COMBO_TRIGGER, DISABLED, DISABLED_ITEM, FIELD_FRAME, FIELD_INVALID, FIELD_READONLY, FOCUS, FOCUS_EDGE, FORCED_ACTIVE, FORCED_CHECKED, FORCED_CURRENT, FORCED_DOT, FORCED_EDGE, FORCED_FILL, FORCED_ICON, FORCED_LINK_TAB_X, FORCED_LINK_TAB_Y, FORCED_MARK, FORCED_SWITCH, FORCED_TAB, FORCED_THUMB, FORCED_TRACK, ITEM_STATES, MARK, PLAIN, PLAIN_DARK, PLAIN_HOVER, SQUARE, TABS_INSET_X, TABS_INSET_Y, TABS_PADDING } from './shared.js'
 
 // Ink variant skin: a paper notebook drawn with a pen. Variable-first, as `default.ts`: `ink.css` sets the
 // variables under [data-ods-variant=ink] and each class falls back to Nuxt UI's own value. A drawing is a
@@ -34,9 +34,7 @@ const FIELD_COMPOUNDS = [
   { color: 'error', highlight: true, class: FIELD_INVALID },
 ]
 const LINED = ['outline', 'subtle', 'soft']
-// The same paper for the fields the other skins leave to the bridge.
-const COMBO = 'bg-[color:var(--_ods-nx-combo-bg,var(--ui-bg))] ring-[color:var(--_ods-nx-combo-stroke,var(--ui-border-accented))] shadow-[var(--_ods-nx-combo-shadow,0_0_#0000)] rounded-[var(--_ods-nx-combo-radius,calc(var(--ui-radius)*1.5))]'
-const COMBO_TRIGGER = 'hover:bg-[color:var(--_ods-nx-combo-hover,var(--ui-bg-elevated))] disabled:bg-[color:var(--_ods-nx-combo-bg,var(--ui-bg))]'
+// The same paper for the fields the default and shadcn skins leave to the bridge.
 const COMBO_SIZES = {
   sm: { base: 'min-h-[var(--_ods-nx-combo-h-sm,auto)]' },
   md: { base: 'min-h-[var(--_ods-nx-combo-h-md,auto)]' },
@@ -57,8 +55,6 @@ const NOTE_PATTERN = 'after:content-[var(--_ods-nx-note-pattern,none)] after:abs
 const NOTE_FRAME = '[border-image:var(--_ods-nx-note-frame,none)]'
 const NOTE_RING = 'ring-[length:var(--_ods-nx-note-ring,1px)]'
 
-// The edge of a choice card that is not chosen; the chosen one keeps Nuxt UI's.
-const CHOICE = 'border-[color:var(--_ods-nx-choice-stroke,var(--ui-border))] hover:not-has-disabled:not-has-aria-disabled:not-has-focus-visible:not-has-data-[state=checked]:border-[color:var(--_ods-nx-choice-stroke,var(--ui-border-accented))]'
 const BOX = '[position:var(--_ods-nx-check-position,static)] ring-[length:var(--_ods-nx-check-ring,1px)] before:content-[var(--_ods-nx-check-drawn,none)] before:absolute before:inset-0 before:bg-[color:var(--_ods-nx-check-paint,currentColor)]'
 
 export const inkSkin: NuxtUiSkin = {
@@ -288,7 +284,7 @@ export const inkSkin: NuxtUiSkin = {
       compoundVariants: [
         { indicator: ['start', 'end'], class: { icon: FORCED_MARK } },
         { indicator: 'hidden', class: { root: FORCED_CHECKED, icon: FORCED_ICON } },
-        { variant: 'card', indicator: ['start', 'end'], class: { root: CHOICE } },
+        { variant: 'card', indicator: ['start', 'end'], class: { root: CHOICE_EDGE } },
         { variant: 'list', indicator: ['start', 'end'], class: { base: `${FOCUS} ${FOCUS_EDGE}` } },
         {
           indicator: ['start', 'end'],
@@ -308,7 +304,7 @@ export const inkSkin: NuxtUiSkin = {
       variants: { color: roleVariants('root'), disabled: { true: { item: DISABLED } } },
       compoundVariants: [
         { indicator: 'hidden', class: { item: FORCED_CHECKED } },
-        { variant: 'card', indicator: ['start', 'end'], class: { item: CHOICE } },
+        { variant: 'card', indicator: ['start', 'end'], class: { item: CHOICE_EDGE } },
         { variant: 'list', indicator: ['start', 'end'], class: { base: `${FOCUS} ${FOCUS_EDGE}` } },
         { indicator: ['start', 'end'], class: { base: `${BOX} before:[mask:var(--_ods-nx-check-ring-mask,none)]`, indicator: 'after:[mask:var(--_ods-nx-check-dot,none)] after:scale-[var(--_ods-nx-check-dot-scale,1)]' } },
         { color: ROLES, class: { indicator: 'bg-[color:var(--_ods-nx-check-fill,var(--_ods-nx-role-ui))] after:bg-[color:var(--_ods-nx-check-on,var(--ui-bg))]' } },

@@ -2070,6 +2070,149 @@
           }
         }
       }
+    },
+    "kinds": {
+      "blue": {
+        "$extensions": {
+          "ods": {
+            "key": "\"blue\""
+          }
+        },
+        "light": {
+          "soft": {
+            "$type": "color",
+            "$value": "#c6dcfe",
+            "$extensions": {
+              "ods": {
+                "sass": "#c6dcfe"
+              }
+            }
+          },
+          "ink": {
+            "$type": "color",
+            "$value": "#2e4d7b",
+            "$extensions": {
+              "ods": {
+                "sass": "#2e4d7b"
+              }
+            }
+          }
+        },
+        "dark": {
+          "soft": {
+            "$type": "color",
+            "$value": "#364e70",
+            "$extensions": {
+              "ods": {
+                "sass": "#364e70"
+              }
+            }
+          },
+          "ink": {
+            "$type": "color",
+            "$value": "#cce0fc",
+            "$extensions": {
+              "ods": {
+                "sass": "#cce0fc"
+              }
+            }
+          }
+        }
+      },
+      "lilac": {
+        "$extensions": {
+          "ods": {
+            "key": "\"lilac\""
+          }
+        },
+        "light": {
+          "soft": {
+            "$type": "color",
+            "$value": "#e6d1f4",
+            "$extensions": {
+              "ods": {
+                "sass": "#e6d1f4"
+              }
+            }
+          },
+          "ink": {
+            "$type": "color",
+            "$value": "#5d3e6e",
+            "$extensions": {
+              "ods": {
+                "sass": "#5d3e6e"
+              }
+            }
+          }
+        },
+        "dark": {
+          "soft": {
+            "$type": "color",
+            "$value": "#594267",
+            "$extensions": {
+              "ods": {
+                "sass": "#594267"
+              }
+            }
+          },
+          "ink": {
+            "$type": "color",
+            "$value": "#e8d6f4",
+            "$extensions": {
+              "ods": {
+                "sass": "#e8d6f4"
+              }
+            }
+          }
+        }
+      },
+      "rose": {
+        "$extensions": {
+          "ods": {
+            "key": "\"rose\""
+          }
+        },
+        "light": {
+          "soft": {
+            "$type": "color",
+            "$value": "#f7cde0",
+            "$extensions": {
+              "ods": {
+                "sass": "#f7cde0"
+              }
+            }
+          },
+          "ink": {
+            "$type": "color",
+            "$value": "#6f3854",
+            "$extensions": {
+              "ods": {
+                "sass": "#6f3854"
+              }
+            }
+          }
+        },
+        "dark": {
+          "soft": {
+            "$type": "color",
+            "$value": "#683e52",
+            "$extensions": {
+              "ods": {
+                "sass": "#683e52"
+              }
+            }
+          },
+          "ink": {
+            "$type": "color",
+            "$value": "#f7d2e2",
+            "$extensions": {
+              "ods": {
+                "sass": "#f7d2e2"
+              }
+            }
+          }
+        }
+      }
     }
   },
   "shadows": {

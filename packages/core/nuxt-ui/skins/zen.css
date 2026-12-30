@@ -1,6 +1,7 @@
 /* Zen variant skin for Nuxt UI. Import it with the skin you merge: it makes
    Tailwind generate that skin's classes and sets the variables they read, only under its variant.
-   Raised keys, sunken wells and soft depth. The relief reads zen's own private light and shadow tokens. */
+   Relief carries the meaning: raised is pressed, sunken is filled in or chosen, higher floats. No line is drawn
+   at rest; ticks keep a 3:1 edge, and increased contrast and forced colours bring every edge back. */
 @source "../../dist/nuxt-ui/skins/zen.js";
 @source "../../dist/nuxt-ui/skins/roles.js";
 @source "../../dist/nuxt-ui/skins/shared.js";
@@ -21,28 +22,26 @@
     --_ods-nx-button-icon-dense: var(--ods-button-dense-icon-size);
     --_ods-nx-button-neutral-text: var(--ods-fg-strong);
     --_ods-nx-button-neutral-fill: var(--ods-bg-card);
-    --_ods-nx-button-neutral-hover: color-mix(in srgb, var(--ods-surface-warning-soft) 76%, var(--ods-surface-0));
-    --_ods-nx-button-neutral-pressed: color-mix(in srgb, var(--ods-surface-warning-soft), var(--ods-color-warning) 18%);
+    --_ods-nx-button-neutral-hover: var(--_ods-zen-raise);
+    --_ods-nx-button-neutral-pressed: var(--ods-state-hover);
     --_ods-nx-button-neutral-border: 0px;
-    --_ods-nx-button-neutral-stroke: color-mix(in srgb, var(--ods-stroke-strong) 78%, var(--ods-surface-0));
-    --_ods-nx-button-outline-fill: transparent;
+    --_ods-nx-button-neutral-stroke: var(--_ods-zen-rest-edge, transparent);
+    --_ods-nx-button-outline-fill: var(--ods-bg-card);
     --_ods-nx-button-plain-fill: transparent;
     --_ods-nx-button-flat-shadow: 0 0 #0000;
-    --_ods-nx-button-lift: var(--ods-shadow-sm), var(--_ods-zen-edge);
+    --_ods-nx-button-lift: var(--ods-shadow-sm);
     --_ods-nx-button-mark: 0px;
     --_ods-nx-motion-properties: color, background-color, border-color, box-shadow, translate;
     --_ods-nx-motion-duration: var(--ods-motion-duration-fast);
     --_ods-nx-button-weight: var(--ods-font-weight-semibold);
-    --_ods-nx-button-solid-shadow: var(--ods-shadow-sm), var(--_ods-zen-fill-edge);
-    --_ods-nx-button-solid-shadow-hover: var(--_ods-zen-lift-2), var(--_ods-zen-fill-edge);
-    --_ods-nx-button-neutral-shadow: var(--ods-shadow-sm), var(--_ods-zen-edge);
-    --_ods-nx-button-neutral-shadow-hover: var(--_ods-zen-lift-2), var(--_ods-zen-edge);
-    --_ods-nx-button-outline-shadow: 0 0 #0000;
+    --_ods-nx-button-solid-shadow: var(--ods-shadow-sm);
+    --_ods-nx-button-solid-shadow-hover: var(--_ods-zen-lift-2);
+    --_ods-nx-button-neutral-shadow: var(--ods-shadow-sm);
+    --_ods-nx-button-neutral-shadow-hover: var(--_ods-zen-lift-2);
+    --_ods-nx-button-outline-shadow: var(--ods-shadow-sm);
     --_ods-nx-button-disabled-shadow: 0 0 #0000;
     --_ods-nx-button-press: var(--_ods-zen-press);
     --_ods-nx-button-press-shift: 1px;
-    --_ods-nx-button-primary-satin: var(--_ods-zen-satin);
-    --_ods-nx-button-neutral-sheen: var(--_ods-zen-sheen);
     --_ods-nx-button-fill-edge: 0px;
     --_ods-nx-button-edge-stroke: var(--ods-stroke-strong);
     --_ods-nx-button-link-line: underline;
@@ -53,13 +52,13 @@
     --_ods-nx-field-h-lg: var(--ods-field-size-lg);
     --_ods-nx-field-px: var(--ods-field-padding-inline);
     --_ods-nx-field-bg: var(--ods-field-bg);
-    --_ods-nx-field-bg-hover: color-mix(in srgb, var(--ods-field-bg), var(--ods-surface-warning-soft) 55%);
+    --_ods-nx-field-bg-hover: color-mix(in srgb, var(--ods-field-bg) 72%, var(--ods-surface-0));
     --_ods-nx-field-bg-disabled: var(--ods-field-bg-disabled);
     --_ods-nx-field-disabled-opacity: 1;
-    --_ods-nx-field-stroke: var(--ods-stroke-strong);
+    --_ods-nx-field-stroke: var(--_ods-zen-rest-edge, transparent);
     --_ods-nx-field-shadow: var(--_ods-zen-inset);
-    --_ods-nx-field-lift: var(--_ods-zen-inset), 0 0 0 3px var(--ods-surface-warning-soft);
-    --_ods-nx-field-focus: var(--_ods-zen-inset), 0 0 0 4px var(--ods-surface-info-soft);
+    --_ods-nx-field-lift: var(--_ods-zen-inset), inset 0 0 0 1px color-mix(in srgb, var(--ods-stroke-strong) 60%, transparent);
+    --_ods-nx-field-focus: var(--_ods-zen-inset);
     --_ods-nx-field-text: var(--ods-fg-default);
     --_ods-nx-field-placeholder: var(--ods-field-placeholder);
     --_ods-nx-field-readonly-ring: 0px;
@@ -78,27 +77,54 @@
     --_ods-nx-field-error-text: var(--ods-fg-negative);
     --_ods-nx-field-hint-size: var(--ods-field-hint-size);
 
+    --_ods-nx-combo-bg: var(--ods-field-bg);
+    --_ods-nx-combo-hover: color-mix(in srgb, var(--ods-field-bg) 72%, var(--ods-surface-0));
+    --_ods-nx-combo-stroke: var(--_ods-zen-rest-edge, transparent);
+    --_ods-nx-combo-shadow: var(--_ods-zen-inset);
+    --_ods-nx-combo-lift: var(--_ods-zen-inset), inset 0 0 0 1px color-mix(in srgb, var(--ods-stroke-strong) 60%, transparent);
+    --_ods-nx-combo-radius: var(--ods-radius-control);
+    --_ods-nx-combo-h-sm: var(--ods-field-size-sm);
+    --_ods-nx-combo-h-md: var(--ods-field-size-md);
+    --_ods-nx-combo-h-lg: var(--ods-field-size-lg);
+    --_ods-nx-well-bg: var(--ods-field-bg);
+    --_ods-nx-well-stroke: var(--_ods-zen-rest-edge, transparent);
+    --_ods-nx-well-shadow: var(--_ods-zen-inset);
+    --_ods-nx-well-lift: var(--_ods-zen-inset), inset 0 0 0 1px color-mix(in srgb, var(--ods-stroke-strong) 60%, transparent);
+    --_ods-nx-well-radius: var(--ods-radius-control);
+    --_ods-nx-pin-radius: 0.625rem;
+    --_ods-nx-well-invalid: var(--ods-stroke-error);
+
+    --_ods-nx-choice-stroke: var(--_ods-zen-rest-edge, transparent);
+    --_ods-nx-choice-plain-stroke: var(--_ods-zen-rest-edge, transparent);
+    --_ods-nx-choice-line: var(--ods-stroke-default);
+    --_ods-nx-choice-bg: var(--ods-bg-card);
+    --_ods-nx-choice-shadow: var(--ods-shadow-sm);
+    --_ods-nx-choice-hover: var(--_ods-zen-raise);
+    --_ods-nx-choice-lift: var(--_ods-zen-lift-2);
+    --_ods-nx-choice-chosen: var(--ods-surface-focus-block);
+    --_ods-nx-choice-chosen-stroke: var(--ods-stroke-strong);
+    --_ods-nx-choice-press: var(--_ods-zen-press);
+
     --_ods-nx-disabled-opacity: 0.5;
-    --_ods-nx-check-radius: var(--ods-radius-sm);
+    --_ods-nx-check-radius: 0.3125rem;
     --_ods-nx-check-stroke: var(--ods-stroke-strong);
-    --_ods-nx-check-bg: var(--ods-bg-surface-1);
+    --_ods-nx-check-bg: var(--ods-bg-card);
     --_ods-nx-check-well: var(--_ods-zen-inset);
-    --_ods-nx-check-lift: var(--_ods-zen-inset), 0 0 0 4px var(--ods-surface-warning-soft), var(--ods-shadow-sm);
+    --_ods-nx-check-lift: var(--_ods-zen-inset), 0 0 0 4px var(--ods-state-hover);
     --_ods-nx-check-label-weight: var(--ods-font-weight-regular);
     --_ods-nx-check-label-text: var(--ods-fg-default);
     --_ods-nx-switch-track: var(--ods-bg-surface-2);
     --_ods-nx-switch-stroke: var(--ods-stroke-strong);
     --_ods-nx-switch-well: var(--_ods-zen-inset);
-    --_ods-nx-switch-thumb: var(--ods-stroke-strong);
-    --_ods-nx-switch-thumb-shadow: var(--ods-shadow-sm);
+    --_ods-nx-switch-thumb: var(--ods-bg-card);
+    --_ods-nx-switch-thumb-shadow: var(--ods-shadow-sm), inset 0 0 0 1.5px var(--ods-stroke-strong);
 
     --_ods-nx-card-radius: var(--ods-radius-lg);
     --_ods-nx-card-bg: var(--ods-bg-card);
     --_ods-nx-card-stroke: var(--_ods-zen-rest-edge, transparent);
     --_ods-nx-card-divider: var(--ods-stroke-subtle);
-    --_ods-nx-card-shadow: var(--ods-shadow-8), var(--_ods-zen-edge);
-    --_ods-nx-card-lift: var(--ods-shadow-md), var(--_ods-zen-edge);
-    --_ods-nx-card-sheen: var(--_ods-zen-sheen);
+    --_ods-nx-card-shadow: var(--_ods-zen-lift-3);
+    --_ods-nx-card-lift: var(--_ods-zen-lift-4);
     --_ods-nx-card-padding: var(--ods-space-lg);
     --_ods-nx-card-bar-padding: var(--ods-space-lg);
     --_ods-nx-badge-radius: var(--ods-radius-full);
@@ -120,121 +146,107 @@
     --_ods-nx-tooltip-stroke: transparent;
     --_ods-nx-tooltip-radius: var(--ods-radius-md);
     --_ods-nx-tooltip-shadow: var(--_ods-zen-lift-2);
-    --_ods-nx-menu-bg: var(--ods-bg-card);
+    --_ods-nx-menu-bg: var(--ods-surface-transient);
     --_ods-nx-menu-stroke: var(--_ods-zen-rest-edge, transparent);
     --_ods-nx-menu-radius: calc(var(--ods-radius-control) + 0.375rem);
-    --_ods-nx-menu-shadow: var(--ods-shadow-md), var(--_ods-zen-edge);
+    --_ods-nx-menu-shadow: var(--ods-shadow-md);
     --_ods-nx-menu-padding: 0.375rem;
     --_ods-nx-menu-item-radius: var(--ods-radius-control);
     --_ods-nx-menu-item-text: var(--ods-fg-default);
     --_ods-nx-menu-item-text-hover: var(--ods-fg-strong);
-    --_ods-nx-menu-item-hover: var(--ods-surface-warning-soft);
-    --_ods-nx-popup-item-hover: var(--ods-surface-warning-soft);
-    --_ods-nx-popup-item-selected: var(--ods-surface-brand-soft);
-    --_ods-nx-row-hover: var(--ods-surface-warning-soft);
-    --_ods-nx-row-selected: var(--ods-surface-brand-soft);
+    --_ods-nx-menu-item-hover: var(--ods-state-hover);
+    --_ods-nx-popup-item-hover: var(--ods-state-hover);
+    --_ods-nx-popup-item-selected: var(--ods-surface-focus-block);
+    --_ods-nx-row-hover: var(--ods-state-hover);
+    --_ods-nx-row-selected: var(--ods-surface-focus-block);
     --_ods-nx-nav-focus: solid;
     --_ods-nx-nav-inner: 0px;
-    --_ods-nx-nav-current: var(--ods-shadow-sm), var(--_ods-zen-edge), inset 0 -2px var(--ods-stroke-strong);
-    --_ods-nx-nav-current-bg: var(--ods-bg-card);
-    --_ods-nx-row-mark: inset 3px 0 var(--ods-fg-strong);
+    --_ods-nx-nav-current: var(--_ods-zen-press);
+    --_ods-nx-nav-current-text: var(--ods-fg-strong);
+    --_ods-nx-item-active: var(--ods-surface-focus-block);
+    --_ods-nx-option-chosen: var(--ods-surface-focus-block);
+    --_ods-nx-option-frame-radius: var(--ods-radius-control);
+    --_ods-nx-item-active-weight: var(--ods-font-weight-semibold);
+    --_ods-nx-item-chosen-hover: color-mix(in srgb, var(--ods-surface-focus-block) 94%, var(--ods-fg-strong));
+    --_ods-nx-nav-current-bg: var(--ods-surface-focus-block);
     --_ods-nx-toast-radius: var(--ods-notification-radius);
-    --_ods-nx-popup-bg: var(--ods-bg-card);
+    --_ods-nx-popup-bg: var(--ods-surface-transient);
     --_ods-nx-popup-stroke: var(--_ods-zen-rest-edge, transparent);
     --_ods-nx-popup-radius: calc(var(--ods-radius-control) + 0.375rem);
-    --_ods-nx-popup-shadow: var(--ods-shadow-md), var(--_ods-zen-edge);
+    --_ods-nx-popup-shadow: var(--ods-shadow-md);
     --_ods-nx-popup-item-radius: var(--ods-radius-control);
     --_ods-nx-popup-item-px: 0.625rem;
     --_ods-nx-item-frame-radius: calc(var(--ods-radius-control) + 1px);
     --_ods-nx-tile-bg: var(--ods-bg-card);
-    --_ods-nx-toast-bg: var(--ods-bg-card);
-    --_ods-nx-tile-hover: color-mix(in srgb, var(--ods-surface-warning-soft) 26%, var(--ods-bg-card));
+    --_ods-nx-toast-bg: var(--ods-surface-transient);
+    --_ods-nx-tile-hover: var(--_ods-zen-raise);
     --_ods-nx-tile-radius: var(--ods-radius-lg);
-    --_ods-nx-tile-shadow: var(--ods-shadow-8), var(--_ods-zen-edge);
+    --_ods-nx-tile-shadow: var(--_ods-zen-lift-3);
     --_ods-nx-tile-stroke: var(--_ods-zen-rest-edge, transparent);
-    --_ods-nx-panel-bg: var(--ods-bg-card);
+    --_ods-nx-panel-bg: var(--ods-surface-transient);
     --_ods-nx-panel-title: var(--ods-fg-strong);
     --_ods-nx-panel-divider: var(--ods-stroke-subtle);
-    --_ods-nx-panel-shadow: var(--ods-shadow-lg), var(--_ods-zen-edge);
+    --_ods-nx-panel-shadow: var(--ods-shadow-lg);
     --_ods-nx-panel-overlay: var(--ods-bg-overlay);
     --_ods-nx-menu-item-min-h: var(--ods-menu-item-min-height);
     /* Nuxt UI aligns an item's parts to its top: this centres one line in the minimum height. */
     --_ods-nx-menu-item-py: max(var(--ods-menu-item-padding-block), (var(--ods-menu-item-min-height) - 1lh) / 2);
     --_ods-nx-menu-item-px: var(--ods-menu-item-padding-inline);
-    --_ods-nx-dialog-bg: var(--ods-bg-card);
+    --_ods-nx-dialog-bg: var(--ods-surface-transient);
     --_ods-nx-dialog-divider: var(--ods-stroke-subtle);
     --_ods-nx-dialog-title: var(--ods-fg-strong);
     --_ods-nx-dialog-actions-gap: var(--ods-space-sm);
     --_ods-nx-dialog-overlay: var(--ods-bg-overlay);
     --_ods-nx-dialog-radius: var(--ods-radius-xl);
-    --_ods-nx-dialog-stroke: var(--ods-stroke-default);
-    --_ods-nx-dialog-shadow: var(--ods-shadow-lg), var(--_ods-zen-edge);
+    --_ods-nx-dialog-stroke: var(--_ods-zen-rest-edge, transparent);
+    --_ods-nx-dialog-shadow: var(--ods-shadow-lg);
 
-    /* Segmented tabs: the track pads its thumb by 0.1875rem, as the native segmented tabs do. */
+    /* Segmented tabs: a raised strip whose chosen part went down. The track pads its thumb by 0.1875rem, as the native segmented tabs do. */
     --_ods-nx-tabs-padding: 0.1875rem;
     --_ods-nx-tabs-radius: var(--ods-tab-radius);
     --_ods-nx-tabs-track-radius: calc(var(--ods-tab-radius) + 0.1875rem);
     --_ods-nx-tabs-min-h: calc(var(--ods-tab-min-height) - 0.375rem);
     --_ods-nx-tabs-text: var(--ods-fg-default);
     --_ods-nx-tabs-text-hover: var(--ods-fg-strong);
-    --_ods-nx-tabs-hover: var(--ods-surface-warning-soft);
-    --_ods-nx-tabs-track: var(--ods-segmented-track-bg);
-    --_ods-nx-tabs-thumb: var(--ods-bg-card);
+    --_ods-nx-tabs-hover: var(--ods-state-hover);
+    --_ods-nx-tabs-track: var(--ods-bg-card);
+    --_ods-nx-tabs-thumb: var(--ods-surface-focus-block);
     --_ods-nx-tabs-thumb-text: var(--ods-fg-strong);
-    --_ods-nx-tabs-thumb-shadow: var(--ods-shadow-sm), var(--_ods-zen-edge);
-    /* A short accent bar marks the active tab, over the sheen. */
-    --_ods-nx-tabs-thumb-sheen: linear-gradient(var(--ods-fg-accent), var(--ods-fg-accent)), var(--_ods-zen-sheen);
-    --_ods-nx-tabs-thumb-sheen-size: 1.25rem 2px, auto;
-    --_ods-nx-tabs-thumb-sheen-at: 50% calc(100% - 3px), 0 0;
-    --_ods-nx-tabs-well: var(--_ods-zen-inset);
+    --_ods-nx-tabs-thumb-shadow: var(--_ods-zen-press);
+    --_ods-nx-tabs-well: var(--ods-shadow-sm);
     --_ods-nx-tabs-active-weight: var(--ods-font-weight-semibold);
     --_ods-nx-tabs-mark: 0px;
-  }
-
-  /* In the dark no shadow draws a light rim. Popups, the active tab and the current page are lighter than the card;
-     a popup has a soft edge. */
-  :where([data-ods-variant=zen][data-ods-scheme=dark]) {
-    --_ods-nx-button-lift: var(--ods-shadow-sm);
-    --_ods-nx-button-solid-shadow: var(--ods-shadow-sm);
-    --_ods-nx-button-solid-shadow-hover: var(--_ods-zen-lift-2);
-    --_ods-nx-button-neutral-shadow: var(--ods-shadow-sm);
-    --_ods-nx-button-neutral-shadow-hover: var(--_ods-zen-lift-2);
-    --_ods-nx-card-shadow: var(--ods-shadow-8);
-    --_ods-nx-card-lift: var(--ods-shadow-md);
-    --_ods-nx-tile-shadow: var(--ods-shadow-8);
-    --_ods-nx-menu-shadow: var(--ods-shadow-md);
-    --_ods-nx-popup-shadow: var(--ods-shadow-md);
-    --_ods-nx-panel-shadow: var(--ods-shadow-lg);
-    --_ods-nx-dialog-shadow: var(--ods-shadow-lg);
-    --_ods-nx-field-shadow: inset 0 1px 4px rgb(0 0 0 / 0.53);
-    --_ods-nx-field-lift: inset 0 1px 4px rgb(0 0 0 / 0.53), 0 0 0 3px var(--ods-surface-warning-soft);
-    --_ods-nx-field-focus: inset 0 1px 4px rgb(0 0 0 / 0.53), 0 0 0 4px var(--ods-surface-info-soft);
-    --_ods-nx-field-invalid-halo: inset 0 1px 4px rgb(0 0 0 / 0.53);
-    --_ods-nx-check-well: inset 0 1px 4px rgb(0 0 0 / 0.53);
-    --_ods-nx-check-lift: inset 0 1px 4px rgb(0 0 0 / 0.53), var(--ods-shadow-sm);
-    --_ods-nx-switch-well: inset 0 1px 4px rgb(0 0 0 / 0.53);
-    --_ods-nx-tabs-well: inset 0 1px 4px rgb(0 0 0 / 0.53);
-    --_ods-nx-tabs-thumb-shadow: var(--ods-shadow-sm);
-    --_ods-nx-nav-current: var(--ods-shadow-sm);
-    --_ods-nx-nav-current-bg: color-mix(in srgb, var(--ods-surface-3) 70%, var(--ods-surface-0));
-    --_ods-nx-tabs-thumb: color-mix(in srgb, var(--ods-surface-3) 70%, var(--ods-surface-0));
-    --_ods-nx-tabs-thumb-sheen: linear-gradient(var(--ods-fg-accent), var(--ods-fg-accent));
-    --_ods-nx-menu-bg: color-mix(in srgb, var(--ods-surface-3) 70%, var(--ods-surface-0));
-    --_ods-nx-menu-stroke: var(--_ods-zen-rest-edge, color-mix(in srgb, var(--ods-stroke-strong) 32%, var(--ods-surface-0)));
-    --_ods-nx-popup-bg: color-mix(in srgb, var(--ods-surface-3) 70%, var(--ods-surface-0));
-    --_ods-nx-popup-stroke: var(--_ods-zen-rest-edge, color-mix(in srgb, var(--ods-stroke-strong) 32%, var(--ods-surface-0)));
-    --_ods-nx-popup-item-selected: color-mix(in srgb, var(--ods-surface-brand-soft) 84%, var(--ods-stroke-strong));
-    --_ods-nx-row-selected: color-mix(in srgb, var(--ods-surface-brand-soft) 84%, var(--ods-stroke-strong));
+    --_ods-nx-button-outline-lift: var(--_ods-zen-lift-2);
+    --_ods-nx-button-subtle-shadow: var(--ods-shadow-sm);
+    --_ods-nx-button-subtle-lift: var(--_ods-zen-lift-2);
+    --_ods-nx-button-mark-color: var(--ods-stroke-strong);
+    --_ods-nx-button-outline-stroke: var(--_ods-zen-rest-edge, transparent);
+    --_ods-nx-button-subtle-stroke: var(--_ods-zen-rest-edge, transparent);
+    --_ods-nx-check-stroke-on: var(--ods-stroke-strong);
+    --_ods-nx-check-fill: var(--ods-surface-focus-block);
+    --_ods-nx-check-sink: var(--_ods-zen-press), inset 0 0 0 1px color-mix(in srgb, var(--ods-stroke-strong) 60%, var(--ods-fg-strong));
+    --_ods-nx-check-neutral-on: var(--ods-fg-strong);
+    --_ods-nx-check-neutral-text: var(--ods-fg-strong);
+    --_ods-nx-check-neutral: var(--ods-surface-focus-block);
+    --_ods-nx-switch-thumb-shadow-on: var(--ods-shadow-sm);
+    --_ods-nx-switch-stroke-on: var(--ods-stroke-strong);
+    --_ods-nx-switch-fill: var(--ods-surface-focus-block);
+    --_ods-nx-switch-neutral-on: var(--ods-fg-strong);
+    --_ods-nx-switch-neutral: var(--ods-surface-focus-block);
+    --_ods-nx-card-hover: var(--_ods-zen-raise);
+    --_ods-nx-card-rise: -2px;
+    --_ods-nx-row-open: var(--ods-state-hover);
+    --_ods-nx-row-weight: var(--ods-font-weight-semibold);
+    --_ods-nx-chosen-text: var(--ods-fg-default);
+    --_ods-nx-nav-current-weight: var(--ods-font-weight-semibold);
+    --_ods-nx-slider-thumb-shadow: var(--ods-shadow-sm);
+    --_ods-nx-slider-thumb-lift: var(--_ods-zen-lift-2);
   }
 
   @media (prefers-contrast: more), (forced-colors: active) {
     :where([data-ods-variant=zen]) {
-      --_ods-nx-button-primary-satin: none;
-      --_ods-nx-button-neutral-sheen: none;
       --_ods-nx-button-neutral-border: 1px;
       --_ods-nx-button-fill-edge: 1px;
-      --_ods-nx-card-sheen: none;
-      --_ods-nx-tabs-thumb-sheen: none;
       --_ods-nx-tabs-mark: 2px;
     }
   }
@@ -263,13 +275,10 @@
   :where([data-ods-variant=zen] [data-slot]) {
     --_ods-nx-button-solid-text: var(--_ods-nx-role-on);
     --_ods-nx-button-solid-fill: var(--_ods-nx-role-fill);
-    --_ods-nx-button-solid-hover: color-mix(in srgb, var(--_ods-nx-role-fill), var(--_ods-nx-role-soft) 12%);
-    --_ods-nx-button-solid-pressed: color-mix(in srgb, var(--_ods-nx-role-fill), var(--ods-fg-strong) 28%);
+    --_ods-nx-button-solid-hover: color-mix(in srgb, var(--_ods-nx-role-fill) 92%, white);
+    --_ods-nx-button-solid-pressed: color-mix(in srgb, var(--_ods-nx-role-fill) 84%, black);
     --_ods-nx-button-tint-text: color-mix(in srgb, var(--_ods-nx-role-fill) 55%, var(--ods-fg-strong));
     --_ods-nx-button-link-hover: var(--ods-fg-strong);
-    --_ods-nx-button-mark-color: color-mix(in srgb, var(--_ods-nx-role-fill) 89%, var(--ods-surface-0));
-    --_ods-nx-button-outline-stroke: color-mix(in srgb, var(--_ods-nx-role-fill) 68%, var(--ods-surface-0));
-    --_ods-nx-button-subtle-stroke: color-mix(in srgb, var(--_ods-nx-role-fill) 77%, var(--ods-surface-0));
     --_ods-nx-button-soft-fill: var(--_ods-nx-role-soft);
     --_ods-nx-button-soft-hover: color-mix(in srgb, var(--_ods-nx-role-soft), var(--_ods-nx-role-fill) 12%);
     --_ods-nx-button-soft-pressed: color-mix(in srgb, var(--_ods-nx-role-soft), var(--_ods-nx-role-fill) 18%);
@@ -287,11 +296,8 @@
     --_ods-nx-badge-ink: var(--_ods-nx-role-fg);
     --_ods-nx-alert-wash: var(--_ods-nx-role-soft);
     --_ods-nx-alert-ink: var(--_ods-nx-role-fg);
-    --_ods-nx-check-stroke-on: var(--_ods-nx-role-fill);
-    --_ods-nx-check-fill: var(--_ods-nx-role-fill);
-    --_ods-nx-check-on: var(--_ods-nx-role-on);
-    --_ods-nx-switch-fill: var(--_ods-nx-role-fill);
-    --_ods-nx-switch-thumb-on: var(--_ods-nx-role-on);
+    --_ods-nx-check-on: color-mix(in srgb, var(--_ods-nx-role-fill) 55%, var(--ods-fg-strong));
+    --_ods-nx-switch-thumb-on: var(--_ods-nx-role-fill);
     --_ods-nx-badge-fill: var(--_ods-nx-role-fill);
     --_ods-nx-badge-on: var(--_ods-nx-role-on);
     --_ods-nx-badge-soft: var(--_ods-nx-role-soft);
@@ -305,30 +311,14 @@
     --_ods-nx-progress-well: var(--_ods-zen-inset);
     --_ods-nx-progress-track: var(--ods-bg-surface-2);
     /* The whole path, also at 0%. */
-    --_ods-nx-slider-line: inset 0 0 0 1px color-mix(in srgb, var(--ods-stroke-strong) 78%, var(--ods-surface-0));
-  }
-
-  :where([data-ods-variant=zen][data-ods-scheme=dark] [data-slot]) {
-    --_ods-nx-progress-well: inset 0 1px 4px rgb(0 0 0 / 0.53);
+    --_ods-nx-slider-line: var(--_ods-zen-inset), inset 0 0 0 1px color-mix(in srgb, var(--ods-stroke-strong) 78%, var(--ods-surface-0));
   }
 
   /* A disabled field lies flat and pale, like a disabled button. */
   :where([data-ods-variant=zen] [data-slot=base]:is(input, textarea, [role=combobox], [aria-haspopup=listbox]):disabled) {
-    --_ods-nx-field-stroke: var(--_ods-zen-rest-edge, var(--ods-stroke-subtle));
     --_ods-nx-field-shadow: 0 0 #0000;
     --_ods-nx-field-text: var(--ods-fg-disabled);
     --_ods-nx-field-placeholder: var(--ods-fg-disabled);
-  }
-
-  :where([data-ods-variant=zen][data-ods-scheme=dark] .ods-nx-key) {
-    --_ods-nx-button-outline-stroke: color-mix(in srgb, var(--_ods-nx-role-fill) 52%, var(--ods-surface-0));
-    --_ods-nx-button-subtle-stroke: color-mix(in srgb, var(--_ods-nx-role-fill) 64%, var(--ods-surface-0));
-  }
-
-  :where([data-ods-variant=zen] :is(.ods-nx-primary, .ods-nx-neutral)) {
-    --_ods-nx-button-mark-color: color-mix(in srgb, var(--ods-fg-muted) 70%, var(--ods-stroke-strong));
-    --_ods-nx-button-outline-stroke: color-mix(in srgb, var(--ods-stroke-strong) 78%, var(--ods-surface-0));
-    --_ods-nx-button-subtle-stroke: color-mix(in srgb, var(--ods-stroke-strong) 89%, var(--ods-surface-0));
   }
 
   :where([data-ods-variant=zen] .ods-nx-secondary) {
@@ -348,83 +338,54 @@
 
   :where([data-ods-variant=zen] .ods-nx-neutral) {
     --_ods-nx-action-text: var(--ods-fg-strong);
-    --_ods-nx-action-fill: var(--ods-surface-transient);
-    --_ods-nx-action-hover: color-mix(in srgb, var(--ods-surface-warning-soft) 76%, var(--ods-surface-0));
-    --_ods-nx-action-pressed: color-mix(in srgb, var(--ods-surface-warning-soft), var(--ods-color-warning) 18%);
-    --_ods-nx-action-wash: color-mix(in srgb, var(--ods-surface-warning-soft) 76%, var(--ods-surface-0));
-    --_ods-nx-action-down: color-mix(in srgb, var(--ods-surface-warning-soft), var(--ods-color-warning) 18%);
+    --_ods-nx-action-fill: color-mix(in srgb, var(--ods-surface-3) 75%, var(--ods-surface-0));
+    --_ods-nx-action-hover: var(--_ods-zen-raise);
+    --_ods-nx-action-pressed: var(--ods-state-hover);
+    --_ods-nx-action-wash: var(--_ods-zen-raise);
+    --_ods-nx-action-down: var(--ods-state-hover);
   }
 
-  @media (hover: hover) {
-    :where([data-ods-variant=zen] .ods-nx-key:hover) {
-      --_ods-nx-button-outline-stroke: color-mix(in srgb, var(--_ods-nx-role-fill) 82%, var(--ods-surface-0));
-      --_ods-nx-button-subtle-stroke: color-mix(in srgb, var(--_ods-nx-role-fill) 89%, var(--ods-surface-0));
-      --_ods-nx-button-neutral-stroke: var(--ods-stroke-strong);
-    }
-
-    :where([data-ods-variant=zen] :is(.ods-nx-primary, .ods-nx-neutral):hover) {
-      --_ods-nx-button-outline-stroke: var(--ods-stroke-strong);
-      --_ods-nx-button-subtle-stroke: color-mix(in srgb, var(--ods-fg-muted) 70%, var(--ods-stroke-strong));
-    }
-  }
-
-  :where([data-ods-variant=zen] .ods-nx-key:active) {
-    --_ods-nx-button-outline-stroke: color-mix(in srgb, var(--_ods-nx-role-fill) 92%, var(--ods-surface-0));
-    --_ods-nx-button-subtle-stroke: color-mix(in srgb, var(--_ods-nx-role-fill) 92%, var(--ods-surface-0));
-    --_ods-nx-button-neutral-stroke: var(--ods-fg-muted);
-  }
-
-  :where([data-ods-variant=zen] :is(.ods-nx-primary, .ods-nx-neutral):active) {
-    --_ods-nx-button-outline-stroke: var(--ods-fg-muted);
-    --_ods-nx-button-subtle-stroke: var(--ods-fg-muted);
-  }
-
-  :where([data-ods-variant=zen] .ods-nx-key:is([aria-pressed=true], [aria-selected=true], [aria-current=page], [data-state=on], [data-state=checked], [data-selected=true])),
-  :where([data-ods-variant=zen] .ods-nx-key:is([aria-expanded=true], [data-state=open])) {
+  /* Open: the button went down and stays grey. Chosen: it went down and turned to the chosen colour.
+     In the light a 3:1 line inside the edge doubles the fill; in the dark the fill is enough, but for increased contrast. */
+  :where([data-ods-variant=zen] .ods-nx-key:is([aria-pressed=true], [aria-selected=true], [aria-current=page], [data-state=on], [data-state=checked], [data-selected=true], [aria-expanded=true], [data-state=open])) {
     --_ods-nx-button-mark: 1px;
-    --_ods-nx-button-solid-fill: color-mix(in srgb, var(--_ods-nx-role-fill), var(--_ods-nx-role-soft) 8%);
-    --_ods-nx-button-solid-shadow: var(--_ods-zen-press), inset 0 -1px 0 var(--_ods-nx-role-on);
-    --_ods-nx-button-neutral-fill: color-mix(in srgb, var(--ods-surface-warning-soft), var(--ods-color-warning) 12%);
-    --_ods-nx-button-outline-fill: color-mix(in srgb, var(--_ods-nx-role-soft, var(--ods-surface-warning-soft)), var(--_ods-nx-role-fill, var(--ods-color-warning)) 12%);
-    --_ods-nx-button-plain-fill: color-mix(in srgb, var(--_ods-nx-role-soft, var(--ods-surface-warning-soft)), var(--_ods-nx-role-fill, var(--ods-color-warning)) 12%);
-    --_ods-nx-button-soft-fill: color-mix(in srgb, var(--_ods-nx-role-soft, var(--ods-surface-warning-soft)), var(--_ods-nx-role-fill, var(--ods-color-warning)) 12%);
-    --_ods-nx-action-fill: color-mix(in srgb, var(--_ods-nx-role-soft, var(--ods-surface-warning-soft)), var(--_ods-nx-role-fill, var(--ods-color-warning)) 12%);
-    --_ods-nx-button-flat-shadow: var(--_ods-zen-inset);
-    --_ods-nx-button-neutral-shadow: var(--_ods-zen-inset);
-    --_ods-nx-button-outline-shadow: var(--_ods-zen-inset);
+    --_ods-nx-button-flat-shadow: var(--_ods-zen-press);
+    --_ods-nx-button-neutral-shadow: var(--_ods-zen-press);
+    --_ods-nx-button-outline-shadow: var(--_ods-zen-press);
+    --_ods-nx-button-subtle-shadow: var(--_ods-zen-press);
+    --_ods-nx-button-solid-shadow: var(--_ods-zen-press);
   }
 
-  :where([data-ods-variant=zen] .ods-nx-secondary:is([aria-pressed=true], [aria-selected=true], [aria-current=page], [data-state=on], [data-state=checked], [data-selected=true], [aria-expanded=true], [data-state=open])) {
-    --_ods-nx-button-outline-fill: color-mix(in srgb, var(--ods-surface-accent-soft), var(--ods-color-secondary) 12%);
-    --_ods-nx-button-plain-fill: color-mix(in srgb, var(--ods-surface-accent-soft), var(--ods-color-secondary) 12%);
-    --_ods-nx-button-soft-fill: color-mix(in srgb, var(--ods-surface-accent-soft), var(--ods-color-secondary) 12%);
-    --_ods-nx-action-fill: color-mix(in srgb, var(--ods-surface-accent-soft), var(--ods-color-secondary) 12%);
+  :where([data-ods-variant=zen] .ods-nx-key:is([aria-expanded=true], [data-state=open])) {
+    --_ods-nx-button-solid-fill: color-mix(in srgb, var(--_ods-nx-role-fill) 84%, black);
+    --_ods-nx-button-neutral-fill: var(--ods-state-hover);
+    --_ods-nx-button-outline-fill: var(--ods-state-hover);
+    --_ods-nx-button-plain-fill: var(--ods-state-hover);
+    --_ods-nx-button-soft-fill: var(--ods-state-hover);
+    --_ods-nx-action-fill: var(--ods-state-hover);
+  }
+
+  :where([data-ods-variant=zen] .ods-nx-key:is([aria-pressed=true], [aria-selected=true], [aria-current=page], [data-state=on], [data-state=checked], [data-selected=true])) {
+    --_ods-nx-button-solid-fill: color-mix(in srgb, var(--_ods-nx-role-fill) 76%, black);
+    --_ods-nx-button-neutral-fill: var(--ods-surface-focus-block);
+    --_ods-nx-button-outline-fill: var(--ods-surface-focus-block);
+    --_ods-nx-button-plain-fill: var(--ods-surface-focus-block);
+    --_ods-nx-button-soft-fill: var(--ods-surface-focus-block);
+    --_ods-nx-action-fill: var(--ods-surface-focus-block);
   }
 
   :where([data-ods-variant=zen] .ods-nx-solid:not(.ods-nx-neutral)) {
+    --_ods-nx-button-mark-color: var(--_ods-nx-role-on);
     --_ods-nx-button-mark: 0px;
   }
 
-  :where([data-ods-variant=zen] .ods-nx-key:is([aria-expanded=true], [data-state=open])) {
-    --_ods-nx-button-flat-shadow: 0 0 0 3px var(--_ods-nx-role-soft, var(--ods-surface-warning-soft)), var(--ods-shadow-sm);
-    --_ods-nx-button-neutral-shadow: 0 0 0 3px var(--_ods-nx-role-soft, var(--ods-surface-warning-soft)), var(--ods-shadow-sm);
-    --_ods-nx-button-outline-shadow: 0 0 0 3px var(--_ods-nx-role-soft, var(--ods-surface-warning-soft)), var(--ods-shadow-sm);
-    --_ods-nx-button-solid-shadow: 0 0 0 3px var(--_ods-nx-role-soft, var(--ods-surface-warning-soft)), var(--ods-shadow-sm);
-  }
-
-  /* Pressed and open keys in the dark: a lighter fill and a dark shadow, no ring or halo. Increased contrast keeps the ring. */
-  :where([data-ods-variant=zen][data-ods-scheme=dark] .ods-nx-key:is([aria-pressed=true], [aria-selected=true], [aria-current=page], [data-state=on], [data-state=checked], [data-selected=true])) {
-    --_ods-nx-button-solid-shadow: var(--_ods-zen-press);
-    --_ods-nx-button-flat-shadow: inset 0 1px 4px rgb(0 0 0 / 0.53);
-    --_ods-nx-button-neutral-shadow: inset 0 1px 4px rgb(0 0 0 / 0.53);
-    --_ods-nx-button-outline-shadow: inset 0 1px 4px rgb(0 0 0 / 0.53);
-  }
-
-  :where([data-ods-variant=zen][data-ods-scheme=dark] .ods-nx-key:is([aria-expanded=true], [data-state=open])) {
-    --_ods-nx-button-flat-shadow: var(--ods-shadow-sm);
-    --_ods-nx-button-neutral-shadow: var(--ods-shadow-sm);
-    --_ods-nx-button-outline-shadow: var(--ods-shadow-sm);
-    --_ods-nx-button-solid-shadow: var(--ods-shadow-sm);
+  /* The chosen main action is a choice before an action: the current page, a pressed toggle. */
+  :where([data-ods-variant=zen] .ods-nx-solid.ods-nx-primary:is([aria-pressed=true], [aria-selected=true], [aria-current=page], [data-state=on], [data-state=checked], [data-selected=true])) {
+    --_ods-nx-button-solid-fill: var(--ods-surface-focus-block);
+    --_ods-nx-button-solid-hover: color-mix(in srgb, var(--ods-surface-focus-block) 90%, var(--ods-surface-0));
+    --_ods-nx-button-solid-text: var(--ods-fg-strong);
+    --_ods-nx-button-mark-color: var(--ods-stroke-strong);
+    --_ods-nx-button-mark: 1px;
   }
 
   @media (prefers-contrast: no-preference), (prefers-contrast: less) {
@@ -433,12 +394,31 @@
     }
   }
 
+  @media (prefers-contrast: more) {
+    :where([data-ods-variant=zen] .ods-nx-solid:is([aria-pressed=true], [aria-selected=true], [aria-current=page], [data-state=on], [data-state=checked], [data-selected=true], [aria-expanded=true], [data-state=open])) {
+      --_ods-nx-button-mark: 2px;
+    }
+
+    /* On the hover grey and on the chosen rose the strong line falls under 3:1 in the dark: the ring takes the text colour. */
+    :where([data-ods-variant=zen] .ods-nx-key:not(.ods-nx-solid), [data-ods-variant=zen] .ods-nx-solid.ods-nx-neutral, [data-ods-variant=zen] .ods-nx-solid.ods-nx-primary:is([aria-pressed=true], [aria-selected=true], [aria-current=page], [data-state=on], [data-state=checked], [data-selected=true])) {
+      --_ods-nx-button-mark-color: var(--ods-fg-strong);
+    }
+    :where([data-ods-variant=zen] .ods-nx-key:is(:hover, :active)) {
+      --_ods-nx-button-outline-stroke: var(--ods-fg-strong);
+      --_ods-nx-button-subtle-stroke: var(--ods-fg-strong);
+      --_ods-nx-button-neutral-stroke: var(--ods-fg-strong);
+    }
+    :where([data-ods-variant=zen] .ods-nx-solid.ods-nx-neutral:is(:hover, :active)) {
+      --_ods-nx-button-edge-stroke: var(--ods-fg-strong);
+    }
+  }
+
   :where([data-ods-variant=zen] .ods-nx-key:is(:disabled, [aria-disabled=true])) {
     --_ods-nx-button-mark: 0px;
-    --_ods-nx-button-solid-text: color-mix(in srgb, var(--ods-fg-muted) 90%, var(--ods-surface-0));
-    --_ods-nx-button-neutral-text: color-mix(in srgb, var(--ods-fg-muted) 90%, var(--ods-surface-0));
-    --_ods-nx-button-tint-text: color-mix(in srgb, var(--ods-fg-muted) 90%, var(--ods-surface-0));
-    --_ods-nx-action-text: color-mix(in srgb, var(--ods-fg-muted) 90%, var(--ods-surface-0));
+    --_ods-nx-button-solid-text: color-mix(in srgb, var(--ods-fg-muted) 96%, var(--ods-surface-0));
+    --_ods-nx-button-neutral-text: color-mix(in srgb, var(--ods-fg-muted) 96%, var(--ods-surface-0));
+    --_ods-nx-button-tint-text: color-mix(in srgb, var(--ods-fg-muted) 96%, var(--ods-surface-0));
+    --_ods-nx-action-text: color-mix(in srgb, var(--ods-fg-muted) 96%, var(--ods-surface-0));
     --_ods-nx-button-link-line: none;
     --_ods-nx-button-solid-fill: var(--ods-surface-2);
     --_ods-nx-button-neutral-fill: var(--ods-surface-2);
@@ -446,15 +426,13 @@
     --_ods-nx-button-soft-fill: var(--ods-surface-2);
     --_ods-nx-action-fill: var(--ods-surface-2);
     --_ods-nx-button-plain-fill: transparent;
-    --_ods-nx-button-outline-stroke: var(--ods-stroke-subtle);
-    --_ods-nx-button-subtle-stroke: var(--ods-stroke-subtle);
-    --_ods-nx-button-neutral-stroke: var(--ods-stroke-subtle);
   }
 
   @media (prefers-reduced-motion: reduce) {
     :where([data-ods-variant=zen]) {
       --_ods-nx-motion-duration: 0ms;
       --_ods-nx-button-press-shift: 0px;
+      --_ods-nx-card-rise: 0px;
     }
   }
 }

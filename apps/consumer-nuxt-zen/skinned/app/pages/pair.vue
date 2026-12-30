@@ -70,11 +70,20 @@ const open = { portal: false, open: true } as const
         <USelectMenu model-value="Two" :items="items" class="w-40" />
         <UInputMenu model-value="Two" :items="items" class="w-40" />
         <UInputNumber :model-value="3" class="w-40" />
+        <UFormField label="Wrong" error="Pick one"><USelectMenu :items="items" class="w-40" /></UFormField>
+        <UFormField label="Wrong" error="Pick one"><UInputMenu multiple :items="items" class="w-40" /></UFormField>
+        <UFormField label="Wrong" error="Too few"><UInputNumber :model-value="0" class="w-40" /></UFormField>
+        <UFormField label="Wrong" error="Add one"><UInputTags class="w-40" /></UFormField>
       </div>
       <div class="flex flex-wrap gap-6">
         <UCheckbox label="Off" /><UCheckbox :model-value="true" label="On" /><UCheckbox model-value="indeterminate" label="Part" /><UCheckbox :model-value="true" disabled label="Disabled" />
         <URadioGroup model-value="One" :items="items" />
         <USwitch label="Off" /><USwitch :model-value="true" label="On" />
+        <USwitch :model-value="true" color="neutral" label="Neutral" /><UCheckbox :model-value="true" color="neutral" label="Neutral" />
+        <template v-for="mark in (['start', 'hidden'] as const)" :key="mark">
+          <UCheckbox variant="card" :indicator="mark" label="Off" /><UCheckbox variant="card" :indicator="mark" :model-value="true" label="On" />
+          <URadioGroup v-for="look in (['card', 'table'] as const)" :key="look" :variant="look" :indicator="mark" model-value="One" :items="items" />
+        </template>
         <UAvatar alt="Ada Lovelace" />
         <UProgress :model-value="40" class="w-40" /><USlider :model-value="40" class="w-40" />
         <USeparator label="or" class="w-40" />

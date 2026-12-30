@@ -179,8 +179,8 @@ try {
   assert.equal(run.boot.cls, 'dark')
   assert.equal(run.boot.scheme, 'dark')
   assert.equal(run.boot.attrs.style, 'color-scheme: dark;')
-  assert.deepEqual(JSON.parse(run.boot.attrs['data-ods-boot']).written, { attrs: { 'data-ods-variant': 'shadcn', 'data-ods-scheme': 'dark', 'data-ods-shadcn-base-color': 'zinc', 'data-ods-shadcn-accent': null, 'data-ods-ink': null }, cls: true, scheme: 'dark', classAttr: true })
-  assert.deepEqual(run.result.state, { mode: 'dark', scheme: 'dark', prefersDark: false, variant: 'shadcn', shadcnBaseColor: 'zinc', shadcnAccent: 'none', inkColor: 'charcoal' })
+  assert.deepEqual(JSON.parse(run.boot.attrs['data-ods-boot']).written, { attrs: { 'data-ods-variant': 'shadcn', 'data-ods-scheme': 'dark', 'data-ods-shadcn-base-color': 'zinc', 'data-ods-shadcn-accent': null, 'data-ods-ink': null, 'data-ods-zen-palette': null }, cls: true, scheme: 'dark', classAttr: true })
+  assert.deepEqual(run.result.state, { mode: 'dark', scheme: 'dark', prefersDark: false, variant: 'shadcn', shadcnBaseColor: 'zinc', shadcnAccent: 'none', inkColor: 'charcoal', zenPalette: 'calm' })
   assert.deepEqual(run.result.mutations, [], 'controller start must not write what the bootstrap already painted')
   checks += 11
 

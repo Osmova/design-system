@@ -51,7 +51,7 @@ test('an existing 0.12 record is applied by an unconfigured 1.x facade and survi
 
   controller.setVariant('ink')
   assert.equal(env.storage.get(LEGACY), before, 'the 0.12 record is never rewritten or deleted')
-  assert.deepEqual(JSON.parse(env.storage.get(FACADE)), { ...record012, variant: 'ink' })
+  assert.deepEqual(JSON.parse(env.storage.get(FACADE)), { ...record012, variant: 'ink', zenPalette: 'calm' })
   controller.destroy()
 
   const next = createDesignSystemController()

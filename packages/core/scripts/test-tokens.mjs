@@ -10,7 +10,8 @@ import postcss from 'postcss'
 import * as sass from 'sass'
 import { SASS_OPTIONS, VARIANTS, checkOrphans, generateSass, ownerOf, readTokens, sassLiteral, tokenNames } from './build-tokens.mjs'
 import { declarations, leaves, mask, rewriteSource, squash } from './extract-012.mjs'
-import { inventoryErrors, publishedArtifacts } from './check-quasar-parity.mjs'
+import { ZEN_PALETTES } from '../dist/index.js'
+import { comparable, inventoryErrors, publishedArtifacts } from './check-quasar-parity.mjs'
 import { renameText } from '../../../scripts/rename-prefix.mjs'
 
 const root = new URL('../', import.meta.url)
@@ -77,7 +78,7 @@ test('the manifest lists exactly the Quasar token-layer public names', () => {
       for (let node = decl.parent; node; node = node.parent) if (node.name === 'layer' && node.params === 'ods.tokens') { quasar.add(decl.prop); return }
     })
   }
-  assert.equal(manifest.count, 556)
+  assert.equal(manifest.count, 562)
   assert.deepEqual(manifest.tokens.map((t) => t.name), [...quasar].sort())
   assert.deepEqual(JSON.parse(read('tokens/ods-tokens.json')), manifest.tokens.map((t) => t.name))
   assert.deepEqual([...read('src/tokens.ts').matchAll(/'(--ods-[\w-]+)'/g)].map((m) => m[1]), manifest.tokens.map((t) => t.name))
@@ -154,7 +155,7 @@ test('the ./css export keys are exactly the pinned list', () => {
 
 test('core CSS is attribute-scoped, layered, carries color-scheme and one sentinel per variant', () => {
   const all = read('dist/css/tokens.css')
-  assert.equal(tokenNames(all).length, 556)
+  assert.equal(tokenNames(all).length, 562)
   for (const css of [all, ...VARIANTS.map((v) => read(`dist/css/variants/${v}.css`))]) {
     const parsed = postcss.parse(css)
     parsed.walkRules((rule) => {
@@ -234,6 +235,18 @@ test('an overlay applies on top of the current JSON and reports only its own cha
   assert.equal(run.status, 1, run.stderr)
   assert.match(run.stdout, /^changed variants\/one\.one\.values\.radius-lg$/m)
   assert.match(run.stdout, /^1 differences .*\(1 leaves, 0 shapes, 0 Sass modules\)$/m)
+})
+
+test('the declared differences with the release hide no other change of the same modules', () => {
+  const same = extractWith('variants/_index.scss', (s) => s)
+  assert.match(same.stdout, /^0 differences/m, same.stderr)
+  const run = extractWith('variants/_index.scss', (s) => s.replace(' scrim,', ' scrim, probe,'))
+  assert.equal(run.status, 1, run.stderr)
+  assert.match(run.stdout, /^changed registry\.registry\.scheme-params$/m)
+  assert.match(run.stdout, /\(1 leaves, 0 shapes, 0 Sass modules\)$/m)
+  // The redesigned module is compared when it is named.
+  const zen = extractWith('variants/_zen.scss', (s) => s)
+  assert.notEqual(zen.status, 0)
 })
 
 test('a map that stops being a literal leaf fails instead of leaving generated Sass stale', () => {
@@ -381,4 +394,43 @@ test('declaration scanning ignores comments and string contents', () => {
   assert.deepEqual([probe.name, probe.isDefault, next.name], ['probe', true, 'next'])
   assert.deepEqual(leaves('$brand: "my.brand(x)";\n$ref: "$not-a-var";\n').map((d) => d.name), ['brand', 'ref'])
   assert.doesNotMatch(mask('// gen.$reference-only\n/* gen.$x */ $a: 1;\n'), /gen\./)
+})
+
+test('a zen palette is values only: its name in the lists, and colours that rebind on its own attribute', () => {
+  const { palettes } = readTokens()['variants/zen'].zen
+  assert.deepEqual(Object.entries(palettes).map(([key, node]) => JSON.parse(node.$extensions?.ods?.key ?? JSON.stringify(key))), [...ZEN_PALETTES])
+  const tokens = "@use 'scss/entries/tokens';"
+  const trial = (light, dark) => compile(`@use 'sass:map';
+    @use 'scss/tokens/generated/variants/zen' as gen;
+    @use 'scss/tokens/variants/zen' with ($palettes: map.merge(gen.$palettes, ('trial': (
+      light: map.merge(map.get(gen.$palettes, 'calm', light), ${light}), dark: map.merge(map.get(gen.$palettes, 'calm', dark), ${dark})))));
+    ${tokens}`)
+  const css = postcss.parse(trial('(primary: #2f6b4f, surface-0: #f4f8f2)', '(primary: #9fd3b6, surface-0: #20251f)'))
+  const own = {}
+  css.walkRules(/data-ods-zen-palette/, (rule) => {
+    assert.match(rule.selector, /data-ods-variant=["']?zen["']?\]|ods-variant-zen/)
+    if (rule.parent.name !== 'media') own[/dark/.test(rule.selector) ? 'dark' : 'light'] = Object.fromEntries(rule.nodes.filter((n) => n.prop).map((n) => [n.prop, n.value]))
+  })
+  assert.equal(own.light['--ods-surface-0'], '#f4f8f2')
+  assert.equal(own.dark['--ods-surface-0'], '#20251f')
+  assert.equal(own.light['--ods-color-primary'], '#2f6b4f')
+  for (const name of Object.values(own).flatMap(Object.keys)) assert.doesNotMatch(name, /radius|size|space|font|motion|spring|height|padding|width/, name)
+  // The rest of the stylesheet does not move, and the shipped one carries no palette rule while there is one palette.
+  css.walkRules(/data-ods-zen-palette/, (rule) => { rule.remove() })
+  css.walkAtRules('media', (rule) => { if (rule.nodes.length === 0) rule.remove() })
+  const shipped = postcss.parse(read('dist/css/tokens.css'))
+  assert.doesNotMatch(shipped.toString(), /data-ods-zen-palette/)
+  assert.equal(squash(css.toString()), squash(shipped.toString()))
+})
+
+test('the Quasar parity gate forgives the declared differences and nothing else', () => {
+  const allow = { redesigned: 'zen', newTokens: ['--ods-kind-'] }
+  const old = ':root{--ods-a:1;}.ods-variant-zen .q-btn{color:red;}@media print{.ods-variant-zen .q-btn{color:red;}}.q-btn{color:blue;}'
+  const next = ':root{--ods-a:1;--ods-kind-rose-ink:#123;}.ods-variant-zen .q-btn{color:green;}.q-btn{color:blue;}'
+  const same = (a, b, file) => comparable(a, file, allow) === comparable(b, file, allow)
+  assert.ok(same(old, next, 'variants/zen.css') && same(old, next, 'extensions/qwindow.css'))
+  assert.ok(!same(old, next, 'variants/ink.css'), 'zen rules are compared in the other files')
+  assert.ok(!same(old, next.replace('blue', 'navy'), 'variants/zen.css'), 'an unscoped rule is compared')
+  assert.ok(!same(old, next.replace('--ods-a:1', '--ods-a:2'), 'variants/zen.css'), 'any other token is compared')
+  assert.ok(!same(old, next.replace('.ods-variant-zen .q-btn', '.ods-variant-zen .q-btn,.q-tab'), 'variants/zen.css'), 'a shared selector list is compared')
 })

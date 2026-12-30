@@ -42,6 +42,15 @@ const defined = (text) => new Set([...text.matchAll(/(--_ods-[\w-]+)\s*:/g)].map
 // Tailwind v4's shorthand `utility-(--x)` / `utility-(type:--x)` reads it too.
 const reads = (text) => [...text.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/(?:var\([\s_]*|-\((?:[a-z-]+:)?)(--_?ods-[\w-]+)/g)].map((m) => m[1])
 
+test('every class of a skin is written out in a file Tailwind scans', () => {
+  const dir = new URL('../../dist/nuxt-ui/skins/', import.meta.url)
+  const text = readdirSync(dir).filter((f) => f.endsWith('.js')).map((f) => readFileSync(new URL(f, dir), 'utf8')).join('\n')
+  const written = new Set(text.split(/[\s'"`]+/))
+  for (const skin of Object.values(SKINS)) {
+    assert.deepEqual([...new Set(classes(skin).map(([, c]) => c))].filter((c) => !written.has(c)), [], `${skin.variant}: composed classes, which Tailwind never generates`)
+  }
+})
+
 test('each skin is the variant its file is named for, and ships its .css', () => {
   for (const [name, skin] of Object.entries(SKINS)) {
     assert.equal(skin.variant, name)
@@ -118,9 +127,9 @@ test('a property the shared strings cover is spelled with them in every skin (sh
       if (first && owned.has(first)) assert.ok(sharedTokens.has(c), `${path}: ${c} re-spells a shared property (${first}); use shared.ts`)
     }
   }
-  // The default skin is built from them: every shared class appears in it, except the rows and the open buttons only ink and zen draw.
+  // The default skin is built from them: every shared class appears in it, except the rows, the open buttons, the combined fields and the choice cards only ink and zen draw.
   const used = new Set(classes(SKINS.default).map(([, c]) => c))
-  const rows = new Set([SHARED.ITEM_STATES, SHARED.MARK, SHARED.PLAIN, SHARED.PLAIN_DARK, SHARED.PLAIN_HOVER].flatMap(tokens))
+  const rows = new Set([SHARED.ITEM_STATES, SHARED.MARK, SHARED.PLAIN, SHARED.PLAIN_DARK, SHARED.PLAIN_HOVER, SHARED.COMBO, SHARED.COMBO_TRIGGER, SHARED.CHOICE_EDGE].flatMap(tokens))
   for (const c of sharedTokens) assert.ok(used.has(c) || rows.has(c), `shared class ${c} is unused by the default skin`)
 })
 
@@ -221,7 +230,8 @@ test('ink-only classes fall back to a value that draws nothing in another varian
 test('zen and ink: a class only one of them has reads no name the other sets', () => {
   // Under the other variant it would paint there what that variant alone does not. These paint nothing in ink:
   // a transparent fill, a link's fill (ink.css clears it) and the colour of a border without width. A field keeps its shadow.
-  const HARMLESS = /button-outline-fill,transparent|action-(wash|down),transparent|button-neutral-stroke,currentColor|field-(lift|focus),var/
+  // The last four fall back to the value ink gives the same part without them.
+  const HARMLESS = /button-outline-fill,transparent|action-(wash|down),transparent|button-neutral-stroke,currentColor|field-(lift|focus),var|combo-lift,var|item-chosen-hover,var|switch-thumb-shadow-on,var|switch-neutral-on,var|well-invalid,var\(--_ods-nx-combo/
   // ink.css sets the text colour of a muted action only, the neutral link: these buttons of zen are not muted.
   const TEXT = { soft: 'ui-text', ghost: 'ui-text', subtle: 'ui-text|_ods-nx-role-ui', link: '_ods-nx-role-ui' }
   const ownText = (c, name, ui, path) => {

@@ -61,7 +61,7 @@ test('frost stays on floating panes, behind @supports, with an opaque fallback i
   assert.equal(frosted.length, 1)
   assert.match(frosted[0][0], /@supports[^.]*backdrop-filter/)
   assert.ok(frosted[0][0].endsWith(panes(zenSelector)), frosted[0][0])
-  const opaque = rules.filter(([path, body]) => (path.endsWith(panes(zenSelector)) || path.endsWith(panes(reading))) && /background:var\(--ods-bg-card\)/.test(body) && /(^|;)backdrop-filter:none/.test(body))
+  const opaque = rules.filter(([path, body]) => (path.endsWith(panes(zenSelector)) || path.endsWith(panes(reading))) && /background:var\(--ods-surface-transient\)/.test(body) && /(^|;)backdrop-filter:none/.test(body))
   assert.equal(opaque.length, 2)
   for (const query of ['prefers-reduced-transparency: reduce', 'prefers-contrast: more', 'forced-colors: active']) {
     assert.ok(opaque.some(([path]) => path.replace(/:\s*/g, ': ').includes(query)), query)
@@ -80,9 +80,11 @@ test('the .ods-reading modifier removes depth and motion while every Zen boundar
     assert.match(path, /\.ods-variant-zen\.ods-reading/, `reading rules stay scoped to Zen: ${path}`)
   }
   const declarations = reading.map(([, body]) => body.replace(/:\s+/g, ':').replaceAll('rgba(0,0,0,0)', 'transparent')).join(';')
-  for (const removed of ['box-shadow:none', 'transition:none', 'animation:none', 'backdrop-filter:none', '--_ods-zen-sheen:none', '--_ods-zen-satin:none']) {
+  for (const removed of ['box-shadow:none', 'transition:none', 'animation:none', 'backdrop-filter:none']) {
     assert.ok(declarations.includes(removed), `reading must set ${removed}`)
   }
+  // Faces are flat: there is no gradient to take away.
+  assert.doesNotMatch(css, /gradient\(/)
   // Every depth token the grammar draws with goes blank, on the root and on local-dark surfaces.
   const depths = new Set([...css.matchAll(/box-shadow:\s*([^;}]+)/g)].flatMap(([, value]) => [...value.matchAll(/var\((--(?:_ods-zen|ods-shadow)[\w-]+)/g)].map((match) => match[1])))
   assert.ok(depths.size >= 6)
@@ -103,7 +105,7 @@ test('the .ods-reading modifier removes depth and motion while every Zen boundar
 const schemes = ['light', 'dark']
 function zenTokens(scheme) {
   const keys = [
-    ...[0, 1, 2, 3].map((step) => `surface-${step}`), 'text', 'text-strong', 'text-muted', 'stroke-strong', 'border', 'sage', ...roles,
+    ...[0, 1, 2, 3].map((step) => `surface-${step}`), 'text', 'text-strong', 'text-muted', 'stroke-strong', 'border', 'focus', 'hover', ...roles,
   ]
   const css = compile(`@use 'sass:map';@use 'src/tokens/default' as t;
     $zen: map.get(t.$variants, zen, ${scheme});
@@ -133,10 +135,13 @@ for (const scheme of schemes) {
       check(`text/surface-${step}`, parseRgb(token.text), parseRgb(token[`surface-${step}`]))
       check(`text-strong/surface-${step}`, strong, parseRgb(token[`surface-${step}`]))
     }
+    check('text/hover', parseRgb(token.text), parseRgb(token.hover))
+    check('text-muted/hover', parseRgb(token['text-muted']), parseRgb(token.hover))
     for (const step of [0, 1, 2, 3]) check(`text-muted/surface-${step}`, parseRgb(token['text-muted']), parseRgb(token[`surface-${step}`]))
     for (const wash of ['brand', 'accent', 'positive', 'warning', 'negative', 'info', 'focus-block', 'transient']) {
       check(`text/soft-${wash}`, parseRgb(token.text), parseRgb(token[`soft-${wash}`]))
-      check(`text-muted/soft-${wash}`, parseRgb(token['text-muted']), parseRgb(token[`soft-${wash}`]))
+      // The chosen colour is too strong for muted text: the grammar rebinds it there (tested below).
+      check(`text-muted/soft-${wash}`, wash === 'focus-block' ? strong : parseRgb(token['text-muted']), parseRgb(token[`soft-${wash}`]))
     }
     for (const role of roles) {
       const fill = parseRgb(token[role])
@@ -160,7 +165,7 @@ for (const scheme of schemes) {
     let checked = 0
     for (const key of [0, 1, 2, 3].map((step) => `surface-${step}`)
       .concat(['brand', 'accent', 'positive', 'warning', 'negative', 'info', 'focus-block', 'transient'].map((wash) => `soft-${wash}`))) {
-      const ratio = contrast(stroke, parseRgb(token[key]))
+      const ratio = contrast(key === 'soft-focus-block' ? parseRgb(token.text) : stroke, parseRgb(token[key]))
       checked++
       if (ratio < 3) failures.push(`stroke-strong/${key}: ${ratio.toFixed(3)} < 3`)
     }
@@ -173,6 +178,25 @@ for (const scheme of schemes) {
     assert.deepEqual(failures, [], `${checked} ${scheme} boundary pairings checked`)
   })
 }
+
+test('on the chosen colour, muted text and strong edges take the main ink', () => {
+  const rebound = flattenRules(compile(zenProgram())).filter(([, body]) => /--ods-fg-muted: ?var\(--ods-fg-strong\)/.test(body) && /--ods-stroke-strong: ?var\(--ods-fg-default\)/.test(body))
+  assert.equal(rebound.length, 1)
+  for (const chosen of ['.q-item--active', '.q-tree__node--selected', '.q-table tr.selected', '.ods-option-group--card .ods-active']) assert.ok(rebound[0][0].includes(chosen), chosen)
+})
+
+test('hover, chosen and warning are three colours, and no zen rule paints a hover or a choice with the warning', () => {
+  const css = compile(zenProgram())
+  for (const [path, body] of flattenRules(css)) if (/:hover|--active|selected/.test(path) && !/q-rating/.test(path)) assert.doesNotMatch(body, /background[^;]*warning/, path)
+  const distance = (a, b) => Math.hypot(...a.slice(0, 3).map((v, i) => v - b[i]))
+  for (const scheme of schemes) {
+    const token = zenTokens(scheme)
+    const [hover, chosen, warning] = [token.hover, token['soft-focus-block'], token['soft-warning']].map(parseRgb)
+    for (const [label, a, b] of [['hover/chosen', hover, chosen], ['hover/warning', hover, warning], ['chosen/warning', chosen, warning]]) {
+      assert.ok(distance(a, b) >= 18, `${scheme} ${label}: ${distance(a, b).toFixed(1)}`)
+    }
+  }
+})
 
 // ── Negative controls ───────────────────────────────────────────────────────
 // Selector-set equality proves nothing, so the independence checks above are
@@ -235,13 +259,13 @@ function zenScope(dark) {
 for (const dark of [false, true]) {
   test(`Zen ${dark ? 'dark' : 'light'} depth tokens: lifts are outset, wells and press are inset`, () => {
     const scope = zenScope(dark)
-    for (const lift of ['--ods-shadow-sm', '--_ods-zen-lift-2', '--_ods-zen-lift-3', '--ods-shadow-md', '--ods-shadow-lg']) {
+    for (const lift of ['--ods-shadow-sm', '--_ods-zen-lift-2', '--_ods-zen-lift-3', '--_ods-zen-lift-4', '--ods-shadow-md', '--ods-shadow-lg']) {
       assert.ok(scope[lift], `${lift} is emitted`)
       assert.doesNotMatch(scope[lift], /inset/, `${lift} lifts`)
     }
-    for (const recess of ['--_ods-zen-inset', '--_ods-zen-press', '--_ods-zen-edge']) {
+    for (const recess of ['--_ods-zen-inset', '--_ods-zen-press']) {
       assert.ok(scope[recess], `${recess} is emitted`)
-      for (const layer of scope[recess].split(/,(?![^(]*\))/)) assert.match(layer, /inset/, `${recess} recesses: ${layer}`)
+      for (const layer of selectorList(scope[recess])) assert.match(layer, /inset/, `${recess} recesses: ${layer}`)
     }
   })
 }
@@ -344,7 +368,7 @@ for (const scheme of schemes) {
     check('raised text on ink pill', raised, strong, 4.5)
     check('switch on glyph', parseRgb(token['on-fill']), parseRgb(token.primary), 3)
     for (const step of [0, 1, 2, 3]) check(`switch off glyph/surface-${step}`, parseRgb(token['text-muted']), parseRgb(token[`surface-${step}`]), 3)
-    const focus = parseRgb(token.sage)
+    const focus = parseRgb(token.focus)
     for (const step of [0, 1, 2, 3]) check(`focus outline/surface-${step}`, focus, parseRgb(token[`surface-${step}`]), 3)
     assert.deepEqual(failures, [])
   })

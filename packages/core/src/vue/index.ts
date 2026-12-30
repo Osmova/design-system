@@ -4,7 +4,7 @@ import {
 } from 'vue'
 
 import { createDesignController, type ControllerOptions, type DesignController } from '../runtime/controller.js'
-import type { DesignMode, DesignPatch, DesignScheme, DesignState, InkColor, ShadcnAccent, ShadcnBaseColor, VariantName } from '../runtime/types.js'
+import type { DesignMode, DesignPatch, DesignScheme, DesignState, InkColor, ShadcnAccent, ShadcnBaseColor, VariantName, ZenPalette } from '../runtime/types.js'
 
 export interface DesignSystemContext {
   controller: DesignController
@@ -16,6 +16,7 @@ export interface DesignSystemContext {
   shadcnBaseColor: ComputedRef<ShadcnBaseColor>
   shadcnAccent: ComputedRef<ShadcnAccent>
   inkColor: ComputedRef<InkColor>
+  zenPalette: ComputedRef<ZenPalette>
   set: (patch: DesignPatch) => Readonly<DesignState>
 }
 
@@ -38,6 +39,7 @@ export function createDesignSystem(source: ControllerOptions | DesignController 
   const initial: DesignState = {
     mode: now.mode, scheme: now.scheme, prefersDark: now.prefersDark, variant: now.variant,
     shadcnBaseColor: now.shadcnBaseColor, shadcnAccent: now.shadcnAccent, inkColor: now.inkColor,
+    zenPalette: now.zenPalette,
   }
   const requested = () => controller.getRequested?.() ?? initial
   let installs = 0
@@ -108,6 +110,7 @@ function contextOf(controller: DesignController, state: Readonly<Ref<Readonly<De
     shadcnBaseColor: computed(() => state.value.shadcnBaseColor),
     shadcnAccent: computed(() => state.value.shadcnAccent),
     inkColor: computed(() => state.value.inkColor),
+    zenPalette: computed(() => state.value.zenPalette),
     set: (patch) => controller.set(patch),
   }
 }

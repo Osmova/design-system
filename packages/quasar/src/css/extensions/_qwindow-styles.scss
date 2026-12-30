@@ -87,10 +87,10 @@ $ink: '.ods-variant-ink:is(.ods-ui, .ods-ui *)';
   }
   // Zen: an opaque raised sheet with an essential edge; no acrylic, depth drops in reading mode.
   #{$zen} {
-    .ods-window { color: var(--ods-fg-default); background: var(--ods-bg-card); border-color: var(--ods-stroke-default); border-radius: var(--ods-radius-lg); box-shadow: var(--ods-shadow-lg), var(--_ods-zen-edge); }
+    .ods-window { color: var(--ods-fg-default); background: var(--ods-bg-card); border-color: var(--ods-stroke-default); border-radius: var(--ods-radius-lg); box-shadow: var(--ods-shadow-lg); }
     .ods-window--floating { @include materials.solid(var(--ods-bg-card)); }
     .ods-window--active { border-color: var(--ods-stroke-strong); }
-    .ods-window--embedded { box-shadow: var(--ods-shadow-sm), var(--_ods-zen-edge); }
+    .ods-window--embedded { box-shadow: var(--ods-shadow-sm); }
     .ods-window__titlebar { color: var(--ods-fg-strong); background: var(--ods-bg-surface-1); border-block-end: 1px solid var(--ods-stroke-default); }
     .ods-window__title { font-family: var(--ods-font-family); letter-spacing: 0; }
     .ods-window__action.q-btn.q-btn--flat { border-radius: var(--ods-radius-full); }

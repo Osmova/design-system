@@ -11,6 +11,7 @@ export const VARIANTS = kernel.VARIANTS as readonly ['default', 'win', 'ink', 'o
 export const SHADCN_BASE_COLORS = kernel.SHADCN_BASE_COLORS as readonly ['neutral', 'gray', 'zinc', 'stone', 'slate']
 export const SHADCN_ACCENTS = kernel.SHADCN_ACCENTS as readonly ['none', 'blue']
 export const INK_COLORS = kernel.INK_COLORS as readonly ['charcoal', 'black', 'navy']
+export const ZEN_PALETTES = kernel.ZEN_PALETTES as readonly ['calm']
 /** Fallback keys read after `options.storageKey`, newest first. */
 export const STORAGE_KEYS = kernel.STORAGE_KEYS as readonly ['ods.theme', 'osmova.ds.theme', 'bastvi.quasar-design-system.theme']
 export const DEFAULT_DESIGN_OPTIONS: Readonly<ResolvedOptions> = Object.freeze({ ...kernel.DEFAULTS })
@@ -192,7 +193,7 @@ export function createDesignController(input: ControllerOptions = {}): DesignCon
 function readOnce(patch: DesignPatch): DesignPatch {
   if (!patch || typeof patch !== 'object') return patch
   const fields: Record<string, unknown> = { mode: patch.mode, variant: patch.variant }
-  for (const key of ['shadcnBaseColor', 'shadcnAccent', 'inkColor'] as const) {
+  for (const key of ['shadcnBaseColor', 'shadcnAccent', 'inkColor', 'zenPalette'] as const) {
     if (Object.hasOwn(patch, key)) fields[key] = patch[key]
   }
   return fields as DesignPatch

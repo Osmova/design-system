@@ -30,6 +30,16 @@ export const MODULES = [
   ...['win', 'ink', 'one', 'term', 'shadcn', 'zen', 'default', 'glass'].map((id) => [`variants/_${id}.scss`, `variants/${id}`, id]),
 ]
 
+// Changed here on purpose since that release, so kept as it is and left out of --diff: the zen module, unless an overlay names it,
+// the leaves below (from the released node, or undefined, and the current one), and Sass between `// own:` and `// end own` lines.
+const OWN_MODULES = ['variants/_zen.scss']
+const swap = (text) => text.replace(' sage,', ' focus, hover, shade,').replace(' lift-3,', ' lift-3, lift-4,')
+const OWN_LEAVES = {
+  '_default.scss': { kinds: (released, current) => current },
+  'variants/_index.scss': { 'scheme-params': (released) => ({ ...released, $value: swap(released.$value), $extensions: { ods: { ...released.$extensions.ods, sass: swap(released.$extensions.ods.sass) } } }) },
+}
+const withoutOwn = (source) => source.replace(/^\/\/ own:.*\n[\s\S]*?^\/\/ end own$/gm, '')
+
 // Same-length copy of a Sass source with comments blanked (and string contents masked), so scans see code only.
 export function mask(source, { strings = true } = {}) {
   let out = ''
@@ -282,12 +292,15 @@ if (isMain(import.meta.url)) {
   const current = readTokens()
   const { files: extracted, sources } = extract()
   const overlaid = new Set(OVERLAYS.map(([path]) => path))
-  const scope = MODULES.filter(([path]) => !overlaid.size || overlaid.has(path))
+  const scope = MODULES.filter(([path]) => (overlaid.size ? overlaid.has(path) : !OWN_MODULES.includes(path)))
   const files = structuredClone(current)
-  for (const [, fileName, module] of scope) (files[fileName] ??= {})[module] = extracted[fileName][module]
+  for (const [path, fileName, module] of scope) {
+    const group = (files[fileName] ??= {})[module] = extracted[fileName][module]
+    for (const [name, own] of Object.entries(OWN_LEAVES[path] ?? {})) group[name] = own(group[name], current[fileName][module][name])
+  }
   if (!process.argv.includes('--rewrite')) checkReads(files)
   // Upstream Sass outside the JSON (functions, derived maps) must already match the core module; comments and spacing are free.
-  const sassChanges = process.argv.includes('--rewrite') ? [] : scope.map(([path]) => path).filter((path) => squash(rewriteSource(path, sources[path])) !== squash(readFileSync(join(SCSS, path), 'utf8')))
+  const sassChanges = process.argv.includes('--rewrite') ? [] : scope.map(([path]) => path).filter((path) => squash(rewriteSource(path, sources[path])) !== squash(withoutOwn(readFileSync(join(SCSS, path), 'utf8'))))
   if (process.argv.includes('--diff')) {
     const before = leafMap(current), after = leafMap(files)
     const changed = [...new Set([...before.keys(), ...after.keys()])].filter((key) => before.get(key) !== after.get(key))

@@ -14,6 +14,12 @@ export const FIELD_FRAME = 'bg-[color:var(--_ods-nx-field-bg,var(--ui-bg))] ring
 export const FIELD_READONLY = 'read-only:not-disabled:ring-[length:var(--_ods-nx-field-readonly-ring,1px)] read-only:not-disabled:border-[length:var(--_ods-nx-field-readonly-border,0px)] read-only:not-disabled:[border-style:var(--_ods-nx-field-readonly-style,solid)] read-only:not-disabled:border-[color:var(--_ods-nx-field-readonly-stroke,currentColor)]'
 export const FIELD_INVALID = 'ring-[color:var(--_ods-nx-field-invalid-stroke,var(--ui-error))] shadow-[var(--_ods-nx-field-invalid-halo,0_0_#0000)]'
 
+// The frame of the fields that open a list or count: SelectMenu, InputMenu and InputNumber.
+export const COMBO = 'bg-[color:var(--_ods-nx-combo-bg,var(--ui-bg))] ring-[color:var(--_ods-nx-combo-stroke,var(--ui-border-accented))] shadow-[var(--_ods-nx-combo-shadow,0_0_#0000)] rounded-[var(--_ods-nx-combo-radius,calc(var(--ui-radius)*1.5))]'
+export const COMBO_TRIGGER = 'hover:bg-[color:var(--_ods-nx-combo-hover,var(--ui-bg-elevated))] disabled:bg-[color:var(--_ods-nx-combo-bg,var(--ui-bg))]'
+// The edge of a choice card that is not chosen.
+export const CHOICE_EDGE = 'border-[color:var(--_ods-nx-choice-stroke,var(--ui-border))] hover:not-has-disabled:not-has-aria-disabled:not-has-focus-visible:not-has-data-[state=checked]:border-[color:var(--_ods-nx-choice-stroke,var(--ui-border-accented))]'
+
 // Disabled dimming: on the part itself, or on a Reka item marked data-disabled.
 export const DISABLED = 'opacity-[var(--_ods-nx-disabled-opacity,0.75)]'
 export const DISABLED_ITEM = 'data-disabled:opacity-[var(--_ods-nx-disabled-opacity,0.75)]'

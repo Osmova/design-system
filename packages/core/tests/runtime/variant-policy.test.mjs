@@ -17,15 +17,15 @@ afterEach(uninstall)
 const sha = (text) => createHash('sha256').update(text).digest('base64')
 
 // sha256 of themeBootstrapSource(), without `allowedVariants` / `storageFallbacks`. Last changed on purpose in
-// 1.0.0-alpha.2 (minified). A change here breaks apps with a hard-coded hash: it needs a changelog line.
+// 1.0.0-alpha.4 (the zen palette option). A change here breaks apps with a hard-coded hash: it needs a changelog line.
 const GOLDEN = [
-  [{}, '2LYVANyjfYSKcRCi6kMBPoBQUHcQPrcajhv7JcmOrCA='],
-  [{ darkClass: 'dark' }, '+41tLlaXB8C330jlHxeftaQ3dFmTHdkfNyCbPiIcXyY='],
-  [{ variant: 'zen', darkClass: 'dark', storageKey: 'consumer-zen.theme' }, 'Z9iPjTj+QoQKXlvqPxof0HgNSGT9wXNNDARJvX6rRXs='],
-  [{ mode: 'dark', variant: 'shadcn', shadcnBaseColor: 'slate', shadcnAccent: 'blue', inkColor: 'navy', syncWithSystem: false, persist: true, storageKey: 'x.theme', darkClass: 'dark' }, 'lqw0ZBZyshixuj5T7vBQWUTp22UmiWo/US+Q88p7kVc='],
-  [null, 'LN98EyHx7YOKpZo6tiIm8o92yu5Jan169K/K+uEH7Y0='],
+  [{}, 'fHa/w8ZEoAFhww5n4aguZIMgIF+mLDISTz3MGzuP1jg='],
+  [{ darkClass: 'dark' }, '8svVLF/mIci77jqyu7mjGzH5YPqmbyc3eb9kFO7B60o='],
+  [{ variant: 'zen', darkClass: 'dark', storageKey: 'consumer-zen.theme' }, 'NEfZEVPIM5mPp0fvhlkkzuALfoXnpc8R2i3gMfqhjFs='],
+  [{ mode: 'dark', variant: 'shadcn', shadcnBaseColor: 'slate', shadcnAccent: 'blue', inkColor: 'navy', syncWithSystem: false, persist: true, storageKey: 'x.theme', darkClass: 'dark' }, 'Q0Ta1VG5lu9nm+xxrgSqbOCtUBKCGcSKinc/nlQ86SY='],
+  [null, 'dEWHvKP9dc5kWzp09NxByMTEOCxDh4uGMOE/uAXMu7g='],
   // U+2028/U+2029 stay raw in option strings on this path.
-  [{ darkClass: 'dark', storageKey: 'a\u2028b\u2029c' }, '5ZhZH740ssbBA/W0zUWvZQiTbJDZUiuUH6suedPcP8E='],
+  [{ darkClass: 'dark', storageKey: 'a\u2028b\u2029c' }, 'm2D4wplvCGU/PmKoYwLIEO3rH+mkQ49MkO8lx1PkAtM='],
 ]
 const CHANGED = 'CSP hash changed (tsc emit, esbuild or kernel source)'
 
@@ -36,7 +36,7 @@ test('unset options: the bootstrap source keeps its pinned CSP hash', () => {
   for (const extra of [{ allowedVariants: [] }, { allowedVariants: undefined }, { storageFallbacks: true }, { allowedVariants: [''], storageFallbacks: undefined }]) {
     assert.equal(sha(themeBootstrapSource({ ...base, ...extra })), hash, `${CHANGED}: ${JSON.stringify(extra)}`)
   }
-  assert.equal(sha(readFileSync(new URL('../../dist/bootstrap.js', import.meta.url))), 'qxGWI2h/+gi+ETyABnjK+l1rcQH+Py4Z17NIEoTrRoQ=', `${CHANGED}: dist/bootstrap.js`)
+  assert.equal(sha(readFileSync(new URL('../../dist/bootstrap.js', import.meta.url))), '8UqUMqPfZws/j93LArD+FNW2vuOFasUTCHyXo1H8Rfs=', `${CHANGED}: dist/bootstrap.js`)
 })
 
 test('the inline bootstrap is minified, and still ES5 syntax', () => {
@@ -142,7 +142,7 @@ test('set() with a variant outside the list keeps the current variant and applie
   assert.equal(controller.getRequested().variant, 'glass')
   assert.equal(controller.set({ variant: 'studio' }).variant, 'glass', 'an alias of a disallowed variant is rejected too')
   assert.equal(env.html.attrs.get('data-ods-variant'), 'glass')
-  assert.deepEqual(JSON.parse(env.map.get('app.theme')), { mode: 'dark', variant: 'glass', shadcnBaseColor: 'neutral', shadcnAccent: 'none', inkColor: 'charcoal' })
+  assert.deepEqual(JSON.parse(env.map.get('app.theme')), { mode: 'dark', variant: 'glass', shadcnBaseColor: 'neutral', shadcnAccent: 'none', inkColor: 'charcoal', zenPalette: 'calm' })
   controller.destroy()
 })
 
@@ -153,7 +153,7 @@ test('set() under storageFallbacks:false with its own key leaves another app\'s 
   controller.start()
   controller.set({ mode: 'light' })
   assert.equal(env.map.get('ods.theme'), JSON.stringify(OTHER_APP['ods.theme']))
-  assert.deepEqual(JSON.parse(env.map.get('app.theme')), { mode: 'light', variant: 'zen', shadcnBaseColor: 'neutral', shadcnAccent: 'none', inkColor: 'charcoal' })
+  assert.deepEqual(JSON.parse(env.map.get('app.theme')), { mode: 'light', variant: 'zen', shadcnBaseColor: 'neutral', shadcnAccent: 'none', inkColor: 'charcoal', zenPalette: 'calm' })
   controller.destroy()
 })
 

@@ -24,6 +24,7 @@ export interface OdsKernel {
   SHADCN_BASE_COLORS: readonly string[]
   SHADCN_ACCENTS: readonly string[]
   INK_COLORS: readonly string[]
+  ZEN_PALETTES: readonly string[]
   STORAGE_KEYS: readonly string[]
   DEFAULTS: ResolvedOptions
   resolveOptions(options?: DesignOptions | null): ResolvedOptions
@@ -49,10 +50,11 @@ export function createOdsKernel(): OdsKernel {
   var SHADCN_BASE_COLORS = ['neutral', 'gray', 'zinc', 'stone', 'slate']
   var SHADCN_ACCENTS = ['none', 'blue']
   var INK_COLORS = ['charcoal', 'black', 'navy']
+  var ZEN_PALETTES = ['calm']
   var STORAGE_KEYS = ['ods.theme', 'osmova.ds.theme', 'bastvi.quasar-design-system.theme']
-  var MARKERS = ['data-ods-variant', 'data-ods-scheme', 'data-ods-shadcn-base-color', 'data-ods-shadcn-accent', 'data-ods-ink']
+  var MARKERS = ['data-ods-variant', 'data-ods-scheme', 'data-ods-shadcn-base-color', 'data-ods-shadcn-accent', 'data-ods-ink', 'data-ods-zen-palette']
   var DEFAULTS: ResolvedOptions = {
-    mode: 'system', variant: 'default', shadcnBaseColor: 'neutral', shadcnAccent: 'none', inkColor: 'charcoal',
+    mode: 'system', variant: 'default', shadcnBaseColor: 'neutral', shadcnAccent: 'none', inkColor: 'charcoal', zenPalette: 'calm',
     syncWithSystem: true, persist: true, storageKey: STORAGE_KEYS[0], darkClass: '',
   }
 
@@ -85,6 +87,7 @@ export function createOdsKernel(): OdsKernel {
       shadcnBaseColor: pick(o.shadcnBaseColor, SHADCN_BASE_COLORS, DEFAULTS.shadcnBaseColor),
       shadcnAccent: pick(o.shadcnAccent, SHADCN_ACCENTS, DEFAULTS.shadcnAccent),
       inkColor: pick(o.inkColor, INK_COLORS, DEFAULTS.inkColor),
+      zenPalette: pick(o.zenPalette, ZEN_PALETTES, DEFAULTS.zenPalette),
       syncWithSystem: flag(o.syncWithSystem, DEFAULTS.syncWithSystem),
       persist: flag(o.persist, DEFAULTS.persist),
       storageKey: typeof o.storageKey === 'string' && o.storageKey.length > 0 ? o.storageKey : DEFAULTS.storageKey,
@@ -107,6 +110,7 @@ export function createOdsKernel(): OdsKernel {
       || inList(value.shadcnBaseColor, SHADCN_BASE_COLORS)
       || inList(value.shadcnAccent, SHADCN_ACCENTS)
       || inList(value.inkColor, INK_COLORS)
+      || inList(value.zenPalette, ZEN_PALETTES)
   }
 
   // First valid record wins; others, malformed ones included, are skipped and never deleted.
@@ -135,18 +139,24 @@ export function createOdsKernel(): OdsKernel {
       shadcnBaseColor: fields.shadcnBaseColor,
       shadcnAccent: fields.shadcnAccent,
       inkColor: fields.inkColor,
+      zenPalette: fields.zenPalette,
     }
   }
 
   // Absent fields keep the base; present invalid ones normalize to the default.
+  function choice(base: any, source: any, key: string, list: string[]): any {
+    return has(source, key) ? pick(source[key], list, (DEFAULTS as any)[key]) : base[key]
+  }
+
   function merge(base: any, source: any): any {
     if (!source || typeof source !== 'object') return base
     return {
       mode: pick(source.mode === undefined || source.mode === null ? base.mode : source.mode, MODES, DEFAULTS.mode),
       variant: normalizeVariant(source.variant === undefined || source.variant === null ? base.variant : source.variant),
-      shadcnBaseColor: has(source, 'shadcnBaseColor') ? pick(source.shadcnBaseColor, SHADCN_BASE_COLORS, DEFAULTS.shadcnBaseColor) : base.shadcnBaseColor,
-      shadcnAccent: has(source, 'shadcnAccent') ? pick(source.shadcnAccent, SHADCN_ACCENTS, DEFAULTS.shadcnAccent) : base.shadcnAccent,
-      inkColor: has(source, 'inkColor') ? pick(source.inkColor, INK_COLORS, DEFAULTS.inkColor) : base.inkColor,
+      shadcnBaseColor: choice(base, source, 'shadcnBaseColor', SHADCN_BASE_COLORS),
+      shadcnAccent: choice(base, source, 'shadcnAccent', SHADCN_ACCENTS),
+      inkColor: choice(base, source, 'inkColor', INK_COLORS),
+      zenPalette: choice(base, source, 'zenPalette', ZEN_PALETTES),
     }
   }
 
@@ -163,7 +173,7 @@ export function createOdsKernel(): OdsKernel {
   function record(state: DesignState): Record<string, string> {
     return {
       mode: state.mode, variant: state.variant, shadcnBaseColor: state.shadcnBaseColor,
-      shadcnAccent: state.shadcnAccent, inkColor: state.inkColor,
+      shadcnAccent: state.shadcnAccent, inkColor: state.inkColor, zenPalette: state.zenPalette,
     }
   }
 
@@ -273,6 +283,7 @@ export function createOdsKernel(): OdsKernel {
       'data-ods-shadcn-base-color': state.variant === 'shadcn' ? state.shadcnBaseColor : null,
       'data-ods-shadcn-accent': state.variant === 'shadcn' && state.shadcnAccent !== 'none' ? state.shadcnAccent : null,
       'data-ods-ink': state.variant === 'ink' ? state.inkColor : null,
+      'data-ods-zen-palette': state.variant === 'zen' ? state.zenPalette : null,
     }
     for (var name in attrs) setOrRemove(el, name, attrs[name])
     setScheme(el, state.scheme, '', true)
@@ -328,6 +339,7 @@ export function createOdsKernel(): OdsKernel {
       shadcnBaseColor: 'data-ods-default-shadcn-base-color',
       shadcnAccent: 'data-ods-default-shadcn-accent',
       inkColor: 'data-ods-default-ink-color',
+      zenPalette: 'data-ods-default-zen-palette',
       storageKey: 'data-ods-storage-key',
       darkClass: 'data-ods-dark-class',
       persist: 'data-ods-persist',
@@ -354,6 +366,7 @@ export function createOdsKernel(): OdsKernel {
 
   return {
     VARIANTS: VARIANTS, SHADCN_BASE_COLORS: SHADCN_BASE_COLORS, SHADCN_ACCENTS: SHADCN_ACCENTS, INK_COLORS: INK_COLORS,
+    ZEN_PALETTES: ZEN_PALETTES,
     STORAGE_KEYS: STORAGE_KEYS, DEFAULTS: DEFAULTS,
     resolveOptions: resolveOptions, storageKeys: storageKeys, readStoredTheme: readStoredTheme, resolveTheme: resolveTheme,
     patch: patch, record: record, getStorage: getStorage, systemPrefersDark: systemPrefersDark,

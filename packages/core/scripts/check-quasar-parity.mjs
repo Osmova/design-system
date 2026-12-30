@@ -2,6 +2,8 @@
 // Usage: check-quasar-parity.mjs [--reference <commit>] [--token-reference <tag>]
 // (i)  the @layer ods.tokens content of every variant file (unlayered and layered) equals the tokenReference release after the rename map;
 // (ii) every frozen Quasar artifact is byte-identical to the build of the reference commit.
+// Two declared differences (frozen-quasar-artifacts.json): the tokens whose names start with `newTokens`, wherever they are, and the rules
+// scoped to the `redesigned` variant, in its own files and the extensions. Everything else is compared byte for byte.
 // The frozen list must also equal the CSS the reference build publishes, so it cannot shrink with the core variant list.
 // Extensions are compiled from source (they ship as SCSS); everything else is read from the fresh dist/css.
 import { execFileSync } from 'node:child_process'
@@ -32,6 +34,22 @@ export function inventoryErrors(files, published) {
   if (missing.length) errors.push(`published by the reference build but missing from the frozen list: ${missing.join(', ')}`)
   if (extra.length) errors.push(`in the frozen list but not published by the reference build: ${extra.join(', ')}`)
   return errors
+}
+
+// What of an artifact must equal the reference: all of it but the declared differences.
+export function comparable(css, file, { redesigned, newTokens = [] } = {}) {
+  let out = css
+  for (const prefix of newTokens) out = out.replace(new RegExp(`\\s*${prefix}[\\w-]+:[^;{}]+;`, 'g'), '')
+  if (!redesigned || !(file.startsWith('extensions/') || file.endsWith(`variants/${redesigned}.css`))) return out
+  const own = new RegExp(`\\.ods-variant-${redesigned}(?![\\w-])`)
+  const tree = postcss.parse(out)
+  tree.walkRules((rule) => { if (rule.selectors.every((selector) => own.test(selector))) rule.remove() })
+  // A block that held only such rules goes with them.
+  for (let empty = true; empty;) {
+    empty = false
+    tree.walkAtRules((rule) => { if (rule.nodes?.length === 0) { rule.remove(); empty = true } })
+  }
+  return tree.toString()
 }
 
 const main = isMain(import.meta.url)
@@ -87,19 +105,20 @@ if (main) {
   console.log(`inventory: frozen list ${inventory.length ? 'differs from' : 'equals'} the ${published.length} CSS files published by ${frozen.reference}`)
   let same = 0
   for (const file of frozen.files) {
-    const expected = artifact(reference, file), actual = artifact(QUASAR, file)
+    const [expected, actual] = [reference, QUASAR].map((pkg) => comparable(artifact(pkg, file), file, frozen))
     if (expected === actual) same++
     else failures.push(`(ii) ${file}: ${firstDiff(expected, actual)}`)
   }
-  console.log(`gate (ii): ${same}/${frozen.files.length} frozen artifacts byte-identical to ${frozen.reference}`)
+  console.log(`gate (ii): ${same}/${frozen.files.length} frozen artifacts byte-identical to ${frozen.reference}, but for ${frozen.newTokens.join('*, ')}* and the rules of ${frozen.redesigned}`)
 
   const legacy = buildRef(frozen.tokenReference, '.')
   const variantFiles = frozen.files.filter((file) => /^(layered\/)?variants\//.test(file))
   let layers = 0, decls = 0
   for (const file of variantFiles) {
-    const expected = tokenLayer(renameText(readFileSync(join(legacy, 'dist/css', file), 'utf8')))
-    const actual = tokenLayer(readFileSync(join(QUASAR, 'dist/css', file), 'utf8'))
-    const count = (actual.match(/--_?ods-[\w-]+:/g) ?? []).length
+    const emitted = tokenLayer(readFileSync(join(QUASAR, 'dist/css', file), 'utf8'))
+    const expected = comparable(tokenLayer(renameText(readFileSync(join(legacy, 'dist/css', file), 'utf8'))), file, frozen)
+    const actual = comparable(emitted, file, frozen)
+    const count = (emitted.match(/--_?ods-[\w-]+:/g) ?? []).length
     decls += count
     if (count < 500) failures.push(`(i) ${file}: only ${count} token declarations`)
     else if (expected === actual) layers++

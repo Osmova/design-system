@@ -439,7 +439,7 @@ test.describe('ODS plugin/global UI surfaces', () => {
     await expectNoResidualGlobalSurfaces(page)
   })
 
-  test('Zen plugin surfaces are opaque blocks with a soft edge in both modes', async ({ page }) => {
+  test('Zen plugin surfaces are opaque blocks lifted by a shadow, edged only under increased contrast, in both modes', async ({ page }) => {
     for (const mode of ['light', 'dark'] as const) {
       await applyTheme(page, mode, 'zen')
 
@@ -447,8 +447,12 @@ test.describe('ODS plugin/global UI surfaces', () => {
       await expect(page.locator('.q-bottom-sheet.q-bottom-sheet--list')).toBeVisible()
       expect.soft(await computed(page, '.q-bottom-sheet', 'backdrop-filter'), `Zen ${mode} BottomSheet carries no acrylic`).toBe('none')
       expect.soft(await computed(page, '.q-bottom-sheet', 'border-top-width'), `Zen ${mode} BottomSheet edge`).toBe('1px')
-      expect.soft(await computed(page, '.q-bottom-sheet', 'border-top-color'), `Zen ${mode} BottomSheet edge color`).toBe(await resolvedColor(page, '--ods-stroke-default'))
-      expect.soft(await computed(page, '.q-bottom-sheet', 'background-color'), `Zen ${mode} BottomSheet surface`).toBe(await resolvedColor(page, '--ods-surface-0'))
+      expect.soft(await computed(page, '.q-bottom-sheet', 'border-top-color'), `Zen ${mode} BottomSheet has no line at rest`).toBe('rgba(0, 0, 0, 0)')
+      expect.soft(await computed(page, '.q-bottom-sheet', 'box-shadow'), `Zen ${mode} BottomSheet floats on a shadow`).not.toBe('none')
+      await page.emulateMedia({ contrast: 'more' })
+      await expect.soft(page.locator('.q-bottom-sheet'), `Zen ${mode} BottomSheet edge under increased contrast`).toHaveCSS('border-top-color', await resolvedColor(page, '--ods-stroke-strong'))
+      await page.emulateMedia({ contrast: null })
+      expect.soft(await computed(page, '.q-bottom-sheet', 'background-color'), `Zen ${mode} BottomSheet surface`).toBe(await resolvedColor(page, '--ods-surface-transient'))
       await page.getByText('Pin surface').click()
       await expectNoResidualGlobalSurfaces(page)
 
@@ -456,8 +460,12 @@ test.describe('ODS plugin/global UI surfaces', () => {
       await expect(page.locator('.q-loading.ods-plugin-loading .q-loading__box')).toBeVisible()
       expect.soft(await computed(page, '.q-loading__box', 'backdrop-filter'), `Zen ${mode} Loading box carries no acrylic`).toBe('none')
       expect.soft(await computed(page, '.q-loading__box', 'border-top-width'), `Zen ${mode} Loading box edge`).toBe('1px')
-      expect.soft(await computed(page, '.q-loading__box', 'border-top-color'), `Zen ${mode} Loading box edge color`).toBe(await resolvedColor(page, '--ods-stroke-default'))
-      expect.soft(await computed(page, '.q-loading__box', 'background-color'), `Zen ${mode} Loading box surface`).toBe(await resolvedColor(page, '--ods-surface-0'))
+      expect.soft(await computed(page, '.q-loading__box', 'border-top-color'), `Zen ${mode} Loading box has no line at rest`).toBe('rgba(0, 0, 0, 0)')
+      expect.soft(await computed(page, '.q-loading__box', 'box-shadow'), `Zen ${mode} Loading box floats on a shadow`).not.toBe('none')
+      await page.emulateMedia({ contrast: 'more' })
+      await expect.soft(page.locator('.q-loading__box'), `Zen ${mode} Loading box edge under increased contrast`).toHaveCSS('border-top-color', await resolvedColor(page, '--ods-stroke-strong'))
+      await page.emulateMedia({ contrast: null })
+      expect.soft(await computed(page, '.q-loading__box', 'background-color'), `Zen ${mode} Loading box surface`).toBe(await resolvedColor(page, '--ods-surface-transient'))
       await hideLoadingWithTestHook(page)
       await expect(page.locator('.q-loading')).toHaveCount(0)
       await expectNoResidualGlobalSurfaces(page)

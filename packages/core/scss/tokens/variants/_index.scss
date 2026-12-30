@@ -46,3 +46,12 @@ $variants: (
   zen: _checked(zen, zen.$values),
 );
 $inks: ink.$inks;
+
+// own: the zen palettes beside the default one, as complete zen schemes.
+$zen-palettes: ();
+@each $name in map.keys(zen.$palettes) {
+  @if $name != zen.$palette {
+    $zen-palettes: map.set($zen-palettes, $name, _checked(zen, (light: zen.scheme($name, light), dark: zen.scheme($name, dark))));
+  }
+}
+// end own

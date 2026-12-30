@@ -335,6 +335,15 @@
   @return $d;
 }
 
+// Pastel categories an app gives its own meaning to: a soft fill and the ink that reads on it.
+@function ods-kinds($scheme) {
+  $d: ();
+  @each $name, $schemes in tokens.$kinds {
+    @each $part, $value in map.get($schemes, $scheme) { $d: map.set($d, '--ods-kind-#{$name}-#{$part}', $value); }
+  }
+  @return $d;
+}
+
 @mixin ods-component-fallbacks() { @include emit(ods-component-fallbacks()); }
 
 // Guaranteed base-token layer for swapped/missing themes and Quasar deltas.
@@ -346,6 +355,8 @@
     @each $role in variants.$roles {
       --ods-color-#{$role}-rgb: #{map.get(tokens.$palette-rgb, $role)};
     }
+
+    @include emit(ods-kinds(light));
 
     --ods-surface-0: #{map.get(tokens.$light-surfaces, 0)};
     --ods-surface-1: #{map.get(tokens.$light-surfaces, 1)};

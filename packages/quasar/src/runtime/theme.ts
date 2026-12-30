@@ -25,6 +25,7 @@ import {
   type QuasarDesignTheme,
   type ShadcnAccentColor,
   type ShadcnBaseColor,
+  type ZenPalette,
 } from '../themes/index.js'
 
 export type DesignSystemMode = 'light' | 'dark' | 'system'
@@ -37,6 +38,7 @@ export interface DesignSystemOptions {
   shadcnBaseColor?: ShadcnBaseColor
   shadcnAccent?: ShadcnAccentColor
   inkColor?: InkColor
+  zenPalette?: ZenPalette
   syncWithSystem?: boolean
   persist?: boolean
   storageKey?: string
@@ -84,6 +86,7 @@ export interface DesignSystemState {
   shadcnBaseColor: ShadcnBaseColor
   shadcnAccent: ShadcnAccentColor
   inkColor: InkColor
+  zenPalette: ZenPalette
   syncWithSystem: boolean
   persist: boolean
   storageKey: string
@@ -99,6 +102,7 @@ export interface DesignSystemController {
   shadcnBaseColor: ComputedRef<ShadcnBaseColor>
   shadcnAccent: ComputedRef<ShadcnAccentColor>
   inkColor: ComputedRef<InkColor>
+  zenPalette: ComputedRef<ZenPalette>
   initialize: () => void
   destroy: () => void
   setMode: (mode: DesignSystemMode) => DesignSystemMode
@@ -110,6 +114,7 @@ export interface DesignSystemController {
   setShadcnBaseColor: (color: ShadcnBaseColor) => ShadcnBaseColor
   setShadcnAccent: (accent: ShadcnAccentColor) => ShadcnAccentColor
   setInkColor: (color: InkColor) => InkColor
+  setZenPalette: (palette: ZenPalette) => ZenPalette
 }
 
 interface QuasarDarkLike {
@@ -149,6 +154,7 @@ export const DEFAULT_DESIGN_SYSTEM_OPTIONS: Required<
   shadcnBaseColor: 'neutral',
   shadcnAccent: 'none',
   inkColor: 'charcoal',
+  zenPalette: 'calm',
   syncWithSystem: true,
   persist: true,
   storageKey: 'osmova.ds.theme',
@@ -274,6 +280,7 @@ export function createDesignSystemController(
     shadcnBaseColor: initial.shadcnBaseColor,
     shadcnAccent: initial.shadcnAccent,
     inkColor: initial.inkColor,
+    zenPalette: initial.zenPalette,
     syncWithSystem: options.syncWithSystem ?? DEFAULT_DESIGN_SYSTEM_OPTIONS.syncWithSystem,
     persist: options.persist ?? DEFAULT_DESIGN_SYSTEM_OPTIONS.persist,
     storageKey: options.storageKey ?? DEFAULT_DESIGN_SYSTEM_OPTIONS.storageKey,
@@ -291,6 +298,7 @@ export function createDesignSystemController(
     state.shadcnBaseColor = next.shadcnBaseColor
     state.shadcnAccent = next.shadcnAccent
     state.inkColor = next.inkColor
+    state.zenPalette = next.zenPalette
     state.prefersDark = next.prefersDark
     state.resolvedMode = next.scheme
     state.isDark = next.scheme === 'dark'
@@ -324,6 +332,11 @@ export function createDesignSystemController(
       target.dataset.odsInk = state.inkColor
     } else {
       delete target.dataset.odsInk
+    }
+    if (state.variant === 'zen') {
+      target.dataset.odsZenPalette = state.zenPalette
+    } else {
+      delete target.dataset.odsZenPalette
     }
     target.classList.toggle('ods-theme-light', !state.isDark)
     target.classList.toggle('ods-theme-dark', state.isDark)
@@ -398,7 +411,7 @@ export function createDesignSystemController(
     try {
       window.localStorage.setItem(state.storageKey, JSON.stringify({
         mode: state.mode, variant: state.variant, shadcnBaseColor: state.shadcnBaseColor,
-        shadcnAccent: state.shadcnAccent, inkColor: state.inkColor,
+        shadcnAccent: state.shadcnAccent, inkColor: state.inkColor, zenPalette: state.zenPalette,
       }))
     } catch {
       // Persistence is best effort; theme switching must still work.
@@ -451,6 +464,7 @@ export function createDesignSystemController(
       delete target.dataset.odsShadcnBaseColor
       delete target.dataset.odsShadcnAccent
       delete target.dataset.odsInk
+      delete target.dataset.odsZenPalette
     }
     state.initialized = false
   }
@@ -464,6 +478,7 @@ export function createDesignSystemController(
     shadcnBaseColor: computed(() => state.shadcnBaseColor),
     shadcnAccent: computed(() => state.shadcnAccent),
     inkColor: computed(() => state.inkColor),
+    zenPalette: computed(() => state.zenPalette),
     initialize,
     destroy,
     setMode,
@@ -483,6 +498,10 @@ export function createDesignSystemController(
     setInkColor: (color) => {
       update({ inkColor: resolveOptions({ inkColor: color }).inkColor })
       return state.inkColor
+    },
+    setZenPalette: (palette) => {
+      update({ zenPalette: resolveOptions({ zenPalette: palette }).zenPalette })
+      return state.zenPalette
     },
   }
 
@@ -657,7 +676,7 @@ function hasOwn(target: Record<string, unknown>, key: string): boolean {
 function selection(state: DesignSystemState): DesignPatch {
   return {
     mode: state.mode, variant: state.variant, shadcnBaseColor: state.shadcnBaseColor,
-    shadcnAccent: state.shadcnAccent, inkColor: state.inkColor,
+    shadcnAccent: state.shadcnAccent, inkColor: state.inkColor, zenPalette: state.zenPalette,
   }
 }
 

@@ -6,7 +6,7 @@ import { attributeOptions, element, environment, install, markers, runBootstrap,
 afterEach(uninstall)
 
 const record = (state) => ({
-  mode: state.mode, variant: state.variant, shadcnBaseColor: state.shadcnBaseColor, shadcnAccent: state.shadcnAccent, inkColor: state.inkColor,
+  mode: state.mode, variant: state.variant, shadcnBaseColor: state.shadcnBaseColor, shadcnAccent: state.shadcnAccent, inkColor: state.inkColor, zenPalette: state.zenPalette,
 })
 
 const cases = [
@@ -102,6 +102,19 @@ const cases = [
     expect: { shadcnBaseColor: 'neutral', inkColor: 'charcoal' },
   },
   {
+    name: 'a stored zen palette alone is a record, and its marker shows on zen only',
+    options: { variant: 'zen' },
+    storage: { 'ods.theme': { zenPalette: 'calm' } },
+    expect: { variant: 'zen', zenPalette: 'calm' },
+    markers: { 'data-ods-variant': 'zen', 'data-ods-scheme': 'light', 'data-ods-zen-palette': 'calm' },
+  },
+  {
+    name: 'an unknown zen palette normalizes to the default',
+    options: { variant: 'zen', zenPalette: 'sepia' },
+    storage: { 'ods.theme': { variant: 'zen', zenPalette: 'forest' } },
+    expect: { variant: 'zen', zenPalette: 'calm' },
+  },
+  {
     name: 'darkClass follows the stored dark scheme',
     options: { darkClass: 'dark' },
     storage: { 'ods.theme': { mode: 'dark' } },
@@ -111,7 +124,7 @@ const cases = [
   {
     name: 'nothing stored on a dark OS',
     prefersDark: true,
-    expect: { mode: 'system', scheme: 'dark', variant: 'default', shadcnBaseColor: 'neutral', shadcnAccent: 'none', inkColor: 'charcoal' },
+    expect: { mode: 'system', scheme: 'dark', variant: 'default', shadcnBaseColor: 'neutral', shadcnAccent: 'none', inkColor: 'charcoal', zenPalette: 'calm' },
   },
 ]
 

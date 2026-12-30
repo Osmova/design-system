@@ -46,6 +46,9 @@ const style = (locator: Locator, prop: string) => locator.evaluate((el, prop) =>
 const layers = async (locator: Locator) => ((await style(locator, 'box-shadow')).match(/(?:rgba?|color)\([^)]*\)[^,]*/g) ?? [])
   .map((l) => l.trim()).filter((l) => !/^rgba\([^)]*, 0\)/.test(l) && !/ 0px 0px 0px 0px/.test(l))
 
+/** Colours of the opaque 1px lines a shadow draws inside an edge; a well also has a faint, translucent one. */
+const lines = async (locator: Locator) => (await layers(locator)).filter((l) => /\b1px inset$/.test(l)).map((l) => l.match(/^[a-z]+\([^)]*\)/)![0]).filter((c) => !/^rgba|\/ /.test(c))
+
 /** State marks that forced colours hide: fills and glyphs under 3:1 on what they sit on, thumbs and tabs without an edge. */
 const lostStates = (page: Page) => page.evaluate(() => {
   const { ods } = window as any
@@ -368,13 +371,6 @@ for (const scheme of SCHEMES) {
       expect.soft(await style(button, 'background-color'), name).not.toBe(hover)
       expect.soft(await style(button, 'box-shadow'), name).toContain('inset')
       row.push(await textContrast(button))
-      if (name.endsWith('/outline') || name.endsWith('/subtle')) {
-        const edge = await button.evaluate((el) => {
-          const css = getComputedStyle(el)
-          return (window as any).ods.contrast(css.getPropertyValue('--tw-ring-color'), css.backgroundColor)
-        })
-        expect.soft(edge, `${name} pressed edge`).toBeGreaterThanOrEqual(3)
-      }
       await page.mouse.up()
       await page.mouse.move(0, 0)
       await settle(page)
@@ -391,7 +387,7 @@ for (const scheme of SCHEMES) {
           expect.soft(paint, `${name} ${attr}`).not.toBe(rest)
         }
         if (attr === 'aria-expanded' || attr === 'aria-pressed') {
-          marks.add(await style(button, 'box-shadow'))
+          marks.add(paint)
           // In the dark a lighter fill and a dark shadow show the state; increased contrast adds the ring.
           if (scheme === 'dark') expect.soft(await style(button, '--_ods-nx-button-mark'), name).toBe('0px')
           else if (!name.endsWith('/solid')) {
@@ -418,12 +414,15 @@ for (const scheme of SCHEMES) {
 
   test(`zen skin ${scheme}: actions and fields respond to the pointer and respect reduced motion`, async ({ page }) => {
     await open(page, scheme)
-    for (const selector of ['[data-square=md]', '#s-input', '#s-textarea', '#s-select', '#s-check', '#s-radio [role=radio]', '#s-switch', '#s-nav [data-slot=link]', '[data-slot=root]:has(> #s-linked)', '#s-tabs [role=tab][data-state=inactive]']) {
+    // Raised and sunken parts change their shadow; rows and tabs take a fill, a nav link on its pseudo-element.
+    const fill = (part: Locator) => part.evaluate((el) => `${getComputedStyle(el).backgroundColor} ${getComputedStyle(el, '::before').backgroundColor}`)
+    for (const selector of ['[data-square=md]', '#s-input', '#s-textarea', '#s-select', '#s-check', '#s-radio [role=radio]', '#s-switch', '[data-slot=root]:has(> #s-linked)', '#s-nav [data-slot=link]', '#s-tabs [role=tab][data-state=inactive]']) {
       const part = page.locator(selector).last()
-      const rest = await style(part, 'box-shadow')
+      const look = () => /s-nav|s-tabs/.test(selector) ? fill(part) : style(part, 'box-shadow')
+      const rest = await look()
       await part.hover()
       await settle(page)
-      expect.soft(await style(part, 'box-shadow'), selector).not.toBe(rest)
+      expect.soft(await look(), selector).not.toBe(rest)
       await page.mouse.move(0, 0)
       await settle(page)
     }
@@ -514,57 +513,74 @@ for (const scheme of SCHEMES) {
     expect(await textContrast(locked)).toBeLessThan(0.6 * await textContrast(enabled))
   })
 
-  test(`zen skin ${scheme}: a linked card lifts with a light wash, and an open menu stands out from a card`, async ({ page }) => {
+  test(`zen skin ${scheme}: a linked card rises and lightens, never in the warning colour, and an open menu stands out from a card`, async ({ page }) => {
     await open(page, scheme)
     const card = page.locator('[data-slot=root]:has(> #s-linked), [data-slot=root]:has(> * > #s-linked)').last()
     const rgb = (colour: string) => page.evaluate((c) => { const { ods } = window as any; return ods.rgba(ods.resolve(c)).slice(0, 3) as number[] }, colour)
     const far = (a: number[], b: number[]) => Math.hypot(...a.map((v, i) => v - b[i]))
-    const [rest, shadow] = [await style(card, 'background-color'), await layers(card)]
+    const sum = (c: number[]) => c[0] + c[1] + c[2]
+    /** The widest blur of the outset layers. */
+    const blur = async (part: Locator) => Math.max(...(await layers(part)).filter((l) => !l.includes('inset')).map((l) => parseFloat(l.slice(l.indexOf(')') + 1).trim().split(' ')[2])))
+    const [rest, shadow] = [await rgb(await style(card, 'background-color')), await blur(card)]
     await card.hover()
     await settle(page)
-    const [wash, honey, base] = await Promise.all([await style(card, 'background-color'), 'var(--ods-surface-warning-soft)', rest].map(rgb))
-    expect(far(wash, base), 'a wash').toBeGreaterThan(0)
-    expect(far(wash, base), 'much lighter than honey').toBeLessThan(far(honey, base) * 0.35)
-    expect(await layers(card), 'the shadow lifts').not.toEqual(shadow)
+    const [hover, warning] = [await rgb(await style(card, 'background-color')), await rgb('var(--ods-surface-warning-soft)')]
+    expect(sum(hover), 'lighter').toBeGreaterThan(sum(rest))
+    expect(far(hover, warning), 'far from the warning colour').toBeGreaterThanOrEqual(18)
+    expect(await blur(card), 'a wider shadow').toBeGreaterThan(shadow)
+    expect(await style(card, 'translate'), 'it rises').toBe('0px -2px')
     await page.locator('#s-menu').click()
     const menu = page.getByRole('menu')
     await expect(menu).toBeVisible()
     await opened(page)
     expect((await layers(menu)).filter((l) => !l.includes('inset')).length, 'its own shadow').toBeGreaterThan(1)
-    if (scheme === 'dark') {
-      const under = await style(page.locator('#s-card'), 'background-color')
-      expect(far(await rgb(await style(menu, 'background-color')), await rgb(under)), 'lighter than the card').toBeGreaterThan(20)
-      expect((await layers(menu)).some((l) => / 0px 0px 0px 1px$/.test(l)), 'a soft edge').toBe(true)
-    }
+    expect(await blur(menu), 'higher than a card').toBeGreaterThan(shadow)
+    const [pane, under] = [await rgb(await style(menu, 'background-color')), await rgb(await style(page.locator('#s-card'), 'background-color'))]
+    if (scheme === 'dark') expect(sum(pane) - sum(under), 'lighter than the card').toBeGreaterThanOrEqual(18)
+    else expect(sum(pane), 'no darker than the card').toBeGreaterThanOrEqual(sum(under))
   })
 
-  if (scheme === 'dark') test('zen skin dark, prefers-contrast: more: open and pressed buttons keep a 3:1 ring', async ({ page }) => {
-    await open(page, 'dark', { contrast: 'more' })
-    for (const name of ['neutral/outline', 'success/soft', 'primary/ghost']) {
+  test(`zen skin ${scheme}, prefers-contrast: more: open, chosen and held buttons keep a 3:1 ring`, async ({ page }) => {
+    await open(page, scheme, { contrast: 'more' })
+    for (const name of [...ROLES, 'neutral'].flatMap((role) => ['outline', 'subtle'].map((variant) => `${role}/${variant}`))) {
+      const button = page.locator(`[data-button="${name}"]`)
+      const ring = () => button.evaluate((el) => { const css = getComputedStyle(el); return (window as any).ods.contrast(css.getPropertyValue('--tw-ring-color'), css.backgroundColor) as number })
+      await button.hover()
+      await settle(page)
+      expect.soft(await ring(), `${name}, hovered`).toBeGreaterThanOrEqual(3)
+      await page.mouse.down()
+      await settle(page)
+      expect.soft(await ring(), `${name}, held`).toBeGreaterThanOrEqual(3)
+      await page.mouse.up()
+      await page.mouse.move(0, 0)
+    }
+    for (const name of ['neutral/outline', 'neutral/solid', 'primary/solid', 'success/soft', 'primary/ghost']) {
       const button = page.locator(`[data-button="${name}"]`)
       for (const attr of ['aria-expanded', 'aria-pressed']) {
         await button.evaluate((el, attr) => el.setAttribute(attr, 'true'), attr)
         await settle(page)
-        expect(await style(button, '--_ods-nx-button-mark'), `${name} ${attr}`).toBe('1px')
-        expect(await button.evaluate((el) => { const css = getComputedStyle(el); return (window as any).ods.contrast(css.getPropertyValue('--tw-inset-ring-color'), css.backgroundColor) as number }), `${name} ${attr}`).toBeGreaterThanOrEqual(3)
+        expect.soft(parseFloat(await style(button, '--_ods-nx-button-mark')), `${name} ${attr}`).toBeGreaterThanOrEqual(1)
+        expect.soft(await button.evaluate((el) => { const css = getComputedStyle(el); return (window as any).ods.contrast(css.getPropertyValue('--tw-inset-ring-color'), css.backgroundColor) as number }), `${name} ${attr}`).toBeGreaterThanOrEqual(3)
         await button.evaluate((el, attr) => el.removeAttribute(attr), attr)
       }
     }
   })
 
-  test(`zen skin ${scheme}: a short centred accent bar marks the active tab`, async ({ page }) => {
+  test(`zen skin ${scheme}: the active tab goes down into the chosen colour, in a heavier text`, async ({ page }) => {
     await open(page, scheme)
-    const thumb = page.locator('#s-tabs [data-slot=indicator]')
-    expect(await style(thumb, 'border-bottom-width'), 'no line along the thumb').toBe('0px')
-    expect((await style(thumb, 'background-size')).split(',')[0]).toBe('20px 2px')
-    expect((await style(thumb, 'background-position')).split(',')[0]).toMatch(/^50% /)
-    expect(await thumb.evaluate((el) => {
-      const { ods } = window as any
-      const css = getComputedStyle(el)
-      const bar = ods.resolve('var(--ods-fg-accent)')
-      const first = css.backgroundImage.slice(0, css.backgroundImage.indexOf('))'))
-      return { painted: first.startsWith('linear-gradient(') && first.includes(bar.slice(0, bar.indexOf(')'))), contrast: ods.contrast(bar, css.backgroundColor) >= 3 }
-    })).toEqual({ painted: true, contrast: true })
+    const [thumb, list] = [page.locator('#s-tabs [data-slot=indicator]'), page.locator('#s-tabs [role=tablist]')]
+    const [active, idle] = ['active', 'inactive'].map((state) => page.locator(`#s-tabs [role=tab][data-state=${state}]`).first())
+    expect(await style(thumb, 'background-color')).toBe(await page.evaluate(() => (window as any).ods.resolve('var(--ods-surface-focus-block)')))
+    expect([await style(thumb, 'background-image'), await style(thumb, 'border-bottom-width')], 'no bar, no line').toEqual(['none', '0px'])
+    const [down, up] = [await layers(thumb), await layers(list)]
+    expect(down.length > 0 && down.every((l) => l.includes('inset')), 'the thumb is sunken').toBe(true)
+    expect(up.length > 0 && up.every((l) => !l.includes('inset')), 'in a raised strip').toBe(true)
+    expect(Number(await style(active, 'font-weight'))).toBeGreaterThan(Number(await style(idle, 'font-weight')))
+    // Hover alone never looks like the choice.
+    await idle.hover()
+    await settle(page)
+    expect(await style(idle, 'background-color')).not.toBe(await style(thumb, 'background-color'))
+    expect(Number(await style(idle, 'font-weight'))).toBeLessThan(Number(await style(active, 'font-weight')))
   })
 
   if (scheme === 'dark') test('zen skin dark: no shadow or rim is lighter than the card', async ({ page }) => {
@@ -634,9 +650,7 @@ for (const scheme of SCHEMES) {
 
   test(`zen skin ${scheme}: relief, wells and geometry follow the tokens`, async ({ page }) => {
     await open(page, scheme)
-    const primary = page.locator('[data-button="primary/solid"]')
-    expect(await style(primary, 'background-image'), 'satin on primary').toContain('linear-gradient')
-    expect(await style(page.locator('[data-button="success/solid"]'), 'background-image')).toBe('none')
+    for (const button of await page.locator('[data-button]').all()) expect.soft(await style(button, 'background-image'), 'one flat colour').toBe('none')
     for (const name of ['primary/solid', 'neutral/solid']) {
       const button = page.locator(`[data-button="${name}"]`)
       const rest = await layers(button)
@@ -684,10 +698,17 @@ for (const scheme of SCHEMES) {
   test(`zen skin ${scheme}: control edges reach 3:1 and keyboard focus shows a 2px outline at 3:1`, async ({ page }) => {
     await open(page, scheme)
     const against = (colour: string) => page.evaluate((c) => { const { ods } = window as any; return ods.contrast(c, ods.resolve('var(--ods-surface-0)')) as number }, colour)
-    for (const id of ['s-input', 's-textarea', 's-select', 's-check', 's-invalid']) {
-      const ring = (await layers(page.locator(`#${id}`))).find((l) => /\b1px inset$/.test(l))
+    // A field at rest is a well, without a line: increased contrast and forced colours draw it (below).
+    for (const id of ['s-input', 's-textarea', 's-select']) {
+      const field = page.locator(`#${id}`)
+      const wells = await layers(field)
+      expect(wells.length > 0 && wells.every((l) => l.includes('inset')), `${id} is sunken`).toBe(true)
+      expect(await style(field, 'background-color'), `${id} has its own fill`).not.toBe(await page.evaluate(() => (window as any).ods.resolve('var(--ods-bg-card)')))
+    }
+    for (const id of ['s-check', 's-invalid']) {
+      const [ring] = await lines(page.locator(`#${id}`))
       expect(ring, `${id} has an edge`).toBeTruthy()
-      expect(await against(ring!.match(/^[a-z]+\([^)]*\)/)![0]), id).toBeGreaterThanOrEqual(3)
+      expect(await against(ring!), id).toBeGreaterThanOrEqual(3)
     }
     expect(await against(await style(page.locator('#s-switch'), 'border-top-color')), 'switch').toBeGreaterThanOrEqual(3)
     const seen = new Set<string>()
@@ -708,14 +729,14 @@ for (const scheme of SCHEMES) {
   })
 
   for (const [mode, media] of [['prefers-contrast: more', { contrast: 'more' }], ['forced colours', { forcedColors: 'active' }]] as const) {
-    test(`zen skin ${scheme}, ${mode}: every filled or outlined control keeps an edge, without satin`, async ({ page }) => {
+    test(`zen skin ${scheme}, ${mode}: every filled or outlined control keeps an edge`, async ({ page }) => {
       await open(page, scheme, media)
       if (process.env.ODS_EVIDENCE) await page.screenshot({ path: join(process.env.ODS_EVIDENCE, `zen-skin-${scheme}-${mode.split(' ')[0].replace(/\W/g, '')}.png`) })
       expect(await style(page.locator('[data-button="primary/solid"]'), 'background-image')).toBe('none')
       const edge = async (locator: Locator) => {
         const border = parseFloat(await style(locator, 'border-top-width')) > 0 ? await style(locator, 'border-top-color') : null
         const outline = await style(locator, 'outline-style') === 'solid' ? await style(locator, 'outline-color') : null
-        const ring = (await layers(locator)).find((l) => /\b1px inset$/.test(l))?.match(/^[a-z]+\([^)]*\)/)?.[0]
+        const [ring] = await lines(locator)
         return border ?? outline ?? ring ?? null
       }
       const missing: string[] = []

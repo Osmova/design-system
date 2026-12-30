@@ -3,9 +3,10 @@ import { afterEach, test } from 'node:test'
 import {
   createDesignSystemController, configureDesignSystem, DEFAULT_DESIGN_SYSTEM_OPTIONS,
   DESIGN_SYSTEM_VARIANTS, SHADCN_ACCENT_COLORS, SHADCN_BASE_COLORS, isShadcnBaseColor, isBuiltInDesignSystemVariantName,
-  INK_COLORS, isInkColor,
+  INK_COLORS, isInkColor, ZEN_PALETTES, isZenPalette,
 } from '@osmova/quasar-design-system'
 import { createDesignSystemController as runtimeExport } from '@osmova/quasar-design-system/runtime'
+import { ZEN_PALETTES as CORE_ZEN_PALETTES } from '@osmova/design-system'
 import { SHADCN_BASE_COLORS as themesExport, INK_COLORS as inkThemesExport } from '@osmova/quasar-design-system/themes'
 
 const storageKey = DEFAULT_DESIGN_SYSTEM_OPTIONS.storageKey
@@ -155,7 +156,7 @@ test('all palettes switch on the same custom target and persist with mode and va
     assert.equal(subtree.dataset.odsShadcnBaseColor, name)
     assert.equal(subtree.dataset.odsVariant, 'shadcn')
     assert.equal(subtree.dataset.odsMode, 'light')
-    assert.deepEqual(JSON.parse(env.storage.get(storageKey)), { mode: 'light', variant: 'shadcn', shadcnBaseColor: name, shadcnAccent: 'none', inkColor: 'charcoal' })
+    assert.deepEqual(JSON.parse(env.storage.get(storageKey)), { mode: 'light', variant: 'shadcn', shadcnBaseColor: name, shadcnAccent: 'none', inkColor: 'charcoal', zenPalette: 'calm' })
   }
   controller.setDark()
   assert.equal(subtree.dataset.odsResolved, 'dark')
@@ -211,7 +212,7 @@ test('ink colours: exports, attribute only on ink (legacy feather too), persiste
     assert.equal(controller.setInkColor(name), name)
     assert.equal(subtree.dataset.odsInk, name)
     assert.equal(controller.state.inkColor, name)
-    assert.deepEqual(JSON.parse(env.storage.get(storageKey)), { mode: 'light', variant: 'ink', shadcnBaseColor: 'neutral', shadcnAccent: 'none', inkColor: name })
+    assert.deepEqual(JSON.parse(env.storage.get(storageKey)), { mode: 'light', variant: 'ink', shadcnBaseColor: 'neutral', shadcnAccent: 'none', inkColor: name, zenPalette: 'calm' })
   }
   controller.setVariant('shadcn')
   assert.equal(subtree.dataset.odsInk, undefined)
@@ -259,6 +260,31 @@ test('stored ink colour wins; absent old field preserves configured colour; inva
     assert.equal(document.body.dataset.odsInk, 'charcoal')
     controller.destroy()
   }
+})
+
+test('zen palettes: exports, attribute only on zen, persistence, normalisation, cleanup', () => {
+  assert.deepEqual(ZEN_PALETTES.map(({ name }) => name), [...CORE_ZEN_PALETTES])
+  assert.equal(DEFAULT_DESIGN_SYSTEM_OPTIONS.zenPalette, ZEN_PALETTES[0].name)
+  for (const bad of [undefined, null, '', 'Calm', 'calm ', '__proto__', 'toString', {}, ['calm'], 1]) assert.equal(isZenPalette(bad), false)
+  const env = browser({ mode: 'light', variant: 'zen', zenPalette: 'unknown' })
+  const subtree = target()
+  const controller = createDesignSystemController({ target: subtree })
+  controller.initialize()
+  assert.equal(controller.zenPalette.value, 'calm')
+  assert.equal(subtree.dataset.odsZenPalette, 'calm')
+  for (const { name } of ZEN_PALETTES) {
+    assert.equal(isZenPalette(name), true)
+    assert.equal(controller.setZenPalette(name), name)
+    assert.equal(subtree.dataset.odsZenPalette, name)
+    assert.equal(JSON.parse(env.storage.get(storageKey)).zenPalette, name)
+  }
+  assert.equal(controller.setZenPalette('unknown'), 'calm')
+  controller.setVariant('ink')
+  assert.equal(subtree.dataset.odsZenPalette, undefined)
+  controller.setVariant('zen')
+  assert.equal(subtree.dataset.odsZenPalette, 'calm')
+  controller.destroy()
+  assert.deepEqual(subtree.dataset, { author: 'retained' })
 })
 
 test('mandatory SSR: ink colour switches and persists state without any DOM', () => {

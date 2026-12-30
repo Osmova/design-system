@@ -127,6 +127,14 @@ export const ODS_TOKENS = [
   '--ods-surface-focus-block',
   '--ods-surface-transient',
 
+  // ── Kinds: soft fills and inks an app gives its own categories ──────
+  '--ods-kind-blue-soft',
+  '--ods-kind-blue-ink',
+  '--ods-kind-lilac-soft',
+  '--ods-kind-lilac-ink',
+  '--ods-kind-rose-soft',
+  '--ods-kind-rose-ink',
+
   // ── Text ────────────────────────────────────────────────────────────
   '--ods-text',
   '--ods-text-strong',

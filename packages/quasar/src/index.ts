@@ -20,9 +20,11 @@ export {
   INK_COLORS,
   SHADCN_ACCENT_COLORS,
   SHADCN_BASE_COLORS,
+  ZEN_PALETTES,
   isInkColor,
   isShadcnAccentColor,
   isShadcnBaseColor,
+  isZenPalette,
   isBuiltInDesignSystemVariantName,
   isDesignSystemVariantName,
   type BuiltInDesignSystemVariantName,
@@ -34,6 +36,7 @@ export {
   type QuasarDesignTheme,
   type ShadcnAccentColor,
   type ShadcnBaseColor,
+  type ZenPalette,
 } from './themes/index.js'
 
 export { ODS_TOKENS, type OdsToken, type OdsTokenMap } from './tokens/index.js'

@@ -209,7 +209,7 @@ async function mount(browser, bodyClass) {
         h(QSlider, { id: 'slider-reverse', reverse: true, modelValue: 40, style: 'width:80px' }),
         h(QSlider, { id: 'slider-vertical', vertical: true, modelValue: 40, style: 'height:60px' }),
         h(QSlider, { id: 'slider-vertical-reverse', vertical: true, reverse: true, modelValue: 40, style: 'height:60px' }),
-        h('div', { id: 'accent-override', style: '--ods-color-accent:#1d4ed8' }, [h(QSlider, { id: 'slider-override', modelValue: 40, style: 'width:80px' }), h(QToggle, { id: 'toggle-override', modelValue: true, label: 'Nested' })]),
+        h('div', { id: 'primary-override', style: '--ods-color-primary:#1d4ed8' }, [h(QSlider, { id: 'slider-override', modelValue: 40, style: 'width:80px' }), h(QToggle, { id: 'toggle-override', modelValue: true, label: 'Nested' })]),
         h(QRange, { id: 'range', modelValue: { min: 25, max: 75 }, style: 'width:80px' }),
       ]),
       h('div', { style: 'display:flex;flex-wrap:wrap' }, roles.map((role) =>
@@ -1095,80 +1095,55 @@ async function verifyPaneInks(page, scheme) {
   record(scheme, 'dock stop with its own active colour', paintContrast(stop.color, await surface(page, '#accent-dock .q-tab--active')), 4.5)
 }
 
-// The page light is decoration: every ink stays readable at its brightest point, and flat modes return to the plain page.
-async function verifyPageLight(page, scheme, plain) {
-  const { image, plainPage, washed, inks } = await page.evaluate((roles) => {
+// The page is one flat colour in every mode; an app that wants a light draws its own.
+async function verifyPlainPage(page, scheme) {
+  const { image, plainPage, inks } = await page.evaluate((roles) => {
     const probe = document.body.appendChild(document.createElement('span'))
     const resolve = (property, value) => { probe.style[property] = value; return getComputedStyle(probe)[property] }
-    const light = {
+    const seen = {
       image: getComputedStyle(document.body, '::before').backgroundImage,
       plainPage: resolve('backgroundColor', 'var(--ods-surface-1)'),
-      washed: resolve('backgroundColor', 'color-mix(in srgb, var(--ods-surface-0) 45%, var(--ods-surface-1))'),
       inks: ['default', 'strong', 'muted', ...roles].map((ink) => [ink, resolve('color', `var(--ods-fg-${ink})`)]),
     }
     probe.remove()
-    return light
+    return seen
   }, roles)
-  if (plain) return assert.equal(image, 'none', `${scheme} page is plain`)
-  const slider = await page.locator('#slider .q-slider__selection').evaluate((el) => getComputedStyle(el).backgroundImage)
-  const halo = rgb(image.match(/radial-gradient\([^r]*(rgba?\([^)]*\))/)[1])
-  // The light is centred 4rem above the window, on a 29rem radius.
-  const lit = mix(halo, opaque(washed, 'light corner'), halo[3] * (1 - 4 / 29))
-  for (const [index, stop] of slider.match(/\w+\([^()]*\)/g).map(rgb).entries()) record(scheme, `slider stop ${index} on the light corner`, contrast(stop, lit), 3)
-  for (const [name, base] of [['page', plainPage], ['light corner', washed]])
-    for (const [ink, color] of inks) record(scheme, `${ink} text on the ${name}`, paintContrast(color, mix(halo, opaque(base, name), halo[3])), 4.5)
+  assert.equal(image, 'none', `${scheme} page is plain`)
+  for (const [ink, color] of inks) record(scheme, `${ink} text on the page`, paintContrast(color, opaque(plainPage, 'page')), 4.5)
 }
 
-// Coral marks carry no text; the slider fill warms from its origin, and every stop stays readable on its groove, the page and a card.
-async function verifyCoral(page, scheme, flat) {
-  const resolve = (value, scope = 'body') => page.evaluate(([value, scope]) => {
-    const probe = document.querySelector(scope).appendChild(document.createElement('i'))
+// Switch and slider fills are the flat main colour, an app's own included, readable on groove, page, card and every wash.
+async function verifyMarks(page, scheme) {
+  const resolve = (value) => page.evaluate((value) => {
+    const probe = document.body.appendChild(document.createElement('i'))
     probe.style.color = value
     const { color } = getComputedStyle(probe)
     probe.remove()
     return color
-  }, [value, scope])
-  const accent = rgb(await resolve('var(--ods-color-accent)'))
-  const coral = flat || scheme.includes('dark') ? accent : [207, 93, 58, 1]
+  }, value)
+  const primary = rgb(await resolve('var(--ods-color-primary)'))
   const page_ = await surface(page, 'body')
   const card = opaque(await resolve('var(--ods-bg-card)'), `${scheme} card`)
-  const track = opaque((await read(page, '#toggle-on .q-toggle__track', ['background-color']))['background-color'], `${scheme} coral switch`)
-  const warm = (base) => scheme.includes('dark') ? { coral: base, honey: [base[0] - 21, base[1] + 16, base[2] - 30, 1] } : { coral: [base[0] + 22, base[1] + 19, base[2] + 17, 1], honey: [base[0] - 6, base[1] + 38, base[2] - 9, 1] }
   const near = (actual, expected, label) => actual.forEach((channel, index) => assert.ok(Math.abs(channel - expected[index]) < 1, `${scheme} ${label}: ${actual} vs ${expected}`))
-  near(track, coral, 'switch coral')
-  // An app's accent set on any container reaches every mark and gradient stop inside it.
   const nested = [29, 78, 216, 1]
-  near(rgb((await read(page, '#toggle-override .q-toggle__track', ['background-color']))['background-color']), flat ? nested : warm(nested).coral, 'nested switch')
-  for (const [name, behind] of [['page', page_], ['card', card]]) record(scheme, `coral switch vs ${name}`, contrast(track, behind), 3)
-  for (const [id, direction] of [['slider', 'to right'], ['slider-reverse', 'to left'], ['slider-vertical', ''], ['slider-vertical-reverse', 'to top'], ['range', 'to right'], ['slider-override', 'to right']]) {
-    const base = id === 'slider-override' ? nested : accent
-    const expected = flat ? { coral: base } : warm(base)
+  for (const [id, expected] of [['toggle-on', primary], ['toggle-override', nested]]) near(rgb((await read(page, `#${id} .q-toggle__track`, ['background-color']))['background-color']), expected, id)
+  for (const id of ['slider', 'slider-reverse', 'slider-vertical', 'slider-vertical-reverse', 'range', 'slider-override']) {
     const fill = await read(page, `#${id} .q-slider__selection`, ['background-color', 'background-image'])
-    near(rgb(fill['background-color']), expected.coral, `${id} coral`)
-    if (flat) { assert.equal(fill['background-image'], 'none', `${scheme} ${id} fill is flat`); continue }
-    const [, to, stops] = fill['background-image'].match(/^linear-gradient\((?:(to \w+), )?(.*)\)$/)
-    assert.equal(to ?? '', direction, `${scheme} ${id} fill direction`)
-    const [honey, end] = stops.match(/\w+\([^)]*\)/g).map(rgb)
-    near(end, expected.coral, `${id} fill end`)
-    near(honey, expected.honey, `${id} fill start`)
-    if (base === nested) continue
-    const groove = await surface(page, `#${id} .q-slider__inner`)
-    for (const step of [0, 0.25, 0.5, 0.75, 1]) {
-      const tone = mix(end, honey, step)
-      for (const [name, behind] of [['groove', groove], ['page', page_], ['card', card]]) record(scheme, `${id} fill at ${step} vs ${name}`, contrast(tone, behind), 3)
-    }
+    near(rgb(fill['background-color']), id === 'slider-override' ? nested : primary, id)
+    assert.equal(fill['background-image'], 'none', `${scheme} ${id} fill is flat`)
+    if (id !== 'slider-override') record(scheme, `${id} fill vs groove`, contrast(primary, await surface(page, `#${id} .q-slider__inner`)), 3)
   }
+  for (const [name, behind] of [['page', page_], ['card', card]]) record(scheme, `mark vs ${name}`, contrast(primary, behind), 3)
 }
 
-// Coral marks on every wash the library paints; a hovered row is a wash too.
-async function verifyCoralWashes(page, scheme) {
+async function verifyMarkWashes(page, scheme) {
   for (const item of await page.locator('[data-marks]').all()) {
     const name = await item.getAttribute('data-marks')
     if (name === 'page') await item.hover()
     const behind = await locatorSurface(item)
-    record(scheme, `coral switch on the ${name} wash`, contrast(rgb(await item.locator('.q-toggle__track').evaluate((el) => getComputedStyle(el).backgroundColor)), behind), 3)
-    const gradient = await item.locator('.q-slider__selection').evaluate((el) => getComputedStyle(el).backgroundImage)
-    for (const [index, stop] of gradient.match(/\w+\([^()]*\)/g).map(rgb).entries()) record(scheme, `coral slider stop ${index} on the ${name} wash`, contrast(stop, behind), 3)
+    for (const mark of ['.q-toggle__track', '.q-slider__selection']) {
+      record(scheme, `${mark} on the ${name} wash`, contrast(rgb(await item.locator(mark).evaluate((el) => getComputedStyle(el).backgroundColor)), behind), 3)
+    }
   }
   await page.mouse.move(0, 0)
   for (const id of ['accent', 'auto']) record(scheme, `floating badge, ${id} text`, paintContrast((await read(page, `#badge-${id}`, ['color'])).color, await surface(page, `#badge-${id}`)), 4.5)
@@ -1250,8 +1225,12 @@ async function verifyJoints(page, scheme) {
   assert.equal((await read(page, '#uploader-files .q-uploader__file', ['overflow'])).overflow, 'hidden', `${scheme} file status stays inside its frame`)
   const bar = await read(page, '#neutral-bar', ['padding-left', 'border-top-left-radius'])
   assert.ok(parseFloat(bar['padding-left']) >= 12, `${scheme} bar text clears its rounded corner`)
+  const face = () => read(page, '#icon-tabs .q-tab--active', ['background-color', 'background-image', 'box-shadow'])
+  const selected = await face()
+  opaque(selected['background-color'], `${scheme} selected key`)
   await page.hover('#icon-tabs .q-tab--active')
-  assert.match((await read(page, '#icon-tabs .q-tab--active', ['background-image']))['background-image'], /gradient/, `${scheme} hover keeps the selected key face`)
+  await page.evaluate(() => Promise.allSettled(document.getAnimations().map((animation) => animation.finished)))
+  assert.deepEqual(await face(), selected, `${scheme} hover keeps the selected key face`)
   await page.mouse.move(0, 0)
 }
 
@@ -1314,13 +1293,12 @@ async function verifyNeighbours(page, scheme, mode) {
   if (mode === 'rest') assert.ok(raised((await read(page, '#filled-group', ['box-shadow']))['box-shadow']), `${scheme} a filled group is raised`)
   const segment = await read(page, '#segments [aria-pressed="true"]', ['content', 'border-bottom-width'], '::after')
   assert.equal(segment.content, mode === 'enhanced' ? '""' : 'none', `${scheme} text segment mark`)
-  const satin = await read(page, '#fill-primary', ['background-image'], '::before')
+  for (const layer of [undefined, '::before']) assert.equal((await read(page, '#fill-primary', ['background-image'], layer))['background-image'], 'none', `${scheme} the main action is one flat colour`)
   if (mode === 'reading') {
-    assert.equal(satin['background-image'], 'none', `${scheme} drops the satin`)
     // The dark card's literal paint, so a card that stayed light cannot agree with itself.
-    assert.deepEqual(await surface(page, '#local-dark'), [43, 40, 36], `${scheme} a local-dark card is dark`)
+    assert.deepEqual(await surface(page, '#local-dark'), [41, 42, 46], `${scheme} a local-dark card is dark`)
     for (const selector of ['#local-dark', '#local-dark .q-btn']) {
-      assert.equal((await read(page, selector, ['border-top-color']))['border-top-color'], 'rgb(70, 64, 55)', `${scheme} ${selector} takes the dark edge`)
+      assert.equal((await read(page, selector, ['border-top-color']))['border-top-color'], 'rgb(60, 61, 65)', `${scheme} ${selector} takes the dark edge`)
     }
   }
   if (mode === 'rest') {
@@ -1329,7 +1307,7 @@ async function verifyNeighbours(page, scheme, mode) {
   }
 }
 
-// Computed colours cannot see the satin veil, so an app's own primary is sampled from pixels.
+// An app's own primary is sampled from pixels, so a veil over the fill cannot hide.
 async function verifyCustomPrimary(page, scheme) {
   for (const [fill, ink] of [['#1976d2', '#ffffff'], ['#2e7d32', '#ffffff'], ['#ffc107', '#000000'], ['#808080', '#000000']]) {
     await page.evaluate(([fill, ink]) => {
@@ -1393,9 +1371,9 @@ try {
       await verifyGroupPerimeters(page, scheme, false)
       verifyFrost(paint, scheme, true)
       await verifyPaneInks(page, scheme)
-      await verifyPageLight(page, scheme, false)
-      await verifyCoral(page, scheme, false)
-      await verifyCoralWashes(page, scheme)
+      await verifyPlainPage(page, scheme)
+      await verifyMarks(page, scheme)
+      await verifyMarkWashes(page, scheme)
       await verifyTables(page, scheme)
       await verifySeparators(page, scheme)
       await verifyProgress(page, scheme)
@@ -1465,9 +1443,14 @@ try {
         assert.match(pressed['box-shadow'], /inset/, `${scheme} ${role} pressed recedes into an inset`)
       }
       // Pressed recedes for the neutral face too: an inset, never more lift.
-      const neutral = await page.locator('#button').boundingBox()
-      await page.mouse.move(neutral.x + neutral.width / 2, neutral.y + neutral.height / 2)
+      // `hover` scrolls to it: a pointer off the button would press nothing.
+      await page.hover('#button')
       await page.mouse.down()
+      // The transition starts with the next frame.
+      await page.evaluate(async () => {
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+        await Promise.allSettled(document.querySelector('#button').getAnimations().map((animation) => animation.finished))
+      })
       const neutralPressed = await read(page, '#button', ['box-shadow', 'transform'])
       await page.mouse.up()
       assert.match(neutralPressed['box-shadow'], /inset/, `${scheme} neutral pressed recedes into an inset`)
@@ -1509,8 +1492,8 @@ try {
         const enhanced = await observe(page)
         verifyMenuMark(enhanced, medium)
         verifyFrost(enhanced, medium, false)
-        await verifyPageLight(page, medium, true)
-        if (media.contrast === 'more') { await verifyPaneInks(page, medium); await verifyCoral(page, medium, true); await verifyProgress(page, medium) } else await verifyForcedMarks(page, medium)
+        await verifyPlainPage(page, medium)
+        if (media.contrast === 'more') { await verifyPaneInks(page, medium); await verifyMarks(page, medium); await verifyProgress(page, medium) } else await verifyForcedMarks(page, medium)
         const over = (paint) => { const ink = rgb(paint); return mix(ink, opaque(enhanced.page['background-color'], medium), ink[3]) }
         for (const [glyph, track] of [['glyphOn', 'toggleOn'], ['glyphOff', 'toggleOff']]) record(scheme, `${medium} ${glyph}`, paintContrast(enhanced[glyph], over(enhanced[track]['background-color'])), 3)
         record(scheme, `${medium} active tab underline`, paintContrast(enhanced.indicator['background-color'], opaque(enhanced.tabActive['background-color'], medium)), 3)
@@ -1568,7 +1551,7 @@ try {
     const page = await mount(browser, bodyClass)
     try {
       const paint = await observe(page)
-      await verifyPageLight(page, `reading ${scheme}`, true)
+      await verifyPlainPage(page, `reading ${scheme}`)
       await verifyFlat(page, `reading ${scheme}`)
       await verifyIconSegments(page, `reading ${scheme}`)
       await verifyNeighbours(page, `reading ${scheme}`, 'reading')

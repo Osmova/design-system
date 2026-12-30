@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Added
+
+- **Zen palettes** — `zenPalette`, `setZenPalette()`, `ZEN_PALETTES`, `isZenPalette()` and `ZenPalette`, as for the ink colour. There is one for now, `calm`.
+- **Colours for your own categories** — `--ods-kind-blue-*`, `--ods-kind-lilac-*` and `--ods-kind-rose-*` (`soft` and `ink`), in every variant.
+
+### Changed
+
+- **Zen has a new look** — warm light grey and dark graphite, a slate-blue main colour with flat fills, larger radii, soft shadows and no line at rest on
+  buttons, cards and fields. Switches and sliders take the main colour instead of coral. Selected rows, items, chips and choice cards share one
+  powder rose, on which muted text takes the main colour. The page behind is plain. Increased contrast and forced colours draw every edge, as before.
+  The other variants do not change.
+
 ## [1.0.0-alpha.3] — 2026-12-25
 
 From 0.14.0. Changes to `@osmova/design-system` are now in [its own changelog](https://github.com/Osmova/design-system/blob/develop/packages/core/CHANGELOG.md). Here, **shadcn** is the ODS variant, not

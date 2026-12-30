@@ -7,11 +7,13 @@ export type VariantName = CanonicalVariantName | (string & {})
 export type ShadcnBaseColor = 'neutral' | 'gray' | 'zinc' | 'stone' | 'slate'
 export type ShadcnAccent = 'none' | 'blue'
 export type InkColor = 'charcoal' | 'black' | 'navy'
+export type ZenPalette = 'calm'
 
 export interface VariantOptions {
   shadcnBaseColor?: ShadcnBaseColor
   shadcnAccent?: ShadcnAccent
   inkColor?: InkColor
+  zenPalette?: ZenPalette
 }
 
 export interface DesignOptions extends VariantOptions {
@@ -50,6 +52,7 @@ export interface DesignState {
   shadcnBaseColor: ShadcnBaseColor
   shadcnAccent: ShadcnAccent
   inkColor: InkColor
+  zenPalette: ZenPalette
 }
 
 export type DesignPatch = Partial<Pick<DesignState, 'mode' | 'variant'>> & VariantOptions

@@ -49,6 +49,17 @@ export function isInkColor(value: unknown): value is InkColor {
   return INK_COLORS.some((color) => color.name === value)
 }
 
+// Colours of the zen variant; its shapes, relief and states do not depend on them.
+export const ZEN_PALETTES = [
+  { name: 'calm', label: 'Calm' },
+] as const
+
+export type ZenPalette = (typeof ZEN_PALETTES)[number]['name']
+
+export function isZenPalette(value: unknown): value is ZenPalette {
+  return ZEN_PALETTES.some((palette) => palette.name === value)
+}
+
 // Optional brand accent over the shadcn base palette ('none' keeps the palette's own primary).
 export const SHADCN_ACCENT_COLORS = [
   { name: 'none', label: 'None' },
@@ -101,7 +112,7 @@ export const DESIGN_SYSTEM_VARIANTS = {
   zen: {
     name: 'zen',
     label: 'Zen',
-    description: 'Warm ivory surfaces, charcoal type and rare coral accents with gentle depth and a quiet reading mode.',
+    description: 'Raised and sunken shapes on soft neutrals, a slate-blue main colour, a powder rose for what is chosen, and a quiet reading mode.',
     cssClass: 'ods-variant-zen',
   },
   glass: {

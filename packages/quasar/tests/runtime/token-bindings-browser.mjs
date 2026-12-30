@@ -26,7 +26,9 @@ const lengths = [
 ]
 const winRadius = ['radius-control', 'radius-field', 'radius-box', 'row-radius', 'radius-item']
 const winNative = ['#0f6cbd', '#424242', '#c08400', '#107c10', '#d13438', '#e8590c', '#616161']
-const selectionPercent = { ink: 0, one: 12, term: 10, zen: 14, glass: 12 }
+const selectionPercent = { ink: 0, one: 12, term: 10, glass: 12 }
+// Zen's hover and choice are colours of its palette, not a wash of black, white or the primary.
+const zenStates = { light: ['#ece2e1', 'var(--ods-surface-focus-block)'], dark: ['#393a40', 'var(--ods-surface-focus-block)'] }
 const browser = await chromium.launch()
 const failures = []
 let checked = 0
@@ -50,7 +52,7 @@ try {
         const checkedLengths = variant === 'win' ? [...lengths, ...winRadius] : lengths
         const want = [...wanted, sm, md, lg, button, sm, button, md, wanted[8], wanted[9], ...gaps]
         if (variant === 'win') want.push(4, 4, 8, 4, 4)
-        const actual = await page.evaluate(({ lengths, roles, selection, mode }) => {
+        const actual = await page.evaluate(({ lengths, roles, selection, own, mode }) => {
           return [...document.querySelectorAll('main i, aside i')].map(probe => {
             probe.style.display = 'block'
             const width = lengths.map(name => {
@@ -63,17 +65,17 @@ try {
               probe.style.backgroundColor = value
               return style.backgroundColor
             }
-            const states = selection == null ? [] : ['hover', 'pressed', 'selected', 'disabled'].map(state => paint(`var(--ods-state-${state})`))
+            const states = selection == null && !own ? [] : ['hover', 'pressed', 'selected', 'disabled'].map(state => paint(`var(--ods-state-${state})`))
             const disabled = mode === 'light' ? 'rgba(0, 0, 0, .04)' : 'rgba(255, 255, 255, .04)'
-            const expectedStates = selection == null ? [] : (selection === 0 ? ['transparent', 'transparent', 'transparent', disabled] : [
-              mode === 'light' ? 'rgba(0, 0, 0, .04)' : 'rgba(255, 255, 255, .06)',
+            const expectedStates = selection == null && !own ? [] : (selection === 0 ? ['transparent', 'transparent', 'transparent', disabled] : [
+              own?.[0] ?? (mode === 'light' ? 'rgba(0, 0, 0, .04)' : 'rgba(255, 255, 255, .06)'),
               mode === 'light' ? 'rgba(0, 0, 0, .08)' : 'rgba(255, 255, 255, .10)',
-              `color-mix(in srgb, var(--ods-color-primary) ${selection}%, transparent)`,
+              own?.[1] ?? `color-mix(in srgb, var(--ods-color-primary) ${selection}%, transparent)`,
               disabled,
             ]).map(paint)
             return { width, native: values('--q-'), semantic: values('--ods-color-'), states, expectedStates, coarse: matchMedia('(pointer: coarse)').matches }
           })
-        }, { lengths: checkedLengths, roles, selection: selectionPercent[variant], mode })
+        }, { lengths: checkedLengths, roles, selection: selectionPercent[variant], own: variant === 'zen' ? zenStates[mode] : null, mode })
         const context = `${prefix || 'unlayered/'}${variant}/${mode}/${coarse ? 'coarse' : 'fine'}/${custom ? 'custom' : 'body+portal'}`
         for (const [i, row] of actual.entries()) {
           assert.equal(row.coarse, coarse, `${context}: pointer emulation`)

@@ -1,7 +1,7 @@
 import { KERNEL_SOURCE, POLICY_SOURCE } from './kernel-source.js'
 import type { DesignOptions } from '../runtime/types.js'
 
-const SERIALIZED_OPTIONS = ['mode', 'variant', 'shadcnBaseColor', 'shadcnAccent', 'inkColor', 'syncWithSystem', 'persist', 'storageKey', 'darkClass'] as const
+const SERIALIZED_OPTIONS = ['mode', 'variant', 'shadcnBaseColor', 'shadcnAccent', 'inkColor', 'zenPalette', 'syncWithSystem', 'persist', 'storageKey', 'darkClass'] as const
 
 /** Head script running the controller's resolver; `null` reads `data-ods-*` on <html>. */
 export function themeBootstrapSource(options: DesignOptions | null = {}): string {

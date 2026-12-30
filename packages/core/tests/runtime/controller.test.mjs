@@ -42,7 +42,7 @@ test('resolveTheme is pure and normalizes configuration and legacy variants', ()
   const input = { stored: { variant: 'mobile' }, prefersDark: true, options: { mode: 'bogus', variant: 'terminal' } }
   const copy = structuredClone(input)
   assert.deepEqual(resolveTheme(input), {
-    mode: 'system', scheme: 'dark', prefersDark: true, variant: 'one', shadcnBaseColor: 'neutral', shadcnAccent: 'none', inkColor: 'charcoal',
+    mode: 'system', scheme: 'dark', prefersDark: true, variant: 'one', shadcnBaseColor: 'neutral', shadcnAccent: 'none', inkColor: 'charcoal', zenPalette: 'calm',
   })
   assert.deepEqual(input, copy)
   assert.equal(resolveTheme({ stored: null, prefersDark: false, options: { variant: 'brand-x' } }).variant, 'brand-x')
@@ -66,7 +66,7 @@ test('writes go only to the active key; older records are never touched', () => 
       if (key !== active) assert.equal(env.map.get(key), value, key)
     }
     assert.deepEqual(JSON.parse(env.map.get(active)), {
-      mode: 'dark', variant: 'shadcn', shadcnBaseColor: 'stone', shadcnAccent: 'none', inkColor: 'charcoal',
+      mode: 'dark', variant: 'shadcn', shadcnBaseColor: 'stone', shadcnAccent: 'none', inkColor: 'charcoal', zenPalette: 'calm',
     })
     assert.equal(env.map.size, 4)
     uninstall()
@@ -103,7 +103,7 @@ test('SSR without DOM: get() returns option defaults, start() is a no-op, set() 
   assert.equal(typeof globalThis.document, 'undefined')
   const controller = createDesignController({ variant: 'shadcn', shadcnBaseColor: 'slate', mode: 'dark' })
   assert.deepEqual(controller.get(), {
-    mode: 'dark', scheme: 'dark', prefersDark: false, variant: 'shadcn', shadcnBaseColor: 'slate', shadcnAccent: 'none', inkColor: 'charcoal',
+    mode: 'dark', scheme: 'dark', prefersDark: false, variant: 'shadcn', shadcnBaseColor: 'slate', shadcnAccent: 'none', inkColor: 'charcoal', zenPalette: 'calm',
   })
   const seen = []
   controller.subscribe((state) => seen.push(state.variant))
@@ -161,6 +161,10 @@ test('destroy() removes only what the runtime wrote', () => {
   assert.equal(html.style.colorScheme, 'dark')
   controller.set({ variant: 'ink', inkColor: 'navy' })
   assert.equal(html.attrs.get('data-ods-ink'), 'navy')
+  assert.equal(html.attrs.has('data-ods-zen-palette'), false)
+  controller.set({ variant: 'zen', zenPalette: 'calm' })
+  assert.equal(html.attrs.get('data-ods-zen-palette'), 'calm')
+  assert.equal(html.attrs.has('data-ods-ink'), false)
   controller.destroy()
   assert.deepEqual(markers(html, { withBoot: true }), pristine)
   assert.deepEqual([...html.attrs.keys()].sort(), ['data-author', 'data-ods-default-variant', 'lang'])

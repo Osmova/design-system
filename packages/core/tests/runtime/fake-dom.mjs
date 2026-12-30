@@ -118,7 +118,7 @@ export function runBootstrap(env, options = {}) {
   vm.runInNewContext(themeBootstrapSource(options), { window: env.win, document: env.doc })
 }
 
-const MARKERS = ['data-ods-variant', 'data-ods-scheme', 'data-ods-shadcn-base-color', 'data-ods-shadcn-accent', 'data-ods-ink']
+const MARKERS = ['data-ods-variant', 'data-ods-scheme', 'data-ods-shadcn-base-color', 'data-ods-shadcn-accent', 'data-ods-ink', 'data-ods-zen-palette']
 
 export function markers(el, { withBoot = false } = {}) {
   const names = withBoot ? [...MARKERS, 'data-ods-boot'] : MARKERS
@@ -129,7 +129,7 @@ export function markers(el, { withBoot = false } = {}) {
 export function attributeOptions(options) {
   const names = {
     mode: 'data-ods-default-mode', variant: 'data-ods-default-variant', shadcnBaseColor: 'data-ods-default-shadcn-base-color',
-    shadcnAccent: 'data-ods-default-shadcn-accent', inkColor: 'data-ods-default-ink-color', storageKey: 'data-ods-storage-key',
+    shadcnAccent: 'data-ods-default-shadcn-accent', inkColor: 'data-ods-default-ink-color', zenPalette: 'data-ods-default-zen-palette', storageKey: 'data-ods-storage-key',
     darkClass: 'data-ods-dark-class', persist: 'data-ods-persist', syncWithSystem: 'data-ods-sync-with-system',
   }
   return Object.fromEntries(Object.entries(options).map(([key, value]) => [names[key], String(value)]))

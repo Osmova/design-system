@@ -1,3 +1,14 @@
+@use 'sass:map';
 @use '../generated/variants/zen' as gen;
-// Zen: warm ivory and charcoal, rare coral accents. `sage` keeps its key for readers of $variants; it holds the focus colour.
-$values: gen.$values !default;
+
+// Zen: raised, sunken and floating shapes on soft neutral ground. The design is one; its colours are a palette.
+// A palette holds colours only, so adding one is adding values to `palettes` in the token source.
+$palettes: gen.$palettes !default;
+$palette: 'calm';
+
+@function scheme($palette, $scheme) {
+  @if not map.has-key($palettes, $palette) { @error 'Unknown zen palette: #{$palette}'; }
+  @return map.merge(map.get(gen.$relief, $scheme), map.get($palettes, $palette, $scheme));
+}
+
+$values: map.merge(gen.$values, (light: scheme($palette, light), dark: scheme($palette, dark))) !default;

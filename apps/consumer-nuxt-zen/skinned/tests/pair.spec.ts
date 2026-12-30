@@ -19,7 +19,9 @@ const read = (page: Page, selector: string, prefix: string, own = false) => page
   const PROPS = ['color', 'background-color', 'background-image', 'background-size', 'background-position', 'background-repeat', 'border-image-source', 'border-image-width', 'border-image-outset', 'border-top-width', 'border-top-style', 'border-top-color', 'border-bottom-width', 'border-bottom-color', 'border-radius', 'box-shadow', 'outline-style', 'outline-color', 'outline-width', 'outline-offset', 'opacity', 'filter', 'backdrop-filter', 'padding', 'margin', 'gap', 'font-family', 'font-size', 'font-weight', 'line-height', 'text-align', 'justify-content', 'width', 'height', 'min-height', 'display', 'position', 'overflow-x', 'translate', 'scale', 'top', 'left', 'text-decoration-line', 'z-index', 'cursor']
   const out: Record<string, string> = {}
   const walk = (el: Element, path: string) => {
-    for (const pseudo of ['', '::before', '::after']) {
+    // Clipped away whole, kept for screen readers: its pseudo-elements paint nothing.
+    const clipped = getComputedStyle(el).clipPath === 'inset(50%)'
+    for (const pseudo of clipped ? [''] : ['', '::before', '::after']) {
       const cs = getComputedStyle(el, pseudo || undefined)
       if (pseudo && cs.content === 'none') continue
       // Layers that paint nothing are written in several ways.
@@ -73,6 +75,8 @@ async function look(page: Page, part: typeof PARTS[number]) {
     const el = document.querySelector<HTMLElement>(`[data-control="${i}"]`)
     if (!el) return null
     el.setAttribute('data-look', '')
+    // The page is taller than the window: a pointer beside the control would press nothing.
+    el.scrollIntoView({ block: 'nearest' })
     const r = el.getBoundingClientRect()
     const disabled = el.matches(':disabled, [data-disabled], [aria-disabled=true]')
     return { x: r.x + r.width / 2, y: r.y + r.height / 2, held: el.matches('button:not([role], [aria-haspopup], [data-slot=trailing])') && !disabled, menu: el.matches('[role=menuitem]'), disabled }

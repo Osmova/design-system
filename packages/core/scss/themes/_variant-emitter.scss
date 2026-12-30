@@ -28,15 +28,14 @@
 }
 
 // Variant scheme: registry slots, then the shared derived, semantic and material aliases.
-@function scheme($variant, $scheme: light) {
-  $values: map.get(variants.$variants, $variant, $scheme);
+@function scheme($variant, $scheme: light, $values: map.get(variants.$variants, $variant, $scheme)) {
   $d: palette($values);
   @each $slot in variants.$scheme-slots {
     @if not list.index(variants.$roles, $slot) and map.has-key($values, $slot) and not list.index((on-fill, soft, card-acrylic-tint), $slot) {
       $d: map.set($d, '--ods-#{$slot}', map.get($values, $slot));
     }
   }
-  $d: map.set($d, '--ods-card-acrylic-tint-rgb', channels(token($variant, card-acrylic-tint, $scheme)));
+  $d: map.set($d, '--ods-card-acrylic-tint-rgb', channels(map.get($values, card-acrylic-tint)));
   $d: map.set($d, '--ods-surface-glass', 'var(--ods-surface-0)');
   $d: map.merge($d, fallbacks.ods-on-fill(map.get($values, on-fill)));
   @if $scheme == light {

@@ -7,6 +7,7 @@ export {
   SHADCN_BASE_COLORS,
   STORAGE_KEYS,
   VARIANTS,
+  ZEN_PALETTES,
   createDesignController,
   readStoredTheme,
   resolveOptions,
@@ -34,4 +35,5 @@ export type {
   StorageReader,
   VariantName,
   VariantOptions,
+  ZenPalette,
 } from './runtime/types.js'

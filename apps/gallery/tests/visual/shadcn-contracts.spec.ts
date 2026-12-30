@@ -303,7 +303,7 @@ for (const palette of SHADCN_PALETTES) for (const mode of ['light', 'dark'] as c
     await applyShadcn(page, mode, palette)
     const painted = await computed(page, native('default-button'), 'background-color')
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('qds.shadcn.conformance')!))
-    expect(stored).toEqual({ mode, variant: 'shadcn', shadcnBaseColor: palette, shadcnAccent: 'none', inkColor: 'charcoal' })
+    expect(stored).toEqual({ mode, variant: 'shadcn', shadcnBaseColor: palette, shadcnAccent: 'none', inkColor: 'charcoal', zenPalette: 'calm' })
     await page.reload()
     await expect(page.locator('body')).toHaveAttribute('data-ods-shadcn-base-color', palette)
     expect(await computed(page, native('default-button'), 'background-color')).toBe(painted)
@@ -331,7 +331,7 @@ for (const palette of SHADCN_PALETTES) for (const mode of ['light', 'dark'] as c
     await page.evaluate(() => (window as unknown as { __odsGallery: { setShadcnBaseColor: (value: string) => void } }).__odsGallery.setShadcnBaseColor('invalid'))
     await expect(body).toHaveAttribute('data-ods-shadcn-base-color', 'neutral')
     await expect.poll(physicalBackground, { message: 'invalid JS palette reaches frozen Neutral/light paint' }).toEqual(neutralLight)
-    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('qds.shadcn.conformance')!))).toEqual({ mode: 'system', variant: 'shadcn', shadcnBaseColor: 'neutral', shadcnAccent: 'none', inkColor: 'charcoal' })
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('qds.shadcn.conformance')!))).toEqual({ mode: 'system', variant: 'shadcn', shadcnBaseColor: 'neutral', shadcnAccent: 'none', inkColor: 'charcoal', zenPalette: 'calm' })
   })
 }
 
