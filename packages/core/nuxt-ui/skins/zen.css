@@ -39,6 +39,7 @@
     --_ods-nx-button-mark: 0px;
     --_ods-nx-motion-properties: color, background-color, border-color, box-shadow, translate;
     --_ods-nx-motion-duration: var(--ods-motion-duration-fast);
+    --_ods-nx-popup-animation: var(--ods-motion-duration-fast);
     --_ods-nx-button-weight: var(--ods-font-weight-semibold);
     --_ods-nx-button-solid-shadow: var(--ods-shadow-sm);
     --_ods-nx-button-solid-shadow-hover: var(--_ods-zen-lift-2);
@@ -394,7 +395,7 @@
   :where([data-ods-variant=zen] .ods-nx-alert-solid) {
     --_ods-nx-alert-close-color: var(--_ods-nx-alert-on, var(--ui-text-inverted));
   }
-  :where([data-ods-variant=zen] .ods-nx-alert-solid > [data-slot=actions] > [data-slot=close]) {
+  :where([data-ods-variant=zen] .ods-nx-alert-solid > [data-slot=actions] > [data-slot=close][class*="action-text,var(--ui-text-muted)"]) {
     --ui-text: var(--_ods-nx-alert-close-color);
     --_ods-nx-action-text: var(--_ods-nx-alert-close-color);
     --_ods-nx-action-wash: color-mix(in srgb, var(--_ods-nx-alert-close-color) 12%, transparent);
@@ -513,6 +514,7 @@
   @media (prefers-reduced-motion: reduce) {
     :where([data-ods-variant=zen]) {
       --_ods-nx-motion-duration: 0ms;
+      --_ods-nx-popup-animation: 0ms;
       --_ods-nx-button-press-shift: 0px;
       --_ods-nx-card-rise: 0px;
     }

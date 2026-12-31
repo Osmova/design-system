@@ -100,11 +100,16 @@ test('private variables: skin CSS sets only --_ods-nx-* names, roles.ts binds --
     const unset = [...new Set(classes(skin).flatMap(([, c]) => reads(c)))].filter((v) => v.startsWith('--_ods-nx-') && !own.has(v))
     assert.deepEqual(unset.sort(), [...(FALLBACK_BY_DESIGN[name] ?? [])].sort(), `${name} reads private names its CSS does not set`)
   }
-  // Apart from role bindings, zen aliases its own checkbox geometry and depth for the two renderers.
-  const zenCheck = ['--_ods-nx-check-radius', '--_ods-nx-check-selected-edge', '--_ods-nx-check-depth']
+  // Deliberate local aliases: the alert's inverted colour, Zen checkbox parity, and a card's counter-moving link.
+  const alert = ['--_ods-nx-alert-on', '--_ods-nx-alert-close-color']
+  const aliases = {
+    ink: alert,
+    zen: [...alert, '--_ods-nx-action-wash', '--_ods-nx-check-radius', '--_ods-nx-check-selected-edge', '--_ods-nx-check-depth', '--_ods-nx-tile-shift', '--_ods-nx-card-rise', '--_ods-nx-button-press-shift', '--_ods-nx-button-neutral-fill'],
+  }
   for (const v of Object.keys(SKINS)) {
+    const local = defined(cssOf(v))
     for (const r of reads(cssOf(v)).filter((r) => r.startsWith('--_ods-'))) {
-      if ((r.startsWith(`--_ods-${v}-`) && ownPrivate.has(r)) || (v === 'zen' && zenCheck.includes(r))) continue
+      if ((r.startsWith(`--_ods-${v}-`) && ownPrivate.has(r)) || (aliases[v]?.includes(r) && local.has(r))) continue
       assert.match(r, /^--_ods-nx-role-/, `${v}.css reads ${r}`)
     }
   }
@@ -134,9 +139,9 @@ test('a property the shared strings cover is spelled with them in every skin (sh
       if (first && owned.has(first)) assert.ok(sharedTokens.has(c), `${path}: ${c} re-spells a shared property (${first}); use shared.ts`)
     }
   }
-  // The default skin is built from them: every shared class appears in it, except the rows, the one-row text areas, the open buttons, the combined fields, the choice cards and the close buttons only ink and zen draw.
+  // The default skin uses the shared classes except for controls and popup motion only ink and zen style.
   const used = new Set(classes(SKINS.default).map(([, c]) => c))
-  const rows = new Set(all([SHARED.AREA_SIZES, SHARED.ITEM_STATES, SHARED.MARK, SHARED.PLAIN, SHARED.PLAIN_DARK, SHARED.PLAIN_HOVER, SHARED.COMBO, SHARED.COMBO_TRIGGER, SHARED.CHOICE_EDGE, SHARED.TAG_INPUT, SHARED.TAG_SIZES, SHARED.CLOSE, SHARED.NOTE_CLOSE]))
+  const rows = new Set(all([SHARED.AREA_SIZES, SHARED.ITEM_STATES, SHARED.MARK, SHARED.PLAIN, SHARED.PLAIN_DARK, SHARED.PLAIN_HOVER, SHARED.COMBO, SHARED.COMBO_TRIGGER, SHARED.CHOICE_EDGE, SHARED.TAG_INPUT, SHARED.TAG_SIZES, SHARED.CLOSE, SHARED.NOTE_CLOSE, SHARED.FLOAT, SHARED.PANEL]))
   for (const c of sharedTokens) assert.ok(used.has(c) || rows.has(c), `shared class ${c} is unused by the default skin`)
 })
 

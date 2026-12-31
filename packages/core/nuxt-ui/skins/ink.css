@@ -448,11 +448,11 @@
   :where([data-ods-variant=ink] .ods-nx-alert-solid) {
     --_ods-nx-alert-close-color: var(--_ods-nx-alert-on, var(--ui-text-inverted));
   }
-  :where([data-ods-variant=ink] .ods-nx-alert-solid > [data-slot=actions] > [data-slot=close]) {
+  :where([data-ods-variant=ink] .ods-nx-alert-solid > [data-slot=actions] > [data-slot=close][class*="action-text,var(--ui-text-muted)"]) {
     --ui-text: var(--_ods-nx-alert-close-color);
     --_ods-nx-action-text: var(--_ods-nx-alert-close-color);
-    --_ods-nx-action-wash: color-mix(in srgb, var(--_ods-nx-alert-close-color) 12%, transparent);
-    --_ods-nx-action-down: var(--_ods-nx-action-wash);
+    --_ods-nx-action-wash: transparent;
+    --_ods-nx-action-down: transparent;
   }
 
   /* The ruled line: heavier under the pointer, bold with focus, a wave on error, dashed when disabled. */
@@ -575,7 +575,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     :where([data-ods-variant=ink]) {
-      --_ods-nx-motion-duration: 0ms;
+      --_ods-nx-popup-animation: 0ms;
     }
   }
 
