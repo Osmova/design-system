@@ -129,7 +129,7 @@ for (const scheme of ['light', 'dark'] as const) {
   }
 }
 
-for (const [kind, tag] of [['page', 'A'], ['link', 'A'], ['button', 'BUTTON']] as const) {
+for (const [kind, tag] of [['page', 'A'], ['link', 'A'], ['button', 'BUTTON'], ['role-link', 'DIV'], ['role-button', 'DIV']] as const) {
   test(`Zen card (${kind}) lifts without moving its clickable edges`, async ({ page }) => {
     await page.setViewportSize({ width: 1200, height: 1250 })
     await open(page, 'light', 'states', 'zen', 'both')
@@ -142,10 +142,10 @@ for (const [kind, tag] of [['page', 'A'], ['link', 'A'], ['button', 'BUTTON']] a
     const box = (await card.boundingBox())!
     const point = { x: box.x + box.width / 2, y: box.y + box.height - 1 }
     await page.mouse.move(point.x, point.y)
-    const samples = await card.evaluate((el, { point, y, tag }) => new Promise<{ hit: boolean, lift: number, outside: boolean }[]>((resolve) => {
+    const samples = await card.evaluate((el, { point, y }) => new Promise<{ hit: boolean, lift: number, outside: boolean }[]>((resolve) => {
       const samples: { hit: boolean, lift: number, outside: boolean }[] = []
       const target = el.querySelector('[data-card-target=page]') ?? el
-      const hit = (at: number) => document.elementFromPoint(point.x, at)?.closest(tag) === target
+      const hit = (at: number) => document.elementFromPoint(point.x, at)?.closest('[data-card-target]') === target
       const start = performance.now()
       function frame(now: number) {
         samples.push({ hit: hit(point.y), lift: y - el.getBoundingClientRect().y, outside: hit(y - 1) || hit(point.y + 2) })
@@ -153,7 +153,7 @@ for (const [kind, tag] of [['page', 'A'], ['link', 'A'], ['button', 'BUTTON']] a
         else resolve(samples)
       }
       requestAnimationFrame(frame)
-    }), { point, y: box.y, tag })
+    }), { point, y: box.y })
     await picture(group, `10-zen-light-${kind}`)
     console.log(`${kind}: ${samples.filter(({ hit }) => hit).length}/${samples.length} bottom-edge frames hit; max lift ${Math.max(...samples.map(({ lift }) => lift))}px`)
     expect.soft(samples.every(({ hit }) => hit), 'bottom edge stays clickable').toBe(true)
@@ -168,6 +168,22 @@ for (const [kind, tag] of [['page', 'A'], ['link', 'A'], ['button', 'BUTTON']] a
     expect.soft(topHit, 'top edge stays clickable while pressed').toBe(true)
     await page.mouse.up()
     await expect.soft(target, 'actual top-edge click').toHaveAttribute('data-clicks', '2')
+  })
+}
+
+for (const role of ['link', 'button']) {
+  test(`Zen card (role-${role}) leaves its nested menu and link clickable`, async ({ page }) => {
+    await open(page, 'light', 'states', 'zen', 'zen')
+    const card = page.locator(`[data-card-target=role-${role}]`)
+    const actions = card.getByRole('button', { name: 'Note actions' })
+    await actions.click({ timeout: 3000 })
+    await expect(page.getByRole('menuitem', { name: 'Rename' })).toBeVisible()
+    await expect(card).toHaveAttribute('data-clicks', '0')
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('menu')).toBeHidden()
+    await card.getByRole('link', { name: 'Related note' }).click({ timeout: 3000 })
+    await expect(page).toHaveURL(new RegExp(`#related-${role}$`))
+    await expect(card).toHaveAttribute('data-clicks', '0')
   })
 }
 

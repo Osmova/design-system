@@ -503,9 +503,15 @@
     position: relative;
     pointer-events: none;
   }
+  /* The translated card is a stacking context: its hit area stays behind nested controls. */
+  :where([data-ods-variant=zen] .ods-nx-card-lift:is(a, button, [role=link], [role=button])
+    :is(:any-link, button, input, select, textarea, label, summary, [tabindex], [contenteditable], [role=link], [role=button])) {
+    pointer-events: auto;
+  }
   :where([data-ods-variant=zen] .ods-nx-card-lift:is(a, button, [role=link], [role=button]))::after {
     content: "";
     position: absolute;
+    z-index: -1;
     inset: 0;
     border-radius: inherit;
     pointer-events: auto;

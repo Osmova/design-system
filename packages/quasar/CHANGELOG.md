@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [1.0.0-alpha.4] — 2026-12-31
+
 ### Added
 
 - **Zen palettes** — `zenPalette`, `setZenPalette()`, `ZEN_PALETTES`, `isZenPalette()` and `ZenPalette`, as for the ink colour. There is one for now, `calm`.

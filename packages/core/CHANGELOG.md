@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [1.0.0-alpha.4] — 2026-12-31
+
 ### Added
 
 - **Several variants without repeating the base** — import `@osmova/design-system/css/base` once, then
@@ -19,8 +21,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - **Zen palettes** — the colours of zen are apart from its design. `zenPalette` in the options, the stored choice, `ZEN_PALETTES` and
   `data-ods-zen-palette` select one; there is one for now, `calm`.
 - **Colours for your own categories** — `--ods-kind-blue-soft`, `--ods-kind-blue-ink` and the same for `lilac` and `rose`, in light and dark, in every variant.
-- **Native checkboxes in the Nuxt UI adapter** — `<input type="checkbox" class="ods-native-checkbox">` opts into the active skin,
-  including Ink's drawn box and tick. Other native inputs keep their browser styling.
+- **Native checkboxes in the Nuxt UI adapter** — add `class="ods-native-checkbox"` to an `<input type="checkbox">` to give it the
+  active skin's checkbox styling, including Ink's drawn box and tick. Checkboxes without the class keep their browser styling.
 
 ### Changed
 
@@ -36,14 +38,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   moved last. The first key pressed brings it back: the Vue plugin sets `data-ods-pointer` on `<html>` to tell the two apart.
   The Zen skin rounds the frame that the keyboard shows.
 - The Ink and Zen skins draw the whole track of a Slider with a fine line of 3:1 or more.
-- Zen checkboxes in Nuxt UI round to one third of their size; the selected fill follows the box, and the hover shadow stays inside its edge.
+- Zen checkboxes in Nuxt UI have rounder corners (one third of the box size). The checked fill follows the new shape, and the hover shadow stays inside the edge.
 
 ### Breaking changes
 
-- The zen Sass key `edge` was removed, `sage` was renamed to `focus`, and scheme colours moved under `$palettes`.
-- The hash of the inline bootstrap changes with `zenPalette`. Update any hard-coded CSP hash.
-- The Nuxt UI Zen skin now styles select menus, input menus, number, tag, date, time and PIN fields, choice cards, listboxes, navigation,
-  linked cards, slideovers, toasts and the command palette. Review overrides on those components. A bar no longer marks the active pill tab.
+- If your app already uses the Nuxt UI Zen skin, keep its existing skin merge and CSS imports, including `css/variants/zen`.
+  The new look applies on upgrade. The skin also styles select menus, input menus, number, tag, date, time and PIN fields, choice cards,
+  listboxes, navigation, linked cards, slideovers, toasts and the command palette. Review custom styles for those components.
+  The active pill tab no longer has a marker bar, and linked or button-style `UCard`s no longer clip overflowing content by default.
+- The Zen Sass key `edge` was removed, `sage` was renamed to `focus`, and light and dark colours moved under `$palettes`.
+- The inline bootstrap changed with the addition of `zenPalette`. Recompute any hard-coded CSP hash.
 
 ### Fixed
 
@@ -61,6 +65,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   field grow. The close button of a dialog, slideover, toast or alert is level with the title, and a one-line toast or alert is 52px high again.
   Ink keeps the words of a menu or list row in its middle, and no longer cuts the tails of the letters in a select or a small button.
 - **`--ui-border-accented` in zen** is a step darker than `--ui-border` (lighter in dark): they were the same colour, so `hover:border-accented` did not show.
+- **Linked and button-style cards in the Nuxt UI Zen skin** — the card lifts without moving its clickable edges. Nested links and controls
+  remain clickable.
 - **Slideover in the Nuxt UI Zen skin** — the page behind it now takes zen's veil, as behind a dialog.
 - **Pointer cursor on Nuxt UI** — `nuxt-ui/theme.css` gives every enabled action (buttons, menu items, options, tabs, checks
   and their labels, calendar days, slider thumbs, selectable table rows) a hand, in every variant. Disabled and read-only

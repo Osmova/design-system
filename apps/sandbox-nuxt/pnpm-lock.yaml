@@ -685,8 +685,8 @@ packages:
     resolution: {integrity: sha512-qKu/AkVM3+44ty9ieylsvSN6soeJRV/l7LXXXVjrq6NkPFQGhNnTU4K/h0/bGkd1VsiP42ZpWYfKXrNyCGcmaA==}
 
   '@osmova/design-system@file:core.tgz':
-    resolution: {integrity: sha512-CRnZap5P+uaPYt3UOAUDrYmyDjowWTcsKh1xSRhJ2XZVkZTZrHx4D/J4YEF0RlTxZCkVaTIKD7J60/DUVhmMJg==, tarball: file:core.tgz}
-    version: 1.0.0-alpha.3
+    resolution: {integrity: sha512-28eyvveNnNgg6LpKLwSra0EQsBZ7cdMohOrTrb+HY7Y3glCcRgurrYHCDcRKkTfmWakJ/tizvnDQfwwapCNujA==, tarball: file:core.tgz}
+    version: 1.0.0-alpha.4
     engines: {node: '>=20.19 <27'}
     peerDependencies:
       '@unocss/preset-wind4': ^66.14.0

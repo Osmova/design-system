@@ -34,7 +34,7 @@ const inline = { portal: false, modal: false } as const
 const open = { portal: false, open: true } as const
 const fieldProps = [{ error: 'Check the value' }, {}]
 const highlightProps = [{}, { color: 'success', highlight: true }] as const
-const cardClicks = reactive({ page: 0, link: 0, button: 0, control: 0 })
+const cardClicks = reactive({ page: 0, link: 0, button: 0, control: 0, 'role-link': 0, 'role-button': 0 })
 </script>
 
 <template>
@@ -71,6 +71,15 @@ const cardClicks = reactive({ page: 0, link: 0, button: 0, control: 0 })
             <UInput placeholder="Card field" />
             <UButton :data-clicks="cardClicks.control" @click="cardClicks.control++">Card button</UButton>
             <UCheckbox label="Card checkbox" />
+          </div>
+        </UCard>
+        <UCard v-for="role in (['link', 'button'] as const)" :key="role" :role="role" tabindex="0"
+          :data-card-target="`role-${role}`" :data-clicks="cardClicks[`role-${role}`]" @click="cardClicks[`role-${role}`]++">
+          <div class="flex items-center justify-between">
+            <ULink :to="`#related-${role}`" @click.stop>Related note</ULink>
+            <UDropdownMenu :items="menu">
+              <UButton @click.stop>Note actions</UButton>
+            </UDropdownMenu>
           </div>
         </UCard>
       </div>
