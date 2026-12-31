@@ -493,21 +493,33 @@
     --_ods-nx-button-plain-fill: transparent;
   }
 
-  /* The card moves; its stretched link counter-moves by the same animated offset. */
-  :where([data-ods-variant=zen] .ods-nx-tile-lift) {
+  /* A PageCard has a stretched link; an interactive Card uses a transparent hit area instead. */
+  :where([data-ods-variant=zen] :is(.ods-nx-tile-lift, .ods-nx-card-lift:is(a, button, [role=link], [role=button]))) {
     --_ods-nx-tile-shift: 0px;
     --_ods-nx-tile-motion: color, background-color, border-color, box-shadow, --_ods-nx-tile-shift;
     translate: 0 var(--_ods-nx-tile-shift);
   }
-  :where([data-ods-variant=zen] .ods-nx-tile-lift > a > span[aria-hidden=true]) {
+  :where([data-ods-variant=zen] .ods-nx-card-lift:is(a, button, [role=link], [role=button])) {
+    position: relative;
+    pointer-events: none;
+  }
+  :where([data-ods-variant=zen] .ods-nx-card-lift:is(a, button, [role=link], [role=button]))::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: auto;
+  }
+  :where([data-ods-variant=zen] .ods-nx-tile-lift > a > span[aria-hidden=true]),
+  :where([data-ods-variant=zen] .ods-nx-card-lift:is(a, button, [role=link], [role=button]))::after {
     translate: 0 calc(-1 * var(--_ods-nx-tile-shift));
   }
   @media (hover: hover) {
-    :where([data-ods-variant=zen] .ods-nx-tile-lift:hover) {
+    :where([data-ods-variant=zen] :is(.ods-nx-tile-lift, .ods-nx-card-lift:is(a, button, [role=link], [role=button])):hover) {
       --_ods-nx-tile-shift: var(--_ods-nx-card-rise);
     }
   }
-  :where([data-ods-variant=zen] .ods-nx-tile-lift:active) {
+  :where([data-ods-variant=zen] :is(.ods-nx-tile-lift, .ods-nx-card-lift:is(a, button, [role=link], [role=button])):active) {
     --_ods-nx-tile-shift: var(--_ods-nx-button-press-shift);
   }
 
@@ -527,5 +539,12 @@
       --_ods-nx-tag-input-basis: auto;
       --_ods-nx-tag-input-sizing: content;
     }
+  }
+}
+
+@layer utilities {
+  /* Chromium can clip the up event on a press even when the hit target sits within the clip margin. */
+  :where([data-ods-variant=zen]) .ods-nx-card-lift:is(a, button, [role=link], [role=button]) {
+    overflow: visible;
   }
 }

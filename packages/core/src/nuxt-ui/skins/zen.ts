@@ -67,7 +67,8 @@ const CHOICE_ROW = 'hover:not-has-disabled:not-has-aria-disabled:not-has-focus-v
 const CHOICE_DOWN = 'has-data-[state=checked]:shadow-[var(--_ods-nx-choice-press,0_0_#0000)] has-data-[state=checked]:[--ui-text-muted:var(--_ods-nx-chosen-text,inherit)] has-data-[state=checked]:[--ui-text-dimmed:var(--_ods-nx-chosen-text,inherit)] has-data-[state=checked]:[--ui-text-toned:var(--_ods-nx-chosen-text,inherit)]'
 const CHOICE_ROLE = 'has-data-[state=checked]:bg-[color:var(--_ods-nx-choice-chosen,color-mix(in_oklab,var(--_ods-nx-role-ui)_10%,transparent))] has-data-[state=checked]:border-[color:var(--_ods-nx-choice-chosen-stroke,color-mix(in_oklab,var(--_ods-nx-role-ui)_50%,transparent))]'
 const CHOICE_NEUTRAL = 'has-data-[state=checked]:bg-[color:var(--_ods-nx-choice-chosen,var(--ui-bg-elevated))] has-data-[state=checked]:border-[color:var(--_ods-nx-choice-chosen-stroke,color-mix(in_oklab,var(--ui-border-inverted)_50%,transparent))]'
-const TILE = 'ods-nx-tile-lift transition-[var(--_ods-nx-tile-motion,var(--_ods-nx-motion-properties,color,background-color,border-color,outline-color,text-decoration-color,fill,stroke))] duration-[var(--_ods-nx-motion-duration,150ms)] hover:shadow-[var(--_ods-nx-card-lift,0_0_#0000)] active:shadow-[var(--_ods-nx-button-press,0_0_#0000)]'
+const CARD_MOTION = 'transition-[var(--_ods-nx-tile-motion,var(--_ods-nx-motion-properties,color,background-color,border-color,outline-color,text-decoration-color,fill,stroke))] duration-[var(--_ods-nx-motion-duration,150ms)]'
+const TILE = `ods-nx-tile-lift ${CARD_MOTION} hover:shadow-[var(--_ods-nx-card-lift,0_0_#0000)] active:shadow-[var(--_ods-nx-button-press,0_0_#0000)]`
 
 export const zenSkin: NuxtUiSkin = {
   variant: 'zen',
@@ -353,14 +354,14 @@ export const zenSkin: NuxtUiSkin = {
     },
     card: {
       slots: {
-        root: `rounded-[var(--_ods-nx-card-radius,calc(var(--ui-radius)*2))] ${FORCED_EDGE} [&:is(a,button,[role=link])]:hover:shadow-[var(--_ods-nx-card-lift,0_0_#0000)] [&:is(a,button,[role=link])]:hover:translate-y-[var(--_ods-nx-card-rise,0px)] [&:is(a,button,[role=link])]:active:shadow-[var(--_ods-nx-button-press,0_0_#0000)] [&:is(a,button,[role=link])]:active:translate-y-[var(--_ods-nx-button-press-shift,0px)] ${MOTION}`,
+        root: `ods-nx-card-lift rounded-[var(--_ods-nx-card-radius,calc(var(--ui-radius)*2))] ${FORCED_EDGE} [&:is(a,button,[role=link],[role=button])]:hover:shadow-[var(--_ods-nx-card-lift,0_0_#0000)] [&:is(a,button,[role=link],[role=button])]:active:shadow-[var(--_ods-nx-button-press,0_0_#0000)] ${CARD_MOTION}`,
         header: 'p-[var(--_ods-nx-card-bar-padding,--spacing(4))] sm:px-[var(--_ods-nx-card-bar-padding,--spacing(6))]',
         body: 'p-[var(--_ods-nx-card-padding,--spacing(4))] sm:p-[var(--_ods-nx-card-padding,--spacing(6))]',
         footer: 'p-[var(--_ods-nx-card-bar-padding,--spacing(4))] sm:px-[var(--_ods-nx-card-bar-padding,--spacing(6))]',
       },
       variants: {
         variant: {
-          outline: { root: '[&:is(a,button,[role=link])]:hover:bg-[color:var(--_ods-nx-card-hover,var(--ui-bg))] bg-[color:var(--_ods-nx-card-bg,var(--ui-bg))] ring-[color:var(--_ods-nx-card-stroke,var(--ui-border))] divide-[color:var(--_ods-nx-card-divider,var(--ui-border))] shadow-[var(--_ods-nx-card-shadow,0_0_#0000)]' },
+          outline: { root: '[&:is(a,button,[role=link],[role=button])]:hover:bg-[color:var(--_ods-nx-card-hover,var(--ui-bg))] bg-[color:var(--_ods-nx-card-bg,var(--ui-bg))] ring-[color:var(--_ods-nx-card-stroke,var(--ui-border))] divide-[color:var(--_ods-nx-card-divider,var(--ui-border))] shadow-[var(--_ods-nx-card-shadow,0_0_#0000)]' },
         },
       },
     },

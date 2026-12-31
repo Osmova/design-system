@@ -34,6 +34,7 @@ const inline = { portal: false, modal: false } as const
 const open = { portal: false, open: true } as const
 const fieldProps = [{ error: 'Check the value' }, {}]
 const highlightProps = [{}, { color: 'success', highlight: true }] as const
+const cardClicks = reactive({ page: 0, link: 0, button: 0, control: 0 })
 </script>
 
 <template>
@@ -53,7 +54,7 @@ const highlightProps = [{}, { color: 'success', highlight: true }] as const
         <UFormField v-bind="fieldProps[i]"><UPinInput v-bind="props" :length="3" /></UFormField>
       </div>
     </div>
-    <div v-else-if="part === 'states'" :key="merged" class="grid max-w-2xl gap-5">
+    <div v-else-if="part === 'states'" :key="`states-${merged}`" class="grid max-w-2xl gap-5">
       <div id="chosen-buttons" class="flex items-center gap-4 p-4">
         <UButton aria-pressed="true">Pinned</UButton>
         <UPagination :page="2" :total="30" />
@@ -61,8 +62,17 @@ const highlightProps = [{}, { color: 'success', highlight: true }] as const
       <div id="solid-alerts" class="grid grid-cols-2 gap-3 p-4">
         <UAlert v-for="c in colors" :key="c" :color="c" :title="c" variant="solid" close />
       </div>
-      <div id="linked-cards" class="grid max-w-sm gap-6 p-4">
-        <UPageCard title="Notebook" description="Open the notebook" to="#notebook" />
+      <div id="linked-cards" class="grid grid-cols-2 gap-6 p-4">
+        <UPageCard title="Notebook" description="Open the notebook" to="#notebook" data-card-target="page" :data-clicks="cardClicks.page" @click.prevent="cardClicks.page++" />
+        <UCard :as="'a'" href="#archive" data-card-target="link" :data-clicks="cardClicks.link" @click.prevent="cardClicks.link++">Archive</UCard>
+        <UCard :as="'button'" type="button" data-card-target="button" :data-clicks="cardClicks.button" @click="cardClicks.button++">Pin note</UCard>
+        <UCard data-card-plain>
+          <div class="grid gap-3">
+            <UInput placeholder="Card field" />
+            <UButton :data-clicks="cardClicks.control" @click="cardClicks.control++">Card button</UButton>
+            <UCheckbox label="Card checkbox" />
+          </div>
+        </UCard>
       </div>
       <div id="touch-controls" class="grid justify-items-start gap-4">
         <UInput placeholder="A field" />

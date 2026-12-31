@@ -129,34 +129,64 @@ for (const scheme of ['light', 'dark'] as const) {
   }
 }
 
-test('Zen linked cards lift without losing their bottom-edge link target', async ({ page }) => {
-  await open(page, 'light', 'states', 'zen', 'both')
-  const group = page.locator('#linked-cards')
-  const card = group.locator('[data-slot=root]')
-  const box = (await card.boundingBox())!
-  const point = { x: box.x + box.width / 2, y: box.y + box.height - 1 }
-  await page.mouse.move(point.x, point.y)
-  const samples = await card.evaluate((el, { point, y }) => new Promise<{ hit: boolean, lift: number, drift: number }[]>((resolve) => {
-    const samples: { hit: boolean, lift: number, drift: number }[] = []
-    const overlay = el.querySelector('a > span[aria-hidden=true]')!
-    const start = performance.now()
-    function frame(now: number) {
-      const target = document.elementFromPoint(point.x, point.y)?.closest('a')
-      samples.push({ hit: !!target && el.contains(target), lift: y - el.getBoundingClientRect().y, drift: Math.abs(overlay.getBoundingClientRect().y - y) })
-      if (now - start < 400) requestAnimationFrame(frame)
-      else resolve(samples)
-    }
-    requestAnimationFrame(frame)
-  }), { point, y: box.y })
-  await picture(group, '10-zen-light-card')
-  console.log(`card: ${samples.filter(({ hit }) => hit).length}/${samples.length} frames hit; max lift ${Math.max(...samples.map(({ lift }) => lift))}px`)
-  expect.soft(samples.every(({ hit }) => hit), 'stays clickable').toBe(true)
-  expect.soft(Math.max(...samples.map(({ drift }) => drift)), 'link stays in its resting position').toBeLessThan(0.1)
-  expect.soft(samples.at(-1)?.lift, 'stays lifted').toBeCloseTo(2)
-  if (samples.every(({ hit }) => hit)) {
+for (const [kind, tag] of [['page', 'A'], ['link', 'A'], ['button', 'BUTTON']] as const) {
+  test(`Zen card (${kind}) lifts without moving its clickable edges`, async ({ page }) => {
+    await page.setViewportSize({ width: 1200, height: 1250 })
+    await open(page, 'light', 'states', 'zen', 'both')
+    const group = page.locator('#linked-cards')
+    const target = group.locator(`[data-card-target=${kind}]`)
+    const card = kind === 'page' ? target.locator('..') : target
+    expect(await target.evaluate((el) => el.tagName)).toBe(tag)
+    await page.mouse.move(0, 0)
+    await settle(page)
+    const box = (await card.boundingBox())!
+    const point = { x: box.x + box.width / 2, y: box.y + box.height - 1 }
+    await page.mouse.move(point.x, point.y)
+    const samples = await card.evaluate((el, { point, y, tag }) => new Promise<{ hit: boolean, lift: number, outside: boolean }[]>((resolve) => {
+      const samples: { hit: boolean, lift: number, outside: boolean }[] = []
+      const target = el.querySelector('[data-card-target=page]') ?? el
+      const hit = (at: number) => document.elementFromPoint(point.x, at)?.closest(tag) === target
+      const start = performance.now()
+      function frame(now: number) {
+        samples.push({ hit: hit(point.y), lift: y - el.getBoundingClientRect().y, outside: hit(y - 1) || hit(point.y + 2) })
+        if (now - start < 400) requestAnimationFrame(frame)
+        else resolve(samples)
+      }
+      requestAnimationFrame(frame)
+    }), { point, y: box.y, tag })
+    await picture(group, `10-zen-light-${kind}`)
+    console.log(`${kind}: ${samples.filter(({ hit }) => hit).length}/${samples.length} bottom-edge frames hit; max lift ${Math.max(...samples.map(({ lift }) => lift))}px`)
+    expect.soft(samples.every(({ hit }) => hit), 'bottom edge stays clickable').toBe(true)
+    expect.soft(samples.at(-1)?.outside, 'resting hit area does not grow').toBe(false)
+    expect.soft(samples.at(-1)?.lift, 'card stays lifted').toBeCloseTo(2)
     await page.mouse.click(point.x, point.y)
-    await expect(page).toHaveURL(/#notebook$/)
-  }
+    await expect.soft(target, 'actual bottom-edge click').toHaveAttribute('data-clicks', '1')
+    await page.mouse.move(point.x, box.y + 1)
+    await page.mouse.down()
+    await settle(page)
+    const topHit = await target.evaluate((el, { x, y }) => el.contains(document.elementFromPoint(x, y)), { x: point.x, y: box.y + 1 })
+    expect.soft(topHit, 'top edge stays clickable while pressed').toBe(true)
+    await page.mouse.up()
+    await expect.soft(target, 'actual top-edge click').toHaveAttribute('data-clicks', '2')
+  })
+}
+
+test('Zen non-linked card leaves its controls clickable', async ({ page }) => {
+  await open(page, 'light', 'states', 'zen', 'both')
+  const card = page.locator('[data-card-plain]')
+  const field = card.getByPlaceholder('Card field')
+  await field.click()
+  await expect(field).toBeFocused()
+  await field.fill('Edited')
+  await expect(field).toHaveValue('Edited')
+  const button = card.getByRole('button', { name: 'Card button' })
+  await button.click()
+  await expect(button).toHaveAttribute('data-clicks', '1')
+  const checkbox = card.getByRole('checkbox', { name: 'Card checkbox' })
+  await checkbox.click()
+  await expect(checkbox).toBeChecked()
+  expect(await style(card, 'translate')).toBe('none')
+  expect(await style(card, 'overflow')).toBe('hidden')
 })
 
 test('Ink touch leaves fields, checkboxes and radios at their resting paint', async ({ browser }) => {
