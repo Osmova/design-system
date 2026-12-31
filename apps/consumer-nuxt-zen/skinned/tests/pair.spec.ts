@@ -44,9 +44,13 @@ const read = (page: Page, selector: string, prefix: string, own = false) => page
 const CONTROL = '#pair :is(button, a, input, textarea, [role=option], [role=menuitem])'
 /** The page at rest, then each control under the pointer, held down and focused from the keyboard. */
 async function look(page: Page, part: typeof PARTS[number]) {
-  await page.mouse.move(1, 1)
-  // Wait for hover to clear after remounting or scrolling. Modal overlays can still be under the pointer.
-  if (part === 'page') await page.waitForFunction(() => !document.querySelector('#pair :hover'))
+  if (part === 'page') {
+    // Park on a real element outside the sample after the last pass scrolled the page.
+    await page.locator('#merge-none').hover()
+    await expect(page.locator('#pair button:hover')).toHaveCount(0)
+  } else {
+    await page.mouse.move(0, 0)
+  }
   const out: Paint = await read(page, ROOT[part], part)
   if (part === 'popups') {
     // Above the open lists, which take the pointer.
