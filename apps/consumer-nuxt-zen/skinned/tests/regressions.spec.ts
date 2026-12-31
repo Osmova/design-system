@@ -180,10 +180,9 @@ test('Ink touch leaves fields, checkboxes and radios at their resting paint', as
 })
 
 test('Zen dark raises neutral buttons above dialogs and popovers', async ({ page }) => {
-  await open(page, 'dark', 'surfaces', 'zen', 'both')
-  for (const [part, name] of [['surfaces', 'dialog'], ['popups', 'popover']]) {
-    await show(page, part, 'zen', 'both')
-    const panel = page.getByRole('dialog').filter({ has: page.getByRole('button', { name: 'Save' }) })
+  for (const [part, name] of [['surfaces', 'dialog'], ['surface-popover', 'popover']]) {
+    await open(page, 'dark', part, 'zen', 'both')
+    const panel = page.getByRole('dialog')
     await expect(panel).toBeVisible()
     await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'))
     if (name === 'dialog') await picture(panel, '17-zen-dark-dialog')

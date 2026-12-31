@@ -76,6 +76,14 @@ const highlightProps = [{}, { color: 'success', highlight: true }] as const
         <template #footer><UButton color="neutral" variant="outline">Cancel</UButton><UButton color="neutral">Save</UButton></template>
       </UModal>
     </div>
+    <div v-else-if="part === 'surface-popover'" :key="merged">
+      <UPopover v-bind="open">
+        <UButton>Details</UButton>
+        <template #content>
+          <div class="flex gap-2 p-4"><UButton color="neutral" variant="outline">Cancel</UButton><UButton color="neutral">Save</UButton></div>
+        </template>
+      </UPopover>
+    </div>
     <div v-else-if="part === 'motion-tooltip'" :key="merged">
       <UTooltip :portal="false" :delay-duration="50" text="Rename"><UButton>Tooltip</UButton></UTooltip>
     </div>
@@ -83,7 +91,7 @@ const highlightProps = [{}, { color: 'success', highlight: true }] as const
       <USelect v-bind="open" model-value="Two" value-key="value" :items="options" class="w-48" />
       <USelectMenu v-bind="open" model-value="Two" value-key="value" :items="options" class="w-48" />
       <UInputMenu v-bind="open" model-value="Two" value-key="value" :items="options" class="w-48" />
-      <UPopover v-bind="open"><UButton variant="outline">Popover</UButton><template #content><p class="p-4">A note.</p><div class="flex gap-2 p-4"><UButton color="neutral" variant="outline">Cancel</UButton><UButton color="neutral">Save</UButton></div></template></UPopover>
+      <UPopover v-bind="open"><UButton variant="outline">Popover</UButton><template #content><p class="p-4">A note.</p></template></UPopover>
       <UTooltip v-bind="open" text="Rename" :kbds="['F2']"><UButton variant="soft">Tooltip</UButton></UTooltip>
       <UCommandPalette :groups="[{ id: 'pages', label: 'Pages', items: items.map((label) => ({ label })) }]" />
       <UContextMenu :items="menu" :modal="false"><p id="context">Right-click</p></UContextMenu>
