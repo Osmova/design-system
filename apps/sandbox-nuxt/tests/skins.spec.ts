@@ -96,9 +96,13 @@ test('the compiled skin rules and variable scopes read manifest --ods-* tokens a
   const native = /^:where\(html\[data-ods-variant\] input\.ods-native-checkbox\[type=checkbox\](?::[\w-]+(?:\([^()]*\))?)*\)$/
   const declared = cssRules(css).filter((r) => r.decls.some(([p]) => p.startsWith('--_ods-nx-')))
   expect(declared.some(({ chain }) => native.test(chain.at(-1) ?? '')), 'native checkbox skin is in the built CSS').toBe(true)
-  const stray = declared.flatMap(({ chain }) => {
+  const stray = declared.flatMap(({ chain, decls }) => {
     const scope = chain.join(' ')
-    return [...cssClasses(scope)].some((c) => skins.has(c)) || /data-ods-variant=/.test(scope) || native.test(chain.at(-1) ?? '') ? [] : [scope]
+    // Tailwind can emit the registered offset's inert initial value for older browsers.
+    const offsetInit = chain.length === 3 && chain[0] === '@layer properties' && chain[1].startsWith('@supports ')
+      && chain[2] === ':host,:root'
+      && decls.filter(([name]) => name.startsWith('--_ods-nx-')).every(([name, value]) => name === '--_ods-nx-tile-shift' && value === '0px')
+    return [...cssClasses(scope)].some((c) => skins.has(c)) || /data-ods-variant=/.test(scope) || native.test(chain.at(-1) ?? '') || offsetInit ? [] : [scope]
   })
   expect(stray, 'rules outside the skins that set --_ods-nx-*').toEqual([])
 })
